@@ -274,4 +274,78 @@ describe('FixedDepositAccountChargesStepComponent', () => {
       expect(step.componentInstance.chargesDataSource).toEqual([{ ...fee(80, 20), id: 80 }]);
     });
   });
+
+  describe('dialog dismiss and confirm handling', () => {
+    interface TestCharge {
+      id: number;
+      amount: number;
+      dueDate: string | Date;
+      feeOnMonthDay: string;
+      feeInterval: number;
+      chargeTimeType: { value: string };
+    }
+
+    const createCharge = (overrides: Partial<TestCharge> = {}): TestCharge => ({
+      id: 1,
+      amount: 100,
+      dueDate: '',
+      feeOnMonthDay: '',
+      feeInterval: 1,
+      chargeTimeType: { value: 'Specified due date' },
+      ...overrides
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.clearAllMocks();
+    });
+
+    it.each([
+      ['editChargeAmount'],
+      ['editChargeDate'],
+      ['editChargeFeeInterval']
+    ] as const)('does not throw and leaves charges unchanged when %s dialog is dismissed', (methodName) => {
+      jest.useFakeTimers();
+      const charge = createCharge();
+      component.chargesDataSource = [charge];
+      dialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
+
+      expect(() => {
+        component[methodName](charge);
+        jest.runAllTimers();
+      }).not.toThrow();
+      expect(component.chargesDataSource).toEqual([charge]);
+    });
+
+    it('updates the charge amount when editChargeAmount dialog is confirmed', () => {
+      const charge = createCharge({ amount: 100 });
+      component.chargesDataSource = [charge];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ data: { value: { amount: 250 } } }) });
+
+      component.editChargeAmount(charge);
+
+      expect(component.chargesDataSource).toEqual([{ ...charge, amount: 250 }]);
+    });
+
+    it('updates feeOnMonthDay when editChargeDate dialog is confirmed for an Annual Fee', () => {
+      const pickedDate = new Date(2027, 6, 22);
+      const charge = createCharge({ chargeTimeType: { value: 'Annual Fee' } });
+      component.chargesDataSource = [charge];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ data: { value: { date: pickedDate } } }) });
+
+      component.editChargeDate(charge);
+
+      expect(component.chargesDataSource).toEqual([{ ...charge, feeOnMonthDay: '22 July 2027' }]);
+    });
+
+    it('updates feeInterval when editChargeFeeInterval dialog is confirmed', () => {
+      const charge = createCharge({ feeInterval: 1 });
+      component.chargesDataSource = [charge];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ data: { value: { feeInterval: 3 } } }) });
+
+      component.editChargeFeeInterval(charge);
+
+      expect(component.chargesDataSource).toEqual([{ ...charge, feeInterval: 3 }]);
+    });
+  });
 });

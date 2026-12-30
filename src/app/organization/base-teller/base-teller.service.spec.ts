@@ -524,6 +524,69 @@ describe('BaseTellerService', () => {
     expect((await reprintPromise).reference).toBe('CA-77');
   });
 
+  it('asks for, follows and decides cash allocation signature requests (WEB-1739)', async () => {
+    const payload = {
+      idempotencyKey: 'stable-key',
+      operationType: 'SAFE_VAULT_OPENING' as const,
+      officeId: 1,
+      businessDate: '2026-09-26',
+      currencyCode: 'CRC',
+      amount: '100.00',
+      denominations: [{ denominationId: 'note-100', quantity: 1 }],
+      signatureRequestId: 9
+    };
+    const path = '/v2/base-teller/cash-allocations/signature-requests';
+
+    const asked = firstValueFrom(service.requestCashAllocationSignature(payload, 8));
+    const ask = httpMock.expectOne(path);
+    expect(ask.request.method).toBe('POST');
+    const { signatureRequestId, ...unsigned } = payload;
+    expect(signatureRequestId).toBe(9);
+    expect(ask.request.body).toEqual({ ...unsigned, signerUserId: 8 });
+    expect(ask.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    ask.flush({ id: 31, status: 'PENDING' });
+    expect((await asked).id).toBe(31);
+
+    const supply = firstValueFrom(service.requestCashAllocationSignature(payload, null));
+    const supplyRequest = httpMock.expectOne(path);
+    expect(supplyRequest.request.body).toEqual(unsigned);
+    supplyRequest.flush({ id: 32, status: 'PENDING' });
+    await supply;
+
+    const mine = firstValueFrom(service.getCashAllocationSignatureRequests());
+    const list = httpMock.expectOne(path);
+    expect(list.request.method).toBe('GET');
+    expect(list.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    list.flush([]);
+    expect(await mine).toEqual([]);
+
+    const one = firstValueFrom(service.getCashAllocationSignatureRequest(31));
+    const read = httpMock.expectOne(`${path}/31`);
+    expect(read.request.method).toBe('GET');
+    expect(read.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    read.flush({ id: 31, status: 'APPROVED' });
+    expect((await one).status).toBe('APPROVED');
+
+    const approved = firstValueFrom(service.approveCashAllocationSignatureRequest(31));
+    const approve = httpMock.expectOne(`${path}/31/approve`);
+    expect(approve.request.method).toBe('POST');
+    approve.flush({ id: 31, status: 'APPROVED' });
+    await approved;
+
+    const rejected = firstValueFrom(service.rejectCashAllocationSignatureRequest(31));
+    const reject = httpMock.expectOne(`${path}/31/reject`);
+    expect(reject.request.method).toBe('POST');
+    reject.flush({ id: 31, status: 'REJECTED' });
+    await rejected;
+
+    const cancelled = firstValueFrom(service.cancelCashAllocationSignatureRequest(31));
+    const cancel = httpMock.expectOne(`${path}/31`);
+    expect(cancel.request.method).toBe('DELETE');
+    expect(cancel.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    cancel.flush({ id: 31, status: 'CANCELLED' });
+    expect((await cancelled).status).toBe('CANCELLED');
+  });
+
   it('loads the complete cash allocation catalog using only the supplied authenticated office', async () => {
     const result = firstValueFrom(service.getCashAllocationContext(37));
     const request = httpMock.expectOne((req) => req.url === '/v2/base-teller/cash-allocations/context');

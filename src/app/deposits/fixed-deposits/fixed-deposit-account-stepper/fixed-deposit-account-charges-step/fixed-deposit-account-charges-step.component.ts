@@ -184,7 +184,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     };
     const editChargeAmountDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeAmountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
         this.replaceCharge(charge, newCharge);
       }
@@ -225,7 +225,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     };
     const editChargeDateDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeDateDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         let newCharge: any;
         const date = response.data.value.date;
         switch (charge.chargeTimeType.value) {
@@ -268,7 +268,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     };
     const editChargeFeeIntervalDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeFeeIntervalDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
         this.replaceCharge(charge, newCharge);
       }

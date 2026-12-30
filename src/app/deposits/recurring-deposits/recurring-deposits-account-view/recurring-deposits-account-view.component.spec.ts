@@ -93,6 +93,92 @@ describe('RecurringDepositsAccountViewComponent', () => {
     expect(unhandledErrors).toEqual([]);
     expect(deleteRecurringDepositsAccount).not.toHaveBeenCalled();
   }));
+
+  it.each([
+    'calculateInterest',
+    'postInterest',
+    'enableWithHoldTax',
+    'disableWithHoldTax'
+  ])('ignores a dismissed %s confirmation dialog without throwing', (method) =>
+    fakeAsync(() => {
+      const unhandledErrors: unknown[] = [];
+      config.onUnhandledError = (err) => unhandledErrors.push(err);
+      const executeRecurringDepositsAccountCommand = jest.fn(() => of({}));
+      const executeSavingsAccountUpdateCommand = jest.fn(() => of({}));
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              data: of({
+                recurringDepositsAccountData: { id: 2, clientId: 1, status: { id: 300 } },
+                savingsDatatables: []
+              })
+            }
+          },
+          { provide: Router, useValue: { url: '/clients/1/recurring-deposits-accounts/2', navigate: jest.fn() } },
+          { provide: RecurringDepositsService, useValue: { executeRecurringDepositsAccountCommand } },
+          { provide: SavingsService, useValue: { executeSavingsAccountUpdateCommand } },
+          { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of(undefined) })) } },
+          { provide: TranslateService, useValue: { instant: (key: string) => key } }
+        ]
+      });
+      const component = TestBed.runInInjectionContext(() => new RecurringDepositsAccountViewComponent());
+
+      (component as any)[method]();
+      flush();
+
+      expect(unhandledErrors).toEqual([]);
+      expect(executeRecurringDepositsAccountCommand).not.toHaveBeenCalled();
+      expect(executeSavingsAccountUpdateCommand).not.toHaveBeenCalled();
+    })()
+  );
+
+  it.each([
+    { method: 'calculateInterest', service: 'rd', command: 'calculateInterest', payload: {} },
+    { method: 'postInterest', service: 'rd', command: 'postInterest', payload: {} },
+    { method: 'enableWithHoldTax', service: 'savings', command: 'updateWithHoldTax', payload: { withHoldTax: true } },
+    { method: 'disableWithHoldTax', service: 'savings', command: 'updateWithHoldTax', payload: { withHoldTax: false } }
+  ])('executes $method when confirmed', ({ method, service, command, payload }) => {
+    const executeRecurringDepositsAccountCommand = jest.fn(() => of({}));
+    const executeSavingsAccountUpdateCommand = jest.fn(() => of({}));
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              recurringDepositsAccountData: { id: 2, clientId: 1, status: { id: 300 } },
+              savingsDatatables: []
+            })
+          }
+        },
+        {
+          provide: Router,
+          useValue: {
+            url: '/clients/1/recurring-deposits-accounts/2',
+            navigateByUrl: jest.fn(() => Promise.resolve(true)),
+            navigate: jest.fn()
+          }
+        },
+        { provide: RecurringDepositsService, useValue: { executeRecurringDepositsAccountCommand } },
+        { provide: SavingsService, useValue: { executeSavingsAccountUpdateCommand } },
+        { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of({ confirm: true }) })) } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new RecurringDepositsAccountViewComponent());
+
+    (component as any)[method]();
+
+    if (service === 'rd') {
+      expect(executeRecurringDepositsAccountCommand).toHaveBeenCalledWith(2, command, payload);
+      expect(executeSavingsAccountUpdateCommand).not.toHaveBeenCalled();
+    } else {
+      expect(executeSavingsAccountUpdateCommand).toHaveBeenCalledWith(2, command, payload);
+      expect(executeRecurringDepositsAccountCommand).not.toHaveBeenCalled();
+    }
+  });
 });
 
 describe('RecurringDepositsAccountViewComponent notes tab', () => {

@@ -31,4 +31,48 @@ describe('FixedDepositsService', () => {
     request.flush({});
     httpMock.verify();
   });
+
+  it('posts new fixed deposit transactions without a transaction id segment', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        FixedDepositsService,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const payload = { transactionAmount: 250, paymentTypeId: 1 };
+
+    TestBed.inject(FixedDepositsService)
+      .executeFixedDepositsAccountTransactionsCommand('42', 'withdrawal', payload)
+      .subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === '/fixeddepositaccounts/42/transactions');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.params.get('command')).toBe('withdrawal');
+    expect(request.request.body).toEqual(payload);
+    request.flush({});
+    httpMock.verify();
+  });
+
+  it('posts existing fixed deposit transaction commands with the transaction id segment', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        FixedDepositsService,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(FixedDepositsService)
+      .executeFixedDepositsAccountTransactionsCommand('42', 'undo', {}, '99')
+      .subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === '/fixeddepositaccounts/42/transactions/99');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.params.get('command')).toBe('undo');
+    request.flush({});
+    httpMock.verify();
+  });
 });

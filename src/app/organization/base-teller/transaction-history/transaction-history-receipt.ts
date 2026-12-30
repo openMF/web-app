@@ -569,7 +569,8 @@ function cashAllocation(receipt: unknown, scope: Scope): ReceiptBody {
         field(extract('cashAllocation.labels.source'), text(r.source)),
         field(extract('cashAllocation.labels.destination'), text(r.destination)),
         field(extract('cashAllocation.receipt.operator'), text(r.initiatedByUsername)),
-        moneyField(extract('cashAllocation.labels.totalCash'), requiredMoney(r.totalAmount, currency))
+        moneyField(extract('cashAllocation.labels.totalCash'), requiredMoney(r.totalAmount, currency)),
+        ...signerFields(r.signatures)
       ])
     ],
     denominations: denominations<CashAllocationDenomination>('operation', r.denominations, currency, (line) => ({
@@ -579,6 +580,31 @@ function cashAllocation(receipt: unknown, scope: Scope): ReceiptBody {
       amount: line.subtotal
     }))
   };
+}
+
+const SIGNER_ROLES: readonly string[] = [
+  'CUSTODIAN',
+  'DELIVERER',
+  'RECEIVER'
+];
+
+/**
+ * Who signed a dual-control allocation, one line per person under their role, as the allocation's own receipt shows.
+ * Receipts from before dual control have no signers; an entry with an unknown role is not printed.
+ */
+function signerFields(signatures: unknown): ReceiptField[] {
+  if (signatures === null || signatures === undefined) return [];
+  if (!Array.isArray(signatures)) return malformed();
+  return signatures
+    .map((signer) => {
+      const entry = record<{ role: unknown; displayName: unknown }>(signer);
+      // The role is checked first: an entry with a role this receipt does not print is skipped whatever its name.
+      const role = typeof entry.role === 'string' ? entry.role.trim() : '';
+      return SIGNER_ROLES.includes(role)
+        ? field(`cashAllocation.receipt.roles.${role}`, text(entry.displayName))
+        : null;
+    })
+    .filter((entry): entry is ReceiptField => entry !== null);
 }
 
 function cashierClosing(receipt: unknown, scope: Scope): ReceiptBody {
