@@ -160,12 +160,15 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
-        const newCharge = { ...charge, amount: response.data.value.amount };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        const index = this.chargesDataSource.indexOf(charge);
+        if (index !== -1) {
+          const newCharge = { ...charge, amount: response.data.value.amount };
+          this.chargesDataSource.splice(index, 1, newCharge);
+          this.chargesDataSource = this.chargesDataSource.concat([]);
+          this.pristine = false;
+        }
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -178,11 +181,14 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        const index = this.chargesDataSource.indexOf(charge);
+        if (index !== -1) {
+          this.chargesDataSource.splice(index, 1);
+          this.chargesDataSource = this.chargesDataSource.concat([]);
+          this.pristine = false;
+        }
       }
     });
-    this.pristine = false;
   }
 
   /**
