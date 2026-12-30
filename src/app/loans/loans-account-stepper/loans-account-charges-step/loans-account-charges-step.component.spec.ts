@@ -395,6 +395,61 @@ describe('LoansAccountChargesStepComponent - down payment fee eligibility', () =
   });
 });
 
+describe('LoansAccountChargesStepComponent - modify an application without charges', () => {
+  const disbursementFee = { name: 'Disbursement fee', amount: 15, chargeTimeType: { id: 1 } };
+  /** The saved application, which Fineract sends without a charges list when it has no charges. */
+  const savedLoan = { id: 17, loanProductId: 8, product: { id: 8 }, chargeOptions: [{ ...disbursementFee, id: 4 }] };
+
+  /**
+   * Builds the step the way Modify Application does: first the saved application is both inputs, then the template
+   * of the selected product replaces the product template.
+   * @param productId The product picked in the Details step.
+   * @returns The component after the product template arrived.
+   */
+  function modifyWithProduct(productId: number): LoansAccountChargesStepComponent {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: {} },
+        { provide: Dates, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '17' } } } },
+        { provide: SettingsService, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new LoansAccountChargesStepComponent());
+    component.loansAccountTemplate = savedLoan;
+    component.loansAccountProductTemplate = savedLoan;
+    component.ngOnChanges({
+      loansAccountTemplate: new SimpleChange(undefined, savedLoan, true),
+      loansAccountProductTemplate: new SimpleChange(undefined, savedLoan, true)
+    });
+    component.ngOnInit();
+
+    const productTemplate = {
+      product: { id: productId },
+      charges: [{ ...disbursementFee, chargeId: 4 }],
+      chargeOptions: [{ ...disbursementFee, id: 4 }]
+    };
+    component.loansAccountProductTemplate = productTemplate;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(savedLoan, productTemplate, false) });
+    return component;
+  }
+
+  it('does not add the product charges to a saved application that has none', () => {
+    const component = modifyWithProduct(8);
+
+    expect(component.chargesDataSource).toEqual([]);
+  });
+
+  it('still adds the charges of another product the officer picks', () => {
+    const component = modifyWithProduct(9);
+
+    expect(component.chargesDataSource.map((charge: any) => charge.chargeId)).toEqual([4]);
+  });
+});
+
 describe('LoansAccountChargesStepComponent - charge type labels', () => {
   it('shows the charge calculation type and time type in Spanish', () => {
     TestBed.resetTestingModule();
