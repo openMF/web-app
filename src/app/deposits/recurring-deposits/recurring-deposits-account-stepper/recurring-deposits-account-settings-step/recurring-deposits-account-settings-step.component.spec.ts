@@ -66,6 +66,46 @@ describe('RecurringDepositsAccountSettingsStepComponent', () => {
     expect(form.get('depositPeriodFrequencyId')!.value).toBe(2);
   });
 
+  it('restores the manual schedule and its validators when the meeting option is unticked', () => {
+    const component = createComponent(true);
+    const form = component.recurringDepositAccountSettingsForm;
+    const manual = {
+      expectedFirstDepositOnDate: new Date(2026, 11, 15),
+      recurringFrequency: 2,
+      recurringFrequencyType: 1
+    };
+    form.patchValue(manual);
+
+    form.get('isCalendarInherited')!.setValue(true);
+    for (const name of Object.keys(manual)) {
+      expect(component.recurringDepositAccountSettings).not.toHaveProperty(name);
+    }
+
+    form.get('isCalendarInherited')!.setValue(false);
+    expect(component.recurringDepositAccountSettings).toMatchObject(manual);
+    form.get('recurringFrequency')!.reset();
+    expect(form.get('recurringFrequency')!.hasError('required')).toBe(true);
+  });
+
+  it('uses the new product schedule if the product changes while the fields are hidden', () => {
+    const component = createComponent(true);
+    const form = component.recurringDepositAccountSettingsForm;
+    form.patchValue({ recurringFrequency: 2, recurringFrequencyType: 1 });
+    form.get('isCalendarInherited')!.setValue(true);
+    component.recurringDepositsAccountProductTemplate = {
+      ...productTerms,
+      recurringFrequency: 1,
+      recurringFrequencyType: { id: 2 }
+    };
+    component.ngOnChanges();
+
+    form.get('isCalendarInherited')!.setValue(false);
+    expect(component.recurringDepositAccountSettings).toMatchObject({
+      recurringFrequency: 1,
+      recurringFrequencyType: 2
+    });
+  });
+
   it('ticks withhold tax for a new account when the product has it on', () => {
     const component = createComponent(true);
     // The template of a new account is loaded before a product is selected, so it always has false.
