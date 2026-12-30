@@ -142,4 +142,80 @@ describe('LoanProductSummaryComponent (view simplification)', () => {
       expect(component.accountingMappings.incomeFromGoodwillCreditInterestAccount).toBeNull();
     });
   });
+
+  describe('deferred income mapping in Preview', () => {
+    const assetAccount = { id: 21, name: 'Deferred Income Asset', glCode: '112610' };
+    const liabilityAccount = { id: 22, name: 'Deferred Capitalized Income', glCode: '2002' };
+
+    function previewMappings(productType: 'loan' | 'working-capital', deferredIncomeLiabilityAccountId: number) {
+      const component = createComponent(
+        'preview',
+        {
+          currency: { code: 'USD' },
+          amortizationType: { value: 'EIR' },
+          accountingRule: productType === 'loan' ? 3 : 'ACC_DEF_REV_AM',
+          interestType: { id: 1, value: 'Declining Balance' },
+          interestCalculationPeriodType: { id: 1, value: 'Daily' },
+          repaymentFrequencyType: { id: 2, value: 'Months' },
+          daysInMonthType: { id: 1, value: 'Actual' },
+          daysInYearType: { id: 1, value: 'Actual' },
+          interestRateFrequencyType: { id: 3, value: 'Per year' },
+          repaymentStartDateType: { id: 1, value: 'Disbursement' },
+          loanScheduleType: { code: 'CUMULATIVE', value: 'Cumulative' },
+          transactionProcessingStrategyCode: 'mifos-standard-strategy',
+          deferredIncomeLiabilityAccountId
+        },
+        productType
+      );
+      component.loanProductsTemplate = {
+        currencyOptions: [],
+        accountingRule: { value: 'ACC_DEF_REV_AM' },
+        amortizationTypeOptions: [],
+        interestTypeOptions: [],
+        interestCalculationPeriodTypeOptions: [],
+        repaymentFrequencyTypeOptions: [],
+        daysInMonthTypeOptions: [],
+        daysInYearTypeOptions: [],
+        interestRateFrequencyTypeOptions: [],
+        repaymentStartDateTypeOptions: [],
+        transactionProcessingStrategyOptions: [{ code: 'mifos-standard-strategy', name: 'Standard' }],
+        loanScheduleTypeOptions: [],
+        advancedPaymentAllocationTransactionTypes: [],
+        creditAllocationTransactionTypes: [],
+        advancedPaymentAllocationTypes: [],
+        creditAllocationAllocationTypes: [],
+        accountingMappingOptions: {
+          assetAccountOptions: [assetAccount],
+          liabilityAccountOptions: [liabilityAccount]
+        }
+      } as never;
+      component.setCurrentValues();
+      return component.accountingMappings.deferredIncomeLiabilityAccount;
+    }
+
+    it('resolves an Asset deferred income account for a standard loan product', () => {
+      expect(previewMappings('loan', assetAccount.id)).toEqual(assetAccount);
+    });
+
+    it('still resolves a Liability deferred income account for a standard loan product', () => {
+      expect(previewMappings('loan', liabilityAccount.id)).toEqual(liabilityAccount);
+    });
+
+    it('keeps Working Capital deferred income lookup on Liability accounts only', () => {
+      expect(previewMappings('working-capital', liabilityAccount.id)).toEqual(liabilityAccount);
+      expect(previewMappings('working-capital', assetAccount.id)).toBeNull();
+    });
+
+    it('shows the saved Asset deferred income mapping on View without looking accounts up again', () => {
+      const component = createComponent('view', {
+        currency: { code: 'USD' },
+        accountingMappings: { deferredIncomeLiabilityAccount: assetAccount }
+      });
+      component.loanProductsTemplate = { currencyOptions: [] } as never;
+
+      component.setCurrentValues();
+
+      expect(component.accountingMappings.deferredIncomeLiabilityAccount).toEqual(assetAccount);
+    });
+  });
 });
