@@ -7,10 +7,19 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap } from 'rxjs';
 
 /** Custom Services */
 import { HomeService } from '../../home.service';
@@ -41,11 +50,12 @@ Chart.register(...registerables);
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AmountDisbursedPieComponent implements OnInit {
+export class AmountDisbursedPieComponent implements OnInit, OnDestroy {
   private homeService = inject(HomeService);
   private route = inject(ActivatedRoute);
   private themingService = inject(ThemingService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Current theme */
   private currentTheme = 'light-theme';
@@ -92,10 +102,16 @@ export class AmountDisbursedPieComponent implements OnInit {
    * Subscribes to value changes of office Id fetches chart data accordingly.
    */
   getChartData() {
-    this.officeId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: number) => {
-      this.homeService.getDisbursedAmount(value).subscribe((response: any) => {
-        const data = Object.entries(response[0]).map((entry) => entry[1]);
-        if (!(data[0] === 0 && data[1] === 0)) {
+    this.officeId.valueChanges
+      .pipe(
+        switchMap((value: number) => this.homeService.getDisbursedAmount(value).pipe(catchError(() => of([])))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response: any) => {
+        const row = Array.isArray(response) ? response[0] : null;
+        const data = row && typeof row === 'object' ? Object.values(row).map(Number) : [];
+        const hasData = data.length >= 2 && data.slice(0, 2).some((v) => Number.isFinite(v) && v !== 0);
+        if (hasData) {
           this.setChart(data);
           this.showFallback = false;
           this.hideOutput = false;
@@ -103,8 +119,13 @@ export class AmountDisbursedPieComponent implements OnInit {
           this.showFallback = true;
           this.hideOutput = true;
         }
+        this.cdr.markForCheck();
       });
-    });
+  }
+
+  ngOnDestroy() {
+    this.chart?.destroy();
+    this.chart = null;
   }
 
   /**
