@@ -152,7 +152,6 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
 
   constructor() {
     super();
-    const loansService = this.loansService;
     this.loanProductService.initialize(LoanProductBaseComponent.resolveProductTypeDefault(this.route, 'loan'));
 
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { loanDetailsData: any }) => {
@@ -168,7 +167,6 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       this.currency = this.loanDetailsData.currency;
       if (this.loanProductService.isLoanProduct) {
         this.loanSubStatus = this.loanDetailsData.subStatus === undefined ? null : this.loanDetailsData.subStatus;
-        loansService.saveLoanDisbursementDetailsData(this.loanDetailsData.disbursementDetails);
         if (this.loanStatus.active) {
           this.loanDetailsData.transactions.forEach((lt: LoanTransaction) => {
             if (!lt.manuallyReversed) {

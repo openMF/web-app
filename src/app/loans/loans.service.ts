@@ -19,7 +19,6 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 export type LoanAccountPath = 'loans' | 'working-capital-loans';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
-import { DisbursementData } from './models/loan-account.model';
 import { LoanApprovedAmountHistory } from './models/loan-approved-amount.model';
 import { LoanAtDate, LoanBalanceSummary } from './models/loan-at-date.model';
 import { PostDatedCheck, PostDatedCheckRequest, PostDatedCheckUpdate } from './models/post-dated-check.model';
@@ -1308,24 +1307,6 @@ export class LoansService {
     delete loansAccountData.principalAmount;
     delete loansAccountData.multiDisburseLoan; // this was just added so that disbursement data can be send in the backend
     return loansAccountData;
-  }
-
-  saveLoanDisbursementDetailsData(disbursementData: DisbursementData[]): void {
-    localStorage.setItem('disbursementData', JSON.stringify(disbursementData));
-  }
-
-  getLoanDisbursementDetailsData(): DisbursementData[] {
-    try {
-      const data = JSON.parse(localStorage.getItem('disbursementData') ?? '[]');
-      return Array.isArray(data)
-        ? data.filter(
-            (item): item is DisbursementData =>
-              item !== null && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length > 0
-          )
-        : [];
-    } catch {
-      return [];
-    }
   }
 
   /**

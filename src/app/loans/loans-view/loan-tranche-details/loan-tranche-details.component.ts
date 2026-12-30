@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
@@ -72,6 +72,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
   private loanServices = inject(LoansService);
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
 
   loanDetails: any;
   return: any;
@@ -108,18 +109,16 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
       this.loanDetails = data.loanDetailsData;
       this.disallowExpectedDisbursements = this.loanDetails.disallowExpectedDisbursements || false;
       this.currentPrincipalAmount = this.loanDetails.approvedPrincipal;
+      this.disbursementDataSource =
+        this.loanDetails.unsavedDisbursementDetails ??
+        (this.loanDetails.disbursementDetails ?? []).map((tranche: DisbursementData) => ({ ...tranche }));
+      this.pristine = !this.loanDetails.unsavedDisbursementDetails;
     });
   }
 
   ngOnInit() {
     this.maxDate = this.settingsService.maxFutureDate;
     this.status = this.loanDetails.status.value;
-    this.disbursementDataSource = this.loanServices.getLoanDisbursementDetailsData();
-    this.disbursementDataSource.forEach((data: DisbursementData) => {
-      if (!data.id) {
-        this.pristine = false;
-      }
-    });
   }
 
   showAddTrancheButtons() {
@@ -212,8 +211,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
         const principal = response.data.value.principal * 1;
         if (this.totalMultiDisbursed + principal <= this.currentPrincipalAmount) {
           this.disbursementDataSource = this.disbursementDataSource.concat(response.data.value);
-          this.loanServices.saveLoanDisbursementDetailsData(this.disbursementDataSource);
-          this.pristine = false;
+          this.keepUnsavedChanges();
         }
       }
     });
@@ -240,7 +238,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
         if (this.totalMultiDisbursed - principal + newPrincipal <= this.currentPrincipalAmount) {
           this.disbursementDataSource[index]['principal'] = newPrincipal;
           this.disbursementDataSource[index]['expectedDisbursementDate'] = response.data.value.expectedDisbursementDate;
-          this.pristine = false;
+          this.keepUnsavedChanges();
         }
       }
     });
@@ -256,7 +254,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
         this.disbursementDataSource.splice(index, 1);
         this.disbursementDataSource = this.disbursementDataSource.concat([]);
         this.totalMultiDisbursed -= principal;
-        this.pristine = false;
+        this.keepUnsavedChanges();
       }
     });
   }
@@ -286,5 +284,11 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
         this.reload();
         this.pristine = true;
       });
+  }
+
+  private keepUnsavedChanges(): void {
+    this.loanDetails.unsavedDisbursementDetails = this.disbursementDataSource;
+    this.pristine = false;
+    this.cdr.markForCheck();
   }
 }
