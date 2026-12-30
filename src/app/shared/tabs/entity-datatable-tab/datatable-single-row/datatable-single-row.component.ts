@@ -175,7 +175,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
     };
     const addDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
     addDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         dateTransformColumns.forEach((column) => {
           response.data.value[column] = this.dateUtils.formatDate(
             response.data.value[column],
@@ -253,7 +253,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
     };
     const editDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
     editDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         dateTransformColumns.forEach((column) => {
           response.data.value[column] = this.dateUtils.formatDate(
             response.data.value[column],
