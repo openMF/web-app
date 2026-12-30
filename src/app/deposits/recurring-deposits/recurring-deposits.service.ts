@@ -169,7 +169,12 @@ export class RecurringDepositsService {
     transactionId?: any
   ): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/recurringdepositaccounts/${accountId}/transactions/${transactionId}`, data, {
+    if (transactionId !== undefined && transactionId !== null && transactionId !== '') {
+      return this.http.post(`/recurringdepositaccounts/${accountId}/transactions/${transactionId}`, data, {
+        params: httpParams
+      });
+    }
+    return this.http.post(`/recurringdepositaccounts/${accountId}/transactions`, data, {
       params: httpParams
     });
   }
