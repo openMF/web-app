@@ -935,7 +935,8 @@
       "evidenceReference": "Nachweisreferenz",
       "evidenceSource": "Nachweisquelle",
       "lastUpdatedOn": "Zuletzt aktualisiert",
-      "occurredOn": "Nachweisdatum"
+      "occurredOn": "Nachweisdatum",
+      "notRecorded": "Nicht erfasst"
     },
     "actions": {
       "account": "Kontodetails",
@@ -1018,7 +1019,9 @@
         "stalled": "Seit mehr als {{days}} Tagen verzögert",
         "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt.",
         "scoreDistribution": "Punkteverteilung",
-        "slaCompliance": "SLA-Einhaltung"
+        "slaCompliance": "SLA-Einhaltung",
+        "attentionNote": "Bei {{within}} von {{measured}} Anträgen gab es in den letzten {{days}} Tagen eine Aktivität",
+        "attentionRule": "Zehn-Tage-Regel"
       },
       "loading": "Vergabe-Dashboard wird geladen...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Diese müssen erfüllt sein, bevor die Stufe abgeschlossen werden kann.",
       "noModel": "Der Server veröffentlicht für diese Stufe keine Anforderungen.",
       "none": "Für diese Stufe werden keine offenen Pflichtanforderungen gemeldet.",
-      "title": "Offene Anforderungen"
+      "title": "Offene Anforderungen",
+      "since": "seit {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Pflichtprüfungen ausstehend",
       "statementMonths": "{{received}} Monate erhalten · {{required}} erforderlich",
       "paused": "Antrag pausiert",
-      "capacityPause": "Verpflichtungen betragen mindestens 30 % des Einkommens."
+      "capacityPause": "Verpflichtungen betragen mindestens 30 % des Einkommens.",
+      "blocks": "Bewertete Blöcke",
+      "columns": {
+        "component": "Komponente",
+        "evidence": "Regel und Nachweis",
+        "points": "Punkte",
+        "status": "Status"
+      },
+      "filters": "Erfüllte Pflichtprüfungen",
+      "offerRecorded": "Am {{date}} wurde dem Kunden ein Spar- oder Anlageangebot gemacht. Es eröffnet kein Konto.",
+      "provisional": "Vorläufige Punkte",
+      "recordedValue": "Erfasster Wert: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Schlechtester Zahlungsverzug in 12 Monaten: 1 = 40 · 2 = 30 · 3 = 10 · mehr als 3 = 0",
+        "IDENTITY": "INE geprüft mit Bilderkennung, MRZ und RENAPO",
+        "INFORMATIVE": "Informativ: bringt keine Punkte und hält die Phase nicht auf",
+        "LEGAL_DOCUMENTATION": "Gründungsurkunde, Vollmachten und RPC. Nur für juristische Personen",
+        "PAYMENT_CAPACITY": "Zahlung ÷ (30 % des Einkommens − Verpflichtungen): unter 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · über 89 % = 0",
+        "SAT": "Positiver Bescheid = 5 · negativ = 0",
+        "SYNTAGE": "10 = 15 · 8 bis unter 10 = 10 · 7 bis unter 8 = 5 · unter 7 = 0"
+      }
     },
     "staff": {
       "none": "Kein Kreditsachbearbeiter zugewiesen.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "AML/CFT-Entscheidung",
       "onboardingApproval": "Onboarding-Genehmigung",
       "committeeDecision": "Ausschussentscheidung",
-      "auditTitle": "Prüfverlauf der Kreditvergabe"
+      "auditTitle": "Prüfverlauf der Kreditvergabe",
+      "emptyFilter": "Keine Ereignisse entsprechen diesem Filter.",
+      "filters": {
+        "all": "Alle Ereignisse",
+        "human": "Menschliche Entscheidungen",
+        "label": "Zeitleiste filtern",
+        "stage": "Phase {{number}}"
+      },
+      "historyTitle": "Zeitleiste von Twenty CRM und Mifos X",
+      "more": "Ältere Ereignisse anzeigen",
+      "recordedEvent": "Erfasstes Ereignis"
     },
     "tracker": {
       "label": "Vergabe-Workflow",
-      "viewing": "Ausgewählte Stufe"
+      "viewing": "Ausgewählte Stufe",
+      "days": "{{days}} T",
+      "position": "Phase {{number}} von {{total}} · {{stage}}",
+      "scoringDepartment": "System und Originierung"
     },
     "unavailable": "Nicht verfügbar",
     "unknownStage": "Unbekannte Stufe",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Die Kreditauszahlung in Mifos X.",
         "RECOVERY": "Rückzahlungen und Kreditabschluss in Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Bewertung ausstehend",
+      "label": "Punkte, die Aufmerksamkeit erfordern",
+      "regulatory": "Fehlende regulatorische Angaben",
+      "regulatoryNote": "Die regulatorischen Regeln dieses Antrags zeigen, was fehlt.",
+      "secured": "Mit den bereits erreichten Punkten lautet das Ergebnis {{outcome}}, unabhängig von den ausstehenden Blöcken.",
+      "staleNote": "Die Daten aus Twenty CRM sind älter als eine Minute und können sich geändert haben."
+    },
+    "application": {
+      "idHash": "idHash (maskiert)",
+      "previousLoan": "Vorheriger Kredit",
+      "submittedOn": "Antragsdatum",
+      "type": "Antragsart",
+      "types": {
+        "NEW": "Neu",
+        "RENEWAL": "Verlängerung",
+        "RESTRUCTURING": "Umstrukturierung"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Genehmigt von",
+      "blockWaits": "Dieser Block wird mit der aktualisierten Abfrage bewertet.",
+      "consultedOn": "Letzte Abfrage",
+      "departmentAction": "Die Originierung muss eine neue Abfrage genehmigen.",
+      "missingAuthorization": "Genehmigung fehlt",
+      "missingConsultation": "Abfrage fehlt",
+      "officerAction": "{{officer}} muss eine neue Abfrage genehmigen.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Das Antragsdatum wird nicht gemeldet, daher kann die Abfrage nicht geprüft werden.",
+        "APPLICATION_TYPE_UNKNOWN": "Die Antragsart wird nicht gemeldet, daher ist unklar, ob diese Regel gilt.",
+        "AUTHORIZATION_NOT_RECORDED": "Für die Abfrage ist keine Genehmigung erfasst.",
+        "CONSULTED_BEFORE_APPLICATION": "Die letzte Abfrage liegt vor diesem Antrag.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Die letzte Abfrage gehört zu einem anderen Antrag.",
+        "NO_CONSULTATION": "Für diesen Antrag ist keine Abfrage erfasst."
+      },
+      "rule": "Verlängerungen und Umstrukturierungen benötigen eine Auskunfteiabfrage, die nach dem Antrag durchgeführt und genehmigt wurde. Ohne sie gelangt der Antrag nicht zum Angebot.",
+      "title": "Aktualisierte Auskunft"
+    },
+    "fileIndex": {
+      "accessLog": "Zugriffsverlauf",
+      "audited": "Wenn der Aktenindex eingesehen werden kann, werden Ihr Benutzer, Ihre Rolle und die Uhrzeit erfasst.",
+      "complete": "Bis heute vollständig",
+      "counts": "{{indexed}} von {{required}} Pflichtdokumenten indexiert",
+      "custodian": "Verwahrer",
+      "description": "System, externe ID und Verwahrer jedes Dokuments dieses Antrags. Der Index enthält keine Dokumente und keine personenbezogenen Daten.",
+      "document": "Dokument",
+      "documents": {
+        "BUREAU_CONSULTATION": "Auskunfteiabfrage",
+        "IDENTIFICATION": "Amtlicher Ausweis",
+        "NATIVE_LOAN": "Kreditkonto in Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Analyse der Zahlungsfähigkeit",
+        "PREVIOUS_LOAN": "Zu verlängernder oder umzustrukturierender Kredit",
+        "PROOF_OF_ADDRESS": "Adressnachweis",
+        "SAT_OPINION": "SAT-Konformitätsbescheid",
+        "SIGNED_CONTRACT": "Unterzeichneter Vertrag",
+        "TAX_CERTIFICATE": "Steuerbescheinigung",
+        "VERIFICATION_VISIT": "Prüfbesuch oder Fernnachweis"
+      },
+      "error": "Der Aktenindex konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
+      "externalId": "Externe ID",
+      "forbidden": "Sie sind nicht berechtigt, den Aktenindex zu öffnen.",
+      "hide": "Aktenindex schließen",
+      "loading": "Aktenindex wird geöffnet...",
+      "missing": "Bis heute fehlend: {{count}}",
+      "open": "Aktenindex öffnen",
+      "repository": "Ablage",
+      "statuses": {
+        "INDEXED": "Indexiert",
+        "MISSING": "Fehlt",
+        "NOT_YET_REQUIRED": "Noch nicht erforderlich"
+      },
+      "system": "System",
+      "title": "Aktenindex",
+      "unavailable": "Der Aktenindex ist auf diesem Server nicht verfügbar.",
+      "unknown": "Die Quellsysteme melden die Akte dieses Antrags nicht, daher kann sie nicht geprüft werden.",
+      "unknownDocument": "Anderes Dokument"
+    },
+    "projection": {
+      "guaranteed": "Gesichert: {{outcome}}",
+      "notFinal": "Dies ist eine Projektion, nicht der endgültige Score.",
+      "paused": "Der Antrag ist angehalten, daher wird kein Ergebnis projiziert.",
+      "pending": "Hängt ab von",
+      "points": "{{points}} Punkte",
+      "provisional": "Hypothetisch: Eine Pflichtprüfung steht noch aus, daher sind diese Punkte nicht offiziell.",
+      "scale": "Möglicher Score von {{min}} bis {{max}} von {{total}}",
+      "scenarios": "Szenarien der ausstehenden Blöcke",
+      "title": "Projiziertes Ergebnis",
+      "unavailable": "Der Server meldet für diesen Antrag keine Projektion."
+    },
+    "regulatory": {
+      "blocksProposal": "Blockiert das Angebot",
+      "blocksWon": "Blockiert Gewonnen",
+      "c0441": {
+        "eventDate": "Datum des Kreditereignisses",
+        "rule": "Gewerbliche Kredite an juristische Personen, die ab dem {{date}} vergeben, verlängert oder umstrukturiert werden. Die Regel bringt keine Punkte; ohne vollständige Daten erreicht der Antrag nicht den Status Gewonnen.",
+        "title": "C-0441-Daten"
+      },
+      "incomplete": "Unvollständig",
+      "microcredit": {
+        "rule": "Eine Mikrokreditakte benötigt die Analyse der Zahlungsfähigkeit, die Auskunfteiabfrage und einen Prüfbesuch oder den Fernnachweis nach Bestimmung 4 Bis.",
+        "title": "Mikrokreditakte"
+      },
+      "notYetApplicable": "Noch nicht anwendbar",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Der Kredit ist überzahlt und dem Kunden steht noch ein Guthaben zu.",
+        "BEFORE_EFFECTIVE_DATE": "Das Kreditereignis liegt vor dem Inkrafttreten der Regel.",
+        "CREDIT_CLASS": "Dies ist kein gewerblicher Kredit.",
+        "CREDIT_CLASS_UNKNOWN": "Die Kreditklassifizierung wird nicht gemeldet.",
+        "CUSTOMER_PROFILE": "Der Kunde ist keine juristische Person.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Das Kundenprofil wird nicht gemeldet.",
+        "DATA_INCOMPLETE": "Die C-0441-Daten des Kunden sind nicht vollständig.",
+        "DATA_STATUS_UNKNOWN": "Es wird nicht gemeldet, ob die C-0441-Daten vollständig sind.",
+        "EVENT_DATE_UNKNOWN": "Das Datum des Kreditereignisses wird nicht gemeldet.",
+        "LEGAL_HOLD_UNKNOWN": "Die Mindestfrist ist abgelaufen, aber es wird nicht gemeldet, ob eine rechtliche Aufbewahrungssperre besteht.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Es wird nicht gemeldet, ob es sich um einen Mikrokredit handelt.",
+        "NO_CREDIT_GRANTED": "Es wurde kein Kredit gewährt.",
+        "NO_LOAN": "Der Kredit existiert noch nicht in Mifos X.",
+        "OBLIGATIONS_OUTSTANDING": "Aus dem Kredit bestehen noch offene Verpflichtungen.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Das von der Quelle gemeldete Datum liegt vor dem gesetzlichen Minimum, daher gilt das Minimum.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X erfasst nicht, wann die Verpflichtungen endeten.",
+        "WRITTEN_OFF": "Der Kredit wurde abgeschrieben, was die Verpflichtungen nicht beendet."
+      },
+      "retention": {
+        "active": "In Aufbewahrung",
+        "extension": "Grund der Verlängerung",
+        "extensions": {
+          "AUDIT": "Prüfung",
+          "LITIGATION": "Rechtsstreit",
+          "PROCEEDING": "Verfahren"
+        },
+        "legalHold": "Aktive Aufbewahrungssperre",
+        "notStarted": "Nicht begonnen",
+        "periodEnded": "Mindestfrist abgelaufen",
+        "retainUntil": "Aufbewahren bis",
+        "rule": "Die Akte wird nach dem Ende der Kreditverpflichtungen {{years}} Jahre aufbewahrt.",
+        "terminatedOn": "Ende der Verpflichtungen",
+        "title": "Aufbewahrung der Akte"
+      },
+      "title": "Regulatorische Regeln dieses Antrags"
+    },
+    "stageRules": {
+      "attention": "Kein Antrag sollte länger als 10 Tage unbearbeitet bleiben.",
+      "commitments": "Erreichen die Verpflichtungen 30 % des Einkommens, wird der Antrag angehalten und dem Kunden ein Spar- oder Anlageangebot gemacht.",
+      "complete": "Die Phase ist abgeschlossen, wenn alle Pflichtprüfungen erfüllt sind und die 4 Blöcke Punkte haben.",
+      "title": "Regeln der Phase 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Kreditauskunft eingeholt",
+      "SCORE_EVALUATION": "Score-Bewertung",
+      "PROPOSAL": "Angebot",
+      "CONFIRMATION": "Bestätigung"
     }
   },
   "acquisition": {

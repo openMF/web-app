@@ -935,7 +935,8 @@
       "evidenceReference": "Evidence reference",
       "evidenceSource": "Evidence source",
       "lastUpdatedOn": "Last updated",
-      "occurredOn": "Evidence date"
+      "occurredOn": "Evidence date",
+      "notRecorded": "Not recorded"
     },
     "actions": {
       "account": "Account details",
@@ -1018,7 +1019,9 @@
         "stalled": "Stalled for more than {{days}} days",
         "unknownAging": "{{count}} applications with unknown aging are not counted as on time.",
         "scoreDistribution": "Score distribution",
-        "slaCompliance": "SLA compliance"
+        "slaCompliance": "SLA compliance",
+        "attentionNote": "{{within}} of {{measured}} applications had an action in the last {{days}} days",
+        "attentionRule": "Ten-day attention rule"
       },
       "loading": "Loading origination dashboard...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "These must be completed before the stage can complete.",
       "noModel": "The server does not publish requirements for this stage.",
       "none": "No pending mandatory requirements are reported for this stage.",
-      "title": "Pending requirements"
+      "title": "Pending requirements",
+      "since": "since {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Mandatory filters pending",
       "statementMonths": "{{received}} months received · {{required}} required",
       "paused": "Application paused",
-      "capacityPause": "Commitments are at least 30% of income."
+      "capacityPause": "Commitments are at least 30% of income.",
+      "blocks": "Blocks evaluated",
+      "columns": {
+        "component": "Component",
+        "evidence": "Rule and evidence",
+        "points": "Points",
+        "status": "Status"
+      },
+      "filters": "Mandatory filters met",
+      "offerRecorded": "A savings or investment offer to the customer was recorded on {{date}}. It does not open an account.",
+      "provisional": "Provisional points",
+      "recordedValue": "Recorded value: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Worst payment status in 12 months: 1 = 40 · 2 = 30 · 3 = 10 · more than 3 = 0",
+        "IDENTITY": "INE validated with vision, MRZ and RENAPO",
+        "INFORMATIVE": "Informational: it adds no points and does not stop the stage",
+        "LEGAL_DOCUMENTATION": "Articles of incorporation, powers of attorney and RPC. Only for legal entities",
+        "PAYMENT_CAPACITY": "Payment ÷ (30% of income − commitments): under 50% = 40 · 50–69% = 30 · 70–89% = 15 · over 89% = 0",
+        "SAT": "Positive opinion = 5 · negative = 0",
+        "SYNTAGE": "10 = 15 · 8 to less than 10 = 10 · 7 to less than 8 = 5 · less than 7 = 0"
+      }
     },
     "staff": {
       "none": "No loan officer is assigned.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "AML/CFT decision",
       "onboardingApproval": "Onboarding approval",
       "committeeDecision": "Committee decision",
-      "auditTitle": "Origination audit timeline"
+      "auditTitle": "Origination audit timeline",
+      "emptyFilter": "No events match this filter.",
+      "filters": {
+        "all": "All events",
+        "human": "Human decisions",
+        "label": "Filter the timeline",
+        "stage": "Stage {{number}}"
+      },
+      "historyTitle": "Twenty CRM and Mifos X timeline",
+      "more": "Show older events",
+      "recordedEvent": "Recorded event"
     },
     "tracker": {
       "label": "Origination workflow",
-      "viewing": "Selected stage"
+      "viewing": "Selected stage",
+      "days": "{{days}} d",
+      "position": "Stage {{number}} of {{total}} · {{stage}}",
+      "scoringDepartment": "System and Origination"
     },
     "unavailable": "Not available",
     "unknownStage": "Unrecognized stage",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Loan disbursement in Mifos X.",
         "RECOVERY": "Repayments and loan closure in Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Evaluation pending",
+      "label": "Points that need attention",
+      "regulatory": "Missing regulatory information",
+      "regulatoryNote": "See the regulatory rules of this application for the items that are missing.",
+      "secured": "With the points already earned, the result will be {{outcome}} whatever the pending blocks add.",
+      "staleNote": "The Twenty CRM figures are more than one minute old and may have changed."
+    },
+    "application": {
+      "idHash": "idHash (masked)",
+      "previousLoan": "Previous loan",
+      "submittedOn": "Application date",
+      "type": "Application type",
+      "types": {
+        "NEW": "New",
+        "RENEWAL": "Renewal",
+        "RESTRUCTURING": "Restructuring"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Authorized by",
+      "blockWaits": "This block is evaluated with the updated consultation.",
+      "consultedOn": "Last consultation",
+      "departmentAction": "Origination must authorize a new consultation.",
+      "missingAuthorization": "Missing authorization",
+      "missingConsultation": "Missing consultation",
+      "officerAction": "{{officer}} must authorize a new consultation.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "The application date is not reported, so the consultation cannot be verified.",
+        "APPLICATION_TYPE_UNKNOWN": "The application type is not reported, so it is not known whether this rule applies.",
+        "AUTHORIZATION_NOT_RECORDED": "The consultation has no recorded authorization.",
+        "CONSULTED_BEFORE_APPLICATION": "The last consultation is earlier than this application.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "The last consultation belongs to another application.",
+        "NO_CONSULTATION": "No consultation is recorded for this application."
+      },
+      "rule": "Renewals and restructurings need a Bureau consultation made and authorized after the application. Without it, the application does not advance to Proposal.",
+      "title": "Updated Bureau"
+    },
+    "fileIndex": {
+      "accessLog": "Access history",
+      "audited": "When the file index can be consulted, your user, role and the time are recorded.",
+      "complete": "Complete to date",
+      "counts": "{{indexed}} of {{required}} required documents indexed",
+      "custodian": "Custodian",
+      "description": "System, external ID and custodian of each document of this application. It holds no documents or personal data.",
+      "document": "Document",
+      "documents": {
+        "BUREAU_CONSULTATION": "Credit Bureau consultation",
+        "IDENTIFICATION": "Official identification",
+        "NATIVE_LOAN": "Loan account in Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Payment capacity analysis",
+        "PREVIOUS_LOAN": "Loan to renew or restructure",
+        "PROOF_OF_ADDRESS": "Proof of address",
+        "SAT_OPINION": "SAT compliance opinion",
+        "SIGNED_CONTRACT": "Signed contract",
+        "TAX_CERTIFICATE": "Tax status certificate",
+        "VERIFICATION_VISIT": "Verification visit or remote evidence"
+      },
+      "error": "The file index could not be opened. Please try again.",
+      "externalId": "External ID",
+      "forbidden": "You do not have permission to open the file index.",
+      "hide": "Close file index",
+      "loading": "Opening the file index...",
+      "missing": "Missing to date: {{count}}",
+      "open": "Open file index",
+      "repository": "Repository",
+      "statuses": {
+        "INDEXED": "Indexed",
+        "MISSING": "Missing",
+        "NOT_YET_REQUIRED": "Not yet required"
+      },
+      "system": "System",
+      "title": "File index",
+      "unavailable": "The file index is not available from this server.",
+      "unknown": "The source systems do not report the file of this application, so it cannot be verified.",
+      "unknownDocument": "Other document"
+    },
+    "projection": {
+      "guaranteed": "Secured: {{outcome}}",
+      "notFinal": "This is a projection, not the final score.",
+      "paused": "The application is paused, so no result is projected.",
+      "pending": "Depends on",
+      "points": "{{points}} points",
+      "provisional": "Hypothetical: a mandatory filter is still pending, so these points are not official.",
+      "scale": "Possible score from {{min}} to {{max}} out of {{total}}",
+      "scenarios": "Scenarios of the pending blocks",
+      "title": "Projected outcome",
+      "unavailable": "The server does not report a projection for this application."
+    },
+    "regulatory": {
+      "blocksProposal": "Blocks Proposal",
+      "blocksWon": "Blocks Won",
+      "c0441": {
+        "eventDate": "Date of the credit event",
+        "rule": "Commercial credit to legal entities issued, renewed or restructured from {{date}}. It adds no points to the score; without complete data the application does not reach Won.",
+        "title": "C-0441 data"
+      },
+      "incomplete": "Incomplete",
+      "microcredit": {
+        "rule": "A microcredit file needs the payment capacity analysis, the Bureau consultation and a verification visit or the remote evidence of Provision 4 Bis.",
+        "title": "Microcredit file"
+      },
+      "notYetApplicable": "Not yet applicable",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "The loan is overpaid and a balance is still owed to the customer.",
+        "BEFORE_EFFECTIVE_DATE": "The credit event is earlier than the date the rule takes effect.",
+        "CREDIT_CLASS": "This is not a commercial credit.",
+        "CREDIT_CLASS_UNKNOWN": "The credit classification is not reported.",
+        "CUSTOMER_PROFILE": "The customer is not a legal entity.",
+        "CUSTOMER_PROFILE_UNKNOWN": "The customer profile is not reported.",
+        "DATA_INCOMPLETE": "The C-0441 data of the customer is not complete.",
+        "DATA_STATUS_UNKNOWN": "It is not reported whether the C-0441 data is complete.",
+        "EVENT_DATE_UNKNOWN": "The date of the credit event is not reported.",
+        "LEGAL_HOLD_UNKNOWN": "The minimum period has passed, but it is not reported whether a legal hold is active.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "It is not reported whether this is a microcredit.",
+        "NO_CREDIT_GRANTED": "No credit was granted.",
+        "NO_LOAN": "The credit does not exist in Mifos X yet.",
+        "OBLIGATIONS_OUTSTANDING": "The credit still has obligations to settle.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "The date reported by the source is earlier than the legal minimum, so the minimum is used.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X does not record when the obligations ended.",
+        "WRITTEN_OFF": "The loan was written off, which does not end the obligations."
+      },
+      "retention": {
+        "active": "In retention",
+        "extension": "Reason for the extension",
+        "extensions": {
+          "AUDIT": "Audit",
+          "LITIGATION": "Litigation",
+          "PROCEEDING": "Proceeding"
+        },
+        "legalHold": "Active legal hold",
+        "notStarted": "Not started",
+        "periodEnded": "Minimum period ended",
+        "retainUntil": "Keep until",
+        "rule": "The file is kept for {{years}} years after the obligations of the credit end.",
+        "terminatedOn": "End of the obligations",
+        "title": "File retention"
+      },
+      "title": "Regulatory rules of this application"
+    },
+    "stageRules": {
+      "attention": "No application should go more than 10 days without attention.",
+      "commitments": "If commitments reach 30% of income, the application is paused and the customer is invited to a savings or investment offer.",
+      "complete": "The stage is completed when every mandatory filter is met and the 4 blocks have points.",
+      "title": "Rules of stage 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Bureau consulted",
+      "SCORE_EVALUATION": "Score evaluation",
+      "PROPOSAL": "Proposal",
+      "CONFIRMATION": "Confirmation"
     }
   },
   "acquisition": {

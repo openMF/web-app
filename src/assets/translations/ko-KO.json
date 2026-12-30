@@ -935,7 +935,8 @@
       "evidenceReference": "증빙 참조",
       "evidenceSource": "증빙 출처",
       "lastUpdatedOn": "마지막 업데이트",
-      "occurredOn": "증빙 일자"
+      "occurredOn": "증빙 일자",
+      "notRecorded": "기록 없음"
     },
     "actions": {
       "account": "계좌 세부 정보",
@@ -1018,7 +1019,9 @@
         "stalled": "{{days}}일 초과 정체",
         "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다.",
         "scoreDistribution": "점수 분포",
-        "slaCompliance": "SLA 준수율"
+        "slaCompliance": "SLA 준수율",
+        "attentionNote": "신청 {{measured}}건 중 {{within}}건에 최근 {{days}}일 이내 조치가 있었음",
+        "attentionRule": "10일 처리 규칙"
       },
       "loading": "여신 심사 대시보드를 불러오는 중...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "단계를 완료하려면 먼저 이 항목을 충족해야 합니다.",
       "noModel": "서버가 이 단계의 요건을 제공하지 않습니다.",
       "none": "이 단계에 보고된 미충족 필수 요건이 없습니다.",
-      "title": "미충족 요건"
+      "title": "미충족 요건",
+      "since": "{{date}}부터"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "필수 검증 대기 중",
       "statementMonths": "{{received}}개월 제출 · {{required}}개월 필요",
       "paused": "신청 보류",
-      "capacityPause": "금융 약정이 소득의 30% 이상입니다."
+      "capacityPause": "금융 약정이 소득의 30% 이상입니다.",
+      "blocks": "평가된 항목",
+      "columns": {
+        "component": "항목",
+        "evidence": "규칙 및 증빙",
+        "points": "점수",
+        "status": "상태"
+      },
+      "filters": "충족된 필수 검증 항목",
+      "offerRecorded": "{{date}}에 고객에게 저축 또는 투자 제안이 기록되었습니다. 계좌는 개설되지 않습니다.",
+      "provisional": "임시 점수",
+      "recordedValue": "기록된 값: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "12개월 내 최악의 연체: 1 = 40 · 2 = 30 · 3 = 10 · 3 초과 = 0",
+        "IDENTITY": "영상 인식, MRZ, RENAPO로 검증된 INE",
+        "INFORMATIVE": "참고용: 점수를 추가하지 않으며 단계를 중단하지 않음",
+        "LEGAL_DOCUMENTATION": "정관, 위임장, RPC. 법인만 해당",
+        "PAYMENT_CAPACITY": "상환액 ÷ (소득의 30% − 기존 약정): 50% 미만 = 40 · 50–69% = 30 · 70–89% = 15 · 89% 초과 = 0",
+        "SAT": "긍정 의견 = 5 · 부정 = 0",
+        "SYNTAGE": "10 = 15 · 8 이상 10 미만 = 10 · 7 이상 8 미만 = 5 · 7 미만 = 0"
+      }
     },
     "staff": {
       "none": "배정된 대출 담당자가 없습니다.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "AML/CFT 결정",
       "onboardingApproval": "등록 승인",
       "committeeDecision": "위원회 결정",
-      "auditTitle": "대출 심사 감사 기록"
+      "auditTitle": "대출 심사 감사 기록",
+      "emptyFilter": "이 필터와 일치하는 이벤트가 없습니다.",
+      "filters": {
+        "all": "모든 이벤트",
+        "human": "사람의 결정",
+        "label": "타임라인 필터",
+        "stage": "{{number}}단계"
+      },
+      "historyTitle": "Twenty CRM 및 Mifos X 타임라인",
+      "more": "이전 이벤트 보기",
+      "recordedEvent": "기록된 이벤트"
     },
     "tracker": {
       "label": "심사 워크플로",
-      "viewing": "선택한 단계"
+      "viewing": "선택한 단계",
+      "days": "{{days}}일",
+      "position": "{{total}}단계 중 {{number}}단계 · {{stage}}",
+      "scoringDepartment": "시스템 및 오리지네이션"
     },
     "unavailable": "사용할 수 없음",
     "unknownStage": "알 수 없는 단계",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Mifos X의 대출 실행.",
         "RECOVERY": "Mifos X의 상환 및 대출 종료."
       }
+    },
+    "alerts": {
+      "evaluation": "평가 대기 중",
+      "label": "확인이 필요한 사항",
+      "regulatory": "규제 정보 누락",
+      "regulatoryNote": "누락된 항목은 이 신청의 규제 규칙에서 확인하세요.",
+      "secured": "이미 획득한 점수로 대기 중인 항목의 점수와 관계없이 결과는 {{outcome}}입니다.",
+      "staleNote": "Twenty CRM 데이터가 1분 이상 지나 변경되었을 수 있습니다."
+    },
+    "application": {
+      "idHash": "idHash(마스킹됨)",
+      "previousLoan": "이전 대출",
+      "submittedOn": "신청일",
+      "type": "신청 유형",
+      "types": {
+        "NEW": "신규",
+        "RENEWAL": "갱신",
+        "RESTRUCTURING": "재구조화"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "승인자",
+      "blockWaits": "이 항목은 갱신된 조회로 평가됩니다.",
+      "consultedOn": "최근 조회",
+      "departmentAction": "오리지네이션이 새 조회를 승인해야 합니다.",
+      "missingAuthorization": "승인 누락",
+      "missingConsultation": "조회 누락",
+      "officerAction": "{{officer}} 님이 새 조회를 승인해야 합니다.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "신청일이 보고되지 않아 조회를 확인할 수 없습니다.",
+        "APPLICATION_TYPE_UNKNOWN": "신청 유형이 보고되지 않아 이 규칙의 적용 여부를 알 수 없습니다.",
+        "AUTHORIZATION_NOT_RECORDED": "조회에 대한 승인 기록이 없습니다.",
+        "CONSULTED_BEFORE_APPLICATION": "최근 조회가 이 신청보다 이전입니다.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "최근 조회는 다른 신청에 속합니다.",
+        "NO_CONSULTATION": "이 신청에 기록된 조회가 없습니다."
+      },
+      "rule": "갱신과 재구조화에는 신청 이후에 실시되고 승인된 신용평가기관 조회가 필요합니다. 없으면 신청이 제안 단계로 진행되지 않습니다.",
+      "title": "갱신된 신용 조회"
+    },
+    "fileIndex": {
+      "accessLog": "열람 기록",
+      "audited": "파일 색인을 조회할 수 있는 경우 사용자, 역할, 시간이 기록됩니다.",
+      "complete": "현재까지 완료",
+      "counts": "필수 문서 {{required}}건 중 {{indexed}}건 색인됨",
+      "custodian": "보관 담당",
+      "description": "이 신청의 문서별 시스템, 외부 ID, 보관 담당입니다. 문서나 개인정보는 포함하지 않습니다.",
+      "document": "문서",
+      "documents": {
+        "BUREAU_CONSULTATION": "신용평가기관 조회",
+        "IDENTIFICATION": "공식 신분증",
+        "NATIVE_LOAN": "Mifos X 대출 계좌",
+        "PAYMENT_CAPACITY_ANALYSIS": "상환 능력 분석",
+        "PREVIOUS_LOAN": "갱신 또는 재구조화할 대출",
+        "PROOF_OF_ADDRESS": "주소 증명",
+        "SAT_OPINION": "SAT 준수 의견",
+        "SIGNED_CONTRACT": "서명된 계약서",
+        "TAX_CERTIFICATE": "세무 상태 증명서",
+        "VERIFICATION_VISIT": "확인 방문 또는 비대면 증빙"
+      },
+      "error": "파일 색인을 열 수 없습니다. 다시 시도하세요.",
+      "externalId": "외부 ID",
+      "forbidden": "파일 색인을 열 권한이 없습니다.",
+      "hide": "파일 색인 닫기",
+      "loading": "파일 색인을 여는 중...",
+      "missing": "현재까지 누락: {{count}}",
+      "open": "파일 색인 열기",
+      "repository": "저장소",
+      "statuses": {
+        "INDEXED": "색인됨",
+        "MISSING": "누락",
+        "NOT_YET_REQUIRED": "아직 필요하지 않음"
+      },
+      "system": "시스템",
+      "title": "파일 색인",
+      "unavailable": "이 서버에서는 파일 색인을 사용할 수 없습니다.",
+      "unknown": "원본 시스템이 이 신청의 파일을 보고하지 않아 확인할 수 없습니다.",
+      "unknownDocument": "기타 문서"
+    },
+    "projection": {
+      "guaranteed": "확보됨: {{outcome}}",
+      "notFinal": "최종 점수가 아닌 예상치입니다.",
+      "paused": "신청이 중지되어 결과를 예상하지 않습니다.",
+      "pending": "남은 항목",
+      "points": "{{points}}점",
+      "provisional": "가정치: 필수 검증 항목이 아직 대기 중이므로 공식 점수가 아닙니다.",
+      "scale": "가능한 점수: {{total}}점 중 {{min}}~{{max}}점",
+      "scenarios": "대기 중인 항목의 시나리오",
+      "title": "예상 결과",
+      "unavailable": "서버가 이 신청의 예상 결과를 보고하지 않습니다."
+    },
+    "regulatory": {
+      "blocksProposal": "제안 차단",
+      "blocksWon": "성사 차단",
+      "c0441": {
+        "eventDate": "신용 이벤트 날짜",
+        "rule": "{{date}}부터 법인에 실행, 갱신 또는 재구조화된 상업 대출입니다. 점수를 추가하지 않으며, 데이터가 완전하지 않으면 신청이 성사 상태에 도달하지 못합니다.",
+        "title": "C-0441 데이터"
+      },
+      "incomplete": "불완전",
+      "microcredit": {
+        "rule": "소액 대출 파일에는 상환 능력 분석, 신용평가기관 조회, 확인 방문 또는 규정 4 Bis의 비대면 증빙이 필요합니다.",
+        "title": "소액 대출 파일"
+      },
+      "notYetApplicable": "아직 적용되지 않음",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "대출이 초과 납부되어 고객에게 반환할 잔액이 있습니다.",
+        "BEFORE_EFFECTIVE_DATE": "신용 이벤트가 규칙 시행일보다 이전입니다.",
+        "CREDIT_CLASS": "상업 대출이 아닙니다.",
+        "CREDIT_CLASS_UNKNOWN": "대출 분류가 보고되지 않았습니다.",
+        "CUSTOMER_PROFILE": "고객이 법인이 아닙니다.",
+        "CUSTOMER_PROFILE_UNKNOWN": "고객 프로필이 보고되지 않았습니다.",
+        "DATA_INCOMPLETE": "고객의 C-0441 데이터가 완전하지 않습니다.",
+        "DATA_STATUS_UNKNOWN": "C-0441 데이터의 완전 여부가 보고되지 않았습니다.",
+        "EVENT_DATE_UNKNOWN": "신용 이벤트 날짜가 보고되지 않았습니다.",
+        "LEGAL_HOLD_UNKNOWN": "최소 기간은 지났지만 법적 보존 조치가 있는지 보고되지 않았습니다.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "소액 대출 여부가 보고되지 않았습니다.",
+        "NO_CREDIT_GRANTED": "대출이 실행되지 않았습니다.",
+        "NO_LOAN": "대출이 아직 Mifos X에 없습니다.",
+        "OBLIGATIONS_OUTSTANDING": "대출에 아직 정산할 의무가 남아 있습니다.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "원본이 보고한 날짜가 법정 최소 기간보다 이르므로 최소 기간을 적용합니다.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X에 의무 종료일이 기록되어 있지 않습니다.",
+        "WRITTEN_OFF": "대출이 상각되었지만 의무가 종료된 것은 아닙니다."
+      },
+      "retention": {
+        "active": "보존 중",
+        "extension": "연장 사유",
+        "extensions": {
+          "AUDIT": "감사",
+          "LITIGATION": "소송",
+          "PROCEEDING": "절차"
+        },
+        "legalHold": "법적 보존 조치 여부",
+        "notStarted": "시작되지 않음",
+        "periodEnded": "최소 기간 종료",
+        "retainUntil": "보존 기한",
+        "rule": "파일은 대출 의무가 종료된 후 {{years}}년 동안 보존됩니다.",
+        "terminatedOn": "의무 종료일",
+        "title": "파일 보존"
+      },
+      "title": "이 신청의 규제 규칙"
+    },
+    "stageRules": {
+      "attention": "어떤 신청도 10일 넘게 방치되어서는 안 됩니다.",
+      "commitments": "기존 약정이 소득의 30%에 이르면 신청이 중지되고 고객에게 저축 또는 투자 상품을 제안합니다.",
+      "complete": "모든 필수 검증 항목이 충족되고 4개 항목에 점수가 있으면 단계가 완료됩니다.",
+      "title": "3단계 규칙"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "신용 조회 완료",
+      "SCORE_EVALUATION": "점수 평가",
+      "PROPOSAL": "제안",
+      "CONFIRMATION": "확인"
     }
   },
   "acquisition": {

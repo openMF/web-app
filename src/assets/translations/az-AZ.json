@@ -9523,7 +9523,8 @@
       "evidenceReference": "Sübut istinadı",
       "evidenceSource": "Sübut mənbəyi",
       "lastUpdatedOn": "Son yenilənmə",
-      "occurredOn": "Sübut tarixi"
+      "occurredOn": "Sübut tarixi",
+      "notRecorded": "Qeydə alınmayıb"
     },
     "actions": {
       "account": "Hesab təfərrüatları",
@@ -9606,7 +9607,9 @@
         "stalled": "{{days}} gündən çox ləngiyənlər",
         "unknownAging": "Müddəti naməlum {{count}} müraciət vaxtında sayılmır.",
         "scoreDistribution": "Balların paylanması",
-        "slaCompliance": "SLA tələblərinə uyğunluq"
+        "slaCompliance": "SLA tələblərinə uyğunluq",
+        "attentionNote": "{{measured}} müraciətdən {{within}} üzrə son {{days}} gündə hərəkət olub",
+        "attentionRule": "On günlük diqqət qaydası"
       },
       "loading": "Kredit verilmə paneli yüklənir...",
       "scoringBreakdown": {
@@ -9643,7 +9646,8 @@
       "blocking": "Mərhələ tamamlanmazdan əvvəl bunlar yerinə yetirilməlidir.",
       "noModel": "Server bu mərhələ üçün tələbləri dərc etmir.",
       "none": "Bu mərhələ üçün gözləyən məcburi tələb bildirilməyib.",
-      "title": "Gözləyən tələblər"
+      "title": "Gözləyən tələblər",
+      "since": "{{date}} tarixindən"
     },
     "scoring": {
       "components": {
@@ -9691,7 +9695,27 @@
       "filtersPending": "Məcburi filtrlər gözlənilir",
       "statementMonths": "{{received}} ay alınıb · {{required}} ay tələb olunur",
       "paused": "Müraciət dayandırılıb",
-      "capacityPause": "Öhdəliklər gəlirin ən azı 30%-ni təşkil edir."
+      "capacityPause": "Öhdəliklər gəlirin ən azı 30%-ni təşkil edir.",
+      "blocks": "Qiymətləndirilmiş bloklar",
+      "columns": {
+        "component": "Komponent",
+        "evidence": "Qayda və sübut",
+        "points": "Bal",
+        "status": "Status"
+      },
+      "filters": "Yerinə yetirilmiş məcburi filtrlər",
+      "offerRecorded": "{{date}} tarixində müştəriyə əmanət və ya investisiya təklifi qeydə alınıb. Hesab açmır.",
+      "provisional": "İlkin ballar",
+      "recordedValue": "Qeydə alınmış dəyər: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "12 ayda ən pis gecikmə: 1 = 40 · 2 = 30 · 3 = 10 · 3-dən çox = 0",
+        "IDENTITY": "INE görüntü, MRZ və RENAPO ilə təsdiqlənib",
+        "INFORMATIVE": "Məlumat xarakterli: bal əlavə etmir və mərhələni dayandırmır",
+        "LEGAL_DOCUMENTATION": "Təsis sənədi, etibarnamələr və RPC. Yalnız hüquqi şəxslər üçün",
+        "PAYMENT_CAPACITY": "Ödəniş ÷ (gəlirin 30%-i − öhdəliklər): 50%-dən az = 40 · 50–69% = 30 · 70–89% = 15 · 89%-dən çox = 0",
+        "SAT": "Müsbət rəy = 5 · mənfi = 0",
+        "SYNTAGE": "10 = 15 · 8-dən 10-a qədər = 10 · 7-dən 8-ə qədər = 5 · 7-dən az = 0"
+      }
     },
     "staff": {
       "none": "Kredit əməkdaşı təyin edilməyib.",
@@ -9711,11 +9735,24 @@
       "amlDecision": "PL/TM qərarı",
       "onboardingApproval": "Qeydiyyatın təsdiqi",
       "committeeDecision": "Komitənin qərarı",
-      "auditTitle": "Kredit rəsmiləşdirməsinin audit tarixçəsi"
+      "auditTitle": "Kredit rəsmiləşdirməsinin audit tarixçəsi",
+      "emptyFilter": "Bu filtrə uyğun hadisə yoxdur.",
+      "filters": {
+        "all": "Bütün hadisələr",
+        "human": "İnsan qərarları",
+        "label": "Zaman xəttini filtrlə",
+        "stage": "Mərhələ {{number}}"
+      },
+      "historyTitle": "Twenty CRM və Mifos X zaman xətti",
+      "more": "Daha köhnə hadisələri göstər",
+      "recordedEvent": "Qeydə alınmış hadisə"
     },
     "tracker": {
       "label": "Verilmə iş axını",
-      "viewing": "Seçilmiş mərhələ"
+      "viewing": "Seçilmiş mərhələ",
+      "days": "{{days}} g",
+      "position": "Mərhələ {{number}}/{{total}} · {{stage}}",
+      "scoringDepartment": "Sistem və Rəsmiləşdirmə"
     },
     "unavailable": "Mövcud deyil",
     "unknownStage": "Tanınmayan mərhələ",
@@ -9790,6 +9827,158 @@
         "DISBURSEMENT": "Mifos X-də kreditin ödənilməsi.",
         "RECOVERY": "Mifos X-də ödənişlər və kreditin bağlanması."
       }
+    },
+    "alerts": {
+      "evaluation": "Qiymətləndirmə gözləyir",
+      "label": "Diqqət tələb edən məqamlar",
+      "regulatory": "Tənzimləyici məlumat çatışmır",
+      "regulatoryNote": "Nəyin çatışmadığını bu müraciətin tənzimləyici qaydalarında görün.",
+      "secured": "Artıq toplanmış ballarla, gözləyən bloklar nə qədər əlavə etsə də, nəticə {{outcome}} olacaq.",
+      "staleNote": "Twenty CRM məlumatları bir dəqiqədən köhnədir və dəyişmiş ola bilər."
+    },
+    "application": {
+      "idHash": "idHash (maskalanmış)",
+      "previousLoan": "Əvvəlki kredit",
+      "submittedOn": "Müraciət tarixi",
+      "type": "Müraciət növü",
+      "types": {
+        "NEW": "Yeni",
+        "RENEWAL": "Yeniləmə",
+        "RESTRUCTURING": "Restrukturizasiya"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "İcazə verən",
+      "blockWaits": "Bu blok yenilənmiş sorğu ilə qiymətləndirilir.",
+      "consultedOn": "Son sorğu",
+      "departmentAction": "Rəsmiləşdirmə yeni sorğuya icazə verməlidir.",
+      "missingAuthorization": "İcazə yoxdur",
+      "missingConsultation": "Sorğu yoxdur",
+      "officerAction": "{{officer}} yeni sorğuya icazə verməlidir.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Müraciət tarixi bildirilmir, ona görə sorğunu yoxlamaq mümkün deyil.",
+        "APPLICATION_TYPE_UNKNOWN": "Müraciət növü bildirilmir, ona görə bu qaydanın tətbiq olunub-olunmadığı məlum deyil.",
+        "AUTHORIZATION_NOT_RECORDED": "Sorğu üçün qeydə alınmış icazə yoxdur.",
+        "CONSULTED_BEFORE_APPLICATION": "Son sorğu bu müraciətdən əvvəl edilib.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Son sorğu başqa müraciətə aiddir.",
+        "NO_CONSULTATION": "Bu müraciət üçün sorğu qeydə alınmayıb."
+      },
+      "rule": "Yeniləmə və restrukturizasiya üçün müraciətdən sonra edilmiş və icazə verilmiş kredit bürosu sorğusu lazımdır. Onsuz müraciət Təklif mərhələsinə keçmir.",
+      "title": "Yenilənmiş kredit bürosu"
+    },
+    "fileIndex": {
+      "accessLog": "Baxış tarixçəsi",
+      "audited": "Fayl indeksinə baxmaq mümkün olduqda istifadəçiniz, rolunuz və vaxt qeydə alınır.",
+      "complete": "Bu günə tamdır",
+      "counts": "{{required}} məcburi sənəddən {{indexed}} indekslənib",
+      "custodian": "Saxlayan",
+      "description": "Bu müraciətin hər sənədi üçün sistem, xarici ID və saxlayan. Burada sənəd və şəxsi məlumat yoxdur.",
+      "document": "Sənəd",
+      "documents": {
+        "BUREAU_CONSULTATION": "Kredit bürosu sorğusu",
+        "IDENTIFICATION": "Rəsmi şəxsiyyət sənədi",
+        "NATIVE_LOAN": "Mifos X-də kredit hesabı",
+        "PAYMENT_CAPACITY_ANALYSIS": "Ödəmə qabiliyyətinin təhlili",
+        "PREVIOUS_LOAN": "Yenilənəcək və ya restrukturizasiya ediləcək kredit",
+        "PROOF_OF_ADDRESS": "Ünvan təsdiqi",
+        "SAT_OPINION": "SAT uyğunluq rəyi",
+        "SIGNED_CONTRACT": "İmzalanmış müqavilə",
+        "TAX_CERTIFICATE": "Vergi vəziyyəti arayışı",
+        "VERIFICATION_VISIT": "Yoxlama ziyarəti və ya məsafədən sübut"
+      },
+      "error": "Fayl indeksini açmaq mümkün olmadı. Yenidən cəhd edin.",
+      "externalId": "Xarici ID",
+      "forbidden": "Fayl indeksini açmaq icazəniz yoxdur.",
+      "hide": "Fayl indeksini bağla",
+      "loading": "Fayl indeksi açılır...",
+      "missing": "Bu günə çatışmayan: {{count}}",
+      "open": "Fayl indeksini aç",
+      "repository": "Anbar",
+      "statuses": {
+        "INDEXED": "İndekslənib",
+        "MISSING": "Çatışmır",
+        "NOT_YET_REQUIRED": "Hələ tələb olunmur"
+      },
+      "system": "Sistem",
+      "title": "Fayl indeksi",
+      "unavailable": "Fayl indeksi bu serverdə mövcud deyil.",
+      "unknown": "Mənbə sistemləri bu müraciətin faylını bildirmir, ona görə onu yoxlamaq mümkün deyil.",
+      "unknownDocument": "Digər sənəd"
+    },
+    "projection": {
+      "guaranteed": "Təmin olunub: {{outcome}}",
+      "notFinal": "Bu proqnozdur, yekun bal deyil.",
+      "paused": "Müraciət dayandırılıb, ona görə nəticə proqnozlaşdırılmır.",
+      "pending": "Asılıdır",
+      "points": "{{points}} bal",
+      "provisional": "Hipotetik: məcburi filtr hələ gözləyir, ona görə bu ballar rəsmi deyil.",
+      "scale": "Mümkün bal: {{total}} baldan {{min}}–{{max}}",
+      "scenarios": "Gözləyən blokların ssenariləri",
+      "title": "Proqnozlaşdırılan nəticə",
+      "unavailable": "Server bu müraciət üçün proqnoz bildirmir."
+    },
+    "regulatory": {
+      "blocksProposal": "Təklifi bloklayır",
+      "blocksWon": "Qazanılmış statusunu bloklayır",
+      "c0441": {
+        "eventDate": "Kredit hadisəsinin tarixi",
+        "rule": "{{date}} tarixindən hüquqi şəxslərə verilmiş, yenilənmiş və ya restrukturizasiya edilmiş kommersiya krediti. Bal əlavə etmir; tam məlumat olmadan müraciət Qazanılmış statusuna çatmır.",
+        "title": "C-0441 məlumatları"
+      },
+      "incomplete": "Natamam",
+      "microcredit": {
+        "rule": "Mikrokredit faylı üçün ödəmə qabiliyyətinin təhlili, kredit bürosu sorğusu və yoxlama ziyarəti və ya 4 Bis müddəası üzrə məsafədən sübut lazımdır.",
+        "title": "Mikrokredit faylı"
+      },
+      "notYetApplicable": "Hələ tətbiq olunmur",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Kredit artıq ödənilib və müştəriyə hələ qalıq qaytarılmalıdır.",
+        "BEFORE_EFFECTIVE_DATE": "Kredit hadisəsi qaydanın qüvvəyə minməsindən əvvəldir.",
+        "CREDIT_CLASS": "Bu, kommersiya krediti deyil.",
+        "CREDIT_CLASS_UNKNOWN": "Kreditin təsnifatı bildirilmir.",
+        "CUSTOMER_PROFILE": "Müştəri hüquqi şəxs deyil.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Müştəri profili bildirilmir.",
+        "DATA_INCOMPLETE": "Müştərinin C-0441 məlumatları tam deyil.",
+        "DATA_STATUS_UNKNOWN": "C-0441 məlumatlarının tam olub-olmadığı bildirilmir.",
+        "EVENT_DATE_UNKNOWN": "Kredit hadisəsinin tarixi bildirilmir.",
+        "LEGAL_HOLD_UNKNOWN": "Minimum müddət bitib, lakin hüquqi saxlamanın aktiv olub-olmadığı bildirilmir.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Bunun mikrokredit olub-olmadığı bildirilmir.",
+        "NO_CREDIT_GRANTED": "Kredit verilməyib.",
+        "NO_LOAN": "Kredit hələ Mifos X-də mövcud deyil.",
+        "OBLIGATIONS_OUTSTANDING": "Kredit üzrə hələ yerinə yetirilməli öhdəliklər var.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Mənbənin bildirdiyi tarix qanuni minimumdan əvvəldir, ona görə minimum istifadə olunur.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X öhdəliklərin nə vaxt bitdiyini qeyd etmir.",
+        "WRITTEN_OFF": "Kredit silinib, lakin bu, öhdəlikləri bitirmir."
+      },
+      "retention": {
+        "active": "Saxlanılır",
+        "extension": "Uzadılma səbəbi",
+        "extensions": {
+          "AUDIT": "Audit",
+          "LITIGATION": "Məhkəmə çəkişməsi",
+          "PROCEEDING": "İcraat"
+        },
+        "legalHold": "Aktiv hüquqi saxlama",
+        "notStarted": "Başlanmayıb",
+        "periodEnded": "Minimum müddət bitib",
+        "retainUntil": "Saxlanma tarixi",
+        "rule": "Fayl kredit öhdəlikləri bitdikdən sonra {{years}} il saxlanılır.",
+        "terminatedOn": "Öhdəliklərin bitməsi",
+        "title": "Faylın saxlanması"
+      },
+      "title": "Bu müraciətin tənzimləyici qaydaları"
+    },
+    "stageRules": {
+      "attention": "Heç bir müraciət 10 gündən çox diqqətsiz qalmamalıdır.",
+      "commitments": "Öhdəliklər gəlirin 30%-nə çatarsa, müraciət dayandırılır və müştəriyə əmanət və ya investisiya təklif olunur.",
+      "complete": "Bütün məcburi filtrlər yerinə yetirildikdə və 4 blokun balı olduqda mərhələ tamamlanır.",
+      "title": "3-cü mərhələnin qaydaları"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Kredit bürosu sorğulanıb",
+      "SCORE_EVALUATION": "Balın qiymətləndirilməsi",
+      "PROPOSAL": "Təklif",
+      "CONFIRMATION": "Təsdiq"
     }
   },
   "cashExchange": {

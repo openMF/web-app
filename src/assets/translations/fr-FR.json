@@ -935,7 +935,8 @@
       "evidenceReference": "Référence de la preuve",
       "evidenceSource": "Source de la preuve",
       "lastUpdatedOn": "Dernière mise à jour",
-      "occurredOn": "Date de la preuve"
+      "occurredOn": "Date de la preuve",
+      "notRecorded": "Non enregistré"
     },
     "actions": {
       "account": "Détails du compte",
@@ -1018,7 +1019,9 @@
         "stalled": "Bloqués depuis plus de {{days}} jours",
         "unknownAging": "{{count}} demandes à ancienneté inconnue ne sont pas comptées comme dans les délais.",
         "scoreDistribution": "Répartition des scores",
-        "slaCompliance": "Respect du SLA"
+        "slaCompliance": "Respect du SLA",
+        "attentionNote": "{{within}} demandes sur {{measured}} ont eu une action au cours des {{days}} derniers jours",
+        "attentionRule": "Règle d’attention des dix jours"
       },
       "loading": "Chargement du tableau de bord d'octroi...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Ces éléments doivent être complétés avant que l'étape puisse se terminer.",
       "noModel": "Le serveur ne publie pas d'exigences pour cette étape.",
       "none": "Aucune exigence obligatoire en attente n'est signalée pour cette étape.",
-      "title": "Exigences en attente"
+      "title": "Exigences en attente",
+      "since": "depuis le {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Contrôles obligatoires en attente",
       "statementMonths": "{{received}} mois reçus · {{required}} requis",
       "paused": "Demande en pause",
-      "capacityPause": "Les engagements représentent au moins 30 % des revenus."
+      "capacityPause": "Les engagements représentent au moins 30 % des revenus.",
+      "blocks": "Blocs évalués",
+      "columns": {
+        "component": "Composant",
+        "evidence": "Règle et preuve",
+        "points": "Points",
+        "status": "Statut"
+      },
+      "filters": "Contrôles obligatoires satisfaits",
+      "offerRecorded": "Une offre d’épargne ou d’investissement a été enregistrée pour le client le {{date}}. Elle n’ouvre pas de compte.",
+      "provisional": "Points provisoires",
+      "recordedValue": "Valeur enregistrée : {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Pire retard sur 12 mois : 1 = 40 · 2 = 30 · 3 = 10 · plus de 3 = 0",
+        "IDENTITY": "INE validée par vision, MRZ et RENAPO",
+        "INFORMATIVE": "Informatif : n’ajoute pas de points et ne bloque pas l’étape",
+        "LEGAL_DOCUMENTATION": "Acte constitutif, pouvoirs et RPC. Uniquement pour les personnes morales",
+        "PAYMENT_CAPACITY": "Paiement ÷ (30 % des revenus − engagements) : moins de 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · plus de 89 % = 0",
+        "SAT": "Avis positif = 5 · négatif = 0",
+        "SYNTAGE": "10 = 15 · 8 à moins de 10 = 10 · 7 à moins de 8 = 5 · moins de 7 = 0"
+      }
     },
     "staff": {
       "none": "Aucun agent de crédit n'est attribué.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "Décision LCB/FT",
       "onboardingApproval": "Approbation de l’inscription",
       "committeeDecision": "Décision du comité",
-      "auditTitle": "Journal d’audit de l’octroi"
+      "auditTitle": "Journal d’audit de l’octroi",
+      "emptyFilter": "Aucun événement ne correspond à ce filtre.",
+      "filters": {
+        "all": "Tous les événements",
+        "human": "Décisions humaines",
+        "label": "Filtrer la chronologie",
+        "stage": "Étape {{number}}"
+      },
+      "historyTitle": "Chronologie Twenty CRM et Mifos X",
+      "more": "Afficher les événements plus anciens",
+      "recordedEvent": "Événement enregistré"
     },
     "tracker": {
       "label": "Processus d'octroi",
-      "viewing": "Étape sélectionnée"
+      "viewing": "Étape sélectionnée",
+      "days": "{{days}} j",
+      "position": "Étape {{number}} sur {{total}} · {{stage}}",
+      "scoringDepartment": "Système et Origination"
     },
     "unavailable": "Non disponible",
     "unknownStage": "Étape non reconnue",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Le décaissement du prêt dans Mifos X.",
         "RECOVERY": "Les remboursements et la clôture du prêt dans Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Évaluation en attente",
+      "label": "Points nécessitant une attention",
+      "regulatory": "Informations réglementaires manquantes",
+      "regulatoryNote": "Consultez les règles réglementaires de cette demande pour savoir ce qui manque.",
+      "secured": "Avec les points déjà obtenus, le résultat sera {{outcome}}, quels que soient les points des blocs en attente.",
+      "staleNote": "Les données de Twenty CRM datent de plus d’une minute et peuvent avoir changé."
+    },
+    "application": {
+      "idHash": "idHash (masqué)",
+      "previousLoan": "Prêt précédent",
+      "submittedOn": "Date de la demande",
+      "type": "Type de demande",
+      "types": {
+        "NEW": "Nouveau",
+        "RENEWAL": "Renouvellement",
+        "RESTRUCTURING": "Restructuration"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Autorisée par",
+      "blockWaits": "Ce bloc est évalué avec la consultation actualisée.",
+      "consultedOn": "Dernière consultation",
+      "departmentAction": "L’Origination doit autoriser une nouvelle consultation.",
+      "missingAuthorization": "Autorisation manquante",
+      "missingConsultation": "Consultation manquante",
+      "officerAction": "{{officer}} doit autoriser une nouvelle consultation.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "La date de la demande n’est pas communiquée, la consultation ne peut donc pas être vérifiée.",
+        "APPLICATION_TYPE_UNKNOWN": "Le type de demande n’est pas communiqué, on ne sait donc pas si cette règle s’applique.",
+        "AUTHORIZATION_NOT_RECORDED": "La consultation n’a pas d’autorisation enregistrée.",
+        "CONSULTED_BEFORE_APPLICATION": "La dernière consultation est antérieure à cette demande.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "La dernière consultation concerne une autre demande.",
+        "NO_CONSULTATION": "Aucune consultation n’est enregistrée pour cette demande."
+      },
+      "rule": "Les renouvellements et restructurations exigent une consultation du bureau de crédit effectuée et autorisée après la demande. Sans elle, la demande ne passe pas à l’étape Proposition.",
+      "title": "Bureau de crédit actualisé"
+    },
+    "fileIndex": {
+      "accessLog": "Historique des consultations",
+      "audited": "Lorsque l’index peut être consulté, votre utilisateur, votre rôle et l’heure sont enregistrés.",
+      "complete": "Complet à ce jour",
+      "counts": "{{indexed}} documents requis indexés sur {{required}}",
+      "custodian": "Dépositaire",
+      "description": "Système, identifiant externe et dépositaire de chaque document de cette demande. Il ne contient ni documents ni données personnelles.",
+      "document": "Document",
+      "documents": {
+        "BUREAU_CONSULTATION": "Consultation du bureau de crédit",
+        "IDENTIFICATION": "Pièce d’identité officielle",
+        "NATIVE_LOAN": "Compte de prêt dans Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Analyse de la capacité de paiement",
+        "PREVIOUS_LOAN": "Prêt à renouveler ou à restructurer",
+        "PROOF_OF_ADDRESS": "Justificatif de domicile",
+        "SAT_OPINION": "Avis de conformité du SAT",
+        "SIGNED_CONTRACT": "Contrat signé",
+        "TAX_CERTIFICATE": "Attestation de situation fiscale",
+        "VERIFICATION_VISIT": "Visite de vérification ou preuve à distance"
+      },
+      "error": "L’index du dossier n’a pas pu être ouvert. Veuillez réessayer.",
+      "externalId": "Identifiant externe",
+      "forbidden": "Vous n’avez pas l’autorisation d’ouvrir l’index du dossier.",
+      "hide": "Fermer l’index du dossier",
+      "loading": "Ouverture de l’index du dossier...",
+      "missing": "Manquants à ce jour : {{count}}",
+      "open": "Ouvrir l’index du dossier",
+      "repository": "Référentiel",
+      "statuses": {
+        "INDEXED": "Indexé",
+        "MISSING": "Manquant",
+        "NOT_YET_REQUIRED": "Pas encore requis"
+      },
+      "system": "Système",
+      "title": "Index du dossier",
+      "unavailable": "L’index du dossier n’est pas disponible sur ce serveur.",
+      "unknown": "Les systèmes sources ne communiquent pas le dossier de cette demande, il ne peut donc pas être vérifié.",
+      "unknownDocument": "Autre document"
+    },
+    "projection": {
+      "guaranteed": "Acquis : {{outcome}}",
+      "notFinal": "Il s’agit d’une projection, pas du score final.",
+      "paused": "La demande est suspendue, aucun résultat n’est donc projeté.",
+      "pending": "Dépend de",
+      "points": "{{points}} points",
+      "provisional": "Hypothétique : un contrôle obligatoire est encore en attente, ces points ne sont donc pas officiels.",
+      "scale": "Score possible de {{min}} à {{max}} sur {{total}}",
+      "scenarios": "Scénarios des blocs en attente",
+      "title": "Résultat projeté",
+      "unavailable": "Le serveur ne communique pas de projection pour cette demande."
+    },
+    "regulatory": {
+      "blocksProposal": "Bloque la Proposition",
+      "blocksWon": "Bloque le statut Gagné",
+      "c0441": {
+        "eventDate": "Date de l’événement du crédit",
+        "rule": "Crédit commercial aux personnes morales accordé, renouvelé ou restructuré à partir du {{date}}. Il n’ajoute aucun point au score ; sans données complètes, la demande n’atteint pas le statut Gagné.",
+        "title": "Données C-0441"
+      },
+      "incomplete": "Incomplet",
+      "microcredit": {
+        "rule": "Un dossier de microcrédit exige l’analyse de la capacité de paiement, la consultation du bureau de crédit et une visite de vérification ou la preuve à distance de la disposition 4 Bis.",
+        "title": "Dossier de microcrédit"
+      },
+      "notYetApplicable": "Pas encore applicable",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Le prêt est trop-payé et un solde reste dû au client.",
+        "BEFORE_EFFECTIVE_DATE": "L’événement du crédit est antérieur à l’entrée en vigueur de la règle.",
+        "CREDIT_CLASS": "Ce n’est pas un crédit commercial.",
+        "CREDIT_CLASS_UNKNOWN": "La classification du crédit n’est pas communiquée.",
+        "CUSTOMER_PROFILE": "Le client n’est pas une personne morale.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Le profil du client n’est pas communiqué.",
+        "DATA_INCOMPLETE": "Les données C-0441 du client ne sont pas complètes.",
+        "DATA_STATUS_UNKNOWN": "Il n’est pas indiqué si les données C-0441 sont complètes.",
+        "EVENT_DATE_UNKNOWN": "La date de l’événement du crédit n’est pas communiquée.",
+        "LEGAL_HOLD_UNKNOWN": "La durée minimale est écoulée, mais il n’est pas indiqué si une conservation légale est active.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Il n’est pas indiqué s’il s’agit d’un microcrédit.",
+        "NO_CREDIT_GRANTED": "Aucun crédit n’a été accordé.",
+        "NO_LOAN": "Le crédit n’existe pas encore dans Mifos X.",
+        "OBLIGATIONS_OUTSTANDING": "Le crédit a encore des obligations à régler.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "La date communiquée par la source est antérieure au minimum légal, le minimum est donc appliqué.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X n’enregistre pas la fin des obligations.",
+        "WRITTEN_OFF": "Le prêt a été passé en perte, ce qui ne met pas fin aux obligations."
+      },
+      "retention": {
+        "active": "En conservation",
+        "extension": "Motif de la prolongation",
+        "extensions": {
+          "AUDIT": "Audit",
+          "LITIGATION": "Litige",
+          "PROCEEDING": "Procédure"
+        },
+        "legalHold": "Conservation légale active",
+        "notStarted": "Non commencée",
+        "periodEnded": "Durée minimale écoulée",
+        "retainUntil": "Conserver jusqu’au",
+        "rule": "Le dossier est conservé {{years}} ans après la fin des obligations du crédit.",
+        "terminatedOn": "Fin des obligations",
+        "title": "Conservation du dossier"
+      },
+      "title": "Règles réglementaires de cette demande"
+    },
+    "stageRules": {
+      "attention": "Aucune demande ne devrait rester plus de 10 jours sans attention.",
+      "commitments": "Si les engagements atteignent 30 % des revenus, la demande est suspendue et une offre d’épargne ou d’investissement est proposée au client.",
+      "complete": "L’étape est terminée lorsque tous les contrôles obligatoires sont satisfaits et que les 4 blocs ont des points.",
+      "title": "Règles de l’étape 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Bureau de crédit consulté",
+      "SCORE_EVALUATION": "Évaluation du score",
+      "PROPOSAL": "Proposition",
+      "CONFIRMATION": "Confirmation"
     }
   },
   "acquisition": {

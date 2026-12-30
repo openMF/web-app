@@ -1,0 +1,107 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.panel-header,
+.open-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.panel-header {
+  justify-content: space-between;
+}
+
+.panel-header h3,
+.open-index .note {
+  margin: 0;
+}
+
+.counts {
+  margin: 8px 0 16px;
+}
+
+.details-message {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+table {
+  margin-top: 16px;
+  background: transparent;
+}
+
+th,
+td {
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+
+td .note {
+  display: block;
+  margin: 0;
+}
+
+.external-id {
+  font-family: monospace;
+}
+
+.access-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.access-log li {
+  padding: 8px 0;
+  border-top: 1px solid var(--origination-border);
+}
+
+.access-log .note {
+  display: block;
+  margin: 0;
+}
+
+/* Every document becomes a block of labelled values. The header row stays available to screen readers. */
+@media (width <= 959px) {
+  table,
+  tbody,
+  .mat-mdc-row,
+  td {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mat-mdc-row {
+    height: auto;
+    padding: 8px 0;
+    border-top: 1px solid var(--origination-border);
+  }
+
+  .mat-mdc-cell {
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .mat-mdc-cell[data-label]::before {
+    display: block;
+    color: var(--origination-muted);
+    font-size: 0.75rem;
+    content: attr(data-label);
+  }
+}

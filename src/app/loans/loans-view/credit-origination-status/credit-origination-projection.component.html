@@ -1,0 +1,103 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="origination-projection-title" class="projection-card">
+  <mat-card-content>
+    <h3 id="origination-projection-title">{{ 'creditOrigination.projection.title' | translate }}</h3>
+    @if (projection(); as current) {
+      <div class="range">
+        <strong class="metric">
+          @if (current.minimumPoints === current.maximumPoints) {
+            {{ current.minimumPoints }}
+          } @else {
+            {{ current.minimumPoints }}–{{ current.maximumPoints }}
+          }
+          <span class="range-total">/ {{ score().maxPoints }}</span>
+        </strong>
+        @if (current.guaranteedOutcome; as outcome) {
+          @if (!current.provisional) {
+            <span class="pill" [class]="statusClass(outcome)">{{
+              'creditOrigination.projection.guaranteed' | translate: { outcome: (outcomeLabels[outcome] | translate) }
+            }}</span>
+          }
+        }
+      </div>
+      <p class="note">
+        {{
+          (current.provisional ? 'creditOrigination.projection.provisional' : 'creditOrigination.projection.notFinal')
+            | translate
+        }}
+      </p>
+
+      <div
+        class="scale"
+        role="img"
+        [attr.aria-label]="
+          'creditOrigination.projection.scale'
+            | translate: { min: current.minimumPoints, max: current.maximumPoints, total: score().maxPoints }
+        "
+      >
+        <div class="scale-track">
+          @for (band of bands; track band.from) {
+            <span
+              class="scale-band"
+              [class]="'co-status-' + band.status"
+              [style.inset-inline-start.%]="band.from"
+              [style.width.%]="band.to - band.from"
+            ></span>
+          }
+          <span
+            class="scale-range"
+            [style.inset-inline-start.%]="current.minimumPoints"
+            [style.width.%]="current.maximumPoints - current.minimumPoints"
+          ></span>
+        </div>
+        @for (mark of marks; track mark) {
+          <span class="scale-mark" [style.inset-inline-start.%]="mark">{{ mark }}</span>
+        }
+      </div>
+
+      @if (current.pendingComponents.length) {
+        <p class="depends-on">
+          <strong>{{ 'creditOrigination.projection.pending' | translate }}</strong>
+          @for (component of current.pendingComponents; track component) {
+            <span class="pill co-status-pending">{{ componentLabel(component) | translate }}</span>
+          }
+        </p>
+      }
+
+      @if (scenarios().length) {
+        <h4 id="origination-scenarios">{{ 'creditOrigination.projection.scenarios' | translate }}</h4>
+        <ul class="scenarios" aria-labelledby="origination-scenarios">
+          @for (scenario of scenarios(); track $index) {
+            <li>
+              <div>
+                <strong>{{ 'creditOrigination.projection.points' | translate: { points: scenario.points } }}</strong>
+                <span class="note">
+                  @for (block of scenario.blocks; track block.component) {
+                    @if (!$first) {
+                      ·
+                    }
+                    {{ componentLabel(block.component) | translate }} +{{ block.points }}
+                  }
+                </span>
+              </div>
+              <span class="pill" [class]="statusClass(scenario.outcome)">{{
+                outcomeLabels[scenario.outcome] | translate
+              }}</span>
+            </li>
+          }
+        </ul>
+      }
+    } @else if (score().state === 'PAUSED') {
+      <p class="note">{{ 'creditOrigination.projection.paused' | translate }}</p>
+    } @else {
+      <p class="unavailable-note">{{ 'creditOrigination.projection.unavailable' | translate }}</p>
+    }
+  </mat-card-content>
+</mat-card>

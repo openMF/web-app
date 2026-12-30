@@ -115,6 +115,21 @@ describe('LoansService - Working Capital transaction template', () => {
     req.flush({});
   });
 
+  it('opens the audited file index by loan or by CRM Application ID, always from the server', () => {
+    service.getCreditOriginationFileIndex(87).subscribe();
+    service.getCreditProspectFileIndex('CRM 42/A').subscribe();
+    for (const url of [
+      '/v2/credit-applications/87/origination-board/file-index',
+      '/v2/credit-applications/prospects/CRM%2042%2FA/origination-board/file-index'
+    ]) {
+      const req = httpMock.expectOne(url);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+      req.flush({});
+    }
+  });
+
   it('omits unselected dashboard filters and sends the default paging', () => {
     service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');

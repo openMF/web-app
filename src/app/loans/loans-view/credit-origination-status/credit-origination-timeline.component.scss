@@ -1,0 +1,71 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional units keep responsive grid columns within the shell. */
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-header h3 {
+  margin: 0;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--origination-border);
+}
+
+.timeline .note {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.timeline .pill {
+  margin-inline-start: 8px;
+}
+
+.timeline-dot {
+  flex: 0 0 12px;
+  height: 12px;
+  margin-top: 4px;
+  border: 2px solid var(--origination-primary);
+  border-radius: 50%;
+}
+
+.timeline-dot.human {
+  border-color: var(--origination-success);
+  background: var(--origination-success);
+}
+
+@media (width <= 959px) {
+  .timeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Only between two parts, whichever of them the event has.
+.entry-parts > span + span::before {
+  content: ' · ';
+}

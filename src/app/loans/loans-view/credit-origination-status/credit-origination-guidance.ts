@@ -20,6 +20,8 @@ export type CreditOriginationWorkflow = 'client' | 'documents' | 'account' | 'tr
 export interface CreditOriginationStageGuidance {
   /** Responsible party from the v1.3 specification; never an assignment recorded on the application. */
   department: string;
+  /** Shorter form for the stage tracker, when the full one does not fit under a stage. */
+  shortDepartment?: string;
   /** General specification guidance; never a verified list of what is missing. */
   guidance: string;
   /** The records or events the backend reads to report this stage. */
@@ -46,6 +48,7 @@ const STAGE_GUIDANCE: Record<string, CreditOriginationStageGuidance> = {
   },
   PARAMETRIC_SCORE: {
     department: extract('creditOrigination.guidance.departments.PARAMETRIC_SCORE'),
+    shortDepartment: extract('creditOrigination.tracker.scoringDepartment'),
     guidance: extract('creditOrigination.guidance.steps.PARAMETRIC_SCORE'),
     recordedBy: extract('creditOrigination.guidance.recordedBy.PARAMETRIC_SCORE'),
     workflow: null

@@ -65,7 +65,7 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
 import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
 
 /** Origination screens show their own error states, keep shared session cleanup and always read current data. */
-function localCreditOriginationContext(): HttpContext {
+export function localCreditOriginationContext(): HttpContext {
   return new HttpContext()
     .set(HANDLE_HTTP_ERROR_LOCALLY, true)
     .set(HANDLE_SESSION_EXPIRY, true)
@@ -107,6 +107,28 @@ export class LoansService {
     return this.http.get<unknown>(
       `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board`,
       { context: context ?? localCreditOriginationContext() }
+    );
+  }
+
+  /**
+   * Opens the file index of a loan application. The backend records every successful read in the access history,
+   * so it is called only when the user asks for it.
+   * @param creditApplicationId Fineract loan application identifier.
+   */
+  getCreditOriginationFileIndex(creditApplicationId: number): Observable<unknown> {
+    return this.http.get<unknown>(`/v2/credit-applications/${creditApplicationId}/origination-board/file-index`, {
+      context: localCreditOriginationContext()
+    });
+  }
+
+  /**
+   * Opens the file index of a Twenty CRM application without a loan; also recorded in the access history.
+   * @param applicationId CRM Application ID, never a Fineract loan identifier.
+   */
+  getCreditProspectFileIndex(applicationId: string): Observable<unknown> {
+    return this.http.get<unknown>(
+      `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board/file-index`,
+      { context: localCreditOriginationContext() }
     );
   }
 

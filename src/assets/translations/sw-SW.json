@@ -935,7 +935,8 @@
       "evidenceReference": "Rejea ya ushahidi",
       "evidenceSource": "Chanzo cha ushahidi",
       "lastUpdatedOn": "Ilisasishwa mwisho",
-      "occurredOn": "Tarehe ya ushahidi"
+      "occurredOn": "Tarehe ya ushahidi",
+      "notRecorded": "Haijarekodiwa"
     },
     "actions": {
       "account": "Maelezo ya akaunti",
@@ -1018,7 +1019,9 @@
         "stalled": "Wamekwama zaidi ya siku {{days}}",
         "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati.",
         "scoreDistribution": "Mgawanyo wa alama",
-        "slaCompliance": "Uzingatiaji wa SLA"
+        "slaCompliance": "Uzingatiaji wa SLA",
+        "attentionNote": "Maombi {{within}} kati ya {{measured}} yalikuwa na hatua katika siku {{days}} zilizopita",
+        "attentionRule": "Kanuni ya siku kumi ya ushughulikiaji"
       },
       "loading": "Inapakia dashibodi ya utoaji wa mikopo...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Haya lazima yakamilishwe kabla hatua haijakamilika.",
       "noModel": "Seva haichapishi mahitaji ya hatua hii.",
       "none": "Hakuna mahitaji ya lazima yanayosubiri yaliyoripotiwa kwa hatua hii.",
-      "title": "Mahitaji yanayosubiri"
+      "title": "Mahitaji yanayosubiri",
+      "since": "tangu {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Ukaguzi wa lazima unasubiriwa",
       "statementMonths": "Miezi {{received}} imepokelewa · {{required}} inahitajika",
       "paused": "Ombi limesitishwa",
-      "capacityPause": "Madeni yanachukua angalau asilimia 30 ya mapato."
+      "capacityPause": "Madeni yanachukua angalau asilimia 30 ya mapato.",
+      "blocks": "Sehemu zilizotathminiwa",
+      "columns": {
+        "component": "Kipengele",
+        "evidence": "Kanuni na ushahidi",
+        "points": "Alama",
+        "status": "Hali"
+      },
+      "filters": "Ukaguzi wa lazima uliotimizwa",
+      "offerRecorded": "Ofa ya akiba au uwekezaji kwa mteja ilirekodiwa tarehe {{date}}. Haifungui akaunti.",
+      "provisional": "Alama za muda",
+      "recordedValue": "Thamani iliyorekodiwa: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Ucheleweshaji mbaya zaidi katika miezi 12: 1 = 40 · 2 = 30 · 3 = 10 · zaidi ya 3 = 0",
+        "IDENTITY": "INE imethibitishwa kwa picha, MRZ na RENAPO",
+        "INFORMATIVE": "Ya taarifa: haiongezi alama wala haisimamishi hatua",
+        "LEGAL_DOCUMENTATION": "Hati ya kuanzishwa, mamlaka na RPC. Kwa taasisi za kisheria pekee",
+        "PAYMENT_CAPACITY": "Malipo ÷ (30% ya mapato − ahadi): chini ya 50% = 40 · 50–69% = 30 · 70–89% = 15 · zaidi ya 89% = 0",
+        "SAT": "Maoni chanya = 5 · hasi = 0",
+        "SYNTAGE": "10 = 15 · 8 hadi chini ya 10 = 10 · 7 hadi chini ya 8 = 5 · chini ya 7 = 0"
+      }
     },
     "staff": {
       "none": "Hakuna afisa wa mikopo aliyepangiwa.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "Uamuzi wa AML/CFT",
       "onboardingApproval": "Idhini ya usajili",
       "committeeDecision": "Uamuzi wa kamati",
-      "auditTitle": "Historia ya ukaguzi wa maombi ya mkopo"
+      "auditTitle": "Historia ya ukaguzi wa maombi ya mkopo",
+      "emptyFilter": "Hakuna tukio linalolingana na kichujio hiki.",
+      "filters": {
+        "all": "Matukio yote",
+        "human": "Maamuzi ya binadamu",
+        "label": "Chuja mfuatano wa matukio",
+        "stage": "Hatua ya {{number}}"
+      },
+      "historyTitle": "Mfuatano wa matukio wa Twenty CRM na Mifos X",
+      "more": "Onyesha matukio ya zamani",
+      "recordedEvent": "Tukio lililorekodiwa"
     },
     "tracker": {
       "label": "Mtiririko wa utoaji",
-      "viewing": "Hatua iliyochaguliwa"
+      "viewing": "Hatua iliyochaguliwa",
+      "days": "Siku {{days}}",
+      "position": "Hatua ya {{number}} kati ya {{total}} · {{stage}}",
+      "scoringDepartment": "Mfumo na Uanzishaji"
     },
     "unavailable": "Haipatikani",
     "unknownStage": "Hatua isiyotambulika",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Utoaji wa mkopo katika Mifos X.",
         "RECOVERY": "Marejesho na kufungwa kwa mkopo katika Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Tathmini inasubiri",
+      "label": "Mambo yanayohitaji kushughulikiwa",
+      "regulatory": "Taarifa za udhibiti hazipo",
+      "regulatoryNote": "Angalia kanuni za udhibiti za ombi hili ili kujua kinachokosekana.",
+      "secured": "Kwa alama zilizopatikana tayari, matokeo yatakuwa {{outcome}} bila kujali alama za sehemu zinazosubiri.",
+      "staleNote": "Data ya Twenty CRM ina zaidi ya dakika moja na huenda imebadilika."
+    },
+    "application": {
+      "idHash": "idHash (imefichwa)",
+      "previousLoan": "Mkopo uliotangulia",
+      "submittedOn": "Tarehe ya ombi",
+      "type": "Aina ya ombi",
+      "types": {
+        "NEW": "Mpya",
+        "RENEWAL": "Uhuishaji",
+        "RESTRUCTURING": "Urekebishaji"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Imeidhinishwa na",
+      "blockWaits": "Sehemu hii inatathminiwa kwa uchunguzi uliosasishwa.",
+      "consultedOn": "Uchunguzi wa mwisho",
+      "departmentAction": "Uanzishaji lazima uidhinishe uchunguzi mpya.",
+      "missingAuthorization": "Idhini haipo",
+      "missingConsultation": "Uchunguzi haupo",
+      "officerAction": "{{officer}} lazima aidhinishe uchunguzi mpya.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Tarehe ya ombi haijaripotiwa, kwa hivyo uchunguzi hauwezi kuthibitishwa.",
+        "APPLICATION_TYPE_UNKNOWN": "Aina ya ombi haijaripotiwa, kwa hivyo haijulikani kama kanuni hii inahusika.",
+        "AUTHORIZATION_NOT_RECORDED": "Uchunguzi hauna idhini iliyorekodiwa.",
+        "CONSULTED_BEFORE_APPLICATION": "Uchunguzi wa mwisho ulifanyika kabla ya ombi hili.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Uchunguzi wa mwisho ni wa ombi lingine.",
+        "NO_CONSULTATION": "Hakuna uchunguzi uliorekodiwa kwa ombi hili."
+      },
+      "rule": "Uhuishaji na urekebishaji unahitaji uchunguzi wa ofisi ya mikopo uliofanywa na kuidhinishwa baada ya ombi. Bila huo, ombi haliendelei hadi Pendekezo.",
+      "title": "Ofisi ya Mikopo iliyosasishwa"
+    },
+    "fileIndex": {
+      "accessLog": "Historia ya ufikiaji",
+      "audited": "Faharasa ya faili inapoweza kusomwa, mtumiaji wako, jukumu lako na saa hurekodiwa.",
+      "complete": "Imekamilika hadi leo",
+      "counts": "Hati {{indexed}} kati ya {{required}} za lazima zimeorodheshwa",
+      "custodian": "Mtunzaji",
+      "description": "Mfumo, kitambulisho cha nje na mtunzaji wa kila hati ya ombi hili. Haina hati wala data binafsi.",
+      "document": "Hati",
+      "documents": {
+        "BUREAU_CONSULTATION": "Uchunguzi wa ofisi ya mikopo",
+        "IDENTIFICATION": "Kitambulisho rasmi",
+        "NATIVE_LOAN": "Akaunti ya mkopo katika Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Uchambuzi wa uwezo wa kulipa",
+        "PREVIOUS_LOAN": "Mkopo wa kuhuishwa au kurekebishwa",
+        "PROOF_OF_ADDRESS": "Uthibitisho wa anwani",
+        "SAT_OPINION": "Maoni ya uzingatiaji ya SAT",
+        "SIGNED_CONTRACT": "Mkataba uliosainiwa",
+        "TAX_CERTIFICATE": "Cheti cha hali ya kodi",
+        "VERIFICATION_VISIT": "Ziara ya uthibitisho au ushahidi wa mbali"
+      },
+      "error": "Faharasa ya faili haikuweza kufunguliwa. Tafadhali jaribu tena.",
+      "externalId": "Kitambulisho cha nje",
+      "forbidden": "Huna ruhusa ya kufungua faharasa ya faili.",
+      "hide": "Funga faharasa ya faili",
+      "loading": "Inafungua faharasa ya faili...",
+      "missing": "Zinazokosekana hadi leo: {{count}}",
+      "open": "Fungua faharasa ya faili",
+      "repository": "Hazina",
+      "statuses": {
+        "INDEXED": "Imeorodheshwa",
+        "MISSING": "Haipo",
+        "NOT_YET_REQUIRED": "Bado haihitajiki"
+      },
+      "system": "Mfumo",
+      "title": "Faharasa ya faili",
+      "unavailable": "Faharasa ya faili haipatikani kwenye seva hii.",
+      "unknown": "Mifumo ya chanzo hairipoti faili ya ombi hili, kwa hivyo haiwezi kuthibitishwa.",
+      "unknownDocument": "Hati nyingine"
+    },
+    "projection": {
+      "guaranteed": "Imehakikishwa: {{outcome}}",
+      "notFinal": "Hili ni kadirio, si alama ya mwisho.",
+      "paused": "Ombi limesitishwa, kwa hivyo hakuna matokeo yanayokadiriwa.",
+      "pending": "Inategemea",
+      "points": "Alama {{points}}",
+      "provisional": "Ya kudhania: ukaguzi wa lazima bado unasubiri, kwa hivyo alama hizi si rasmi.",
+      "scale": "Alama zinazowezekana kutoka {{min}} hadi {{max}} kati ya {{total}}",
+      "scenarios": "Hali za sehemu zinazosubiri",
+      "title": "Matokeo yanayokadiriwa",
+      "unavailable": "Seva hairipoti kadirio la ombi hili."
+    },
+    "regulatory": {
+      "blocksProposal": "Inazuia Pendekezo",
+      "blocksWon": "Inazuia Kushinda",
+      "c0441": {
+        "eventDate": "Tarehe ya tukio la mkopo",
+        "rule": "Mkopo wa kibiashara kwa taasisi za kisheria uliotolewa, kuhuishwa au kurekebishwa kuanzia {{date}}. Hauongezi alama; bila data kamili ombi halifikii hali ya Kushinda.",
+        "title": "Data ya C-0441"
+      },
+      "incomplete": "Haijakamilika",
+      "microcredit": {
+        "rule": "Faili ya mkopo mdogo inahitaji uchambuzi wa uwezo wa kulipa, uchunguzi wa ofisi ya mikopo na ziara ya uthibitisho au ushahidi wa mbali wa Kifungu 4 Bis.",
+        "title": "Faili ya mkopo mdogo"
+      },
+      "notYetApplicable": "Bado haihusiki",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Mkopo umelipwa zaidi na mteja bado anadai salio.",
+        "BEFORE_EFFECTIVE_DATE": "Tukio la mkopo ni la kabla ya kanuni kuanza kutumika.",
+        "CREDIT_CLASS": "Huu si mkopo wa kibiashara.",
+        "CREDIT_CLASS_UNKNOWN": "Uainishaji wa mkopo haujaripotiwa.",
+        "CUSTOMER_PROFILE": "Mteja si taasisi ya kisheria.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Wasifu wa mteja haujaripotiwa.",
+        "DATA_INCOMPLETE": "Data ya C-0441 ya mteja haijakamilika.",
+        "DATA_STATUS_UNKNOWN": "Haijaripotiwa kama data ya C-0441 imekamilika.",
+        "EVENT_DATE_UNKNOWN": "Tarehe ya tukio la mkopo haijaripotiwa.",
+        "LEGAL_HOLD_UNKNOWN": "Muda wa chini umepita, lakini haijaripotiwa kama zuio la kisheria lipo.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Haijaripotiwa kama huu ni mkopo mdogo.",
+        "NO_CREDIT_GRANTED": "Hakuna mkopo uliotolewa.",
+        "NO_LOAN": "Mkopo bado haupo katika Mifos X.",
+        "OBLIGATIONS_OUTSTANDING": "Mkopo bado una majukumu ya kulipwa.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Tarehe iliyoripotiwa na chanzo ni ya kabla ya kiwango cha chini cha kisheria, kwa hivyo kiwango cha chini kinatumika.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X hairekodi majukumu yalipokwisha.",
+        "WRITTEN_OFF": "Mkopo ulifutwa, jambo ambalo halimalizi majukumu."
+      },
+      "retention": {
+        "active": "Inahifadhiwa",
+        "extension": "Sababu ya kuongeza muda",
+        "extensions": {
+          "AUDIT": "Ukaguzi",
+          "LITIGATION": "Kesi mahakamani",
+          "PROCEEDING": "Utaratibu"
+        },
+        "legalHold": "Zuio la kisheria linalotumika",
+        "notStarted": "Haijaanza",
+        "periodEnded": "Muda wa chini umekwisha",
+        "retainUntil": "Hifadhi hadi",
+        "rule": "Faili huhifadhiwa kwa miaka {{years}} baada ya majukumu ya mkopo kwisha.",
+        "terminatedOn": "Mwisho wa majukumu",
+        "title": "Uhifadhi wa faili"
+      },
+      "title": "Kanuni za udhibiti za ombi hili"
+    },
+    "stageRules": {
+      "attention": "Hakuna ombi linalopaswa kukaa zaidi ya siku 10 bila kushughulikiwa.",
+      "commitments": "Ahadi zikifikia 30% ya mapato, ombi husitishwa na mteja hualikwa kwa ofa ya akiba au uwekezaji.",
+      "complete": "Hatua hukamilika wakati ukaguzi wote wa lazima umetimizwa na sehemu 4 zina alama.",
+      "title": "Kanuni za hatua ya 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Ofisi ya Mikopo imeulizwa",
+      "SCORE_EVALUATION": "Tathmini ya alama",
+      "PROPOSAL": "Pendekezo",
+      "CONFIRMATION": "Uthibitisho"
     }
   },
   "acquisition": {

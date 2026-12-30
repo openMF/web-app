@@ -74,11 +74,24 @@
 
       <mat-nav-list>
         <mat-list-item
+          [routerLink]="['/dashboard/origination']"
+          [matTooltipPosition]="tooltipPosition"
+          matTooltip="{{ 'creditOrigination.dashboard.title' | translate }}"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: false }"
+          *mifosxHasPermission="'READ_LOAN'"
+        >
+          <mat-icon matListIcon>
+            <fa-icon icon="chart-line" size="sm"></fa-icon>
+          </mat-icon>
+          <a matLine>{{ 'creditOrigination.dashboard.title' | translate }}</a>
+        </mat-list-item>
+        <mat-list-item
           [routerLink]="['/dashboard']"
           [matTooltipPosition]="tooltipPosition"
           matTooltip="{{ 'tooltips.Dashboard' | translate }}"
           routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
+          [routerLinkActiveOptions]="dashboardActiveOptions"
         >
           <mat-icon matListIcon>
             <fa-icon icon="tachometer-alt" size="sm"></fa-icon>

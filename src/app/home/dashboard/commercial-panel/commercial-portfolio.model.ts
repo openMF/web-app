@@ -150,6 +150,8 @@ export interface PortfolioTimelineEntry {
   timestamp: string | null;
   reason: string | null;
   source: string | null;
+  /** A decision a person recorded, also when this client does not know its type. */
+  humanDecision: boolean;
 }
 
 export interface PortfolioDetail {
@@ -535,14 +537,15 @@ function decisionEntries(value: unknown): PortfolioTimelineEntry[] {
       ? [
           {
             type: decision.type,
-            stage: null,
+            stage: stringOrNull(decision.stage),
             subject: null,
             status: null,
             decision: stringOrNull(decision.decision),
             actor: stringOrNull(decision.responsibleUser),
             timestamp: normalizeTimestamp(decision.decidedAt),
-            reason: null,
-            source: stringOrNull(decision.source)
+            reason: stringOrNull(decision.reason),
+            source: stringOrNull(decision.source),
+            humanDecision: true
           }
         ]
       : []
@@ -585,7 +588,10 @@ export function readPortfolioDetail(value: unknown, row: PortfolioApplication): 
  * Recorded origination history (WEB-1670 BE-01) of the selected application: stage, score-component, Fineract
  * lifecycle and Twenty CRM events plus human decisions, newest first. Score and stages stay on the row.
  */
-export function readPortfolioHistory(value: unknown, row: PortfolioApplication): PortfolioDetail | null {
+export function readPortfolioHistory(
+  value: unknown,
+  row: Pick<PortfolioApplication, 'creditApplicationId' | 'applicationId'>
+): PortfolioDetail | null {
   if (
     !isRecord(value) ||
     !Array.isArray(value.events) ||
@@ -607,7 +613,8 @@ export function readPortfolioHistory(value: unknown, row: PortfolioApplication):
       actor: stringOrNull(event.actorName),
       timestamp: normalizeTimestamp(event.occurredOn),
       reason: stringOrNull(event.reason),
-      source: stringOrNull(event.source)
+      source: stringOrNull(event.source),
+      humanDecision: event.type === 'CRM_HUMAN_DECISION'
     });
   }
   return {

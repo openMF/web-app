@@ -339,6 +339,7 @@ describe('WEB-1670 commercial portfolio contract', () => {
       truncated: false
     };
     expect(readPortfolioHistory(value, row).timeline.map((entry) => entry.type)).toEqual(['CRM_HUMAN_DECISION']);
+    expect(readPortfolioHistory(value, row).timeline[0].humanDecision).toBe(true);
     // A bounded event list may leave the decision out: the summary entry then keeps it visible.
     expect(
       readPortfolioHistory({ ...value, events: [], truncated: true }, row).timeline.map((entry) => entry.type)
