@@ -21,7 +21,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { GroupsService } from '../groups.service';
 import { DataReloadService } from 'app/core/services/data-reload.service';
 import { MatCardMdImage } from '@angular/material/card';
-import { NgClass, LowerCasePipe } from '@angular/common';
+import { NgClass, SlicePipe } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
@@ -30,6 +30,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { MeetingRulePipe } from 'app/shared/meeting-schedule/meeting-rule.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AccountHeaderComponent } from 'app/shared/account-header/account-header.component';
 import { EntityNameComponent } from '../../shared/entity-name/entity-name.component';
@@ -64,7 +65,8 @@ import { formatTabLabel } from 'app/shared/utils/format-tab-label.util';
     RouterLinkActive,
     MatTabNavPanel,
     RouterOutlet,
-    LowerCasePipe,
+    SlicePipe,
+    MeetingRulePipe,
     StatusLookupPipe,
     DateFormatPipe
   ],

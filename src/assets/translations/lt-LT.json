@@ -8334,6 +8334,39 @@
       },
       "defaultHint": "Numatytasis katalogo lygis: atitikties skyrius šiam įrašui lygio nenustatė."
     },
+    "meetingSchedule": {
+      "monthlyType": "Kartojasi kas mėnesį",
+      "onDay": "Mėnesio diena",
+      "onWeekday": "Savaitės diena",
+      "lastDay": "Paskutinė mėnesio diena",
+      "dayHint": "29–31 dienos siūlomos, kai pradžios data yra tą dieną.",
+      "week": "Mėnesio savaitė",
+      "meetingTime": "Susitikimo laikas",
+      "nextDates": "Artimiausios susitikimų datos",
+      "skipsMonths": "Mėnesiais, kuriuose nėra {{day}} dienos, susitikimo nebus. Kad susitiktumėte kas mėnesį, pasirinkite ankstesnę arba paskutinę mėnesio dieną.",
+      "startDayTooLate": "Pasirinkus šį variantą, susitikimai būtų neteisingomis datomis, jei pradžios data yra po 28 dienos. Pasirinkite pradžios datą nuo 1 iki 28 mėnesio dienos.",
+      "weeks": {
+        "first": "1-asis",
+        "second": "2-asis",
+        "third": "3-iasis",
+        "fourth": "4-asis",
+        "last": "paskutinis"
+      },
+      "rules": {
+        "daily": "Kasdien",
+        "everyDays": "Kas {{interval}} d.",
+        "weekly": "Kas savaitę: {{weekday}}",
+        "everyWeeks": "Kas {{interval}} sav.: {{weekday}}",
+        "monthlyDay": "Kas mėnesį: {{day}} diena",
+        "everyMonthsDay": "Kas {{interval}} mėn.: {{day}} diena",
+        "monthlyLastDay": "Kas mėnesį: paskutinė diena",
+        "everyMonthsLastDay": "Kas {{interval}} mėn.: paskutinė diena",
+        "monthlyWeekday": "Kas mėnesį: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Kas {{interval}} mėn.: {{week}} {{weekday}}",
+        "yearly": "Kasmet: {{date}}",
+        "everyYears": "Kas {{interval}} m.: {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Sumažinti: {{label}}",
       "increase": "Padidinti: {{label}}"

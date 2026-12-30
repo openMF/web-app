@@ -8334,6 +8334,39 @@
       },
       "defaultHint": "सूचीको पूर्वनिर्धारित स्तर: अनुपालन विभागले यस प्रविष्टिको स्तर तोकेको छैन।"
     },
+    "meetingSchedule": {
+      "monthlyType": "हरेक महिना दोहोरिने आधार",
+      "onDay": "महिनाको दिन",
+      "onWeekday": "हप्ताको बार",
+      "lastDay": "महिनाको अन्तिम दिन",
+      "dayHint": "सुरु मिति २९ देखि ३१ मा परेमा मात्र त्यो दिन छान्न सकिन्छ।",
+      "week": "महिनाको हप्ता",
+      "meetingTime": "बैठक समय",
+      "nextDates": "आगामी बैठक मितिहरू",
+      "skipsMonths": "{{day}} गते नभएका महिनामा बैठक हुने छैन। हरेक महिना बैठक गर्न अघिल्लो दिन वा महिनाको अन्तिम दिन छान्नुहोस्।",
+      "startDayTooLate": "यो छनोटमा सुरु मिति २८ पछि भएमा बैठकहरू गलत मितिमा पर्छन्। महिनाको १ देखि २८ बीचको सुरु मिति छान्नुहोस्।",
+      "weeks": {
+        "first": "पहिलो",
+        "second": "दोस्रो",
+        "third": "तेस्रो",
+        "fourth": "चौथो",
+        "last": "अन्तिम"
+      },
+      "rules": {
+        "daily": "हरेक दिन",
+        "everyDays": "हरेक {{interval}} दिनमा",
+        "weekly": "हरेक हप्ता {{weekday}}",
+        "everyWeeks": "हरेक {{interval}} हप्तामा {{weekday}}",
+        "monthlyDay": "हरेक महिनाको {{day}} गते",
+        "everyMonthsDay": "हरेक {{interval}} महिनामा {{day}} गते",
+        "monthlyLastDay": "हरेक महिनाको अन्तिम दिन",
+        "everyMonthsLastDay": "हरेक {{interval}} महिनामा अन्तिम दिन",
+        "monthlyWeekday": "हरेक महिनाको {{week}} {{weekday}}",
+        "everyMonthsWeekday": "हरेक {{interval}} महिनामा {{week}} {{weekday}}",
+        "yearly": "हरेक वर्ष {{date}}",
+        "everyYears": "हरेक {{interval}} वर्षमा {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "{{label}} घटाउनुहोस्",
       "increase": "{{label}} बढाउनुहोस्"

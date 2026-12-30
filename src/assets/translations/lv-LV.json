@@ -8334,6 +8334,39 @@
       },
       "defaultHint": "Kataloga noklusējuma līmenis: atbilstības nodaļa šim ierakstam līmeni nav noteikusi."
     },
+    "meetingSchedule": {
+      "monthlyType": "Atkārtojas katru mēnesi",
+      "onDay": "Mēneša diena",
+      "onWeekday": "Nedēļas diena",
+      "lastDay": "Mēneša pēdējā diena",
+      "dayHint": "29.–31. datums ir pieejams, ja sākuma datums ir šajā dienā.",
+      "week": "Mēneša nedēļa",
+      "meetingTime": "Sanāksmes laiks",
+      "nextDates": "Nākamie sanāksmju datumi",
+      "skipsMonths": "Mēnešos bez {{day}}. datuma sanāksmes nebūs. Lai tiktos katru mēnesi, izvēlieties agrāku dienu vai mēneša pēdējo dienu.",
+      "startDayTooLate": "Ar šo izvēli sanāksmes notiktu nepareizos datumos, ja sākuma datums ir pēc 28. datuma. Izvēlieties sākuma datumu no 1. līdz 28. datumam.",
+      "weeks": {
+        "first": "1.",
+        "second": "2.",
+        "third": "3.",
+        "fourth": "4.",
+        "last": "pēdējā"
+      },
+      "rules": {
+        "daily": "Katru dienu",
+        "everyDays": "Ik pēc {{interval}} dienām",
+        "weekly": "Katru nedēļu: {{weekday}}",
+        "everyWeeks": "Ik pēc {{interval}} nedēļām: {{weekday}}",
+        "monthlyDay": "Katru mēnesi: {{day}}. datumā",
+        "everyMonthsDay": "Ik pēc {{interval}} mēnešiem: {{day}}. datumā",
+        "monthlyLastDay": "Katru mēnesi: pēdējā dienā",
+        "everyMonthsLastDay": "Ik pēc {{interval}} mēnešiem: pēdējā dienā",
+        "monthlyWeekday": "Katru mēnesi: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Ik pēc {{interval}} mēnešiem: {{week}} {{weekday}}",
+        "yearly": "Katru gadu: {{date}}",
+        "everyYears": "Ik pēc {{interval}} gadiem: {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Samazināt: {{label}}",
       "increase": "Palielināt: {{label}}"
