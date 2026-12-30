@@ -409,6 +409,10 @@ test('works in Mexican Spanish on a phone', async ({ page }, testInfo) => {
   await expect(row).toContainText('Pendiente de autorizador');
   const box = (await row.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await expect(page.getByRole('columnheader')).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Ordenar por' }).click();
+  await page.getByRole('option', { name: 'Monto' }).click();
+  await expect(page).toHaveURL(/sort=amount&order=desc/);
   await testInfo.attach('phone', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
   await row.getByRole('link', { name: 'LOT-20261228-000001', exact: true }).click();
   await expect(page.getByText('Su decisión no envía nada al banco.')).toBeVisible();

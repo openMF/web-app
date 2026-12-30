@@ -175,6 +175,26 @@ describe('AuthorizationInboxComponent', () => {
     );
   });
 
+  it('sorts without the headers, which a narrow screen does not show', async () => {
+    await open('?page=1');
+    params({ totalFilteredRecords: 60, pageItems: [rawRequest()] });
+    const choose = async (index: number, name: string) => {
+      screen.element.querySelectorAll<HTMLElement>('.sort mat-select')[index].click();
+      await screen.settle();
+      const options = Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
+      options.find((option) => option.textContent!.trim() === name)!.click();
+      await screen.settle();
+    };
+
+    await choose(0, 'Amount');
+    expect(params({ totalFilteredRecords: 60, pageItems: [rawRequest()] })).toContain(
+      'offset=0&limit=25&orderBy=amount&sortOrder=DESC'
+    );
+    await choose(1, 'Ascending');
+    expect(params({ totalFilteredRecords: 60, pageItems: [rawRequest()] })).toContain('orderBy=amount&sortOrder=ASC');
+    expect(screen.element.querySelector('.mat-column-amount')!.getAttribute('aria-sort')).toBe('ascending');
+  });
+
   it('goes back to the last page when the current one is empty', async () => {
     await open('?page=3');
     params({ totalFilteredRecords: 26, pageItems: [] });
@@ -213,6 +233,85 @@ describe('AuthorizationInboxComponent', () => {
 
     expect(params()).toBe('status=PENDING_CHECKER&offset=0&limit=25&orderBy=submittedAt&sortOrder=DESC');
     expect(screen.url).toBe('/organization/treasury/authorizations');
+  });
+
+  it.each([
+    [
+      'reference',
+      'LOT%'
+    ],
+    [
+      'businessDate',
+      'someday'
+    ]
+  ])('can clear a %s that it cannot search for', async (name, typed) => {
+    await open();
+    params();
+    const input = screen.element.querySelector<HTMLInputElement>(`input[formcontrolname="${name}"]`)!;
+    expect(screen.button('Clear filters')!.disabled).toBe(true);
+
+    input.value = typed;
+    input.dispatchEvent(new Event('input'));
+    await screen.settle(350);
+    expect(component().filters.invalid).toBe(true);
+    expect(screen.button('Clear filters')!.disabled).toBe(false);
+
+    screen.button('Clear filters')!.click();
+    await screen.settle(350);
+    expect(input.value).toBe('');
+    expect(component().filters.valid).toBe(true);
+    expect(screen.button('Clear filters')!.disabled).toBe(true);
+    screen.http.expectNone(() => true);
+  });
+
+  it('can clear what is typed before it is searched for', async () => {
+    await open();
+    params();
+    const input = screen.element.querySelector<HTMLInputElement>('input[formcontrolname="reference"]')!;
+
+    input.value = 'LOT-1';
+    input.dispatchEvent(new Event('input'));
+    expect(screen.button('Clear filters')!.disabled).toBe(false);
+    screen.button('Clear filters')!.click();
+    await screen.settle(350);
+
+    expect(input.value).toBe('');
+    screen.http.expectNone(() => true);
+  });
+
+  it.each([
+    [
+      '',
+      'Pending checker'
+    ],
+    [
+      '?status=PENDING_CHECKER',
+      'Pending checker'
+    ],
+    [
+      '?status=PENDING_EXCEPTION',
+      'Pending executive'
+    ],
+    [
+      '?view=mine',
+      'All'
+    ],
+    [
+      '?view=mine&status=PENDING_CHECKER',
+      'Pending checker'
+    ]
+  ])('names the status it lists for "%s"', async (query, expected) => {
+    await open(query);
+    params();
+    await screen.settle();
+
+    const select = screen.element.querySelector<HTMLElement>('mat-select[formcontrolname="status"]')!;
+    expect(select.textContent!.trim()).toBe(expected);
+
+    select.click();
+    await screen.settle();
+    const chosen = Array.from(document.querySelectorAll('mat-option[aria-selected="true"]'));
+    expect(chosen.map((option) => option.textContent!.trim())).toEqual([expected]);
   });
 
   it('keeps rows, filters and the marked request during a refresh', async () => {

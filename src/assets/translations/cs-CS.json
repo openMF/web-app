@@ -2763,6 +2763,8 @@
       "FLAT": "Paušální",
       "Friday": "pátek",
       "Full Leap Year": "Úplný přestupný rok",
+      "Last day of month": "Poslední den měsíce",
+      "First day of next month": "První den následujícího měsíce",
       "Full loan term": "Celá doba úvěru",
       "Fund": "Fond",
       "GROUP": "SKUPINA",
@@ -4387,6 +4389,7 @@
       "First repayment on": "První splátka na",
       "First repayment day of month": "První den splátky v měsíci",
       "Second repayment day of month": "Druhý den splátky v měsíci",
+      "Due date in shorter months": "Splatnost v kratších měsících",
       "Fixed Account": "Pevný účet",
       "Fixed Deposit": "Termínovaný vklad",
       "Fixed Deposit Amount": "Pevná částka vkladu",
@@ -7326,6 +7329,8 @@
       "Semi-monthly due days last day": "Splátky {{first}}. a poslední den každého měsíce",
       "Last day of the month": "Poslední den v měsíci",
       "First repayment date must fall on a semi-monthly due day": "Datum první splátky musí připadnout na půlměsíční den splatnosti",
+      "Due date in shorter months hint": "Použije se, když měsíc nemá 29., 30. nebo 31. den",
+      "Due date in shorter months preview note": "Tento náhled používá volbu produktu pro kratší měsíce. Uložený splátkový kalendář používá „{{choice}}“ podle volby pro tento úvěr, takže se jeho data splatnosti mohou lišit.",
       "Loading enrollment status": "Načítá se stav registrace",
       "No enrollment cases found": "Nebyly nalezeny žádné případy registrace",
       "Unable to load enrollment status": "Nelze načíst stav registrace",
@@ -8475,6 +8480,39 @@
         "UNKNOWN": "Riziko AML není k dispozici"
       },
       "defaultHint": "Výchozí úroveň katalogu: oddělení compliance pro tuto položku úroveň nenastavilo."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Měsíční opakování",
+      "onDay": "Den v měsíci",
+      "onWeekday": "Den v týdnu",
+      "lastDay": "Poslední den v měsíci",
+      "dayHint": "Dny 29 až 31 jsou k dispozici, když datum zahájení připadá na tento den.",
+      "week": "Týden v měsíci",
+      "meetingTime": "Čas schůzky",
+      "nextDates": "Příští termíny schůzek",
+      "skipsMonths": "V měsících bez {{day}}. dne se schůzka neuskuteční. Chcete-li se scházet každý měsíc, zvolte dřívější den nebo poslední den v měsíci.",
+      "startDayTooLate": "Při této volbě by schůzky připadly na nesprávná data, pokud je datum zahájení po 28. dni. Zvolte datum zahájení mezi 1. a 28. dnem v měsíci.",
+      "weeks": {
+        "first": "1.",
+        "second": "2.",
+        "third": "3.",
+        "fourth": "4.",
+        "last": "poslední"
+      },
+      "rules": {
+        "daily": "Každý den",
+        "everyDays": "Jednou za {{interval}} dny",
+        "weekly": "Každý týden: {{weekday}}",
+        "everyWeeks": "Jednou za {{interval}} týdny: {{weekday}}",
+        "monthlyDay": "Každý měsíc: {{day}}. den",
+        "everyMonthsDay": "Jednou za {{interval}} měs.: {{day}}. den",
+        "monthlyLastDay": "Každý měsíc: poslední den",
+        "everyMonthsLastDay": "Jednou za {{interval}} měs.: poslední den",
+        "monthlyWeekday": "Každý měsíc: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Jednou za {{interval}} měs.: {{week}} {{weekday}}",
+        "yearly": "Každý rok: {{date}}",
+        "everyYears": "Jednou za {{interval}} r.: {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "Snížit {{label}}",
@@ -14736,7 +14774,8 @@
     "description": "Sledujte dnešní dávky treasury a zkontrolujte ty, které vyžadují vaši autorizaci.",
     "nav": {
       "dashboard": "Přehled",
-      "inbox": "Schránka autorizací"
+      "inbox": "Schránka autorizací",
+      "exceptions": "Výjimky vedení"
     },
     "filters": {
       "all": "Vše",
@@ -14778,7 +14817,9 @@
       "customer": "Klient",
       "clientNumber": "Klient č. {{id}}",
       "loanNumber": "Úvěr č. {{id}}",
-      "destination": "Cílový účet"
+      "destination": "Cílový účet",
+      "exceededLimits": "Překročené limity",
+      "exceptionReason": "Důvod výjimky"
     },
     "errors": {
       "load": "Informace se nepodařilo načíst.",
@@ -14938,17 +14979,23 @@
       "title": {
         "APPROVE": "Schválit dávku",
         "REFER": "Předat dávku vedení",
-        "REJECT": "Zamítnout dávku"
+        "REJECT": "Zamítnout dávku",
+        "APPROVE_EXCEPTION": "Schválit výjimku",
+        "REJECT_EXCEPTION": "Zamítnout výjimku"
       },
       "explanation": {
         "APPROVE": "Autorizujete tuto dávku jako schvalovatel. Nyní se bance nic neodesílá a žádné prostředky se nepřesouvají.",
         "REFER": "Tato dávka překračuje své limity. Vaše schválení ji předá vedení, které rozhodne s konečnou platností. Nyní se bance nic neodesílá.",
-        "REJECT": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku."
+        "REJECT": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku.",
+        "APPROVE_EXCEPTION": "Toto je třetí podpis. Umožní překročit uvedené limity pouze této dávce a všechny limity ponechá beze změny. Teď se nic neodesílá do banky a nepřesouvají se žádné peníze.",
+        "REJECT_EXCEPTION": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku."
       },
       "confirm": {
         "APPROVE": "Schválit",
         "REFER": "Schválit a předat",
-        "REJECT": "Zamítnout"
+        "REJECT": "Zamítnout",
+        "APPROVE_EXCEPTION": "Schválit výjimku",
+        "REJECT_EXCEPTION": "Zamítnout výjimku"
       },
       "done": {
         "AUTHORIZED": "Dávka je autorizována. Bance nebylo nic odesláno.",
@@ -15093,7 +15140,9 @@
       "action": {
         "APPROVE": "Schválit",
         "REFER": "Předat",
-        "REJECT": "Zamítnout"
+        "REJECT": "Zamítnout",
+        "APPROVE_EXCEPTION": "Schválit",
+        "REJECT_EXCEPTION": "Zamítnout"
       },
       "decision": {
         "APPROVED": "Schváleno",
@@ -15175,6 +15224,14 @@
         "FAILED": "Neúspěšné",
         "NOT_RUN": "Neprovedeno"
       }
+    },
+    "exceptions": {
+      "empty": "Žádná dávka nečeká na rozhodnutí vedení.",
+      "exceeded": "Limity, které tato dávka překračuje",
+      "excess": "Nad maximem",
+      "scope": "Výjimka platí jen pro tuto dávku s přesně tímto obsahem. Žádný limit nemění.",
+      "checkedByYou": "Tuto dávku jste podepsali jako schvalovatel, proto musí o výjimce rozhodnout někdo jiný.",
+      "notStated": "Neuvedeno"
     }
   }
 }

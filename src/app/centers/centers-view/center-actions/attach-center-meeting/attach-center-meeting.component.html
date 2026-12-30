@@ -8,92 +8,17 @@
 
 <div class="container">
   <mat-card>
-    <form [formGroup]="centerMeetingForm">
-      <mat-card-content>
-        <div class="layout-column">
-          <mat-form-field (click)="startDatePicker.open()">
-            <mat-label>{{ 'labels.inputs.Meeting Start Date' | translate }}</mat-label>
-            <input
-              matInput
-              [min]="minDate"
-              [max]="maxDate"
-              [matDatepicker]="startDatePicker"
-              required
-              formControlName="startDate"
-            />
-            <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #startDatePicker></mat-datepicker>
-            @if (centerMeetingForm.controls.startDate.hasError('required')) {
-              <mat-error>
-                {{ 'labels.inputs.Start Date' | translate }} {{ 'labels.commons.is' | translate }}
-                <strong>{{ 'labels.commons.required' | translate }}</strong>
-              </mat-error>
-            }
-          </mat-form-field>
+    <mat-card-content>
+      <mifosx-meeting-schedule-form #schedule [calendar]="calendarTemplate" />
+    </mat-card-content>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Repetition Frequency' | translate }}</mat-label>
-            <mat-select formControlName="frequency">
-              @for (option of frequencyOptions; track option) {
-                <mat-option [value]="option.id">
-                  {{ option.value }}
-                </mat-option>
-              }
-            </mat-select>
-            @if (centerMeetingForm.controls.frequency.hasError('repeatsOnDay')) {
-              <mat-error>
-                {{ 'labels.inputs.Repetition Frequency' | translate }} {{ 'labels.commons.is' | translate }}
-                <strong>{{ 'labels.commons.required' | translate }}</strong>
-              </mat-error>
-            }
-          </mat-form-field>
-
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Repetition Interval' | translate }}</mat-label>
-            <mat-select formControlName="interval">
-              @for (interval of repetitionIntervals; track interval) {
-                <mat-option [value]="interval">
-                  {{ interval }}
-                </mat-option>
-              }
-            </mat-select>
-            @if (centerMeetingForm.controls.interval.hasError('repeatsOnDay')) {
-              <mat-error>
-                {{ 'labels.inputs.Repetition Interval' | translate }} {{ 'labels.commons.is' | translate }}
-                <strong>{{ 'labels.commons.required' | translate }}</strong>
-              </mat-error>
-            }
-          </mat-form-field>
-
-          @if (centerMeetingForm.contains('repeatsOnDay')) {
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Repeats on Day' | translate }}</mat-label>
-              <mat-select formControlName="repeatsOnDay" required>
-                @for (day of repeatsOnDays; track day) {
-                  <mat-option [value]="day.id">
-                    {{ day.value }}
-                  </mat-option>
-                }
-              </mat-select>
-              @if (centerMeetingForm.controls.repeatsOnDay.hasError('repeatsOnDay')) {
-                <mat-error>
-                  {{ 'labels.inputs.At least' | translate }} <strong>{{ 'labels.inputs.one' | translate }}</strong>
-                  {{ 'labels.inputs.day must be selected' | translate }}
-                </mat-error>
-              }
-            </mat-form-field>
-          }
-        </div>
-      </mat-card-content>
-
-      <mat-card-actions class="layout-row align-center gap-5px responsive-column">
-        <button type="button" mat-raised-button [routerLink]="['../../']">
-          {{ 'labels.buttons.Cancel' | translate }}
-        </button>
-        <button mat-raised-button color="primary" [disabled]="!centerMeetingForm.valid" (click)="submit()">
-          {{ 'labels.buttons.Submit' | translate }}
-        </button>
-      </mat-card-actions>
-    </form>
+    <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+      <button type="button" mat-raised-button [routerLink]="['../../']">
+        {{ 'labels.buttons.Cancel' | translate }}
+      </button>
+      <button mat-raised-button color="primary" [disabled]="!schedule.form.valid" (click)="submit()">
+        {{ 'labels.buttons.Submit' | translate }}
+      </button>
+    </mat-card-actions>
   </mat-card>
 </div>

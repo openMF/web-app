@@ -464,6 +464,37 @@ describe('GeneralTabComponent accounts', () => {
     expect(approval[2].urlTree?.toString()).toBe('/fixed-deposits-accounts/4/actions/Approve');
   });
 
+  it.each([
+    [
+      'active',
+      'Make Repayment'
+    ],
+    [
+      'pendingApproval',
+      'Approve'
+    ],
+    [
+      'approved',
+      'Disburse'
+    ]
+  ])('passes the product type of an %s loan to its %s page', (status, action) => {
+    // The two loan types have separate id sequences, so the same id can exist in both.
+    const loan = { id: 7, status: { code: 'loanStatusType.test', [status]: true } };
+    load({ loanAccounts: [loan], workingCapitalLoanAccounts: [loan] });
+
+    const links = fixture.debugElement
+      .queryAll(By.css('.row-action.primary'))
+      .map((button) => button.injector.get(RouterLink).urlTree);
+
+    expect(links.map((link) => link.queryParams['productType'])).toEqual([
+      'loan',
+      'working-capital'
+    ]);
+    expect(links.every((link) => decodeURI(link.toString()).includes(`/loans-accounts/7/actions/${action}`))).toBe(
+      true
+    );
+  });
+
   it('does not invent balances or records absent from the authorized response', () => {
     load({ savingsAccounts: [saving(123)] });
     select('fixed');

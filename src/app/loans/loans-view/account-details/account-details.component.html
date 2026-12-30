@@ -164,6 +164,12 @@
               <div class="fact-value">{{ loanDetails.secondRepaymentDayOfMonth | semiMonthlyDay }}</div>
             </div>
           }
+          @if (monthEndDueDateLabel(loanDetails); as strategy) {
+            <div class="fact">
+              <div class="fact-label">{{ 'labels.inputs.Due date in shorter months' | translate }}</div>
+              <div class="fact-value">{{ strategy | translateKey: 'catalogs' }}</div>
+            </div>
+          }
           @if (loanDetails.fixedLength) {
             <div class="fact">
               <div class="fact-label">{{ 'labels.inputs.Fixed Length' | translate }}</div>

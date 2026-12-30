@@ -2762,6 +2762,8 @@
       "FLAT": "Fiksuota suma",
       "Friday": "penktadienis",
       "Full Leap Year": "Visi keliamieji metai",
+      "Last day of month": "Paskutinė mėnesio diena",
+      "First day of next month": "Pirma kito mėnesio diena",
       "Full loan term": "Visas paskolos terminas",
       "Fund": "fondas",
       "GROUP": "GRUPĖ",
@@ -4386,6 +4388,7 @@
       "First repayment on": "Pirmas grąžinimas",
       "First repayment day of month": "Pirmoji mėnesio įmokos diena",
       "Second repayment day of month": "Antroji mėnesio įmokos diena",
+      "Due date in shorter months": "Mokėjimo terminas trumpesniais mėnesiais",
       "Fixed Account": "Fiksuota sąskaita",
       "Fixed Deposit": "Terminuotasis indėlis",
       "Fixed Deposit Amount": "Fiksuota indėlio suma",
@@ -7325,6 +7328,8 @@
       "Semi-monthly due days last day": "Įmokos kiekvieno mėnesio {{first}} d. ir paskutinę dieną",
       "Last day of the month": "Paskutinė mėnesio diena",
       "First repayment date must fall on a semi-monthly due day": "Pirmosios įmokos data turi sutapti su pusmėnesine mokėjimo diena",
+      "Due date in shorter months hint": "Taikoma, kai mėnuo neturi 29, 30 ar 31 dienos",
+      "Due date in shorter months preview note": "Šioje peržiūroje naudojamas produkto pasirinkimas trumpesniems mėnesiams. Išsaugotame grafike naudojama „{{choice}}“, kaip pasirinkta šiai paskolai, todėl mokėjimo terminai gali skirtis.",
       "Loading enrollment status": "Įkeliama registracijos būsena",
       "No enrollment cases found": "Registracijos atvejų nerasta",
       "Unable to load enrollment status": "Nepavyko įkelti registracijos būsenos",
@@ -8473,6 +8478,39 @@
         "UNKNOWN": "AML rizika nepasiekiama"
       },
       "defaultHint": "Numatytasis katalogo lygis: atitikties skyrius šiam įrašui lygio nenustatė."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Kartojasi kas mėnesį",
+      "onDay": "Mėnesio diena",
+      "onWeekday": "Savaitės diena",
+      "lastDay": "Paskutinė mėnesio diena",
+      "dayHint": "29–31 dienos siūlomos, kai pradžios data yra tą dieną.",
+      "week": "Mėnesio savaitė",
+      "meetingTime": "Susitikimo laikas",
+      "nextDates": "Artimiausios susitikimų datos",
+      "skipsMonths": "Mėnesiais, kuriuose nėra {{day}} dienos, susitikimo nebus. Kad susitiktumėte kas mėnesį, pasirinkite ankstesnę arba paskutinę mėnesio dieną.",
+      "startDayTooLate": "Pasirinkus šį variantą, susitikimai būtų neteisingomis datomis, jei pradžios data yra po 28 dienos. Pasirinkite pradžios datą nuo 1 iki 28 mėnesio dienos.",
+      "weeks": {
+        "first": "1-asis",
+        "second": "2-asis",
+        "third": "3-iasis",
+        "fourth": "4-asis",
+        "last": "paskutinis"
+      },
+      "rules": {
+        "daily": "Kasdien",
+        "everyDays": "Kas {{interval}} d.",
+        "weekly": "Kas savaitę: {{weekday}}",
+        "everyWeeks": "Kas {{interval}} sav.: {{weekday}}",
+        "monthlyDay": "Kas mėnesį: {{day}} diena",
+        "everyMonthsDay": "Kas {{interval}} mėn.: {{day}} diena",
+        "monthlyLastDay": "Kas mėnesį: paskutinė diena",
+        "everyMonthsLastDay": "Kas {{interval}} mėn.: paskutinė diena",
+        "monthlyWeekday": "Kas mėnesį: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Kas {{interval}} mėn.: {{week}} {{weekday}}",
+        "yearly": "Kasmet: {{date}}",
+        "everyYears": "Kas {{interval}} m.: {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "Sumažinti: {{label}}",
@@ -14734,7 +14772,8 @@
     "description": "Stebėkite dienos iždo paketus ir peržiūrėkite tuos, kuriems reikia jūsų patvirtinimo.",
     "nav": {
       "dashboard": "Suvestinė",
-      "inbox": "Patvirtinimų dėžutė"
+      "inbox": "Patvirtinimų dėžutė",
+      "exceptions": "Vadovo išimtys"
     },
     "filters": {
       "all": "Visi",
@@ -14776,7 +14815,9 @@
       "customer": "Klientas",
       "clientNumber": "Klientas Nr. {{id}}",
       "loanNumber": "Paskola Nr. {{id}}",
-      "destination": "Gavėjo sąskaita"
+      "destination": "Gavėjo sąskaita",
+      "exceededLimits": "Viršyti limitai",
+      "exceptionReason": "Išimties priežastis"
     },
     "errors": {
       "load": "Nepavyko įkelti informacijos.",
@@ -14936,17 +14977,23 @@
       "title": {
         "APPROVE": "Patvirtinti paketą",
         "REFER": "Perduoti paketą vadovui",
-        "REJECT": "Atmesti paketą"
+        "REJECT": "Atmesti paketą",
+        "APPROVE_EXCEPTION": "Patvirtinti išimtį",
+        "REJECT_EXCEPTION": "Atmesti išimtį"
       },
       "explanation": {
         "APPROVE": "Patvirtinate šį paketą kaip tikrintojas. Dabar bankui niekas nesiunčiama ir lėšos nejuda.",
         "REFER": "Šis paketas viršija limitus. Jūsų patvirtinimas perduoda jį vadovui, kuris priima galutinį sprendimą. Dabar bankui niekas nesiunčiama.",
-        "REJECT": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą."
+        "REJECT": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą.",
+        "APPROVE_EXCEPTION": "Tai trečiasis parašas. Jis leidžia tik šiam paketui viršyti nurodytus limitus ir nekeičia jokių limitų. Dabar niekas nesiunčiama bankui ir pinigai nejuda.",
+        "REJECT_EXCEPTION": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą."
       },
       "confirm": {
         "APPROVE": "Patvirtinti",
         "REFER": "Patvirtinti ir perduoti",
-        "REJECT": "Atmesti"
+        "REJECT": "Atmesti",
+        "APPROVE_EXCEPTION": "Patvirtinti išimtį",
+        "REJECT_EXCEPTION": "Atmesti išimtį"
       },
       "done": {
         "AUTHORIZED": "Paketas patvirtintas. Bankui nieko neišsiųsta.",
@@ -15091,7 +15138,9 @@
       "action": {
         "APPROVE": "Patvirtinti",
         "REFER": "Perduoti",
-        "REJECT": "Atmesti"
+        "REJECT": "Atmesti",
+        "APPROVE_EXCEPTION": "Patvirtinti",
+        "REJECT_EXCEPTION": "Atmesti"
       },
       "decision": {
         "APPROVED": "Patvirtinta",
@@ -15173,6 +15222,14 @@
         "FAILED": "Nepavyko",
         "NOT_RUN": "Nevykdyta"
       }
+    },
+    "exceptions": {
+      "empty": "Nėra paketų, laukiančių vadovo sprendimo.",
+      "exceeded": "Limitai, kuriuos viršija šis paketas",
+      "excess": "Virš maksimumo",
+      "scope": "Išimtis taikoma tik šiam paketui su būtent tokiu turiniu. Ji nekeičia jokio limito.",
+      "checkedByYou": "Šį paketą pasirašėte kaip tikrintojas, todėl dėl išimties turi spręsti kitas asmuo.",
+      "notStated": "Nenurodyta"
     }
   }
 }

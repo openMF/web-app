@@ -2762,6 +2762,8 @@
       "FLAT": "Importo fisso",
       "Friday": "Venerdì",
       "Full Leap Year": "Anno bisestile completo",
+      "Last day of month": "Ultimo giorno del mese",
+      "First day of next month": "Primo giorno del mese successivo",
       "Full loan term": "Intera durata del prestito",
       "Fund": "Finanziare",
       "GROUP": "GRUPPO",
@@ -4386,6 +4388,7 @@
       "First repayment on": "Primo rimborso in corso",
       "First repayment day of month": "Primo giorno di rimborso del mese",
       "Second repayment day of month": "Secondo giorno di rimborso del mese",
+      "Due date in shorter months": "Scadenza nei mesi più corti",
       "Fixed Account": "Conto fisso",
       "Fixed Deposit": "Deposito fisso",
       "Fixed Deposit Amount": "Importo del deposito fisso",
@@ -7325,6 +7328,8 @@
       "Semi-monthly due days last day": "Rimborsi il giorno {{first}} e l'ultimo giorno di ogni mese",
       "Last day of the month": "Ultimo giorno del mese",
       "First repayment date must fall on a semi-monthly due day": "La data del primo rimborso deve cadere in un giorno di scadenza quindicinale",
+      "Due date in shorter months hint": "Usato quando un mese non ha il giorno 29, 30 o 31",
+      "Due date in shorter months preview note": "Questa anteprima usa la scelta del prodotto per i mesi più corti. Il piano salvato usa \"{{choice}}\", come scelto per questo prestito, quindi le sue scadenze possono essere diverse.",
       "Loading enrollment status": "Caricamento dello stato registrazione",
       "No enrollment cases found": "Nessun caso di registrazione trovato",
       "Unable to load enrollment status": "Impossibile caricare lo stato registrazione",
@@ -8473,6 +8478,39 @@
         "UNKNOWN": "Rischio antiriciclaggio non disponibile"
       },
       "defaultHint": "Livello predefinito del catalogo: la Compliance non ha impostato un livello per questa voce."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Si ripete ogni mese",
+      "onDay": "Giorno del mese",
+      "onWeekday": "Giorno della settimana",
+      "lastDay": "Ultimo giorno del mese",
+      "dayHint": "I giorni dal 29 al 31 sono disponibili quando la data di inizio cade in quel giorno.",
+      "week": "Settimana del mese",
+      "meetingTime": "Ora della riunione",
+      "nextDates": "Prossime date delle riunioni",
+      "skipsMonths": "Nei mesi senza il giorno {{day}} non ci sarà alcuna riunione. Per riunirsi ogni mese, scegliere un giorno precedente o l'ultimo giorno del mese.",
+      "startDayTooLate": "Con questa scelta, le riunioni cadrebbero in date errate se la data di inizio è successiva al giorno 28. Scegliere una data di inizio tra il giorno 1 e il giorno 28 del mese.",
+      "weeks": {
+        "first": "1º/ª",
+        "second": "2º/ª",
+        "third": "3º/ª",
+        "fourth": "4º/ª",
+        "last": "ultimo/a"
+      },
+      "rules": {
+        "daily": "Ogni giorno",
+        "everyDays": "Ogni {{interval}} giorni",
+        "weekly": "Ogni settimana: {{weekday}}",
+        "everyWeeks": "Ogni {{interval}} settimane: {{weekday}}",
+        "monthlyDay": "Ogni mese, il giorno {{day}}",
+        "everyMonthsDay": "Ogni {{interval}} mesi, il giorno {{day}}",
+        "monthlyLastDay": "Ogni mese, l'ultimo giorno",
+        "everyMonthsLastDay": "Ogni {{interval}} mesi, l'ultimo giorno",
+        "monthlyWeekday": "Ogni mese: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Ogni {{interval}} mesi: {{week}} {{weekday}}",
+        "yearly": "Ogni anno: {{date}}",
+        "everyYears": "Ogni {{interval}} anni: {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "Diminuisci {{label}}",
@@ -14734,7 +14772,8 @@
     "description": "Segui i lotti di tesoreria della giornata ed esamina quelli che richiedono la tua autorizzazione.",
     "nav": {
       "dashboard": "Pannello",
-      "inbox": "Posta autorizzazioni"
+      "inbox": "Posta autorizzazioni",
+      "exceptions": "Eccezioni esecutive"
     },
     "filters": {
       "all": "Tutti",
@@ -14776,7 +14815,9 @@
       "customer": "Cliente",
       "clientNumber": "Cliente n. {{id}}",
       "loanNumber": "Prestito n. {{id}}",
-      "destination": "Conto di destinazione"
+      "destination": "Conto di destinazione",
+      "exceededLimits": "Limiti superati",
+      "exceptionReason": "Motivo dell’eccezione"
     },
     "errors": {
       "load": "Impossibile caricare le informazioni.",
@@ -14936,17 +14977,23 @@
       "title": {
         "APPROVE": "Approva lotto",
         "REFER": "Inoltra lotto a un dirigente",
-        "REJECT": "Rifiuta lotto"
+        "REJECT": "Rifiuta lotto",
+        "APPROVE_EXCEPTION": "Approva l’eccezione",
+        "REJECT_EXCEPTION": "Rifiuta l’eccezione"
       },
       "explanation": {
         "APPROVE": "Autorizzi questo lotto come controllore. Ora non viene inviato nulla alla banca e nessun fondo viene spostato.",
         "REFER": "Questo lotto supera i limiti. La tua approvazione lo inoltra a un dirigente, che prende la decisione finale. Ora non viene inviato nulla alla banca.",
-        "REJECT": "Il lotto viene annullato e le sue transazioni vengono liberate, così il preparatore può correggerle e inviare un nuovo lotto."
+        "REJECT": "Il lotto viene annullato e le sue transazioni vengono liberate, così il preparatore può correggerle e inviare un nuovo lotto.",
+        "APPROVE_EXCEPTION": "Questa è la terza firma. Consente solo a questo lotto di superare i limiti indicati e lascia invariati tutti i limiti. Ora non viene inviato nulla a una banca e non si muove denaro.",
+        "REJECT_EXCEPTION": "Il lotto viene annullato e le sue transazioni vengono liberate, così il preparatore può correggerle e inviare un nuovo lotto."
       },
       "confirm": {
         "APPROVE": "Approva",
         "REFER": "Approva e inoltra",
-        "REJECT": "Rifiuta"
+        "REJECT": "Rifiuta",
+        "APPROVE_EXCEPTION": "Approva eccezione",
+        "REJECT_EXCEPTION": "Rifiuta eccezione"
       },
       "done": {
         "AUTHORIZED": "Il lotto è autorizzato. Nulla è stato inviato alla banca.",
@@ -15091,7 +15138,9 @@
       "action": {
         "APPROVE": "Approva",
         "REFER": "Inoltra",
-        "REJECT": "Rifiuta"
+        "REJECT": "Rifiuta",
+        "APPROVE_EXCEPTION": "Approva",
+        "REJECT_EXCEPTION": "Rifiuta"
       },
       "decision": {
         "APPROVED": "Approvato",
@@ -15173,6 +15222,14 @@
         "FAILED": "Non riuscito",
         "NOT_RUN": "Non eseguito"
       }
+    },
+    "exceptions": {
+      "empty": "Nessun lotto è in attesa della decisione di un dirigente.",
+      "exceeded": "Limiti superati da questo lotto",
+      "excess": "Oltre il massimo",
+      "scope": "Un’eccezione copre solo questo lotto, con esattamente questo contenuto. Non modifica alcun limite.",
+      "checkedByYou": "Hai firmato questo lotto come controllore, quindi un’altra persona deve decidere sull’eccezione.",
+      "notStated": "Non definito"
     }
   }
 }

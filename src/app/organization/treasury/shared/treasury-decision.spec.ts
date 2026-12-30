@@ -132,10 +132,19 @@ describe('TreasuryDecisionDialogComponent', () => {
     expect(close).toHaveBeenCalledWith({ reason: null });
   });
 
+  it('approves a standard request without a comment when nothing is left of it', () => {
+    open('APPROVE');
+    confirm('\u0007 ');
+
+    expect(close).toHaveBeenCalledWith({ reason: null });
+  });
+
   it.each([
     '',
     '   ',
-    '\n'
+    '\n',
+    '\u0000',
+    ' \u0007\t\u009f '
   ])('does not reject with the empty reason %j', (reason) => {
     open('REJECT');
     confirm(reason);

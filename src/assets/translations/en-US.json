@@ -2765,6 +2765,8 @@
       "FLAT": "Flat",
       "Friday": "Friday",
       "Full Leap Year": "Full Leap Year",
+      "Last day of month": "Last day of month",
+      "First day of next month": "First day of next month",
       "Full loan term": "Full loan term",
       "Fund": "Fund",
       "GROUP": "GROUP",
@@ -4411,6 +4413,7 @@
       "First repayment on": "First repayment on",
       "First repayment day of month": "First repayment day of month",
       "Second repayment day of month": "Second repayment day of month",
+      "Due date in shorter months": "Due date in shorter months",
       "Fixed Account": "Fixed Account",
       "Fixed Deposit": "Fixed Deposit",
       "Fixed Deposit Amount": "Fixed Deposit Amount",
@@ -7467,6 +7470,8 @@
       "Semi-monthly due days last day": "Repayments on day {{first}} and the last day of each month",
       "Last day of the month": "Last day of the month",
       "First repayment date must fall on a semi-monthly due day": "First repayment date must fall on a semi-monthly due day",
+      "Due date in shorter months hint": "Used when a month has no 29th, 30th or 31st",
+      "Due date in shorter months preview note": "This preview uses the choice of the product for shorter months. The saved schedule uses \"{{choice}}\", as chosen for this loan, so its due dates can differ.",
       "Loading enrollment status": "Loading enrollment status",
       "No enrollment cases found": "No enrollment cases found",
       "Unable to load enrollment status": "Unable to load enrollment status",
@@ -8474,6 +8479,39 @@
         "UNKNOWN": "AML risk unavailable"
       },
       "defaultHint": "Catalog default level: Compliance has not set a level for this entry."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Repeats Monthly On",
+      "onDay": "Day of the Month",
+      "onWeekday": "Weekday",
+      "lastDay": "Last day of the month",
+      "dayHint": "Days 29 to 31 are offered when the start date is on that day.",
+      "week": "Week of the Month",
+      "meetingTime": "Meeting Time",
+      "nextDates": "Next meeting dates",
+      "skipsMonths": "Months without day {{day}} will have no meeting. To meet every month, choose an earlier day or the last day of the month.",
+      "startDayTooLate": "With this choice, meetings would fall on wrong dates when the start date is after day 28. Choose a start date between day 1 and day 28 of the month.",
+      "weeks": {
+        "first": "1st",
+        "second": "2nd",
+        "third": "3rd",
+        "fourth": "4th",
+        "last": "last"
+      },
+      "rules": {
+        "daily": "Daily",
+        "everyDays": "Every {{interval}} days",
+        "weekly": "Weekly on {{weekday}}",
+        "everyWeeks": "Every {{interval}} weeks on {{weekday}}",
+        "monthlyDay": "Monthly on day {{day}}",
+        "everyMonthsDay": "Every {{interval}} months on day {{day}}",
+        "monthlyLastDay": "Monthly on the last day",
+        "everyMonthsLastDay": "Every {{interval}} months on the last day",
+        "monthlyWeekday": "Monthly on the {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Every {{interval}} months on the {{week}} {{weekday}}",
+        "yearly": "Yearly on {{date}}",
+        "everyYears": "Every {{interval}} years on {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "Decrease {{label}}",
@@ -14871,7 +14909,8 @@
     "description": "Follow the treasury batches of the day and review the ones that need your authorization.",
     "nav": {
       "dashboard": "Dashboard",
-      "inbox": "Authorization Inbox"
+      "inbox": "Authorization Inbox",
+      "exceptions": "Executive exceptions"
     },
     "filters": {
       "all": "All",
@@ -14913,7 +14952,9 @@
       "customer": "Customer",
       "clientNumber": "Client no. {{id}}",
       "loanNumber": "Loan no. {{id}}",
-      "destination": "Destination account"
+      "destination": "Destination account",
+      "exceededLimits": "Exceeded limits",
+      "exceptionReason": "Reason for the exception"
     },
     "errors": {
       "load": "The information could not be loaded.",
@@ -15073,17 +15114,23 @@
       "title": {
         "APPROVE": "Approve batch",
         "REFER": "Refer batch to an executive",
-        "REJECT": "Reject batch"
+        "REJECT": "Reject batch",
+        "APPROVE_EXCEPTION": "Approve the exception",
+        "REJECT_EXCEPTION": "Reject the exception"
       },
       "explanation": {
         "APPROVE": "You authorize this batch as checker. Nothing is sent to the bank now and no funds move.",
         "REFER": "This batch is over its limits. Your approval refers it to an executive, who takes the final decision. Nothing is sent to the bank now.",
-        "REJECT": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch."
+        "REJECT": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch.",
+        "APPROVE_EXCEPTION": "This is the third signature. It lets this one batch exceed the limits shown and leaves every limit as it is. Nothing is sent to a bank and no money moves now.",
+        "REJECT_EXCEPTION": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch."
       },
       "confirm": {
         "APPROVE": "Approve",
         "REFER": "Approve and refer",
-        "REJECT": "Reject"
+        "REJECT": "Reject",
+        "APPROVE_EXCEPTION": "Approve exception",
+        "REJECT_EXCEPTION": "Reject exception"
       },
       "done": {
         "AUTHORIZED": "The batch is authorized. Nothing has been sent to the bank.",
@@ -15228,7 +15275,9 @@
       "action": {
         "APPROVE": "Approve",
         "REFER": "Refer",
-        "REJECT": "Reject"
+        "REJECT": "Reject",
+        "APPROVE_EXCEPTION": "Approve",
+        "REJECT_EXCEPTION": "Reject"
       },
       "decision": {
         "APPROVED": "Approved",
@@ -15310,6 +15359,14 @@
         "FAILED": "Failed",
         "NOT_RUN": "Not executed"
       }
+    },
+    "exceptions": {
+      "empty": "No batch is waiting for an executive decision.",
+      "exceeded": "Limits this batch exceeds",
+      "excess": "Over the maximum",
+      "scope": "An exception covers only this batch, with exactly this content. It does not change any limit.",
+      "checkedByYou": "You signed this batch as checker, so another person has to decide about the exception.",
+      "notStated": "Not stated"
     }
   }
 }

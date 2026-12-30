@@ -2762,6 +2762,8 @@
       "FLAT": "Kiasi kisichobadilika",
       "Friday": "Ijumaa",
       "Full Leap Year": "Mwaka Kamili wa Kurukaruka",
+      "Last day of month": "Siku ya mwisho ya mwezi",
+      "First day of next month": "Siku ya kwanza ya mwezi ujao",
       "Full loan term": "Muda wote wa mkopo",
       "Fund": "Mfuko",
       "GROUP": "KIKUNDI",
@@ -4386,6 +4388,7 @@
       "First repayment on": "Malipo ya kwanza yamewashwa",
       "First repayment day of month": "Siku ya kwanza ya malipo ya mwezi",
       "Second repayment day of month": "Siku ya pili ya malipo ya mwezi",
+      "Due date in shorter months": "Tarehe ya malipo katika miezi mifupi",
       "Fixed Account": "Akaunti isiyobadilika",
       "Fixed Deposit": "Amana isiyohamishika",
       "Fixed Deposit Amount": "Kiasi cha Amana kisichobadilika",
@@ -7325,6 +7328,8 @@
       "Semi-monthly due days last day": "Malipo tarehe {{first}} na siku ya mwisho ya kila mwezi",
       "Last day of the month": "Siku ya mwisho ya mwezi",
       "First repayment date must fall on a semi-monthly due day": "Tarehe ya malipo ya kwanza lazima iangukie siku ya malipo ya nusu mwezi",
+      "Due date in shorter months hint": "Hutumika mwezi usipokuwa na tarehe 29, 30 au 31",
+      "Due date in shorter months preview note": "Onyesho hili linatumia chaguo la bidhaa kwa miezi mifupi. Ratiba iliyohifadhiwa inatumia \"{{choice}}\", kama ilivyochaguliwa kwa mkopo huu, kwa hivyo tarehe zake za malipo zinaweza kutofautiana.",
       "Loading enrollment status": "Inapakia hali ya usajili",
       "No enrollment cases found": "Hakuna kesi za usajili zilizopatikana",
       "Unable to load enrollment status": "Imeshindwa kupakia hali ya usajili",
@@ -8473,6 +8478,39 @@
         "UNKNOWN": "Hatari ya AML haipatikani"
       },
       "defaultHint": "Kiwango chaguomsingi cha katalogi: Idara ya Uzingatiaji haijaweka kiwango cha kipengee hiki."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Hurudiwa kila mwezi",
+      "onDay": "Siku ya mwezi",
+      "onWeekday": "Siku ya wiki",
+      "lastDay": "Siku ya mwisho ya mwezi",
+      "dayHint": "Siku za 29 hadi 31 hutolewa tarehe ya kuanza inapoangukia siku hiyo.",
+      "week": "Wiki ya mwezi",
+      "meetingTime": "Saa ya Mkutano",
+      "nextDates": "Tarehe zijazo za mikutano",
+      "skipsMonths": "Miezi isiyo na tarehe {{day}} haitakuwa na mkutano. Ili kukutana kila mwezi, chagua siku ya mapema zaidi au siku ya mwisho ya mwezi.",
+      "startDayTooLate": "Kwa chaguo hili, mikutano ingeangukia tarehe zisizo sahihi ikiwa tarehe ya kuanza ni baada ya tarehe 28. Chagua tarehe ya kuanza kati ya tarehe 1 na 28 ya mwezi.",
+      "weeks": {
+        "first": "ya 1",
+        "second": "ya 2",
+        "third": "ya 3",
+        "fourth": "ya 4",
+        "last": "ya mwisho"
+      },
+      "rules": {
+        "daily": "Kila siku",
+        "everyDays": "Kila baada ya siku {{interval}}",
+        "weekly": "Kila wiki, {{weekday}}",
+        "everyWeeks": "Kila baada ya wiki {{interval}}, {{weekday}}",
+        "monthlyDay": "Kila mwezi, tarehe {{day}}",
+        "everyMonthsDay": "Kila baada ya miezi {{interval}}, tarehe {{day}}",
+        "monthlyLastDay": "Kila mwezi, siku ya mwisho",
+        "everyMonthsLastDay": "Kila baada ya miezi {{interval}}, siku ya mwisho",
+        "monthlyWeekday": "Kila mwezi, {{weekday}} {{week}}",
+        "everyMonthsWeekday": "Kila baada ya miezi {{interval}}, {{weekday}} {{week}}",
+        "yearly": "Kila mwaka, {{date}}",
+        "everyYears": "Kila baada ya miaka {{interval}}, {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "Punguza {{label}}",
@@ -14734,7 +14772,8 @@
     "description": "Fuatilia mafungu ya hazina ya siku na kagua yale yanayohitaji idhini yako.",
     "nav": {
       "dashboard": "Dashibodi",
-      "inbox": "Kikasha cha Idhini"
+      "inbox": "Kikasha cha Idhini",
+      "exceptions": "Ruhusa maalum za mtendaji"
     },
     "filters": {
       "all": "Zote",
@@ -14776,7 +14815,9 @@
       "customer": "Mteja",
       "clientNumber": "Mteja na. {{id}}",
       "loanNumber": "Mkopo na. {{id}}",
-      "destination": "Akaunti ya mpokeaji"
+      "destination": "Akaunti ya mpokeaji",
+      "exceededLimits": "Vikomo vilivyozidiwa",
+      "exceptionReason": "Sababu ya ruhusa maalum"
     },
     "errors": {
       "load": "Taarifa hazikuweza kupakiwa.",
@@ -14936,17 +14977,23 @@
       "title": {
         "APPROVE": "Idhinisha fungu",
         "REFER": "Peleka fungu kwa mtendaji",
-        "REJECT": "Kataa fungu"
+        "REJECT": "Kataa fungu",
+        "APPROVE_EXCEPTION": "Idhinisha ruhusa maalum",
+        "REJECT_EXCEPTION": "Kataa ruhusa maalum"
       },
       "explanation": {
         "APPROVE": "Unaidhinisha fungu hili kama mkaguzi. Hakuna kinachotumwa benki sasa na hakuna fedha zinazohamishwa.",
         "REFER": "Fungu hili limezidi vikomo vyake. Idhini yako inalipeleka kwa mtendaji, ambaye hufanya uamuzi wa mwisho. Hakuna kinachotumwa benki sasa.",
-        "REJECT": "Fungu linafutwa na miamala yake inaachiliwa, ili mtayarishaji aweze kuirekebisha na kuwasilisha fungu jipya."
+        "REJECT": "Fungu linafutwa na miamala yake inaachiliwa, ili mtayarishaji aweze kuirekebisha na kuwasilisha fungu jipya.",
+        "APPROVE_EXCEPTION": "Hii ni saini ya tatu. Inaruhusu fungu hili pekee kuzidi vikomo vilivyoonyeshwa na kuacha vikomo vyote vilivyo. Hakuna kinachotumwa benki na hakuna pesa inayohamishwa sasa.",
+        "REJECT_EXCEPTION": "Fungu linafutwa na miamala yake inaachiliwa, ili mtayarishaji aweze kuirekebisha na kuwasilisha fungu jipya."
       },
       "confirm": {
         "APPROVE": "Idhinisha",
         "REFER": "Idhinisha na upeleke",
-        "REJECT": "Kataa"
+        "REJECT": "Kataa",
+        "APPROVE_EXCEPTION": "Idhinisha ruhusa maalum",
+        "REJECT_EXCEPTION": "Kataa ruhusa maalum"
       },
       "done": {
         "AUTHORIZED": "Fungu limeidhinishwa. Hakuna kilichotumwa benki.",
@@ -15091,7 +15138,9 @@
       "action": {
         "APPROVE": "Idhinisha",
         "REFER": "Peleka",
-        "REJECT": "Kataa"
+        "REJECT": "Kataa",
+        "APPROVE_EXCEPTION": "Idhinisha",
+        "REJECT_EXCEPTION": "Kataa"
       },
       "decision": {
         "APPROVED": "Ameidhinisha",
@@ -15173,6 +15222,14 @@
         "FAILED": "Imeshindwa",
         "NOT_RUN": "Haikuendeshwa"
       }
+    },
+    "exceptions": {
+      "empty": "Hakuna fungu linalosubiri uamuzi wa mtendaji.",
+      "exceeded": "Vikomo ambavyo fungu hili linazidi",
+      "excess": "Juu ya kiwango cha juu",
+      "scope": "Ruhusa maalum inahusu fungu hili pekee, likiwa na maudhui haya haya. Haibadilishi kikomo chochote.",
+      "checkedByYou": "Ulitia saini fungu hili kama mkaguzi, kwa hiyo mtu mwingine lazima aamue kuhusu ruhusa maalum.",
+      "notStated": "Haijabainishwa"
     }
   }
 }

@@ -132,6 +132,12 @@ export interface LimitEvaluation {
   outcome: string;
 }
 
+/** Limits on the number of movements; every other limit is an amount. */
+export const COUNT_LIMITS: readonly string[] = [
+  'ITEM',
+  'DAILY_OPERATION'
+];
+
 export interface Signature {
   user: TreasuryUser;
   decision: string;

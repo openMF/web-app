@@ -14,42 +14,39 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
-import { map } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { CheckerDecision, DecisionAttempt, checkerDecisions, decisionKey } from '../shared/treasury-decision';
+import { ExceededLimitsComponent } from '../exceptions/exceeded-limits.component';
+import {
+  DecisionAttempt,
+  TreasuryDecision,
+  decisionKey,
+  isExecutive,
+  isRejection,
+  treasuryDecisions
+} from '../shared/treasury-decision';
 import {
   TreasuryDecisionDialogComponent,
   TreasuryDecisionDialogData,
   TreasuryDecisionDialogResult
 } from '../shared/treasury-decision-dialog.component';
 import { TreasuryCodeGroup, TreasuryLabelPipe } from '../shared/treasury-label.pipe';
+import { limitReason } from '../shared/treasury-limit-reasons.component';
 import { TreasuryMoneyPipe } from '../shared/treasury-money.pipe';
 import { TreasurySection } from '../shared/treasury-section';
 import { TreasuryStatusComponent } from '../shared/treasury-status.component';
 import { PAGE_SIZES } from '../shared/treasury-table-query';
 import { canUseTreasury } from '../treasury-access';
 import { TreasuryNotice, decisionRefusal, isOutcomeUnknown, needsNewReview } from '../treasury-errors';
-import { AuthorizationDetail, AuthorizationLine, Page, TreasuryEvent } from '../treasury.models';
+import { AuthorizationDetail, AuthorizationLine, COUNT_LIMITS, Page, TreasuryEvent } from '../treasury.models';
 import { TreasuryService } from '../treasury.service';
 
 const HISTORY_SIZE = 50;
-/** Limits on the number of movements; every other limit is an amount. */
-const COUNT_LIMITS = [
-  'ITEM',
-  'DAILY_OPERATION'
-];
 
-const LIMIT_REASONS: Record<string, string> = {
-  _WARNING_REACHED: 'WARNING',
-  _LIMIT_EXCEEDED: 'EXCEEDED',
-  _CEILING_EXCEEDED: 'PROHIBITED',
-  _LIMIT_NOT_CONFIGURED: 'NOT_CONFIGURED'
-};
-
-/** Everything a checker reviews before signing a batch, and the signature itself (WEB-1704). */
+/** Everything a checker or an executive reviews before signing a batch, and the signature itself (WEB-1704). */
 @Component({
   selector: 'mifosx-authorization-detail',
   templateUrl: './authorization-detail.component.html',
@@ -57,6 +54,7 @@ const LIMIT_REASONS: Record<string, string> = {
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     DatetimeFormatPipe,
+    ExceededLimitsComponent,
     MatIcon,
     MatPaginatorModule,
     MatProgressBar,
@@ -119,18 +117,30 @@ export class AuthorizationDetailComponent {
       !this.lines.failure()
   );
 
-  readonly decisions = computed<CheckerDecision[]>(() => {
-    const request = this.detail.value()?.request;
-    return request && this.credentials ? checkerDecisions(request, this.credentials) : [];
+  readonly isRejection = isRejection;
+  readonly limitReason = limitReason;
+  readonly decisions = computed<TreasuryDecision[]>(() => {
+    const detail = this.detail.value();
+    return detail && this.credentials
+      ? treasuryDecisions(detail.request, this.credentials, detail.checker?.user.id)
+      : [];
   });
   /** Why a pending request offers no decision to this user. */
   readonly undecidable = computed(() => {
-    const request = this.detail.value()?.request;
+    const { request, checker } = this.detail.value() ?? {};
     if (!request || this.decisions().length) {
       return null;
     }
     if (request.status === 'PENDING_EXCEPTION') {
-      return 'treasury.detail.waitingForExecutive';
+      if (!canUseTreasury(this.credentials?.permissions ?? [], 'APPROVE_TREASURY_EXCEPTION')) {
+        return 'treasury.detail.waitingForExecutive';
+      }
+      if (request.maker.id === this.credentials?.userId) {
+        return 'treasury.detail.own';
+      }
+      return checker?.user.id === this.credentials?.userId
+        ? 'treasury.exceptions.checkedByYou'
+        : 'treasury.detail.notPermitted';
     }
     if (request.status !== 'PENDING_CHECKER') {
       return null;
@@ -185,15 +195,6 @@ export class AuthorizationDetailComponent {
     );
   }
 
-  /** Splits a reason such as `DAILY_LIMIT_EXCEEDED` into the limit and what happened to it. */
-  limitReason(code: string): { limit: string; outcome: string } | null {
-    if (code === 'WARNING_AMOUNT_REACHED') {
-      return { limit: 'BATCH', outcome: 'WARNING' };
-    }
-    const suffix = Object.keys(LIMIT_REASONS).find((ending) => code.endsWith(ending));
-    return suffix ? { limit: code.slice(0, -suffix.length), outcome: LIMIT_REASONS[suffix] } : null;
-  }
-
   hasMasked(page: Page<AuthorizationLine>): boolean {
     return page.pageItems.some((line) => line.masked);
   }
@@ -207,11 +208,11 @@ export class AuthorizationDetailComponent {
     return event.dimension === 'AUTHORIZATION' ? 'authorization' : 'processing';
   }
 
-  canDecide(action: CheckerDecision): boolean {
+  canDecide(action: TreasuryDecision): boolean {
     return this.decisions().includes(action) && this.reviewReady() && !this.unanswered() && !this.reviewRequired();
   }
 
-  decide(action: CheckerDecision): void {
+  decide(action: TreasuryDecision): void {
     const detail = this.detail.value();
     if (!detail || !this.canDecide(action) || !this.checkSignIn()) {
       return;
@@ -219,7 +220,7 @@ export class AuthorizationDetailComponent {
     this.dialog
       .open<TreasuryDecisionDialogComponent, TreasuryDecisionDialogData, TreasuryDecisionDialogResult>(
         TreasuryDecisionDialogComponent,
-        { data: { action, request: detail.request }, width: '560px', maxWidth: '96vw' }
+        { data: { action, request: detail.request, limits: detail.limits }, width: '560px', maxWidth: '96vw' }
       )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -244,7 +245,8 @@ export class AuthorizationDetailComponent {
 
   /** Looks up what became of a decision without an answer. */
   checkOutcome(): void {
-    if (this.busy() || !this.unanswered()) {
+    const attempt = this.unanswered();
+    if (this.busy() || !attempt) {
       return;
     }
     this.load((error) => {
@@ -252,7 +254,8 @@ export class AuthorizationDetailComponent {
         return;
       }
       this.unanswered.set(null);
-      const pending = this.detail.value()?.request.status === 'PENDING_CHECKER';
+      const pending =
+        this.detail.value()?.request.status === (isExecutive(attempt.action) ? 'PENDING_EXCEPTION' : 'PENDING_CHECKER');
       this.reviewRequired.set(pending);
       this.notice.set({
         key: pending ? 'treasury.decision.stillPending' : 'treasury.decision.noLongerPending',
@@ -274,7 +277,7 @@ export class AuthorizationDetailComponent {
     if (detail && previousHash !== undefined && detail.contentHash !== previousHash) {
       this.lines.value.set(undefined);
       this.linesPage.update((page) => ({ ...page, pageIndex: 0 }));
-      if (detail.request.status === 'PENDING_CHECKER') {
+      if (detail.request.status === 'PENDING_CHECKER' || detail.request.status === 'PENDING_EXCEPTION') {
         this.reviewRequired.set(true);
       }
     }
@@ -295,9 +298,7 @@ export class AuthorizationDetailComponent {
     }
     this.busy.set(true);
     this.notice.set(null);
-    const { action, body } = attempt;
-    // Referring to an executive is the checker's approval of a batch over its limits.
-    (action === 'REJECT' ? this.api.reject(this.id, body) : this.api.approve(this.id, body))
+    this.answer(attempt)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (detail) => {
@@ -305,6 +306,7 @@ export class AuthorizationDetailComponent {
           this.unanswered.set(null);
           const previousHash = this.detail.value()?.contentHash;
           this.detail.value.set(detail);
+          this.detail.failure.set(null);
           this.notice.set({ key: `treasury.decision.done.${detail.request.status}`, tone: 'success' });
           this.reloadLines(previousHash);
           this.loadHistory();
@@ -321,5 +323,19 @@ export class AuthorizationDetailComponent {
           this.load();
         }
       });
+  }
+
+  private answer({ action, body }: DecisionAttempt): Observable<AuthorizationDetail> {
+    switch (action) {
+      case 'APPROVE_EXCEPTION':
+        return this.api.approveException(this.id, body);
+      case 'REJECT_EXCEPTION':
+        return this.api.rejectException(this.id, body);
+      case 'REJECT':
+        return this.api.reject(this.id, body);
+      default:
+        // Referring to an executive is the checker's approval of a batch over its limits.
+        return this.api.approve(this.id, body);
+    }
   }
 }

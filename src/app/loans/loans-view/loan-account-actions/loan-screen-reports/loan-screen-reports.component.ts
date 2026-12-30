@@ -104,8 +104,9 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
     if (templateWindow) {
       templateWindow.document.write('<html><head>');
       templateWindow.document.write('</head><body>');
-      templateWindow.document.write(this.template);
+      templateWindow.document.write(this.template ?? '');
       templateWindow.document.write('</body></html>');
+      templateWindow.document.close();
       templateWindow.print();
       templateWindow.close();
     }

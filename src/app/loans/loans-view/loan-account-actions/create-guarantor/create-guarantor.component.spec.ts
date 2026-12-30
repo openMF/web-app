@@ -8,9 +8,12 @@
 
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ClientsService } from 'app/clients/clients.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -23,7 +26,7 @@ describe('CreateGuarantorComponent', () => {
   let loansServiceStub: { createNewGuarantor: jest.Mock; guarantorAccountResource: jest.Mock };
   let getFilteredClients: jest.Mock;
 
-  function createComponent(): CreateGuarantorComponent {
+  function configure() {
     loansServiceStub = {
       createNewGuarantor: jest.fn(() => of({})),
       guarantorAccountResource: jest.fn(() => of({ accountLinkingOptions: [] }))
@@ -31,7 +34,9 @@ describe('CreateGuarantorComponent', () => {
     getFilteredClients = jest.fn(() => of({ pageItems: [] }));
 
     TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
       providers: [
+        provideNativeDateAdapter(),
         { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: LOAN_ID } } } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: LoansService, useValue: loansServiceStub },
@@ -45,10 +50,14 @@ describe('CreateGuarantorComponent', () => {
         },
         { provide: ClientsService, useValue: { getFilteredClients } },
         { provide: Dates, useValue: { formatDate: jest.fn() } },
-        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
       ]
     });
+  }
 
+  function createComponent(): CreateGuarantorComponent {
+    configure();
     const component = TestBed.runInInjectionContext(() => new CreateGuarantorComponent());
     component.dataObject = { allowedClientRelationshipTypes: [] };
     component.ngOnInit();
@@ -85,5 +94,31 @@ describe('CreateGuarantorComponent', () => {
     component.newGuarantorForm.get('name').setValue('QA');
 
     expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', false, 'QA');
+  });
+
+  it('keeps a leading zero and a plus in the phone numbers of an external guarantor', () => {
+    configure();
+    const fixture = TestBed.createComponent(CreateGuarantorComponent);
+    const component = fixture.componentInstance;
+    component.dataObject = { allowedClientRelationshipTypes: [] };
+    fixture.detectChanges();
+    component.newGuarantorForm.get('existingClient').setValue(false);
+    fixture.detectChanges();
+    const type = (control: string, value: string) => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector(`input[formcontrolname="${control}"]`);
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    type('firstname', 'Ada');
+    type('lastname', 'Lovelace');
+    type('mobileNumber', '0712345678');
+    type('housePhoneNumber', '+5215522649494');
+    component.submit();
+
+    expect(loansServiceStub.createNewGuarantor).toHaveBeenCalledWith(
+      LOAN_ID,
+      expect.objectContaining({ mobileNumber: '0712345678', housePhoneNumber: '+5215522649494' })
+    );
   });
 });

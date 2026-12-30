@@ -48,6 +48,7 @@ const DECISION_TIMEOUT_MS = 60_000;
 export class TreasuryService {
   private readonly http = inject(HttpClient);
   private readonly authorizations = '/v2/treasury/authorizations';
+  private readonly exceptions = '/v2/treasury/exceptions';
   private readonly processing = '/v2/treasury/processing';
 
   getAuthorizations(query: AuthorizationQuery, page: PageQuery): Observable<Page<AuthorizationRequest>> {
@@ -69,11 +70,25 @@ export class TreasuryService {
 
   /** Signs as checker. A batch over its limits then waits for an executive. Nothing is sent to a bank. */
   approve(id: number, decision: AuthorizationDecision): Observable<AuthorizationDetail> {
-    return this.decide(id, 'approve', decision);
+    return this.decide(this.authorizations, id, 'approve', decision);
   }
 
   reject(id: number, decision: AuthorizationDecision): Observable<AuthorizationDetail> {
-    return this.decide(id, 'reject', decision);
+    return this.decide(this.authorizations, id, 'reject', decision);
+  }
+
+  /** Requests that a checker referred to an executive, whatever became of them. */
+  getExceptions(query: AuthorizationQuery, page: PageQuery): Observable<Page<AuthorizationRequest>> {
+    return this.read(this.exceptions, { ...query, ...page });
+  }
+
+  /** Lets this one batch exceed its limits. No limit changes, and nothing is sent to a bank. */
+  approveException(id: number, decision: AuthorizationDecision): Observable<AuthorizationDetail> {
+    return this.decide(this.exceptions, id, 'approve', decision);
+  }
+
+  rejectException(id: number, decision: AuthorizationDecision): Observable<AuthorizationDetail> {
+    return this.decide(this.exceptions, id, 'reject', decision);
   }
 
   /** Every endpoint under `processing` is for head office users only. */
@@ -118,13 +133,14 @@ export class TreasuryService {
   }
 
   private decide(
+    collection: string,
     id: number,
     action: 'approve' | 'reject',
     { contentHash, reason, idempotencyKey }: AuthorizationDecision
   ): Observable<AuthorizationDetail> {
     return this.http
       .post(
-        `${this.authorizations}/${id}/${action}`,
+        `${collection}/${id}/${action}`,
         { contentHash, reason, idempotencyKey },
         { context: context(), responseType: 'text' }
       )

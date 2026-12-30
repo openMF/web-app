@@ -29,6 +29,12 @@ form {
   gap: 8px;
 }
 
+.scope {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
 .filters {
   @include treasury.filters;
 }
@@ -46,6 +52,15 @@ form {
   height: 4px;
 }
 
+/* Takes over from the sortable headers, which the table hides at the same width. */
+.sort {
+  display: none;
+
+  @media (width <= 720px) {
+    @include treasury.filters;
+  }
+}
+
 .table {
   @include treasury.table(1120px);
 
@@ -56,6 +71,11 @@ form {
 
   .mat-column-submittedAt {
     min-width: 128px;
+  }
+
+  .mat-column-exception {
+    min-width: 192px;
+    overflow-wrap: anywhere;
   }
 }
 

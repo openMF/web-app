@@ -2443,6 +2443,8 @@
       "FLAT": "Sabit",
       "Friday": "Cümə",
       "Full Leap Year": "Tam uzun il",
+      "Last day of month": "Ayın son günü",
+      "First day of next month": "Növbəti ayın ilk günü",
       "Full loan term": "Kreditin tam müddəti",
       "Fund": "Fond",
       "GROUP": "Qrup",
@@ -4086,6 +4088,7 @@
       "First repayment on": "İlk ödəniş tarixi",
       "First repayment day of month": "Ayın ilk ödəniş günü",
       "Second repayment day of month": "Ayın ikinci ödəniş günü",
+      "Due date in shorter months": "Qısa aylarda ödəniş tarixi",
       "Fixed Account": "Müddətli hesab",
       "Fixed Deposit": "Müddətli əmanət",
       "Fixed Deposit Amount": "Müddətli əmanətin məbləği",
@@ -7138,6 +7141,8 @@
       "Semi-monthly due days last day": "Ödənişlər hər ayın {{first}}-ci və son günündə",
       "Last day of the month": "Ayın son günü",
       "First repayment date must fall on a semi-monthly due day": "İlk ödəniş tarixi yarımaylıq ödəniş gününə düşməlidir",
+      "Due date in shorter months hint": "Ayda 29, 30 və ya 31-i olmadıqda istifadə olunur",
+      "Due date in shorter months preview note": "Bu önizləmə qısa aylar üçün məhsulun seçimindən istifadə edir. Yadda saxlanılan cədvəl bu kredit üçün seçilmiş \"{{choice}}\" qaydasından istifadə edir, buna görə ödəniş tarixləri fərqli ola bilər.",
       "Loading enrollment status": "Qeydiyyat vəziyyəti yüklənir",
       "No enrollment cases found": "Qeydiyyat işi tapılmadı",
       "Unable to load enrollment status": "Qeydiyyat vəziyyətini yükləmək mümkün olmadı",
@@ -8147,6 +8152,39 @@
         "UNKNOWN": "AML riski mövcud deyil"
       },
       "defaultHint": "Kataloqun standart səviyyəsi: Uyğunluq şöbəsi bu element üçün səviyyə təyin etməyib."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Aylıq təkrarlanma",
+      "onDay": "Ayın günü",
+      "onWeekday": "Həftənin günü",
+      "lastDay": "Ayın son günü",
+      "dayHint": "29–31-ci günlər yalnız başlama tarixi həmin günə düşdükdə təklif olunur.",
+      "week": "Ayın həftəsi",
+      "meetingTime": "Görüş vaxtı",
+      "nextDates": "Növbəti görüş tarixləri",
+      "skipsMonths": "{{day}} tarixi olmayan aylarda görüş keçirilməyəcək. Hər ay görüşmək üçün daha erkən günü və ya ayın son gününü seçin.",
+      "startDayTooLate": "Bu seçimlə, başlama tarixi ayın 28-dən sonradırsa, görüşlər yanlış tarixlərə düşər. Ayın 1-i ilə 28-i arasında başlama tarixi seçin.",
+      "weeks": {
+        "first": "1-ci",
+        "second": "2-ci",
+        "third": "3-cü",
+        "fourth": "4-cü",
+        "last": "sonuncu"
+      },
+      "rules": {
+        "daily": "Hər gün",
+        "everyDays": "Hər {{interval}} gündən bir",
+        "weekly": "Hər həftə: {{weekday}}",
+        "everyWeeks": "Hər {{interval}} həftədən bir: {{weekday}}",
+        "monthlyDay": "Hər ay: gün {{day}}",
+        "everyMonthsDay": "Hər {{interval}} aydan bir: gün {{day}}",
+        "monthlyLastDay": "Hər ay: son gün",
+        "everyMonthsLastDay": "Hər {{interval}} aydan bir: son gün",
+        "monthlyWeekday": "Hər ay: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Hər {{interval}} aydan bir: {{week}} {{weekday}}",
+        "yearly": "Hər il: {{date}}",
+        "everyYears": "Hər {{interval}} ildən bir: {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "{{label}} azalt",
@@ -14722,7 +14760,8 @@
     "description": "Günün xəzinədarlıq paketlərini izləyin və təsdiqinizi tələb edənləri yoxlayın.",
     "nav": {
       "dashboard": "İdarə paneli",
-      "inbox": "Təsdiq qutusu"
+      "inbox": "Təsdiq qutusu",
+      "exceptions": "Rəhbər istisnaları"
     },
     "filters": {
       "all": "Hamısı",
@@ -14764,7 +14803,9 @@
       "customer": "Müştəri",
       "clientNumber": "Müştəri № {{id}}",
       "loanNumber": "Kredit № {{id}}",
-      "destination": "Təyinat hesabı"
+      "destination": "Təyinat hesabı",
+      "exceededLimits": "Aşılmış limitlər",
+      "exceptionReason": "İstisnanın səbəbi"
     },
     "errors": {
       "load": "Məlumatı yükləmək mümkün olmadı.",
@@ -14924,17 +14965,23 @@
       "title": {
         "APPROVE": "Paketi təsdiqlə",
         "REFER": "Paketi rəhbərə yönləndir",
-        "REJECT": "Paketi rədd et"
+        "REJECT": "Paketi rədd et",
+        "APPROVE_EXCEPTION": "İstisnanı təsdiqlə",
+        "REJECT_EXCEPTION": "İstisnanı rədd et"
       },
       "explanation": {
         "APPROVE": "Bu paketi yoxlayıcı kimi təsdiqləyirsiniz. İndi banka heç nə göndərilmir və vəsait hərəkət etmir.",
         "REFER": "Bu paket limitlərini aşır. Təsdiqiniz onu yekun qərarı verən rəhbərə yönləndirir. İndi banka heç nə göndərilmir.",
-        "REJECT": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin."
+        "REJECT": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin.",
+        "APPROVE_EXCEPTION": "Bu, üçüncü imzadır. Yalnız bu paketə göstərilən limitləri aşmağa icazə verir və bütün limitləri olduğu kimi saxlayır. İndi banka heç nə göndərilmir və pul hərəkət etmir.",
+        "REJECT_EXCEPTION": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin."
       },
       "confirm": {
         "APPROVE": "Təsdiqlə",
         "REFER": "Təsdiqlə və yönləndir",
-        "REJECT": "Rədd et"
+        "REJECT": "Rədd et",
+        "APPROVE_EXCEPTION": "İstisnanı təsdiqlə",
+        "REJECT_EXCEPTION": "İstisnanı rədd et"
       },
       "done": {
         "AUTHORIZED": "Paket təsdiqlənib. Banka heç nə göndərilməyib.",
@@ -15079,7 +15126,9 @@
       "action": {
         "APPROVE": "Təsdiqlə",
         "REFER": "Yönləndir",
-        "REJECT": "Rədd et"
+        "REJECT": "Rədd et",
+        "APPROVE_EXCEPTION": "Təsdiqlə",
+        "REJECT_EXCEPTION": "Rədd et"
       },
       "decision": {
         "APPROVED": "Təsdiqlədi",
@@ -15161,6 +15210,14 @@
         "FAILED": "Uğursuz",
         "NOT_RUN": "İcra edilməyib"
       }
+    },
+    "exceptions": {
+      "empty": "Rəhbərin qərarını gözləyən paket yoxdur.",
+      "exceeded": "Bu paketin aşdığı limitlər",
+      "excess": "Maksimumdan artıq",
+      "scope": "İstisna yalnız məhz bu məzmunlu bu paketi əhatə edir. Heç bir limiti dəyişmir.",
+      "checkedByYou": "Bu paketi yoxlayıcı kimi siz imzalamısınız, buna görə istisna barədə başqa şəxs qərar verməlidir.",
+      "notStated": "Göstərilməyib"
     }
   }
 }

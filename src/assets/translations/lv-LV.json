@@ -2762,6 +2762,8 @@
       "FLAT": "Fiksēta summa",
       "Friday": "piektdiena",
       "Full Leap Year": "Pilns lēciens gads",
+      "Last day of month": "Mēneša pēdējā diena",
+      "First day of next month": "Nākamā mēneša pirmā diena",
       "Full loan term": "Viss aizdevuma termiņš",
       "Fund": "fonds",
       "GROUP": "GRUPA",
@@ -4386,6 +4388,7 @@
       "First repayment on": "Pirmā atmaksa uz",
       "First repayment day of month": "Mēneša pirmā maksājuma diena",
       "Second repayment day of month": "Mēneša otrā maksājuma diena",
+      "Due date in shorter months": "Maksājuma termiņš īsākos mēnešos",
       "Fixed Account": "Fiksēts konts",
       "Fixed Deposit": "Fiksētais depozīts",
       "Fixed Deposit Amount": "Fiksētā depozīta summa",
@@ -7325,6 +7328,8 @@
       "Semi-monthly due days last day": "Maksājumi katra mēneša {{first}}. datumā un pēdējā dienā",
       "Last day of the month": "Mēneša pēdējā diena",
       "First repayment date must fall on a semi-monthly due day": "Pirmā maksājuma datumam jāsakrīt ar pusmēneša maksājuma dienu",
+      "Due date in shorter months hint": "Izmanto, ja mēnesī nav 29., 30. vai 31. datuma",
+      "Due date in shorter months preview note": "Šajā priekšskatījumā tiek izmantota produkta izvēle īsākiem mēnešiem. Saglabātajā grafikā tiek izmantota šim aizdevumam izvēlētā opcija “{{choice}}”, tāpēc maksājumu termiņi var atšķirties.",
       "Loading enrollment status": "Notiek reģistrācijas statusa ielāde",
       "No enrollment cases found": "Reģistrācijas gadījumi nav atrasti",
       "Unable to load enrollment status": "Neizdevās ielādēt reģistrācijas statusu",
@@ -8473,6 +8478,39 @@
         "UNKNOWN": "AML risks nav pieejams"
       },
       "defaultHint": "Kataloga noklusējuma līmenis: atbilstības nodaļa šim ierakstam līmeni nav noteikusi."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Atkārtojas katru mēnesi",
+      "onDay": "Mēneša diena",
+      "onWeekday": "Nedēļas diena",
+      "lastDay": "Mēneša pēdējā diena",
+      "dayHint": "29.–31. datums ir pieejams, ja sākuma datums ir šajā dienā.",
+      "week": "Mēneša nedēļa",
+      "meetingTime": "Sanāksmes laiks",
+      "nextDates": "Nākamie sanāksmju datumi",
+      "skipsMonths": "Mēnešos bez {{day}}. datuma sanāksmes nebūs. Lai tiktos katru mēnesi, izvēlieties agrāku dienu vai mēneša pēdējo dienu.",
+      "startDayTooLate": "Ar šo izvēli sanāksmes notiktu nepareizos datumos, ja sākuma datums ir pēc 28. datuma. Izvēlieties sākuma datumu no 1. līdz 28. datumam.",
+      "weeks": {
+        "first": "1.",
+        "second": "2.",
+        "third": "3.",
+        "fourth": "4.",
+        "last": "pēdējā"
+      },
+      "rules": {
+        "daily": "Katru dienu",
+        "everyDays": "Ik pēc {{interval}} dienām",
+        "weekly": "Katru nedēļu: {{weekday}}",
+        "everyWeeks": "Ik pēc {{interval}} nedēļām: {{weekday}}",
+        "monthlyDay": "Katru mēnesi: {{day}}. datumā",
+        "everyMonthsDay": "Ik pēc {{interval}} mēnešiem: {{day}}. datumā",
+        "monthlyLastDay": "Katru mēnesi: pēdējā dienā",
+        "everyMonthsLastDay": "Ik pēc {{interval}} mēnešiem: pēdējā dienā",
+        "monthlyWeekday": "Katru mēnesi: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Ik pēc {{interval}} mēnešiem: {{week}} {{weekday}}",
+        "yearly": "Katru gadu: {{date}}",
+        "everyYears": "Ik pēc {{interval}} gadiem: {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "Samazināt: {{label}}",
@@ -14734,7 +14772,8 @@
     "description": "Sekojiet dienas kases pakotnēm un pārskatiet tās, kurām nepieciešama jūsu autorizācija.",
     "nav": {
       "dashboard": "Pārskats",
-      "inbox": "Autorizācijas iesūtne"
+      "inbox": "Autorizācijas iesūtne",
+      "exceptions": "Vadītāja izņēmumi"
     },
     "filters": {
       "all": "Visi",
@@ -14776,7 +14815,9 @@
       "customer": "Klients",
       "clientNumber": "Klients Nr. {{id}}",
       "loanNumber": "Aizdevums Nr. {{id}}",
-      "destination": "Mērķa konts"
+      "destination": "Mērķa konts",
+      "exceededLimits": "Pārsniegtie limiti",
+      "exceptionReason": "Izņēmuma iemesls"
     },
     "errors": {
       "load": "Informāciju neizdevās ielādēt.",
@@ -14936,17 +14977,23 @@
       "title": {
         "APPROVE": "Apstiprināt pakotni",
         "REFER": "Nodot pakotni vadītājam",
-        "REJECT": "Noraidīt pakotni"
+        "REJECT": "Noraidīt pakotni",
+        "APPROVE_EXCEPTION": "Apstiprināt izņēmumu",
+        "REJECT_EXCEPTION": "Noraidīt izņēmumu"
       },
       "explanation": {
         "APPROVE": "Jūs autorizējat šo pakotni kā pārbaudītājs. Pašlaik bankai nekas netiek nosūtīts un līdzekļi netiek pārvietoti.",
         "REFER": "Šī pakotne pārsniedz limitus. Jūsu apstiprinājums to nodod vadītājam, kurš pieņem galīgo lēmumu. Pašlaik bankai nekas netiek nosūtīts.",
-        "REJECT": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni."
+        "REJECT": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni.",
+        "APPROVE_EXCEPTION": "Šis ir trešais paraksts. Tas ļauj tikai šai pakotnei pārsniegt norādītos limitus un visus limitus atstāj nemainītus. Tagad bankai nekas netiek nosūtīts un nauda netiek pārvietota.",
+        "REJECT_EXCEPTION": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni."
       },
       "confirm": {
         "APPROVE": "Apstiprināt",
         "REFER": "Apstiprināt un nodot",
-        "REJECT": "Noraidīt"
+        "REJECT": "Noraidīt",
+        "APPROVE_EXCEPTION": "Apstiprināt izņēmumu",
+        "REJECT_EXCEPTION": "Noraidīt izņēmumu"
       },
       "done": {
         "AUTHORIZED": "Pakotne ir autorizēta. Bankai nekas nav nosūtīts.",
@@ -15091,7 +15138,9 @@
       "action": {
         "APPROVE": "Apstiprināt",
         "REFER": "Nodot",
-        "REJECT": "Noraidīt"
+        "REJECT": "Noraidīt",
+        "APPROVE_EXCEPTION": "Apstiprināt",
+        "REJECT_EXCEPTION": "Noraidīt"
       },
       "decision": {
         "APPROVED": "Apstiprināja",
@@ -15173,6 +15222,14 @@
         "FAILED": "Neizdevās",
         "NOT_RUN": "Nav izpildīts"
       }
+    },
+    "exceptions": {
+      "empty": "Neviena pakotne negaida vadītāja lēmumu.",
+      "exceeded": "Limiti, kurus šī pakotne pārsniedz",
+      "excess": "Virs maksimuma",
+      "scope": "Izņēmums attiecas tikai uz šo pakotni ar tieši šādu saturu. Tas nemaina nevienu limitu.",
+      "checkedByYou": "Šo pakotni jūs parakstījāt kā pārbaudītājs, tāpēc par izņēmumu jālemj citai personai.",
+      "notStated": "Nav norādīts"
     }
   }
 }

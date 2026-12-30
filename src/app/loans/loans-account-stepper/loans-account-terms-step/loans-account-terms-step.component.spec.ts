@@ -1506,6 +1506,58 @@ describe('LoansAccountTermsStepComponent — product limits', () => {
     expect(control('interestRatePerPeriod').disabled).toBe(true);
     expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
   });
+
+  it('returns true from isEqualPrincipalPayments even when amortizationType is disabled and initializes percentage control', () => {
+    const first = {
+      ...limitedTemplate(),
+      amortizationType: { id: 0, value: 'Equal principal payments' },
+      fixedPrincipalPercentagePerInstallment: 25,
+      product: {
+        ...limitedTemplate().product,
+        amortizationType: { id: 0, value: 'Equal principal payments' },
+        allowAttributeOverrides: {
+          ...limitedTemplate().product.allowAttributeOverrides,
+          amortizationType: false
+        }
+      }
+    };
+    receive(first);
+    component.ngOnInit();
+
+    expect(control('amortizationType').disabled).toBe(true);
+    expect(component.isEqualPrincipalPayments()).toBe(true);
+    expect(control('fixedPrincipalPercentagePerInstallment')?.value).toBe(25);
+
+    receive(
+      {
+        ...limitedTemplate(),
+        amortizationType: { id: 1, value: 'Equal installments' }
+      },
+      first
+    );
+    expect(component.isEqualPrincipalPayments()).toBe(false);
+    expect(control('fixedPrincipalPercentagePerInstallment')).toBeNull();
+  });
+
+  it('clears fixedPrincipalPercentagePerInstallment when switching to an equal-principal product without a saved percentage', () => {
+    const first = {
+      ...limitedTemplate(),
+      amortizationType: { id: 0, value: 'Equal principal payments' },
+      fixedPrincipalPercentagePerInstallment: 25
+    };
+    receive(first);
+    component.ngOnInit();
+    expect(control('fixedPrincipalPercentagePerInstallment')?.value).toBe(25);
+
+    receive(
+      {
+        ...limitedTemplate(),
+        amortizationType: { id: 0, value: 'Equal principal payments' }
+      },
+      first
+    );
+    expect(control('fixedPrincipalPercentagePerInstallment')?.value).toBe('');
+  });
 });
 
 describe('LoansAccountTermsStepComponent — loan rates', () => {
@@ -1862,5 +1914,113 @@ describe('LoansAccountTermsStepComponent — loan rates', () => {
 
     expect(component.loansAccountTerms.rates).toEqual([]);
     expect(interestRate().value).toBe(2);
+  });
+});
+
+const MONTH_END_OPTIONS = [
+  { id: 'LAST_DAY_OF_MONTH', value: 'Last day of month' },
+  { id: 'FIRST_DAY_OF_NEXT_MONTH', value: 'First day of next month' }
+];
+
+describe('LoansAccountTermsStepComponent — due date in shorter months', () => {
+  const FIRST = MONTH_END_OPTIONS[1];
+  const LAST = MONTH_END_OPTIONS[0];
+
+  function monthly(strategy: unknown, productId = 1, overrides: Record<string, unknown> = {}): any {
+    const template = loanTemplate({
+      termPeriodFrequencyType: { id: MONTHS },
+      repaymentFrequencyType: { id: MONTHS },
+      monthEndDueDateStrategy: strategy,
+      monthEndDueDateStrategyOptions: MONTH_END_OPTIONS,
+      loanProductId: productId,
+      transactionProcessingStrategyOptions: [],
+      ...overrides
+    });
+    return { ...template, product: { ...template.product, id: productId, monthEndDueDateStrategy: strategy } };
+  }
+
+  function createComponent(productTemplate: any, accountTemplate: any = {}, loanId?: string) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId }, queryParamMap: new Map() } } }
+      ]
+    }).overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } });
+    const fixture = TestBed.createComponent(LoansAccountTermsStepComponent);
+    fixture.componentRef.setInput('loansAccountTemplate', accountTemplate);
+    fixture.componentRef.setInput('loansAccountProductTemplate', productTemplate);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('starts with the choice of the product and sends the one of the user', () => {
+    const component = createComponent(monthly(FIRST)).componentInstance;
+    expect(component.canChooseMonthEndDueDate).toBe(true);
+    expect(component.loansAccountTerms.monthEndDueDateStrategy).toBe('FIRST_DAY_OF_NEXT_MONTH');
+
+    component.loansAccountTermsForm.get('monthEndDueDateStrategy')!.setValue('LAST_DAY_OF_MONTH');
+    expect(component.loansAccountTerms.monthEndDueDateStrategy).toBe('LAST_DAY_OF_MONTH');
+  });
+
+  it('starts with the last day of the month when the product has no choice', () => {
+    const component = createComponent(monthly(undefined)).componentInstance;
+    expect(component.loansAccountTerms.monthEndDueDateStrategy).toBe('LAST_DAY_OF_MONTH');
+  });
+
+  it('neither offers nor sends it when the server does not have the setting', () => {
+    const component = createComponent(
+      monthly(undefined, 1, { monthEndDueDateStrategyOptions: undefined })
+    ).componentInstance;
+    expect(component.canChooseMonthEndDueDate).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('monthEndDueDateStrategy');
+  });
+
+  it.each([
+    [
+      'another frequency',
+      { repaymentFrequencyType: 1 }
+    ],
+    [
+      'a weekday of the month',
+      { repaymentFrequencyNthDayType: 1, repaymentFrequencyDayOfWeekType: 1 }
+    ]
+  ])('withdraws it for %s', (_case, terms) => {
+    const component = createComponent(monthly(FIRST)).componentInstance;
+    component.loansAccountTermsForm.patchValue(terms);
+    expect(component.canChooseMonthEndDueDate).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('monthEndDueDateStrategy');
+  });
+
+  it('withdraws it while the repayments follow the meeting of the group', () => {
+    const fixture = createComponent(monthly(FIRST, 1, { calendarOptions: [{ id: 42 }] }), { group: { id: 5 } });
+    const component = fixture.componentInstance;
+    component.allowMeetingSync = true;
+    expect(component.canChooseMonthEndDueDate).toBe(true);
+
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+    expect(component.canChooseMonthEndDueDate).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('monthEndDueDateStrategy');
+  });
+
+  it('keeps the choice of a saved loan, and takes the one of another product', () => {
+    const saved = { ...monthly(LAST), accountNo: '000000010' };
+    const fixture = createComponent(saved, saved, '10');
+    const component = fixture.componentInstance;
+    const productArrives = (template: any) => {
+      fixture.componentRef.setInput('loansAccountProductTemplate', template);
+      fixture.detectChanges();
+      return component.loansAccountTerms.monthEndDueDateStrategy;
+    };
+
+    expect(component.loansAccountTerms.monthEndDueDateStrategy).toBe('LAST_DAY_OF_MONTH');
+    expect(productArrives(monthly(FIRST))).toBe('LAST_DAY_OF_MONTH');
+    expect(productArrives(monthly(FIRST, 2))).toBe('FIRST_DAY_OF_NEXT_MONTH');
+    expect(productArrives(monthly(FIRST))).toBe('LAST_DAY_OF_MONTH');
   });
 });

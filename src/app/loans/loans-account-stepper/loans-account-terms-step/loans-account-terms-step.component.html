@@ -360,7 +360,7 @@
       }
       @if (hasFixedLength()) {
         <span class="flex-20 label-field">{{
-          loansAccountTermsForm.value.loanTermFrequencyType | find: termFrequencyTypeData : 'id' : 'value'
+          loansAccountTermsForm.getRawValue().loanTermFrequencyType | find: termFrequencyTypeData : 'id' : 'value'
         }}</span>
       }
 
@@ -545,6 +545,20 @@
               </mat-option>
             }
           </mat-select>
+        </mat-form-field>
+      }
+
+      @if (canChooseMonthEndDueDate) {
+        <mat-form-field class="flex-fill flex-23" subscriptSizing="dynamic">
+          <mat-label>{{ 'labels.inputs.Due date in shorter months' | translate }}</mat-label>
+          <mat-select formControlName="monthEndDueDateStrategy">
+            @for (strategy of monthEndDueDateStrategyOptions; track strategy.id) {
+              <mat-option [value]="strategy.id">
+                {{ strategy.value | translateKey: 'catalogs' }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'labels.text.Due date in shorter months hint' | translate }}</mat-hint>
         </mat-form-field>
       }
 

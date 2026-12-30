@@ -6,25 +6,31 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DatePipe } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { CentersService } from 'app/centers/centers.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
+import { CentersService } from 'app/centers/centers.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { AttachCenterMeetingComponent } from './attach-center-meeting.component';
 
 describe('AttachCenterMeetingComponent', () => {
-  let fixture: ComponentFixture<AttachCenterMeetingComponent>;
   let component: AttachCenterMeetingComponent;
-  let createCenterMeeting: jest.Mock;
+  let submitButton: () => HTMLButtonElement;
+  const createCenterMeeting = jest.fn();
+  const handle = jest.fn();
+  const navigate = jest.fn();
+  const response = { resourceId: 5 };
 
   beforeEach(() => {
-    createCenterMeeting = jest.fn(() => of({ resourceId: 5 }));
+    jest.clearAllMocks();
+    createCenterMeeting.mockReturnValue(of(response));
     TestBed.configureTestingModule({
       imports: [
         AttachCenterMeetingComponent,
@@ -34,82 +40,55 @@ describe('AttachCenterMeetingComponent', () => {
       providers: [
         provideNativeDateAdapter(),
         { provide: CentersService, useValue: { createCenterMeeting } },
-        { provide: PendingApprovalService, useValue: { handle: jest.fn() } },
+        { provide: PendingApprovalService, useValue: { handle } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         {
           provide: SettingsService,
-          useValue: { businessDate: new Date(2026, 11, 23), language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' }
+          useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', maxFutureDate: new Date(2100, 0, 1) }
         },
-        { provide: Dates, useValue: { formatDate: () => '21 December 2026' } },
+        Dates,
+        DatePipe,
+        {
+          provide: Router,
+          useValue: { navigate, events: of(), createUrlTree: jest.fn(), serializeUrl: jest.fn(() => '') }
+        },
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({
-              centersActionData: {
-                frequencyOptions: [
-                  { id: 1, value: 'Daily' },
-                  { id: 2, value: 'Weekly' }
-                ],
-                repeatsOnDayOptions: [{ id: 1, value: 'Monday' }]
-              }
-            }),
+            data: of({ centersActionData: { frequencyOptions: [], repeatsOnDayOptions: [] } }),
+            snapshot: { queryParams: { calendarId: '5' } },
             parent: { snapshot: { params: { centerId: '31' } } }
           }
-        },
-        {
-          provide: Router,
-          useValue: { navigate: jest.fn(), events: of(), createUrlTree: jest.fn(), serializeUrl: jest.fn(() => '') }
         }
       ]
     });
-
-    fixture = TestBed.createComponent(AttachCenterMeetingComponent);
+    const fixture = TestBed.createComponent(AttachCenterMeetingComponent);
     component = fixture.componentInstance;
+    submitButton = () => {
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+    };
     fixture.detectChanges();
-    component.centerMeetingForm.patchValue({ startDate: new Date(2026, 11, 21) });
   });
 
-  it('sends a repeating meeting when only the start date is picked', () => {
-    expect(component.centerMeetingForm.valid).toBe(true);
-
-    component.submit();
-
-    // Fineract refuses a collection meeting (type 1) that does not repeat.
-    expect(createCenterMeeting).toHaveBeenCalledWith(
-      '31',
-      expect.objectContaining({ typeId: '1', repeating: true, frequency: 1, interval: '1' })
-    );
-  });
-
-  it('shows how often the meeting repeats without ticking anything first', () => {
-    const element: HTMLElement = fixture.nativeElement;
-
-    expect(element.querySelector('[formControlName="frequency"]')).not.toBeNull();
-    expect(element.querySelector('[formControlName="interval"]')).not.toBeNull();
-    expect(element.querySelector('mat-checkbox')).toBeNull();
-  });
-
-  it('asks for the day of a weekly meeting and sends it', () => {
-    component.centerMeetingForm.patchValue({ frequency: 2 });
-    expect(component.centerMeetingForm.valid).toBe(false);
-
-    component.centerMeetingForm.patchValue({ repeatsOnDay: 1 });
-    expect(component.centerMeetingForm.valid).toBe(true);
-
-    component.submit();
+  it('attaches the picked schedule and goes back to the center', () => {
+    expect(submitButton().disabled).toBe(true);
+    component.schedule().form.patchValue({ startDate: new Date(2040, 0, 5), frequency: 2, weekday: 1 });
+    expect(submitButton().disabled).toBe(false);
+    submitButton().click();
 
     expect(createCenterMeeting).toHaveBeenCalledWith(
       '31',
-      expect.objectContaining({ repeating: true, frequency: 2, repeatsOnDay: 1 })
+      expect.objectContaining({
+        title: 'centers_31_CollectionMeeting',
+        typeId: '1',
+        repeating: true,
+        frequency: 2,
+        repeatsOnDay: 1
+      })
     );
-  });
-
-  it('goes back to an interval of 1 when the new frequency does not offer the picked one', () => {
-    component.centerMeetingForm.patchValue({ frequency: 3, interval: '11' });
-    component.centerMeetingForm.patchValue({ frequency: 1 });
-    expect(component.centerMeetingForm.value.interval).toBe('1');
-
-    component.centerMeetingForm.patchValue({ interval: '3' });
-    component.centerMeetingForm.patchValue({ frequency: 4 });
-    expect(component.centerMeetingForm.value.interval).toBe('3');
+    expect(handle).toHaveBeenCalledWith(response);
+    expect(navigate).toHaveBeenCalledWith(['../../general'], expect.anything());
   });
 });

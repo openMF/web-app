@@ -25,7 +25,7 @@ import { TranslateService } from '@ngx-translate/core';
 /** UI Imports */
 import { MatCardMdImage } from '@angular/material/card';
 import { MatTooltip } from '@angular/material/tooltip';
-import { NgClass, LowerCasePipe } from '@angular/common';
+import { NgClass, SlicePipe } from '@angular/common';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
@@ -34,6 +34,7 @@ import { ExternalIdentifierComponent } from '../../shared/external-identifier/ex
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { MeetingRulePipe } from 'app/shared/meeting-schedule/meeting-rule.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AccountHeaderComponent } from 'app/shared/account-header/account-header.component';
 import { EntityNameComponent } from '../../shared/entity-name/entity-name.component';
@@ -67,7 +68,8 @@ import { formatTabLabel } from 'app/shared/utils/format-tab-label.util';
     RouterLinkActive,
     MatTabNavPanel,
     RouterOutlet,
-    LowerCasePipe,
+    SlicePipe,
+    MeetingRulePipe,
     StatusLookupPipe,
     DateFormatPipe
   ],

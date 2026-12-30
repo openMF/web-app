@@ -79,23 +79,25 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
 
   ngOnChanges() {
     if (this.fixedDepositsAccountProductTemplate) {
+      // A saved account keeps its own values. A new account, or one moved to another product, uses the product's.
+      const isSameProduct =
+        this.fixedDepositsAccountTemplate?.id &&
+        this.fixedDepositsAccountTemplate.depositProductId ===
+          this.fixedDepositsAccountProductTemplate.depositProductId;
+      const settings = isSameProduct ? this.fixedDepositsAccountTemplate : this.fixedDepositsAccountProductTemplate;
       this.fixedDepositAccountSettingsForm.patchValue({
-        minDepositTerm: this.fixedDepositsAccountProductTemplate.minDepositTerm,
-        minDepositTermTypeId: this.fixedDepositsAccountProductTemplate.minDepositTermType
-          ? this.fixedDepositsAccountProductTemplate.minDepositTermType.id
+        minDepositTerm: settings.minDepositTerm,
+        minDepositTermTypeId: settings.minDepositTermType ? settings.minDepositTermType.id : '',
+        inMultiplesOfDepositTerm: settings.inMultiplesOfDepositTerm,
+        inMultiplesOfDepositTermTypeId: settings.inMultiplesOfDepositTermType
+          ? settings.inMultiplesOfDepositTermType.id
           : '',
-        inMultiplesOfDepositTerm: this.fixedDepositsAccountProductTemplate.inMultiplesOfDepositTerm,
-        inMultiplesOfDepositTermTypeId: this.fixedDepositsAccountProductTemplate.inMultiplesOfDepositTermType
-          ? this.fixedDepositsAccountProductTemplate.inMultiplesOfDepositTermType.id
-          : '',
-        maxDepositTerm: this.fixedDepositsAccountProductTemplate.maxDepositTerm,
-        maxDepositTermTypeId: this.fixedDepositsAccountProductTemplate.maxDepositTermType
-          ? this.fixedDepositsAccountProductTemplate.maxDepositTermType.id
-          : '',
-        preClosurePenalApplicable: this.fixedDepositsAccountProductTemplate.preClosurePenalApplicable,
-        preClosurePenalInterest: this.fixedDepositsAccountProductTemplate.preClosurePenalInterest,
-        preClosurePenalInterestOnTypeId: this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType
-          ? this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType.id
+        maxDepositTerm: settings.maxDepositTerm,
+        maxDepositTermTypeId: settings.maxDepositTermType ? settings.maxDepositTermType.id : '',
+        preClosurePenalApplicable: settings.preClosurePenalApplicable,
+        preClosurePenalInterest: settings.preClosurePenalInterest,
+        preClosurePenalInterestOnTypeId: settings.preClosurePenalInterestOnType
+          ? settings.preClosurePenalInterestOnType.id
           : '',
         // On Modify Application the account has its own maturity instruction (onAccountClosure). Without it the
         // field is empty, and Fineract removes the instruction and the savings account when the form is saved.

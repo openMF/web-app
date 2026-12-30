@@ -10,16 +10,18 @@
   <p>{{ 'treasury.description' | translate }}</p>
   <nav mat-tab-nav-bar [tabPanel]="panel" [mat-stretch-tabs]="false" [attr.aria-label]="'treasury.title' | translate">
     @for (tab of tabs; track tab.link) {
-      <a
-        mat-tab-link
-        [routerLink]="tab.link"
-        routerLinkActive
-        #active="routerLinkActive"
-        [routerLinkActiveOptions]="tab.match"
-        [active]="active.isActive"
-      >
-        {{ tab.label | translate }}
-      </a>
+      @if (!tab.executive || canApproveExceptions) {
+        <a
+          mat-tab-link
+          [routerLink]="tab.link"
+          routerLinkActive
+          #active="routerLinkActive"
+          [routerLinkActiveOptions]="tab.match"
+          [active]="active.isActive"
+        >
+          {{ tab.label | translate }}
+        </a>
+      }
     }
   </nav>
   <mat-tab-nav-panel #panel class="content">

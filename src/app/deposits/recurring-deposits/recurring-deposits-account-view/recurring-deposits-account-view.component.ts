@@ -250,7 +250,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.recurringDepositsService
           .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
@@ -271,7 +271,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.recurringDepositsService
           .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'postInterest', {})
           .subscribe(() => {
@@ -293,7 +293,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: true
@@ -317,7 +317,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: false

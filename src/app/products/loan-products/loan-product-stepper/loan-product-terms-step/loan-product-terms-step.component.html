@@ -863,6 +863,20 @@
       </mat-form-field>
     }
 
+    @if (loanProductService.isLoanProduct && canChooseMonthEndDueDate) {
+      <mat-form-field class="flex-30" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Due date in shorter months' | translate }}</mat-label>
+        <mat-select formControlName="monthEndDueDateStrategy">
+          @for (strategy of monthEndDueDateStrategyOptions; track strategy.id) {
+            <mat-option [value]="strategy.id">
+              {{ strategy.value | translateKey: 'catalogs' }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'labels.text.Due date in shorter months hint' | translate }}</mat-hint>
+      </mat-form-field>
+    }
+
     @if (loanProductService.isLoanProduct) {
       @if (allowFixedLength()) {
         <h4 class="mat-h4 flex-30">

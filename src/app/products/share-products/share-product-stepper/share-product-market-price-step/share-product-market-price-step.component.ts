@@ -18,6 +18,9 @@ import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 
+/** Custom Models */
+import { ShareMarketPrice } from '../../share-product-presentation';
+
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -99,7 +102,13 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
     if (this.shareProductsTemplate) {
       this.shareProductMarketPriceForm.setControl(
         'marketPricePeriods',
-        this.formBuilder.array(this.shareProductsTemplate.marketPrice)
+        // The date picker can't read Fineract's [year, month, day], and Safari would save it as a month later
+        this.formBuilder.array(
+          this.shareProductsTemplate.marketPrice.map((price: ShareMarketPrice) => ({
+            ...price,
+            fromDate: this.dateUtils.parseDate(price.fromDate)
+          }))
+        )
       );
     }
   }

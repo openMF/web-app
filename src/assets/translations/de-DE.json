@@ -2764,6 +2764,8 @@
       "FLAT": "Pauschal",
       "Friday": "Freitag",
       "Full Leap Year": "Volles Schaltjahr",
+      "Last day of month": "Letzter Tag des Monats",
+      "First day of next month": "Erster Tag des Folgemonats",
       "Full loan term": "Gesamte Kreditlaufzeit",
       "Fund": "Fonds",
       "GROUP": "GRUPPE",
@@ -4388,6 +4390,7 @@
       "First repayment on": "Erste Rückzahlung am",
       "First repayment day of month": "Erster Rückzahlungstag des Monats",
       "Second repayment day of month": "Zweiter Rückzahlungstag des Monats",
+      "Due date in shorter months": "Fälligkeit in kürzeren Monaten",
       "Fixed Account": "Festkonto",
       "Fixed Deposit": "Festgeld",
       "Fixed Deposit Amount": "Fester Einzahlungsbetrag",
@@ -7326,6 +7329,8 @@
       "Semi-monthly due days last day": "Rückzahlungen am {{first}}. und am letzten Tag jedes Monats",
       "Last day of the month": "Letzter Tag des Monats",
       "First repayment date must fall on a semi-monthly due day": "Das erste Rückzahlungsdatum muss auf einen halbmonatlichen Fälligkeitstag fallen",
+      "Due date in shorter months hint": "Gilt, wenn ein Monat keinen 29., 30. oder 31. hat",
+      "Due date in shorter months preview note": "Diese Vorschau verwendet die Einstellung des Produkts für kürzere Monate. Der gespeicherte Plan verwendet „{{choice}}“, wie für dieses Darlehen gewählt; seine Fälligkeiten können daher abweichen.",
       "Loading enrollment status": "Registrierungsstatus wird geladen",
       "No enrollment cases found": "Keine Registrierungsfälle gefunden",
       "Unable to load enrollment status": "Registrierungsstatus konnte nicht geladen werden",
@@ -8475,6 +8480,39 @@
         "UNKNOWN": "Geldwäscherisiko nicht verfügbar"
       },
       "defaultHint": "Standardstufe des Katalogs: Compliance hat für diesen Eintrag keine Stufe festgelegt."
+    },
+    "meetingSchedule": {
+      "monthlyType": "Monatliche Wiederholung am",
+      "onDay": "Tag des Monats",
+      "onWeekday": "Wochentag",
+      "lastDay": "Letzter Tag des Monats",
+      "dayHint": "Die Tage 29 bis 31 werden angeboten, wenn das Startdatum auf diesen Tag fällt.",
+      "week": "Woche des Monats",
+      "meetingTime": "Uhrzeit des Meetings",
+      "nextDates": "Nächste Meeting-Termine",
+      "skipsMonths": "In Monaten ohne Tag {{day}} findet kein Meeting statt. Wählen Sie für ein Meeting in jedem Monat einen früheren Tag oder den letzten Tag des Monats.",
+      "startDayTooLate": "Mit dieser Auswahl würden Meetings auf falsche Termine fallen, wenn das Startdatum nach dem 28. liegt. Wählen Sie ein Startdatum zwischen dem 1. und dem 28. des Monats.",
+      "weeks": {
+        "first": "1.",
+        "second": "2.",
+        "third": "3.",
+        "fourth": "4.",
+        "last": "letzten"
+      },
+      "rules": {
+        "daily": "Täglich",
+        "everyDays": "Alle {{interval}} Tage",
+        "weekly": "Wöchentlich am {{weekday}}",
+        "everyWeeks": "Alle {{interval}} Wochen am {{weekday}}",
+        "monthlyDay": "Monatlich am {{day}}.",
+        "everyMonthsDay": "Alle {{interval}} Monate am {{day}}.",
+        "monthlyLastDay": "Monatlich am letzten Tag",
+        "everyMonthsLastDay": "Alle {{interval}} Monate am letzten Tag",
+        "monthlyWeekday": "Monatlich am {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Alle {{interval}} Monate am {{week}} {{weekday}}",
+        "yearly": "Jährlich am {{date}}",
+        "everyYears": "Alle {{interval}} Jahre am {{date}}"
+      }
     },
     "numberStepper": {
       "decrease": "{{label}} verringern",
@@ -14736,7 +14774,8 @@
     "description": "Verfolgen Sie die Treasury-Stapel des Tages und prüfen Sie jene, die Ihre Freigabe benötigen.",
     "nav": {
       "dashboard": "Übersicht",
-      "inbox": "Freigabe-Posteingang"
+      "inbox": "Freigabe-Posteingang",
+      "exceptions": "Ausnahmen der Geschäftsleitung"
     },
     "filters": {
       "all": "Alle",
@@ -14778,7 +14817,9 @@
       "customer": "Kunde",
       "clientNumber": "Kunde Nr. {{id}}",
       "loanNumber": "Kredit Nr. {{id}}",
-      "destination": "Zielkonto"
+      "destination": "Zielkonto",
+      "exceededLimits": "Überschrittene Limits",
+      "exceptionReason": "Grund der Ausnahme"
     },
     "errors": {
       "load": "Die Informationen konnten nicht geladen werden.",
@@ -14938,17 +14979,23 @@
       "title": {
         "APPROVE": "Stapel genehmigen",
         "REFER": "Stapel an die Geschäftsleitung weiterleiten",
-        "REJECT": "Stapel ablehnen"
+        "REJECT": "Stapel ablehnen",
+        "APPROVE_EXCEPTION": "Ausnahme genehmigen",
+        "REJECT_EXCEPTION": "Ausnahme ablehnen"
       },
       "explanation": {
         "APPROVE": "Sie geben diesen Stapel als Prüfer frei. Jetzt wird nichts an die Bank gesendet und es werden keine Gelder bewegt.",
         "REFER": "Dieser Stapel überschreitet seine Limits. Ihre Zustimmung leitet ihn an die Geschäftsleitung weiter, die endgültig entscheidet. Jetzt wird nichts an die Bank gesendet.",
-        "REJECT": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann."
+        "REJECT": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann.",
+        "APPROVE_EXCEPTION": "Dies ist die dritte Unterschrift. Sie erlaubt nur diesem einen Stapel, die gezeigten Limits zu überschreiten, und lässt alle Limits unverändert. Jetzt wird nichts an eine Bank gesendet und kein Geld bewegt.",
+        "REJECT_EXCEPTION": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann."
       },
       "confirm": {
         "APPROVE": "Genehmigen",
         "REFER": "Genehmigen und weiterleiten",
-        "REJECT": "Ablehnen"
+        "REJECT": "Ablehnen",
+        "APPROVE_EXCEPTION": "Ausnahme genehmigen",
+        "REJECT_EXCEPTION": "Ausnahme ablehnen"
       },
       "done": {
         "AUTHORIZED": "Der Stapel ist freigegeben. Es wurde nichts an die Bank gesendet.",
@@ -15093,7 +15140,9 @@
       "action": {
         "APPROVE": "Genehmigen",
         "REFER": "Weiterleiten",
-        "REJECT": "Ablehnen"
+        "REJECT": "Ablehnen",
+        "APPROVE_EXCEPTION": "Genehmigen",
+        "REJECT_EXCEPTION": "Ablehnen"
       },
       "decision": {
         "APPROVED": "Genehmigt",
@@ -15175,6 +15224,14 @@
         "FAILED": "Fehlgeschlagen",
         "NOT_RUN": "Nicht ausgeführt"
       }
+    },
+    "exceptions": {
+      "empty": "Kein Stapel wartet auf eine Entscheidung der Geschäftsleitung.",
+      "exceeded": "Limits, die dieser Stapel überschreitet",
+      "excess": "Über dem Maximum",
+      "scope": "Eine Ausnahme gilt nur für diesen Stapel mit genau diesem Inhalt. Sie ändert kein Limit.",
+      "checkedByYou": "Sie haben diesen Stapel als Prüfer unterzeichnet, daher muss eine andere Person über die Ausnahme entscheiden.",
+      "notStated": "Nicht festgelegt"
     }
   }
 }

@@ -250,6 +250,7 @@
                   matTooltip="{{ 'tooltips.Make Repayment' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Make Repayment']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-dollar"></i>
                 </button>
@@ -261,6 +262,7 @@
                   matTooltip="{{ 'tooltips.Approve' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Approve']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-check"></i>
                 </button>
@@ -274,6 +276,7 @@
                   matTooltip="{{ 'tooltips.Disburse' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Disburse']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-flag"></i>
                 </button>

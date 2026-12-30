@@ -102,6 +102,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatAccordion } from '@angular/material/expansion';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
+import {
+  initialMonthEndDueDateStrategy,
+  usesMonthEndDueDateStrategy
+} from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { rangeValidator } from 'app/shared/validators/percentage.validator';
 import {
   SEMI_MONTHLY_LAST_DAY_OF_MONTH,
@@ -1210,6 +1214,14 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         if (
           (field.key === 'firstRepaymentDayOfMonth' || field.key === 'secondRepaymentDayOfMonth') &&
           !this.isSemiMonthlyFrequency
+        ) {
+          return false;
+        }
+
+        // Offered for the monthly frequency only, and only when the server has the setting.
+        if (
+          field.key === 'monthEndDueDateStrategy' &&
+          !(field.options?.length && usesMonthEndDueDateStrategy(this.form?.getRawValue()))
         ) {
           return false;
         }
@@ -2915,6 +2927,10 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         interestRateFrequencyType: this.loanProductsTemplate.interestRateFrequencyType?.id ?? 2,
         repaymentEvery: this.loanProductsTemplate.repaymentEvery ?? INITIAL_FORM_STATE.repaymentEvery,
         repaymentFrequencyType: this.loanProductsTemplate.repaymentFrequencyType?.id ?? 2,
+        monthEndDueDateStrategy: initialMonthEndDueDateStrategy(
+          this.loanProductsTemplate.monthEndDueDateStrategy,
+          this.loanProductsTemplate.monthEndDueDateStrategyOptions
+        ),
         amortizationType: this.loanProductsTemplate.amortizationType?.id ?? INITIAL_FORM_STATE.amortizationType,
         interestType: this.loanProductsTemplate.interestType?.id ?? INITIAL_FORM_STATE.interestType,
         // Seeded from the template exactly as Classic's settings step does

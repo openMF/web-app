@@ -202,23 +202,62 @@ describe('TreasuryDashboardComponent', () => {
     expect(screen.text()).not.toContain('could not be loaded');
   });
 
-  it('shows users of a branch the requests of their branch instead', async () => {
-    screen = await TreasuryHarness.open('', ['READ_TREASURY']);
-    screen.fail('/currencies', 403);
-    screen.fail(`${P}/status`, 403, refusal('head.office.required'));
+  describe('for users of a branch', () => {
     const count = (status: string, totalFilteredRecords: number) =>
       screen.answer(
         '/authorizations',
         { totalFilteredRecords, pageItems: [] },
         (request) => request.params.get('status') === status
       );
-    expect(count('PENDING_CHECKER', 12).params.get('limit')).toBe('1');
-    count('PENDING_EXCEPTION', 3);
 
-    expect(screen.text()).toContain('for head office users only');
-    expect(card('Pending authorization')).toContain('12');
-    expect(card('Pending executive approval')).toContain('3');
-    expect(screen.text()).not.toContain('Integration status');
+    beforeEach(async () => {
+      screen = await TreasuryHarness.open('', ['READ_TREASURY']);
+      screen.fail('/currencies', 403);
+      screen.fail(`${P}/status`, 403, refusal('head.office.required'));
+      expect(count('PENDING_CHECKER', 12).params.get('limit')).toBe('1');
+      count('PENDING_EXCEPTION', 3);
+    });
+
+    it('shows the requests of their branch instead', () => {
+      expect(screen.text()).toContain('for head office users only');
+      expect(card('Pending authorization')).toContain('12');
+      expect(card('Pending executive approval')).toContain('3');
+      expect(screen.text()).not.toContain('Integration status');
+    });
+
+    it('asks for the counts again once, whatever becomes of the status', () => {
+      component().refresh();
+      screen.fail(`${P}/status`, 500);
+      count('PENDING_CHECKER', 13);
+      count('PENDING_EXCEPTION', 4);
+      expect(card('Pending authorization')).toContain('13');
+      expect(card('Pending executive approval')).toContain('4');
+
+      component().refresh();
+      count('PENDING_CHECKER', 14);
+      count('PENDING_EXCEPTION', 5);
+      screen.fail(`${P}/status`, 403, refusal('head.office.required'));
+      screen.router.detectChanges();
+      screen.http.expectNone(() => true);
+      expect(card('Pending authorization')).toContain('14');
+    });
+
+    it('says that the counts could not be loaded and keeps the last ones', () => {
+      component().refresh();
+      screen.fail(`${P}/status`, 500);
+      const [
+        checker,
+        exception
+      ] = [
+        'PENDING_CHECKER',
+        'PENDING_EXCEPTION'
+      ].map((status) => screen.request('/authorizations', (request) => request.params.get('status') === status));
+      checker.flush('{}', { status: 500, statusText: 'Error' });
+      expect(exception.cancelled).toBe(true);
+
+      expect(screen.text()).toContain('The information could not be loaded.');
+      expect(card('Pending authorization')).toContain('12');
+    });
   });
 
   describe('refresh', () => {
