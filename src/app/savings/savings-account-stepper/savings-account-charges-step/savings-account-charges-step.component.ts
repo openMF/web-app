@@ -135,34 +135,38 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
   ];
 
   ngOnInit() {
-    if (this.savingsAccountTemplate) {
-      if (!this.isChargesPatched && this.savingsAccountTemplate.charges) {
-        // An account charge holds the calculated amount in `amount`; the value entered for the charge
-        // (flat amount or percentage) is `amountOrPercentage`, which is what the form sends back.
-        this.chargesDataSource =
-          this.savingsAccountTemplate.charges.map((charge: any) => ({
-            ...charge,
-            id: charge.chargeId,
-            amount: charge.amountOrPercentage ?? charge.amount
-          })) || [];
-        this.isChargesPatched = true;
-      } else {
-        this.chargesDataSource = [];
-      }
+    if (this.savingsAccountTemplate?.id) {
+      this.loadAccountCharges();
     }
   }
 
   ngOnChanges() {
     if (this.savingsAccountProductTemplate) {
       this.chargeData = this.savingsAccountProductTemplate.chargeOptions;
-      // When modifying an application, keep the charges loaded from the account in ngOnInit.
-      if (!this.isChargesPatched) {
+      const isSavedProduct =
+        this.savingsAccountTemplate?.id &&
+        this.savingsAccountTemplate.savingsProductId === this.savingsAccountProductTemplate.savingsProductId;
+      if (!isSavedProduct) {
         this.chargesDataSource = (this.savingsAccountProductTemplate.charges || []).map((charge: any) => ({
           ...charge,
           id: charge.chargeId
         }));
+        this.isChargesPatched = false;
+      } else if (!this.isChargesPatched) {
+        this.loadAccountCharges();
       }
     }
+  }
+
+  private loadAccountCharges(): void {
+    // An account charge holds the calculated amount in `amount`; the value entered for the charge
+    // (flat amount or percentage) is `amountOrPercentage`, which is what the form sends back.
+    this.chargesDataSource = (this.savingsAccountTemplate.charges || []).map((charge: any) => ({
+      ...charge,
+      id: charge.chargeId,
+      amount: charge.amountOrPercentage ?? charge.amount
+    }));
+    this.isChargesPatched = true;
   }
 
   /**
