@@ -18,6 +18,8 @@ import { OrganizationRoutingModule } from './organization-routing.module';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
 import { denominationCatalogGuard } from './base-teller/denomination-catalog/denomination-catalog.guard';
+import { CurrenciesComponent } from './currencies/currencies.component';
+import { ManageCurrenciesComponent } from './currencies/manage-currencies/manage-currencies.component';
 import { stayWhileSubmittingGuard } from 'app/loans/glim-account/stay-while-submitting.guard';
 
 function flatten(routes: Route[]): Route[] {
@@ -52,6 +54,22 @@ describe('Bulk loan reassignment routing', () => {
       ] });
     const routes = flatten(TestBed.inject(ROUTES).flat());
     expect(routes.find((route) => route.path === 'bulkloan')?.canDeactivate).toContain(stayWhileSubmittingGuard);
+  });
+});
+
+describe('Currencies routing', () => {
+  it('keeps the user on the page while a change to the currencies is saved', () => {
+    TestBed.configureTestingModule({ imports: [
+        RouterModule.forRoot([]),
+        OrganizationRoutingModule
+      ] });
+    const routes = flatten(TestBed.inject(ROUTES).flat());
+    for (const component of [
+      CurrenciesComponent,
+      ManageCurrenciesComponent
+    ]) {
+      expect(routes.find((route) => route.component === component)?.canDeactivate).toContain(stayWhileSubmittingGuard);
+    }
   });
 });
 

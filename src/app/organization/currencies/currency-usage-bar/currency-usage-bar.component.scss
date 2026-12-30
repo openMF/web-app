@@ -1,0 +1,147 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+
+  // One colour per kind, told apart by hue and lightness, so neighbours stay distinct.
+  --usage-loan: #1565c0;
+  --usage-working-capital: #5e35b1;
+  --usage-savings: #2e7d32;
+  --usage-fixed-deposit: #00838f;
+  --usage-recurring-deposit: #6d9b1f;
+  --usage-share: #ef6c00;
+  --usage-charge: #ad1457;
+}
+
+:host-context(.dark-theme) {
+  --usage-loan: #64b5f6;
+  --usage-working-capital: #b39ddb;
+  --usage-savings: #81c784;
+  --usage-fixed-deposit: #4dd0e1;
+  --usage-recurring-deposit: #c5e1a5;
+  --usage-share: #ffb74d;
+  --usage-charge: #f48fb1;
+}
+
+.usage-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--ds-surface-alt);
+}
+
+.usage-bar-slim {
+  height: 4px;
+  border-radius: 2px;
+}
+
+// An unused currency gets a dashed track rather than an empty one, so "nothing" reads as a state.
+.usage-bar-empty {
+  box-sizing: border-box;
+  border: 1px dashed var(--ds-border-strong);
+  background-color: transparent;
+}
+
+.usage-bar-segment {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.usage-bar-loading {
+  background: linear-gradient(90deg, var(--ds-surface-alt) 0%, var(--ds-border) 50%, var(--ds-surface-alt) 100%);
+  background-size: 200% 100%;
+  animation: usage-shimmer 1.2s linear infinite;
+}
+
+@keyframes usage-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usage-bar-loading {
+    animation: none;
+  }
+}
+
+.usage-kind-LOAN {
+  background-color: var(--usage-loan);
+}
+
+.usage-kind-WORKING_CAPITAL {
+  background-color: var(--usage-working-capital);
+}
+
+.usage-kind-SAVINGS {
+  background-color: var(--usage-savings);
+}
+
+.usage-kind-FIXED_DEPOSIT {
+  background-color: var(--usage-fixed-deposit);
+}
+
+.usage-kind-RECURRING_DEPOSIT {
+  background-color: var(--usage-recurring-deposit);
+}
+
+.usage-kind-SHARE {
+  background-color: var(--usage-share);
+}
+
+.usage-kind-CHARGE {
+  background-color: var(--usage-charge);
+}
+
+.usage-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+}
+
+.usage-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.usage-legend-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.usage-legend-icon {
+  width: 16px;
+  color: var(--ds-text-3);
+  text-align: center;
+}
+
+.usage-legend-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--ds-text-2);
+}
+
+.usage-legend-count {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

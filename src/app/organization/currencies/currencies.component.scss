@@ -6,16 +6,750 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-/* The empty-state row carries no mat-cell directive, so it gets none of the
-   table's cell padding. Dim it rather than naming a colour, so it follows
-   whichever text colour the active theme already gives the table. */
-.no-data-cell {
+.currencies {
+  --currencies-accent: var(--brand-primary-500, #1074b9);
+  --currencies-used: var(--ds-paid);
+
+  // The colours of the usage bar, for the swatches beside each kind in the details panel.
+  --usage-loan: #1565c0;
+  --usage-working-capital: #5e35b1;
+  --usage-savings: #2e7d32;
+  --usage-fixed-deposit: #00838f;
+  --usage-recurring-deposit: #6d9b1f;
+  --usage-share: #ef6c00;
+  --usage-charge: #ad1457;
+
   padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .currencies {
+  --currencies-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --usage-loan: #64b5f6;
+  --usage-working-capital: #b39ddb;
+  --usage-savings: #81c784;
+  --usage-fixed-deposit: #4dd0e1;
+  --usage-recurring-deposit: #c5e1a5;
+  --usage-share: #ffb74d;
+  --usage-charge: #f48fb1;
+}
+
+// The lightened accent needs dark text on the selected chip and toggle.
+:host-context(.dark-theme) .currencies-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+:host-context(.dark-theme) .currencies-sort {
+  --mat-button-toggle-selected-state-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.currencies-icon-start {
+  margin-inline-end: 8px;
+}
+
+.currencies-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.currencies-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--currencies-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.currencies-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--currencies-accent);
+  background-color: color-mix(in srgb, var(--currencies-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.currencies-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.currencies-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.currencies-summary-subtitle {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.currencies-summary-action {
+  flex: none;
+}
+
+// ===== Figures =====
+.currencies-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0;
+  margin: 0 0 16px;
+  list-style: none;
+}
+
+.currencies-figure {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  padding: 16px 24px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.currencies-figure-value {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 40px;
+}
+
+.currencies-figure-used .currencies-figure-value {
+  color: var(--currencies-used);
+}
+
+.currencies-figure-unused .currencies-figure-value {
+  color: var(--ds-text-2);
+}
+
+.currencies-figure-label {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.currencies-figure-placeholder {
+  display: inline-block;
+  width: 48px;
+  height: 24px;
+  border-radius: var(--ds-radius-sm, 4px);
+  background-color: var(--ds-surface-alt);
+}
+
+// ===== Notices =====
+.currencies-notice {
+  --currencies-notice-tone: var(--currencies-accent);
+
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 8px 8px 16px;
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--currencies-notice-tone) 40%, transparent);
+  border-radius: var(--ds-radius, 8px);
+  background-color: color-mix(in srgb, var(--currencies-notice-tone) 8%, var(--ds-surface));
+
+  > fa-icon {
+    color: var(--currencies-notice-tone);
+  }
+}
+
+.currencies-notice-warning {
+  --currencies-notice-tone: var(--ds-partial);
+}
+
+.currencies-notice-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// ===== Filter chips and order =====
+.currencies-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--currencies-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--currencies-accent);
+  }
+}
+
+.currencies-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.currencies-sort {
+  --mat-button-toggle-height: 32px;
+  --mat-button-toggle-shape: 16px;
+  --mat-button-toggle-selected-state-background-color: var(--currencies-accent);
+  --mat-button-toggle-selected-state-text-color: var(--ds-action-on-fill, #fff);
+  --mat-button-toggle-divider-color: var(--ds-border);
+
+  border-color: var(--ds-border);
+  font-size: 13px;
+
+  ::ng-deep .mat-button-toggle-label-content {
+    padding: 0 16px;
+    line-height: 32px;
+  }
+}
+
+// ===== Layout =====
+.currencies-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.currencies-main {
+  flex: 1;
+  min-width: 0;
+}
+
+// ===== Search and filters =====
+.currencies-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.currencies-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.currencies-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+// ===== Cards =====
+.currencies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(256px, auto));
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    min-width: 0;
+  }
+}
+
+.currencies-grid-narrow {
+  grid-template-columns: repeat(auto-fill, minmax(232px, auto));
+}
+
+// The whole card is one button, so it holds no other controls; the panel has them.
+.currency-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: inherit;
+  background-color: var(--ds-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--currencies-accent) 50%, var(--ds-border));
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--currencies-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.currency-card-selected {
+  border-color: var(--currencies-accent);
+  background-color: color-mix(in srgb, var(--currencies-accent) 6%, var(--ds-surface));
+  box-shadow: inset 0 0 0 1px var(--currencies-accent);
+}
+
+.currency-card-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.currency-card-symbol {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--currencies-accent);
+  background-color: color-mix(in srgb, var(--currencies-accent) 12%, transparent);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.currency-card-unused .currency-card-symbol {
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface-alt);
+}
+
+.currency-card-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.currency-card-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.currency-card-code {
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.currency-card-sample {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.currency-card-sample-symbol {
+  color: var(--ds-text-2);
+  font-size: 16px;
+}
+
+.currency-card-sample-number {
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  text-overflow: ellipsis;
+}
+
+.currency-card-places {
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.currency-card-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: auto;
+  border-top: 1px solid var(--ds-border);
+}
+
+.currency-card-usage-text {
+  color: var(--ds-text-2);
+  font-size: 12px;
+
+  strong {
+    color: var(--ds-text-1);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ===== Badges =====
+.currencies-badge {
+  --currencies-badge-tone: var(--ds-text-2);
+  --currencies-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--currencies-badge-tone);
+  background-color: var(--currencies-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.currencies-badge-used {
+  --currencies-badge-tone: var(--currencies-used);
+  --currencies-badge-bg: color-mix(in srgb, var(--currencies-used) 12%, transparent);
+}
+
+// ===== Empty message =====
+.currencies-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  border: 1px dashed var(--ds-border-strong);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: var(--ds-text-2);
   text-align: center;
-  font-style: italic;
-  opacity: 0.75;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Details panel =====
+.currencies-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  max-height: calc(100vh - 32px);
+  box-sizing: border-box;
+  padding: 16px 24px 24px;
+  overflow-y: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.currencies-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.currencies-detail-symbol {
+  min-width: 48px;
+  height: 48px;
+  font-size: 18px;
+}
+
+.currencies-detail-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.currencies-detail-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.currencies-detail-section {
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.currencies-detail-section-title {
+  display: flex;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.currencies-samples {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  margin: 0 0 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: color-mix(in srgb, var(--currencies-accent) 8%, transparent);
+  list-style: none;
+}
+
+.currencies-sample {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.currencies-sample-symbol {
+  color: var(--ds-text-2);
+}
+
+.currencies-sample-number {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.currencies-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  margin: 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.currencies-inactive-note {
+  margin: 8px 0 0;
+}
+
+.currencies-kind {
+  margin-top: 16px;
+}
+
+.currencies-kind-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.currencies-kind-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.currencies-kind-swatch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ds-radius-sm, 4px);
+  font-size: 12px;
+}
+
+@each $kind,
+  $color
+    in (
+      'LOAN': --usage-loan,
+      'WORKING_CAPITAL': --usage-working-capital,
+      'SAVINGS': --usage-savings,
+      'FIXED_DEPOSIT': --usage-fixed-deposit,
+      'RECURRING_DEPOSIT': --usage-recurring-deposit,
+      'SHARE': --usage-share,
+      'CHARGE': --usage-charge
+    )
+{
+  .currencies-kind-#{$kind} {
+    color: var(#{$color});
+    background-color: color-mix(in srgb, var(#{$color}) 14%, transparent);
+  }
+}
+
+.currencies-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.currencies-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--ds-radius-sm, 4px);
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: color-mix(in srgb, var(--currencies-accent) 8%, transparent);
+
+    .currencies-item-arrow {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--currencies-accent);
+    outline-offset: -2px;
+  }
+}
+
+.currencies-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.currencies-item-short {
+  flex: none;
+  color: var(--ds-text-3);
+  font-size: 12px;
+}
+
+.currencies-item-arrow {
+  flex: none;
+  color: var(--currencies-accent);
+  font-size: 12px;
+  opacity: 0;
+}
+
+.currencies-more {
+  margin-top: 4px;
+}
+
+.currencies-unused {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px dashed var(--ds-border-strong);
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-text-2);
+
+  fa-icon {
+    color: var(--ds-paid);
+  }
+}
+
+.currencies-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the cards =====
+@media (width <= 1100px) {
+  .currencies-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .currencies-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+    max-height: none;
+  }
+}
+
+@media (width <= 800px) {
+  // Two figures a row: half the width each, less half the gap between them.
+  .currencies-figure {
+    flex-basis: calc(50% - 8px);
+  }
+}
+
+@media (width <= 600px) {
+  .currencies {
+    padding: 16px 8px;
+  }
+
+  .currencies-summary {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .currencies-summary-action {
+    width: 100%;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .currencies-search {
+    max-width: none;
+  }
 }

@@ -6,48 +6,378 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonAddEdit class="in-block">
-    <button mat-raised-button color="primary" [routerLink]="'manage'" *mifosxHasPermission="'UPDATE_CURRENCY'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Add/Edit' | translate }}
-    </button>
-  </div>
-</div>
+<div class="currencies">
+  <!-- Summary -->
+  <section class="currencies-summary">
+    <span class="currencies-summary-icon" aria-hidden="true">
+      <fa-icon icon="coins"></fa-icon>
+    </span>
+    <div class="currencies-summary-text">
+      <h2 class="currencies-summary-title">{{ 'labels.heading.Currency Configuration' | translate }}</h2>
+      <p class="currencies-summary-subtitle">{{ 'labels.text.List of all currencies currently in use' | translate }}</p>
+    </div>
+    <div #buttonAddEdit class="currencies-summary-action">
+      <button mat-raised-button color="primary" [routerLink]="'manage'" *mifosxHasPermission="'UPDATE_CURRENCY'">
+        <fa-icon icon="plus" class="currencies-icon-start"></fa-icon>
+        {{ 'labels.buttons.Add/Edit' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <!-- Figures -->
+  <ul class="currencies-figures" [attr.aria-busy]="editor.usageLoading()">
+    <li class="currencies-figure">
+      <span class="currencies-figure-value">{{ totals().currencies }}</span>
+      <span class="currencies-figure-label">{{ 'labels.inputs.Total' | translate }}</span>
+    </li>
+    <li class="currencies-figure currencies-figure-used">
+      <span class="currencies-figure-value">
+        @if (usageKnown()) {
+          {{ editor.usageCount(totals().inUse) }}
+        } @else {
+          <span class="currencies-figure-placeholder" aria-hidden="true"></span>
+        }
+      </span>
+      <span class="currencies-figure-label">{{ 'labels.text.In use' | translate }}</span>
+    </li>
+    <li class="currencies-figure currencies-figure-unused">
+      <span class="currencies-figure-value">
+        @if (editor.usageComplete()) {
+          {{ totals().notUsed }}
+        } @else if (usageKnown()) {
+          -
+        } @else {
+          <span class="currencies-figure-placeholder" aria-hidden="true"></span>
+        }
+      </span>
+      <span class="currencies-figure-label">{{ 'labels.text.Not used' | translate }}</span>
+    </li>
+    <li class="currencies-figure">
+      <span class="currencies-figure-value">
+        @if (usageKnown()) {
+          {{ editor.usageCount(totals().products) }}
+        } @else {
+          <span class="currencies-figure-placeholder" aria-hidden="true"></span>
+        }
+      </span>
+      <span class="currencies-figure-label">
+        {{ 'labels.inputs.Products' | translate }} · {{ 'labels.inputs.Charges' | translate }}
+      </span>
+    </li>
+  </ul>
 
-  <div #tableCurrencies class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Currency Name' | translate }}</th>
-        <td mat-cell *matCellDef="let currency">{{ currency.name }}</td>
-      </ng-container>
+  <!-- The last change, which can be undone -->
+  @if (editor.lastChange(); as change) {
+    <div class="currencies-notice" role="status">
+      <fa-icon [icon]="change.type === 'ADDED' ? 'check-circle' : 'trash'" aria-hidden="true"></fa-icon>
+      <span class="currencies-notice-text">
+        {{ (change.type === 'ADDED' ? 'labels.text.Added' : 'labels.text.Removed') | translate }}:
+        <strong>{{ change.currency.code }}</strong>
+        · {{ editor.nameOf(change.currency) }}
+      </span>
+      <button mat-button type="button" [disabled]="editor.submitting()" (click)="editor.undo()">
+        <fa-icon icon="undo" class="currencies-icon-start"></fa-icon>
+        {{ 'labels.buttons.Undo' | translate }}
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="editor.dismissChange()"
+        [matTooltip]="'labels.buttons.Close' | translate"
+        [attr.aria-label]="'labels.buttons.Close' | translate"
+      >
+        <fa-icon icon="times"></fa-icon>
+      </button>
+    </div>
+  }
 
-      <ng-container matColumnDef="code">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Currency Code' | translate }}</th>
-        <td mat-cell *matCellDef="let currency">{{ currency.code }}</td>
-      </ng-container>
+  <!-- Lists that could not be read -->
+  @if (editor.usage()?.failedKinds?.length) {
+    <div class="currencies-notice currencies-notice-warning" role="alert">
+      <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+      <span class="currencies-notice-text">
+        {{ 'labels.text.Failed to load' | translate }}:
+        @for (kind of editor.usage()?.failedKinds; track kind; let last = $last) {
+          {{ kindLabels[kind] | translate }}{{ last ? '' : ', ' }}
+        }
+      </span>
+      <button mat-button type="button" [disabled]="editor.usageLoading()" (click)="editor.loadUsage()">
+        <fa-icon icon="sync" class="currencies-icon-start"></fa-icon>
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-      <tr *matNoDataRow>
-        <td class="no-data-cell" [attr.colspan]="displayedColumns.length">
-          {{
-            (filterValue ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
-              | translate
-          }}
-        </td>
-      </tr>
-    </table>
+  <div class="currencies-body">
+    <div class="currencies-main">
+      <!-- Search, filters and order -->
+      <div #filter class="currencies-toolbar">
+        <div class="currencies-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="currencies-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+        <mat-chip-listbox
+          class="currencies-chips"
+          [formControl]="filterControl"
+          [attr.aria-label]="'labels.inputs.Usage' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (filterOption of filters; track filterOption) {
+            <mat-chip-option [value]="filterOption" [disabled]="!canFilterBy(filterOption)">
+              {{ filterLabels[filterOption] | translate }}
+              @if (canFilterBy(filterOption)) {
+                <span class="currencies-chip-count"
+                  >{{ filterCounts()[filterOption]
+                  }}{{ filterOption === 'IN_USE' && !editor.usageComplete() ? '+' : '' }}</span
+                >
+              }
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+
+        <mat-button-toggle-group
+          class="currencies-sort"
+          [formControl]="sortControl"
+          hideSingleSelectionIndicator
+          [attr.aria-label]="'loanDocuments.sort' | translate"
+        >
+          @for (sortOption of sorts; track sortOption) {
+            <mat-button-toggle [value]="sortOption">{{ sortLabels[sortOption] | translate }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+
+      <!-- Currency cards -->
+      <div #tableCurrencies class="currencies-grid-area">
+        @if (cards().length) {
+          <ul class="currencies-grid" [class.currencies-grid-narrow]="selectedCard()">
+            @for (card of cards(); track card.currency.code) {
+              <li>
+                <button
+                  type="button"
+                  class="currency-card"
+                  [class.currency-card-selected]="card.currency.code === selectedCode()"
+                  [class.currency-card-unused]="editor.usageComplete() && !card.usage.total"
+                  [attr.aria-pressed]="card.currency.code === selectedCode()"
+                  (click)="toggleDetails(card.currency.code)"
+                >
+                  <span class="currency-card-head">
+                    <span class="currency-card-symbol" aria-hidden="true">{{ card.symbol || card.currency.code }}</span>
+                    <span class="currency-card-title">
+                      <span class="currency-card-name" [attr.title]="card.name">{{ card.name }}</span>
+                      <span class="currency-card-code">{{ card.currency.code }}</span>
+                    </span>
+                    @if (usageKnown()) {
+                      <span class="currencies-badge" [class.currencies-badge-used]="card.usage.total">
+                        {{
+                          (card.usage.total
+                            ? 'labels.text.In use'
+                            : editor.usageComplete()
+                              ? 'labels.text.Not used'
+                              : 'labels.inputs.Unknown'
+                          ) | translate
+                        }}
+                      </span>
+                    }
+                  </span>
+
+                  <span class="currency-card-sample">
+                    @if (card.sample.symbol) {
+                      <span class="currency-card-sample-symbol">{{ card.sample.symbol }}</span>
+                    }
+                    <span class="currency-card-sample-number">{{ card.sample.number }}</span>
+                  </span>
+                  <span class="currency-card-places">
+                    {{ card.currency.decimalPlaces }} {{ 'labels.commons.decimal places' | translate }}
+                  </span>
+
+                  <span class="currency-card-usage">
+                    @if (!editor.isUsageUnknown(card.usage.total)) {
+                      <mifosx-currency-usage-bar
+                        [usage]="card.usage"
+                        [loading]="editor.usageLoading() && !usageKnown()"
+                      ></mifosx-currency-usage-bar>
+                    }
+                    @if (usageKnown()) {
+                      <span class="currency-card-usage-text">
+                        @if (card.usage.total) {
+                          {{ 'labels.text.Used by' | translate }}
+                          <strong>{{ editor.usageCount(card.usage.total) }}</strong>
+                        } @else if (editor.usageComplete()) {
+                          {{ 'labels.text.Not used' | translate }}
+                        } @else {
+                          {{ 'labels.text.Used by' | translate }}: {{ 'labels.inputs.Unknown' | translate }}
+                        }
+                      </span>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="currencies-message">
+            <fa-icon [icon]="hasFilters() ? 'search' : 'coins'" size="2x"></fa-icon>
+            <p>
+              {{
+                (hasFilters() ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                  | translate
+              }}
+            </p>
+            @if (hasFilters()) {
+              <button mat-stroked-button type="button" (click)="clearFilters()">
+                {{ 'SavingsProducts.ClearFilters' | translate }}
+              </button>
+            } @else {
+              <button
+                mat-raised-button
+                color="primary"
+                [routerLink]="'manage'"
+                *mifosxHasPermission="'UPDATE_CURRENCY'"
+              >
+                <fa-icon icon="plus" class="currencies-icon-start"></fa-icon>
+                {{ 'labels.buttons.Add Currency' | translate }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Details of the selected currency -->
+    @if (selectedCard(); as card) {
+      <aside class="currencies-detail mat-elevation-z2" [attr.aria-label]="card.name">
+        <header class="currencies-detail-header">
+          <span class="currency-card-symbol currencies-detail-symbol" aria-hidden="true">
+            {{ card.symbol || card.currency.code }}
+          </span>
+          <span class="currencies-detail-heading">
+            <h3 class="currencies-detail-title">{{ card.name }}</h3>
+            <span class="currencies-secondary">{{ card.currency.code }}</span>
+          </span>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <!-- How amounts are written -->
+        <section class="currencies-detail-section">
+          <h4 class="currencies-detail-section-title">{{ 'labels.heading.Preview' | translate }}</h4>
+          <ul class="currencies-samples">
+            @for (amount of sampleAmounts; track amount) {
+              @let sample = formatSample(amount, card.currency);
+              <li class="currencies-sample">
+                @if (sample.symbol) {
+                  <span class="currencies-sample-symbol">{{ sample.symbol }}</span>
+                }
+                <span class="currencies-sample-number">{{ sample.number }}</span>
+              </li>
+            }
+          </ul>
+          <dl class="currencies-detail-list">
+            <dt>{{ 'labels.inputs.Currency Code' | translate }}</dt>
+            <dd>{{ card.currency.code }}</dd>
+            <dt>{{ 'labels.inputs.Currency Name' | translate }}</dt>
+            <dd>{{ card.currency.name }}</dd>
+            <dt>{{ 'labels.inputs.Decimal Places' | translate }}</dt>
+            <dd>{{ card.currency.decimalPlaces }}</dd>
+            <dt>{{ 'labels.inputs.Symbol' | translate }}</dt>
+            <dd>{{ card.symbol || '-' }}</dd>
+          </dl>
+        </section>
+
+        <!-- What uses it -->
+        <section class="currencies-detail-section" [attr.aria-busy]="editor.usageLoading()">
+          <h4 class="currencies-detail-section-title">
+            {{ 'labels.text.Used by' | translate }}
+            @if (usageKnown() && !editor.isUsageUnknown(card.usage.total)) {
+              <span class="currencies-chip-count">{{ editor.usageCount(card.usage.total) }}</span>
+            }
+          </h4>
+
+          @if (!usageKnown()) {
+            <mifosx-currency-usage-bar [usage]="card.usage" [loading]="true"></mifosx-currency-usage-bar>
+          } @else if (card.usage.total) {
+            <mifosx-currency-usage-bar [usage]="card.usage"></mifosx-currency-usage-bar>
+            @if (selectedInactive()) {
+              <p class="currencies-secondary currencies-inactive-note">
+                {{ 'labels.catalogs.Inactive' | translate }}: {{ selectedInactive() }}
+              </p>
+            }
+
+            @for (entry of selectedKinds(); track entry.kind) {
+              <div class="currencies-kind">
+                <h5 class="currencies-kind-title">
+                  <span class="currencies-kind-swatch" [class]="'currencies-kind-' + entry.kind" aria-hidden="true">
+                    <fa-icon [icon]="kindIcons[entry.kind]"></fa-icon>
+                  </span>
+                  <span class="currencies-kind-label">{{ kindLabels[entry.kind] | translate }}</span>
+                  <span class="currencies-chip-count">{{ entry.count }}</span>
+                </h5>
+                <ul class="currencies-items">
+                  @for (item of itemsOf(card, entry.kind); track item.id) {
+                    <li>
+                      <a class="currencies-item" [routerLink]="item.link" [queryParams]="item.queryParams">
+                        <span class="currencies-item-name">{{ item.name }}</span>
+                        @if (item.shortName) {
+                          <span class="currencies-item-short">{{ item.shortName }}</span>
+                        }
+                        @if (!item.active) {
+                          <span class="currencies-badge">{{ 'labels.catalogs.Inactive' | translate }}</span>
+                        }
+                        <fa-icon icon="arrow-right" class="currencies-item-arrow" aria-hidden="true"></fa-icon>
+                      </a>
+                    </li>
+                  }
+                </ul>
+                @if (entry.count > itemsShown) {
+                  <button mat-button type="button" class="currencies-more" (click)="toggleKind(entry.kind)">
+                    {{ (isExpanded(entry.kind) ? 'labels.buttons.Show less' : 'labels.buttons.Show more') | translate }}
+                    @if (!isExpanded(entry.kind)) {
+                      <span class="currencies-chip-count">+{{ entry.count - itemsShown }}</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+          } @else if (!editor.usageComplete()) {
+            <p class="currencies-secondary">{{ 'labels.inputs.Unknown' | translate }}</p>
+          } @else {
+            <div class="currencies-unused">
+              <fa-icon icon="check-circle" aria-hidden="true"></fa-icon>
+              <span>{{ 'labels.text.Not used' | translate }}</span>
+            </div>
+          }
+        </section>
+
+        <div class="currencies-detail-actions" *mifosxHasPermission="'UPDATE_CURRENCY'">
+          <button mat-stroked-button type="button" [routerLink]="'manage'">
+            <fa-icon icon="coins" class="currencies-icon-start"></fa-icon>
+            {{ 'labels.text.Manage Currencies' | translate }}
+          </button>
+          <button mat-stroked-button color="warn" type="button" [disabled]="editor.submitting()" (click)="remove(card)">
+            <fa-icon icon="trash" class="currencies-icon-start"></fa-icon>
+            {{ 'labels.buttons.Remove' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 
