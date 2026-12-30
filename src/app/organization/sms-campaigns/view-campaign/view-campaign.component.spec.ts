@@ -56,6 +56,11 @@ describe('ViewCampaignComponent', () => {
     smsCampaignTimeLine: {}
   });
 
+  afterEach(() => {
+    config.onUnhandledError = null;
+    jest.restoreAllMocks();
+  });
+
   function setup(status: string) {
     commandResponse = new Subject<any>();
     campaignResponse = new Subject<any>();
@@ -236,9 +241,59 @@ describe('ViewCampaignComponent', () => {
     config.onUnhandledError = onUnhandledError;
     click('Delete');
     await new Promise((resolve) => setTimeout(resolve));
-    config.onUnhandledError = null;
 
     expect(onUnhandledError).not.toHaveBeenCalled();
     expect(organizationService.deleteSmsCampaign).not.toHaveBeenCalled();
   });
+
+  it.each<[
+      string,
+      string,
+      undefined | null
+    ]>([
+    [
+      'Pending',
+      'Activate',
+      undefined
+    ],
+    [
+      'Pending',
+      'Activate',
+      null
+    ],
+    [
+      'active',
+      'Close',
+      undefined
+    ],
+    [
+      'active',
+      'Close',
+      null
+    ],
+    [
+      'closed',
+      'Reactivate',
+      undefined
+    ],
+    [
+      'closed',
+      'Reactivate',
+      null
+    ]
+  ])(
+    'does nothing when the %s campaign %s dialog is dismissed with %s',
+    async (status: string, label: string, dismissedResult: undefined | null) => {
+      setup(status);
+      dialogResult = dismissedResult;
+      const onUnhandledError = jest.fn();
+      config.onUnhandledError = onUnhandledError;
+      click(label);
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(onUnhandledError).not.toHaveBeenCalled();
+      expect(organizationService.executeSmsCampaignCommand).not.toHaveBeenCalled();
+      expect(organizationService.getSmsCampaign).not.toHaveBeenCalled();
+    }
+  );
 });
