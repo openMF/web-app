@@ -118,11 +118,11 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
     },
     {
       option: 'labels.inputs.Manual Entries',
-      value: true
+      value: 'MANUAL'
     },
     {
       option: 'labels.inputs.System Entries',
-      value: false // Bug: unable to implement from server side
+      value: 'SYSTEM'
     }
   ];
   /** Transaction date from form control. */
@@ -163,7 +163,10 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
       value: ''
     },
     {
-      type: 'manualEntriesOnly',
+      // Fineract filters on who posted the entry with entrySource, MANUAL or SYSTEM, and on nothing when it is
+      // blank. manualEntriesOnly was used before, but it only filters when it is true, so System Entries sent
+      // manualEntriesOnly=false and manual entries were listed as well.
+      type: 'entrySource',
       value: ''
     },
     {
@@ -252,6 +255,16 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
         distinctUntilChanged(),
         tap((filterValue) => {
           this.applyFilter(filterValue, 'glAccountId');
+        })
+      )
+      .subscribe();
+
+    this.entryTypeFilter.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        tap((filterValue) => {
+          this.applyFilter(filterValue, 'entrySource');
         })
       )
       .subscribe();
