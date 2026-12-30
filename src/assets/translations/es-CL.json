@@ -14285,7 +14285,39 @@
       "lateInterestVat": "IVA moratorios",
       "chargesVat": "IVA comisiones",
       "lateInterestProjected": "El interés moratorio se proyecta a la fecha con la fórmula del producto.",
-      "lateInterestNotConfigured": "El producto no tiene fórmula de interés moratorio: solo se muestra el moratorio ya cargado."
+      "lateInterestNotConfigured": "El producto no tiene fórmula de interés moratorio: solo se muestra el moratorio ya cargado.",
+      "credit": "Crédito",
+      "queryType": "Tipo consulta",
+      "branch": "Sucursal",
+      "client": "Cliente",
+      "status": "Estatus",
+      "loanType": "Tipo crédito",
+      "company": "Empresa",
+      "currency": "Moneda",
+      "modality": "Modalidad",
+      "onTimePaymentDiscount": "Desc. x pago oportuno",
+      "requestedAsOf": "Solicitado al",
+      "usgaapDate": "Fecha USGAAP",
+      "bankBalance": "Saldo banco",
+      "fundBalance": "Saldo fondo",
+      "codes": {
+        "NORMAL": "NORMAL",
+        "SOLICITADO": "SOLICITADO",
+        "APROBADO": "APROBADO",
+        "VIGENTE": "VIGENTE",
+        "RETIRADO": "RETIRADO",
+        "RECHAZADO": "RECHAZADO",
+        "LIQUIDADO": "LIQUIDADO",
+        "CASTIGADO": "CASTIGADO",
+        "SOBREPAGADO": "SOBREPAGADO",
+        "SI": "SÍ",
+        "NO": "NO"
+      },
+      "issue": {
+        "forbidden": "Su usuario no puede consultar el estado de cuenta del módulo de IVA (permiso READ_IVA_LOAN). Se muestra el saldo nativo de Fineract.",
+        "rejected": "El módulo de IVA rechazó esta fecha. Se muestra el saldo nativo de Fineract.",
+        "unavailable": "El estado de cuenta del módulo de IVA no respondió. Se muestra el saldo nativo de Fineract."
+      }
     },
     "summary": {
       "principal": "Capital",

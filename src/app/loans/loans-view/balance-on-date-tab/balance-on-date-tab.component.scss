@@ -65,7 +65,14 @@ table {
   }
 }
 
+.statement-issue {
+  color: var(--ds-alert);
+  opacity: 1;
+}
+
 .statement-table {
+  flex: 1 1 320px;
+
   th {
     font-weight: 400;
     text-align: left;

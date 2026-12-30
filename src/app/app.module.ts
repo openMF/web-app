@@ -53,7 +53,10 @@ import { CustomMissingTranslationHandler } from './core/translation/missing-tran
         provide: TranslateLoader,
         useFactory: (httpBackend: HttpBackend, locationStrategy: LocationStrategy) => {
           const http = new HttpClient(httpBackend);
-          return new TranslateHttpLoader(http, `/assets/translations/`, '.json');
+          // The build goes in the address, so a browser or proxy never keeps the catalogue of an earlier
+          // deployment, which would show new labels in English.
+          const build = encodeURIComponent(`${environment.version ?? ''}-${environment.fullHash ?? ''}`);
+          return new TranslateHttpLoader(http, `/assets/translations/`, `.json?v=${build}`);
         },
         deps: [
           HttpBackend,
