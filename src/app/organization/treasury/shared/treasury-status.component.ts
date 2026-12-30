@@ -59,7 +59,13 @@ const TONES: Record<string, Tone> = {
   OPEN: 'warning',
   WAITING: 'info',
   RETRY_SCHEDULED: 'info',
-  REVIEW_REQUIRED: 'warning'
+  REVIEW_REQUIRED: 'warning',
+  MATCHED: 'info',
+  SUGGESTED: 'warning',
+  UNMATCHED: 'warning',
+  DISCREPANCY: 'error',
+  RECONCILED: 'success',
+  OPERATIONAL: 'success'
 };
 const ICONS: Record<Tone, string> = {
   neutral: 'radio_button_unchecked',

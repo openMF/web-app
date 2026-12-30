@@ -28,6 +28,8 @@ import { filter, forkJoin, fromEvent, interval, map, merge } from 'rxjs';
 
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ReportSummary } from '../reports/treasury-report.models';
+import { TreasuryTotalsComponent } from '../reports/treasury-totals.component';
 import { TreasuryCodeGroup, TreasuryLabelPipe } from '../shared/treasury-label.pipe';
 import { TreasuryMoneyPipe } from '../shared/treasury-money.pipe';
 import { TreasurySection } from '../shared/treasury-section';
@@ -58,6 +60,8 @@ interface Card {
   figures: (keyof ProcessingFigures)[];
   /** Smaller figures that explain the main ones. */
   more: (keyof ProcessingFigures)[];
+  /** Page with the records behind the figures. */
+  link: { path: string; label: string };
 }
 
 interface StatusCode {
@@ -104,7 +108,8 @@ const ALWAYS_SHOWN = 4;
     MatTableModule,
     TreasuryLabelPipe,
     TreasuryMoneyPipe,
-    TreasuryStatusComponent
+    TreasuryStatusComponent,
+    TreasuryTotalsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -132,14 +137,22 @@ export class TreasuryDashboardComponent {
       key: 'pendingAuthorization',
       icon: 'draw',
       figures: ['pendingAuthorizationBatches'],
-      more: ['expiredBatches']
+      more: ['expiredBatches'],
+      link: { path: 'authorizations', label: 'treasury.dashboard.openInbox' }
     },
-    { key: 'awaitingTransmission', icon: 'outbox', figures: ['authorizedAwaitingProcessing'], more: [] },
+    {
+      key: 'awaitingTransmission',
+      icon: 'outbox',
+      figures: ['authorizedAwaitingProcessing'],
+      more: [],
+      link: { path: 'processing/batches', label: 'treasury.nav.processing' }
+    },
     {
       key: 'pendingResponses',
       icon: 'hourglass_top',
       figures: ['pendingBankResponses'],
-      more: ['unknownOutcomes']
+      more: ['unknownOutcomes'],
+      link: { path: 'processing/batches', label: 'treasury.nav.processing' }
     },
     {
       key: 'rejectedOrFailed',
@@ -148,14 +161,29 @@ export class TreasuryDashboardComponent {
         'rejectedBatches',
         'failedBatches'
       ],
-      more: ['rejectedMovements']
+      more: ['rejectedMovements'],
+      link: { path: 'processing/batches', label: 'treasury.nav.processing' }
     },
-    { key: 'reconciliation', icon: 'rule', figures: ['readyForReconciliation'], more: [] },
-    { key: 'issues', icon: 'build_circle', figures: ['requiringReview'], more: ['waitingRetries'] }
+    {
+      key: 'reconciliation',
+      icon: 'rule',
+      figures: ['readyForReconciliation'],
+      more: [],
+      link: { path: 'reconciliation', label: 'treasury.nav.reconciliation' }
+    },
+    {
+      key: 'issues',
+      icon: 'build_circle',
+      figures: ['requiringReview'],
+      more: ['waitingRetries'],
+      link: { path: 'processing/issues', label: 'treasury.operations.issues' }
+    }
   ];
 
   readonly status = new TreasurySection<ProcessingStatus>(this.destroyRef);
   readonly day = new TreasurySection<DaySummary | null>(this.destroyRef);
+  /** Transactions of the current business date, for the branches this user can see. */
+  readonly today = new TreasurySection<ReportSummary>(this.destroyRef);
   readonly runs = new TreasurySection<Page<ProcessingRun>>(this.destroyRef);
   readonly batches = new TreasurySection<Page<BatchProgress>>(this.destroyRef);
   /** Requests of the user's own branches, for users who may not see the processing of the whole entity. */
@@ -249,6 +277,7 @@ export class TreasuryDashboardComponent {
   constructor() {
     this.table.connect(this.filters);
     this.loadStatus();
+    this.today.load(this.api.getReportSummary({}));
     effect(() => {
       const headOffice = this.headOffice();
       untracked(() => {
@@ -278,6 +307,7 @@ export class TreasuryDashboardComponent {
   /** Every part on its own, and none that is still waiting for its last answer. */
   refresh(): void {
     this.loadStatus();
+    this.today.refresh(this.api.getReportSummary({}));
     if (this.headOffice()) {
       this.day.refresh(this.api.getLatestDay());
       this.runs.refresh(this.api.getRuns(RECENT_RUNS));

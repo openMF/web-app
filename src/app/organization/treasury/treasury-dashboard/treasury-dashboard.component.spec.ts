@@ -9,10 +9,13 @@
 import { By } from '@angular/platform-browser';
 
 import { TreasuryHarness, readable } from '../testing/treasury-harness';
+import { REPORT_SUMMARY } from '../testing/treasury-report.fixtures';
 import { BATCH, DAY, RUNS, STATUS, refusal } from '../testing/treasury.fixtures';
 import { DASHBOARD_REFRESH_MS, TreasuryDashboardComponent } from './treasury-dashboard.component';
 
 const P = '/processing';
+const TODAY = '/reports/summary';
+const MOVEMENTS = { ...REPORT_SUMMARY, fromDate: '2026-12-28' };
 const page = (...pageItems: object[]) => ({ totalFilteredRecords: pageItems.length, pageItems });
 
 describe('TreasuryDashboardComponent', () => {
@@ -22,6 +25,7 @@ describe('TreasuryDashboardComponent', () => {
   async function open(status: object = STATUS, query = '', day: object = page(DAY)) {
     screen = await TreasuryHarness.open(query, ['READ_TREASURY']);
     screen.answer('/currencies', { selectedCurrencyOptions: [{ code: 'MXN' }] });
+    screen.answer(TODAY, MOVEMENTS);
     screen.answer(`${P}/status`, status);
     screen.answer(`${P}/days`, day);
     screen.answer(`${P}/runs`, RUNS);
@@ -34,10 +38,14 @@ describe('TreasuryDashboardComponent', () => {
     Array.from(screen.element.querySelectorAll('.cards li'))
       .map(readable)
       .find((text) => text.includes(title));
-  const panel = (title: string) =>
-    Array.from(screen.element.querySelectorAll('mat-card'))
-      .map(readable)
-      .find((text) => text.startsWith(title));
+  const panelElement = (title: string) =>
+    Array.from(screen.element.querySelectorAll('mat-card')).find((element) => readable(element).startsWith(title));
+  const panel = (title: string) => {
+    const element = panelElement(title);
+    return element && readable(element);
+  };
+  const links = (element?: Element) =>
+    Array.from(element?.querySelectorAll('a') ?? []).map((link) => link.getAttribute('href'));
   const integration = (changes: object) => ({ ...STATUS, integration: { ...STATUS.integration, ...changes } });
 
   beforeEach(() => (hidden = jest.spyOn(document, 'hidden', 'get').mockReturnValue(false)));
@@ -63,6 +71,65 @@ describe('TreasuryDashboardComponent', () => {
 
     expect(card('Pending bank responses')).toContain('Not available Sent batches');
     expect(card('Pending bank responses')).toContain('Unknown outcome: Not available');
+  });
+
+  it('leads from every figure to its records', async () => {
+    await open();
+    batches();
+
+    expect(Array.from(screen.element.querySelectorAll('.cards li')).map((element) => links(element))).toEqual([
+      ['/organization/treasury/authorizations'],
+      ['/organization/treasury/processing/batches'],
+      ['/organization/treasury/processing/batches'],
+      ['/organization/treasury/processing/batches'],
+      ['/organization/treasury/reconciliation'],
+      ['/organization/treasury/processing/issues']
+    ]);
+  });
+
+  it('shows open discrepancies, also when the backend does not count them', async () => {
+    await open({ ...STATUS, operations: { connections: [], openDiscrepancies: 11 } });
+    batches();
+    expect(card('Requiring reconciliation')).toContain('Open discrepancies: 11');
+
+    component().refresh();
+    screen.answer(TODAY, MOVEMENTS);
+    screen.answer(`${P}/status`, { ...STATUS, operations: { connections: [], openDiscrepancies: null } });
+    screen.answer(`${P}/days`, page(DAY));
+    screen.answer(`${P}/runs`, RUNS);
+    batches();
+    expect(card('Requiring reconciliation')).toContain('Open discrepancies: Not available');
+  });
+
+  describe('transactions of today', () => {
+    it('shows the totals of the report service by currency and owner', async () => {
+      await open();
+      batches();
+
+      const today = panel('Transactions of today');
+      expect(today).toContain('28 December 2026');
+      expect(today).toContain('Transactions: 4');
+      expect(today).toMatch(/MXN Customer funds Incoming 1 50\.25 MXN/);
+      expect(today).toMatch(/USD Customer funds Outgoing 1 7\.25 USD/);
+      expect(links(panelElement('Transactions of today'))).toEqual([
+        '/organization/treasury/daily',
+        '/organization/treasury/reports'
+      ]);
+    });
+
+    it('keeps the last totals when they cannot be read again', async () => {
+      await open();
+      batches();
+      component().refresh();
+      screen.fail(TODAY, 500);
+      screen.answer(`${P}/status`, STATUS);
+      screen.answer(`${P}/days`, page(DAY));
+      screen.answer(`${P}/runs`, RUNS);
+      batches();
+
+      expect(panel('Transactions of today')).toContain('The information could not be loaded.');
+      expect(panel('Transactions of today')).toContain('50.25 MXN');
+    });
   });
 
   describe('integrations', () => {
@@ -171,6 +238,7 @@ describe('TreasuryDashboardComponent', () => {
     expect(batches({ totalFilteredRecords: 26, pageItems: [BATCH] })).toContain('offset=25');
 
     component().refresh();
+    screen.answer(TODAY, MOVEMENTS);
     screen.answer(`${P}/status`, STATUS);
     screen.answer(`${P}/days`, page(DAY));
     screen.answer(`${P}/runs`, RUNS);
@@ -213,6 +281,7 @@ describe('TreasuryDashboardComponent', () => {
     beforeEach(async () => {
       screen = await TreasuryHarness.open('', ['READ_TREASURY']);
       screen.fail('/currencies', 403);
+      screen.answer(TODAY, MOVEMENTS);
       screen.fail(`${P}/status`, 403, refusal('head.office.required'));
       expect(count('PENDING_CHECKER', 12).params.get('limit')).toBe('1');
       count('PENDING_EXCEPTION', 3);
@@ -225,8 +294,14 @@ describe('TreasuryDashboardComponent', () => {
       expect(screen.text()).not.toContain('Integration status');
     });
 
+    it('shows the transactions of their branch, without the summary of the whole entity', () => {
+      expect(panel('Transactions of today')).toContain('50.25 MXN');
+      expect(links(panelElement('Transactions of today'))).toEqual(['/organization/treasury/reports']);
+    });
+
     it('asks for the counts again once, whatever becomes of the status', () => {
       component().refresh();
+      screen.answer(TODAY, MOVEMENTS);
       screen.fail(`${P}/status`, 500);
       count('PENDING_CHECKER', 13);
       count('PENDING_EXCEPTION', 4);
@@ -234,6 +309,7 @@ describe('TreasuryDashboardComponent', () => {
       expect(card('Pending executive approval')).toContain('4');
 
       component().refresh();
+      screen.answer(TODAY, MOVEMENTS);
       count('PENDING_CHECKER', 14);
       count('PENDING_EXCEPTION', 5);
       screen.fail(`${P}/status`, 403, refusal('head.office.required'));
@@ -244,6 +320,7 @@ describe('TreasuryDashboardComponent', () => {
 
     it('says that the counts could not be loaded and keeps the last ones', () => {
       component().refresh();
+      screen.answer(TODAY, MOVEMENTS);
       screen.fail(`${P}/status`, 500);
       const [
         checker,
@@ -275,18 +352,20 @@ describe('TreasuryDashboardComponent', () => {
       batches();
       jest.advanceTimersByTime(DASHBOARD_REFRESH_MS);
       const waiting = [
-        'status',
-        'days',
-        'runs',
-        'batches'
-      ].map((path) => screen.request(`${P}/${path}`));
+        `${P}/status`,
+        `${P}/days`,
+        `${P}/runs`,
+        `${P}/batches`,
+        TODAY
+      ].map((path) => screen.request(path));
 
       jest.advanceTimersByTime(DASHBOARD_REFRESH_MS / 4);
       component().refresh();
       screen.http.expectNone(() => true);
 
       waiting[0].flush(JSON.stringify({ ...STATUS, figures: { ...STATUS.figures, pendingAuthorizationBatches: 36 } }));
-      waiting.slice(1).forEach((request) => request.flush(JSON.stringify(page())));
+      waiting.slice(1, 4).forEach((request) => request.flush(JSON.stringify(page())));
+      waiting[4].flush(JSON.stringify(MOVEMENTS));
       screen.router.detectChanges();
       expect(card('Pending authorization')).toContain('36');
     });
@@ -301,6 +380,7 @@ describe('TreasuryDashboardComponent', () => {
       hidden.mockReturnValue(false);
       document.dispatchEvent(new Event('visibilitychange'));
 
+      screen.answer(TODAY, MOVEMENTS);
       screen.answer(`${P}/status`, STATUS);
       screen.answer(`${P}/days`, page(DAY));
       screen.answer(`${P}/runs`, RUNS);
@@ -321,6 +401,7 @@ describe('TreasuryDashboardComponent', () => {
       await open();
       batches();
       component().refresh();
+      screen.answer(TODAY, MOVEMENTS);
       screen.fail(`${P}/status`, 500);
       screen.answer(`${P}/days`, page(DAY));
       screen.answer(`${P}/runs`, RUNS);

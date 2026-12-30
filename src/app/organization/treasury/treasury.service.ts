@@ -8,17 +8,50 @@
 
 import { HttpClient, HttpContext, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, OperatorFunction, catchError, map, of, pipe, shareReplay, throwError, timeout } from 'rxjs';
+import {
+  Observable,
+  OperatorFunction,
+  catchError,
+  map,
+  of,
+  pipe,
+  shareReplay,
+  switchMap,
+  throwError,
+  timeout
+} from 'rxjs';
 
 import { currentSessionEpoch } from 'app/core/authentication/session-epoch';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { parseExactJson, serializeExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
+import { AuditEntry, AuditOptions, AuditQuery } from './audit/treasury-audit.models';
 import {
   CONFIGURATION_DECIMALS,
   ConfigurationVersion,
   TreasuryConfiguration
 } from './configuration/treasury-policy.models';
+import { IssueQuery, ProcessingIssue, RunQuery } from './processing/processing.models';
+import {
+  Movement,
+  MovementDetail,
+  MovementQuery,
+  ReconciliationSummary,
+  ReviewedVersion,
+  StatementDecision,
+  StatementDetail,
+  StatementQuery,
+  StatementRecord
+} from './reconciliation/reconciliation.models';
+import { reportFile, withReadBody } from './reports/report-file';
+import {
+  DayReport,
+  ReportFile,
+  ReportOptions,
+  ReportQuery,
+  ReportSummary,
+  ReportTransaction
+} from './reports/treasury-report.models';
 import {
   AuthorizationDecision,
   AuthorizationDetail,
@@ -26,6 +59,7 @@ import {
   AuthorizationQuery,
   AuthorizationRequest,
   BatchDetail,
+  BatchOutcome,
   BatchProgress,
   BatchQuery,
   DaySummary,
@@ -48,12 +82,17 @@ const DECIMAL_FIELDS: readonly string[] = [
 ];
 const READ_TIMEOUT_MS = 25_000;
 const DECISION_TIMEOUT_MS = 60_000;
+/** The backend writes the whole file before it answers. */
+const EXPORT_TIMEOUT_MS = 180_000;
 
 /** Treasury API of the savings plugin. Screens show their own errors; an expired session is still renewed or ended. */
 @Injectable({ providedIn: 'root' })
 export class TreasuryService {
   private readonly http = inject(HttpClient);
   private readonly authorizations = '/v2/treasury/authorizations';
+  private readonly reconciliation = '/v2/treasury/reconciliation';
+  private readonly reports = '/v2/treasury/reports';
+  private readonly audit = '/v2/treasury/audit';
   private readonly exceptions = '/v2/treasury/exceptions';
   private readonly processing = '/v2/treasury/processing';
   private readonly versions = '/v2/treasury/configuration/versions';
@@ -213,6 +252,113 @@ export class TreasuryService {
     );
   }
 
+  getProcessingRuns(query: RunQuery, page: PageQuery): Observable<Page<ProcessingRun>> {
+    return this.read(`${this.processing}/runs`, { ...query, ...page });
+  }
+
+  getRun(id: number): Observable<ProcessingRun> {
+    return this.read(`${this.processing}/runs/${id}`);
+  }
+
+  getRunOutcomes(id: number, { offset, limit }: PageQuery): Observable<Page<BatchOutcome>> {
+    return this.read(`${this.processing}/runs/${id}/outcomes`, { offset, limit });
+  }
+
+  getIssues(query: IssueQuery, page: PageQuery): Observable<Page<ProcessingIssue>> {
+    return this.read(`${this.processing}/issues`, { ...query, ...page });
+  }
+
+  retryIssue(id: number, decision: ReviewedVersion): Observable<ProcessingIssue> {
+    return this.post(`${this.processing}/issues/${id}/retry`, decision);
+  }
+
+  closeIssue(id: number, decision: ReviewedVersion & { resolution: 'REVIEWED' }): Observable<ProcessingIssue> {
+    return this.post(`${this.processing}/issues/${id}/close`, decision);
+  }
+
+  getReconciliationSummary(businessDate?: string): Observable<ReconciliationSummary> {
+    return this.read(`${this.reconciliation}/summary`, { businessDate });
+  }
+
+  getStatements(query: StatementQuery, page: PageQuery): Observable<Page<StatementRecord>> {
+    return this.read(`${this.reconciliation}/records`, { ...query, ...page });
+  }
+
+  getStatement(id: number): Observable<StatementDetail> {
+    return this.read(`${this.reconciliation}/records/${id}`);
+  }
+
+  decideStatement(
+    id: number,
+    { action, ...decision }: StatementDecision & ReviewedVersion
+  ): Observable<StatementDetail> {
+    return this.post(`${this.reconciliation}/records/${id}/${action}`, decision);
+  }
+
+  getMovements(query: MovementQuery, page: PageQuery): Observable<Page<Movement>> {
+    return this.read(`${this.reconciliation}/transactions`, { ...query, ...page });
+  }
+
+  getMovement(id: number): Observable<MovementDetail> {
+    return this.read(`${this.reconciliation}/transactions/${id}`);
+  }
+
+  decideMovement(id: number, action: 'discrepancy' | 'resolve', decision: ReviewedVersion): Observable<MovementDetail> {
+    return this.post(`${this.reconciliation}/transactions/${id}/${action}`, decision);
+  }
+
+  getReconciliationHistory(
+    kind: 'records' | 'transactions',
+    id: number,
+    limit: number,
+    afterId?: number
+  ): Observable<TreasuryEvent[]> {
+    const path = kind === 'records' ? this.reconciliation : '/v2/treasury';
+    return this.read(`${path}/${kind}/${id}/history`, { limit, afterId });
+  }
+
+  /** Values of the report filters, limits, and what this user may see and take out. */
+  getReportOptions(): Observable<ReportOptions> {
+    return this.read(`${this.reports}/filters`);
+  }
+
+  getReportSummary(query: ReportQuery): Observable<ReportSummary> {
+    return this.read(`${this.reports}/summary`, query);
+  }
+
+  getReportTransactions(query: ReportQuery, page: PageQuery): Observable<Page<ReportTransaction>> {
+    return this.read(`${this.reports}/transactions`, { ...query, ...page });
+  }
+
+  /** How a business date stands now. Reading it closes nothing. For head office users only. */
+  getDayReport(businessDate: string): Observable<DayReport> {
+    return this.read(`${this.reports}/days/${encodeURIComponent(businessDate)}`);
+  }
+
+  /** The spreadsheet of the backend with every transaction of the report. Each one leaves an audit event. */
+  exportReport(query: ReportQuery, fallbackName: string): Observable<ReportFile> {
+    return this.http
+      .get(`${this.reports}/export`, {
+        params: parameters(query),
+        context: context(),
+        observe: 'response',
+        responseType: 'blob'
+      })
+      .pipe(
+        timeout(EXPORT_TIMEOUT_MS),
+        map((response) => reportFile(response, fallbackName)),
+        catchError((error: unknown) => withReadBody(error).pipe(switchMap((read) => throwError(() => read))))
+      );
+  }
+
+  getAuditOptions({ fromDate, toDate }: AuditQuery): Observable<AuditOptions> {
+    return this.read(`${this.audit}/filters`, { fromDate, toDate });
+  }
+
+  getAuditEntries(query: AuditQuery, page: PageQuery): Observable<Page<AuditEntry>> {
+    return this.read(this.audit, { ...query, ...page });
+  }
+
   private decide(
     collection: string,
     id: number,
@@ -228,25 +374,34 @@ export class TreasuryService {
       .pipe(answer<AuthorizationDetail>(DECISION_TIMEOUT_MS));
   }
 
-  private read<T>(url: string, query: object = {}, decimals = DECIMAL_FIELDS): Observable<T> {
-    const params = Object.entries(query)
-      .filter(
-        ([
-          ,
-          value
-        ]) => value !== undefined && value !== null && value !== ''
-      )
-      .reduce(
-        (all, [
-            name,
-            value
-          ]) => all.set(name, String(value)),
-        new HttpParams()
-      );
+  private post<T>(url: string, payload: object): Observable<T> {
     return this.http
-      .get(url, { params, context: context(), responseType: 'text' })
+      .post(url, payload, { context: context(), responseType: 'text' })
+      .pipe(answer<T>(DECISION_TIMEOUT_MS));
+  }
+
+  private read<T>(url: string, query: object = {}, decimals = DECIMAL_FIELDS): Observable<T> {
+    return this.http
+      .get(url, { params: parameters(query), context: context(), responseType: 'text' })
       .pipe(answer<T>(READ_TIMEOUT_MS, decimals));
   }
+}
+
+function parameters(query: object): HttpParams {
+  return Object.entries(query)
+    .filter(
+      ([
+        ,
+        value
+      ]) => value !== undefined && value !== null && value !== ''
+    )
+    .reduce(
+      (all, [
+          name,
+          value
+        ]) => all.set(name, String(value)),
+      new HttpParams()
+    );
 }
 
 function context(): HttpContext {

@@ -440,32 +440,7 @@
           </button>
         </div>
       }
-      <ol class="history">
-        @for (event of history.value(); track event.id) {
-          <li>
-            <div>
-              <strong>{{ event.type | treasuryLabel: 'event' }}</strong>
-              @if (event.toStatus) {
-                <span>
-                  @if (event.fromStatus) {
-                    {{ event.fromStatus | treasuryLabel: eventGroup(event) }}
-                    <span aria-hidden="true">→</span>
-                    <span class="cdk-visually-hidden">{{ 'treasury.detail.changedTo' | translate }}</span>
-                  }
-                  {{ event.toStatus | treasuryLabel: eventGroup(event) }}
-                </span>
-              }
-            </div>
-            <span class="secondary"
-              >{{ event.actor?.displayName || event.actor?.username || ('treasury.detail.system' | translate) }} ·
-              {{ event.recordedAt | datetimeFormat }}</span
-            >
-            @if (event.reason) {
-              <q>{{ event.reason }}</q>
-            }
-          </li>
-        }
-      </ol>
+      <mifosx-treasury-history [events]="history.value() ?? []" />
       @if (moreHistory()) {
         <button mat-button type="button" [disabled]="history.loading()" (click)="loadHistory(history.value())">
           {{ 'treasury.detail.moreHistory' | translate }}

@@ -1,0 +1,59 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <a mat-button [routerLink]="back" queryParamsHandling="preserve">{{ 'treasury.operations.runs' | translate }}</a>
+  <button mat-stroked-button type="button" (click)="refresh()">{{ 'treasury.operations.refresh' | translate }}</button>
+</div>
+@for (section of [run, outcomes]; track section) {
+  @if (section.failure(); as failure) {
+    <p class="message error" role="alert">{{ failure | translate }}</p>
+  }
+  @if (section.loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.operations.runs' | translate" />
+  }
+}
+@if (run.value(); as execution) {
+  <mat-card class="panel">
+    <div class="heading">
+      <h2>{{ 'treasury.fields.run' | translate }} {{ execution.id }} · {{ execution.job | treasuryLabel: 'job' }}</h2>
+      <mifosx-treasury-status [code]="execution.status" group="run" />
+    </div>
+    <dl class="facts">
+      <div>
+        <dt>{{ 'treasury.fields.startedAt' | translate }}</dt>
+        <dd>{{ execution.startedAt | datetimeFormat }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.completedAt' | translate }}</dt>
+        <dd>{{ execution.completedAt ? (execution.completedAt | datetimeFormat) : '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.transactions' | translate }}</dt>
+        <dd>{{ execution.transactionsProcessed }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.errorCode' | translate }}</dt>
+        <dd>{{ execution.errorCode | treasuryLabel: 'problem' }}</dd>
+      </div>
+    </dl>
+  </mat-card>
+  @if (outcomes.value(); as result) {
+    <mat-card class="panel">
+      <h3>{{ 'treasury.operations.runOutcomes' | translate }}</h3>
+      <mifosx-treasury-operations-table
+        label="treasury.operations.runOutcomes"
+        [rows]="result.pageItems"
+        [columns]="columns"
+        [paging]="page"
+        [total]="result.totalFilteredRecords"
+        (pageChange)="paginate($event)"
+      />
+    </mat-card>
+  }
+}

@@ -71,6 +71,55 @@ describe('TreasuryService', () => {
     expect(amounts).toEqual(['9007199254740993.123456']);
   });
 
+  it('requests the statement page with reconciliation filters and preserves exact amounts and pagination', () => {
+    api
+      .getStatements(
+        { businessDate: '2026-12-29', source: 'SYM', status: 'SUGGESTED', accountReference: 'BANORTE-CUSTOMERS' },
+        { offset: 25, limit: 25, orderBy: 'amount', sortOrder: 'DESC' }
+      )
+      .subscribe(({ totalFilteredRecords, pageItems }) => {
+        expect(totalFilteredRecords).toBe(72);
+        expect(pageItems[0].amount).toBe('9007199254740993.123456');
+      });
+    const request = http.expectOne(({ url }) => url === '/v2/treasury/reconciliation/records');
+    expect(request.request.params.toString()).toBe(
+      'businessDate=2026-12-29&source=SYM&status=SUGGESTED&accountReference=BANORTE-CUSTOMERS&offset=25&limit=25&orderBy=amount&sortOrder=DESC'
+    );
+    request.flush('{"totalFilteredRecords":72,"pageItems":[{"amount":9007199254740993.123456}]}');
+  });
+
+  it('sends the currently reviewed version and a documented match decision', () => {
+    api
+      .decideStatement(8, { action: 'confirm', version: 3, transactionId: 12, reason: 'Synthetic evidence reviewed' })
+      .subscribe();
+
+    const request = http.expectOne('/v2/treasury/reconciliation/records/8/confirm');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ version: 3, transactionId: 12, reason: 'Synthetic evidence reviewed' });
+    request.flush('{"record":{"version":4}}');
+  });
+
+  it('uses the event cursor for each kind of reconciliation history', () => {
+    api.getReconciliationHistory('records', 8, 50, 270).subscribe();
+    api.getReconciliationHistory('transactions', 12, 50, 870).subscribe();
+
+    http.expectOne('/v2/treasury/reconciliation/records/8/history?limit=50&afterId=270').flush('[]');
+    http.expectOne('/v2/treasury/transactions/12/history?limit=50&afterId=870').flush('[]');
+  });
+
+  it('sends review-only closure with the current issue version', () => {
+    api.closeIssue(22, { version: 3, resolution: 'REVIEWED', reason: 'Synthetic exception reviewed' }).subscribe();
+
+    const request = http.expectOne('/v2/treasury/processing/issues/22/close');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      version: 3,
+      resolution: 'REVIEWED',
+      reason: 'Synthetic exception reviewed'
+    });
+    request.flush('{"status":"CLOSED","version":4}');
+  });
+
   it('sends exactly the three fields of a decision', () => {
     const decision = {
       contentHash: 'abc',
@@ -90,6 +139,79 @@ describe('TreasuryService', () => {
       contentHash: 'abc',
       reason: 'Wrong account',
       idempotencyKey: 'key-1'
+    });
+  });
+
+  describe('reports and audit log', () => {
+    it('reads the summary with the filters that are set and every digit of the totals', () => {
+      let amount: unknown;
+      api
+        .getReportSummary({ fromDate: '2026-12-01', toDate: '2026-12-28', report: 'CREDIT_ACCESSORIES', folio: '' })
+        .subscribe(({ totals }) => (amount = totals[0].amount));
+
+      const { request } = http.expectOne(({ url }) => url === '/v2/treasury/reports/summary');
+      expect(request.method).toBe('GET');
+      expect(request.params.toString()).toBe('fromDate=2026-12-01&toDate=2026-12-28&report=CREDIT_ACCESSORIES');
+      http.match(() => true);
+      expect(amount).toBeUndefined();
+
+      api.getReportSummary({}).subscribe(({ totals }) => (amount = totals[0].amount));
+      http.expectOne('/v2/treasury/reports/summary').flush('{"totals":[{"amount":9007199254740993.123456}]}');
+      expect(amount).toBe('9007199254740993.123456');
+    });
+
+    it('reads each list with its page and order', () => {
+      const page = { offset: 25, limit: 25, orderBy: 'recordedAt', sortOrder: 'DESC' as const };
+      const paged = 'offset=25&limit=25&orderBy=recordedAt&sortOrder=DESC';
+      api.getReportTransactions({ currencyCode: 'MXN' }, page).subscribe();
+      api.getAuditEntries({ actorId: '5' }, page).subscribe();
+      api.getAuditOptions({ fromDate: '2026-12-01', reference: 'LOT' }).subscribe();
+      api.getDayReport('2026-12-28').subscribe();
+      api.getReportOptions().subscribe();
+
+      const reads = [
+        `/v2/treasury/reports/transactions?currencyCode=MXN&${paged}`,
+        `/v2/treasury/audit?actorId=5&${paged}`,
+        '/v2/treasury/audit/filters?fromDate=2026-12-01',
+        '/v2/treasury/reports/days/2026-12-28',
+        '/v2/treasury/reports/filters'
+      ].map((url) => http.expectOne(({ urlWithParams }) => urlWithParams === url).request);
+      expect(reads.map(({ method }) => method)).toEqual(Array(5).fill('GET'));
+      expect(reads.every(({ body }) => body === null)).toBe(true);
+    });
+
+    it('takes out the spreadsheet of the backend', () => {
+      let name: string | undefined;
+      api.exportReport({ report: 'STP_INCOMING' }, 'fallback.xlsx').subscribe((file) => (name = file.name));
+
+      const sent = http.expectOne('/v2/treasury/reports/export?report=STP_INCOMING');
+      expect(sent.request.method).toBe('GET');
+      expect(sent.request.responseType).toBe('blob');
+      expect(sent.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+      expect(sent.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+      sent.flush(new Blob(['PK']), {
+        headers: {
+          'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'Content-Disposition': 'attachment; filename="treasury-report.xlsx"'
+        }
+      });
+
+      expect(name).toBe('treasury-report.xlsx');
+    });
+
+    it('gives up on a spreadsheet that never comes, without asking twice', () => {
+      jest.useFakeTimers();
+      let failed = false;
+      api.exportReport({}, 'fallback.xlsx').subscribe({ error: () => (failed = true) });
+      const sent = http.expectOne('/v2/treasury/reports/export');
+      jest.advanceTimersByTime(179_000);
+      expect(sent.cancelled).toBe(false);
+
+      jest.advanceTimersByTime(1_000);
+      expect(sent.cancelled).toBe(true);
+      jest.useRealTimers();
+      http.expectNone(() => true);
+      return new Promise<void>((resolve) => setTimeout(() => resolve(expect(failed).toBe(true))));
     });
   });
 

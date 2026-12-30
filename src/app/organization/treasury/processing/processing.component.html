@@ -1,0 +1,289 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <h2>{{ 'treasury.nav.processing' | translate }}</h2>
+  <button mat-stroked-button type="button" (click)="refresh()">{{ 'treasury.operations.refresh' | translate }}</button>
+</div>
+
+@if (status.failure(); as failure) {
+  <p class="message error" role="alert">{{ failure | translate }}</p>
+}
+@if (status.loading()) {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.nav.processing' | translate" />
+}
+
+@if (status.value(); as report) {
+  <div class="comparison">
+    <mat-card class="panel">
+      <h3>{{ 'treasury.operations.connections' | translate }}</h3>
+      @if (report.operations; as operations) {
+        @for (connection of operations.connections; track connection.counterpart) {
+          <div class="actions">
+            <strong>{{ connection.counterpart | treasuryLabel: 'channel' }}</strong>
+            <mifosx-treasury-status [code]="connection.state" group="connection" />
+            @if (connection.problem) {
+              <span>{{ connection.problem | treasuryLabel: 'integrationProblem' }}</span>
+            }
+          </div>
+          @if (connection.lastAnswerAt || connection.lastFailureAt) {
+            <dl class="facts">
+              @if (connection.lastAnswerAt) {
+                <div>
+                  <dt>{{ 'treasury.fields.lastAnswerAt' | translate }}</dt>
+                  <dd>{{ connection.lastAnswerAt | datetimeFormat }}</dd>
+                </div>
+              }
+              @if (connection.lastFailureAt) {
+                <div>
+                  <dt>{{ 'treasury.fields.lastFailureAt' | translate }}</dt>
+                  <dd>{{ connection.lastFailureAt | datetimeFormat }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        }
+      } @else {
+        <p>{{ 'treasury.operations.connectionUnverified' | translate }}</p>
+      }
+      @if (report.integration.problems.length || report.stp?.problems?.length) {
+        <ul>
+          @for (problem of report.integration.problems; track problem) {
+            <li>{{ 'BANORTE' | treasuryLabel: 'channel' }} · {{ problem | treasuryLabel: 'integrationProblem' }}</li>
+          }
+          @for (problem of report.stp?.problems; track problem) {
+            <li>{{ 'STP' | treasuryLabel: 'channel' }} · {{ problem | treasuryLabel: 'integrationProblem' }}</li>
+          }
+        </ul>
+      }
+    </mat-card>
+    <mat-card class="panel">
+      <h3>{{ 'treasury.operations.latestAgent' | translate }}</h3>
+      @if (latestAgent(); as run) {
+        <div class="actions">
+          <a mat-button [routerLink]="[root, 'runs', run.id]">{{ 'treasury.fields.run' | translate }} {{ run.id }}</a>
+          <mifosx-treasury-status [code]="run.status" group="run" />
+        </div>
+        <dl class="facts">
+          <div>
+            <dt>{{ 'treasury.fields.startedAt' | translate }}</dt>
+            <dd>{{ run.startedAt | datetimeFormat }}</dd>
+          </div>
+          @if (run.errorCode) {
+            <div>
+              <dt>{{ 'treasury.fields.errorCode' | translate }}</dt>
+              <dd>{{ run.errorCode | treasuryLabel: 'problem' }}</dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <p>{{ 'treasury.operations.noRuns' | translate }}</p>
+      }
+    </mat-card>
+  </div>
+  <div class="metrics">
+    @for (metric of metrics(); track metric.label) {
+      <div class="metric">
+        <span>{{ metric.label | translate }}</span
+        ><strong>{{ metric.value ?? null | treasuryCount }}</strong>
+      </div>
+    }
+  </div>
+  <p class="secondary">{{ 'treasury.operations.processingStages' | translate }}</p>
+  <nav
+    mat-tab-nav-bar
+    [mat-stretch-tabs]="false"
+    [tabPanel]="tables"
+    [attr.aria-label]="'treasury.nav.processing' | translate"
+  >
+    @for (section of views; track section) {
+      <a
+        mat-tab-link
+        [routerLink]="[root, section]"
+        routerLinkActive
+        #link="routerLinkActive"
+        [active]="link.isActive"
+        >{{ 'treasury.operations.' + section | translate }}</a
+      >
+    }
+  </nav>
+  <mat-tab-nav-panel #tables>
+    <mat-card class="panel">
+      <mifosx-treasury-operations-filters [form]="form" [filters]="filters" />
+      @if (view === 'issues' ? issues.failure() : list.failure(); as failure) {
+        <p class="message error" role="alert">{{ failure | translate }}</p>
+      }
+      @if (view === 'issues' ? issues.loading() : list.loading()) {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="label | translate" />
+      }
+      @if (view === 'issues' ? issues.value() : list.value(); as page) {
+        <mifosx-treasury-operations-table
+          [label]="label"
+          [rows]="view === 'issues' ? issueRows() : (list.value()?.pageItems ?? [])"
+          [columns]="columns"
+          [paging]="query.state().page"
+          [total]="page.totalFilteredRecords"
+          [selection]="selected() ?? null"
+          (pageChange)="query.paginate($event)"
+          (sortChange)="query.sort($event)"
+        />
+      }
+    </mat-card>
+  </mat-tab-nav-panel>
+  @if (decision.notice(); as notice) {
+    <p class="message" [class.error]="notice.error" [class.success]="!notice.error" role="status">
+      {{ notice.key | translate }}
+    </p>
+  }
+  @if (selectedIssue(); as issue) {
+    <mat-card class="panel">
+      <div class="heading">
+        <h3>
+          {{ 'treasury.fields.issue' | translate }} {{ issue.id }} · {{ issue.kind | treasuryLabel: 'issueKind' }}
+        </h3>
+        <mifosx-treasury-status [code]="issue.status" group="issue" />
+      </div>
+      <p>{{ 'treasury.operations.issueStatus.' + issue.status | translate }}</p>
+      <dl class="facts">
+        @if (issue.batchId) {
+          <div>
+            <dt>{{ 'treasury.fields.batch' | translate }}</dt>
+            <dd>
+              <a [routerLink]="['/organization/treasury/batches', issue.batchId]">{{
+                issue.batchReference ?? issue.batchId
+              }}</a>
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'treasury.fields.fileId' | translate }}</dt>
+          <dd>{{ issue.fileId ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.errorCode' | translate }}</dt>
+          <dd>{{ issue.errorCode }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.attempts' | translate }}</dt>
+          <dd>{{ issue.attempts }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.retryAvailable' | translate }}</dt>
+          <dd>{{ (canRetryIssue(issue) ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.nextAttemptAt' | translate }}</dt>
+          <dd>{{ issue.nextAttemptAt ? (issue.nextAttemptAt | datetimeFormat) : '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.run' | translate }}</dt>
+          <dd>
+            <a [routerLink]="[root, 'runs', issue.lastRunId]">{{ issue.lastRunId }}</a>
+          </dd>
+        </div>
+        @if (issue.resolution) {
+          <div>
+            <dt>{{ 'treasury.fields.resolution' | translate }}</dt>
+            <dd>{{ issue.resolution | treasuryLabel: 'issueResolution' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.reason' | translate }}</dt>
+            <dd>{{ issue.reason || '—' }}</dd>
+          </div>
+        }
+      </dl>
+      @if (issue.answer; as answer) {
+        <h3>{{ 'treasury.operations.bankAnswer' | translate }}</h3>
+        <dl class="facts">
+          <div>
+            <dt>{{ 'treasury.fields.line' | translate }}</dt>
+            <dd>{{ answer.line }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.internalReference' | translate }}</dt>
+            <dd>{{ answer.movementReference || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.externalReference' | translate }}</dt>
+            <dd>{{ answer.externalReference || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.resultCode' | translate }}</dt>
+            <dd>{{ answer.resultCode || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.outcome' | translate }}</dt>
+            <dd>{{ answer.meaning || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.amount' | translate }}</dt>
+            <dd>{{ answer.amount | treasuryMoney: answer.currencyCode }}</dd>
+          </div>
+        </dl>
+      }
+      @if (issue.stp; as stp) {
+        <h3>{{ 'treasury.operations.stpDetails' | translate }}</h3>
+        <dl class="facts">
+          <div>
+            <dt>{{ 'treasury.fields.internalReference' | translate }}</dt>
+            <dd>
+              @if (stp.transactionId) {
+                <a [routerLink]="['/organization/treasury/reconciliation/transactions', stp.transactionId]">{{
+                  stp.movementReference || stp.transactionId
+                }}</a>
+              } @else {
+                {{ stp.movementReference || '—' }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.trackingReference' | translate }}</dt>
+            <dd>{{ stp.trackingReference || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.externalReference' | translate }}</dt>
+            <dd>{{ stp.providerReference || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.providerStatus' | translate }}</dt>
+            <dd>{{ stp.providerStatus || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.amount' | translate }}</dt>
+            <dd>{{ stp.amount | treasuryMoney: stp.currencyCode }}</dd>
+          </div>
+        </dl>
+      }
+      @if (issue.errorCode === 'OUTCOME_UNKNOWN' || issue.kind === 'STP_ORDER') {
+        <p class="message warning">{{ 'treasury.operations.providerEvidence' | translate }}</p>
+      }
+      @if (permitsRecovery && canReviewIssue(issue)) {
+        <div class="actions">
+          @if (canRetryIssue(issue)) {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="decision.busy() || status.loading() || issues.loading()"
+              (click)="recover(issue, true)"
+            >
+              {{ 'treasury.operations.retryIssue' | translate }}
+            </button>
+          }
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="decision.busy() || status.loading() || issues.loading()"
+            (click)="recover(issue, false)"
+          >
+            {{ 'treasury.operations.closeIssue' | translate }}
+          </button>
+        </div>
+      }
+    </mat-card>
+  }
+}

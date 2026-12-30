@@ -148,8 +148,7 @@ h3 {
   }
 }
 
-.signatures,
-.history {
+.signatures {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -161,12 +160,6 @@ h3 {
   li > q {
     display: block;
   }
-}
-
-.history li > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
 }
 
 q {

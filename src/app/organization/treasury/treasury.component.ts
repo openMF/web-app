@@ -42,23 +42,37 @@ export class TreasuryComponent {
     matrixParams: 'ignored',
     fragment: 'ignored'
   };
+  private static readonly section: IsActiveMatchOptions = { ...TreasuryComponent.match, paths: 'subset' };
   readonly tabs = [
     { link: '/organization/treasury', label: 'treasury.nav.dashboard', match: TreasuryComponent.match },
     {
       link: '/organization/treasury/authorizations',
       label: 'treasury.nav.inbox',
-      match: { ...TreasuryComponent.match, paths: 'subset' as const }
+      match: TreasuryComponent.section
     },
     {
       link: '/organization/treasury/exceptions',
       label: 'treasury.nav.exceptions',
-      match: { ...TreasuryComponent.match, paths: 'subset' as const },
+      match: TreasuryComponent.section,
       executive: true
     },
     {
+      link: '/organization/treasury/processing',
+      label: 'treasury.nav.processing',
+      match: TreasuryComponent.section
+    },
+    {
+      link: '/organization/treasury/reconciliation',
+      label: 'treasury.nav.reconciliation',
+      match: TreasuryComponent.section
+    },
+    { link: '/organization/treasury/reports', label: 'treasury.nav.reports', match: TreasuryComponent.section },
+    { link: '/organization/treasury/daily', label: 'treasury.nav.daily', match: TreasuryComponent.section },
+    { link: '/organization/treasury/audit', label: 'treasury.nav.audit', match: TreasuryComponent.section },
+    {
       link: '/organization/treasury/configuration',
       label: 'treasury.nav.configuration',
-      match: { ...TreasuryComponent.match, paths: 'subset' as const }
+      match: TreasuryComponent.section
     }
   ];
 }

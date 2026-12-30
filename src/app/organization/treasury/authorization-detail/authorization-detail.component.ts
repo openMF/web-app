@@ -33,7 +33,8 @@ import {
   TreasuryDecisionDialogData,
   TreasuryDecisionDialogResult
 } from '../shared/treasury-decision-dialog.component';
-import { TreasuryCodeGroup, TreasuryLabelPipe } from '../shared/treasury-label.pipe';
+import { TreasuryHistoryComponent } from '../shared/treasury-history.component';
+import { TreasuryLabelPipe } from '../shared/treasury-label.pipe';
 import { limitReason } from '../shared/treasury-limit-reasons.component';
 import { TreasuryMoneyPipe } from '../shared/treasury-money.pipe';
 import { TreasurySection } from '../shared/treasury-section';
@@ -59,6 +60,7 @@ const HISTORY_SIZE = 50;
     MatPaginatorModule,
     MatProgressBar,
     MatTableModule,
+    TreasuryHistoryComponent,
     TreasuryLabelPipe,
     TreasuryMoneyPipe,
     TreasuryStatusComponent
@@ -201,11 +203,6 @@ export class AuthorizationDetailComponent {
 
   countsMovements(limit: string): boolean {
     return COUNT_LIMITS.includes(limit);
-  }
-
-  /** The statuses of an event belong to its dimension, and only two of them have texts here. */
-  eventGroup(event: TreasuryEvent): TreasuryCodeGroup {
-    return event.dimension === 'AUTHORIZATION' ? 'authorization' : 'processing';
   }
 
   canDecide(action: TreasuryDecision): boolean {

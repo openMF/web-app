@@ -56,6 +56,7 @@
         }}</a>
       </li>
     </ul>
+    <ng-container [ngTemplateOutlet]="todayMovements"></ng-container>
   } @else {
     @if (status.failure(); as failure) {
       <div class="message error" role="alert">
@@ -104,9 +105,13 @@
               </p>
             }
           }
-          @if (card.key === 'pendingAuthorization') {
-            <a routerLink="/organization/treasury/authorizations">{{ 'treasury.dashboard.openInbox' | translate }}</a>
+          @if (card.key === 'reconciliation' && status.value()?.operations; as operations) {
+            <p>
+              {{ 'treasury.dashboard.figure.openDiscrepancies' | translate }}:
+              <b>{{ operations.openDiscrepancies ?? ('treasury.dashboard.unavailable' | translate) }}</b>
+            </p>
           }
+          <a [routerLink]="'/organization/treasury/' + card.link.path">{{ card.link.label | translate }}</a>
         </li>
       }
     </ul>
@@ -279,6 +284,8 @@
         </mat-card>
       </section>
     }
+
+    <ng-container [ngTemplateOutlet]="todayMovements"></ng-container>
 
     <section aria-labelledby="treasury-separation">
       <div class="heading">
@@ -557,3 +564,32 @@
     </section>
   }
 </div>
+
+<ng-template #todayMovements>
+  <section aria-labelledby="treasury-today">
+    <mat-card class="panel">
+      <div class="heading">
+        <h2 id="treasury-today">{{ 'treasury.dashboard.today' | translate }}</h2>
+        <div>
+          @if (headOffice()) {
+            <a mat-button routerLink="/organization/treasury/daily">{{ 'treasury.nav.daily' | translate }}</a>
+          }
+          <a mat-button routerLink="/organization/treasury/reports">{{ 'treasury.reports.open' | translate }}</a>
+        </div>
+      </div>
+      @if (today.failure(); as failure) {
+        <div class="message error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ failure | translate }}</span>
+        </div>
+      }
+      @if (today.value(); as report) {
+        <p class="secondary">
+          {{ report.fromDate | dateFormat }} ·
+          {{ 'treasury.fields.transactionCount' | translate: { count: report.transactions } }}
+        </p>
+        <mifosx-treasury-totals [totals]="report.totals"></mifosx-treasury-totals>
+      }
+    </mat-card>
+  </section>
+</ng-template>

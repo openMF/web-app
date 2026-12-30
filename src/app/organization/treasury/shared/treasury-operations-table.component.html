@@ -1,0 +1,89 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="table-region" role="region" tabindex="0" [attr.aria-label]="label() | translate">
+  <table
+    mat-table
+    matSort
+    [matSortActive]="paging()?.orderBy ?? ''"
+    [matSortDirection]="paging()?.sortOrder === 'ASC' ? 'asc' : 'desc'"
+    matSortDisableClear
+    (matSortChange)="sortChange.emit($event)"
+    [dataSource]="rows()"
+  >
+    @for (column of columns(); track column.key) {
+      <ng-container [matColumnDef]="column.key">
+        @if (column.sort) {
+          <th mat-header-cell *matHeaderCellDef [mat-sort-header]="column.sort">{{ column.label | translate }}</th>
+        } @else {
+          <th mat-header-cell *matHeaderCellDef>{{ column.label | translate }}</th>
+        }
+        <td mat-cell *matCellDef="let row">
+          @if (row.cells[column.key]; as item) {
+            @if (item.link) {
+              <a
+                [routerLink]="item.link"
+                [queryParams]="item.params ?? { selected: row.id }"
+                [queryParamsHandling]="item.params ? '' : 'merge'"
+                >{{ item.value }}</a
+              >
+            } @else if (item.select) {
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ selected: row.id }"
+                queryParamsHandling="merge"
+                [attr.aria-current]="selection() === row.id ? 'true' : null"
+                >{{ item.value }}</a
+              >
+            } @else if (item.code) {
+              @if (item.codes?.length) {
+                <ul>
+                  @for (code of item.codes; track code) {
+                    <li>{{ code | treasuryLabel: item.code }}</li>
+                  }
+                </ul>
+              } @else if (item.badge && item.value) {
+                <mifosx-treasury-status [code]="item.value" [group]="item.code" />
+              } @else {
+                {{ item.value | treasuryLabel: item.code }}
+              }
+            } @else if (item.currency !== null && item.currency !== undefined) {
+              <span class="money">{{ item.value | treasuryMoney: item.currency }}</span>
+            } @else if (item.value === null || item.value === undefined || item.value === '') {
+              —
+            } @else if (item.format === 'date') {
+              {{ item.value | dateFormat }}
+            } @else if (item.format === 'time') {
+              {{ item.value | datetimeFormat }}
+            } @else {
+              {{ item.value }}
+            }
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+    }
+    <tr mat-header-row *matHeaderRowDef="keys()"></tr>
+    <tr mat-row *matRowDef="let row; columns: keys()" [class.selected]="selection() === row.id"></tr>
+    <tr *matNoDataRow>
+      <td [attr.colspan]="columns().length" class="empty">{{ 'treasury.operations.empty' | translate }}</td>
+    </tr>
+  </table>
+</div>
+@if (paging(); as page) {
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page.offset / page.limit"
+    [pageSize]="page.limit"
+    [pageSizeOptions]="pageSizes"
+    [attr.aria-label]="label() | translate"
+    (page)="pageChange.emit($event)"
+    showFirstLastButtons
+  />
+}

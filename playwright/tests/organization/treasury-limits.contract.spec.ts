@@ -111,6 +111,20 @@ const refused = (status: number, code: string) => ({
   }
 });
 
+/** No transactions today, as the report service says it. */
+const NO_MOVEMENTS = {
+  fromDate: '2026-12-28',
+  toDate: '2026-12-28',
+  generatedAt: '2026-12-28T18:30:00Z',
+  transactions: 0,
+  totals: [] as object[],
+  figures: [] as object[],
+  discardedDrafts: 0,
+  unmatchedBankRecords: null as object | null,
+  unmatchedStatements: null as number | null,
+  unavailable: [] as string[]
+};
+
 function answer(store: ReturnType<typeof treasury>, userId: number, method: string, url: URL, body: any): any {
   const path = url.pathname.split('/api')[1];
   const configuration = /\/v2\/treasury\/configuration\/versions(?:\/(\d+)\/(approve|reject))?$/.exec(path);
@@ -133,6 +147,7 @@ function answer(store: ReturnType<typeof treasury>, userId: number, method: stri
     return { json: { selectedCurrencyOptions: [{ code: 'MXN', name: 'Mexican Peso', decimalPlaces: 2 }] } };
   }
   if (path.endsWith('/offices')) return { json: [{ id: 1, name: 'Head Office' }] };
+  if (path.endsWith('/v2/treasury/reports/summary')) return { json: NO_MOVEMENTS };
   if (path.includes('/notifications') || path.includes('/v2/treasury/')) {
     return { json: { pageItems: [], totalFilteredRecords: 0 } };
   }
