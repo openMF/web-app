@@ -213,8 +213,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
    */
   private calculateInterest() {
     const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
-    calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    calculateInterestAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.fixedDepositsService
           .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
@@ -229,8 +229,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
    */
   private postInterest() {
     const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
-    postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    postInterestAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.fixedDepositsService
           .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'postInterest', {})
           .subscribe(() => {
@@ -248,8 +248,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
     const deleteSavingsAccountDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
       data: { isEnable: true }
     });
-    deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    deleteSavingsAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: true
@@ -269,8 +269,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
     const disableWithHoldTaxDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
       data: { isEnable: false }
     });
-    disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    disableWithHoldTaxDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: false

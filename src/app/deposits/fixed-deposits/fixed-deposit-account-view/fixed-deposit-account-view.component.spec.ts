@@ -167,3 +167,176 @@ describe('FixedDepositAccountViewComponent notes tab', () => {
     expect(await renderTabs(['READ_SAVINGSACCOUNT'])).not.toContain('labels.inputs.Notes');
   });
 });
+
+describe('FixedDepositAccountViewComponent dialog actions', () => {
+  let component: FixedDepositAccountViewComponent;
+  let dialogOpenMock: jest.Mock;
+  let executeFixedDepositsAccountCommandMock: jest.Mock;
+  let executeSavingsAccountUpdateCommandMock: jest.Mock;
+  let navigateByUrlMock: jest.Mock;
+  let navigateMock: jest.Mock;
+
+  beforeEach(() => {
+    dialogOpenMock = jest.fn();
+    executeFixedDepositsAccountCommandMock = jest.fn(() => of({}));
+    executeSavingsAccountUpdateCommandMock = jest.fn(() => of({}));
+    navigateByUrlMock = jest.fn(() => Promise.resolve(true));
+    navigateMock = jest.fn(() => Promise.resolve(true));
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              fixedDepositsAccountData: {
+                id: 2,
+                clientId: 1,
+                status: { value: 'Active', id: 300 },
+                currency: { code: 'USD' }
+              },
+              savingsDatatables: []
+            })
+          }
+        },
+        {
+          provide: Router,
+          useValue: {
+            url: '/clients/1/fixed-deposits-accounts/2',
+            navigateByUrl: navigateByUrlMock,
+            navigate: navigateMock
+          }
+        },
+        {
+          provide: FixedDepositsService,
+          useValue: {
+            executeFixedDepositsAccountCommand: executeFixedDepositsAccountCommandMock
+          }
+        },
+        {
+          provide: SavingsService,
+          useValue: {
+            executeSavingsAccountUpdateCommand: executeSavingsAccountUpdateCommandMock
+          }
+        },
+        { provide: MatDialog, useValue: { open: dialogOpenMock } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+
+    component = TestBed.runInInjectionContext(() => new FixedDepositAccountViewComponent());
+  });
+
+  afterEach(() => {
+    config.onUnhandledError = null;
+    jest.clearAllMocks();
+  });
+
+  it.each<[
+      string,
+      unknown
+    ]>([
+    [
+      'Calculate Interest',
+      undefined
+    ],
+    [
+      'Post Interest',
+      undefined
+    ],
+    [
+      'Enable Withhold Tax',
+      undefined
+    ],
+    [
+      'Disable Withhold Tax',
+      undefined
+    ],
+    [
+      'Calculate Interest',
+      null
+    ],
+    [
+      'Post Interest',
+      null
+    ],
+    [
+      'Enable Withhold Tax',
+      null
+    ],
+    [
+      'Disable Withhold Tax',
+      null
+    ]
+  ])('ignores %s dialog dismissed with %s without throwing or calling services', (action, dialogResult) => {
+    fakeAsync(() => {
+      const unhandledErrors: unknown[] = [];
+      config.onUnhandledError = (err) => unhandledErrors.push(err);
+      dialogOpenMock.mockReturnValue({ afterClosed: () => of(dialogResult) });
+
+      component.doAction(action);
+      flush();
+
+      expect(unhandledErrors).toEqual([]);
+      expect(executeFixedDepositsAccountCommandMock).not.toHaveBeenCalled();
+      expect(executeSavingsAccountUpdateCommandMock).not.toHaveBeenCalled();
+      expect(navigateByUrlMock).not.toHaveBeenCalled();
+    })();
+  });
+
+  it.each<[
+      string,
+      string
+    ]>([
+    [
+      'Calculate Interest',
+      'calculateInterest'
+    ],
+    [
+      'Post Interest',
+      'postInterest'
+    ]
+  ])('executes %s command and reloads when dialog is confirmed', (action, command) => {
+    fakeAsync(() => {
+      dialogOpenMock.mockReturnValue({ afterClosed: () => of({ confirm: true }) });
+
+      component.doAction(action);
+      flush();
+
+      expect(executeFixedDepositsAccountCommandMock).toHaveBeenCalledWith(2, command, {});
+      expect(navigateByUrlMock).toHaveBeenCalledWith('/clients/1/fixed-deposits-accounts', {
+        skipLocationChange: true
+      });
+      expect(navigateMock).toHaveBeenCalledWith(['/clients/1/fixed-deposits-accounts/2']);
+    })();
+  });
+
+  it.each<[
+      string,
+      boolean
+    ]>([
+    [
+      'Enable Withhold Tax',
+      true
+    ],
+    [
+      'Disable Withhold Tax',
+      false
+    ]
+  ])('executes %s command and reloads when dialog is confirmed', (action, withHoldTax) => {
+    fakeAsync(() => {
+      dialogOpenMock.mockReturnValue({ afterClosed: () => of({ confirm: true }) });
+
+      component.doAction(action);
+      flush();
+
+      expect(executeSavingsAccountUpdateCommandMock).toHaveBeenCalledWith(2, 'updateWithHoldTax', {
+        withHoldTax
+      });
+      expect(navigateByUrlMock).toHaveBeenCalledWith('/clients/1/fixed-deposits-accounts', {
+        skipLocationChange: true
+      });
+      expect(navigateMock).toHaveBeenCalledWith(['/clients/1/fixed-deposits-accounts/2']);
+    })();
+  });
+});
