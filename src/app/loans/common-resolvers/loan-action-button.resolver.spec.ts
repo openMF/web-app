@@ -9,6 +9,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { ClientsService } from 'app/clients/clients.service';
@@ -36,6 +37,8 @@ describe('LoanActionButtonResolver', () => {
 
   beforeEach(() => {
     loansService = {
+      getLoanActionTemplate: jest.fn(),
+      getWorkingCapitalLoanTransactionTemplate: jest.fn(),
       getLoanAccountDetails: jest.fn(),
       getLoanAccountAssociationDetails: jest.fn(),
       getLoanApprovedAmountHistory: jest.fn()
@@ -49,7 +52,8 @@ describe('LoanActionButtonResolver', () => {
         LoanActionButtonResolver,
         { provide: LoansService, useValue: loansService },
         { provide: OrganizationService, useValue: {} },
-        { provide: LoanProductService, useValue: { isLoanProduct: true } },
+        LoanProductService,
+        { provide: TranslateService, useValue: {} },
         { provide: ProductsService, useValue: productsService },
         { provide: ClientsService, useValue: clientsService },
         { provide: ExternalAssetOwnerService, useValue: externalAssetOwnerService }
@@ -57,6 +61,29 @@ describe('LoanActionButtonResolver', () => {
     });
 
     resolver = TestBed.inject(LoanActionButtonResolver);
+  });
+
+  describe('product type after a reload', () => {
+    it('loads the Working Capital template when the URL says working-capital', () => {
+      resolver.resolve(routeFor('Make Repayment', 'working-capital'));
+
+      expect(loansService.getWorkingCapitalLoanTransactionTemplate).toHaveBeenCalledWith('7', 'repayment');
+      expect(loansService.getLoanActionTemplate).not.toHaveBeenCalled();
+      expect(TestBed.inject(LoanProductService).isWorkingCapital).toBe(true);
+    });
+
+    it.each([
+      'loan',
+      null
+    ])('loads the term loan template when the product type in the URL is %s', (productType) => {
+      // Left over from a Working Capital loan that was open before.
+      TestBed.inject(LoanProductService).initialize('working-capital');
+
+      resolver.resolve(routeFor('Make Repayment', productType));
+
+      expect(loansService.getLoanActionTemplate).toHaveBeenCalledWith('7', 'repayment');
+      expect(loansService.getWorkingCapitalLoanTransactionTemplate).not.toHaveBeenCalled();
+    });
   });
 
   it.each([
