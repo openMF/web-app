@@ -1,0 +1,105 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="column" [attr.aria-label]="column().title | translate">
+  <header class="column-header">
+    <fa-icon [icon]="column().icon" class="column-icon" aria-hidden="true"></fa-icon>
+    <h2 class="column-title">{{ column().title | translate }}</h2>
+    <span class="column-count">{{ total() }}</span>
+  </header>
+
+  @if (searchable()) {
+    <mat-form-field class="column-search" appearance="outline" subscriptSizing="dynamic">
+      <fa-icon matPrefix icon="search" class="column-search-icon" aria-hidden="true"></fa-icon>
+      <input
+        matInput
+        type="search"
+        [formControl]="search"
+        [placeholder]="'labels.buttons.Search' | translate"
+        [attr.aria-label]="('labels.buttons.Search' | translate) + ': ' + (column().title | translate)"
+      />
+    </mat-form-field>
+  }
+
+  <div class="column-progress">
+    @if (column().clients?.loading) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+  </div>
+
+  <div class="column-body">
+    @for (section of sections(); track section.label) {
+      @if (section.nodes.length) {
+        @if (section.label) {
+          <h3 class="column-section">{{ section.label | translate }}</h3>
+        }
+        <ul class="column-list">
+          @for (node of section.nodes; track segmentOf(node)) {
+            <li>
+              <button
+                type="button"
+                class="column-row"
+                [class.column-row-open]="segmentOf(node) === selected()"
+                [attr.aria-current]="segmentOf(node) === selected() ? 'true' : null"
+                [style.--depth]="searching() ? 0 : (node.depth ?? 0)"
+                (click)="opened.emit(node)"
+                (keydown)="onKeydown($event, node)"
+              >
+                <fa-icon [icon]="kinds[node.kind].icon" class="column-row-icon" aria-hidden="true"></fa-icon>
+                <span class="column-row-text">
+                  <span class="column-row-name">{{ node.name || (kinds[node.kind].label | translate) }}</span>
+                  @if (node.kind === 'staff' && node.data.isLoanOfficer) {
+                    <span class="column-row-note">{{ 'labels.inputs.Loan Officer' | translate }}</span>
+                  } @else if (searching() && node.data?.parentName) {
+                    <span class="column-row-note">{{ node.data.parentName }}</span>
+                  } @else if (node.accountNo) {
+                    <span class="column-row-note">
+                      {{ node.accountNo }}
+                      @if (node.status && node.status.tone !== 'active') {
+                        <span class="column-status column-status-{{ node.status.tone }}">
+                          {{ node.status.label | translate }}
+                        </span>
+                      }
+                    </span>
+                  }
+                </span>
+                @if (node.kind !== 'client') {
+                  <fa-icon icon="chevron-right" class="column-row-arrow" aria-hidden="true"></fa-icon>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+    @if (column().clients?.failed) {
+      <div class="column-failed">
+        <p role="alert">{{ 'errors.generic.unexpectedRetry' | translate }}</p>
+        <button type="button" mat-stroked-button color="primary" (click)="loadMore.emit()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    } @else if (empty() && !column().clients?.loading) {
+      <p class="column-empty" role="status">
+        {{ (searching() ? 'labels.text.No results found' : 'navigationExplorer.empty') | translate }}
+      </p>
+    }
+    @if (hasMore() && !column().clients?.failed) {
+      <button
+        type="button"
+        mat-button
+        color="primary"
+        class="column-more"
+        [disabled]="column().clients?.loading"
+        (click)="showMore()"
+      >
+        {{ 'labels.buttons.Show more' | translate }}
+      </button>
+    }
+  </div>
+</section>

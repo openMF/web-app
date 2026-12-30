@@ -1,0 +1,154 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="details-header">
+  <span class="details-avatar">
+    <fa-icon [icon]="kinds[node().kind].icon" aria-hidden="true"></fa-icon>
+  </span>
+  <div class="details-title">
+    @if (node().name) {
+      <span class="details-kind">{{ kindLabel() | translate }}</span>
+    }
+    <h2 class="details-name">{{ node().name || (kindLabel() | translate) }}</h2>
+    @if (status(); as status) {
+      <span class="details-status details-status-{{ status.tone }}">{{ status.label | translate }}</span>
+    }
+  </div>
+  <button
+    type="button"
+    mat-icon-button
+    class="details-close"
+    [attr.aria-label]="'labels.buttons.Close' | translate"
+    (click)="closed.emit()"
+  >
+    <fa-icon icon="times"></fa-icon>
+  </button>
+</header>
+
+@if (state() === 'loading') {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+} @else if (state() === 'failed') {
+  <div class="details-message" role="alert">
+    <p>{{ 'errors.generic.unexpectedRetry' | translate }}</p>
+    <button type="button" mat-stroked-button color="primary" (click)="retry.emit()">
+      {{ 'labels.buttons.Retry' | translate }}
+    </button>
+  </div>
+}
+
+@if (page(); as page) {
+  <a mat-stroked-button color="primary" class="details-open" [routerLink]="page">
+    <fa-icon icon="external-link-alt" class="m-r-8" aria-hidden="true"></fa-icon>
+    {{ 'labels.buttons.Open' | translate }}
+  </a>
+}
+
+@if (counts().length || summaryTiles().length) {
+  <dl class="details-tiles">
+    @for (count of counts(); track count.label) {
+      <div class="details-tile">
+        <dt>{{ count.label | translate }}</dt>
+        <dd>{{ count.value }}</dd>
+      </div>
+    }
+    @for (tile of summaryTiles(); track tile.label) {
+      <div class="details-tile" [class.details-tile-alert]="tile.alert && tile.value > 0">
+        <dt>{{ tile.label | translate }}</dt>
+        <dd>{{ tile.value }}</dd>
+      </div>
+    }
+  </dl>
+}
+
+@if (facts().length) {
+  <dl class="details-facts">
+    @for (fact of facts(); track fact.label) {
+      <dt>{{ fact.label | translate }}</dt>
+      <dd>{{ fact.date ? (fact.date | dateFormat) : fact.value }}</dd>
+    }
+  </dl>
+}
+
+@if (node().data?.groups?.length) {
+  <section class="details-section">
+    <h3 class="details-subtitle">{{ 'labels.heading.Groups' | translate }}</h3>
+    <ul class="details-list">
+      @for (group of node().data.groups; track group.id) {
+        <li>
+          <a class="details-item" [routerLink]="['/groups', group.id, 'general']">
+            <span class="details-item-text">
+              <span>{{ group.name }}</span>
+              <span class="details-note">{{ group.accountNo }}</span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (accounts().loading) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+} @else if (accounts().failed) {
+  <div class="details-message" role="alert">
+    <p>{{ 'errors.generic.unexpectedRetry' | translate }}</p>
+    <button type="button" mat-stroked-button color="primary" (click)="retryAccounts()">
+      {{ 'labels.buttons.Retry' | translate }}
+    </button>
+  </div>
+}
+
+@for (section of accountSections(); track section.label) {
+  <section class="details-section">
+    <h3 class="details-subtitle">
+      {{ section.label | translate }}
+      <span class="details-note">{{ section.total }}</span>
+    </h3>
+    <ul class="details-list">
+      @for (account of section.accounts; track account.id) {
+        <li>
+          @if (account.link) {
+            <a class="details-item" [routerLink]="account.link">
+              <ng-container [ngTemplateOutlet]="accountRow" [ngTemplateOutletContext]="{ account }"></ng-container>
+            </a>
+          } @else {
+            <div class="details-item">
+              <ng-container [ngTemplateOutlet]="accountRow" [ngTemplateOutletContext]="{ account }"></ng-container>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    @if (section.total > section.accounts.length) {
+      <button type="button" mat-button color="primary" (click)="expand(section.label)">
+        {{ 'labels.buttons.Show more' | translate }}
+      </button>
+    }
+  </section>
+}
+
+@if (closedCount()) {
+  <mat-checkbox [checked]="showClosed()" (change)="showClosed.set($event.checked)">
+    {{ 'labels.buttons.Show Closed Accounts' | translate }} ({{ closedCount() }})
+  </mat-checkbox>
+}
+
+<ng-template #accountRow let-account="account">
+  <span class="details-item-text">
+    <span>{{ account.product }}</span>
+    <span class="details-note">{{ account.accountNo }}</span>
+  </span>
+  <span class="details-item-end">
+    @if (account.balance !== undefined && account.balance !== null) {
+      <span class="details-balance">
+        {{ account.currency ? (account.balance | formatNumber) : account.balance }} {{ account.currency }}
+      </span>
+    }
+    <span class="details-status details-status-{{ account.status.tone }}">{{ account.status.label | translate }}</span>
+  </span>
+</ng-template>

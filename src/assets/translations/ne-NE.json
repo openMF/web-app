@@ -1714,6 +1714,12 @@
       "title": "समयरेखा"
     }
   },
+  "navigationExplorer": {
+    "start": "कर्मचारी, केन्द्र, समूह र ग्राहकहरू हेर्न कार्यालय चयन गर्नुहोस्",
+    "clientsWithoutGroup": "समूह नभएका ग्राहकहरू",
+    "groupsWithoutCenter": "केन्द्र नभएका समूहहरू",
+    "empty": "यहाँ देखाउन केही छैन"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "को रूपमा लग इन गरियो",
   "Remember me": "मलाई सम्झनुहोस्",

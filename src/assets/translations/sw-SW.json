@@ -1714,6 +1714,12 @@
       "title": "Mfuatano wa matukio"
     }
   },
+  "navigationExplorer": {
+    "start": "Chagua ofisi ili kuona wafanyakazi, vituo, vikundi na wateja wake",
+    "clientsWithoutGroup": "Wateja wasio na kikundi",
+    "groupsWithoutCenter": "Vikundi visivyo na kituo",
+    "empty": "Hakuna cha kuonyesha hapa"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "Imeingia kama",
   "Remember me": "Nikumbuke",

@@ -1714,6 +1714,12 @@
       "title": "Laiko juosta"
     }
   },
+  "navigationExplorer": {
+    "start": "Pasirinkite biurą, kad pamatytumėte jo darbuotojus, centrus, grupes ir klientus",
+    "clientsWithoutGroup": "Klientai be grupės",
+    "groupsWithoutCenter": "Grupės be centro",
+    "empty": "Čia nėra ką rodyti"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "prisijungęs kaip",
   "Remember me": "Prisimink mane",

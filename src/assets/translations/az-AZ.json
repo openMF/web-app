@@ -1203,6 +1203,12 @@
       "title": "Zaman xətti"
     }
   },
+  "navigationExplorer": {
+    "start": "İşçilərini, mərkəzlərini, qruplarını və müştərilərini görmək üçün ofis seçin",
+    "clientsWithoutGroup": "Qrupu olmayan müştərilər",
+    "groupsWithoutCenter": "Mərkəzi olmayan qruplar",
+    "empty": "Burada göstəriləcək heç nə yoxdur"
+  },
   "APP_NAME": "Mifos® X veb tətbiqi",
   "Logged in as": "Daxil olan istifadəçi",
   "Remember me": "Məni xatırla",

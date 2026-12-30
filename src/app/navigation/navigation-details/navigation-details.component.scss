@@ -1,0 +1,210 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.details-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.details-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--navigation-selected);
+  color: var(--navigation-accent);
+}
+
+.details-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.details-kind,
+.details-note {
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.details-name {
+  margin: 0;
+  color: var(--ds-text-1);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.details-close {
+  flex: none;
+  margin: -8px;
+}
+
+.details-open {
+  align-self: stretch;
+}
+
+// ===== Statuses =====
+.details-status {
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.details-status-active {
+  color: var(--ds-paid);
+}
+
+.details-status-pending {
+  color: var(--ds-partial);
+}
+
+.details-status-overdue {
+  color: var(--ds-alert);
+}
+
+// ===== Numbers and facts =====
+.details-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.details-tile {
+  display: flex;
+  flex: 1 1 128px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface-alt);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ds-text-1);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 32px;
+  }
+}
+
+.details-tile-alert {
+  background-color: var(--ds-alert-bg);
+
+  dd {
+    color: var(--ds-alert);
+  }
+}
+
+.details-facts {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ds-text-1);
+    overflow-wrap: anywhere;
+  }
+}
+
+// ===== Accounts and groups =====
+.details-subtitle {
+  margin: 0 0 8px;
+  color: var(--ds-text-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.details-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px;
+  border-radius: var(--ds-radius-sm, 4px);
+  color: var(--ds-text-1);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+a.details-item {
+  &:hover {
+    background-color: var(--ds-surface-alt);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--navigation-accent);
+    outline-offset: -2px;
+  }
+}
+
+.details-item-text,
+.details-item-end {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details-item-end {
+  flex: none;
+  max-width: 50%;
+  text-align: end;
+}
+
+.details-balance {
+  font-variant-numeric: tabular-nums;
+}
+
+.details-message {
+  color: var(--ds-text-2);
+  font-size: 14px;
+
+  p {
+    margin: 0 0 8px;
+  }
+}

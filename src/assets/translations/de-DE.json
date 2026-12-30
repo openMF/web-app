@@ -1714,6 +1714,12 @@
       "title": "Zeitachse"
     }
   },
+  "navigationExplorer": {
+    "start": "Wählen Sie eine Filiale aus, um Personal, Zentren, Gruppen und Kunden zu sehen",
+    "clientsWithoutGroup": "Kunden ohne Gruppe",
+    "groupsWithoutCenter": "Gruppen ohne Zentrum",
+    "empty": "Hier gibt es nichts anzuzeigen"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "Angemeldet als",
   "Remember me": "Erinnere dich an mich",

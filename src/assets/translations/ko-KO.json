@@ -1714,6 +1714,12 @@
       "title": "타임라인"
     }
   },
+  "navigationExplorer": {
+    "start": "지점을 선택하면 직원, 센터, 그룹 및 고객이 표시됩니다",
+    "clientsWithoutGroup": "그룹이 없는 고객",
+    "groupsWithoutCenter": "센터가 없는 그룹",
+    "empty": "표시할 항목이 없습니다"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "다음 계정으로 로그인됨",
   "Remember me": "날 기억해",

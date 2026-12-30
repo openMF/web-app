@@ -1714,6 +1714,12 @@
       "title": "Laika skala"
     }
   },
+  "navigationExplorer": {
+    "start": "Izvēlieties biroju, lai redzētu tā darbiniekus, centrus, grupas un klientus",
+    "clientsWithoutGroup": "Klienti bez grupas",
+    "groupsWithoutCenter": "Grupas bez centra",
+    "empty": "Šeit nav ko rādīt"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "ielogojies Kā",
   "Remember me": "Atceries mani",

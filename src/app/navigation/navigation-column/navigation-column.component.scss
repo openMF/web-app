@@ -1,0 +1,189 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 8px;
+}
+
+.column-icon {
+  color: var(--navigation-accent);
+  font-size: 14px;
+}
+
+.column-title {
+  overflow: hidden;
+  margin: 0;
+  color: var(--ds-text-1);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column-count {
+  min-width: 24px;
+  margin-inline-start: auto;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: var(--ds-surface-head);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+}
+
+.column-search {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  flex: none;
+  margin: 0 8px 8px;
+  font-size: 14px;
+}
+
+.column-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+  font-size: 12px;
+}
+
+.column-progress {
+  flex: none;
+  height: 4px;
+}
+
+.column-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 0 8px 8px;
+}
+
+.column-section {
+  margin: 8px 8px 4px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.column-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ===== Rows =====
+.column-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  padding-inline-start: calc(8px + var(--depth, 0) * 16px);
+  border: 0;
+  border-radius: var(--ds-radius, 8px);
+  background: none;
+  color: var(--ds-text-1);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--ds-surface-alt);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--navigation-accent);
+    outline-offset: -2px;
+  }
+}
+
+.column-row-open,
+.column-row-open:hover {
+  background-color: var(--navigation-selected);
+}
+
+.column-row-open .column-row-name {
+  font-weight: 600;
+}
+
+.column-row-icon,
+.column-row-arrow {
+  flex: none;
+  width: 16px;
+  color: var(--ds-text-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+.column-row-open .column-row-icon,
+.column-row-open .column-row-arrow {
+  color: var(--navigation-accent);
+}
+
+:host-context([dir='rtl']) .column-row-arrow {
+  transform: scaleX(-1);
+}
+
+.column-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.column-row-name {
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.column-row-note {
+  color: var(--ds-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.column-status::before {
+  content: '· ';
+}
+
+.column-status-pending {
+  color: var(--ds-partial);
+}
+
+.column-empty,
+.column-failed {
+  margin: 24px 8px;
+  color: var(--ds-text-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.column-more {
+  width: 100%;
+  margin-top: 8px;
+}
