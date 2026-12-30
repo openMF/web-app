@@ -79,6 +79,32 @@ describe('CreateDataTableComponent', () => {
     fixture.detectChanges();
   };
 
+  it('keeps the type and the length of a column that is edited twice', () => {
+    addColumn('col1', 'String');
+
+    const rename = (from: string, to: string) => {
+      dialogOpenSpy.mockReturnValueOnce({
+        afterClosed: () =>
+          of({ name: to, type: 'String', length: 50, mandatory: false, unique: false, indexed: false, code: '' })
+      });
+      component.editColumn(component.columnData.find((column) => column.columnName === from));
+      fixture.detectChanges();
+    };
+
+    rename('col1', 'col2');
+    // The second edit used to open the dialog as if the column were already saved, with Type disabled, and the
+    // request then had only the name and mandatory, which Fineract refuses with "the parameter type is mandatory".
+    expect(component.columnData[0].type).toBe('new');
+    rename('col2', 'col3');
+
+    component.submit();
+
+    const [[request]] = (TestBed.inject(SystemService).createDataTable as jest.Mock).mock.calls as any[][];
+    expect(request.columns).toEqual([
+      { name: 'col3', type: 'String', code: '', length: 50, mandatory: false, unique: false, indexed: false }
+    ]);
+  });
+
   it('keeps an edited column length when the dialog is closed with changes', () => {
     component.columnData = [
       {
