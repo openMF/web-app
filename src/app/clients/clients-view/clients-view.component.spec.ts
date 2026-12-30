@@ -141,4 +141,39 @@ describe('ClientsViewComponent Actions menu', () => {
 
     expect(openMenu().has('labels.buttons.Undo Withdrawal')).toBe(true);
   });
+
+  it.each([
+    'Transfer in progress',
+    'Transfer on hold'
+  ])('should offer Undo Transfer on a client that is %s and open its form', async (status) => {
+    await setup(status);
+
+    openMenu().get('labels.buttons.Undo Transfer').click();
+
+    expect(router.navigate).toHaveBeenCalledWith(['actions/Undo Transfer'], { relativeTo: route });
+  });
+
+  it.each([
+    'Pending',
+    'Active',
+    'Rejected',
+    'Withdrawn',
+    'Closed'
+  ])('should not offer Undo Transfer on a client that is %s', async (status) => {
+    await setup(status);
+
+    const items = openMenu();
+
+    expect(items.has(status === 'Closed' ? 'labels.buttons.Reactivate' : 'labels.buttons.Close')).toBe(true);
+    expect(items.has('labels.buttons.Undo Transfer')).toBe(false);
+  });
+
+  it('should not offer Accept or Reject Transfer on a client that is Transfer on hold', async () => {
+    await setup('Transfer on hold');
+
+    const items = openMenu();
+
+    expect(items.has('labels.buttons.Accept Transfer')).toBe(false);
+    expect(items.has('labels.buttons.Reject transfer')).toBe(false);
+  });
 });

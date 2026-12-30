@@ -32,7 +32,7 @@ describe('UndoClientTransferComponent', () => {
   const clientId = '456';
   const transferDate = new Date(2025, 10, 1).toISOString();
 
-  const setup = async () => {
+  const setup = async (clientActionData: string | null = transferDate) => {
     clientsService = {
       executeClientCommand: jest.fn(() => of({}))
     } as any;
@@ -58,7 +58,7 @@ describe('UndoClientTransferComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({ clientActionData: transferDate }),
+            data: of({ clientActionData }),
             parent: { snapshot: { params: { clientId } } }
           }
         },
@@ -76,7 +76,10 @@ describe('UndoClientTransferComponent', () => {
     fixture.detectChanges();
   };
 
-  beforeEach(setup);
+  const transferDateInput = () => fixture.nativeElement.querySelector('input[formControlName="transferDate"]');
+  const confirmButton = () => fixture.nativeElement.querySelector('button[color="primary"]') as HTMLButtonElement;
+
+  beforeEach(() => setup());
 
   it('should initialize correctly', () => {
     expect(component.clientId).toBe(clientId);
@@ -105,5 +108,25 @@ describe('UndoClientTransferComponent', () => {
     component.submit();
 
     expect(notifier.notifyAndNavigate).not.toHaveBeenCalled();
+  });
+
+  it('should show the date of a transfer in progress', () => {
+    expect(transferDateInput()).not.toBeNull();
+  });
+
+  // Fineract clears the transfer date when the new office rejects the transfer.
+  it('should undo the transfer of a client on hold, which has no transfer date', async () => {
+    TestBed.resetTestingModule();
+    await setup(null);
+
+    expect(transferDateInput()).toBeNull();
+    expect(confirmButton().disabled).toBe(false);
+
+    component.undoClientTransferForm.patchValue({ note: 'Stays in this office' });
+    confirmButton().click();
+
+    expect(clientsService.executeClientCommand).toHaveBeenCalledWith(clientId, 'withdrawTransfer', {
+      note: 'Stays in this office'
+    });
   });
 });

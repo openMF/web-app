@@ -379,7 +379,7 @@
         </button></span
       >
     }
-    @if (clientViewData.status.value === 'Transfer in progress') {
+    @if (clientViewData.status.value === 'Transfer in progress' || clientViewData.status.value === 'Transfer on hold') {
       <span
         ><button mat-menu-item (click)="doAction('Undo Transfer')">
           {{ 'labels.buttons.Undo Transfer' | translate }}
