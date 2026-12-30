@@ -149,7 +149,7 @@ export class ChargesTabComponent implements OnInit {
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -179,7 +179,7 @@ export class ChargesTabComponent implements OnInit {
       }
     });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.recurringDepositsAccountData.id, 'waive', {}, chargeId)
           .subscribe((result) => this.reload(result));
@@ -230,7 +230,7 @@ export class ChargesTabComponent implements OnInit {
     };
     const editChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = 'en';
         const dateFormat = 'dd MMMM yyyy';
         const dataObject = {
