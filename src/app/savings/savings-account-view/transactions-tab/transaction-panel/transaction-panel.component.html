@@ -1,0 +1,89 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<aside #panel class="panel" tabindex="-1" [attr.aria-label]="'labels.heading.Transaction Details' | translate">
+  <header>
+    <div>
+      <h3>{{ transaction().transactionType.value | translateKey: 'catalogs' }}</h3>
+      <span class="date">{{ transaction().date | dateFormat }}</span>
+    </div>
+    <button
+      type="button"
+      mat-icon-button
+      [attr.aria-label]="'labels.buttons.Close' | translate"
+      [matTooltip]="'labels.buttons.Close' | translate"
+      (click)="closed.emit()"
+    >
+      <fa-icon icon="times"></fa-icon>
+    </button>
+  </header>
+
+  <div class="amount" [ngClass]="transaction().reversed ? 'reversed' : flow()">
+    {{ flow() === 'in' ? '+' : flow() === 'out' ? '−' : ''
+    }}{{ transaction().amount | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+  </div>
+  @if (transaction().reversed) {
+    <span class="tag">{{ 'labels.inputs.Reversed' | translate }}</span>
+  } @else {
+    <p class="balance">
+      {{ 'labels.inputs.Balance' | translate }}
+      @if (before() !== null) {
+        {{ before() | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+        <fa-icon icon="arrow-right" size="sm"></fa-icon>
+      }
+      <strong>{{ transaction().runningBalance | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</strong>
+    </p>
+  }
+
+  <dl>
+    <div>
+      <dt>{{ 'labels.inputs.Transaction Id' | translate }}</dt>
+      <dd>{{ transaction().id }}</dd>
+    </div>
+    @if (transaction().externalId; as externalId) {
+      <div>
+        <dt>{{ 'labels.inputs.External Id' | translate }}</dt>
+        <dd><mifosx-external-identifier [externalId]="externalId"></mifosx-external-identifier></dd>
+      </div>
+    }
+    @if (transaction().transfer?.transferDescription; as description) {
+      <div>
+        <dt>{{ 'labels.inputs.Transfer Description' | translate }}</dt>
+        <dd>{{ description }}</dd>
+      </div>
+    }
+    @for (item of payment(); track item.labelKey) {
+      <div>
+        <dt>{{ item.labelKey | translate }}</dt>
+        <dd>{{ item.value }}</dd>
+      </div>
+    }
+    @if (note(); as text) {
+      <div>
+        <dt>{{ 'labels.inputs.Note' | translate }}</dt>
+        <dd>{{ text }}</dd>
+      </div>
+    }
+    @if (transaction().submittedOnDate; as submittedOn) {
+      <div>
+        <dt>{{ 'labels.inputs.Submitted On' | translate }}</dt>
+        <dd>{{ submittedOn | dateFormat }}</dd>
+      </div>
+    }
+    @if (transaction().submittedByUsername; as username) {
+      <div>
+        <dt>{{ 'labels.inputs.Created By' | translate }}</dt>
+        <dd>{{ username }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="actions">
+    <ng-content></ng-content>
+  </div>
+</aside>

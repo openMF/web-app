@@ -470,10 +470,13 @@ export class SavingsService {
   /**
    * @param {string} accountId Savings Account Id
    * @param {string} transactionId Transaction Id
+   * @param {boolean} handleErrorLocally True when the caller deals with a failure, so no alert is shown.
    * @returns {Observable<any>}
    */
-  getSavingsAccountTransaction(accountId: string, transactionId: string): Observable<any> {
-    return this.http.get(`/savingsaccounts/${accountId}/transactions/${transactionId}`);
+  getSavingsAccountTransaction(accountId: string, transactionId: string, handleErrorLocally = false): Observable<any> {
+    return this.http.get(`/savingsaccounts/${accountId}/transactions/${transactionId}`, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   /**

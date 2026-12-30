@@ -6,6 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+// Cuts off its content like the global rule does, but lets the details of a transaction stick to the top.
+.account-card {
+  overflow: clip;
+}
+
 mat-card-title {
   display: flex;
 }

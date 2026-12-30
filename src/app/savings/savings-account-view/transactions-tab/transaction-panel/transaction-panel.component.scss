@@ -1,0 +1,99 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.panel {
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  color: var(--ds-text-1);
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.date,
+.balance,
+dt {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.amount {
+  margin: 8px 0;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  line-height: 40px;
+  overflow-wrap: anywhere;
+
+  &.in {
+    color: var(--ds-paid);
+  }
+
+  &.reversed {
+    color: var(--ds-text-2);
+    text-decoration: line-through;
+  }
+}
+
+.balance {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--ds-text-1);
+    font-weight: 500;
+  }
+
+  fa-icon {
+    margin: 0 4px;
+  }
+}
+
+.tag {
+  padding: 4px 8px;
+  border-radius: 12px;
+  background-color: var(--ds-alert-bg);
+  color: var(--ds-alert);
+  font-size: 12px;
+}
+
+dl {
+  margin: 16px 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

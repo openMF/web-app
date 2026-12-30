@@ -6,53 +6,101 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-@use 'assets/styles/helper';
+.statement {
+  padding: 16px 0;
+  color: var(--ds-text-1);
+}
 
-.tab-container {
-  padding: 1%;
-  margin: 1%;
+.overview {
+  display: flex;
+  gap: 32px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.totals {
+  display: flex;
+  flex: 0 0 176px;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+}
+
+// Without the chart the totals have the whole width.
+.totals:only-child {
+  flex: 1;
+  flex-flow: row wrap;
+  gap: 16px 48px;
+}
+
+.trend {
+  flex: 1;
+  min-width: 0;
 
   h3 {
-    margin: 1% auto;
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 500;
   }
 
-  .action-button {
-    margin-left: auto;
-  }
-
-  table {
-    width: 100%;
-
-    .account-action-button {
-      min-width: 26px;
-      padding: 0 0 3px;
-      margin: 0 10%;
-      line-height: 25px;
-
-      .accruals {
-        padding-top: 1%;
-      }
-    }
+  // The balances of the previous page stay in place until the next ones arrive.
+  &.searching {
+    opacity: 0.4;
+    pointer-events: none;
   }
 }
 
-// The rows of the previous page keep their place, so the page does not jump, but they do not
-// match the new row numbers and filters.
-.searching .select-row {
-  visibility: hidden;
+.toolbar,
+.toolbar-end,
+.applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 
-.select-row:hover {
-  cursor: pointer;
-  font-weight: 800;
+.toolbar {
+  margin: 24px 0 16px;
+
+  // As tall as the buttons beside it.
+  mat-button-toggle-group {
+    --mat-button-toggle-height: 36px;
+    --mat-standard-button-toggle-height: 36px;
+  }
 }
 
-.filters {
+.toolbar-end {
+  margin-inline-start: auto;
+}
+
+.filter-toggle fa-icon {
+  margin-inline-end: 8px;
+}
+
+.filters:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0 16px;
-  margin: 16px 0 8px;
+  margin-bottom: 16px;
+  padding: 16px 16px 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
 
   mat-form-field {
     flex: 1 1 28%;
@@ -62,13 +110,239 @@
 
 .filter-buttons {
   display: flex;
+  flex: 1 1 28%;
   flex-wrap: wrap;
-  flex-basis: 100%;
   justify-content: flex-end;
   gap: 8px;
-  padding-bottom: 16px;
+  padding: 8px 0 16px;
 }
 
 .filter-error {
   flex-basis: 100%;
+  padding-bottom: 16px;
+}
+
+.applied {
+  margin-bottom: 16px;
+}
+
+.body:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+
+  table {
+    width: 100%;
+    background-color: transparent;
+  }
+
+  th {
+    background-color: var(--ds-surface-head);
+    color: var(--ds-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  td {
+    color: var(--ds-text-1);
+  }
+
+  // The global stripes would compete with the months.
+  tr {
+    background-color: transparent !important;
+  }
+}
+
+.details {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 320px;
+  min-width: 0;
+}
+
+.month-row td {
+  background-color: var(--ds-surface-alt);
+  font-weight: 500;
+}
+
+.total {
+  margin-inline-start: 16px;
+}
+
+.list .day {
+  width: 88px;
+  color: var(--ds-text-2);
+  white-space: nowrap;
+
+  // The date is only drawn once per day, but it stays readable for screen readers.
+  &.repeated {
+    color: transparent;
+  }
+}
+
+.what {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.icon {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--ds-surface-head);
+  color: var(--ds-text-2);
+
+  &.in {
+    background-color: var(--ds-paid-bg);
+    color: var(--ds-paid);
+  }
+}
+
+.note {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: var(--ds-alert-bg);
+  color: var(--ds-alert);
+  font-size: 12px;
+}
+
+.money {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.list .amount {
+  font-weight: 500;
+}
+
+.list .amount.in,
+.total.in,
+fa-icon.in {
+  color: var(--ds-paid);
+}
+
+.menu {
+  width: 48px;
+  padding: 0 8px;
+}
+
+.select-row {
+  cursor: pointer;
+
+  &:hover td {
+    background-color: color-mix(in srgb, var(--ds-blue-600) 8%, transparent);
+  }
+
+  &.selected td {
+    background-color: color-mix(in srgb, var(--ds-blue-600) 16%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-600);
+    outline-offset: -2px;
+  }
+}
+
+.reversed {
+  .type,
+  .amount {
+    text-decoration: line-through;
+  }
+
+  .type,
+  td.amount.in,
+  td.amount {
+    color: var(--ds-text-2);
+  }
+}
+
+// The rows of the previous page keep their place, so the page does not jump, but they do not
+// match the new filters.
+.searching .select-row,
+.searching .month-row {
+  visibility: hidden;
+}
+
+@media (width <= 1280px) {
+  .body:not([hidden]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .details {
+    position: static;
+    flex: none;
+    order: -1;
+  }
+}
+
+@media (width <= 768px) {
+  .overview {
+    flex-direction: column;
+  }
+
+  .totals {
+    flex: none;
+    flex-flow: row wrap;
+  }
+}
+
+// Phones: the amount stays on the screen. The details have the balance and the actions.
+@media (width <= 600px) {
+  .list {
+    td,
+    th {
+      padding: 0 8px;
+    }
+
+    .day {
+      width: 48px;
+    }
+  }
+
+  .what {
+    gap: 8px;
+  }
+
+  .external-id,
+  .mat-column-balance,
+  .mat-column-actions,
+  .mat-column-monthBalance,
+  .mat-column-monthEnd {
+    display: none;
+  }
+
+  .total {
+    display: block;
+    margin: 0;
+  }
+
+  .tag {
+    display: inline-block;
+    margin: 0;
+  }
 }

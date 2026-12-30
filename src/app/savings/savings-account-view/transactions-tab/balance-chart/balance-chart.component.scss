@@ -1,0 +1,163 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  --chart-line: var(--ds-blue-600);
+
+  display: block;
+}
+
+:host-context(.dark-theme) {
+  --chart-line: var(--ds-blue-700);
+}
+
+.chart {
+  display: flex;
+  gap: 8px;
+}
+
+.axis {
+  position: relative;
+  flex: 0 0 56px;
+  height: 160px;
+}
+
+.tick {
+  position: absolute;
+  inset-inline-end: 0;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateY(50%);
+}
+
+.frame {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 8px;
+}
+
+.plot {
+  position: relative;
+  height: 160px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--chart-line);
+    outline-offset: 4px;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.grid-line {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background-color: var(--ds-border);
+
+  &.zero {
+    background-color: var(--ds-border-strong);
+  }
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-linejoin: round;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: var(--chart-line);
+  opacity: 0.1;
+}
+
+.crosshair {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background-color: var(--ds-text-3);
+}
+
+.marker {
+  position: absolute;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ds-surface);
+  border-radius: 50%;
+  background-color: var(--chart-line);
+  transform: translate(-50%, 50%);
+}
+
+.hint {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius);
+  background-color: var(--ds-surface);
+  box-shadow: var(--ds-shadow-sm);
+  color: var(--ds-text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(16px);
+
+  &.before {
+    transform: translateX(calc(-100% - 16px));
+  }
+
+  strong {
+    color: var(--ds-text-1);
+    font-size: 16px;
+    font-weight: 500;
+  }
+}
+
+.dates {
+  position: relative;
+  height: 16px;
+  margin-top: 8px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  line-height: 16px;
+
+  span {
+    position: absolute;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .start {
+    transform: none;
+  }
+
+  .end {
+    transform: translateX(-100%);
+  }
+}
+
+@media (width <= 600px) {
+  .dates span:nth-child(even):not(.end) {
+    display: none;
+  }
+}
