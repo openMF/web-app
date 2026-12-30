@@ -1,0 +1,80 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The dialog is outside the page, so it does not get the colours of the matrix.
+:host {
+  --review-add: #2e7d32;
+  --review-remove: #c62828;
+  --review-warning: #9a5b00;
+}
+
+:host-context(.dark-theme) {
+  --review-add: #81c784;
+  --review-remove: #ef9a9a;
+  --review-warning: #ffb74d;
+}
+
+.review-list,
+.review-changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-group {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ds-border);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.review-name {
+  margin: 0 0 8px;
+  color: var(--ds-text-1);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.review-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.review-added {
+  color: var(--review-add);
+}
+
+.review-removed {
+  color: var(--review-remove);
+}
+
+.review-effect {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--review-warning);
+  overflow-wrap: anywhere;
+}
+
+.review-arrow {
+  margin: 0 8px;
+}
+
+:host-context([dir='rtl']) .review-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}

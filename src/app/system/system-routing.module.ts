@@ -171,6 +171,7 @@ const routes: Routes = [
         {
           path: 'entity-to-entity-mapping',
           component: EntityToEntityMappingComponent,
+          canDeactivate: [unsavedChangesGuard],
           data: { title: 'Entity to Entity Mapping', breadcrumb: 'Entity to Entity Mapping' },
           resolve: {
             entityMappings: EntityToEntityMappingResolver
