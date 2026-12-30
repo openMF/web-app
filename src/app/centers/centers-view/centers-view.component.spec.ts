@@ -6,26 +6,28 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatMenu } from '@angular/material/menu';
+import { NoopAnimationsModule, provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
+import { MatDialog } from '@angular/material/dialog';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { IconsModule } from 'app/shared/icons.module';
 import { environment } from 'environments/environment';
-import { MatDialog } from '@angular/material/dialog';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { DataReloadService } from 'app/core/services/data-reload.service';
 import { CentersViewComponent } from './centers-view.component';
 import { CentersService } from '../centers.service';
-import { DataReloadService } from 'app/core/services/data-reload.service';
-
-import { TranslateModule } from '@ngx-translate/core';
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 /** Shows the page the way the router does, so an OnPush page that is not marked stays unchanged. */
 @Component({ template: '<mifosx-centers-view></mifosx-centers-view>', imports: [CentersViewComponent] })
@@ -120,11 +122,16 @@ describe('CentersViewComponent Unassign Staff', () => {
 
 describe('CentersViewComponent permissions', () => {
   const rbacEnabled = environment.productionModeEnableRBAC;
-  const calendar = { id: 1, entityType: { value: 'CENTERS' }, nextTenRecurringDates: [[
+  const calendar = {
+    id: 1,
+    entityType: { value: 'CENTERS' },
+    nextTenRecurringDates: [[
         2027,
         1,
         4
-      ]], meetingTime: '10:00:00' };
+      ]],
+    meetingTime: '10:00:00'
+  };
 
   /** Opens the center for a user who has only this permission. */
   const open = (permission: string, center: object) => {
@@ -207,5 +214,70 @@ describe('CentersViewComponent permissions', () => {
     const fixture = open(permission, { status: { value: 'Active' }, collectionMeetingCalendar: calendar });
 
     expect(!!fixture.nativeElement.querySelector('.edit-meeting-button')).toBe(shown);
+  });
+});
+
+describe('CentersViewComponent Delete menu item', () => {
+  const createFixture = async (statusValue: string) => {
+    await TestBed.configureTestingModule({
+      imports: [
+        CentersViewComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        provideNoopAnimations(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              centerViewData: {
+                id: 7,
+                name: 'Kampala Center',
+                accountNo: '000000007',
+                status: { value: statusValue, code: `groupingStatusType.${statusValue.toLowerCase()}` },
+                active: statusValue === 'Active',
+                officeName: 'Head Office'
+              },
+              centerDatatables: []
+            })
+          }
+        },
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: CentersService, useValue: {} },
+        { provide: DataReloadService, useValue: { getReloadObservable: jest.fn(() => EMPTY), cleanup: jest.fn() } },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: ['DELETE_CENTER'] }) }
+        }
+      ]
+    }).compileComponents();
+    TestBed.inject(FaIconLibrary).addIconPacks(fas);
+    const fixture = TestBed.createComponent(CentersViewComponent);
+    fixture.detectChanges();
+
+    // Open the Actions menu, then open any nested submenu (More)
+    fixture.debugElement
+      .queryAll(By.directive(MatMenuTrigger))
+      .forEach((trigger) => trigger.injector.get(MatMenuTrigger).openMenu());
+    fixture.detectChanges();
+
+    fixture.debugElement
+      .queryAll(By.directive(MatMenuTrigger))
+      .forEach((trigger) => trigger.injector.get(MatMenuTrigger).openMenu());
+    fixture.detectChanges();
+
+    return fixture;
+  };
+
+  it('should show Delete in the menu for a Pending center', async () => {
+    await createFixture('Pending');
+    expect(document.body.textContent).toContain('labels.buttons.Delete');
+  });
+
+  it('should not show Delete in the menu for an Active center', async () => {
+    await createFixture('Active');
+    expect(document.body.textContent).not.toContain('labels.buttons.Delete');
   });
 });
