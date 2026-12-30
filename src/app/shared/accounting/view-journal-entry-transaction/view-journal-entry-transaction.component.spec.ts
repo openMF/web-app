@@ -6,16 +6,22 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
-import { Location } from '@angular/common';
+import { ChangeDetectorRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DecimalPipe, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faCheck, faCog, faPen, faUndo } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { AccountingService } from 'app/accounting/accounting.service';
 import { AlertService } from 'app/core/alert/alert.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { Dates } from 'app/core/utils/dates';
+import { SettingsService } from 'app/settings/settings.service';
 import { ViewJournalEntryTransactionComponent } from './view-journal-entry-transaction.component';
 
 describe('ViewJournalEntryTransactionComponent revertTransaction', () => {
@@ -37,6 +43,7 @@ describe('ViewJournalEntryTransactionComponent revertTransaction', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AccountingService, useValue: { revertTransaction } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         { provide: ActivatedRoute, useValue: {} },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: MatDialog, useValue: dialog },
@@ -70,5 +77,104 @@ describe('ViewJournalEntryTransactionComponent revertTransaction', () => {
     expect(dialog.open).toHaveBeenCalledTimes(2);
     expect(dialog.open.mock.calls[1][1]).toEqual({ data: { reverted: true, transactionId: 'L456' } });
     expect(alert).not.toHaveBeenCalled();
+  });
+});
+
+describe('ViewJournalEntryTransactionComponent page', () => {
+  /** A balanced manual entry with two lines, as the route resolver returns it. */
+  const routeData = (transactionId: string, firstLineId: number) => ({
+    title: 'View Transaction',
+    transaction: {
+      pageItems: [
+        'DEBIT',
+        'CREDIT'
+      ].map((value, index) => ({
+        id: firstLineId + index,
+        transactionId,
+        manualEntry: true,
+        reversed: false,
+        amount: 10,
+        currency: { code: 'USD', displaySymbol: '$' },
+        entryType: { value },
+        glAccountType: { value: 'ASSET' }
+      }))
+    }
+  });
+
+  let fixture: ComponentFixture<ViewJournalEntryTransactionComponent>;
+  let data: BehaviorSubject<ReturnType<typeof routeData>>;
+  let navigate: jest.Mock;
+  let dialog: { open: jest.Mock };
+
+  const page = () => fixture.nativeElement as HTMLElement;
+  const shownTransactionId = () => page().querySelector('.tx-id')?.textContent?.trim();
+  const shownLineIds = () =>
+    Array.from(page().querySelectorAll('td.mat-column-id')).map((cell) => cell.textContent?.trim());
+  const revertButton = () => page().querySelector<HTMLButtonElement>('.btn-revert');
+
+  /** Answers the dialogs that a revert opens: the confirmation first, then the success dialog. */
+  const answerDialogs = (successAnswer: object) =>
+    dialog.open
+      .mockReturnValueOnce({ afterClosed: () => of({ revert: true, comments: '' }) })
+      .mockReturnValueOnce({ afterClosed: () => of(successAnswer) });
+
+  beforeEach(() => {
+    data = new BehaviorSubject(routeData('OLD', 101));
+    navigate = jest.fn();
+    dialog = { open: jest.fn() };
+    TestBed.configureTestingModule({
+      imports: [
+        ViewJournalEntryTransactionComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DecimalPipe,
+        { provide: AccountingService, useValue: { revertTransaction: () => of({ transactionId: 'NEW' }) } },
+        { provide: ActivatedRoute, useValue: { data } },
+        { provide: Router, useValue: { navigate } },
+        { provide: MatDialog, useValue: dialog },
+        { provide: Location, useValue: {} },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) }
+        },
+        { provide: Dates, useValue: { angularToMomentFormat: (format: string) => format } },
+        {
+          provide: SettingsService,
+          useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', decimals: '2' }
+        }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faCheck, faCog, faPen, faUndo);
+    fixture = TestBed.createComponent(ViewJournalEntryTransactionComponent);
+    fixture.detectChanges();
+  });
+
+  it('shows the new entry when only the transaction in the address changes', () => {
+    expect(shownTransactionId()).toBe('#OLD');
+
+    // The router keeps the component and only sends the data of the new entry.
+    data.next(routeData('NEW', 201));
+    fixture.detectChanges();
+
+    expect(shownTransactionId()).toBe('#NEW');
+    expect(shownLineIds()).toEqual([
+      '#201',
+      '#202'
+    ]);
+  });
+
+  it('shows the entry as reverted when the success dialog is closed', () => {
+    answerDialogs({});
+    expect(revertButton()?.disabled).toBe(false);
+
+    // Called directly, as a real click would already redraw the page before the server answers.
+    fixture.componentInstance.revertTransaction();
+    fixture.detectChanges();
+
+    expect(revertButton()?.disabled).toBe(true);
+    expect(page().querySelector('.badge-reversed')).not.toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
