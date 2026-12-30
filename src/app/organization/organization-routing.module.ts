@@ -383,12 +383,14 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: CurrenciesComponent
+              component: CurrenciesComponent,
+              canDeactivate: [stayWhileSubmittingGuard]
             },
             {
               path: 'manage',
               data: { title: 'Manage Currencies', breadcrumb: 'Manage Currencies' },
-              component: ManageCurrenciesComponent
+              component: ManageCurrenciesComponent,
+              canDeactivate: [stayWhileSubmittingGuard]
             }
           ]
         },
