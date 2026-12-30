@@ -55,6 +55,7 @@ export const MOCKED_SPECS: string[] = [
   'organization/office-services.contract.spec.ts',
   'organization/service-management.contract.spec.ts',
   'organization/treasury.contract.spec.ts',
+  'organization/treasury-exceptions.contract.spec.ts',
   'savings-deposit-confirmation.spec.ts',
   'savings-deposit-details.spec.ts',
   'savings-deposit-selection.spec.ts',

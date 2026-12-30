@@ -14632,7 +14632,8 @@
     "description": "Stebėkite dienos iždo paketus ir peržiūrėkite tuos, kuriems reikia jūsų patvirtinimo.",
     "nav": {
       "dashboard": "Suvestinė",
-      "inbox": "Patvirtinimų dėžutė"
+      "inbox": "Patvirtinimų dėžutė",
+      "exceptions": "Vadovo išimtys"
     },
     "filters": {
       "all": "Visi",
@@ -14674,7 +14675,9 @@
       "customer": "Klientas",
       "clientNumber": "Klientas Nr. {{id}}",
       "loanNumber": "Paskola Nr. {{id}}",
-      "destination": "Gavėjo sąskaita"
+      "destination": "Gavėjo sąskaita",
+      "exceededLimits": "Viršyti limitai",
+      "exceptionReason": "Išimties priežastis"
     },
     "errors": {
       "load": "Nepavyko įkelti informacijos.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "Patvirtinti paketą",
         "REFER": "Perduoti paketą vadovui",
-        "REJECT": "Atmesti paketą"
+        "REJECT": "Atmesti paketą",
+        "APPROVE_EXCEPTION": "Patvirtinti išimtį",
+        "REJECT_EXCEPTION": "Atmesti išimtį"
       },
       "explanation": {
         "APPROVE": "Patvirtinate šį paketą kaip tikrintojas. Dabar bankui niekas nesiunčiama ir lėšos nejuda.",
         "REFER": "Šis paketas viršija limitus. Jūsų patvirtinimas perduoda jį vadovui, kuris priima galutinį sprendimą. Dabar bankui niekas nesiunčiama.",
-        "REJECT": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą."
+        "REJECT": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą.",
+        "APPROVE_EXCEPTION": "Tai trečiasis parašas. Jis leidžia tik šiam paketui viršyti nurodytus limitus ir nekeičia jokių limitų. Dabar niekas nesiunčiama bankui ir pinigai nejuda.",
+        "REJECT_EXCEPTION": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą."
       },
       "confirm": {
         "APPROVE": "Patvirtinti",
         "REFER": "Patvirtinti ir perduoti",
-        "REJECT": "Atmesti"
+        "REJECT": "Atmesti",
+        "APPROVE_EXCEPTION": "Patvirtinti išimtį",
+        "REJECT_EXCEPTION": "Atmesti išimtį"
       },
       "done": {
         "AUTHORIZED": "Paketas patvirtintas. Bankui nieko neišsiųsta.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "Patvirtinti",
         "REFER": "Perduoti",
-        "REJECT": "Atmesti"
+        "REJECT": "Atmesti",
+        "APPROVE_EXCEPTION": "Patvirtinti",
+        "REJECT_EXCEPTION": "Atmesti"
       },
       "decision": {
         "APPROVED": "Patvirtinta",
@@ -15071,6 +15082,14 @@
         "FAILED": "Nepavyko",
         "NOT_RUN": "Nevykdyta"
       }
+    },
+    "exceptions": {
+      "empty": "Nėra paketų, laukiančių vadovo sprendimo.",
+      "exceeded": "Limitai, kuriuos viršija šis paketas",
+      "excess": "Virš maksimumo",
+      "scope": "Išimtis taikoma tik šiam paketui su būtent tokiu turiniu. Ji nekeičia jokio limito.",
+      "checkedByYou": "Šį paketą pasirašėte kaip tikrintojas, todėl dėl išimties turi spręsti kitas asmuo.",
+      "notStated": "Nenurodyta"
     }
   }
 }

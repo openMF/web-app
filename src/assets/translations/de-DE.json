@@ -14634,7 +14634,8 @@
     "description": "Verfolgen Sie die Treasury-Stapel des Tages und prüfen Sie jene, die Ihre Freigabe benötigen.",
     "nav": {
       "dashboard": "Übersicht",
-      "inbox": "Freigabe-Posteingang"
+      "inbox": "Freigabe-Posteingang",
+      "exceptions": "Ausnahmen der Geschäftsleitung"
     },
     "filters": {
       "all": "Alle",
@@ -14676,7 +14677,9 @@
       "customer": "Kunde",
       "clientNumber": "Kunde Nr. {{id}}",
       "loanNumber": "Kredit Nr. {{id}}",
-      "destination": "Zielkonto"
+      "destination": "Zielkonto",
+      "exceededLimits": "Überschrittene Limits",
+      "exceptionReason": "Grund der Ausnahme"
     },
     "errors": {
       "load": "Die Informationen konnten nicht geladen werden.",
@@ -14836,17 +14839,23 @@
       "title": {
         "APPROVE": "Stapel genehmigen",
         "REFER": "Stapel an die Geschäftsleitung weiterleiten",
-        "REJECT": "Stapel ablehnen"
+        "REJECT": "Stapel ablehnen",
+        "APPROVE_EXCEPTION": "Ausnahme genehmigen",
+        "REJECT_EXCEPTION": "Ausnahme ablehnen"
       },
       "explanation": {
         "APPROVE": "Sie geben diesen Stapel als Prüfer frei. Jetzt wird nichts an die Bank gesendet und es werden keine Gelder bewegt.",
         "REFER": "Dieser Stapel überschreitet seine Limits. Ihre Zustimmung leitet ihn an die Geschäftsleitung weiter, die endgültig entscheidet. Jetzt wird nichts an die Bank gesendet.",
-        "REJECT": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann."
+        "REJECT": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann.",
+        "APPROVE_EXCEPTION": "Dies ist die dritte Unterschrift. Sie erlaubt nur diesem einen Stapel, die gezeigten Limits zu überschreiten, und lässt alle Limits unverändert. Jetzt wird nichts an eine Bank gesendet und kein Geld bewegt.",
+        "REJECT_EXCEPTION": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann."
       },
       "confirm": {
         "APPROVE": "Genehmigen",
         "REFER": "Genehmigen und weiterleiten",
-        "REJECT": "Ablehnen"
+        "REJECT": "Ablehnen",
+        "APPROVE_EXCEPTION": "Ausnahme genehmigen",
+        "REJECT_EXCEPTION": "Ausnahme ablehnen"
       },
       "done": {
         "AUTHORIZED": "Der Stapel ist freigegeben. Es wurde nichts an die Bank gesendet.",
@@ -14991,7 +15000,9 @@
       "action": {
         "APPROVE": "Genehmigen",
         "REFER": "Weiterleiten",
-        "REJECT": "Ablehnen"
+        "REJECT": "Ablehnen",
+        "APPROVE_EXCEPTION": "Genehmigen",
+        "REJECT_EXCEPTION": "Ablehnen"
       },
       "decision": {
         "APPROVED": "Genehmigt",
@@ -15073,6 +15084,14 @@
         "FAILED": "Fehlgeschlagen",
         "NOT_RUN": "Nicht ausgeführt"
       }
+    },
+    "exceptions": {
+      "empty": "Kein Stapel wartet auf eine Entscheidung der Geschäftsleitung.",
+      "exceeded": "Limits, die dieser Stapel überschreitet",
+      "excess": "Über dem Maximum",
+      "scope": "Eine Ausnahme gilt nur für diesen Stapel mit genau diesem Inhalt. Sie ändert kein Limit.",
+      "checkedByYou": "Sie haben diesen Stapel als Prüfer unterzeichnet, daher muss eine andere Person über die Ausnahme entscheiden.",
+      "notStated": "Nicht festgelegt"
     }
   }
 }

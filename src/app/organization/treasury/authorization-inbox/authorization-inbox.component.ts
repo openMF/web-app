@@ -21,8 +21,9 @@ import { map } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { CheckerDecision, checkerDecisions } from '../shared/treasury-decision';
+import { TreasuryDecision, checkerDecisions, executiveDecisions } from '../shared/treasury-decision';
 import { TreasuryLabelPipe } from '../shared/treasury-label.pipe';
+import { TreasuryLimitReasonsComponent } from '../shared/treasury-limit-reasons.component';
 import { TreasuryMoneyPipe } from '../shared/treasury-money.pipe';
 import { TreasurySection } from '../shared/treasury-section';
 import { TreasuryStatusComponent } from '../shared/treasury-status.component';
@@ -37,10 +38,25 @@ import {
 } from '../treasury.models';
 import { TreasuryService } from '../treasury.service';
 
-/** The inbox opens on what waits for a checker; this value of the filter shows every status instead. */
+/** An inbox opens on what waits for its signature; this value of the filter shows every status instead. */
 const ANY_STATUS = 'ALL';
 
-/** Batches waiting for a signature, and the requests the user submitted (WEB-1704). */
+/** The columns the backend can sort by, newest submission first, with the text of their header. */
+const SORT_LABELS: Record<string, string> = {
+  submittedAt: 'treasury.fields.submitted',
+  businessDate: 'treasury.fields.businessDate',
+  reference: 'treasury.fields.request',
+  amount: 'treasury.fields.amount',
+  transactionCount: 'treasury.fields.transactions',
+  serviceCode: 'treasury.fields.service',
+  officeName: 'treasury.fields.office',
+  status: 'treasury.fields.authorizationStatus'
+};
+
+/**
+ * Batches waiting for a signature, and the requests the user submitted (WEB-1704). With the route data
+ * `executive`, the batches that a checker referred to an executive.
+ */
 @Component({
   selector: 'mifosx-authorization-inbox',
   templateUrl: './authorization-inbox.component.html',
@@ -55,6 +71,7 @@ const ANY_STATUS = 'ALL';
     MatSortModule,
     MatTableModule,
     TreasuryLabelPipe,
+    TreasuryLimitReasonsComponent,
     TreasuryMoneyPipe,
     TreasuryStatusComponent
   ],
@@ -64,22 +81,12 @@ export class AuthorizationInboxComponent {
   private readonly api = inject(TreasuryService);
   private readonly credentials = inject(AuthenticationService).getCredentials();
 
+  readonly executive = inject(ActivatedRoute).snapshot.data['executive'] === true;
+  readonly firstStatus = this.executive ? 'PENDING_EXCEPTION' : 'PENDING_CHECKER';
   readonly transactionTypes = TRANSACTION_TYPES;
   readonly classifications = CLASSIFICATIONS;
   readonly channels = CHANNELS;
   readonly pageSizes = PAGE_SIZES;
-  readonly columns = [
-    'reference',
-    'businessDate',
-    'officeName',
-    'serviceCode',
-    'amount',
-    'transactionCount',
-    'submittedAt',
-    'risk',
-    'status',
-    'actions'
-  ];
 
   readonly table = new TreasuryTableQuery(
     [
@@ -93,16 +100,7 @@ export class AuthorizationInboxComponent {
       'currencyCode',
       'officeId'
     ],
-    [
-      'submittedAt',
-      'businessDate',
-      'reference',
-      'amount',
-      'transactionCount',
-      'serviceCode',
-      'officeName',
-      'status'
-    ]
+    Object.keys(SORT_LABELS)
   );
   readonly filters = new FormGroup({
     view: text(),
@@ -127,11 +125,58 @@ export class AuthorizationInboxComponent {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => Number(params.get('selected'))))
   );
 
-  readonly mine = computed(() => this.table.state().filters.view === 'mine');
-  readonly otherStatuses = computed(() => (this.mine() ? [...AUTHORIZATION_STATUSES] : [
+  /**
+   * Whether every row has the status asked for. Rows of an earlier answer stay on the screen while another
+   * status is on its way or could not be loaded, so the filter alone does not tell.
+   */
+  private readonly statusKnown = computed(() => {
+    const asked = this.table.state().filters.status ?? this.firstStatus;
+    return !!this.requests.value()?.pageItems.every(({ status }) => status === asked);
+  });
+  /** Every exception is red, so its risk stands next to the limits; its status only where the filter does not tell. */
+  readonly columns = computed(() => [
+    'reference',
+    'businessDate',
+    'officeName',
+    'serviceCode',
+    'amount',
+    'transactionCount',
+    'submittedAt',
+    this.executive ? 'exception' : 'risk',
+    ...(this.executive && this.statusKnown() ? [] : ['status']),
+    'actions'
+  ]);
+  /**
+   * The sortable headers of the table, for the narrow screens that do not show them. The order in use is
+   * always one of them, also when its column is hidden.
+   */
+  readonly sortOptions = computed(() =>
+    [
+      ...new Set([
+        ...this.columns(),
+        this.table.state().page.orderBy
+      ])
+    ]
+      .filter((column) => column in SORT_LABELS)
+      .map((column) => ({ column, label: SORT_LABELS[column] }))
+  );
+  readonly sortDirection = computed(() => (this.table.state().page.sortOrder === 'ASC' ? 'asc' : 'desc'));
+  readonly mine = computed(() => !this.executive && this.table.state().filters.view === 'mine');
+  readonly otherStatuses = computed(() => {
+    const asked = this.table.state().filters.status;
+    return this.mine()
+      ? [...AUTHORIZATION_STATUSES]
+      : [
           ANY_STATUS,
-          ...AUTHORIZATION_STATUSES.filter((status) => status !== 'PENDING_CHECKER')
-        ]));
+          ...AUTHORIZATION_STATUSES.filter(
+            // A batch only gets to an executive once a checker has signed it, but a link can still ask for it.
+            (status) => status !== this.firstStatus && (status !== 'PENDING_CHECKER' || status === asked)
+          )
+        ];
+  });
+  /** The empty first option stands for the first status, also when a link names that status. */
+  readonly sameStatus = (option: string, status: string) =>
+    option === status || (!option && status === this.firstStatus && !this.mine());
   readonly filtered = computed(() => Object.keys(this.table.state().filters).some((name) => name !== 'view'));
 
   constructor() {
@@ -149,17 +194,30 @@ export class AuthorizationInboxComponent {
   load(): void {
     const { filters, page } = this.table.state();
     const { view, status, ...query } = filters;
-    const mine = view === 'mine';
+    const mine = !this.executive && view === 'mine';
+    const wanted = {
+      ...query,
+      status: status === ANY_STATUS ? undefined : (status ?? (mine ? undefined : this.firstStatus))
+    };
     this.requests.load(
-      this.api.getAuthorizations(
-        {
-          ...query,
-          status: status === ANY_STATUS ? undefined : (status ?? (mine ? undefined : 'PENDING_CHECKER')),
-          submittedByMe: mine || undefined
-        },
-        page
-      ),
+      this.executive
+        ? this.api.getExceptions(wanted, page)
+        : this.api.getAuthorizations({ ...wanted, submittedByMe: mine || undefined }, page),
       (error) => error || this.table.leaveEmptyPage(this.requests.value()!)
+    );
+  }
+
+  /** Also for input that filters nothing yet: still being typed, or refused by the form. */
+  canClear(): boolean {
+    return (
+      this.filtered() ||
+      this.filters.invalid ||
+      Object.entries(this.filters.value).some(
+        ([
+          name,
+          value
+        ]) => name !== 'view' && !!value
+      )
     );
   }
 
@@ -167,8 +225,11 @@ export class AuthorizationInboxComponent {
     this.filters.reset({ view: this.filters.controls.view.value });
   }
 
-  decisions(request: AuthorizationRequest): CheckerDecision[] {
-    return this.credentials ? checkerDecisions(request, this.credentials) : [];
+  decisions(request: AuthorizationRequest): TreasuryDecision[] {
+    if (!this.credentials) {
+      return [];
+    }
+    return this.executive ? executiveDecisions(request, this.credentials) : checkerDecisions(request, this.credentials);
   }
 
   isOwn(request: AuthorizationRequest): boolean {

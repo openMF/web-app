@@ -14632,7 +14632,8 @@
     "description": "Suivez les lots de trésorerie du jour et examinez ceux qui nécessitent votre autorisation.",
     "nav": {
       "dashboard": "Tableau de bord",
-      "inbox": "Boîte d'autorisation"
+      "inbox": "Boîte d'autorisation",
+      "exceptions": "Exceptions exécutives"
     },
     "filters": {
       "all": "Tous",
@@ -14674,7 +14675,9 @@
       "customer": "Client",
       "clientNumber": "Client n° {{id}}",
       "loanNumber": "Prêt n° {{id}}",
-      "destination": "Compte de destination"
+      "destination": "Compte de destination",
+      "exceededLimits": "Limites dépassées",
+      "exceptionReason": "Motif de l’exception"
     },
     "errors": {
       "load": "Les informations n'ont pas pu être chargées.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "Approuver le lot",
         "REFER": "Transmettre le lot à un exécutif",
-        "REJECT": "Rejeter le lot"
+        "REJECT": "Rejeter le lot",
+        "APPROVE_EXCEPTION": "Approuver l’exception",
+        "REJECT_EXCEPTION": "Rejeter l’exception"
       },
       "explanation": {
         "APPROVE": "Vous autorisez ce lot en tant que contrôleur. Rien n'est envoyé à la banque maintenant et aucun fonds n'est déplacé.",
         "REFER": "Ce lot dépasse ses limites. Votre approbation le transmet à un exécutif, qui prend la décision finale. Rien n'est envoyé à la banque maintenant.",
-        "REJECT": "Le lot est annulé et ses transactions sont libérées, afin que le préparateur puisse les corriger et soumettre un nouveau lot."
+        "REJECT": "Le lot est annulé et ses transactions sont libérées, afin que le préparateur puisse les corriger et soumettre un nouveau lot.",
+        "APPROVE_EXCEPTION": "C’est la troisième signature. Elle permet à ce seul lot de dépasser les limites indiquées et laisse toutes les limites inchangées. Rien n’est envoyé à une banque et aucun fonds n’est déplacé maintenant.",
+        "REJECT_EXCEPTION": "Le lot est annulé et ses transactions sont libérées, afin que le préparateur puisse les corriger et soumettre un nouveau lot."
       },
       "confirm": {
         "APPROVE": "Approuver",
         "REFER": "Approuver et transmettre",
-        "REJECT": "Rejeter"
+        "REJECT": "Rejeter",
+        "APPROVE_EXCEPTION": "Approuver l’exception",
+        "REJECT_EXCEPTION": "Rejeter l’exception"
       },
       "done": {
         "AUTHORIZED": "Le lot est autorisé. Rien n'a été envoyé à la banque.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "Approuver",
         "REFER": "Transmettre",
-        "REJECT": "Rejeter"
+        "REJECT": "Rejeter",
+        "APPROVE_EXCEPTION": "Approuver",
+        "REJECT_EXCEPTION": "Rejeter"
       },
       "decision": {
         "APPROVED": "A approuvé",
@@ -15071,6 +15082,14 @@
         "FAILED": "Échec",
         "NOT_RUN": "Non exécuté"
       }
+    },
+    "exceptions": {
+      "empty": "Aucun lot n’attend de décision d’un exécutif.",
+      "exceeded": "Limites dépassées par ce lot",
+      "excess": "Au-delà du maximum",
+      "scope": "Une exception ne couvre que ce lot, avec exactement ce contenu. Elle ne modifie aucune limite.",
+      "checkedByYou": "Vous avez signé ce lot comme contrôleur ; une autre personne doit donc décider de l’exception.",
+      "notStated": "Non définie"
     }
   }
 }

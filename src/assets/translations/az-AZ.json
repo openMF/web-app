@@ -14620,7 +14620,8 @@
     "description": "Günün xəzinədarlıq paketlərini izləyin və təsdiqinizi tələb edənləri yoxlayın.",
     "nav": {
       "dashboard": "İdarə paneli",
-      "inbox": "Təsdiq qutusu"
+      "inbox": "Təsdiq qutusu",
+      "exceptions": "Rəhbər istisnaları"
     },
     "filters": {
       "all": "Hamısı",
@@ -14662,7 +14663,9 @@
       "customer": "Müştəri",
       "clientNumber": "Müştəri № {{id}}",
       "loanNumber": "Kredit № {{id}}",
-      "destination": "Təyinat hesabı"
+      "destination": "Təyinat hesabı",
+      "exceededLimits": "Aşılmış limitlər",
+      "exceptionReason": "İstisnanın səbəbi"
     },
     "errors": {
       "load": "Məlumatı yükləmək mümkün olmadı.",
@@ -14822,17 +14825,23 @@
       "title": {
         "APPROVE": "Paketi təsdiqlə",
         "REFER": "Paketi rəhbərə yönləndir",
-        "REJECT": "Paketi rədd et"
+        "REJECT": "Paketi rədd et",
+        "APPROVE_EXCEPTION": "İstisnanı təsdiqlə",
+        "REJECT_EXCEPTION": "İstisnanı rədd et"
       },
       "explanation": {
         "APPROVE": "Bu paketi yoxlayıcı kimi təsdiqləyirsiniz. İndi banka heç nə göndərilmir və vəsait hərəkət etmir.",
         "REFER": "Bu paket limitlərini aşır. Təsdiqiniz onu yekun qərarı verən rəhbərə yönləndirir. İndi banka heç nə göndərilmir.",
-        "REJECT": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin."
+        "REJECT": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin.",
+        "APPROVE_EXCEPTION": "Bu, üçüncü imzadır. Yalnız bu paketə göstərilən limitləri aşmağa icazə verir və bütün limitləri olduğu kimi saxlayır. İndi banka heç nə göndərilmir və pul hərəkət etmir.",
+        "REJECT_EXCEPTION": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin."
       },
       "confirm": {
         "APPROVE": "Təsdiqlə",
         "REFER": "Təsdiqlə və yönləndir",
-        "REJECT": "Rədd et"
+        "REJECT": "Rədd et",
+        "APPROVE_EXCEPTION": "İstisnanı təsdiqlə",
+        "REJECT_EXCEPTION": "İstisnanı rədd et"
       },
       "done": {
         "AUTHORIZED": "Paket təsdiqlənib. Banka heç nə göndərilməyib.",
@@ -14977,7 +14986,9 @@
       "action": {
         "APPROVE": "Təsdiqlə",
         "REFER": "Yönləndir",
-        "REJECT": "Rədd et"
+        "REJECT": "Rədd et",
+        "APPROVE_EXCEPTION": "Təsdiqlə",
+        "REJECT_EXCEPTION": "Rədd et"
       },
       "decision": {
         "APPROVED": "Təsdiqlədi",
@@ -15059,6 +15070,14 @@
         "FAILED": "Uğursuz",
         "NOT_RUN": "İcra edilməyib"
       }
+    },
+    "exceptions": {
+      "empty": "Rəhbərin qərarını gözləyən paket yoxdur.",
+      "exceeded": "Bu paketin aşdığı limitlər",
+      "excess": "Maksimumdan artıq",
+      "scope": "İstisna yalnız məhz bu məzmunlu bu paketi əhatə edir. Heç bir limiti dəyişmir.",
+      "checkedByYou": "Bu paketi yoxlayıcı kimi siz imzalamısınız, buna görə istisna barədə başqa şəxs qərar verməlidir.",
+      "notStated": "Göstərilməyib"
     }
   }
 }

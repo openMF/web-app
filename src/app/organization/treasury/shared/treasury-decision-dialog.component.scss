@@ -25,8 +25,26 @@ dl {
   }
 }
 
+mat-dialog-content {
+  --ds-text-2: currentcolor;
+}
+
 mat-form-field {
   width: 100%;
+}
+
+.secondary {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+q {
+  overflow-wrap: anywhere;
+}
+
+mifosx-exceeded-limits {
+  margin-bottom: 16px;
 }
 
 .approve:not(:disabled) {

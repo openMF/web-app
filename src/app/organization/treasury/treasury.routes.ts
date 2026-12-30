@@ -39,6 +39,23 @@ export const TREASURY_ROUTES: Routes = [
         ]
       },
       {
+        path: 'exceptions',
+        canActivate: [treasuryGuard('READ_TREASURY', 'APPROVE_TREASURY_EXCEPTION')],
+        data: { title: 'treasury.nav.exceptions', breadcrumb: 'treasury.nav.exceptions', executive: true },
+        children: [
+          { path: '', component: AuthorizationInboxComponent },
+          {
+            path: ':authorizationId',
+            component: AuthorizationDetailComponent,
+            data: {
+              title: 'treasury.detail.title',
+              breadcrumb: 'treasury.detail.title',
+              reuseByParam: 'authorizationId'
+            }
+          }
+        ]
+      },
+      {
         path: 'batches/:batchId',
         component: BatchDetailComponent,
         data: { title: 'treasury.batch.title', breadcrumb: 'treasury.batch.title', reuseByParam: 'batchId' }

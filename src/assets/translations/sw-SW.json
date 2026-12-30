@@ -14632,7 +14632,8 @@
     "description": "Fuatilia mafungu ya hazina ya siku na kagua yale yanayohitaji idhini yako.",
     "nav": {
       "dashboard": "Dashibodi",
-      "inbox": "Kikasha cha Idhini"
+      "inbox": "Kikasha cha Idhini",
+      "exceptions": "Ruhusa maalum za mtendaji"
     },
     "filters": {
       "all": "Zote",
@@ -14674,7 +14675,9 @@
       "customer": "Mteja",
       "clientNumber": "Mteja na. {{id}}",
       "loanNumber": "Mkopo na. {{id}}",
-      "destination": "Akaunti ya mpokeaji"
+      "destination": "Akaunti ya mpokeaji",
+      "exceededLimits": "Vikomo vilivyozidiwa",
+      "exceptionReason": "Sababu ya ruhusa maalum"
     },
     "errors": {
       "load": "Taarifa hazikuweza kupakiwa.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "Idhinisha fungu",
         "REFER": "Peleka fungu kwa mtendaji",
-        "REJECT": "Kataa fungu"
+        "REJECT": "Kataa fungu",
+        "APPROVE_EXCEPTION": "Idhinisha ruhusa maalum",
+        "REJECT_EXCEPTION": "Kataa ruhusa maalum"
       },
       "explanation": {
         "APPROVE": "Unaidhinisha fungu hili kama mkaguzi. Hakuna kinachotumwa benki sasa na hakuna fedha zinazohamishwa.",
         "REFER": "Fungu hili limezidi vikomo vyake. Idhini yako inalipeleka kwa mtendaji, ambaye hufanya uamuzi wa mwisho. Hakuna kinachotumwa benki sasa.",
-        "REJECT": "Fungu linafutwa na miamala yake inaachiliwa, ili mtayarishaji aweze kuirekebisha na kuwasilisha fungu jipya."
+        "REJECT": "Fungu linafutwa na miamala yake inaachiliwa, ili mtayarishaji aweze kuirekebisha na kuwasilisha fungu jipya.",
+        "APPROVE_EXCEPTION": "Hii ni saini ya tatu. Inaruhusu fungu hili pekee kuzidi vikomo vilivyoonyeshwa na kuacha vikomo vyote vilivyo. Hakuna kinachotumwa benki na hakuna pesa inayohamishwa sasa.",
+        "REJECT_EXCEPTION": "Fungu linafutwa na miamala yake inaachiliwa, ili mtayarishaji aweze kuirekebisha na kuwasilisha fungu jipya."
       },
       "confirm": {
         "APPROVE": "Idhinisha",
         "REFER": "Idhinisha na upeleke",
-        "REJECT": "Kataa"
+        "REJECT": "Kataa",
+        "APPROVE_EXCEPTION": "Idhinisha ruhusa maalum",
+        "REJECT_EXCEPTION": "Kataa ruhusa maalum"
       },
       "done": {
         "AUTHORIZED": "Fungu limeidhinishwa. Hakuna kilichotumwa benki.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "Idhinisha",
         "REFER": "Peleka",
-        "REJECT": "Kataa"
+        "REJECT": "Kataa",
+        "APPROVE_EXCEPTION": "Idhinisha",
+        "REJECT_EXCEPTION": "Kataa"
       },
       "decision": {
         "APPROVED": "Ameidhinisha",
@@ -15071,6 +15082,14 @@
         "FAILED": "Imeshindwa",
         "NOT_RUN": "Haikuendeshwa"
       }
+    },
+    "exceptions": {
+      "empty": "Hakuna fungu linalosubiri uamuzi wa mtendaji.",
+      "exceeded": "Vikomo ambavyo fungu hili linazidi",
+      "excess": "Juu ya kiwango cha juu",
+      "scope": "Ruhusa maalum inahusu fungu hili pekee, likiwa na maudhui haya haya. Haibadilishi kikomo chochote.",
+      "checkedByYou": "Ulitia saini fungu hili kama mkaguzi, kwa hiyo mtu mwingine lazima aamue kuhusu ruhusa maalum.",
+      "notStated": "Haijabainishwa"
     }
   }
 }

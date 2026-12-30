@@ -14632,7 +14632,8 @@
     "description": "Acompanhe os lotes de tesouraria do dia e reveja os que precisam da sua autorização.",
     "nav": {
       "dashboard": "Painel",
-      "inbox": "Caixa de Autorizações"
+      "inbox": "Caixa de Autorizações",
+      "exceptions": "Exceções executivas"
     },
     "filters": {
       "all": "Todos",
@@ -14674,7 +14675,9 @@
       "customer": "Cliente",
       "clientNumber": "Cliente n.º {{id}}",
       "loanNumber": "Empréstimo n.º {{id}}",
-      "destination": "Conta de destino"
+      "destination": "Conta de destino",
+      "exceededLimits": "Limites excedidos",
+      "exceptionReason": "Motivo da exceção"
     },
     "errors": {
       "load": "Não foi possível carregar a informação.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "Aprovar lote",
         "REFER": "Encaminhar lote para um executivo",
-        "REJECT": "Rejeitar lote"
+        "REJECT": "Rejeitar lote",
+        "APPROVE_EXCEPTION": "Aprovar a exceção",
+        "REJECT_EXCEPTION": "Rejeitar a exceção"
       },
       "explanation": {
         "APPROVE": "Autoriza este lote como autorizador. Nada é enviado agora ao banco e nenhum fundo é movimentado.",
         "REFER": "Este lote ultrapassa os limites. A sua aprovação encaminha-o para um executivo, que toma a decisão final. Nada é enviado agora ao banco.",
-        "REJECT": "O lote é cancelado e as transações são libertadas, para que o preparador as possa corrigir e submeter um novo lote."
+        "REJECT": "O lote é cancelado e as transações são libertadas, para que o preparador as possa corrigir e submeter um novo lote.",
+        "APPROVE_EXCEPTION": "Esta é a terceira assinatura. Permite que apenas este lote exceda os limites indicados e mantém todos os limites como estão. Nada é enviado a um banco e nenhum dinheiro é movimentado agora.",
+        "REJECT_EXCEPTION": "O lote é cancelado e as transações são libertadas, para que o preparador as possa corrigir e submeter um novo lote."
       },
       "confirm": {
         "APPROVE": "Aprovar",
         "REFER": "Aprovar e encaminhar",
-        "REJECT": "Rejeitar"
+        "REJECT": "Rejeitar",
+        "APPROVE_EXCEPTION": "Aprovar exceção",
+        "REJECT_EXCEPTION": "Rejeitar exceção"
       },
       "done": {
         "AUTHORIZED": "O lote está autorizado. Nada foi enviado ao banco.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "Aprovar",
         "REFER": "Encaminhar",
-        "REJECT": "Rejeitar"
+        "REJECT": "Rejeitar",
+        "APPROVE_EXCEPTION": "Aprovar",
+        "REJECT_EXCEPTION": "Rejeitar"
       },
       "decision": {
         "APPROVED": "Aprovou",
@@ -15071,6 +15082,14 @@
         "FAILED": "Falhado",
         "NOT_RUN": "Não executado"
       }
+    },
+    "exceptions": {
+      "empty": "Nenhum lote aguarda uma decisão executiva.",
+      "exceeded": "Limites excedidos por este lote",
+      "excess": "Acima do máximo",
+      "scope": "Uma exceção abrange apenas este lote, com exatamente este conteúdo. Não altera nenhum limite.",
+      "checkedByYou": "Assinou este lote como autorizador, pelo que outra pessoa tem de decidir sobre a exceção.",
+      "notStated": "Não definido"
     }
   }
 }

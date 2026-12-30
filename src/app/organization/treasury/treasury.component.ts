@@ -6,10 +6,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { canUseTreasury } from './treasury-access';
 
 /** Organization > Treasury Operations: heading and navigation around every treasury screen (WEB-1704). */
 @Component({
@@ -26,6 +29,12 @@ import { TranslatePipe } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TreasuryComponent {
+  private readonly auth = inject(AuthenticationService);
+
+  get canApproveExceptions(): boolean {
+    return canUseTreasury(this.auth.getCredentials()?.permissions ?? [], 'APPROVE_TREASURY_EXCEPTION');
+  }
+
   /** Filters live in the query, so they must not make a tab look inactive. */
   private static readonly match: IsActiveMatchOptions = {
     paths: 'exact',
@@ -39,6 +48,12 @@ export class TreasuryComponent {
       link: '/organization/treasury/authorizations',
       label: 'treasury.nav.inbox',
       match: { ...TreasuryComponent.match, paths: 'subset' as const }
+    },
+    {
+      link: '/organization/treasury/exceptions',
+      label: 'treasury.nav.exceptions',
+      match: { ...TreasuryComponent.match, paths: 'subset' as const },
+      executive: true
     }
   ];
 }

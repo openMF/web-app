@@ -32,6 +32,15 @@
       <dd>{{ data.request.requirement | treasuryLabel: 'requirement' }}</dd>
     </div>
   </dl>
+  @if (executive) {
+    @if (data.request.exceptionReason) {
+      <p>
+        <span class="secondary">{{ 'treasury.fields.exceptionReason' | translate }}</span>
+        <q>{{ data.request.exceptionReason }}</q>
+      </p>
+    }
+    <mifosx-exceeded-limits [limits]="data.limits" [currency]="data.request.currencyCode"></mifosx-exceeded-limits>
+  }
   <p>{{ 'treasury.decision.explanation.' + data.action | translate }}</p>
   <mat-form-field>
     <mat-label>{{
@@ -47,7 +56,7 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
-  <button mat-flat-button type="button" [class]="data.action === 'REJECT' ? 'reject' : 'approve'" (click)="confirm()">
+  <button mat-flat-button type="button" [class]="rejects ? 'reject' : 'approve'" (click)="confirm()">
     {{ 'treasury.decision.confirm.' + data.action | translate }}
   </button>
 </mat-dialog-actions>

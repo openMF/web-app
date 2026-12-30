@@ -14634,7 +14634,8 @@
     "description": "Sledujte dnešní dávky treasury a zkontrolujte ty, které vyžadují vaši autorizaci.",
     "nav": {
       "dashboard": "Přehled",
-      "inbox": "Schránka autorizací"
+      "inbox": "Schránka autorizací",
+      "exceptions": "Výjimky vedení"
     },
     "filters": {
       "all": "Vše",
@@ -14676,7 +14677,9 @@
       "customer": "Klient",
       "clientNumber": "Klient č. {{id}}",
       "loanNumber": "Úvěr č. {{id}}",
-      "destination": "Cílový účet"
+      "destination": "Cílový účet",
+      "exceededLimits": "Překročené limity",
+      "exceptionReason": "Důvod výjimky"
     },
     "errors": {
       "load": "Informace se nepodařilo načíst.",
@@ -14836,17 +14839,23 @@
       "title": {
         "APPROVE": "Schválit dávku",
         "REFER": "Předat dávku vedení",
-        "REJECT": "Zamítnout dávku"
+        "REJECT": "Zamítnout dávku",
+        "APPROVE_EXCEPTION": "Schválit výjimku",
+        "REJECT_EXCEPTION": "Zamítnout výjimku"
       },
       "explanation": {
         "APPROVE": "Autorizujete tuto dávku jako schvalovatel. Nyní se bance nic neodesílá a žádné prostředky se nepřesouvají.",
         "REFER": "Tato dávka překračuje své limity. Vaše schválení ji předá vedení, které rozhodne s konečnou platností. Nyní se bance nic neodesílá.",
-        "REJECT": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku."
+        "REJECT": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku.",
+        "APPROVE_EXCEPTION": "Toto je třetí podpis. Umožní překročit uvedené limity pouze této dávce a všechny limity ponechá beze změny. Teď se nic neodesílá do banky a nepřesouvají se žádné peníze.",
+        "REJECT_EXCEPTION": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku."
       },
       "confirm": {
         "APPROVE": "Schválit",
         "REFER": "Schválit a předat",
-        "REJECT": "Zamítnout"
+        "REJECT": "Zamítnout",
+        "APPROVE_EXCEPTION": "Schválit výjimku",
+        "REJECT_EXCEPTION": "Zamítnout výjimku"
       },
       "done": {
         "AUTHORIZED": "Dávka je autorizována. Bance nebylo nic odesláno.",
@@ -14991,7 +15000,9 @@
       "action": {
         "APPROVE": "Schválit",
         "REFER": "Předat",
-        "REJECT": "Zamítnout"
+        "REJECT": "Zamítnout",
+        "APPROVE_EXCEPTION": "Schválit",
+        "REJECT_EXCEPTION": "Zamítnout"
       },
       "decision": {
         "APPROVED": "Schváleno",
@@ -15073,6 +15084,14 @@
         "FAILED": "Neúspěšné",
         "NOT_RUN": "Neprovedeno"
       }
+    },
+    "exceptions": {
+      "empty": "Žádná dávka nečeká na rozhodnutí vedení.",
+      "exceeded": "Limity, které tato dávka překračuje",
+      "excess": "Nad maximem",
+      "scope": "Výjimka platí jen pro tuto dávku s přesně tímto obsahem. Žádný limit nemění.",
+      "checkedByYou": "Tuto dávku jste podepsali jako schvalovatel, proto musí o výjimce rozhodnout někdo jiný.",
+      "notStated": "Neuvedeno"
     }
   }
 }

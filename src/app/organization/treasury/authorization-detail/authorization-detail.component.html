@@ -127,7 +127,7 @@
               <button
                 mat-flat-button
                 type="button"
-                [class]="action === 'REJECT' ? 'reject' : 'approve'"
+                [class]="isRejection(action) ? 'reject' : 'approve'"
                 [disabled]="!canDecide(action)"
                 (click)="decide(action)"
               >
@@ -256,6 +256,17 @@
         }
       </mat-card>
     </div>
+
+    @if (data.request.requirement === 'EXCEPTION') {
+      <mat-card class="panel">
+        <h2>{{ 'treasury.exceptions.exceeded' | translate }}</h2>
+        <mifosx-exceeded-limits [limits]="data.limits" [currency]="data.request.currencyCode"></mifosx-exceeded-limits>
+        <div class="message" role="note">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>{{ 'treasury.exceptions.scope' | translate }}</span>
+        </div>
+      </mat-card>
+    }
 
     <mat-card class="panel">
       <h2>{{ 'treasury.detail.limits' | translate }}</h2>
