@@ -6,49 +6,133 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container">
+<div class="container working-days">
   <mat-card>
     <form [formGroup]="workingDaysForm" (ngSubmit)="submit()">
-      <mat-card-content>
-        <div #workingDaysFormRef class="layout-column">
-          <div class="layout-row responsive-column">
-            <mat-label class="mat-h4 flex-50">{{ 'labels.inputs.Working Days' | translate }}</mat-label>
-            <div class="flex-50 layout-column" formArrayName="recurrence">
-              @for (day of recurrence.controls; track day; let i = $index) {
-                <div>
-                  <mat-checkbox labelPosition="after" [formControlName]="i">
-                    {{ weekDays[i].name | translateKey: 'catalogs' }}
-                  </mat-checkbox>
-                </div>
-              }
-            </div>
+      <mat-card-content class="planner">
+        <section class="planner-calendar" #workingDaysFormRef>
+          <div class="month">
+            <h2 class="month-name" aria-live="polite">{{ format(month(), { month: 'long', year: 'numeric' }) }}</h2>
+            <button type="button" mat-button (click)="showMonth(0)">{{ 'labels.inputs.Today' | translate }}</button>
+            <button
+              type="button"
+              mat-icon-button
+              [attr.aria-label]="'labels.buttons.Previous' | translate"
+              (click)="showMonth(-1)"
+            >
+              <fa-icon icon="chevron-left"></fa-icon>
+            </button>
+            <button
+              type="button"
+              mat-icon-button
+              [attr.aria-label]="'labels.buttons.Next' | translate"
+              (click)="showMonth(1)"
+            >
+              <fa-icon icon="chevron-right"></fa-icon>
+            </button>
           </div>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Payments due on non working days' | translate }}</mat-label>
-            <mat-select formControlName="repaymentRescheduleType">
-              @for (repaymentRescheduleType of repaymentRescheduleTypeData; track repaymentRescheduleType) {
-                <mat-option [value]="repaymentRescheduleType.id">
-                  {{ repaymentRescheduleType.value | translateKey: 'catalogs' }}
-                </mat-option>
+          <table class="calendar" [attr.aria-label]="'labels.inputs.Working Days' | translate">
+            <thead>
+              <tr formArrayName="recurrence">
+                @for (day of recurrence.controls; track day; let i = $index) {
+                  <th scope="col" [class.closed]="!workingDays()[i]">
+                    <label class="weekday" [for]="toggle.buttonId">
+                      <span class="weekday-long">{{ weekDays[i].name | translateKey: 'catalogs' }}</span>
+                      <span class="weekday-short" aria-hidden="true">
+                        {{ format(weeks()[0][i].date, { weekday: 'short' }) }}
+                      </span>
+                    </label>
+                    <mat-slide-toggle
+                      #toggle
+                      [formControlName]="i"
+                      [aria-label]="weekDays[i].name | translateKey: 'catalogs'"
+                    ></mat-slide-toggle>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (week of weeks(); track week[0].date.getTime()) {
+                <tr>
+                  @for (day of week; track day.date.getTime()) {
+                    <td
+                      [class.closed]="!day.isWorkingDay"
+                      [class.outside]="!day.inMonth"
+                      [class.receives]="day.receivesFrom.length"
+                    >
+                      <span class="date" [class.today]="day.isToday" [attr.aria-current]="day.isToday ? 'date' : null">
+                        {{ day.date.getDate() }}
+                      </span>
+                      @if (!day.isWorkingDay) {
+                        <span class="move">
+                          @if (rescheduleType() === RescheduleType.NextMeetingDay) {
+                            <fa-icon
+                              icon="users"
+                              [matTooltip]="'move to next repayment meeting day' | translateKey: 'catalogs'"
+                            ></fa-icon>
+                          } @else if (rescheduleType() === RescheduleType.SameDay) {
+                            <span class="move-text">{{ 'same day' | translateKey: 'catalogs' }}</span>
+                          } @else if (day.movedTo) {
+                            <fa-icon [icon]="day.movedTo > day.date ? 'arrow-right' : 'arrow-left'"></fa-icon>
+                            {{ format(day.movedTo, { day: 'numeric', month: 'short' }) }}
+                          }
+                        </span>
+                      } @else if (day.receivesFrom.length) {
+                        <span class="received" [matTooltip]="dateList(day.receivesFrom)">
+                          +{{ day.receivesFrom.length }}
+                        </span>
+                      }
+                    </td>
+                  }
+                </tr>
               }
-            </mat-select>
-          </mat-form-field>
+            </tbody>
+          </table>
+        </section>
 
-          <mat-checkbox labelPosition="before" formControlName="extendTermForDailyRepayments">
+        <section class="planner-rules">
+          <h3 class="rules-title" id="reschedule-title">
+            {{ 'labels.inputs.Payments due on non working days' | translate }}
+          </h3>
+          <mat-radio-group class="rules" formControlName="repaymentRescheduleType" aria-labelledby="reschedule-title">
+            @for (type of repaymentRescheduleTypeData; track type.id) {
+              <mat-radio-button class="rule" [class.selected]="rescheduleType() === type.id" [value]="type.id">
+                <span class="rule-name">{{ type.value | translateKey: 'catalogs' }}</span>
+                @if (example(type.id); as dates) {
+                  <span class="rule-example">
+                    {{ shortDate(dates.due) }}
+                    <fa-icon icon="arrow-right"></fa-icon>
+                    {{ shortDate(dates.collected) }}
+                  </span>
+                }
+              </mat-radio-button>
+            }
+          </mat-radio-group>
+
+          <mat-slide-toggle class="extend-term" formControlName="extendTermForDailyRepayments">
             {{ 'labels.inputs.Loans daily repayment schedule' | translate }}
-          </mat-checkbox>
-        </div>
+          </mat-slide-toggle>
+
+          <div role="alert">
+            @if (!hasWorkingDay()) {
+              <p class="no-working-day">
+                <fa-icon icon="exclamation-triangle"></fa-icon>
+                {{ 'labels.text.Working days page allows you to define which days' | translate }}
+              </p>
+            }
+          </div>
+        </section>
       </mat-card-content>
 
-      <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+      <mat-card-actions class="layout-row align-end gap-5px responsive-column">
         <button type="button" mat-raised-button [routerLink]="['../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
         <button
           mat-raised-button
           color="primary"
-          [disabled]="workingDaysForm.pristine || isSubmitting"
+          [disabled]="workingDaysForm.pristine || isSubmitting || !hasWorkingDay()"
           *mifosxHasPermission="'UPDATE_WORKINGDAYS'"
         >
           {{ 'labels.buttons.Submit' | translate }}
