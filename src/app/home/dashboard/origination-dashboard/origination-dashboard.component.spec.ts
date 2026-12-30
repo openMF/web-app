@@ -10,7 +10,7 @@ import { DOCUMENT, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, jest } from '@jest/globals';
@@ -110,7 +110,8 @@ describe('OriginationDashboardComponent', () => {
 
   async function setup(
     respond: (query: CreditOriginationDashboardQuery) => Observable<unknown> = (query) => of(dashboard(query)),
-    permissions = ['ALL_FUNCTIONS']
+    permissions = ['ALL_FUNCTIONS'],
+    route?: object
   ): Promise<void> {
     environment.productionModeEnableRBAC = true;
     getCreditOriginationDashboard = jest.fn(respond);
@@ -125,10 +126,18 @@ describe('OriginationDashboardComponent', () => {
         DatePipe,
         { provide: LoansService, useValue: { getCreditOriginationDashboard } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
-        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } }
+        {
+          provide: SettingsService,
+          useValue: { dateFormat: 'dd MMMM yyyy', datetimeFormat: 'dd MMMM yyyy HH:mm', language: { code: 'en' } }
+        },
+        ...(route ? [{ provide: ActivatedRoute, useValue: route }] : [])
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(OriginationDashboardComponent);
+    if (route) {
+      fixture.detectChanges();
+      return;
+    }
     fixture.componentRef.setInput('offices', [
       { id: 1, name: 'Synthetic Central' },
       { id: 2, name: 'Synthetic East' },
@@ -146,6 +155,45 @@ describe('OriginationDashboardComponent', () => {
   afterEach(() => {
     environment.productionModeEnableRBAC = rbacEnabled;
     TestBed.resetTestingModule();
+  });
+
+  it('reads its filter options from the route on its own page', async () => {
+    await setup(undefined, undefined, {
+      component: OriginationDashboardComponent,
+      snapshot: { data: { offices: [{ id: 1, name: 'Synthetic Central' }], products: [{ id: 3, name: 'Loan' }] } }
+    });
+
+    expect(query('.standalone-page')).toHaveLength(1);
+    expect(component().officeOptions).toEqual([{ id: 1, name: 'Synthetic Central' }]);
+    expect(component().productOptions).toEqual([{ id: 3, name: 'Loan' }]);
+    expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the ten-day rule only for applications whose last action is recorded', async () => {
+    const withRule = (inactivityRule: unknown) => (query: CreditOriginationDashboardQuery) => {
+      const response = dashboard(query);
+      return of({ ...response, summary: { ...response.summary, inactivityRule } });
+    };
+    await setup(withRule({ thresholdDays: 10, withinThreshold: 3, measured: 4 }));
+    expect(query('.attention-rule .kpi-value')[0].textContent).toBe('75%');
+    expect(query('.attention-rule')[0].textContent).toContain('creditOrigination.dashboard.kpis.attentionNote');
+
+    for (const rule of [
+      undefined,
+      { thresholdDays: 10, withinThreshold: 0, measured: 0 },
+      { thresholdDays: 10, withinThreshold: 5, measured: 4 }
+    ]) {
+      TestBed.resetTestingModule();
+      await setup(withRule(rule));
+      expect(query('.attention-rule .kpi-value')[0].textContent).toBe('creditOrigination.unavailable');
+    }
+  });
+
+  it('states how fresh the CRM data behind the figures is', async () => {
+    await setup((query) => of(dashboard(query, { crmSync: { status: 'STALE', observedAt: '2026-11-26T10:00:00Z' } })));
+
+    expect(query('.crm-sync')[0].textContent).toContain('creditOrigination.sync.stale');
+    expect(query('.crm-sync')[0].textContent).toContain('26 November 2026');
   });
 
   it('never requests the dashboard without loan read permission', async () => {
@@ -187,6 +235,7 @@ describe('OriginationDashboardComponent', () => {
       '4',
       '2',
       '1',
+      'creditOrigination.unavailable',
       'creditOrigination.unavailable',
       'creditOrigination.unavailable',
       'creditOrigination.unavailable'
@@ -685,7 +734,7 @@ describe('OriginationDashboardComponent', () => {
     fixture.detectChanges();
 
     expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(2);
-    expect(query('.kpi-card')).toHaveLength(6);
+    expect(query('.kpi-card')).toHaveLength(7);
   });
 
   it('skips overlapping visibility refreshes and cleans them up on destroy', async () => {
@@ -732,7 +781,7 @@ describe('OriginationDashboardComponent', () => {
     component().refresh();
     fixture.detectChanges();
     expect(component().refreshing).toBe(true);
-    expect(query('.kpi-card')).toHaveLength(6);
+    expect(query('.kpi-card')).toHaveLength(7);
 
     refresh.next(dashboard({}, { summary: { ...dashboard().summary, activeProspects: 5 } }));
     fixture.detectChanges();
@@ -849,6 +898,6 @@ describe('OriginationDashboardComponent', () => {
     fixture.nativeElement.querySelector('[role="alert"] button').click();
     fixture.detectChanges();
 
-    expect(query('.kpi-card')).toHaveLength(6);
+    expect(query('.kpi-card')).toHaveLength(7);
   });
 });

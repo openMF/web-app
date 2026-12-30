@@ -935,7 +935,8 @@
       "evidenceReference": "Referência da evidência",
       "evidenceSource": "Fonte da evidência",
       "lastUpdatedOn": "Última atualização",
-      "occurredOn": "Data da evidência"
+      "occurredOn": "Data da evidência",
+      "notRecorded": "Não registado"
     },
     "actions": {
       "account": "Detalhes da conta",
@@ -1018,7 +1019,9 @@
         "stalled": "Parados há mais de {{days}} dias",
         "unknownAging": "{{count}} pedidos com antiguidade desconhecida não são contados como dentro do prazo.",
         "scoreDistribution": "Distribuição das pontuações",
-        "slaCompliance": "Cumprimento do SLA"
+        "slaCompliance": "Cumprimento do SLA",
+        "attentionNote": "{{within}} de {{measured}} pedidos tiveram uma ação nos últimos {{days}} dias",
+        "attentionRule": "Regra de atenção de dez dias"
       },
       "loading": "A carregar o painel de originação...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Têm de ser concluídos antes de a etapa poder terminar.",
       "noModel": "O servidor não publica requisitos para esta etapa.",
       "none": "Não são indicados requisitos obrigatórios pendentes para esta etapa.",
-      "title": "Requisitos pendentes"
+      "title": "Requisitos pendentes",
+      "since": "desde {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Verificações obrigatórias pendentes",
       "statementMonths": "{{received}} meses recebidos · {{required}} necessários",
       "paused": "Pedido suspenso",
-      "capacityPause": "As obrigações representam pelo menos 30% dos rendimentos."
+      "capacityPause": "As obrigações representam pelo menos 30% dos rendimentos.",
+      "blocks": "Blocos avaliados",
+      "columns": {
+        "component": "Componente",
+        "evidence": "Regra e evidência",
+        "points": "Pontos",
+        "status": "Estado"
+      },
+      "filters": "Verificações obrigatórias cumpridas",
+      "offerRecorded": "Foi registada uma oferta de poupança ou investimento ao cliente em {{date}}. Não abre uma conta.",
+      "provisional": "Pontos provisórios",
+      "recordedValue": "Valor registado: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Pior atraso em 12 meses: 1 = 40 · 2 = 30 · 3 = 10 · mais de 3 = 0",
+        "IDENTITY": "INE validada com visão, MRZ e RENAPO",
+        "INFORMATIVE": "Informativo: não soma pontos nem impede a etapa",
+        "LEGAL_DOCUMENTATION": "Ato constitutivo, procurações e RPC. Apenas para pessoas coletivas",
+        "PAYMENT_CAPACITY": "Pagamento ÷ (30% do rendimento − compromissos): menos de 50% = 40 · 50–69% = 30 · 70–89% = 15 · mais de 89% = 0",
+        "SAT": "Parecer positivo = 5 · negativo = 0",
+        "SYNTAGE": "10 = 15 · 8 a menos de 10 = 10 · 7 a menos de 8 = 5 · menos de 7 = 0"
+      }
     },
     "staff": {
       "none": "Nenhum gestor de crédito atribuído.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "Decisão BC/FT",
       "onboardingApproval": "Aprovação do registo",
       "committeeDecision": "Decisão do comité",
-      "auditTitle": "Histórico de auditoria da concessão"
+      "auditTitle": "Histórico de auditoria da concessão",
+      "emptyFilter": "Nenhum evento corresponde a este filtro.",
+      "filters": {
+        "all": "Todos os eventos",
+        "human": "Decisões humanas",
+        "label": "Filtrar a cronologia",
+        "stage": "Etapa {{number}}"
+      },
+      "historyTitle": "Cronologia do Twenty CRM e Mifos X",
+      "more": "Mostrar eventos anteriores",
+      "recordedEvent": "Evento registado"
     },
     "tracker": {
       "label": "Fluxo de originação",
-      "viewing": "Etapa selecionada"
+      "viewing": "Etapa selecionada",
+      "days": "{{days}} d",
+      "position": "Etapa {{number}} de {{total}} · {{stage}}",
+      "scoringDepartment": "Sistema e Originação"
     },
     "unavailable": "Não disponível",
     "unknownStage": "Etapa não reconhecida",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "O desembolso do empréstimo no Mifos X.",
         "RECOVERY": "Os reembolsos e o encerramento do empréstimo no Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Avaliação pendente",
+      "label": "Pontos que requerem atenção",
+      "regulatory": "Informação regulamentar em falta",
+      "regulatoryNote": "Consulte as regras regulamentares deste pedido para saber o que falta.",
+      "secured": "Com os pontos já obtidos, o resultado será {{outcome}}, independentemente do que somem os blocos pendentes.",
+      "staleNote": "Os dados do Twenty CRM têm mais de um minuto e podem ter mudado."
+    },
+    "application": {
+      "idHash": "idHash (mascarado)",
+      "previousLoan": "Empréstimo anterior",
+      "submittedOn": "Data do pedido",
+      "type": "Tipo de pedido",
+      "types": {
+        "NEW": "Novo",
+        "RENEWAL": "Renovação",
+        "RESTRUCTURING": "Reestruturação"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Autorizada por",
+      "blockWaits": "Este bloco é avaliado com a consulta atualizada.",
+      "consultedOn": "Última consulta",
+      "departmentAction": "A Originação deve autorizar uma nova consulta.",
+      "missingAuthorization": "Falta autorização",
+      "missingConsultation": "Falta consulta",
+      "officerAction": "{{officer}} deve autorizar uma nova consulta.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "A data do pedido não é comunicada, pelo que a consulta não pode ser verificada.",
+        "APPLICATION_TYPE_UNKNOWN": "O tipo de pedido não é comunicado, pelo que não se sabe se esta regra se aplica.",
+        "AUTHORIZATION_NOT_RECORDED": "A consulta não tem autorização registada.",
+        "CONSULTED_BEFORE_APPLICATION": "A última consulta é anterior a este pedido.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "A última consulta pertence a outro pedido.",
+        "NO_CONSULTATION": "Não há nenhuma consulta registada para este pedido."
+      },
+      "rule": "As renovações e reestruturações precisam de uma consulta à central de crédito feita e autorizada depois do pedido. Sem ela, o pedido não avança para Proposta.",
+      "title": "Central de crédito atualizada"
+    },
+    "fileIndex": {
+      "accessLog": "Histórico de consultas",
+      "audited": "Quando o índice pode ser consultado, são registados o seu utilizador, a sua função e a hora.",
+      "complete": "Completo até à data",
+      "counts": "{{indexed}} de {{required}} documentos obrigatórios indexados",
+      "custodian": "Depositário",
+      "description": "Sistema, ID externo e depositário de cada documento deste pedido. Não guarda documentos nem dados pessoais.",
+      "document": "Documento",
+      "documents": {
+        "BUREAU_CONSULTATION": "Consulta à central de crédito",
+        "IDENTIFICATION": "Identificação oficial",
+        "NATIVE_LOAN": "Conta do empréstimo no Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Análise da capacidade de pagamento",
+        "PREVIOUS_LOAN": "Empréstimo a renovar ou reestruturar",
+        "PROOF_OF_ADDRESS": "Comprovativo de morada",
+        "SAT_OPINION": "Parecer de conformidade do SAT",
+        "SIGNED_CONTRACT": "Contrato assinado",
+        "TAX_CERTIFICATE": "Certidão de situação fiscal",
+        "VERIFICATION_VISIT": "Visita de verificação ou prova não presencial"
+      },
+      "error": "Não foi possível abrir o índice do processo. Tente novamente.",
+      "externalId": "ID externo",
+      "forbidden": "Não tem permissão para abrir o índice do processo.",
+      "hide": "Fechar índice do processo",
+      "loading": "A abrir o índice do processo...",
+      "missing": "Em falta até à data: {{count}}",
+      "open": "Abrir índice do processo",
+      "repository": "Repositório",
+      "statuses": {
+        "INDEXED": "Indexado",
+        "MISSING": "Em falta",
+        "NOT_YET_REQUIRED": "Ainda não exigido"
+      },
+      "system": "Sistema",
+      "title": "Índice do processo",
+      "unavailable": "O índice do processo não está disponível neste servidor.",
+      "unknown": "Os sistemas de origem não comunicam o processo deste pedido, pelo que não pode ser verificado.",
+      "unknownDocument": "Outro documento"
+    },
+    "projection": {
+      "guaranteed": "Assegurado: {{outcome}}",
+      "notFinal": "É uma projeção, não a pontuação final.",
+      "paused": "O pedido está suspenso, pelo que não é projetado um resultado.",
+      "pending": "Depende de",
+      "points": "{{points}} pontos",
+      "provisional": "Hipotético: falta uma verificação obrigatória, pelo que estes pontos não são oficiais.",
+      "scale": "Pontuação possível de {{min}} a {{max}} em {{total}}",
+      "scenarios": "Cenários dos blocos pendentes",
+      "title": "Resultado projetado",
+      "unavailable": "O servidor não comunica uma projeção para este pedido."
+    },
+    "regulatory": {
+      "blocksProposal": "Bloqueia Proposta",
+      "blocksWon": "Bloqueia Ganho",
+      "c0441": {
+        "eventDate": "Data do evento do crédito",
+        "rule": "Crédito comercial a pessoas coletivas concedido, renovado ou reestruturado a partir de {{date}}. Não soma pontos; sem dados completos, o pedido não chega a Ganho.",
+        "title": "Dados C-0441"
+      },
+      "incomplete": "Incompleto",
+      "microcredit": {
+        "rule": "O processo de um microcrédito precisa da análise da capacidade de pagamento, da consulta à central de crédito e de uma visita de verificação ou da prova não presencial da disposição 4 Bis.",
+        "title": "Processo de microcrédito"
+      },
+      "notYetApplicable": "Ainda não aplicável",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "O empréstimo foi pago em excesso e há um saldo a devolver ao cliente.",
+        "BEFORE_EFFECTIVE_DATE": "O evento do crédito é anterior à entrada em vigor da regra.",
+        "CREDIT_CLASS": "Não é um crédito comercial.",
+        "CREDIT_CLASS_UNKNOWN": "A classificação do crédito não é comunicada.",
+        "CUSTOMER_PROFILE": "O cliente não é uma pessoa coletiva.",
+        "CUSTOMER_PROFILE_UNKNOWN": "O perfil do cliente não é comunicado.",
+        "DATA_INCOMPLETE": "Os dados C-0441 do cliente não estão completos.",
+        "DATA_STATUS_UNKNOWN": "Não é comunicado se os dados C-0441 estão completos.",
+        "EVENT_DATE_UNKNOWN": "A data do evento do crédito não é comunicada.",
+        "LEGAL_HOLD_UNKNOWN": "O prazo mínimo já passou, mas não é comunicado se existe uma retenção legal ativa.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Não é comunicado se é um microcrédito.",
+        "NO_CREDIT_GRANTED": "Não foi concedido nenhum crédito.",
+        "NO_LOAN": "O crédito ainda não existe no Mifos X.",
+        "OBLIGATIONS_OUTSTANDING": "O crédito ainda tem obrigações por liquidar.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "A data comunicada pela origem é anterior ao mínimo legal, pelo que se usa o mínimo.",
+        "TERMINATION_DATE_UNKNOWN": "O Mifos X não regista quando terminaram as obrigações.",
+        "WRITTEN_OFF": "O empréstimo foi abatido, o que não termina as obrigações."
+      },
+      "retention": {
+        "active": "Em conservação",
+        "extension": "Motivo da prorrogação",
+        "extensions": {
+          "AUDIT": "Auditoria",
+          "LITIGATION": "Litígio",
+          "PROCEEDING": "Procedimento"
+        },
+        "legalHold": "Retenção legal ativa",
+        "notStarted": "Não iniciada",
+        "periodEnded": "Prazo mínimo concluído",
+        "retainUntil": "Conservar até",
+        "rule": "O processo é conservado durante {{years}} anos após o fim das obrigações do crédito.",
+        "terminatedOn": "Fim das obrigações",
+        "title": "Conservação do processo"
+      },
+      "title": "Regras regulamentares deste pedido"
+    },
+    "stageRules": {
+      "attention": "Nenhum pedido deve passar mais de 10 dias sem atenção.",
+      "commitments": "Se os compromissos chegarem a 30% do rendimento, o pedido é suspenso e o cliente é convidado para uma oferta de poupança ou investimento.",
+      "complete": "A etapa fica concluída quando todas as verificações obrigatórias são cumpridas e os 4 blocos têm pontos.",
+      "title": "Regras da etapa 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Central de crédito consultada",
+      "SCORE_EVALUATION": "Avaliação da pontuação",
+      "PROPOSAL": "Proposta",
+      "CONFIRMATION": "Confirmação"
     }
   },
   "acquisition": {

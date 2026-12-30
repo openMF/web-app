@@ -40,6 +40,8 @@ describe('CreditOriginationStatusComponent', () => {
   let fixture: ComponentFixture<CreditOriginationStatusComponent>;
   let getCreditOriginationBoard: jest.Mock<(id: string) => Observable<unknown>>;
   let getCreditProspectOriginationBoard: jest.Mock<(id: string) => Observable<unknown>>;
+  let getHistory: jest.Mock<(id: number | string) => Observable<unknown>>;
+  let getFileIndex: jest.Mock<(id: number | string) => Observable<unknown>>;
   let params: BehaviorSubject<ParamMap>;
   let settings: { dateFormat: string; datetimeFormat: string; language: { code: string } };
 
@@ -150,6 +152,9 @@ describe('CreditOriginationStatusComponent', () => {
   ): Promise<void> {
     getCreditOriginationBoard = jest.fn(() => response);
     getCreditProspectOriginationBoard = jest.fn(() => response);
+    // An older plugin has no history endpoint, so the timeline falls back to the board.
+    getHistory = jest.fn(() => throwError(() => new HttpErrorResponse({ status: 404 })));
+    getFileIndex = jest.fn(() => throwError(() => new HttpErrorResponse({ status: 404 })));
     const prospect = options.applicationId !== undefined;
     params = new BehaviorSubject(
       convertToParamMap(prospect ? { applicationId: options.applicationId } : loanId ? { loanId } : {})
@@ -169,7 +174,17 @@ describe('CreditOriginationStatusComponent', () => {
         provideRouter([]),
         DatePipe,
         { provide: ActivatedRoute, useValue: route },
-        { provide: LoansService, useValue: { getCreditOriginationBoard, getCreditProspectOriginationBoard } },
+        {
+          provide: LoansService,
+          useValue: {
+            getCreditOriginationBoard,
+            getCreditProspectOriginationBoard,
+            getCreditApplicationHistory: getHistory,
+            getCreditProspectHistory: getHistory,
+            getCreditOriginationFileIndex: getFileIndex,
+            getCreditProspectFileIndex: getFileIndex
+          }
+        },
         {
           provide: AuthenticationService,
           useValue: { getCredentials: () => ({ permissions: options.permissions ?? ['ALL_FUNCTIONS'] }) }
@@ -184,6 +199,11 @@ describe('CreditOriginationStatusComponent', () => {
 
   const text = () => fixture.nativeElement.textContent as string;
   const query = (selector: string) => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll(selector));
+
+  const commands = () =>
+    query('button:not(.stage-button)')
+      .filter((button) => !button.closest('mat-button-toggle'))
+      .map((button) => button.textContent?.trim());
 
   afterEach(() => TestBed.resetTestingModule());
 
@@ -258,8 +278,9 @@ describe('CreditOriginationStatusComponent', () => {
       ).toBe(true);
     }
     expect(
+      // The responsible department comes first, then the entry, completion and last update.
       query('.stage-detail dd')
-        .slice(0, 3)
+        .slice(1, 4)
         .every((date) => date.textContent?.includes('septiembre'))
     ).toBe(true);
 
@@ -614,7 +635,10 @@ describe('CreditOriginationStatusComponent', () => {
     expect(entries).toHaveLength(4);
     expect(entries[0].textContent).toContain('Synthetic underwriter');
     expect(entries[0].textContent).toContain('creditOrigination.stages.CREDIT_ANALYSIS');
-    expect(entries[1].querySelector('.note')?.textContent).toContain('· Cleared');
+    expect(Array.from(entries[1].querySelectorAll('.entry-parts > span'), (part) => part.textContent?.trim())).toEqual([
+      'creditOrigination.stages.CREDIT_ANALYSIS',
+      'Cleared'
+    ]);
     expect(entries[2].textContent).toContain('creditOrigination.stages.PARAMETRIC_SCORE');
     expect(entries[3].textContent).toContain('creditOrigination.stages.ONBOARDING');
     expect(text()).toContain('SYN-42');
@@ -848,13 +872,13 @@ describe('CreditOriginationStatusComponent', () => {
       })
     );
 
-    expect(query('.staff-card')[0].textContent).toContain('creditOrigination.staff.none');
+    expect(query('.staff-fact')[0].textContent).toContain('creditOrigination.staff.none');
   });
 
   it('states that no loan officer is assigned when the backend reports none', async () => {
     await setup(of({ ...board, responsibleStaffId: null, responsibleStaffName: null }));
 
-    expect(fixture.nativeElement.querySelector('.staff-card').textContent).toContain('creditOrigination.staff.none');
+    expect(fixture.nativeElement.querySelector('.staff-fact').textContent).toContain('creditOrigination.staff.none');
   });
 
   it('lists only recorded stage timestamps, newest first', async () => {
@@ -903,10 +927,8 @@ describe('CreditOriginationStatusComponent', () => {
     const links = query('.quick-actions a');
     expect(links).toHaveLength(4);
     expect(links[0].getAttribute('href')).toBe('/clients/90/general');
-    // Besides stage selection, the only button is a read-only refresh.
-    expect(query('button:not(.stage-button)').map((button) => button.textContent?.trim())).toEqual([
-      'refreshcreditOrigination.refresh'
-    ]);
+    // Besides stage selection and the timeline filter, the only button is a read-only refresh.
+    expect(commands()).toEqual(['refreshcreditOrigination.refresh']);
   });
 
   describe('next required action and stage sequence', () => {
@@ -981,9 +1003,7 @@ describe('CreditOriginationStatusComponent', () => {
       const link = next.querySelector('.next-action-workflow a') as HTMLAnchorElement;
       expect(link.getAttribute('href')).toBe('/clients/90/general');
       expect(next.textContent).toContain('creditOrigination.guidance.workflowNote');
-      expect(query('button:not(.stage-button)').map((button) => button.textContent?.trim())).toEqual([
-        'refreshcreditOrigination.refresh'
-      ]);
+      expect(commands()).toEqual(['refreshcreditOrigination.refresh']);
     });
 
     it('lists server-reported pending requirements for the current stage as blocking', async () => {
@@ -1240,6 +1260,339 @@ describe('CreditOriginationStatusComponent', () => {
 
       expect(text()).toContain('creditOrigination.errors.crmUnavailable');
       expect(query('.stage')).toHaveLength(0);
+    });
+  });
+
+  describe('v1.4 origination data', () => {
+    const renewal = {
+      ...board,
+      applicationId: 'SOL-0044',
+      application: {
+        type: 'RENEWAL',
+        submittedOn: '2026-12-10T09:20:00Z',
+        maskedIdHash: '5e20…c1a7',
+        officeName: 'Synthetic Branch',
+        productName: 'Synthetic Loan',
+        previousLoan: { loanId: 71, accountNo: '000000071' }
+      },
+      currentStageAging: { ...board.currentStageAging, trafficLight: 'YELLOW', daysSinceLastAction: 4 },
+      parametricScore: {
+        state: 'FILTERS_PENDING',
+        maxPoints: 100,
+        satisfiedFilters: 3,
+        requiredFilters: 4,
+        evaluatedBlocks: 0,
+        totalBlocks: 4,
+        provisionalPoints: 55,
+        pendingRequirements: ['UPDATED_BUREAU'],
+        projection: {
+          minimumPoints: 55,
+          maximumPoints: 95,
+          provisional: true,
+          possibleOutcomes: [
+            'PRE_APPROVED',
+            'HUMAN_REVIEW',
+            'REJECTED'
+          ],
+          pendingComponents: ['CREDIT_BUREAU'],
+          scenarios: [] as unknown[]
+        }
+      },
+      stages: board.stages.map((stage) =>
+        stage.code === 'PARAMETRIC_SCORE' ? { ...stage, pendingRequirements: ['UPDATED_BUREAU'] } : stage
+      ),
+      regulatory: {
+        updatedBureau: {
+          status: 'MISSING_CONSULTATION',
+          reason: 'CONSULTED_BEFORE_APPLICATION',
+          applicationSubmittedOn: '2026-12-10T09:20:00Z',
+          consultedOn: '2026-06-14T10:00:00Z',
+          responsibleOfficer: 'Synthetic Originator',
+          blocks: 'PROPOSAL'
+        }
+      }
+    };
+
+    it('identifies the application, its type and the loan it renews', async () => {
+      await setup(of(renewal));
+
+      const facts = query('.application-facts')[0].textContent;
+      for (const value of [
+        'SOL-0044',
+        '5e20…c1a7',
+        'Synthetic Loan',
+        'Synthetic Branch',
+        'creditOrigination.application.types.RENEWAL'
+      ]) {
+        expect(facts).toContain(value);
+      }
+      expect(query('.application-facts a')[0].getAttribute('href')).toBe('/clients/90/loans-accounts/71/general');
+    });
+
+    it('blocks a renewal with an obsolete Bureau consultation and names who must act', async () => {
+      await setup(of(renewal));
+
+      const alert = query('[data-alert="bureau"]')[0];
+      expect(alert.textContent).toContain('creditOrigination.bureau.missingConsultation');
+      expect(alert.textContent).toContain('creditOrigination.regulatory.blocksProposal');
+      expect(alert.textContent).toContain('creditOrigination.bureau.reasons.CONSULTED_BEFORE_APPLICATION');
+      expect(alert.textContent).toContain('14 June 2026');
+      expect(alert.textContent).toContain('10 December 2026');
+      expect(alert.textContent).toContain('creditOrigination.bureau.officerAction');
+
+      const [row] = query('.bureau-row');
+      expect(row.classList).toContain('missing');
+      expect(row.querySelector('.score-status')?.classList).toContain('co-status-rejected');
+      const [requirement] = query('.next-action-requirements li');
+      expect(requirement.textContent).toContain('creditOrigination.bureau.title');
+      expect(requirement.textContent).toContain('Synthetic Originator');
+      expect(requirement.textContent).toContain('creditOrigination.bureau.reasons.CONSULTED_BEFORE_APPLICATION');
+    });
+
+    it('shows hypothetical points as provisional and never as accumulated or final', async () => {
+      await setup(of(renewal));
+
+      const [result] = query('.score-result');
+      expect(result.textContent).toContain('creditOrigination.scoring.filtersPending');
+      expect(result.textContent).toContain('creditOrigination.scoring.provisional');
+      expect(result.textContent).toContain('55/100');
+      expect(result.textContent).not.toContain('creditOrigination.scoring.accumulatedPoints');
+      expect(result.textContent).not.toContain('creditOrigination.scoring.finalScore');
+      expect(query('.score-counters')[0].textContent).toContain('3/4');
+      expect(query('mifosx-credit-origination-projection')[0].textContent).toContain('55–95');
+      expect(fixture.componentInstance.securedOutcome).toBeNull();
+    });
+
+    it('states a secured outcome next to the inactivity without a final score', async () => {
+      await setup(
+        of({
+          ...renewal,
+          regulatory: { updatedBureau: { status: 'NOT_APPLICABLE' } },
+          currentStageAging: { ...board.currentStageAging, trafficLight: 'ORANGE', daysSinceLastAction: 6 },
+          parametricScore: {
+            state: 'IN_PROGRESS',
+            maxPoints: 100,
+            accumulatedPoints: 80,
+            projectedOutcome: 'PRE_APPROVED',
+            pendingRequirements: [
+              'SYNTAGE',
+              'SAT'
+            ],
+            projection: {
+              minimumPoints: 80,
+              maximumPoints: 100,
+              provisional: false,
+              possibleOutcomes: ['PRE_APPROVED'],
+              guaranteedOutcome: 'PRE_APPROVED'
+            }
+          }
+        })
+      );
+
+      expect(query('[data-alert]').map((alert) => alert.dataset['alert'])).toEqual(['inactivity']);
+      expect(query('[data-alert]')[0].textContent).toContain('creditOrigination.aging.inactivity: 6');
+      expect(query('[data-alert]')[0].textContent).toContain('creditOrigination.alerts.secured');
+      expect(query('.score-result')[0].textContent).toContain('80/100');
+      expect(text()).not.toContain('creditOrigination.scoring.finalScore');
+    });
+
+    it.each([
+      [
+        'YELLOW',
+        5,
+        []
+      ],
+      [
+        'ORANGE',
+        10,
+        ['inactivity']
+      ],
+      [
+        'RED',
+        11,
+        ['inactivity']
+      ]
+    ])('warns about %s inactivity of %d days as %j', async (trafficLight, days, alerts) => {
+      await setup(
+        of({
+          ...board,
+          currentStage: 'COMPLIANCE',
+          currentStageAging: { ...board.currentStageAging, trafficLight, daysSinceLastAction: days }
+        })
+      );
+
+      expect(query('[data-alert]').map((alert) => alert.dataset['alert'])).toEqual(alerts);
+      expect(query('.tracker-header .pill')[0].classList).toContain(`co-status-${String(trafficLight).toLowerCase()}`);
+      expect(text().includes('creditOrigination.stageRules.attention: ')).toBe(false);
+      expect(query('.alerts .co-status-red')).toHaveLength(trafficLight === 'RED' ? 1 : 0);
+    });
+
+    it('warns about inactivity of unknown length without calling it zero days', async () => {
+      await setup(
+        of({
+          ...board,
+          currentStage: 'COMPLIANCE',
+          currentStageAging: { ...board.currentStageAging, trafficLight: 'RED', daysSinceLastAction: null }
+        })
+      );
+
+      const [alert] = query('[data-alert="inactivity"]');
+      expect(alert.textContent).toContain('creditOrigination.aging.inactivity: creditOrigination.aging.unknownDays');
+      expect(alert.textContent).not.toMatch(/inactivity:\s*0/);
+    });
+
+    it('shows a stage date without a time only when its record holds a date', async () => {
+      const midnight = '2026-09-02T00:00:00Z';
+      const shown = (source: string) =>
+        of({
+          ...board,
+          stages: board.stages.map((stage, index) =>
+            index === 1
+              ? { ...stage, completedOn: midnight, details: { source } }
+              : index === 2
+                ? { ...stage, enteredOn: midnight }
+                : stage
+          )
+        });
+      const details = () =>
+        [
+          1,
+          2
+        ].map((position) => {
+          query('.stage-button')[position].click();
+          fixture.detectChanges();
+          return query('.stage-detail')[0].textContent;
+        });
+
+      await setup(shown('m_client.status_enum,m_client.activation_date'));
+      for (const detail of details()) expect(detail).toMatch(/02 September 2026(?! \d{2}:)/);
+
+      TestBed.resetTestingModule();
+      await setup(shown('m_credit_origination_stage_event'));
+      for (const detail of details()) expect(detail).not.toMatch(/02 September 2026(?! \d{2}:)/);
+    });
+
+    it('keeps an application without inactivity neutral and an unreported one unknown', async () => {
+      await setup(
+        of({
+          ...board,
+          currentStageAging: { ...board.currentStageAging, trafficLight: 'NONE', daysSinceLastAction: 0 }
+        })
+      );
+      expect(query('.tracker-header .pill')[0].textContent).toContain('creditOrigination.aging.inactivity: 0');
+      expect(query('[data-alert="inactivity"]')).toHaveLength(0);
+
+      TestBed.resetTestingModule();
+      await setup(of({ ...board, currentStageAging: { ...board.currentStageAging, trafficLight: 'UNKNOWN' } }));
+      expect(query('.tracker-header .pill')).toHaveLength(0);
+      expect(query('.aging-card')[0].textContent).toContain('creditOrigination.aging.unknownDays');
+    });
+
+    it('reports incomplete regulatory data and a stale CRM without touching the score', async () => {
+      await setup(
+        of({
+          ...board,
+          currentStage: 'LEGAL_INSTRUMENTATION',
+          crmSync: { status: 'STALE', observedAt: '2026-12-10T09:20:00Z' },
+          regulatory: { c0441: { status: 'INCOMPLETE', reason: 'DATA_INCOMPLETE', blocks: 'WON' } }
+        })
+      );
+
+      expect(query('[data-alert]').map((alert) => alert.dataset['alert'])).toEqual([
+        'regulatory',
+        'stale'
+      ]);
+    });
+
+    it('says that the stage may be incomplete while the CRM cannot be read', async () => {
+      await setup(
+        of({ ...board, currentStage: 'COMPLIANCE', crmSync: { status: 'UNAVAILABLE' }, currentStageAging: null })
+      );
+
+      const [alert] = query('[data-alert="offline"]');
+      expect(alert.textContent).toContain('operations.syncStates.unavailable');
+      expect(alert.textContent).toContain('operations.syncWarning.unavailable');
+    });
+
+    it('shows a completion without a recorded date and the decisions of the stage with their reasons', async () => {
+      await setup(
+        of({
+          ...board,
+          stages: board.stages.map((stage, index) => (index === 1 ? { ...stage, completedOn: null } : stage)),
+          humanDecisions: [
+            {
+              type: 'AML_DECISION',
+              stage: 'COMPLIANCE',
+              decision: 'Cleared',
+              reason: 'No matches',
+              responsibleUser: 'Synthetic analyst',
+              decidedAt: '2026-09-03T10:40:00Z'
+            }
+          ]
+        })
+      );
+      query('.stage-button')[1].click();
+      fixture.detectChanges();
+
+      const [detail] = query('.stage-detail');
+      expect(detail.textContent).toContain('creditOrigination.fields.notRecorded');
+      expect(detail.textContent).toContain('creditOrigination.guidance.departments.COMPLIANCE');
+      const [decision] = query('.stage-decisions li');
+      expect(decision.textContent).toContain('creditOrigination.timeline.amlDecision');
+      expect(decision.textContent).toContain('No matches');
+      expect(decision.textContent).toContain('Synthetic analyst');
+    });
+
+    it('states a paused application and its recorded offer without a result', async () => {
+      await setup(
+        of({
+          ...board,
+          parametricScore: {
+            state: 'PAUSED',
+            maxPoints: 100,
+            pauseReason: 'COMMITMENTS_AT_OR_ABOVE_30_PERCENT_OF_INCOME',
+            depositOfferEvent: { occurredOn: '2026-12-10T09:20:00Z', sourceReference: 'offer-9' },
+            pendingRequirements: ['PAYMENT_CAPACITY']
+          }
+        })
+      );
+
+      const [alert] = query('[data-alert="evaluation"]');
+      expect(alert.textContent).toContain('creditOrigination.scoring.paused');
+      expect(alert.textContent).not.toContain('creditOrigination.alerts.evaluation');
+
+      const [result] = query('.score-result');
+      expect(result.textContent).toContain('creditOrigination.scoring.capacityPause');
+      expect(result.textContent).toContain('creditOrigination.scoring.offerRecorded');
+      expect(result.textContent).toContain('offer-9');
+      expect(query('mifosx-credit-origination-projection')[0].textContent).toContain(
+        'creditOrigination.projection.paused'
+      );
+    });
+
+    it('never reads the audited file index while the board refreshes', async () => {
+      const fileIndexSummary = { status: 'MISSING_ITEMS', indexedCount: 5, requiredCount: 7, missingCount: 2 };
+      await setup(of({ ...board, fileIndexSummary }));
+      for (let refresh = 0; refresh < 3; refresh++) {
+        TestBed.inject(DOCUMENT).dispatchEvent(new Event('visibilitychange'));
+        fixture.detectChanges();
+      }
+
+      expect(getCreditOriginationBoard).toHaveBeenCalledTimes(4);
+      expect(getFileIndex).not.toHaveBeenCalled();
+      expect(commands()).toEqual([
+        'refreshcreditOrigination.refresh',
+        'visibilitycreditOrigination.fileIndex.open'
+      ]);
+    });
+
+    it('says what an older plugin does not report', async () => {
+      await setup(of(legacyBoard));
+
+      expect(query('mifosx-credit-origination-projection, mifosx-credit-origination-regulatory')).toHaveLength(0);
+      expect(query('.regulatory-unavailable')[0].textContent).toContain('creditOrigination.unavailable');
+      expect(query('.file-index-card')[0].textContent).toContain('creditOrigination.fileIndex.unavailable');
+      expect(query('.alerts, .bureau-row, .score-counters')).toHaveLength(0);
     });
   });
 

@@ -935,7 +935,8 @@
       "evidenceReference": "Pierādījuma atsauce",
       "evidenceSource": "Pierādījuma avots",
       "lastUpdatedOn": "Pēdējoreiz atjaunināts",
-      "occurredOn": "Pierādījuma datums"
+      "occurredOn": "Pierādījuma datums",
+      "notRecorded": "Nav reģistrēts"
     },
     "actions": {
       "account": "Konta informācija",
@@ -1018,7 +1019,9 @@
         "stalled": "Iestrēguši ilgāk par {{days}} dienām",
         "unknownAging": "{{count}} pieteikumi ar nezināmu ilgumu netiek uzskatīti par laikā esošiem.",
         "scoreDistribution": "Vērtējumu sadalījums",
-        "slaCompliance": "SLA ievērošana"
+        "slaCompliance": "SLA ievērošana",
+        "attentionNote": "{{within}} no {{measured}} pieteikumiem bija darbība pēdējās {{days}} dienās",
+        "attentionRule": "Desmit dienu uzmanības noteikums"
       },
       "loading": "Ielādē kredītu piešķiršanas paneli...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Tās jāizpilda, pirms posmu var pabeigt.",
       "noModel": "Serveris šim posmam nepublicē prasības.",
       "none": "Šim posmam nav norādītas neizpildītas obligātās prasības.",
-      "title": "Neizpildītās prasības"
+      "title": "Neizpildītās prasības",
+      "since": "kopš {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Obligātās pārbaudes vēl nav pabeigtas",
       "statementMonths": "Saņemti {{received}} mēneši · nepieciešami {{required}}",
       "paused": "Pieteikums apturēts",
-      "capacityPause": "Saistības veido vismaz 30 % no ienākumiem."
+      "capacityPause": "Saistības veido vismaz 30 % no ienākumiem.",
+      "blocks": "Novērtētie bloki",
+      "columns": {
+        "component": "Komponents",
+        "evidence": "Noteikums un pierādījums",
+        "points": "Punkti",
+        "status": "Statuss"
+      },
+      "filters": "Izpildītās obligātās pārbaudes",
+      "offerRecorded": "{{date}} reģistrēts uzkrājumu vai ieguldījumu piedāvājums klientam. Konts netiek atvērts.",
+      "provisional": "Provizoriskie punkti",
+      "recordedValue": "Reģistrētā vērtība: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Sliktākais kavējums 12 mēnešos: 1 = 40 · 2 = 30 · 3 = 10 · vairāk par 3 = 0",
+        "IDENTITY": "INE pārbaudīta ar attēlu atpazīšanu, MRZ un RENAPO",
+        "INFORMATIVE": "Informatīvs: nepievieno punktus un neaptur posmu",
+        "LEGAL_DOCUMENTATION": "Dibināšanas dokuments, pilnvaras un RPC. Tikai juridiskām personām",
+        "PAYMENT_CAPACITY": "Maksājums ÷ (30 % ienākumu − saistības): mazāk par 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · vairāk par 89 % = 0",
+        "SAT": "Pozitīvs atzinums = 5 · negatīvs = 0",
+        "SYNTAGE": "10 = 15 · no 8 līdz mazāk par 10 = 10 · no 7 līdz mazāk par 8 = 5 · mazāk par 7 = 0"
+      }
     },
     "staff": {
       "none": "Aizdevumu speciālists nav piešķirts.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "AML/CFT lēmums",
       "onboardingApproval": "Reģistrācijas apstiprināšana",
       "committeeDecision": "Komitejas lēmums",
-      "auditTitle": "Kredīta izsniegšanas audita vēsture"
+      "auditTitle": "Kredīta izsniegšanas audita vēsture",
+      "emptyFilter": "Šim filtram neatbilst neviens notikums.",
+      "filters": {
+        "all": "Visi notikumi",
+        "human": "Cilvēku lēmumi",
+        "label": "Filtrēt laika joslu",
+        "stage": "{{number}}. posms"
+      },
+      "historyTitle": "Twenty CRM un Mifos X laika josla",
+      "more": "Rādīt vecākus notikumus",
+      "recordedEvent": "Reģistrēts notikums"
     },
     "tracker": {
       "label": "Piešķiršanas darbplūsma",
-      "viewing": "Atlasītais posms"
+      "viewing": "Atlasītais posms",
+      "days": "{{days}} d.",
+      "position": "{{number}}. posms no {{total}} · {{stage}}",
+      "scoringDepartment": "Sistēma un izsniegšanas nodaļa"
     },
     "unavailable": "Nav pieejams",
     "unknownStage": "Neatpazīts posms",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Aizdevuma izmaksa sistēmā Mifos X.",
         "RECOVERY": "Atmaksas un aizdevuma slēgšana sistēmā Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Gaida novērtēšanu",
+      "label": "Punkti, kam jāpievērš uzmanība",
+      "regulatory": "Trūkst regulatīvās informācijas",
+      "regulatoryNote": "Trūkstošo skatiet šī pieteikuma regulatīvajos noteikumos.",
+      "secured": "Ar jau iegūtajiem punktiem rezultāts būs {{outcome}} neatkarīgi no tā, cik pievienos atlikušie bloki.",
+      "staleNote": "Twenty CRM dati ir vecāki par vienu minūti un var būt mainījušies."
+    },
+    "application": {
+      "idHash": "idHash (maskēts)",
+      "previousLoan": "Iepriekšējais kredīts",
+      "submittedOn": "Pieteikuma datums",
+      "type": "Pieteikuma veids",
+      "types": {
+        "NEW": "Jauns",
+        "RENEWAL": "Atjaunošana",
+        "RESTRUCTURING": "Restrukturizācija"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Atļāva",
+      "blockWaits": "Šo bloku vērtē pēc atjauninātā pieprasījuma.",
+      "consultedOn": "Pēdējais pieprasījums",
+      "departmentAction": "Izsniegšanas nodaļai jāatļauj jauns pieprasījums.",
+      "missingAuthorization": "Trūkst atļaujas",
+      "missingConsultation": "Trūkst pieprasījuma",
+      "officerAction": "{{officer}} jāatļauj jauns pieprasījums.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Pieteikuma datums nav norādīts, tāpēc pieprasījumu nevar pārbaudīt.",
+        "APPLICATION_TYPE_UNKNOWN": "Pieteikuma veids nav norādīts, tāpēc nav zināms, vai šis noteikums ir spēkā.",
+        "AUTHORIZATION_NOT_RECORDED": "Pieprasījumam nav reģistrētas atļaujas.",
+        "CONSULTED_BEFORE_APPLICATION": "Pēdējais pieprasījums veikts pirms šī pieteikuma.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Pēdējais pieprasījums attiecas uz citu pieteikumu.",
+        "NO_CONSULTATION": "Šim pieteikumam nav reģistrēts neviens pieprasījums."
+      },
+      "rule": "Atjaunošanai un restrukturizācijai vajadzīgs kredītbiroja pieprasījums, kas veikts un atļauts pēc pieteikuma. Bez tā pieteikums nenonāk piedāvājuma posmā.",
+      "title": "Atjaunināts kredītbiroja pieprasījums"
+    },
+    "fileIndex": {
+      "accessLog": "Piekļuves vēsture",
+      "audited": "Ja lietas rādītāju var apskatīt, tiek reģistrēts jūsu lietotājs, loma un laiks.",
+      "complete": "Līdz šim pilnīga",
+      "counts": "Indeksēti {{indexed}} no {{required}} obligātajiem dokumentiem",
+      "custodian": "Glabātājs",
+      "description": "Katra šī pieteikuma dokumenta sistēma, ārējais ID un glabātājs. Tajā nav dokumentu un personas datu.",
+      "document": "Dokuments",
+      "documents": {
+        "BUREAU_CONSULTATION": "Kredītbiroja pieprasījums",
+        "IDENTIFICATION": "Oficiāls personu apliecinošs dokuments",
+        "NATIVE_LOAN": "Kredīta konts Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Maksātspējas analīze",
+        "PREVIOUS_LOAN": "Atjaunojamais vai restrukturizējamais kredīts",
+        "PROOF_OF_ADDRESS": "Adreses apliecinājums",
+        "SAT_OPINION": "SAT atbilstības atzinums",
+        "SIGNED_CONTRACT": "Parakstīts līgums",
+        "TAX_CERTIFICATE": "Nodokļu stāvokļa izziņa",
+        "VERIFICATION_VISIT": "Pārbaudes apmeklējums vai attālināts pierādījums"
+      },
+      "error": "Lietas rādītāju neizdevās atvērt. Mēģiniet vēlreiz.",
+      "externalId": "Ārējais ID",
+      "forbidden": "Jums nav atļaujas atvērt lietas rādītāju.",
+      "hide": "Aizvērt lietas rādītāju",
+      "loading": "Atver lietas rādītāju...",
+      "missing": "Līdz šim trūkst: {{count}}",
+      "open": "Atvērt lietas rādītāju",
+      "repository": "Krātuve",
+      "statuses": {
+        "INDEXED": "Indeksēts",
+        "MISSING": "Trūkst",
+        "NOT_YET_REQUIRED": "Vēl nav vajadzīgs"
+      },
+      "system": "Sistēma",
+      "title": "Lietas rādītājs",
+      "unavailable": "Lietas rādītājs šajā serverī nav pieejams.",
+      "unknown": "Avota sistēmas nesniedz šī pieteikuma lietu, tāpēc to nevar pārbaudīt.",
+      "unknownDocument": "Cits dokuments"
+    },
+    "projection": {
+      "guaranteed": "Nodrošināts: {{outcome}}",
+      "notFinal": "Šī ir prognoze, nevis galīgais vērtējums.",
+      "paused": "Pieteikums ir apturēts, tāpēc rezultāts netiek prognozēts.",
+      "pending": "Atkarīgs no",
+      "points": "Punkti: {{points}}",
+      "provisional": "Hipotētiski: obligāta pārbaude vēl nav izpildīta, tāpēc šie punkti nav oficiāli.",
+      "scale": "Iespējamais vērtējums no {{min}} līdz {{max}} no {{total}}",
+      "scenarios": "Atlikušo bloku scenāriji",
+      "title": "Prognozētais rezultāts",
+      "unavailable": "Serveris nesniedz šī pieteikuma prognozi."
+    },
+    "regulatory": {
+      "blocksProposal": "Bloķē piedāvājumu",
+      "blocksWon": "Bloķē iegūto statusu",
+      "c0441": {
+        "eventDate": "Kredīta notikuma datums",
+        "rule": "Komerckredīti juridiskām personām, kas izsniegti, atjaunoti vai restrukturizēti no {{date}}. Punktus nepievieno; bez pilnīgiem datiem pieteikums nesasniedz iegūto statusu.",
+        "title": "C-0441 dati"
+      },
+      "incomplete": "Nepilnīgi",
+      "microcredit": {
+        "rule": "Mikrokredīta lietai vajadzīga maksātspējas analīze, kredītbiroja pieprasījums un pārbaudes apmeklējums vai attālināts pierādījums saskaņā ar 4 Bis noteikumu.",
+        "title": "Mikrokredīta lieta"
+      },
+      "notYetApplicable": "Vēl nav piemērojams",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Kredīts ir pārmaksāts, un klientam vēl pienākas atlikums.",
+        "BEFORE_EFFECTIVE_DATE": "Kredīta notikums ir agrāks par noteikuma spēkā stāšanos.",
+        "CREDIT_CLASS": "Tas nav komerckredīts.",
+        "CREDIT_CLASS_UNKNOWN": "Kredīta klasifikācija nav norādīta.",
+        "CUSTOMER_PROFILE": "Klients nav juridiska persona.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Klienta profils nav norādīts.",
+        "DATA_INCOMPLETE": "Klienta C-0441 dati nav pilnīgi.",
+        "DATA_STATUS_UNKNOWN": "Nav norādīts, vai C-0441 dati ir pilnīgi.",
+        "EVENT_DATE_UNKNOWN": "Kredīta notikuma datums nav norādīts.",
+        "LEGAL_HOLD_UNKNOWN": "Minimālais termiņš ir pagājis, bet nav norādīts, vai ir spēkā juridisks aizturējums.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Nav norādīts, vai tas ir mikrokredīts.",
+        "NO_CREDIT_GRANTED": "Kredīts netika piešķirts.",
+        "NO_LOAN": "Kredīts Mifos X vēl nepastāv.",
+        "OBLIGATIONS_OUTSTANDING": "Kredītam vēl ir neizpildītas saistības.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Avota norādītais datums ir agrāks par likumā noteikto minimumu, tāpēc izmanto minimumu.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X nereģistrē, kad saistības beidzās.",
+        "WRITTEN_OFF": "Kredīts ir norakstīts, taču tas neizbeidz saistības."
+      },
+      "retention": {
+        "active": "Tiek glabāta",
+        "extension": "Pagarinājuma iemesls",
+        "extensions": {
+          "AUDIT": "Audits",
+          "LITIGATION": "Tiesvedība",
+          "PROCEEDING": "Procedūra"
+        },
+        "legalHold": "Aktīvs juridisks aizturējums",
+        "notStarted": "Nav sākta",
+        "periodEnded": "Minimālais termiņš beidzies",
+        "retainUntil": "Glabāt līdz",
+        "rule": "Lietu glabā {{years}} gadus pēc kredīta saistību beigām.",
+        "terminatedOn": "Saistību beigas",
+        "title": "Lietas glabāšana"
+      },
+      "title": "Šī pieteikuma regulatīvie noteikumi"
+    },
+    "stageRules": {
+      "attention": "Neviens pieteikums nedrīkst palikt bez uzmanības ilgāk par 10 dienām.",
+      "commitments": "Ja saistības sasniedz 30 % ienākumu, pieteikumu aptur un klientam piedāvā uzkrājumus vai ieguldījumus.",
+      "complete": "Posms ir pabeigts, kad izpildītas visas obligātās pārbaudes un 4 blokiem ir punkti.",
+      "title": "3. posma noteikumi"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Kredītbirojs pārbaudīts",
+      "SCORE_EVALUATION": "Vērtējuma aprēķins",
+      "PROPOSAL": "Piedāvājums",
+      "CONFIRMATION": "Apstiprinājums"
     }
   },
   "acquisition": {

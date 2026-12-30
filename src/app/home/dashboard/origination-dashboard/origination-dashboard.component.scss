@@ -16,23 +16,27 @@
   --origination-ink: var(--mat-app-text-color, #252b33);
   --origination-primary: var(--md-sys-color-primary, #1074b9);
   --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
-  --origination-muted: color-mix(in srgb, var(--origination-ink) 72%, var(--origination-surface));
+  --origination-muted: color-mix(in srgb, var(--origination-ink) 78%, var(--origination-surface));
   --origination-success: #2e7d32;
-  --origination-pending: #b26a00;
+  --origination-pending: #a06000;
   --origination-danger: #c62828;
   --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
 }
 
 :host-context(.dark-theme) {
-  --origination-primary: var(--brand-primary-100, #5ba2ec);
+  --origination-primary: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 64%, #fff);
   --origination-success: #81c784;
   --origination-pending: #ffb74d;
-  --origination-danger: #ef9a9a;
+  --origination-danger: #f2a6a6;
 }
 
 .origination-dashboard {
   padding: 24px 0;
   color: var(--origination-ink);
+}
+
+.standalone-page {
+  padding-inline: 16px;
 }
 
 h2 {
@@ -118,6 +122,11 @@ mat-card-content {
 }
 
 .scope-note mat-icon,
+/* The theme's primary is too faint for a label on a dark card or on a focused button. */
+:host .mat-mdc-outlined-button.mat-primary {
+  --mat-button-outlined-label-text-color: color-mix(in srgb, var(--origination-primary) 88%, var(--origination-ink));
+}
+
 .scope-bar mat-icon {
   color: var(--origination-primary);
 }
@@ -126,6 +135,7 @@ mat-card-content {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  margin-bottom: 16px;
 }
 
 .kpi-card {
@@ -329,7 +339,7 @@ table {
 
 @media (width >= 1600px) {
   .kpi-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

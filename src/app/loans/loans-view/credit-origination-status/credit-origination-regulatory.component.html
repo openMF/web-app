@@ -1,0 +1,162 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="origination-regulatory-title" class="regulatory-card">
+  <mat-card-content>
+    <h3 id="origination-regulatory-title">{{ 'creditOrigination.regulatory.title' | translate }}</h3>
+    <ul class="rules">
+      @if (regulatory().updatedBureau; as bureau) {
+        <li data-rule="updated-bureau" [class]="'co-status-' + bureauBadge().status">
+          <div class="rule-header">
+            <strong>{{ 'creditOrigination.bureau.title' | translate }}</strong>
+            <span class="pill" [class]="'co-status-' + bureauBadge().status">{{
+              bureauBadge().label | translate
+            }}</span>
+          </div>
+          <p class="note">{{ 'creditOrigination.bureau.rule' | translate }}</p>
+          @if (bureauReasonLabel(bureau.reason); as reason) {
+            <p class="reason">{{ reason | translate }}</p>
+          }
+          @if (bureau.consultedOn || bureau.authorizedBy) {
+            <dl>
+              @if (bureau.applicationSubmittedOn) {
+                <div>
+                  <dt>{{ 'creditOrigination.application.submittedOn' | translate }}</dt>
+                  <dd>{{ bureau.applicationSubmittedOn | datetimeFormat }}</dd>
+                </div>
+              }
+              @if (bureau.consultedOn) {
+                <div>
+                  <dt>{{ 'creditOrigination.bureau.consultedOn' | translate }}</dt>
+                  <dd>{{ bureau.consultedOn | datetimeFormat }}</dd>
+                </div>
+              }
+              @if (bureau.authorizedBy) {
+                <div>
+                  <dt>{{ 'creditOrigination.bureau.authorizedBy' | translate }}</dt>
+                  <dd>
+                    {{ bureau.authorizedBy }}
+                    @if (bureau.authorizedOn) {
+                      · {{ bureau.authorizedOn | datetimeFormat }}
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+          }
+        </li>
+      }
+
+      @if (regulatory().c0441; as c0441) {
+        <li data-rule="c0441" [class]="'co-status-' + c0441Badge().status">
+          <div class="rule-header">
+            <strong>{{ 'creditOrigination.regulatory.c0441.title' | translate }}</strong>
+            <span class="pill" [class]="'co-status-' + c0441Badge().status">{{ c0441Badge().label | translate }}</span>
+          </div>
+          <p class="note">
+            {{
+              'creditOrigination.regulatory.c0441.rule'
+                | translate: { date: (c0441.effectiveFrom ?? '2028-01-01' | dateFormat) }
+            }}
+          </p>
+          @if (regulatoryReasonLabel(c0441.reason); as reason) {
+            <p class="reason">{{ reason | translate }}</p>
+          }
+          @if (c0441.eventDate) {
+            <dl>
+              <div>
+                <dt>{{ 'creditOrigination.regulatory.c0441.eventDate' | translate }}</dt>
+                <dd>{{ c0441.eventDate | dateFormat }}</dd>
+              </div>
+            </dl>
+          }
+        </li>
+      }
+
+      @if (regulatory().microcredit; as microcredit) {
+        <li data-rule="microcredit" [class]="'co-status-' + microcreditBadge().status">
+          <div class="rule-header">
+            <strong>{{ 'creditOrigination.regulatory.microcredit.title' | translate }}</strong>
+            <span class="pill" [class]="'co-status-' + microcreditBadge().status">{{
+              microcreditBadge().label | translate
+            }}</span>
+          </div>
+          <p class="note">{{ 'creditOrigination.regulatory.microcredit.rule' | translate }}</p>
+          @if (regulatoryReasonLabel(microcredit.reason); as reason) {
+            <p class="reason">{{ reason | translate }}</p>
+          }
+          @if (microcredit.items.length) {
+            <dl>
+              @for (item of microcredit.items; track item.document) {
+                <div>
+                  <dt>{{ fileDocumentLabel(item.document) | translate }}</dt>
+                  <dd>
+                    @let badge = fileStatusBadge(item.status);
+                    <span class="pill" [class]="'co-status-' + badge.status">{{ badge.label | translate }}</span>
+                  </dd>
+                </div>
+              }
+            </dl>
+          }
+        </li>
+      }
+
+      @if (regulatory().retention; as retention) {
+        <li data-rule="retention" [class]="'co-status-' + retentionBadge().status">
+          <div class="rule-header">
+            <strong>{{ 'creditOrigination.regulatory.retention.title' | translate }}</strong>
+            <span class="pill" [class]="'co-status-' + retentionBadge().status">{{
+              retentionBadge().label | translate
+            }}</span>
+          </div>
+          <p class="note">
+            {{ 'creditOrigination.regulatory.retention.rule' | translate: { years: retention.periodYears ?? 10 } }}
+          </p>
+          @if (regulatoryReasonLabel(retention.reason); as reason) {
+            <p class="reason">{{ reason | translate }}</p>
+          }
+          <dl>
+            @if (retention.terminatedOn) {
+              <div>
+                <dt>{{ 'creditOrigination.regulatory.retention.terminatedOn' | translate }}</dt>
+                <dd>{{ retention.terminatedOn | dateFormat }}</dd>
+              </div>
+            }
+            @if (retention.retainUntil) {
+              <div>
+                <dt>{{ 'creditOrigination.regulatory.retention.retainUntil' | translate }}</dt>
+                <dd>{{ retention.retainUntil | dateFormat }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'creditOrigination.regulatory.retention.legalHold' | translate }}</dt>
+              <dd>
+                @if (retention.legalHold === null) {
+                  {{ 'creditOrigination.unavailable' | translate }}
+                } @else {
+                  {{ (retention.legalHold ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}
+                }
+              </dd>
+            </div>
+            @if (retention.extended) {
+              <div>
+                <dt>{{ 'creditOrigination.regulatory.retention.extension' | translate }}</dt>
+                <dd>
+                  {{
+                    extensionReasonLabel(retention.extensionReason) || 'creditOrigination.fields.notRecorded'
+                      | translate
+                  }}
+                </dd>
+              </div>
+            }
+          </dl>
+        </li>
+      }
+    </ul>
+  </mat-card-content>
+</mat-card>

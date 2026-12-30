@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { MatBadge } from '@angular/material/badge';
 import { MatDialog } from '@angular/material/dialog';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 /** Custom Components */
 import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
@@ -88,6 +88,13 @@ export class SidenavComponent implements OnInit, AfterViewInit {
   @Input() sidenavCollapsed: boolean;
   /** Tooltip position */
   tooltipPosition = 'after';
+  /** The origination dashboard lives under /dashboard and has its own entry, so only the exact path is active. */
+  readonly dashboardActiveOptions: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    fragment: 'ignored',
+    matrixParams: 'ignored'
+  };
   /** Username of authenticated user. */
   username: string;
   /** Array of all user activities */

@@ -1,0 +1,111 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="origination-timeline-title" class="timeline-card">
+  <mat-card-content>
+    <div class="panel-header">
+      <h3 id="origination-timeline-title">
+        {{
+          (history()
+            ? 'creditOrigination.timeline.historyTitle'
+            : board().humanDecisions?.length
+              ? 'creditOrigination.timeline.auditTitle'
+              : 'creditOrigination.timeline.title'
+          ) | translate
+        }}
+      </h3>
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        [value]="filter()"
+        [attr.aria-label]="'creditOrigination.timeline.filters.label' | translate"
+        (change)="filter.set($event.value)"
+      >
+        <mat-button-toggle value="all"
+          >{{ 'creditOrigination.timeline.filters.all' | translate }} ({{ counts().all }})</mat-button-toggle
+        >
+        @if (stageNumber()) {
+          <mat-button-toggle value="stage"
+            >{{ 'creditOrigination.timeline.filters.stage' | translate: { number: stageNumber() } }} ({{
+              counts().stage
+            }})</mat-button-toggle
+          >
+        }
+        <mat-button-toggle value="human"
+          >{{ 'creditOrigination.timeline.filters.human' | translate }} ({{ counts().human }})</mat-button-toggle
+        >
+      </mat-button-toggle-group>
+    </div>
+    @if (!history()) {
+      <p class="note">{{ 'creditOrigination.timeline.note' | translate }}</p>
+    } @else if (refreshFailed()) {
+      <p class="note" role="status">{{ 'operations.historyStale' | translate }}</p>
+    }
+    @if (history()?.truncated) {
+      <p class="note truncated" role="note">{{ 'commercialPortfolio.historyTruncated' | translate }}</p>
+    }
+
+    @if (visible().length) {
+      <ol class="timeline">
+        @for (entry of visible(); track $index) {
+          <li>
+            <span class="timeline-dot" [class.human]="entry.humanDecision" aria-hidden="true"></span>
+            <div>
+              <strong>{{ entry.kind | translate: { stage: (stageLabel(entry.stage) | translate) } }}</strong>
+              @if (entry.humanDecision) {
+                <span class="pill co-status-completed">{{
+                  'creditOrigination.timeline.humanDecision' | translate
+                }}</span>
+              }
+              @if (entry.humanDecision || history()) {
+                <span class="note entry-parts">
+                  @if (entry.stage) {
+                    <span>{{ stageLabel(entry.stage) | translate }}</span>
+                  }
+                  @if (entry.subject; as subject) {
+                    <span>{{ subject | translate }}</span>
+                  }
+                  @if (entry.status; as status) {
+                    <span>{{ status | translate }}</span>
+                  }
+                  @if (entry.decision) {
+                    <span>{{ entry.decision }}</span>
+                  }
+                </span>
+              }
+              @if (entry.reason) {
+                <span class="note">{{ (historyReasonLabel(entry.reason) | translate) || entry.reason }}</span>
+              }
+              <span class="note">
+                @if (entry.on) {
+                  {{ entry.on | creditOriginationMoment: !!entry.isDate }}
+                } @else {
+                  {{ 'creditOrigination.unavailable' | translate }}
+                }
+                @if (entry.actor) {
+                  · {{ entry.actor }}
+                }
+                @if (entry.source) {
+                  · {{ (evidenceSourceLabel(entry.source) | translate) || entry.source }}
+                }
+              </span>
+            </div>
+          </li>
+        }
+      </ol>
+      @if (visible().length < filtered().length) {
+        <button mat-button color="primary" type="button" (click)="more()">
+          {{ 'creditOrigination.timeline.more' | translate }}
+        </button>
+      }
+    } @else {
+      <p class="unavailable-note">
+        {{ (counts().all ? 'creditOrigination.timeline.emptyFilter' : 'creditOrigination.timeline.empty') | translate }}
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

@@ -85,6 +85,14 @@ export interface CreditOriginationDashboardSummary {
   scoreDistribution?: CreditScoreDistribution | null;
   slaCompliance?: number | null;
   slaComplianceAvailability?: string | null;
+  inactivityRule?: CreditInactivityRule | null;
+}
+
+/** Active applications attended within the ten-day rule, out of those whose last action is recorded. */
+export interface CreditInactivityRule {
+  thresholdDays: number;
+  withinThreshold: number;
+  measured: number;
 }
 
 export interface CreditScoreDistribution {
@@ -169,6 +177,14 @@ function normalizeScoreDistribution(value: unknown): CreditScoreDistribution | n
     : null;
 }
 
+function normalizeInactivityRule(value: unknown): CreditInactivityRule | null {
+  if (!isRecord(value)) return null;
+  const { thresholdDays, withinThreshold, measured } = value;
+  return isPositiveId(thresholdDays) && isCount(withinThreshold) && isCount(measured) && withinThreshold <= measured
+    ? { thresholdDays, withinThreshold, measured }
+    : null;
+}
+
 function normalizeSummary(value: unknown): CreditOriginationDashboardSummary | null {
   if (
     !isRecord(value) ||
@@ -202,7 +218,8 @@ function normalizeSummary(value: unknown): CreditOriginationDashboardSummary | n
     scoreDistribution: normalizeScoreDistribution(value.scoreDistribution),
     slaCompliance:
       typeof value.slaCompliance === 'number' && Number.isFinite(value.slaCompliance) ? value.slaCompliance : null,
-    slaComplianceAvailability: stringOrNull(value.slaComplianceAvailability)
+    slaComplianceAvailability: stringOrNull(value.slaComplianceAvailability),
+    inactivityRule: normalizeInactivityRule(value.inactivityRule)
   };
 }
 

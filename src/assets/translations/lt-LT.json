@@ -935,7 +935,8 @@
       "evidenceReference": "Įrodymo nuoroda",
       "evidenceSource": "Įrodymo šaltinis",
       "lastUpdatedOn": "Paskutinį kartą atnaujinta",
-      "occurredOn": "Įrodymo data"
+      "occurredOn": "Įrodymo data",
+      "notRecorded": "Neužregistruota"
     },
     "actions": {
       "account": "Sąskaitos informacija",
@@ -1018,7 +1019,9 @@
         "stalled": "Užstrigę ilgiau nei {{days}} d.",
         "unknownAging": "{{count}} paraiškos su nežinoma trukme nelaikomos vykdomomis laiku.",
         "scoreDistribution": "Balų pasiskirstymas",
-        "slaCompliance": "SLA laikymasis"
+        "slaCompliance": "SLA laikymasis",
+        "attentionNote": "{{within}} iš {{measured}} paraiškų turėjo veiksmą per paskutines {{days}} d.",
+        "attentionRule": "Dešimties dienų dėmesio taisyklė"
       },
       "loading": "Įkeliamas kredito suteikimo skydelis...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Juos būtina įvykdyti, kad etapą būtų galima užbaigti.",
       "noModel": "Serveris neskelbia šio etapo reikalavimų.",
       "none": "Šiam etapui nenurodyta neįvykdytų privalomų reikalavimų.",
-      "title": "Neįvykdyti reikalavimai"
+      "title": "Neįvykdyti reikalavimai",
+      "since": "nuo {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Laukiama privalomų patikrų",
       "statementMonths": "Gauta {{received}} mėn. · reikia {{required}}",
       "paused": "Paraiška sustabdyta",
-      "capacityPause": "Įsipareigojimai sudaro bent 30 % pajamų."
+      "capacityPause": "Įsipareigojimai sudaro bent 30 % pajamų.",
+      "blocks": "Įvertinti blokai",
+      "columns": {
+        "component": "Komponentas",
+        "evidence": "Taisyklė ir įrodymas",
+        "points": "Taškai",
+        "status": "Būsena"
+      },
+      "filters": "Įvykdyti privalomi filtrai",
+      "offerRecorded": "{{date}} užregistruotas taupymo arba investavimo pasiūlymas klientui. Sąskaita neatidaroma.",
+      "provisional": "Preliminarūs taškai",
+      "recordedValue": "Užregistruota reikšmė: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Blogiausias vėlavimas per 12 mėnesių: 1 = 40 · 2 = 30 · 3 = 10 · daugiau nei 3 = 0",
+        "IDENTITY": "INE patikrinta vaizdo atpažinimu, MRZ ir RENAPO",
+        "INFORMATIVE": "Informacinis: neprideda taškų ir nestabdo etapo",
+        "LEGAL_DOCUMENTATION": "Steigimo aktas, įgaliojimai ir RPC. Tik juridiniams asmenims",
+        "PAYMENT_CAPACITY": "Įmoka ÷ (30 % pajamų − įsipareigojimai): mažiau nei 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · daugiau nei 89 % = 0",
+        "SAT": "Teigiama išvada = 5 · neigiama = 0",
+        "SYNTAGE": "10 = 15 · nuo 8 iki mažiau nei 10 = 10 · nuo 7 iki mažiau nei 8 = 5 · mažiau nei 7 = 0"
+      }
     },
     "staff": {
       "none": "Paskolų pareigūnas nepriskirtas.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "AML/CFT sprendimas",
       "onboardingApproval": "Registracijos patvirtinimas",
       "committeeDecision": "Komiteto sprendimas",
-      "auditTitle": "Kredito suteikimo audito istorija"
+      "auditTitle": "Kredito suteikimo audito istorija",
+      "emptyFilter": "Šio filtro neatitinka jokie įvykiai.",
+      "filters": {
+        "all": "Visi įvykiai",
+        "human": "Žmonių sprendimai",
+        "label": "Filtruoti laiko juostą",
+        "stage": "{{number}} etapas"
+      },
+      "historyTitle": "„Twenty CRM“ ir „Mifos X“ laiko juosta",
+      "more": "Rodyti senesnius įvykius",
+      "recordedEvent": "Užregistruotas įvykis"
     },
     "tracker": {
       "label": "Suteikimo procesas",
-      "viewing": "Pasirinktas etapas"
+      "viewing": "Pasirinktas etapas",
+      "days": "{{days}} d.",
+      "position": "{{number}} etapas iš {{total}} · {{stage}}",
+      "scoringDepartment": "Sistema ir suteikimo skyrius"
     },
     "unavailable": "Nepasiekiama",
     "unknownStage": "Neatpažintas etapas",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Paskolos išmokėjimas Mifos X sistemoje.",
         "RECOVERY": "Įmokos ir paskolos uždarymas Mifos X sistemoje."
       }
+    },
+    "alerts": {
+      "evaluation": "Laukiama vertinimo",
+      "label": "Punktai, kuriems reikia dėmesio",
+      "regulatory": "Trūksta reguliavimo informacijos",
+      "regulatoryNote": "Ko trūksta, žiūrėkite šios paraiškos reguliavimo taisyklėse.",
+      "secured": "Su jau gautais taškais rezultatas bus {{outcome}}, nesvarbu, kiek pridės laukiantys blokai.",
+      "staleNote": "„Twenty CRM“ duomenys senesni nei viena minutė ir galėjo pasikeisti."
+    },
+    "application": {
+      "idHash": "idHash (užmaskuotas)",
+      "previousLoan": "Ankstesnis kreditas",
+      "submittedOn": "Paraiškos data",
+      "type": "Paraiškos tipas",
+      "types": {
+        "NEW": "Naujas",
+        "RENEWAL": "Atnaujinimas",
+        "RESTRUCTURING": "Restruktūrizavimas"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Leido",
+      "blockWaits": "Šis blokas vertinamas pagal atnaujintą užklausą.",
+      "consultedOn": "Paskutinė užklausa",
+      "departmentAction": "Suteikimo skyrius turi leisti naują užklausą.",
+      "missingAuthorization": "Trūksta leidimo",
+      "missingConsultation": "Trūksta užklausos",
+      "officerAction": "{{officer}} turi leisti naują užklausą.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Paraiškos data nepateikta, todėl užklausos patikrinti negalima.",
+        "APPLICATION_TYPE_UNKNOWN": "Paraiškos tipas nepateiktas, todėl nežinoma, ar ši taisyklė taikoma.",
+        "AUTHORIZATION_NOT_RECORDED": "Užklausai nėra užregistruoto leidimo.",
+        "CONSULTED_BEFORE_APPLICATION": "Paskutinė užklausa ankstesnė nei ši paraiška.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Paskutinė užklausa priklauso kitai paraiškai.",
+        "NO_CONSULTATION": "Šiai paraiškai užklausų neužregistruota."
+      },
+      "rule": "Atnaujinimams ir restruktūrizavimams reikia kredito biuro užklausos, atliktos ir leistos po paraiškos pateikimo. Be jos paraiška nepereina į pasiūlymo etapą.",
+      "title": "Atnaujinta kredito biuro užklausa"
+    },
+    "fileIndex": {
+      "accessLog": "Peržiūrų istorija",
+      "audited": "Kai bylos rodyklę galima peržiūrėti, užregistruojamas jūsų naudotojas, vaidmuo ir laikas.",
+      "complete": "Šiai dienai pilna",
+      "counts": "Indeksuota {{indexed}} iš {{required}} privalomų dokumentų",
+      "custodian": "Saugotojas",
+      "description": "Kiekvieno šios paraiškos dokumento sistema, išorinis ID ir saugotojas. Čia nėra dokumentų ar asmens duomenų.",
+      "document": "Dokumentas",
+      "documents": {
+        "BUREAU_CONSULTATION": "Kredito biuro užklausa",
+        "IDENTIFICATION": "Oficialus tapatybės dokumentas",
+        "NATIVE_LOAN": "Kredito sąskaita „Mifos X“",
+        "PAYMENT_CAPACITY_ANALYSIS": "Mokėjimo pajėgumo analizė",
+        "PREVIOUS_LOAN": "Atnaujinamas arba restruktūrizuojamas kreditas",
+        "PROOF_OF_ADDRESS": "Adreso patvirtinimas",
+        "SAT_OPINION": "SAT atitikties išvada",
+        "SIGNED_CONTRACT": "Pasirašyta sutartis",
+        "TAX_CERTIFICATE": "Mokestinės padėties pažyma",
+        "VERIFICATION_VISIT": "Patikros vizitas arba nuotolinis įrodymas"
+      },
+      "error": "Bylos rodyklės atidaryti nepavyko. Bandykite dar kartą.",
+      "externalId": "Išorinis ID",
+      "forbidden": "Neturite leidimo atidaryti bylos rodyklės.",
+      "hide": "Uždaryti bylos rodyklę",
+      "loading": "Atidaroma bylos rodyklė...",
+      "missing": "Šiai dienai trūksta: {{count}}",
+      "open": "Atidaryti bylos rodyklę",
+      "repository": "Saugykla",
+      "statuses": {
+        "INDEXED": "Indeksuota",
+        "MISSING": "Trūksta",
+        "NOT_YET_REQUIRED": "Dar nereikalinga"
+      },
+      "system": "Sistema",
+      "title": "Bylos rodyklė",
+      "unavailable": "Bylos rodyklė šiame serveryje nepasiekiama.",
+      "unknown": "Šaltinio sistemos nepateikia šios paraiškos bylos, todėl jos patikrinti negalima.",
+      "unknownDocument": "Kitas dokumentas"
+    },
+    "projection": {
+      "guaranteed": "Užtikrinta: {{outcome}}",
+      "notFinal": "Tai prognozė, o ne galutinis balas.",
+      "paused": "Paraiška sustabdyta, todėl rezultatas neprognozuojamas.",
+      "pending": "Priklauso nuo",
+      "points": "Taškai: {{points}}",
+      "provisional": "Hipotetiniai: privalomas filtras dar neįvykdytas, todėl šie taškai neoficialūs.",
+      "scale": "Galimas balas nuo {{min}} iki {{max}} iš {{total}}",
+      "scenarios": "Laukiančių blokų scenarijai",
+      "title": "Prognozuojamas rezultatas",
+      "unavailable": "Serveris nepateikia šios paraiškos prognozės."
+    },
+    "regulatory": {
+      "blocksProposal": "Blokuoja pasiūlymą",
+      "blocksWon": "Blokuoja laimėjimą",
+      "c0441": {
+        "eventDate": "Kredito įvykio data",
+        "rule": "Komerciniai kreditai juridiniams asmenims, suteikti, atnaujinti ar restruktūrizuoti nuo {{date}}. Taškų neprideda; be visų duomenų paraiška nepasiekia laimėtos būsenos.",
+        "title": "C-0441 duomenys"
+      },
+      "incomplete": "Nepilna",
+      "microcredit": {
+        "rule": "Mikrokredito bylai reikia mokėjimo pajėgumo analizės, kredito biuro užklausos ir patikros vizito arba nuotolinio įrodymo pagal 4 Bis nuostatą.",
+        "title": "Mikrokredito byla"
+      },
+      "notYetApplicable": "Dar netaikoma",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Kreditas permokėtas ir klientui dar priklauso likutis.",
+        "BEFORE_EFFECTIVE_DATE": "Kredito įvykis ankstesnis nei taisyklės įsigaliojimas.",
+        "CREDIT_CLASS": "Tai ne komercinis kreditas.",
+        "CREDIT_CLASS_UNKNOWN": "Kredito klasifikacija nepateikta.",
+        "CUSTOMER_PROFILE": "Klientas nėra juridinis asmuo.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Kliento profilis nepateiktas.",
+        "DATA_INCOMPLETE": "Kliento C-0441 duomenys nepilni.",
+        "DATA_STATUS_UNKNOWN": "Nepateikta, ar C-0441 duomenys pilni.",
+        "EVENT_DATE_UNKNOWN": "Kredito įvykio data nepateikta.",
+        "LEGAL_HOLD_UNKNOWN": "Minimalus laikotarpis praėjo, bet nepateikta, ar galioja teisinis sulaikymas.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Nepateikta, ar tai mikrokreditas.",
+        "NO_CREDIT_GRANTED": "Kreditas nesuteiktas.",
+        "NO_LOAN": "Kredito „Mifos X“ sistemoje dar nėra.",
+        "OBLIGATIONS_OUTSTANDING": "Pagal kreditą dar yra neįvykdytų įsipareigojimų.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Šaltinio pateikta data ankstesnė nei teisinis minimumas, todėl taikomas minimumas.",
+        "TERMINATION_DATE_UNKNOWN": "„Mifos X“ neregistruoja, kada baigėsi įsipareigojimai.",
+        "WRITTEN_OFF": "Kreditas nurašytas, bet tai nenutraukia įsipareigojimų."
+      },
+      "retention": {
+        "active": "Saugoma",
+        "extension": "Pratęsimo priežastis",
+        "extensions": {
+          "AUDIT": "Auditas",
+          "LITIGATION": "Teisminis ginčas",
+          "PROCEEDING": "Procedūra"
+        },
+        "legalHold": "Aktyvus teisinis sulaikymas",
+        "notStarted": "Nepradėta",
+        "periodEnded": "Minimalus laikotarpis baigėsi",
+        "retainUntil": "Saugoti iki",
+        "rule": "Byla saugoma {{years}} metų pasibaigus kredito įsipareigojimams.",
+        "terminatedOn": "Įsipareigojimų pabaiga",
+        "title": "Bylos saugojimas"
+      },
+      "title": "Šios paraiškos reguliavimo taisyklės"
+    },
+    "stageRules": {
+      "attention": "Jokia paraiška neturėtų likti be dėmesio ilgiau nei 10 dienų.",
+      "commitments": "Jei įsipareigojimai siekia 30 % pajamų, paraiška sustabdoma ir klientui siūlomas taupymas arba investavimas.",
+      "complete": "Etapas baigiamas, kai įvykdyti visi privalomi filtrai ir 4 blokai turi taškų.",
+      "title": "3 etapo taisyklės"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Kredito biuras patikrintas",
+      "SCORE_EVALUATION": "Balo vertinimas",
+      "PROPOSAL": "Pasiūlymas",
+      "CONFIRMATION": "Patvirtinimas"
     }
   },
   "acquisition": {

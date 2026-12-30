@@ -935,7 +935,8 @@
       "evidenceReference": "Reference dokladu",
       "evidenceSource": "Zdroj dokladu",
       "lastUpdatedOn": "Naposledy aktualizováno",
-      "occurredOn": "Datum dokladu"
+      "occurredOn": "Datum dokladu",
+      "notRecorded": "Nezaznamenáno"
     },
     "actions": {
       "account": "Podrobnosti účtu",
@@ -1018,7 +1019,9 @@
         "stalled": "Uvízlé déle než {{days}} dní",
         "unknownAging": "{{count}} žádostí s neznámou dobou se nepočítá jako včasné.",
         "scoreDistribution": "Rozložení skóre",
-        "slaCompliance": "Dodržení SLA"
+        "slaCompliance": "Dodržení SLA",
+        "attentionNote": "{{within}} z {{measured}} žádostí mělo akci za posledních {{days}} dní",
+        "attentionRule": "Pravidlo pozornosti deseti dnů"
       },
       "loading": "Načítání přehledu poskytování úvěrů...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Musí být splněny, než může být fáze dokončena.",
       "noModel": "Server pro tuto fázi nepublikuje požadavky.",
       "none": "Pro tuto fázi nejsou hlášeny žádné nevyřízené povinné požadavky.",
-      "title": "Nevyřízené požadavky"
+      "title": "Nevyřízené požadavky",
+      "since": "od {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Čeká na povinné kontroly",
       "statementMonths": "Obdrženo {{received}} měsíců · požadováno {{required}}",
       "paused": "Žádost pozastavena",
-      "capacityPause": "Závazky tvoří nejméně 30 % příjmu."
+      "capacityPause": "Závazky tvoří nejméně 30 % příjmu.",
+      "blocks": "Hodnocené bloky",
+      "columns": {
+        "component": "Složka",
+        "evidence": "Pravidlo a důkaz",
+        "points": "Body",
+        "status": "Stav"
+      },
+      "filters": "Splněné povinné filtry",
+      "offerRecorded": "Dne {{date}} byla zaznamenána nabídka spoření nebo investice pro klienta. Neotevírá účet.",
+      "provisional": "Předběžné body",
+      "recordedValue": "Zaznamenaná hodnota: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Nejhorší prodlení za 12 měsíců: 1 = 40 · 2 = 30 · 3 = 10 · více než 3 = 0",
+        "IDENTITY": "INE ověřeno obrazem, MRZ a RENAPO",
+        "INFORMATIVE": "Informativní: nepřidává body a nezastavuje fázi",
+        "LEGAL_DOCUMENTATION": "Zakladatelská listina, plné moci a RPC. Pouze pro právnické osoby",
+        "PAYMENT_CAPACITY": "Splátka ÷ (30 % příjmu − závazky): méně než 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · více než 89 % = 0",
+        "SAT": "Kladné stanovisko = 5 · záporné = 0",
+        "SYNTAGE": "10 = 15 · 8 až méně než 10 = 10 · 7 až méně než 8 = 5 · méně než 7 = 0"
+      }
     },
     "staff": {
       "none": "Není přiřazen žádný úvěrový referent.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "Rozhodnutí AML/CFT",
       "onboardingApproval": "Schválení registrace",
       "committeeDecision": "Rozhodnutí výboru",
-      "auditTitle": "Časová osa auditu úvěrové žádosti"
+      "auditTitle": "Časová osa auditu úvěrové žádosti",
+      "emptyFilter": "Tomuto filtru neodpovídají žádné události.",
+      "filters": {
+        "all": "Všechny události",
+        "human": "Lidská rozhodnutí",
+        "label": "Filtrovat časovou osu",
+        "stage": "Fáze {{number}}"
+      },
+      "historyTitle": "Časová osa Twenty CRM a Mifos X",
+      "more": "Zobrazit starší události",
+      "recordedEvent": "Zaznamenaná událost"
     },
     "tracker": {
       "label": "Postup poskytnutí úvěru",
-      "viewing": "Vybraná fáze"
+      "viewing": "Vybraná fáze",
+      "days": "{{days}} d",
+      "position": "Fáze {{number}} z {{total}} · {{stage}}",
+      "scoringDepartment": "Systém a Originace"
     },
     "unavailable": "Není k dispozici",
     "unknownStage": "Nerozpoznaná fáze",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "Výplata úvěru v Mifos X.",
         "RECOVERY": "Splátky a uzavření úvěru v Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Hodnocení čeká",
+      "label": "Body vyžadující pozornost",
+      "regulatory": "Chybí regulatorní informace",
+      "regulatoryNote": "Co chybí, najdete v regulatorních pravidlech této žádosti.",
+      "secured": "S již získanými body bude výsledek {{outcome}} bez ohledu na to, kolik přidají zbývající bloky.",
+      "staleNote": "Data z Twenty CRM jsou starší než jedna minuta a mohla se změnit."
+    },
+    "application": {
+      "idHash": "idHash (maskovaný)",
+      "previousLoan": "Předchozí úvěr",
+      "submittedOn": "Datum žádosti",
+      "type": "Typ žádosti",
+      "types": {
+        "NEW": "Nový",
+        "RENEWAL": "Obnovení",
+        "RESTRUCTURING": "Restrukturalizace"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Schválil(a)",
+      "blockWaits": "Tento blok se hodnotí podle aktualizovaného dotazu.",
+      "consultedOn": "Poslední dotaz",
+      "departmentAction": "Originace musí schválit nový dotaz.",
+      "missingAuthorization": "Chybí schválení",
+      "missingConsultation": "Chybí dotaz",
+      "officerAction": "{{officer}} musí schválit nový dotaz.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Datum žádosti není hlášeno, dotaz proto nelze ověřit.",
+        "APPLICATION_TYPE_UNKNOWN": "Typ žádosti není hlášen, není proto známo, zda toto pravidlo platí.",
+        "AUTHORIZATION_NOT_RECORDED": "Dotaz nemá zaznamenané schválení.",
+        "CONSULTED_BEFORE_APPLICATION": "Poslední dotaz je starší než tato žádost.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Poslední dotaz patří k jiné žádosti.",
+        "NO_CONSULTATION": "Pro tuto žádost není zaznamenán žádný dotaz."
+      },
+      "rule": "Obnovení a restrukturalizace vyžadují dotaz do úvěrového registru provedený a schválený po podání žádosti. Bez něj žádost nepostoupí do fáze Nabídka.",
+      "title": "Aktualizovaný úvěrový registr"
+    },
+    "fileIndex": {
+      "accessLog": "Historie přístupů",
+      "audited": "Pokud lze index spisu zobrazit, zaznamená se váš uživatel, role a čas.",
+      "complete": "K dnešnímu dni úplné",
+      "counts": "Indexováno {{indexed}} z {{required}} povinných dokumentů",
+      "custodian": "Správce",
+      "description": "Systém, externí ID a správce každého dokumentu této žádosti. Neobsahuje dokumenty ani osobní údaje.",
+      "document": "Dokument",
+      "documents": {
+        "BUREAU_CONSULTATION": "Dotaz do úvěrového registru",
+        "IDENTIFICATION": "Úřední doklad totožnosti",
+        "NATIVE_LOAN": "Úvěrový účet v Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Analýza platební schopnosti",
+        "PREVIOUS_LOAN": "Úvěr k obnovení nebo restrukturalizaci",
+        "PROOF_OF_ADDRESS": "Doklad o adrese",
+        "SAT_OPINION": "Stanovisko SAT o shodě",
+        "SIGNED_CONTRACT": "Podepsaná smlouva",
+        "TAX_CERTIFICATE": "Potvrzení o daňové situaci",
+        "VERIFICATION_VISIT": "Ověřovací návštěva nebo důkaz na dálku"
+      },
+      "error": "Index spisu se nepodařilo otevřít. Zkuste to znovu.",
+      "externalId": "Externí ID",
+      "forbidden": "Nemáte oprávnění otevřít index spisu.",
+      "hide": "Zavřít index spisu",
+      "loading": "Otevírá se index spisu...",
+      "missing": "K dnešnímu dni chybí: {{count}}",
+      "open": "Otevřít index spisu",
+      "repository": "Úložiště",
+      "statuses": {
+        "INDEXED": "Indexováno",
+        "MISSING": "Chybí",
+        "NOT_YET_REQUIRED": "Zatím není vyžadováno"
+      },
+      "system": "Systém",
+      "title": "Index spisu",
+      "unavailable": "Index spisu není na tomto serveru k dispozici.",
+      "unknown": "Zdrojové systémy spis této žádosti nehlásí, nelze jej proto ověřit.",
+      "unknownDocument": "Jiný dokument"
+    },
+    "projection": {
+      "guaranteed": "Zajištěno: {{outcome}}",
+      "notFinal": "Jde o projekci, ne o konečné skóre.",
+      "paused": "Žádost je pozastavena, výsledek se proto neprojektuje.",
+      "pending": "Závisí na",
+      "points": "{{points}} bodů",
+      "provisional": "Hypotetické: povinný filtr stále čeká, tyto body proto nejsou oficiální.",
+      "scale": "Možné skóre od {{min}} do {{max}} z {{total}}",
+      "scenarios": "Scénáře čekajících bloků",
+      "title": "Projektovaný výsledek",
+      "unavailable": "Server pro tuto žádost nehlásí projekci."
+    },
+    "regulatory": {
+      "blocksProposal": "Blokuje Nabídku",
+      "blocksWon": "Blokuje Získáno",
+      "c0441": {
+        "eventDate": "Datum úvěrové události",
+        "rule": "Komerční úvěry právnickým osobám poskytnuté, obnovené nebo restrukturalizované od {{date}}. Nepřidává body; bez úplných údajů žádost nedosáhne stavu Získáno.",
+        "title": "Údaje C-0441"
+      },
+      "incomplete": "Neúplné",
+      "microcredit": {
+        "rule": "Spis mikroúvěru vyžaduje analýzu platební schopnosti, dotaz do úvěrového registru a ověřovací návštěvu nebo důkaz na dálku podle ustanovení 4 Bis.",
+        "title": "Spis mikroúvěru"
+      },
+      "notYetApplicable": "Zatím neplatí",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Úvěr je přeplacen a klientovi se ještě dluží zůstatek.",
+        "BEFORE_EFFECTIVE_DATE": "Úvěrová událost předchází účinnosti pravidla.",
+        "CREDIT_CLASS": "Nejde o komerční úvěr.",
+        "CREDIT_CLASS_UNKNOWN": "Klasifikace úvěru není hlášena.",
+        "CUSTOMER_PROFILE": "Klient není právnická osoba.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Profil klienta není hlášen.",
+        "DATA_INCOMPLETE": "Údaje C-0441 klienta nejsou úplné.",
+        "DATA_STATUS_UNKNOWN": "Není hlášeno, zda jsou údaje C-0441 úplné.",
+        "EVENT_DATE_UNKNOWN": "Datum úvěrové události není hlášeno.",
+        "LEGAL_HOLD_UNKNOWN": "Minimální lhůta uplynula, ale není hlášeno, zda platí právní blokace.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Není hlášeno, zda jde o mikroúvěr.",
+        "NO_CREDIT_GRANTED": "Úvěr nebyl poskytnut.",
+        "NO_LOAN": "Úvěr v Mifos X zatím neexistuje.",
+        "OBLIGATIONS_OUTSTANDING": "Z úvěru stále zbývají závazky k vyrovnání.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Datum hlášené zdrojem je dřívější než zákonné minimum, použije se proto minimum.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X nezaznamenává, kdy závazky skončily.",
+        "WRITTEN_OFF": "Úvěr byl odepsán, čímž závazky nekončí."
+      },
+      "retention": {
+        "active": "V úschově",
+        "extension": "Důvod prodloužení",
+        "extensions": {
+          "AUDIT": "Audit",
+          "LITIGATION": "Soudní spor",
+          "PROCEEDING": "Řízení"
+        },
+        "legalHold": "Aktivní právní blokace",
+        "notStarted": "Nezahájeno",
+        "periodEnded": "Minimální lhůta uplynula",
+        "retainUntil": "Uchovat do",
+        "rule": "Spis se uchovává {{years}} let po skončení závazků z úvěru.",
+        "terminatedOn": "Konec závazků",
+        "title": "Uchování spisu"
+      },
+      "title": "Regulatorní pravidla této žádosti"
+    },
+    "stageRules": {
+      "attention": "Žádná žádost by neměla zůstat bez pozornosti déle než 10 dní.",
+      "commitments": "Pokud závazky dosáhnou 30 % příjmu, žádost se pozastaví a klientovi se nabídne spoření nebo investice.",
+      "complete": "Fáze je dokončena, když jsou splněny všechny povinné filtry a 4 bloky mají body.",
+      "title": "Pravidla fáze 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Úvěrový registr prověřen",
+      "SCORE_EVALUATION": "Vyhodnocení skóre",
+      "PROPOSAL": "Návrh",
+      "CONFIRMATION": "Potvrzení"
     }
   },
   "acquisition": {

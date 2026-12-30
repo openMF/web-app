@@ -935,7 +935,8 @@
       "evidenceReference": "Referencia de evidencia",
       "evidenceSource": "Fuente de evidencia",
       "lastUpdatedOn": "Última actualización",
-      "occurredOn": "Fecha de evidencia"
+      "occurredOn": "Fecha de evidencia",
+      "notRecorded": "Sin registro"
     },
     "actions": {
       "account": "Detalles de la cuenta",
@@ -1018,7 +1019,9 @@
         "stalled": "Estancados por más de {{days}} días",
         "unknownAging": "{{count}} solicitudes con antigüedad desconocida no se cuentan como a tiempo.",
         "scoreDistribution": "Distribución de puntajes",
-        "slaCompliance": "Cumplimiento de SLA"
+        "slaCompliance": "Cumplimiento de SLA",
+        "attentionNote": "{{within}} de {{measured}} solicitudes tuvieron una acción en los últimos {{days}} días",
+        "attentionRule": "Regla de atención de diez días"
       },
       "loading": "Cargando tablero de originación...",
       "scoringBreakdown": {
@@ -1055,7 +1058,8 @@
       "blocking": "Deben completarse antes de que la etapa pueda finalizar.",
       "noModel": "El servidor no publica requisitos para esta etapa.",
       "none": "No se reportan requisitos obligatorios pendientes para esta etapa.",
-      "title": "Requisitos pendientes"
+      "title": "Requisitos pendientes",
+      "since": "desde {{date}}"
     },
     "scoring": {
       "components": {
@@ -1103,7 +1107,27 @@
       "filtersPending": "Filtros obligatorios pendientes",
       "statementMonths": "{{received}} meses recibidos · {{required}} requeridos",
       "paused": "Solicitud en pausa",
-      "capacityPause": "Los compromisos representan al menos el 30 % de los ingresos."
+      "capacityPause": "Los compromisos representan al menos el 30 % de los ingresos.",
+      "blocks": "Bloques evaluados",
+      "columns": {
+        "component": "Componente",
+        "evidence": "Regla y evidencia",
+        "points": "Puntos",
+        "status": "Estado"
+      },
+      "filters": "Filtros obligatorios cumplidos",
+      "offerRecorded": "Se registró una oferta de captación o inversión al cliente el {{date}}. No abre una cuenta.",
+      "provisional": "Puntos provisionales",
+      "recordedValue": "Valor registrado: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Peor atraso en 12 meses: 1 = 40 · 2 = 30 · 3 = 10 · más de 3 = 0",
+        "IDENTITY": "INE validada con visión, MRZ y RENAPO",
+        "INFORMATIVE": "Informativo: no suma puntos ni detiene la etapa",
+        "LEGAL_DOCUMENTATION": "Acta constitutiva, poderes y RPC. Solo para persona jurídica",
+        "PAYMENT_CAPACITY": "Pago ÷ (30 % de ingresos − compromisos): menos de 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · más de 89 % = 0",
+        "SAT": "Opinión positiva = 5 · negativa = 0",
+        "SYNTAGE": "10 = 15 · 8 a menos de 10 = 10 · 7 a menos de 8 = 5 · menos de 7 = 0"
+      }
     },
     "staff": {
       "none": "No hay un oficial de crédito asignado.",
@@ -1123,11 +1147,24 @@
       "amlDecision": "Decisión de LA/FT",
       "onboardingApproval": "Aprobación de incorporación",
       "committeeDecision": "Decisión del comité",
-      "auditTitle": "Línea de tiempo de originación"
+      "auditTitle": "Línea de tiempo de originación",
+      "emptyFilter": "Ningún evento coincide con este filtro.",
+      "filters": {
+        "all": "Todos los eventos",
+        "human": "Decisiones humanas",
+        "label": "Filtrar la línea de tiempo",
+        "stage": "Etapa {{number}}"
+      },
+      "historyTitle": "Línea de tiempo · Twenty CRM y Mifos X",
+      "more": "Mostrar eventos anteriores",
+      "recordedEvent": "Evento registrado"
     },
     "tracker": {
       "label": "Flujo de originación",
-      "viewing": "Etapa seleccionada"
+      "viewing": "Etapa seleccionada",
+      "days": "{{days}} d",
+      "position": "Etapa {{number}} de {{total}} · {{stage}}",
+      "scoringDepartment": "Sistema y Originación"
     },
     "unavailable": "No disponible",
     "unknownStage": "Etapa no reconocida",
@@ -1202,6 +1239,158 @@
         "DISBURSEMENT": "El desembolso del préstamo en Mifos X.",
         "RECOVERY": "Los pagos y el cierre del préstamo en Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Evaluación pendiente",
+      "label": "Puntos que requieren atención",
+      "regulatory": "Falta información regulatoria",
+      "regulatoryNote": "Consulta en las reglas regulatorias de esta solicitud qué falta.",
+      "secured": "Con los puntos ya obtenidos, el resultado será {{outcome}}, sin importar lo que sumen los bloques pendientes.",
+      "staleNote": "Los datos de Twenty CRM tienen más de un minuto y pueden haber cambiado."
+    },
+    "application": {
+      "idHash": "idHash (enmascarado)",
+      "previousLoan": "Crédito anterior",
+      "submittedOn": "Fecha de la solicitud",
+      "type": "Tipo de solicitud",
+      "types": {
+        "NEW": "Nuevo",
+        "RENEWAL": "Renovación",
+        "RESTRUCTURING": "Reestructuración"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Autorizada por",
+      "blockWaits": "Este bloque se evalúa con la consulta actualizada.",
+      "consultedOn": "Última consulta",
+      "departmentAction": "Originación debe autorizar una consulta nueva.",
+      "missingAuthorization": "Falta autorización",
+      "missingConsultation": "Falta consulta",
+      "officerAction": "{{officer}} debe autorizar una consulta nueva.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "No se reporta la fecha de la solicitud, por lo que no se puede verificar la consulta.",
+        "APPLICATION_TYPE_UNKNOWN": "No se reporta el tipo de solicitud, por lo que no se sabe si aplica esta regla.",
+        "AUTHORIZATION_NOT_RECORDED": "La consulta no tiene una autorización registrada.",
+        "CONSULTED_BEFORE_APPLICATION": "La última consulta es anterior a esta solicitud.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "La última consulta pertenece a otra solicitud.",
+        "NO_CONSULTATION": "No hay una consulta registrada para esta solicitud."
+      },
+      "rule": "Las renovaciones y reestructuraciones necesitan una consulta al Buró hecha y autorizada después de la solicitud. Sin ella, la solicitud no avanza a Propuesta.",
+      "title": "Buró actualizado"
+    },
+    "fileIndex": {
+      "accessLog": "Historial de consultas",
+      "audited": "Cuando el índice se puede consultar, se registran tu usuario, tu rol y la hora.",
+      "complete": "Completo a la fecha",
+      "counts": "{{indexed}} de {{required}} documentos obligatorios indexados",
+      "custodian": "Resguardo",
+      "description": "Sistema, ID externo y responsable de resguardo de cada documento de esta solicitud. No guarda documentos ni datos personales.",
+      "document": "Documento",
+      "documents": {
+        "BUREAU_CONSULTATION": "Consulta al Buró de Crédito",
+        "IDENTIFICATION": "Identificación oficial",
+        "NATIVE_LOAN": "Cuenta del crédito en Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Análisis de capacidad de pago",
+        "PREVIOUS_LOAN": "Crédito a renovar o reestructurar",
+        "PROOF_OF_ADDRESS": "Comprobante de domicilio",
+        "SAT_OPINION": "Opinión de cumplimiento del SAT",
+        "SIGNED_CONTRACT": "Contrato firmado",
+        "TAX_CERTIFICATE": "Constancia de situación fiscal",
+        "VERIFICATION_VISIT": "Visita de verificación o evidencia no presencial"
+      },
+      "error": "No se pudo abrir el índice del expediente. Inténtalo de nuevo.",
+      "externalId": "ID externo",
+      "forbidden": "No tienes permiso para abrir el índice del expediente.",
+      "hide": "Cerrar índice del expediente",
+      "loading": "Abriendo el índice del expediente...",
+      "missing": "Faltan a la fecha: {{count}}",
+      "open": "Abrir índice del expediente",
+      "repository": "Repositorio",
+      "statuses": {
+        "INDEXED": "Indexado",
+        "MISSING": "Falta",
+        "NOT_YET_REQUIRED": "Aún no se requiere"
+      },
+      "system": "Sistema",
+      "title": "Índice del expediente",
+      "unavailable": "El índice del expediente no está disponible en este servidor.",
+      "unknown": "Los sistemas de origen no reportan el expediente de esta solicitud, por lo que no se puede verificar.",
+      "unknownDocument": "Otro documento"
+    },
+    "projection": {
+      "guaranteed": "Resultado asegurado: {{outcome}}",
+      "notFinal": "Es una proyección, no el score final.",
+      "paused": "La solicitud está detenida, por lo que no se proyecta un resultado.",
+      "pending": "Depende de",
+      "points": "{{points}} puntos",
+      "provisional": "Hipotético: falta un filtro obligatorio, por lo que estos puntos no son oficiales.",
+      "scale": "Score posible de {{min}} a {{max}} de {{total}}",
+      "scenarios": "Escenarios de los bloques pendientes",
+      "title": "Resultado proyectado",
+      "unavailable": "El servidor no reporta una proyección para esta solicitud."
+    },
+    "regulatory": {
+      "blocksProposal": "Bloquea Propuesta",
+      "blocksWon": "Bloquea Ganado",
+      "c0441": {
+        "eventDate": "Fecha del evento del crédito",
+        "rule": "Crédito comercial a personas jurídicas otorgado, renovado o reestructurado desde el {{date}}. No suma puntos al score; sin datos completos, la solicitud no llega a Ganado.",
+        "title": "Datos C-0441"
+      },
+      "incomplete": "Incompleto",
+      "microcredit": {
+        "rule": "El expediente de un microcrédito lleva análisis de capacidad de pago, consulta al Buró de Crédito y visita de verificación o la evidencia no presencial de la disposición 4ª Bis.",
+        "title": "Expediente de microcrédito"
+      },
+      "notYetApplicable": "Aún no aplica",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "El crédito tiene un saldo a favor pendiente de devolver al cliente.",
+        "BEFORE_EFFECTIVE_DATE": "El evento del crédito es anterior a la entrada en vigor de la regla.",
+        "CREDIT_CLASS": "No es un crédito comercial.",
+        "CREDIT_CLASS_UNKNOWN": "No se reporta la clasificación del crédito.",
+        "CUSTOMER_PROFILE": "El cliente no es persona jurídica.",
+        "CUSTOMER_PROFILE_UNKNOWN": "No se reporta el perfil del cliente.",
+        "DATA_INCOMPLETE": "Los datos C-0441 del cliente no están completos.",
+        "DATA_STATUS_UNKNOWN": "No se reporta si los datos C-0441 están completos.",
+        "EVENT_DATE_UNKNOWN": "No se reporta la fecha del evento del crédito.",
+        "LEGAL_HOLD_UNKNOWN": "El plazo mínimo ya pasó, pero no se reporta si hay una retención legal activa.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "No se reporta si es un microcrédito.",
+        "NO_CREDIT_GRANTED": "No se otorgó un crédito.",
+        "NO_LOAN": "El crédito aún no existe en Mifos X.",
+        "OBLIGATIONS_OUTSTANDING": "El crédito aún tiene obligaciones por liquidar.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "La fecha que reporta el origen es anterior al mínimo legal, por lo que se usa el mínimo.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X no registra cuándo terminaron las obligaciones.",
+        "WRITTEN_OFF": "El crédito se castigó, lo que no termina las obligaciones."
+      },
+      "retention": {
+        "active": "En conservación",
+        "extension": "Motivo de la ampliación",
+        "extensions": {
+          "AUDIT": "Auditoría",
+          "LITIGATION": "Litigio",
+          "PROCEEDING": "Procedimiento"
+        },
+        "legalHold": "Retención legal activa",
+        "notStarted": "Sin iniciar",
+        "periodEnded": "Plazo mínimo concluido",
+        "retainUntil": "Conservar hasta",
+        "rule": "El expediente se conserva {{years}} años después de que terminan las obligaciones del crédito.",
+        "terminatedOn": "Fin de las obligaciones",
+        "title": "Conservación del expediente"
+      },
+      "title": "Reglas regulatorias de esta solicitud"
+    },
+    "stageRules": {
+      "attention": "Ninguna solicitud debe pasar más de 10 días sin atención.",
+      "commitments": "Si los compromisos llegan al 30 % de los ingresos, la solicitud se detiene y se invita al cliente a una oferta de captación o inversión.",
+      "complete": "La etapa se completa cuando se cumplen todos los filtros obligatorios y los 4 bloques tienen puntos.",
+      "title": "Reglas de la etapa 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Buró consultado",
+      "SCORE_EVALUATION": "Evaluación del score",
+      "PROPOSAL": "Propuesta",
+      "CONFIRMATION": "Confirmación"
     }
   },
   "acquisition": {
