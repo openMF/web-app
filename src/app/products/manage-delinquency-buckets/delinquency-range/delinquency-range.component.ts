@@ -6,91 +6,68 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+/** Angular Imports */
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS } from 'app/shared/list-page/list-page-format';
+import { ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { ProductsService } from '../../products.service';
+
+interface DelinquencyRange extends ListItem {
+  classification: string;
+  minimumAgeDays: number;
+  maximumAgeDays?: number;
+}
+
+/**
+ * Delinquency Ranges component.
+ */
 @Component({
   selector: 'mifosx-delinquency-range',
-  templateUrl: './delinquency-range.component.html',
-  styleUrls: ['./delinquency-range.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DelinquencyRangeComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class DelinquencyRangeComponent {
+  private productsService = inject(ProductsService);
 
-  delinquencyRangeData: any;
-  /** Columns to be displayed in delinquency range table. */
-  displayedColumns: string[] = [
-    'classification',
-    'minimumAgeDays',
-    'maximumAgeDays'
-  ];
-  /** Data source for delinquency range table. */
-  dataSource: MatTableDataSource<any>;
+  readonly config: ListPageConfig<DelinquencyRange> = {
+    title: 'labels.heading.Delinquency Ranges',
+    icon: 'clock',
+    load: () => this.productsService.getDelinquencyRanges(),
+    create: { label: 'labels.text.Create Delinquency Range', permission: 'CREATE_DELINQUENCY_RANGE' },
+    editPermission: 'UPDATE_DELINQUENCY_RANGE',
+    columns: [
+      { id: 'classification', label: 'labels.inputs.Classification', value: (range) => range.classification },
+      {
+        id: 'minimumAgeDays',
+        label: 'labels.inputs.Days From',
+        value: (range) => this.days(range.minimumAgeDays),
+        sortBy: (range) => range.minimumAgeDays
+      },
+      {
+        id: 'maximumAgeDays',
+        label: 'labels.inputs.Days Till',
+        value: (range) => this.days(range.maximumAgeDays),
+        // The last range has no end.
+        sortBy: (range) => range.maximumAgeDays ?? Infinity
+      }
+    ],
+    details: (range) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Days From', value: this.days(range.minimumAgeDays) },
+          { label: 'labels.inputs.Days Till', value: this.days(range.maximumAgeDays) }
+        ]
+      }
+    ]
+  };
 
-  /** Paginator for delinquency range table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for delinquency range table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  constructor() {
-    this.route.data.subscribe((data: { delinquencyRanges: any }) => {
-      this.delinquencyRangeData = data.delinquencyRanges;
-    });
-  }
-
-  ngOnInit(): void {
-    this.setDatasource();
-  }
-
-  /**
-   * Filters data in delinquency range table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for delinquency range table.
-   */
-  setDatasource() {
-    this.dataSource = new MatTableDataSource(this.delinquencyRangeData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  private days(value: number | null | undefined): string {
+    return value == null ? '' : String(value);
   }
 }

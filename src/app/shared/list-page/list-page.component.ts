@@ -11,19 +11,25 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   OnInit,
   ViewChild,
+  afterNextRender,
   computed,
   effect,
   inject,
   input,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
 import { MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPrefix } from '@angular/material/form-field';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -43,19 +49,26 @@ import {
   MatTableDataSource
 } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
+import { Params } from '@angular/router';
 
 /** rxjs Imports */
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, filter, switchMap } from 'rxjs/operators';
 
 /** Custom Imports */
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateService } from '@ngx-translate/core';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
+import { ExternalIdentifierComponent } from 'app/shared/external-identifier/external-identifier.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { matchesSearch } from './list-page-format';
-import { ListDetailSection, ListItem, ListPageConfig } from './list-page.model';
+import { ListBadge, ListDetailSection, ListItem, ListLink, ListPageConfig } from './list-page.model';
 
 /** How long to wait after typing before filtering the table. */
 export const SEARCH_DEBOUNCE_MS = 250;
+
+/** Where the details panel moves below the table, as in the stylesheet. */
+export const STACKED_LAYOUT_QUERY = '(max-width: 1100px)';
 
 /** Value of a filter that shows every item. */
 const ANY = '';
@@ -63,13 +76,23 @@ const ANY = '';
 interface ListCell {
   value: string;
   secondary: string;
-  badge: 'active' | 'inactive' | null;
+  badge: ListBadge | null;
+}
+
+/** A page of an item that the user can open from the list. */
+interface ListRowLink extends Omit<ListLink, 'path'> {
+  path: (string | number)[];
 }
 
 /** An item with what the page shows and searches, in the language of the page. */
 interface ListRow<T> {
   item: T;
   name: string;
+  /** Where its View page is. */
+  path: (string | number)[];
+  queryParams?: Params;
+  /** Its other pages, which are below its View page. */
+  links: ListRowLink[];
   cells: Record<string, ListCell>;
   details: ListDetailSection[];
   searchText: string;
@@ -87,6 +110,7 @@ interface ListRow<T> {
   styleUrls: ['./list-page.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    ExternalIdentifierComponent,
     FaIconComponent,
     MatCell,
     MatCellDef,
@@ -112,10 +136,20 @@ interface ListRow<T> {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListPageComponent<T extends ListItem> implements OnInit {
+  private breakpointObserver = inject(BreakpointObserver);
   private destroyRef = inject(DestroyRef);
+  private dialog = inject(MatDialog);
+  private injector = inject(Injector);
+  private pendingApproval = inject(PendingApprovalService);
   private translateService = inject(TranslateService);
 
   readonly config = input.required<ListPageConfig<T>>();
+
+  /** Parts of the page, for the tours that point at them. */
+  readonly createButton = viewChild.required<ElementRef<HTMLElement>>('createButton');
+  readonly toolbar = viewChild.required<ElementRef<HTMLElement>>('toolbar');
+  readonly table = viewChild.required<ElementRef<HTMLElement>>('table');
+  private readonly detailPanel = viewChild<ElementRef<HTMLElement>>('detailPanel');
 
   readonly any = ANY;
   readonly searchControl = new FormControl('', { nonNullable: true });
@@ -144,9 +178,7 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
   readonly selectedRow = computed(() => this.filtered().find((row) => row.item.id === this.selectedId()) ?? null);
 
   readonly displayedColumns = computed(() => [
-    ...this.config()
-      .columns.filter((column) => !column.hideWithDetails || !this.selectedRow())
-      .map((column) => column.id),
+    ...this.config().columns.map((column) => column.id),
     'actions'
   ]);
 
@@ -186,11 +218,16 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
   constructor() {
     effect(() => {
       this.dataSource.data = this.filtered();
-      this.paginator.firstPage();
       // Forgets an item that is hidden, so its details do not open again when the search or filters change.
       if (!untracked(this.selectedRow)) {
         this.selectedId.set(null);
       }
+    });
+    effect(() => {
+      // Loading the items again, after one is deleted, stays on the same page.
+      this.search();
+      this.filterValues();
+      this.paginator.firstPage();
     });
   }
 
@@ -230,8 +267,34 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
         },
         error: () => {
           // The error handler shows the error. The table offers to try again.
+          this.items.set([]);
           this.loading.set(false);
           this.failed.set(true);
+        }
+      });
+  }
+
+  /**
+   * Asks for confirmation, deletes an item and loads the list again.
+   * @param row Row of the item.
+   */
+  deleteItem(row: ListRow<T>): void {
+    const { label, run } = this.config().delete!;
+    this.dialog
+      .open(DeleteDialogComponent, {
+        data: { deleteContext: `${this.translateService.instant(label)} ${row.name}` }
+      })
+      .afterClosed()
+      .pipe(
+        // There is no response when the dialog is closed with Escape or by clicking outside it.
+        filter((response) => !!response?.delete),
+        switchMap(() => run(row.item)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response) => {
+        // An item that a checker still has to approve is not deleted yet.
+        if (!this.pendingApproval.handle(response)) {
+          this.fetchItems();
         }
       });
   }
@@ -252,11 +315,33 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
    * @param id ID of the item.
    */
   toggleDetails(id: number): void {
-    this.selectedId.set(this.selectedId() === id ? null : id);
+    if (this.selectedId() === id) {
+      this.selectedId.set(null);
+      return;
+    }
+    this.selectedId.set(id);
+    this.revealDetails();
   }
 
-  /** Hides the details panel. */
+  /** Brings the details panel into view where it is below the table, out of sight of the row that opened it. */
+  private revealDetails(): void {
+    if (!this.breakpointObserver.isMatched(STACKED_LAYOUT_QUERY)) {
+      return;
+    }
+    afterNextRender(() => this.detailPanel()?.nativeElement.scrollIntoView({ block: 'nearest' }), {
+      injector: this.injector
+    });
+  }
+
+  /**
+   * Hides the details panel, and moves the keyboard focus from its Close button back to the row of the item,
+   * or to the table when the row is on another page.
+   */
   closeDetails(): void {
+    const wrapper = this.table().nativeElement;
+    (
+      wrapper.querySelector<HTMLElement>('.list-page-row-selected') ?? wrapper.querySelector<HTMLElement>('table')
+    )?.focus();
     this.selectedId.set(null);
   }
 
@@ -276,7 +361,7 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
   }
 
   private toRow(item: T): ListRow<T> {
-    const { columns, details } = this.config();
+    const { columns, details, links, editPermission, canEdit, viewLink } = this.config();
     const cells: Record<string, ListCell> = {};
     for (const column of columns) {
       cells[column.id] = {
@@ -288,9 +373,23 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
     const sections = details(item)
       .map((section) => ({ ...section, items: section.items.filter((fact) => !!fact.value) }))
       .filter((section) => section.items.length > 0);
+    const { path, queryParams } = viewLink?.(item) ?? { path: [item.id] };
+    const itemLinks = [...(links ?? [])];
+    if (editPermission && (canEdit?.(item) ?? true)) {
+      itemLinks.push({ label: 'labels.buttons.Edit', icon: 'edit', path: 'edit', permission: editPermission });
+    }
     return {
       item,
       name: cells[columns[0].id].value,
+      path,
+      queryParams,
+      links: itemLinks.map((link) => ({
+        ...link,
+        path: [
+          ...path,
+          link.path
+        ]
+      })),
       cells,
       details: sections,
       searchText: [
@@ -298,6 +397,7 @@ export class ListPageComponent<T extends ListItem> implements OnInit {
           cell.value,
           cell.secondary
         ]),
+        ...columns.map((column) => column.searchBy?.(item)),
         ...sections.flatMap((section) => section.items.map((fact) => fact.value))
       ].join(' ')
     };

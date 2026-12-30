@@ -7,125 +7,103 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatTooltip } from '@angular/material/tooltip';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListBadge, ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { OrganizationService } from '../organization.service';
+
+interface AdhocQuery extends ListItem {
+  name: string;
+  query?: string;
+  tableName?: string;
+  email?: string;
+  reportRunFrequency?: number;
+  isActive: boolean;
+  createdBy?: string;
+}
+
+/** How often a query runs, by the ID that Fineract gives it. */
+const FREQUENCY_LABELS: Record<number, string> = {
+  1: 'labels.inputs.Daily',
+  2: 'labels.inputs.Weekly',
+  3: 'labels.inputs.Monthly',
+  4: 'labels.inputs.Yearly',
+  5: 'labels.inputs.Custom'
+};
 
 /**
  * Adhoc Query component.
  */
 @Component({
   selector: 'mifosx-adhoc-query',
-  templateUrl: './adhoc-query.component.html',
-  styleUrls: ['./adhoc-query.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatTooltip,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AdhocQueryComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private destroyRef = inject(DestroyRef);
+export class AdhocQueryComponent {
+  private organizationService = inject(OrganizationService);
+  private format = inject(ListPageFormat);
 
-  /** Adhoc Queries data. */
-  adhocQueriesData: any;
-  /** Columns to be displayed in adhoc queries table. */
-  displayedColumns: string[] = [
-    'name',
-    'query',
-    'tableName',
-    'email',
-    'reportRunFrequency',
-    'isActive',
-    'createdBy'
-  ];
-  /** Data source for adhoc queries table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for adhoc queries table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for adhoc queries table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the adhoc queries data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { adhocQueries: any }) => {
-      this.adhocQueriesData = data.adhocQueries;
-    });
-  }
-
-  /**
-   * Filters data in adhoc queries table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the adhoc queries table.
-   */
-  ngOnInit() {
-    this.setAdhocQueries();
-    this.setReportRunFrequency();
-  }
-
-  /**
-   * Sets report run frequency to its corresponding values
-   */
-  setReportRunFrequency() {
-    for (let i = 0; i < this.adhocQueriesData.length; i++) {
-      for (let j = 0; j < this.adhocQueriesData[i].reportRunFrequencies.length; j++) {
-        if (this.adhocQueriesData[i].reportRunFrequencies[j].id === this.adhocQueriesData[i].reportRunFrequency) {
-          this.adhocQueriesData[i].reportRunFrequency = this.adhocQueriesData[i].reportRunFrequencies[j].value;
-        }
+  readonly config: ListPageConfig<AdhocQuery> = {
+    title: 'labels.text.Adhoc Query',
+    icon: 'code',
+    load: () => this.organizationService.getAdhocQueries(),
+    create: { label: 'labels.buttons.Create AdHoc Query', permission: 'CREATE_ADHOC' },
+    editPermission: 'UPDATE_ADHOC',
+    columns: [
+      { id: 'name', label: 'labels.inputs.name', value: (adhocQuery) => adhocQuery.name },
+      {
+        id: 'query',
+        label: 'labels.inputs.SQL Query',
+        value: (adhocQuery) => adhocQuery.query ?? '',
+        hideWithDetails: true
+      },
+      { id: 'tableName', label: 'labels.inputs.Table Affected', value: (adhocQuery) => adhocQuery.tableName ?? '' },
+      {
+        id: 'email',
+        label: 'labels.inputs.Email',
+        value: (adhocQuery) => adhocQuery.email ?? '',
+        hideWithDetails: true
+      },
+      {
+        id: 'reportRunFrequency',
+        label: 'labels.inputs.Report Run Frequency',
+        value: (adhocQuery) => this.frequency(adhocQuery),
+        sortBy: (adhocQuery) => adhocQuery.reportRunFrequency ?? 0
+      },
+      this.format.statusColumn((adhocQuery) => this.status(adhocQuery)),
+      {
+        id: 'createdBy',
+        label: 'labels.inputs.Created By',
+        value: (adhocQuery) => adhocQuery.createdBy ?? '',
+        hideWithDetails: true
       }
-    }
+    ],
+    filters: [this.format.statusFilter((adhocQuery) => this.status(adhocQuery))],
+    details: (adhocQuery) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.SQL Query', value: adhocQuery.query },
+          { label: 'labels.inputs.Table Affected', value: adhocQuery.tableName },
+          { label: 'labels.inputs.Email', value: adhocQuery.email },
+          { label: 'labels.inputs.Report Run Frequency', value: this.frequency(adhocQuery) },
+          { label: 'labels.inputs.Created By', value: adhocQuery.createdBy }
+        ]
+      }
+    ]
+  };
+
+  private frequency(adhocQuery: AdhocQuery): string {
+    const label = FREQUENCY_LABELS[adhocQuery.reportRunFrequency ?? 0];
+    return label ? this.format.translate(label) : '';
   }
 
-  /**
-   * Initializes the data source, paginator and sorter for adhoc queries table.
-   */
-  setAdhocQueries() {
-    this.dataSource = new MatTableDataSource(this.adhocQueriesData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  private status(adhocQuery: AdhocQuery): ListBadge {
+    return adhocQuery.isActive ? 'active' : 'inactive';
   }
 }

@@ -7,104 +7,94 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatTooltip } from '@angular/material/tooltip';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat, dateTime } from 'app/shared/list-page/list-page-format';
+import { ListBadge, ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { SystemService } from '../system.service';
+
+interface Hook extends ListItem {
+  /** Name of its template. */
+  name: string;
+  displayName: string;
+  isActive: boolean;
+  createdAt?: string | number[];
+  updatedAt?: string | number[];
+  events?: { actionName: string; entityName: string }[];
+  config?: { fieldName: string; fieldValue: string }[];
+}
 
 /**
- * Manage Hooks Component.
+ * Manage Hooks component.
  */
 @Component({
   selector: 'mifosx-manage-hooks',
-  templateUrl: './manage-hooks.component.html',
-  styleUrls: ['./manage-hooks.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatTooltip,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ManageHooksComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class ManageHooksComponent {
+  private systemService = inject(SystemService);
+  private format = inject(ListPageFormat);
 
-  /** Hook data. */
-  hookData: any;
-  /** Columns to be displayed in manage hooks table. */
-  displayedColumns: string[] = [
-    'name',
-    'displayName',
-    'isActive'
-  ];
-  /** Data source for manage hooks table. */
-  dataSource: MatTableDataSource<any>;
+  readonly config: ListPageConfig<Hook> = {
+    title: 'labels.heading.Manage Hooks',
+    icon: 'anchor',
+    load: () => this.systemService.getHooks(),
+    create: { label: 'labels.buttons.Create Hook', permission: 'CREATE_HOOK' },
+    editPermission: 'UPDATE_HOOK',
+    columns: [
+      { id: 'displayName', label: 'labels.inputs.Hook Name', value: (hook) => hook.displayName },
+      { id: 'name', label: 'labels.inputs.Hook Template', value: (hook) => this.template(hook.name) },
+      {
+        id: 'updatedAt',
+        label: 'labels.inputs.Updated on',
+        value: (hook) => this.format.date(hook.updatedAt),
+        sortBy: (hook) => dateTime(hook.updatedAt)
+      },
+      this.format.statusColumn((hook) => this.status(hook))
+    ],
+    filters: [
+      {
+        id: 'name',
+        label: 'labels.inputs.Hook Template',
+        kind: 'select',
+        value: (hook) => hook.name,
+        optionLabel: (name) => this.template(name)
+      },
+      this.format.statusFilter((hook) => this.status(hook))
+    ],
+    // The configuration also has the token of the SMS provider, so only its harmless fields are shown.
+    details: (hook) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Hook Template', value: this.template(hook.name) },
+          { label: 'labels.inputs.Payload URL', value: this.field(hook, 'Payload URL') },
+          { label: 'labels.inputs.Content Type', value: this.field(hook, 'Content Type') },
+          { label: 'labels.inputs.Activation Date', value: this.format.date(hook.createdAt) },
+          { label: 'labels.inputs.Updated on', value: this.format.date(hook.updatedAt) },
+          {
+            label: 'labels.inputs.Events',
+            value: hook.events?.map((event) => `${event.actionName} - ${event.entityName}`).join(', ')
+          }
+        ]
+      }
+    ]
+  };
 
-  /** Paginator for manage hooks table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for manage hooks table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the hooks data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { hooks: any }) => {
-      this.hookData = data.hooks;
-    });
+  private template(name: string): string {
+    return this.format.translate(`labels.text.${name}`);
   }
 
-  /**
-   * Filters data in manage data tables table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+  private field(hook: Hook, fieldName: string): string | undefined {
+    return hook.config?.find((field) => field.fieldName === fieldName)?.fieldValue;
   }
 
-  /**
-   * Sets the manage hooks table.
-   */
-  ngOnInit() {
-    this.setHooks();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for manage hooks table.
-   */
-  setHooks() {
-    this.dataSource = new MatTableDataSource(this.hookData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  private status(hook: Hook): ListBadge {
+    return hook.isActive ? 'active' : 'inactive';
   }
 }

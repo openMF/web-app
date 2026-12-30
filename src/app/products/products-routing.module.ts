@@ -94,7 +94,6 @@ import { ChargesTemplateResolver } from './charges/charges-template.resolver';
 import { TransferFeeResolver } from './transfer-fees/transfer-fee.resolver';
 import { FixedDepositProductsResolver } from './fixed-deposit-products/fixed-deposit-products.resolver';
 import { FixedDepositProductsTemplateResolver } from './fixed-deposit-products/fixed-deposit-products-template.resolver';
-import { ProductsMixResolver } from './products-mix/products-mix.resolver';
 import { FloatingRatesResolver } from './floating-rates/floating-rates.resolver';
 import { LoanRatesComponent } from './loan-rates/loan-rates.component';
 import { LoanRateFormComponent } from './loan-rates/loan-rate-form/loan-rate-form.component';
@@ -107,7 +106,6 @@ import { TaxComponentResolver } from './manage-tax-components/tax-component.reso
 import { TaxComponentTemplateResolver } from './manage-tax-components/tax-component-template.resolver';
 import { EditChargeComponent } from './charges/edit-charge/edit-charge.component';
 import { TaxGroupResolver } from './manage-tax-groups/tax-group.resolver';
-import { DividendsResolver } from './share-products/dividends-share-product/dividends.resolver';
 import { RecurringDepositProductsTemplateResolver } from './recurring-deposit-products/recurring-deposit-products-template.resolver';
 import { EditRecurringDepositProductComponent } from './recurring-deposit-products/edit-recurring-deposit-product/edit-recurring-deposit-product.component';
 import { RecurringDepositProductAndTemplateResolver } from './recurring-deposit-products/edit-recurring-deposit-product/recurring-deposit-product-and-template.resolver';
@@ -151,14 +149,12 @@ import { ShareProductDatatablesResolver } from './share-products/share-product-d
 import { ShareProductDatatableResolver } from './share-products/share-product-datatable.resolver';
 import { GlobalConfigurationsResolver } from 'app/system/configurations/global-configurations-tab/global-configurations.resolver';
 import { BreachConfigurationComponent } from './loan-products/working-capital/breach-configuration/breach-configuration.component';
-import { BreachesResolver } from './loan-products/working-capital/breach-configuration/breaches.resolver';
 import { BreachResolver } from './loan-products/working-capital/breach-configuration/breach.resolver';
 import { ViewBreachConfigurationComponent } from './loan-products/working-capital/breach-configuration/view-breach-configuration/view-breach-configuration.component';
 import { CreateBreachConfigurationComponent } from './loan-products/working-capital/breach-configuration/create-breach-configuration/create-breach-configuration.component';
 import { BreachTemplateResolver } from './loan-products/working-capital/breach-configuration/breach-template.resolver';
 import { EditBreachConfigurationComponent } from './loan-products/working-capital/breach-configuration/edit-breach-configuration/edit-breach-configuration.component';
 import { NearBreachConfigurationComponent } from './loan-products/working-capital/near-breach-configuration/near-breach-configuration.component';
-import { NearBreachesResolver } from './loan-products/working-capital/near-breach-configuration/near-breaches.resolver';
 import { CreateNearBreachConfigurationComponent } from './loan-products/working-capital/near-breach-configuration/create-near-breach-configuration/create-near-breach-configuration.component';
 import { NearBreachTemplateResolver } from './loan-products/working-capital/near-breach-configuration/near-breach-template.resolver';
 import { ViewNearBreachConfigurationComponent } from './loan-products/working-capital/near-breach-configuration/view-near-breach-configuration/view-near-breach-configuration.component';
@@ -568,10 +564,7 @@ const routes: Routes = [
                   children: [
                     {
                       path: '',
-                      component: ShareProductsDividendsComponent,
-                      resolve: {
-                        dividends: DividendsResolver
-                      }
+                      component: ShareProductsDividendsComponent
                     },
                     {
                       path: 'create',
@@ -733,10 +726,7 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: DelinquencyRangeComponent,
-                  resolve: {
-                    delinquencyRanges: DelinquencyRangeComponentsResolver
-                  }
+                  component: DelinquencyRangeComponent
                 },
                 {
                   path: 'create',
@@ -963,10 +953,7 @@ const routes: Routes = [
             },
             {
               path: '',
-              component: ProductsMixComponent,
-              resolve: {
-                products: ProductsMixResolver
-              }
+              component: ProductsMixComponent
             },
             {
               path: ':id',
@@ -1036,10 +1023,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanRatesComponent,
-              resolve: {
-                loanRates: LoanRatesResolver
-              }
+              component: LoanRatesComponent
             },
             {
               path: 'create',
@@ -1163,10 +1147,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: BreachConfigurationComponent,
-              resolve: {
-                breaches: BreachesResolver
-              }
+              component: BreachConfigurationComponent
             },
             {
               path: 'create',
@@ -1206,10 +1187,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: NearBreachConfigurationComponent,
-              resolve: {
-                nearBreaches: NearBreachesResolver
-              }
+              component: NearBreachConfigurationComponent
             },
             {
               path: 'create',
@@ -1277,7 +1255,6 @@ const routes: Routes = [
     TransferFeeResolver,
     FixedDepositProductsResolver,
     FixedDepositProductsTemplateResolver,
-    ProductsMixResolver,
     ViewProductMixResolver,
     TaxComponentResolver,
     FloatingRateResolver,
@@ -1287,7 +1264,6 @@ const routes: Routes = [
     TaxComponentTemplateResolver,
     EditTaxComponentComponent,
     TaxGroupResolver,
-    DividendsResolver,
     RecurringDepositProductsTemplateResolver,
     RecurringDepositProductAndTemplateResolver,
     ViewDividendDataResolver,
@@ -1302,9 +1278,7 @@ const routes: Routes = [
     DelinquencyRangeComponentsResolver,
     DelinquencyBucketComponentsResolver,
     BreachTemplateResolver,
-    BreachesResolver,
     BreachResolver,
-    NearBreachesResolver,
     NearBreachResolver
   ]
 })

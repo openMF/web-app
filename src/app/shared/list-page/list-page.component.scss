@@ -14,6 +14,7 @@
 .list-page {
   --list-page-accent: var(--brand-primary-500, #1074b9);
   --list-page-active: #2e7d32;
+  --list-page-pending: #a15c00;
 
   padding: 24px 16px;
   color: var(--ds-text-1);
@@ -24,6 +25,7 @@
 :host-context(.dark-theme) .list-page {
   --list-page-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
   --list-page-active: #81c784;
+  --list-page-pending: #ffb74d;
 }
 
 // The lightened accent needs dark text on the selected chip.
@@ -73,6 +75,12 @@
 }
 
 .list-page-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.list-page-summary-description {
+  max-width: 800px;
   margin: 4px 0 0;
   color: var(--ds-text-2);
 }
@@ -199,6 +207,14 @@
   }
 }
 
+// Some columns make room for the details panel beside the table. They are hidden here because changing
+// the columns of the table would replace its rows, and the selected one would lose the focus.
+@media (width > 1100px) {
+  .list-page-table-compact .list-page-hide-with-details {
+    display: none;
+  }
+}
+
 .list-page-name-cell {
   min-width: 200px;
   overflow-wrap: anywhere;
@@ -225,6 +241,7 @@
 .list-page-actions-cell {
   width: 56px;
   text-align: end;
+  white-space: nowrap;
 
   button {
     --mat-icon-button-icon-size: 18px;
@@ -315,6 +332,11 @@
   --list-page-badge-bg: color-mix(in srgb, var(--list-page-active) 12%, transparent);
 }
 
+.list-page-badge-pending {
+  --list-page-badge-tone: var(--list-page-pending);
+  --list-page-badge-bg: color-mix(in srgb, var(--list-page-pending) 12%, transparent);
+}
+
 // ===== Details panel =====
 .list-page-detail {
   position: sticky;
@@ -373,8 +395,9 @@
   gap: 8px;
   margin-top: 24px;
 
+  // Buttons that do not fit move to the next line.
   button {
-    flex: 1;
+    flex: 1 0 auto;
   }
 }
 

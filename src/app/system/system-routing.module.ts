@@ -64,7 +64,6 @@ import { AboutUsComponent } from './about-us/about-us.component';
 import { ManageDashboardsComponent } from './manage-dashboards/manage-dashboards.component';
 
 /** Custom Resolvers */
-import { AccountNumberPreferencesResolver } from './account-number-preferences/account-number-preferences.resolver';
 import { AccountNumberPreferencesTemplateResolver } from './account-number-preferences/create-account-number-preference/account-number-preferences-template.resolver';
 import { AccountNumberPreferenceResolver } from './account-number-preferences/view-account-number-preference/account-number-preference.resolver';
 import { AuditTrailSearchTemplateResolver } from './audit-trails/audit-trail-search-template.resolver';
@@ -89,7 +88,6 @@ import { ManageDataTablesResolver } from './manage-data-tables/manage-data-table
 import { ManageExternalEventsComponent } from './manage-external-events/manage-external-events.component';
 import { ManageExternalEventsResolver } from './manage-external-events/manage-external-events.resolver';
 import { HooksTemplateResolver } from './manage-hooks/hooks-template.resolver';
-import { ManageHooksResolver } from './manage-hooks/manage-hooks.resolver';
 import { HookResolver } from './manage-hooks/view-hook/hook.resolver';
 import { ManageJobsComponent } from './manage-jobs/manage-jobs.component';
 import { EditSchedulerJobComponent } from './manage-jobs/scheduler-jobs/edit-scheduler-job/edit-scheduler-job.component';
@@ -321,10 +319,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: ManageHooksComponent,
-              resolve: {
-                hooks: ManageHooksResolver
-              }
+              component: ManageHooksComponent
             },
             {
               path: 'create',
@@ -525,10 +520,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: AccountNumberPreferencesComponent,
-              resolve: {
-                accountNumberPreferences: AccountNumberPreferencesResolver
-              }
+              component: AccountNumberPreferencesComponent
             },
             {
               path: 'create',
@@ -693,7 +685,6 @@ const routes: Routes = [
     CodeValuesResolver,
     ManageDataTablesResolver,
     DataTableResolver,
-    ManageHooksResolver,
     HookResolver,
     HooksTemplateResolver,
     RolesAndPermissionsResolver,
@@ -704,7 +695,6 @@ const routes: Routes = [
     EmailConfigurationResolver,
     SMSConfigurationResolver,
     NotificationConfigurationResolver,
-    AccountNumberPreferencesResolver,
     AccountNumberPreferencesTemplateResolver,
     AccountNumberPreferenceResolver,
     ReportsResolver,

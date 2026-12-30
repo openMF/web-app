@@ -19,7 +19,6 @@ import { ViewTemplateComponent } from './view-template/view-template.component';
 import { CreateEditComponent } from './create-edit-template/create-edit-template.component';
 
 /** Custom Resolvers */
-import { TemplatesResolver } from './common-resolvers/templates.resolver';
 import { TemplateResolver } from './common-resolvers/template.resolver';
 import { EditTemplateResolver } from './common-resolvers/edit-template.resolver';
 import { CreateTemplateResolver } from './common-resolvers/create-template.resolver';
@@ -33,10 +32,7 @@ const routes: Routes = [
       children: [
         {
           path: '',
-          component: TemplatesComponent,
-          resolve: {
-            templates: TemplatesResolver
-          }
+          component: TemplatesComponent
         },
         {
           path: 'create',
@@ -77,7 +73,6 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
   providers: [
-    TemplatesResolver,
     TemplateResolver,
     EditTemplateResolver,
     CreateTemplateResolver

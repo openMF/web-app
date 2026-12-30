@@ -7,89 +7,56 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow,
-  MatNoDataRow
-} from '@angular/material/table';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 /** Custom Imports */
-import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
-import { YesnoPipe } from 'app/pipes/yesno.pipe';
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListBadge, ListPageConfig } from 'app/shared/list-page/list-page.model';
 import { LoanRate } from 'app/shared/loan/loan-rates/loan-rate';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ProductsService } from '../products.service';
 
 /**
- * Loan rates component.
+ * Loan Rates component.
  */
 @Component({
   selector: 'mifosx-loan-rates',
-  templateUrl: './loan-rates.component.html',
-  styleUrl: './loan-rates.component.scss',
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatNoDataRow,
-    MatPaginator,
-    FormatNumberPipe,
-    YesnoPipe
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LoanRatesComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class LoanRatesComponent {
+  private productsService = inject(ProductsService);
+  private format = inject(ListPageFormat);
 
-  /** Columns to be displayed in loan rates table. */
-  displayedColumns: string[] = [
-    'name',
-    'percentage',
-    'active'
-  ];
-  /** Data source for loan rates table. */
-  dataSource = new MatTableDataSource<LoanRate>(this.route.snapshot.data['loanRates']);
+  readonly config: ListPageConfig<LoanRate> = {
+    title: 'labels.heading.Loan Rates',
+    description: 'labels.text.Loan rates usage',
+    icon: 'percent',
+    load: () => this.productsService.getLoanRates(),
+    create: { label: 'labels.buttons.Create Loan Rate', permission: 'CREATE_RATE' },
+    editPermission: 'UPDATE_RATE',
+    columns: [
+      { id: 'name', label: 'labels.inputs.Name', value: (rate) => rate.name },
+      {
+        id: 'percentage',
+        label: 'labels.inputs.Percentage',
+        value: (rate) => this.format.percent(rate.percentage),
+        sortBy: (rate) => Number(rate.percentage)
+      },
+      this.format.statusColumn((rate) => this.status(rate))
+    ],
+    filters: [this.format.statusFilter((rate) => this.status(rate))],
+    details: (rate) => [
+      {
+        title: 'labels.heading.Details',
+        items: [{ label: 'labels.inputs.Percentage', value: this.format.percent(rate.percentage) }]
+      }
+    ]
+  };
 
-  /** Paginator for loan rates table. */
-  @ViewChild(MatPaginator, { static: true }) paginator!: MatPaginator;
-  /** Sorter for loan rates table. */
-  @ViewChild(MatSort, { static: true }) sort!: MatSort;
-
-  ngOnInit(): void {
-    this.dataSource.filterPredicate = (rate, filter) => rate.name.toLowerCase().includes(filter);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * Filters the loan rates by name.
-   * @param filterValue Text to look for
-   */
-  applyFilter(filterValue: string): void {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+  private status(rate: LoanRate): ListBadge {
+    return rate.active ? 'active' : 'inactive';
   }
 }
