@@ -69,6 +69,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
   penalties: any[] = [];
   /** Selected penalty IDs */
   selectedPenalties: number[] = [];
+  /** Penalties whose waive Fineract already accepted, so pressing Submit again does not send them twice */
+  private waivedPenalties: number[] = [];
   /** Select all penalties checkbox */
   selectAllPenalties = false;
   /** Minimum Date allowed. */
@@ -490,9 +492,14 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
 
     if (this.loanProductService.isLoanProduct && this.isRepayment()) {
       // Waive penalties first if selected, then submit repayment
-      if (this.waivePenalties && this.selectedPenalties.length > 0) {
+      const penaltiesToWaive = this.waivePenalties
+        ? this.selectedPenalties.filter((penaltyId: number) => !this.waivedPenalties.includes(penaltyId))
+        : [];
+      if (penaltiesToWaive.length > 0) {
         this.penaltyManagementService
-          .waivePenalties(this.loanProductService.loanAccountPath, this.loanId, this.selectedPenalties)
+          .waivePenalties(this.loanProductService.loanAccountPath, this.loanId, penaltiesToWaive, (penaltyId: number) =>
+            this.waivedPenalties.push(penaltyId)
+          )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
