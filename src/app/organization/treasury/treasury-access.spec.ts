@@ -40,6 +40,8 @@ describe('treasury access', () => {
       '',
       'authorizations/',
       'authorizations/:authorizationId',
+      'exceptions/',
+      'exceptions/:authorizationId',
       'batches/:batchId'
     ]);
   });

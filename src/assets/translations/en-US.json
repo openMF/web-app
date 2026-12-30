@@ -14769,7 +14769,8 @@
     "description": "Follow the treasury batches of the day and review the ones that need your authorization.",
     "nav": {
       "dashboard": "Dashboard",
-      "inbox": "Authorization Inbox"
+      "inbox": "Authorization Inbox",
+      "exceptions": "Executive exceptions"
     },
     "filters": {
       "all": "All",
@@ -14811,7 +14812,9 @@
       "customer": "Customer",
       "clientNumber": "Client no. {{id}}",
       "loanNumber": "Loan no. {{id}}",
-      "destination": "Destination account"
+      "destination": "Destination account",
+      "exceededLimits": "Exceeded limits",
+      "exceptionReason": "Reason for the exception"
     },
     "errors": {
       "load": "The information could not be loaded.",
@@ -14971,17 +14974,23 @@
       "title": {
         "APPROVE": "Approve batch",
         "REFER": "Refer batch to an executive",
-        "REJECT": "Reject batch"
+        "REJECT": "Reject batch",
+        "APPROVE_EXCEPTION": "Approve the exception",
+        "REJECT_EXCEPTION": "Reject the exception"
       },
       "explanation": {
         "APPROVE": "You authorize this batch as checker. Nothing is sent to the bank now and no funds move.",
         "REFER": "This batch is over its limits. Your approval refers it to an executive, who takes the final decision. Nothing is sent to the bank now.",
-        "REJECT": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch."
+        "REJECT": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch.",
+        "APPROVE_EXCEPTION": "This is the third signature. It lets this one batch exceed the limits shown and leaves every limit as it is. Nothing is sent to a bank and no money moves now.",
+        "REJECT_EXCEPTION": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch."
       },
       "confirm": {
         "APPROVE": "Approve",
         "REFER": "Approve and refer",
-        "REJECT": "Reject"
+        "REJECT": "Reject",
+        "APPROVE_EXCEPTION": "Approve exception",
+        "REJECT_EXCEPTION": "Reject exception"
       },
       "done": {
         "AUTHORIZED": "The batch is authorized. Nothing has been sent to the bank.",
@@ -15126,7 +15135,9 @@
       "action": {
         "APPROVE": "Approve",
         "REFER": "Refer",
-        "REJECT": "Reject"
+        "REJECT": "Reject",
+        "APPROVE_EXCEPTION": "Approve",
+        "REJECT_EXCEPTION": "Reject"
       },
       "decision": {
         "APPROVED": "Approved",
@@ -15208,6 +15219,14 @@
         "FAILED": "Failed",
         "NOT_RUN": "Not executed"
       }
+    },
+    "exceptions": {
+      "empty": "No batch is waiting for an executive decision.",
+      "exceeded": "Limits this batch exceeds",
+      "excess": "Over the maximum",
+      "scope": "An exception covers only this batch, with exactly this content. It does not change any limit.",
+      "checkedByYou": "You signed this batch as checker, so another person has to decide about the exception.",
+      "notStated": "Not stated"
     }
   }
 }

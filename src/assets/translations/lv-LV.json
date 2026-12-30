@@ -14632,7 +14632,8 @@
     "description": "Sekojiet dienas kases pakotnēm un pārskatiet tās, kurām nepieciešama jūsu autorizācija.",
     "nav": {
       "dashboard": "Pārskats",
-      "inbox": "Autorizācijas iesūtne"
+      "inbox": "Autorizācijas iesūtne",
+      "exceptions": "Vadītāja izņēmumi"
     },
     "filters": {
       "all": "Visi",
@@ -14674,7 +14675,9 @@
       "customer": "Klients",
       "clientNumber": "Klients Nr. {{id}}",
       "loanNumber": "Aizdevums Nr. {{id}}",
-      "destination": "Mērķa konts"
+      "destination": "Mērķa konts",
+      "exceededLimits": "Pārsniegtie limiti",
+      "exceptionReason": "Izņēmuma iemesls"
     },
     "errors": {
       "load": "Informāciju neizdevās ielādēt.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "Apstiprināt pakotni",
         "REFER": "Nodot pakotni vadītājam",
-        "REJECT": "Noraidīt pakotni"
+        "REJECT": "Noraidīt pakotni",
+        "APPROVE_EXCEPTION": "Apstiprināt izņēmumu",
+        "REJECT_EXCEPTION": "Noraidīt izņēmumu"
       },
       "explanation": {
         "APPROVE": "Jūs autorizējat šo pakotni kā pārbaudītājs. Pašlaik bankai nekas netiek nosūtīts un līdzekļi netiek pārvietoti.",
         "REFER": "Šī pakotne pārsniedz limitus. Jūsu apstiprinājums to nodod vadītājam, kurš pieņem galīgo lēmumu. Pašlaik bankai nekas netiek nosūtīts.",
-        "REJECT": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni."
+        "REJECT": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni.",
+        "APPROVE_EXCEPTION": "Šis ir trešais paraksts. Tas ļauj tikai šai pakotnei pārsniegt norādītos limitus un visus limitus atstāj nemainītus. Tagad bankai nekas netiek nosūtīts un nauda netiek pārvietota.",
+        "REJECT_EXCEPTION": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni."
       },
       "confirm": {
         "APPROVE": "Apstiprināt",
         "REFER": "Apstiprināt un nodot",
-        "REJECT": "Noraidīt"
+        "REJECT": "Noraidīt",
+        "APPROVE_EXCEPTION": "Apstiprināt izņēmumu",
+        "REJECT_EXCEPTION": "Noraidīt izņēmumu"
       },
       "done": {
         "AUTHORIZED": "Pakotne ir autorizēta. Bankai nekas nav nosūtīts.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "Apstiprināt",
         "REFER": "Nodot",
-        "REJECT": "Noraidīt"
+        "REJECT": "Noraidīt",
+        "APPROVE_EXCEPTION": "Apstiprināt",
+        "REJECT_EXCEPTION": "Noraidīt"
       },
       "decision": {
         "APPROVED": "Apstiprināja",
@@ -15071,6 +15082,14 @@
         "FAILED": "Neizdevās",
         "NOT_RUN": "Nav izpildīts"
       }
+    },
+    "exceptions": {
+      "empty": "Neviena pakotne negaida vadītāja lēmumu.",
+      "exceeded": "Limiti, kurus šī pakotne pārsniedz",
+      "excess": "Virs maksimuma",
+      "scope": "Izņēmums attiecas tikai uz šo pakotni ar tieši šādu saturu. Tas nemaina nevienu limitu.",
+      "checkedByYou": "Šo pakotni jūs parakstījāt kā pārbaudītājs, tāpēc par izņēmumu jālemj citai personai.",
+      "notStated": "Nav norādīts"
     }
   }
 }

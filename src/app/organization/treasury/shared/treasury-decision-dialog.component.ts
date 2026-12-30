@@ -11,15 +11,17 @@ import { FormControl, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { AuthorizationRequest } from '../treasury.models';
-import { CheckerDecision, needsReason } from './treasury-decision';
+import { ExceededLimitsComponent } from '../exceptions/exceeded-limits.component';
+import { AuthorizationRequest, LimitEvaluation } from '../treasury.models';
+import { TreasuryDecision, isExecutive, isRejection, needsReason } from './treasury-decision';
 import { TreasuryLabelPipe } from './treasury-label.pipe';
 import { TreasuryMoneyPipe } from './treasury-money.pipe';
 import { TreasuryStatusComponent } from './treasury-status.component';
 
 export interface TreasuryDecisionDialogData {
-  action: CheckerDecision;
+  action: TreasuryDecision;
   request: AuthorizationRequest;
+  limits: LimitEvaluation[];
 }
 
 export interface TreasuryDecisionDialogResult {
@@ -33,6 +35,7 @@ export interface TreasuryDecisionDialogResult {
   styleUrls: ['./treasury-decision-dialog.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    ExceededLimitsComponent,
     MatDialogModule,
     TreasuryLabelPipe,
     TreasuryMoneyPipe,
@@ -46,14 +49,17 @@ export class TreasuryDecisionDialogComponent {
     inject<MatDialogRef<TreasuryDecisionDialogComponent, TreasuryDecisionDialogResult>>(MatDialogRef);
 
   readonly maxLength = 1000;
+  readonly rejects = isRejection(this.data.action);
+  readonly executive = isExecutive(this.data.action);
   readonly reasonRequired = needsReason(this.data.action, this.data.request);
   readonly reason = new FormControl('', {
     nonNullable: true,
     validators: [
       Validators.maxLength(this.maxLength),
+      // Something has to be left of a required reason once `confirm` has taken the control characters out.
       ...(this.reasonRequired ? [
             Validators.required,
-            Validators.pattern(/\S/)
+            Validators.pattern(/[^\s\p{Cc}]/u)
           ] : [])
     ]
   });

@@ -14632,7 +14632,8 @@
     "description": "Segui i lotti di tesoreria della giornata ed esamina quelli che richiedono la tua autorizzazione.",
     "nav": {
       "dashboard": "Pannello",
-      "inbox": "Posta autorizzazioni"
+      "inbox": "Posta autorizzazioni",
+      "exceptions": "Eccezioni esecutive"
     },
     "filters": {
       "all": "Tutti",
@@ -14674,7 +14675,9 @@
       "customer": "Cliente",
       "clientNumber": "Cliente n. {{id}}",
       "loanNumber": "Prestito n. {{id}}",
-      "destination": "Conto di destinazione"
+      "destination": "Conto di destinazione",
+      "exceededLimits": "Limiti superati",
+      "exceptionReason": "Motivo dell’eccezione"
     },
     "errors": {
       "load": "Impossibile caricare le informazioni.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "Approva lotto",
         "REFER": "Inoltra lotto a un dirigente",
-        "REJECT": "Rifiuta lotto"
+        "REJECT": "Rifiuta lotto",
+        "APPROVE_EXCEPTION": "Approva l’eccezione",
+        "REJECT_EXCEPTION": "Rifiuta l’eccezione"
       },
       "explanation": {
         "APPROVE": "Autorizzi questo lotto come controllore. Ora non viene inviato nulla alla banca e nessun fondo viene spostato.",
         "REFER": "Questo lotto supera i limiti. La tua approvazione lo inoltra a un dirigente, che prende la decisione finale. Ora non viene inviato nulla alla banca.",
-        "REJECT": "Il lotto viene annullato e le sue transazioni vengono liberate, così il preparatore può correggerle e inviare un nuovo lotto."
+        "REJECT": "Il lotto viene annullato e le sue transazioni vengono liberate, così il preparatore può correggerle e inviare un nuovo lotto.",
+        "APPROVE_EXCEPTION": "Questa è la terza firma. Consente solo a questo lotto di superare i limiti indicati e lascia invariati tutti i limiti. Ora non viene inviato nulla a una banca e non si muove denaro.",
+        "REJECT_EXCEPTION": "Il lotto viene annullato e le sue transazioni vengono liberate, così il preparatore può correggerle e inviare un nuovo lotto."
       },
       "confirm": {
         "APPROVE": "Approva",
         "REFER": "Approva e inoltra",
-        "REJECT": "Rifiuta"
+        "REJECT": "Rifiuta",
+        "APPROVE_EXCEPTION": "Approva eccezione",
+        "REJECT_EXCEPTION": "Rifiuta eccezione"
       },
       "done": {
         "AUTHORIZED": "Il lotto è autorizzato. Nulla è stato inviato alla banca.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "Approva",
         "REFER": "Inoltra",
-        "REJECT": "Rifiuta"
+        "REJECT": "Rifiuta",
+        "APPROVE_EXCEPTION": "Approva",
+        "REJECT_EXCEPTION": "Rifiuta"
       },
       "decision": {
         "APPROVED": "Approvato",
@@ -15071,6 +15082,14 @@
         "FAILED": "Non riuscito",
         "NOT_RUN": "Non eseguito"
       }
+    },
+    "exceptions": {
+      "empty": "Nessun lotto è in attesa della decisione di un dirigente.",
+      "exceeded": "Limiti superati da questo lotto",
+      "excess": "Oltre il massimo",
+      "scope": "Un’eccezione copre solo questo lotto, con esattamente questo contenuto. Non modifica alcun limite.",
+      "checkedByYou": "Hai firmato questo lotto come controllore, quindi un’altra persona deve decidere sull’eccezione.",
+      "notStated": "Non definito"
     }
   }
 }

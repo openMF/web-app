@@ -14632,7 +14632,8 @@
     "description": "당일 자금 배치를 확인하고 승인이 필요한 배치를 검토하세요.",
     "nav": {
       "dashboard": "대시보드",
-      "inbox": "승인함"
+      "inbox": "승인함",
+      "exceptions": "임원 예외 승인"
     },
     "filters": {
       "all": "전체",
@@ -14674,7 +14675,9 @@
       "customer": "고객",
       "clientNumber": "고객 번호 {{id}}",
       "loanNumber": "대출 번호 {{id}}",
-      "destination": "수취 계좌"
+      "destination": "수취 계좌",
+      "exceededLimits": "초과한 한도",
+      "exceptionReason": "예외 사유"
     },
     "errors": {
       "load": "정보를 불러올 수 없습니다.",
@@ -14834,17 +14837,23 @@
       "title": {
         "APPROVE": "배치 승인",
         "REFER": "배치를 임원에게 회부",
-        "REJECT": "배치 거부"
+        "REJECT": "배치 거부",
+        "APPROVE_EXCEPTION": "예외 승인",
+        "REJECT_EXCEPTION": "예외 거부"
       },
       "explanation": {
         "APPROVE": "검토자로서 이 배치를 승인합니다. 지금 은행으로 전송되는 것은 없으며 자금도 이동하지 않습니다.",
         "REFER": "이 배치는 한도를 초과했습니다. 승인하면 최종 결정을 내리는 임원에게 회부됩니다. 지금 은행으로 전송되는 것은 없습니다.",
-        "REJECT": "배치가 취소되고 거래가 해제되어 작성자가 수정한 뒤 새 배치를 제출할 수 있습니다."
+        "REJECT": "배치가 취소되고 거래가 해제되어 작성자가 수정한 뒤 새 배치를 제출할 수 있습니다.",
+        "APPROVE_EXCEPTION": "세 번째 서명입니다. 이 배치만 표시된 한도를 초과하도록 허용하며 모든 한도는 그대로 유지됩니다. 지금 은행으로 전송되는 것은 없으며 자금도 이동하지 않습니다.",
+        "REJECT_EXCEPTION": "배치가 취소되고 거래가 해제되어 작성자가 수정한 뒤 새 배치를 제출할 수 있습니다."
       },
       "confirm": {
         "APPROVE": "승인",
         "REFER": "승인 및 회부",
-        "REJECT": "거부"
+        "REJECT": "거부",
+        "APPROVE_EXCEPTION": "예외 승인",
+        "REJECT_EXCEPTION": "예외 거부"
       },
       "done": {
         "AUTHORIZED": "배치가 승인되었습니다. 은행으로 전송된 것은 없습니다.",
@@ -14989,7 +14998,9 @@
       "action": {
         "APPROVE": "승인",
         "REFER": "회부",
-        "REJECT": "거부"
+        "REJECT": "거부",
+        "APPROVE_EXCEPTION": "승인",
+        "REJECT_EXCEPTION": "거부"
       },
       "decision": {
         "APPROVED": "승인",
@@ -15071,6 +15082,14 @@
         "FAILED": "실패",
         "NOT_RUN": "실행되지 않음"
       }
+    },
+    "exceptions": {
+      "empty": "임원의 결정을 기다리는 배치가 없습니다.",
+      "exceeded": "이 배치가 초과한 한도",
+      "excess": "최대치 초과분",
+      "scope": "예외는 정확히 이 내용의 이 배치에만 적용되며, 어떤 한도도 변경하지 않습니다.",
+      "checkedByYou": "본인이 검토자로 서명한 배치이므로 예외는 다른 사람이 결정해야 합니다.",
+      "notStated": "지정되지 않음"
     }
   }
 }

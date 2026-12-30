@@ -250,12 +250,15 @@ export class TreasuryDashboardComponent {
     this.table.connect(this.filters);
     this.loadStatus();
     effect(() => {
-      if (this.headOffice()) {
-        untracked(() => {
+      const headOffice = this.headOffice();
+      untracked(() => {
+        if (headOffice) {
           this.day.load(this.api.getLatestDay());
           this.runs.load(this.api.getRuns(RECENT_RUNS));
-        });
-      }
+        } else if (headOffice === false) {
+          this.refreshBranch();
+        }
+      });
     });
     effect(() => {
       this.table.state();
@@ -279,6 +282,8 @@ export class TreasuryDashboardComponent {
       this.day.refresh(this.api.getLatestDay());
       this.runs.refresh(this.api.getRuns(RECENT_RUNS));
       this.batches.refresh(this.batchPage(), (error) => this.batchesLoaded(error));
+    } else if (this.headOffice() === false) {
+      this.refreshBranch();
     }
   }
 
@@ -300,7 +305,6 @@ export class TreasuryDashboardComponent {
     this.status.refresh(this.api.getProcessingStatus(), (error) => {
       if (treasuryErrorCode(error) === 'head.office.required') {
         this.headOffice.set(false);
-        this.branch.refresh(this.branchRequests(), (failure) => this.markUpdated(failure));
         return;
       }
       if (!error || this.headOffice() === null) {
@@ -308,6 +312,11 @@ export class TreasuryDashboardComponent {
       }
       this.markUpdated(error);
     });
+  }
+
+  /** Does not wait for the status, which such a user may not see and whose failure is not shown to them. */
+  private refreshBranch(): void {
+    this.branch.refresh(this.branchRequests(), (error) => this.markUpdated(error));
   }
 
   private markUpdated(error: unknown): void {
