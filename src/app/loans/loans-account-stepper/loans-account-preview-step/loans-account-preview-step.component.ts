@@ -41,6 +41,7 @@ import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { SemiMonthlyDayPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
 import { isSemiMonthly } from 'app/shared/loan/semi-monthly/semi-monthly';
+import { monthEndDueDateLabel } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
@@ -96,6 +97,7 @@ import {
 export class LoansAccountPreviewStepComponent extends LoanProductBaseComponent implements OnChanges {
   /** Semi-monthly due days are only shown for that frequency; other products/loans may keep stale ones. */
   readonly isSemiMonthly = isSemiMonthly;
+  readonly monthEndDueDateLabel = monthEndDueDateLabel;
 
   /** Loans Account Template */
   @Input() loansAccountTemplate: any;

@@ -308,6 +308,13 @@
       </div>
     }
 
+    @if (monthEndDueDateLabel(loansAccount); as strategy) {
+      <div class="flex-fill">
+        <span class="flex-30">{{ 'labels.inputs.Due date in shorter months' | translate }}:</span>
+        <span class="flex-60">{{ strategy | translateKey: 'catalogs' }}</span>
+      </div>
+    }
+
     @if (productEnableDownPayment) {
       <div class="flex-fill">
         <span class="flex-30">{{ 'labels.inputs.Enable Down Payments' | translate }}:</span>

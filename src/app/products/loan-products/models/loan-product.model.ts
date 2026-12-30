@@ -67,6 +67,8 @@ export interface LoanProduct {
   firstRepaymentDayOfMonth?: number;
   /** Second due day (2–31, after the first) of a semi-monthly product; 31 means the last day of the month. */
   secondRepaymentDayOfMonth?: number;
+  /** Where a monthly due date goes when the month does not have its day. */
+  monthEndDueDateStrategy?: StringEnumOptionData;
   minimumDaysBetweenDisbursalAndFirstRepayment?: number;
   interestRatePerPeriod: number;
   minInterestRatePerPeriod?: number;

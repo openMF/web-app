@@ -42,7 +42,7 @@ const CLIENT_PRODUCT_TEMPLATE: any = {
 describe('LoansAccountPreviewStepComponent', () => {
   let fixture: ComponentFixture<LoansAccountPreviewStepComponent>;
 
-  function render(productTemplate: any): HTMLElement {
+  function render(productTemplate: any, terms: Record<string, unknown> = {}): HTMLElement {
     TestBed.configureTestingModule({
       imports: [
         LoansAccountPreviewStepComponent,
@@ -65,7 +65,12 @@ describe('LoansAccountPreviewStepComponent', () => {
     fixture = TestBed.createComponent(LoansAccountPreviewStepComponent);
     fixture.componentRef.setInput('loansAccountTemplate', {});
     fixture.componentRef.setInput('loansAccountProductTemplate', productTemplate);
-    fixture.componentRef.setInput('loansAccount', { productId: 'GL', charges: [], originators: [] });
+    fixture.componentRef.setInput('loansAccount', {
+      productId: 'GL',
+      charges: [],
+      originators: [],
+      ...terms
+    });
     fixture.componentRef.setInput('loanProductsBasicDetails', []);
     fixture.detectChanges();
     return fixture.nativeElement;
@@ -83,5 +88,16 @@ describe('LoansAccountPreviewStepComponent', () => {
     const clientRow = element.querySelector('[data-testid="client-row"]');
     expect(clientRow?.textContent).toContain('Jane Doe');
     expect(element.querySelector('[data-testid="group-row"]')).toBeNull();
+  });
+
+  it('shows where a due date goes in shorter months, for a loan that has the choice', () => {
+    const terms = { repaymentFrequencyType: 2, monthEndDueDateStrategy: 'FIRST_DAY_OF_NEXT_MONTH' };
+    const element = render(CLIENT_PRODUCT_TEMPLATE, terms);
+    expect(element.textContent).toContain('labels.inputs.Due date in shorter months');
+    expect(element.textContent).toContain('labels.catalogs.First day of next month');
+
+    fixture.componentRef.setInput('loansAccount', { productId: 'GL', charges: [], repaymentFrequencyType: 1 });
+    fixture.detectChanges();
+    expect(element.textContent).not.toContain('labels.inputs.Due date in shorter months');
   });
 });
