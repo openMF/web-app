@@ -8,7 +8,7 @@
 
 import { Injectable } from '@angular/core';
 
-/** One sheet reduced to display strings, already clipped to the preview caps. */
+/** One sheet reduced to display strings, already clipped to the limits. */
 export interface SpreadsheetSheet {
   name: string;
   rows: string[][];
@@ -32,6 +32,14 @@ export interface SpreadsheetPreview {
 export const MAX_PREVIEW_ROWS = 200;
 export const MAX_PREVIEW_COLUMNS = 50;
 
+/** How much of each sheet is read. */
+export interface SpreadsheetLimits {
+  rows: number;
+  columns: number;
+}
+
+const PREVIEW_LIMITS: SpreadsheetLimits = { rows: MAX_PREVIEW_ROWS, columns: MAX_PREVIEW_COLUMNS };
+
 /** Relationship types that point at comment parts, matched against the type URL the reader parses. */
 const COMMENT_RELATIONSHIP_TYPE = /\/(?:comments|vmlDrawing)$/i;
 
@@ -45,12 +53,14 @@ export class SpreadsheetPreviewService {
    * CSV is parsed here rather than handed to the workbook reader: it is a text format, so parsing
    * it directly avoids pulling the (large) xlsx reader into the page for a file that does not need
    * it.
+   *
+   * Sheets are clipped to the preview caps, unless the caller works with the data and passes its own.
    */
-  async load(blob: Blob, fileName?: string): Promise<SpreadsheetPreview> {
+  async load(blob: Blob, fileName?: string, limits: SpreadsheetLimits = PREVIEW_LIMITS): Promise<SpreadsheetPreview> {
     if (this.isCsv(blob, fileName)) {
-      return this.fromCsv(await blob.text());
+      return this.fromCsv(await blob.text(), limits);
     }
-    return this.fromWorkbook(await blob.arrayBuffer());
+    return this.fromWorkbook(await blob.arrayBuffer(), limits);
   }
 
   private isCsv(blob: Blob, fileName?: string): boolean {
@@ -64,8 +74,8 @@ export class SpreadsheetPreviewService {
     return (blob.type || '').toLowerCase().includes('csv');
   }
 
-  private fromCsv(text: string): SpreadsheetPreview {
-    const sheet = this.toSheet('CSV', this.parseCsv(text));
+  private fromCsv(text: string, limits: SpreadsheetLimits): SpreadsheetPreview {
+    const sheet = this.toSheet('CSV', this.parseCsv(text), limits);
     return { sheets: [sheet], truncated: sheet.hiddenRows > 0 || sheet.hiddenColumns > 0 };
   }
 
@@ -74,7 +84,7 @@ export class SpreadsheetPreviewService {
    * most visits to a documents tab never open a spreadsheet, so it must not sit in the page's
    * initial payload.
    */
-  private async fromWorkbook(buffer: ArrayBuffer): Promise<SpreadsheetPreview> {
+  private async fromWorkbook(buffer: ArrayBuffer, limits: SpreadsheetLimits): Promise<SpreadsheetPreview> {
     const module: any = await import('exceljs');
     const excel = module?.Workbook ? module : module?.default;
     if (!excel?.Workbook) {
@@ -85,7 +95,7 @@ export class SpreadsheetPreviewService {
     await this.loadTolerantly(workbook, buffer);
 
     const sheets = (workbook.worksheets || []).map((worksheet: any) =>
-      this.toSheet(worksheet.name, this.readWorksheetRows(worksheet))
+      this.toSheet(worksheet.name, this.readWorksheetRows(worksheet, limits), limits)
     );
     return {
       sheets,
@@ -136,13 +146,14 @@ export class SpreadsheetPreviewService {
     });
   }
 
-  private readWorksheetRows(worksheet: any): string[][] {
+  private readWorksheetRows(worksheet: any, limits: SpreadsheetLimits): string[][] {
     const rows: string[][] = [];
     // `rowCount` counts trailing empty rows too, so read one past the cap and let toSheet() decide
     // what was really clipped.
-    const lastRow = Math.min(worksheet.rowCount || 0, MAX_PREVIEW_ROWS + 1);
+    const lastRow = Math.min(worksheet.rowCount || 0, limits.rows + 1);
     for (let rowNumber = 1; rowNumber <= lastRow; rowNumber++) {
-      const row = worksheet.getRow(rowNumber);
+      // Unlike `getRow`, this does not create the rows that are missing.
+      const row = worksheet.findRow(rowNumber);
       // exceljs indexes `values` from 1, leaving a hole at 0 that must not become a leading column.
       const values: any[] = Array.isArray(row?.values) ? row.values.slice(1) : [];
       rows.push(values.map((value) => this.cellText(value)));
@@ -183,15 +194,15 @@ export class SpreadsheetPreviewService {
     return String(value);
   }
 
-  /** Clip a grid to the preview caps, dropping the empty rows that trail most sheets. */
-  private toSheet(name: string, rows: string[][]): SpreadsheetSheet {
+  /** Clip a grid to the limits, dropping the empty rows that trail most sheets. */
+  private toSheet(name: string, rows: string[][], limits: SpreadsheetLimits): SpreadsheetSheet {
     const populated = this.dropTrailingEmptyRows(rows);
     const totalColumns = populated.reduce((widest, row) => Math.max(widest, row.length), 0);
     return {
       name: name || '',
-      rows: populated.slice(0, MAX_PREVIEW_ROWS).map((row) => row.slice(0, MAX_PREVIEW_COLUMNS)),
-      hiddenRows: Math.max(0, populated.length - MAX_PREVIEW_ROWS),
-      hiddenColumns: Math.max(0, totalColumns - MAX_PREVIEW_COLUMNS)
+      rows: populated.slice(0, limits.rows).map((row) => row.slice(0, limits.columns)),
+      hiddenRows: Math.max(0, populated.length - limits.rows),
+      hiddenColumns: Math.max(0, totalColumns - limits.columns)
     };
   }
 

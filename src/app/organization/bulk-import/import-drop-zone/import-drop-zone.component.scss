@@ -1,0 +1,58 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+.drop-zone {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 112px;
+  padding: 16px;
+  border: 2px dashed color-mix(in srgb, var(--ds-blue-700) 40%, var(--ds-border));
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: color-mix(in srgb, var(--ds-blue-700) 4%, var(--ds-surface));
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+
+  &:hover,
+  &:focus-within,
+  &.drop-zone-active {
+    border-color: var(--ds-blue-700);
+    background-color: color-mix(in srgb, var(--ds-blue-700) 10%, var(--ds-surface));
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--ds-blue-700);
+    outline-offset: 2px;
+  }
+}
+
+.drop-zone-icon {
+  color: var(--ds-blue-700);
+  font-size: 24px;
+}
+
+.drop-zone-title {
+  font-weight: 500;
+}
+
+.drop-zone-hint {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}

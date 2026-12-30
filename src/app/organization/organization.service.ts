@@ -958,11 +958,12 @@ export class OrganizationService {
 
   /**
    * @param {string} entity Entity to get imports data for.
+   * @param {HttpContext} context Request options, such as reading past the cache.
    * @returns {Observable<any>} Imports data.
    */
-  getImports(entity: string): Observable<any> {
+  getImports(entity: string, context?: HttpContext): Observable<any> {
     const httpParams = new HttpParams().set('entityType', entity);
-    return this.http.get('/imports', { params: httpParams });
+    return this.http.get('/imports', { params: httpParams, context });
   }
 
   /**

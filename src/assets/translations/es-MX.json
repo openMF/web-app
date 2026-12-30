@@ -12878,6 +12878,30 @@
       "askAdministrator": "Pida a un administrador de productos que configure la política de inversión y publique una tasa."
     }
   },
+  "bulkImport": {
+    "order": "Avance de izquierda a derecha. Cada plantilla incluye registros que ya deben existir, como oficinas o clientes.",
+    "dropHint": "Se abre la importación correspondiente con el archivo listo para cargar.",
+    "dropFile": "Suelte aquí una plantilla completada o selecciónela",
+    "chooseImport": "Elija la importación a la que corresponde este archivo:",
+    "unknownFile": "Este archivo no es una de las plantillas de importación.",
+    "templateHint": "Complete una fila por cada registro. Las columnas marcadas con * son obligatorias.",
+    "uploadHint": "El archivo se revisa antes de poder cargarlo.",
+    "ready": "Filas listas para cargar: {{count}}",
+    "noRows": "La primera hoja no tiene filas para importar.",
+    "otherTemplate": "Esta es la plantilla de otra importación: {{template}}.",
+    "unreadable": "No se pudo leer este archivo como archivo de Excel.",
+    "history": "Importaciones anteriores",
+    "noImports": "Aún no hay importaciones",
+    "withErrors": "Con errores",
+    "completedWithErrors": "Completada con errores",
+    "notFinished": "Sin terminar",
+    "notFinishedHint": "El servidor se detuvo antes de terminar este archivo. Verifique qué registros se crearon antes de volver a cargarlo.",
+    "noResult": "Sin resultado",
+    "downloadResult": "Descargar archivo de resultados",
+    "row": "Fila {{row}}",
+    "noReason": "Filas fallidas sin motivo en el archivo de resultados: {{count}}",
+    "correctAndRetry": "Corrija estas filas en el archivo de resultados y vuelva a cargarlo. Las filas ya importadas se omiten."
+  },
   "loanDocuments": {
     "search": "Buscar documentos",
     "view": "Vista de documentos",

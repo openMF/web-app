@@ -12745,6 +12745,30 @@
       "askAdministrator": "Bitten Sie einen Produktadministrator, die Anlagerichtlinie zu konfigurieren und einen Zinssatz zu veröffentlichen."
     }
   },
+  "bulkImport": {
+    "order": "Gehen Sie von links nach rechts vor. Jede Vorlage enthält Datensätze, die bereits vorhanden sein müssen, etwa Filialen oder Kunden.",
+    "dropHint": "Der passende Import wird geöffnet, und die Datei kann direkt hochgeladen werden.",
+    "dropFile": "Ausgefüllte Vorlage hier ablegen oder auswählen",
+    "chooseImport": "Wählen Sie den Import, zu dem diese Datei gehört:",
+    "unknownFile": "Diese Datei ist keine der Importvorlagen.",
+    "templateHint": "Füllen Sie für jeden Datensatz eine Zeile aus. Mit * markierte Spalten sind Pflichtfelder.",
+    "uploadHint": "Die Datei wird geprüft, bevor sie hochgeladen werden kann.",
+    "ready": "Zeilen bereit zum Hochladen: {{count}}",
+    "noRows": "Das erste Blatt enthält keine Zeilen zum Importieren.",
+    "otherTemplate": "Dies ist die Vorlage eines anderen Imports: {{template}}.",
+    "unreadable": "Diese Datei konnte nicht als Excel-Datei gelesen werden.",
+    "history": "Frühere Importe",
+    "noImports": "Noch keine Importe",
+    "withErrors": "Mit Fehlern",
+    "completedWithErrors": "Mit Fehlern abgeschlossen",
+    "notFinished": "Nicht abgeschlossen",
+    "notFinishedHint": "Der Server hat diese Datei nicht zu Ende verarbeitet. Prüfen Sie, welche Datensätze angelegt wurden, bevor Sie sie erneut hochladen.",
+    "noResult": "Ohne Ergebnis",
+    "downloadResult": "Ergebnisdatei herunterladen",
+    "row": "Zeile {{row}}",
+    "noReason": "Fehlgeschlagene Zeilen ohne Grund in der Ergebnisdatei: {{count}}",
+    "correctAndRetry": "Korrigieren Sie diese Zeilen in der Ergebnisdatei und laden Sie sie erneut hoch. Bereits importierte Zeilen werden übersprungen."
+  },
   "loanDocuments": {
     "search": "Dokumente suchen",
     "view": "Dokumentansicht",

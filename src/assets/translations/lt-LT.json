@@ -12743,6 +12743,30 @@
       "askAdministrator": "Paprašykite produktų administratoriaus sukonfigūruoti investavimo politiką ir paskelbti normą."
     }
   },
+  "bulkImport": {
+    "order": "Eikite iš kairės į dešinę. Kiekviename šablone pateikiami įrašai, kurie jau turi egzistuoti, pvz., skyriai ar klientai.",
+    "dropHint": "Atsidarys atitinkamas importas su įkelti paruoštu failu.",
+    "dropFile": "Nutempkite čia užpildytą šabloną arba jį pasirinkite",
+    "chooseImport": "Pasirinkite importą, kuriam skirtas šis failas:",
+    "unknownFile": "Šis failas nėra vienas iš importo šablonų.",
+    "templateHint": "Kiekvienam įrašui užpildykite po vieną eilutę. Stulpeliai, pažymėti *, yra privalomi.",
+    "uploadHint": "Prieš įkeliant failas patikrinamas.",
+    "ready": "Įkelti paruoštos eilutės: {{count}}",
+    "noRows": "Pirmajame lape nėra importuotinų eilučių.",
+    "otherTemplate": "Tai kito importo šablonas: {{template}}.",
+    "unreadable": "Šio failo nepavyko perskaityti kaip „Excel“ failo.",
+    "history": "Ankstesni importai",
+    "noImports": "Importų dar nėra",
+    "withErrors": "Su klaidomis",
+    "completedWithErrors": "Baigta su klaidomis",
+    "notFinished": "Nebaigta",
+    "notFinishedHint": "Serveris sustojo nebaigęs apdoroti šio failo. Prieš įkeldami dar kartą patikrinkite, kurie įrašai buvo sukurti.",
+    "noResult": "Be rezultato",
+    "downloadResult": "Atsisiųsti rezultatų failą",
+    "row": "{{row}} eilutė",
+    "noReason": "Nepavykusios eilutės be priežasties rezultatų faile: {{count}}",
+    "correctAndRetry": "Pataisykite šias eilutes rezultatų faile ir įkelkite jį dar kartą. Jau importuotos eilutės praleidžiamos."
+  },
   "loanDocuments": {
     "search": "Ieškoti dokumentų",
     "view": "Dokumentų rodinys",

@@ -1,0 +1,104 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.reasons,
+.reason-rows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reason {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--ds-alert) 32%, transparent);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface);
+}
+
+.reason-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  color: var(--ds-alert);
+  background-color: var(--ds-alert-bg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.reason-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.reason-text {
+  margin: 4px 0 8px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.reason-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reason-row {
+  max-width: 100%;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  border-radius: var(--ds-radius-sm, 4px);
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface-alt);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+
+  strong {
+    margin-inline-end: 4px;
+    color: var(--ds-text-1);
+    font-weight: 500;
+  }
+}
+
+.reason-more {
+  padding: 4px 8px;
+  border: 0;
+  color: var(--ds-blue-700);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.reasons-note {
+  margin: 16px 0 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
