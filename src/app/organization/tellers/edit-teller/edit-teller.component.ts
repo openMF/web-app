@@ -111,7 +111,7 @@ export class EditTellerComponent implements OnInit {
         this.tellerData.startDate && this.dateUtils.parseDate(this.tellerData.startDate),
         Validators.required
       ],
-      endDate: [this.tellerData.endDate && this.dateUtils.parseDate(this.tellerData.endDate)],
+      endDate: [this.tellerData.endDate ? this.dateUtils.parseDate(this.tellerData.endDate) : ''],
       status: [
         this.tellerData.status,
         Validators.required
@@ -134,6 +134,8 @@ export class EditTellerComponent implements OnInit {
     }
     if (tellerFormData.endDate instanceof Date) {
       tellerFormData.endDate = this.dateUtils.formatDate(prevEndDate, dateFormat);
+    } else if (!tellerFormData.endDate) {
+      tellerFormData.endDate = '';
     }
     const data = {
       ...tellerFormData,
