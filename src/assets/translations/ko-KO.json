@@ -599,7 +599,13 @@
       "transferAmount": "이체 금액",
       "decrease": "{{value}} 한 장 빼기",
       "increase": "{{value}} 한 장 더하기",
-      "quantityOf": "{{value}} 수량"
+      "quantityOf": "{{value}} 수량",
+      "inVault": "금고에 {{count}}개",
+      "onlyInVault": "금고에 {{count}}개뿐",
+      "noCoins": "금고에 동전이 없습니다.",
+      "piecesUnknown": "금고의 권종별 수량을 알 수 없어 합계만 확인합니다.",
+      "staysInVault": "금고 잔액",
+      "registerReceives": "금전함 수령액"
     },
     "summary": {
       "title": "요약",
@@ -633,7 +639,14 @@
       "receiverMissing": "수령인 확인 없음",
       "custodianSigned": "두 번째 보관 책임자가 서명함",
       "receiverSigned": "수령 출납원이 서명함",
-      "signaturePending": "두 번째 서명 대기 중"
+      "signaturePending": "두 번째 서명 대기 중",
+      "enoughPieces": "모든 권종의 수량이 충분함",
+      "notEnoughPieces": "수량이 부족한 권종이 있음",
+      "piecesUnknown": "금고의 수량을 확인할 수 없음",
+      "registerMissing": "현금을 받을 금전함을 선택하세요",
+      "registerClosed": "{{register}}: 오늘 마감됨",
+      "registerPreviousDay": "{{register}}: 이전 영업일 마감 필요",
+      "registerReady": "{{register}}: 현금 수령 가능"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "개설은 날짜와 통화별로 한 번만 합니다. 나중에 금고에 추가하는 현금은 <strong>{{restock}}</strong>을 거치며, 입금을 미리 볼 수는 있지만 아직 기록할 수는 없습니다.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}}개",
       "to": "받는 사람: {{name}}",
       "error": "요청을 처리할 수 없습니다."
+    },
+    "registers": {
+      "open": "열림",
+      "opensWithSupply": "이번 공급으로 열림",
+      "closed": "닫힘",
+      "unassigned": "배정된 출납원 없음",
+      "previousDayOpen": "이전 영업일 미마감"
     }
   },
   "denominationCatalog": {

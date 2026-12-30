@@ -599,7 +599,13 @@
       "transferAmount": "Montant à transférer",
       "decrease": "Retirer une unité de {{value}}",
       "increase": "Ajouter une unité de {{value}}",
-      "quantityOf": "Quantité de {{value}}"
+      "quantityOf": "Quantité de {{value}}",
+      "inVault": "{{count}} au coffre",
+      "onlyInVault": "Seulement {{count}} au coffre",
+      "noCoins": "Aucune pièce de monnaie dans le coffre.",
+      "piecesUnknown": "Le nombre de billets et de pièces du coffre est inconnu ; seul le total est vérifié.",
+      "staysInVault": "Reste au coffre",
+      "registerReceives": "La caisse reçoit"
     },
     "summary": {
       "title": "Résumé",
@@ -633,7 +639,14 @@
       "receiverMissing": "Confirmation du destinataire manquante",
       "custodianSigned": "Le second gardien a signé",
       "receiverSigned": "Le caissier destinataire a signé",
-      "signaturePending": "En attente de la seconde signature"
+      "signaturePending": "En attente de la seconde signature",
+      "enoughPieces": "Quantité suffisante pour chaque coupure",
+      "notEnoughPieces": "Quantité insuffisante pour une coupure",
+      "piecesUnknown": "Le contenu du coffre n'a pas pu être vérifié",
+      "registerMissing": "Choisissez la caisse qui reçoit les espèces",
+      "registerClosed": "{{register}} est fermée aujourd'hui",
+      "registerPreviousDay": "{{register}} a un jour précédent à clôturer",
+      "registerReady": "{{register}} peut recevoir des espèces"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "L'ouverture n'a lieu qu'une fois par date et devise. Les espèces ajoutées au coffre ensuite passent par <strong>{{restock}}</strong>, qui peut prévisualiser un dépôt mais ne peut pas encore l'enregistrer.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} pièces",
       "to": "Pour {{name}}",
       "error": "La demande n'a pas pu être traitée."
+    },
+    "registers": {
+      "open": "Ouverte",
+      "opensWithSupply": "S'ouvre avec cet approvisionnement",
+      "closed": "Fermée",
+      "unassigned": "Aucun caissier affecté",
+      "previousDayOpen": "Jour précédent non clôturé"
     }
   },
   "denominationCatalog": {

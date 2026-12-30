@@ -599,7 +599,13 @@
       "transferAmount": "Pārskaitāmā summa",
       "decrease": "Noņemt vienu {{value}}",
       "increase": "Pievienot vienu {{value}}",
-      "quantityOf": "{{value}} daudzums"
+      "quantityOf": "{{value}} daudzums",
+      "inVault": "Glabātuvē: {{count}}",
+      "onlyInVault": "Glabātuvē tikai {{count}}",
+      "noCoins": "Glabātuvē nav monētu.",
+      "piecesUnknown": "Vienību skaits glabātuvē nav zināms, tāpēc tiek pārbaudīta tikai kopsumma.",
+      "staysInVault": "Paliek glabātuvē",
+      "registerReceives": "Kase saņem"
     },
     "summary": {
       "title": "Kopsavilkums",
@@ -633,7 +639,14 @@
       "receiverMissing": "Trūkst saņēmēja apstiprinājuma",
       "custodianSigned": "Otrais glabātājs parakstīja",
       "receiverSigned": "Saņēmējs kasieris parakstīja",
-      "signaturePending": "Gaida otro parakstu"
+      "signaturePending": "Gaida otro parakstu",
+      "enoughPieces": "Pietiek katra nomināla vienību",
+      "notEnoughPieces": "Nepietiek kāda nomināla vienību",
+      "piecesUnknown": "Vienības glabātuvē nevarēja pārbaudīt",
+      "registerMissing": "Izvēlieties kasi, kas saņem skaidru naudu",
+      "registerClosed": "{{register}}: šodien slēgta",
+      "registerPreviousDay": "{{register}}: nav slēgta iepriekšējā diena",
+      "registerReady": "{{register}}: var saņemt skaidru naudu"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "Atvēršana notiek tikai reizi datumā un valūtā. Skaidrā nauda, ko glabātuvei pievieno vēlāk, iet caur <strong>{{restock}}</strong>: tur var priekšskatīt iemaksu, bet to vēl nevar reģistrēt.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} gab.",
       "to": "Kam: {{name}}",
       "error": "Neizdevās izlemt pieprasījumu."
+    },
+    "registers": {
+      "open": "Atvērta",
+      "opensWithSupply": "Atveras ar šo apgādi",
+      "closed": "Slēgta",
+      "unassigned": "Nav piešķirts kasieris",
+      "previousDayOpen": "Nav slēgta iepriekšējā diena"
     }
   },
   "denominationCatalog": {

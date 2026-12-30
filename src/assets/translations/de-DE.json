@@ -599,7 +599,13 @@
       "transferAmount": "Zu übertragender Betrag",
       "decrease": "Ein Stück {{value}} entfernen",
       "increase": "Ein Stück {{value}} hinzufügen",
-      "quantityOf": "Anzahl {{value}}"
+      "quantityOf": "Anzahl {{value}}",
+      "inVault": "{{count}} im Tresor",
+      "onlyInVault": "Nur {{count}} im Tresor",
+      "noCoins": "Keine Münzen im Tresor.",
+      "piecesUnknown": "Die Stückzahlen im Tresor sind nicht bekannt, daher wird nur die Summe geprüft.",
+      "staysInVault": "Verbleibt im Tresor",
+      "registerReceives": "Die Kasse erhält"
     },
     "summary": {
       "title": "Zusammenfassung",
@@ -633,7 +639,14 @@
       "receiverMissing": "Bestätigung des Empfängers fehlt",
       "custodianSigned": "Zweiter Verwahrer hat unterschrieben",
       "receiverSigned": "Empfangender Kassierer hat unterschrieben",
-      "signaturePending": "Warten auf die zweite Unterschrift"
+      "signaturePending": "Warten auf die zweite Unterschrift",
+      "enoughPieces": "Genügend Stück jeder Stückelung",
+      "notEnoughPieces": "Nicht genügend Stück einer Stückelung",
+      "piecesUnknown": "Die Stückzahlen im Tresor konnten nicht geprüft werden",
+      "registerMissing": "Wählen Sie die Kasse, die das Bargeld erhält",
+      "registerClosed": "{{register}} ist heute geschlossen",
+      "registerPreviousDay": "{{register}} hat einen früheren Tag nicht abgeschlossen",
+      "registerReady": "{{register}} kann Bargeld erhalten"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "Die Eröffnung erfolgt nur einmal pro Datum und Währung. Bargeld, das dem Tresor später hinzugefügt wird, läuft über <strong>{{restock}}</strong>. Dort lässt sich eine Einzahlung in der Vorschau anzeigen, aber noch nicht buchen.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} Stück",
       "to": "An {{name}}",
       "error": "Die Anfrage konnte nicht bearbeitet werden."
+    },
+    "registers": {
+      "open": "Geöffnet",
+      "opensWithSupply": "Wird mit dieser Versorgung eröffnet",
+      "closed": "Geschlossen",
+      "unassigned": "Kein Kassierer zugewiesen",
+      "previousDayOpen": "Früherer Tag nicht abgeschlossen"
     }
   },
   "denominationCatalog": {

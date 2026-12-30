@@ -599,7 +599,13 @@
       "transferAmount": "Pervedama suma",
       "decrease": "Pašalinti vieną {{value}}",
       "increase": "Pridėti vieną {{value}}",
-      "quantityOf": "{{value}} kiekis"
+      "quantityOf": "{{value}} kiekis",
+      "inVault": "Saugykloje: {{count}}",
+      "onlyInVault": "Saugykloje tik {{count}}",
+      "noCoins": "Saugykloje nėra monetų.",
+      "piecesUnknown": "Vienetų skaičius saugykloje nežinomas, todėl tikrinama tik bendra suma.",
+      "staysInVault": "Lieka saugykloje",
+      "registerReceives": "Kasa gauna"
     },
     "summary": {
       "title": "Santrauka",
@@ -633,7 +639,14 @@
       "receiverMissing": "Trūksta gavėjo patvirtinimo",
       "custodianSigned": "Antrasis saugotojas pasirašė",
       "receiverSigned": "Priimantis kasininkas pasirašė",
-      "signaturePending": "Laukiama antrojo parašo"
+      "signaturePending": "Laukiama antrojo parašo",
+      "enoughPieces": "Pakanka kiekvieno nominalo vienetų",
+      "notEnoughPieces": "Nepakanka kurio nors nominalo vienetų",
+      "piecesUnknown": "Nepavyko patikrinti vienetų saugykloje",
+      "registerMissing": "Pasirinkite kasą, kuri gauna grynuosius",
+      "registerClosed": "{{register}}: šiandien uždaryta",
+      "registerPreviousDay": "{{register}}: neuždaryta ankstesnė diena",
+      "registerReady": "{{register}}: gali priimti grynuosius"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "Atidarymas atliekamas tik kartą per datą ir valiutą. Vėliau į saugyklą pridedami grynieji eina per <strong>{{restock}}</strong>: ten galima peržiūrėti įmoką, bet jos dar negalima užregistruoti.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} vnt.",
       "to": "Kam: {{name}}",
       "error": "Nepavyko išspręsti prašymo."
+    },
+    "registers": {
+      "open": "Atidaryta",
+      "opensWithSupply": "Atidaroma šiuo aprūpinimu",
+      "closed": "Uždaryta",
+      "unassigned": "Nepriskirtas kasininkas",
+      "previousDayOpen": "Neuždaryta ankstesnė diena"
     }
   },
   "denominationCatalog": {

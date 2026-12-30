@@ -599,7 +599,13 @@
       "transferAmount": "Monto a transferir",
       "decrease": "Quitar una pieza de {{value}}",
       "increase": "Agregar una pieza de {{value}}",
-      "quantityOf": "Cantidad de {{value}}"
+      "quantityOf": "Cantidad de {{value}}",
+      "inVault": "{{count}} en bóveda",
+      "onlyInVault": "Solo {{count}} en bóveda",
+      "noCoins": "No hay monedas en la bóveda.",
+      "piecesUnknown": "No se conocen las piezas que hay en la bóveda, así que solo se revisa el total.",
+      "staysInVault": "Queda en bóveda",
+      "registerReceives": "Recibe la caja"
     },
     "summary": {
       "title": "Resumen",
@@ -633,7 +639,14 @@
       "receiverMissing": "Falta la confirmación de quien recibe",
       "custodianSigned": "El segundo custodio firmó",
       "receiverSigned": "El cajero que recibe firmó",
-      "signaturePending": "Esperando la segunda firma"
+      "signaturePending": "Esperando la segunda firma",
+      "enoughPieces": "Hay suficientes piezas de cada denominación",
+      "notEnoughPieces": "No hay suficientes piezas de alguna denominación",
+      "piecesUnknown": "No se pudieron revisar las piezas de la bóveda",
+      "registerMissing": "Falta elegir la caja que recibe",
+      "registerClosed": "{{register}} está cerrada hoy",
+      "registerPreviousDay": "{{register}} tiene un día anterior sin cerrar",
+      "registerReady": "{{register}} puede recibir efectivo"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "La apertura solo se hace una vez por fecha y moneda. El efectivo que se agregue a la bóveda después pasa por <strong>{{restock}}</strong>, que puede mostrar la vista previa de un depósito pero todavía no puede registrarlo.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} piezas",
       "to": "Para {{name}}",
       "error": "No se pudo resolver la solicitud."
+    },
+    "registers": {
+      "open": "Abierta",
+      "opensWithSupply": "Se abre con este abastecimiento",
+      "closed": "Cerrada",
+      "unassigned": "Sin cajero asignado",
+      "previousDayOpen": "Falta cerrar un día anterior"
     }
   },
   "denominationCatalog": {

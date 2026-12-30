@@ -2564,6 +2564,286 @@ describe('CashAllocationComponent', () => {
     });
   });
 
+  describe('head cashier supply (WEB-1740)', () => {
+    const [
+      head,
+      operational
+    ] = context.cashiers;
+
+    /** The vault is open and holds 3 notes and no coins, unless `extra` says otherwise. */
+    function supply(extra: Partial<CashAllocationContext> = {}): void {
+      service.getCashAllocationContext.mockImplementation((_officeId, currencyCode) =>
+        of({
+          ...context,
+          vaultOpenedToday: true,
+          vaultHoldings: [
+            { denominationId: 'CRC-NOTE-100', quantity: 3 },
+            { denominationId: 'crc-coin-025', quantity: 0 }
+          ],
+          ...extra,
+          currencyCode: currencyCode ?? null,
+          currencies: currencyCode
+            ? context.currencies.filter((currency) => currency.code === currencyCode)
+            : context.currencies
+        })
+      );
+      restart();
+      expect(component.operationType).toBe('HEAD_CASHIER_ALLOCATION');
+    }
+
+    function render(): void {
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+    }
+
+    function find(testId: string, parent: ParentNode = fixture.nativeElement): HTMLElement | null {
+      render();
+      return parent.querySelector(`[data-testid="${testId}"]`);
+    }
+
+    function text(testId: string, parent?: ParentNode): string {
+      return (find(testId, parent)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    }
+
+    /** The text of each element inside, in page order; adjacent elements have no space between them in textContent. */
+    function parts(testId: string, selector: string): string[] {
+      return Array.from(find(testId)!.querySelectorAll(selector)).map((item) => item.textContent!.trim());
+    }
+
+    function setQuantity(index: number, quantity: number | null): void {
+      component.denominations.at(index).controls.quantity.setValue(quantity);
+    }
+
+    function checks(): Array<{ state: string; text: string }> {
+      return Array.from(find('cash-allocation-checks')!.querySelectorAll('li')).map((item) => ({
+        state: item.className,
+        text: item.querySelector('span')!.textContent!.trim()
+      }));
+    }
+
+    const note = () => find('cash-allocation-tile-crc-note-100')!;
+    const increase = () => find('cash-allocation-increase', note()) as HTMLButtonElement;
+    const held = () => find('cash-allocation-held', note())!;
+
+    describe('Transfer to', () => {
+      /** Opens the drop-down and returns each option's text and whether it is disabled. */
+      function options(): Array<{ text: string; disabled: boolean }> {
+        render();
+        const select = fixture.debugElement
+          .queryAll(By.directive(MatSelect))
+          .find((item) => item.nativeElement.getAttribute('data-testid') === 'cash-allocation-transfer-to')!;
+        (select.componentInstance as MatSelect).open();
+        render();
+        return (select.componentInstance as MatSelect).options.map((option) => ({
+          text: (option._getHostElement().textContent ?? '').replace(/\s+/g, ' ').trim(),
+          disabled: option.disabled
+        }));
+      }
+
+      it('shows who runs each register, its status and its balance, and offers only those that can receive', () => {
+        supply({
+          cashiers: [
+            { ...head, dayStatus: 'SUPPLIED' },
+            { ...operational, dayStatus: 'NOT_SUPPLIED' },
+            { ...operational, cashierId: 12, cashierName: 'Late Teller', dayStatus: 'CLOSED', currentBalance: '20' },
+            {
+              ...operational,
+              cashierId: 13,
+              cashierName: 'Yesterday Teller',
+              dayStatus: 'NOT_SUPPLIED',
+              previousUnclosedBusinessDate: '2026-09-25'
+            }
+          ],
+          unassignedTellers: [{ tellerId: 104, tellerName: 'Empty Window' }]
+        });
+        expect(options()).toEqual([
+          { text: 'Head Cashier — Head Window cashAllocation.registers.open · ₡500.00', disabled: false },
+          {
+            text: 'Operational Teller — Teller Window cashAllocation.registers.opensWithSupply · ₡0.00',
+            disabled: false
+          },
+          { text: 'Late Teller — Teller Window cashAllocation.registers.closed · ₡20.00', disabled: true },
+          {
+            text: 'Yesterday Teller — Teller Window cashAllocation.registers.previousDayOpen · ₡0.00',
+            disabled: false
+          },
+          { text: 'Empty WindowcashAllocation.registers.unassigned', disabled: true }
+        ]);
+      });
+
+      it('shows only the balance when the deployment does not report the day status', () => {
+        supply();
+        expect(options()).toEqual([
+          { text: 'Head Cashier — Head Window ₡500.00', disabled: false },
+          { text: 'Operational Teller — Teller Window ₡0.00', disabled: false }
+        ]);
+      });
+
+      it('does not review a supply to a closed register', () => {
+        supply({
+          cashiers: [
+            { ...head, dayStatus: 'CLOSED' },
+            operational
+          ]
+        });
+        setQuantity(0, 1);
+        component.allocationForm.controls.destinationCashierId.setValue(10);
+        expect(component.canPreview).toBe(false);
+        expect(checks()).toContainEqual({ state: 'error', text: 'cashAllocation.checks.registerClosed' });
+        component.allocationForm.controls.destinationCashierId.setValue(11);
+        expect(component.canPreview).toBe(true);
+      });
+    });
+
+    describe('tiles', () => {
+      it('shows what the vault holds and stops + there', () => {
+        supply();
+        expect(held().textContent).toContain('cashAllocation.count.inVault');
+        expect(note().classList).toContain('unused');
+        expect(component.heldPieces(component.denominations.at(0))).toBe(3);
+        increase().click();
+        increase().click();
+        expect(note().classList).not.toContain('unused');
+        expect(held().classList).not.toContain('used-up');
+        increase().click();
+        expect(component.denominations.at(0).controls.quantity.value).toBe(3);
+        expect(held().classList).toContain('used-up');
+        expect(increase().disabled).toBe(true);
+        component.step(component.denominations.at(0), 1);
+        expect(component.denominations.at(0).controls.quantity.value).toBe(3);
+      });
+
+      it('keeps a typed quantity above what the vault holds, says so and blocks the review', () => {
+        supply({ signatureRequired: true });
+        component.allocationForm.controls.destinationCashierId.setValue(10);
+        setQuantity(0, 3);
+        expect(component.canRequestSignature).toBe(true);
+        setQuantity(0, 4);
+        expect(component.denominations.at(0).controls.quantity.value).toBe(4);
+        expect(component.insufficientSourceBalance).toBe(false);
+        expect(held().textContent).toContain('cashAllocation.count.onlyInVault');
+        expect(held().classList).toContain('exceeded');
+        expect(note().querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
+        expect(component.canRequestSignature).toBe(false);
+        expect(component.canPreview).toBe(false);
+        expect(checks()).toContainEqual({ state: 'error', text: 'cashAllocation.checks.notEnoughPieces' });
+      });
+
+      it('locks a denomination the vault does not hold until a leftover quantity is cleared', () => {
+        supply({ vaultHoldings: [{ denominationId: 'crc-coin-025', quantity: 40 }] });
+        const input = () => note().querySelector('input') as HTMLInputElement;
+        expect(note().classList).toContain('none-held');
+        expect(input().readOnly).toBe(true);
+        expect(increase().disabled).toBe(true);
+        setQuantity(0, 2);
+        expect(note().classList).not.toContain('none-held');
+        expect(input().readOnly).toBe(false);
+        expect(held().classList).toContain('exceeded');
+        setQuantity(0, null);
+        expect(note().classList).not.toContain('none-held');
+        expect(input().readOnly).toBe(false);
+      });
+
+      it('replaces the coin tiles with one line when the vault holds no coins', () => {
+        supply();
+        expect(find('cash-allocation-no-coins')).not.toBeNull();
+        expect(find('cash-allocation-tile-crc-coin-025')).toBeNull();
+        // Coins counted for another operation stay visible, so the total never hides them.
+        setQuantity(1, 2);
+        expect(find('cash-allocation-no-coins')).toBeNull();
+        expect(find('cash-allocation-tile-crc-coin-025')).not.toBeNull();
+        expect(component.exceedsHeldPieces).toBe(true);
+      });
+
+      it.each([
+        [
+          'null',
+          null
+        ],
+        [
+          'absent',
+          undefined
+        ],
+        [
+          'invalid',
+          [{ denominationId: 'crc-note-100', quantity: -1 }]
+        ]
+      ])('checks only the total when the vault composition is %s', (_name, vaultHoldings) => {
+        supply({ vaultHoldings });
+        component.allocationForm.controls.destinationCashierId.setValue(10);
+        expect(find('cash-allocation-pieces-unknown')).not.toBeNull();
+        expect(find('cash-allocation-held')).toBeNull();
+        expect(find('cash-allocation-tile-crc-coin-025')).not.toBeNull();
+        setQuantity(0, 9);
+        expect(checks()).toContainEqual({ state: 'pending', text: 'cashAllocation.checks.piecesUnknown' });
+        expect(component.canPreview).toBe(true);
+        setQuantity(0, 11);
+        expect(component.canPreview).toBe(false);
+      });
+
+      it('does not measure the other operations against the vault', () => {
+        supply();
+        component.allocationForm.controls.operationType.setValue('OPERATIONAL_TELLER_ALLOCATION');
+        setQuantity(0, 4);
+        expect(find('cash-allocation-held')).toBeNull();
+        expect(find('cash-allocation-no-coins')).toBeNull();
+        expect(find('cash-allocation-pieces-unknown')).toBeNull();
+        expect(component.exceedsHeldPieces).toBe(false);
+        expect(text('cash-allocation-totals')).toContain('cashAllocation.count.bills');
+      });
+    });
+
+    it('totals what stays in the vault and what the register receives', () => {
+      supply();
+      setQuantity(0, 2);
+      expect(parts('cash-allocation-totals', 'span, strong')).toEqual([
+        'cashAllocation.count.pieces',
+        '2',
+        'cashAllocation.count.staysInVault',
+        '₡800.00',
+        'cashAllocation.count.registerReceives',
+        '₡200.00',
+        'cashAllocation.count.transferAmount',
+        '₡200.00'
+      ]);
+    });
+
+    it('shows the vault and, once chosen, the register before and after', () => {
+      supply();
+      setQuantity(0, 2);
+      expect(text('cash-allocation-summary-after')).toBe('₡800.00');
+      expect(find('cash-allocation-register-after')).toBeNull();
+      component.allocationForm.controls.destinationCashierId.setValue(10);
+      expect(text('cash-allocation-register-after')).toBe('₡700.00');
+      expect(parts('cash-allocation-movements', '.movement-name')).toEqual([
+        'cashAllocation.labels.vault',
+        'Head Window'
+      ]);
+      expect(component.usagePercent).toBe(20);
+    });
+
+    it('lists the balance, the pieces, the register and the signature', () => {
+      supply({
+        signatureRequired: true,
+        cashiers: [
+          head,
+          { ...operational, previousUnclosedBusinessDate: '2026-09-25' }
+        ]
+      });
+      setQuantity(0, 1);
+      expect(checks()).toEqual([
+        { state: 'ok', text: 'cashAllocation.checks.withinSource' },
+        { state: 'ok', text: 'cashAllocation.checks.enoughPieces' },
+        { state: 'pending', text: 'cashAllocation.checks.registerMissing' },
+        { state: 'pending', text: 'cashAllocation.checks.receiverMissing' }
+      ]);
+      component.allocationForm.controls.destinationCashierId.setValue(10);
+      expect(checks()[2]).toEqual({ state: 'ok', text: 'cashAllocation.checks.registerReady' });
+      component.allocationForm.controls.destinationCashierId.setValue(11);
+      expect(checks()[2]).toEqual({ state: 'error', text: 'cashAllocation.checks.registerPreviousDay' });
+    });
+  });
+
   describe('second signature (WEB-1739)', () => {
     const custodians = [{ userId: 8, displayName: 'Ana Custodia' }];
 
