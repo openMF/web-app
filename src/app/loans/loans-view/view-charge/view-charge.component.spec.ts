@@ -161,6 +161,75 @@ describe('ViewChargeComponent', () => {
   });
 });
 
+describe('ViewChargeComponent edit', () => {
+  /**
+   * Opens Edit on a loan charge, changes only the due date and confirms.
+   * @param charge Fields of the loan charge that matter for its amount.
+   * @returns The amount shown in the dialog and the data sent to the server.
+   */
+  function editDueDate(charge: Record<string, unknown>) {
+    let amountShown: unknown;
+    const editLoansAccountCharge = jest.fn((_path: string, _loanId: number, _data: unknown, _chargeId: number) =>
+      of({})
+    );
+    const open = jest.fn(
+      (_dialog: unknown, config: { data: { formfields: { controlName: string; value: unknown }[] } }) => {
+        amountShown = config.data.formfields.find((field) => field.controlName === 'amount').value;
+        return { afterClosed: () => of({ data: { value: { amount: amountShown, dueDate: new Date(2027, 0, 20) } } }) };
+      }
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        ViewChargeComponent,
+        { provide: MatDialog, useValue: { open } },
+        { provide: LoansService, useValue: { editLoansAccountCharge } },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: LoanProductService, useValue: { isWorkingCapital: false, loanAccountPath: 'loans' } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: Dates, useValue: { parseDate: () => new Date(2027, 0, 15), formatDate: () => '20 January 2027' } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountCharge: { id: 7, loanId: 115, chargeTimeType: { waived: false }, ...charge },
+              loanDetailsData: { id: 115 }
+            })
+          }
+        }
+      ]
+    });
+    const component = TestBed.inject(ViewChargeComponent);
+    jest.spyOn(component as any, 'reload').mockImplementation();
+
+    component.editCharge();
+
+    return { amountShown, sent: editLoansAccountCharge.mock.calls[0][2] };
+  }
+
+  it('shows and sends the percentage of a percentage charge, not the calculated fee', () => {
+    const { amountShown, sent } = editDueDate({
+      amount: 150,
+      amountOrPercentage: 3,
+      chargeCalculationType: { id: 2, code: 'chargeCalculationType.percent.of.amount', value: '% Amount' }
+    });
+
+    expect(amountShown).toBe(3);
+    expect(sent).toEqual({ amount: 3, dueDate: '20 January 2027', dateFormat: 'dd MMMM yyyy', locale: 'en' });
+  });
+
+  it('shows and sends the amount of a flat charge', () => {
+    const { amountShown, sent } = editDueDate({
+      amount: 110,
+      amountOrPercentage: 110,
+      chargeCalculationType: { id: 1, code: 'chargeCalculationType.flat', value: 'Flat' }
+    });
+
+    expect(amountShown).toBe(110);
+    expect(sent).toEqual({ amount: 110, dueDate: '20 January 2027', dateFormat: 'dd MMMM yyyy', locale: 'en' });
+  });
+});
+
 describe('ViewChargeComponent template', () => {
   /**
    * Renders the charge details with the UI language set to Spanish.
