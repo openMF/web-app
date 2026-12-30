@@ -151,7 +151,7 @@
                 <i class="fa fa-check" matTooltip="{{ 'tooltips.Approve' | translate }}"></i>
               </button>
             }
-            @if (!element.status.submittedAndPendingApproval && !element.status.active) {
+            @if (element.status.approved) {
               <button
                 class="account-action-button"
                 mat-raised-button
