@@ -326,7 +326,7 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
         <td mat-cell class="center" *matCellDef="let item">
-          @if (item.period && item.period + 1 < repaymentScheduleDetails?.periods?.length) {
+          @if (item.period && item.period < lastInstallment) {
             <span>
               <ng-container>
                 <button
