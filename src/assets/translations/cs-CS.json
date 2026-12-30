@@ -9832,6 +9832,55 @@
       "receipt": "Účtenku se nepodařilo načíst"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Nyní selhává: {{count}} z {{total}} trvalých příkazů",
+    "noneFailing": "Žádný trvalý příkaz nyní neselhává",
+    "runTotals": "Spuštění: {{total}} · Úspěšná: {{succeeded}} · Neúspěšná: {{failed}}",
+    "health": {
+      "ALL": "Vše",
+      "FAILING": "Nyní selhává",
+      "RECOVERED": "Obnovené",
+      "WORKING": "Bez selhání"
+    },
+    "search": "Hledat podle klienta nebo účtu",
+    "period": {
+      "30": "30 dní",
+      "90": "90 dní",
+      "365": "12 měsíců",
+      "CUSTOM": "Vlastní"
+    },
+    "truncated": "Zobrazeno posledních {{shown}} z {{total}} spuštění. Ostatní zobrazíte volbou kratšího období.",
+    "empty": "V tomto období nebyl spuštěn žádný trvalý příkaz",
+    "outcome": {
+      "NONE": "Bez spuštění",
+      "SUCCEEDED": "Úspěšné",
+      "FAILED": "Neúspěšné",
+      "MIXED": "Některá spuštění selhala"
+    },
+    "daysPerBar": "Počet dní v jednom sloupci: {{count}}",
+    "lastFailed": "Poslední spuštění selhalo",
+    "lastFailedInARow": "Počet posledních neúspěšných spuštění: {{count}}",
+    "lastRun": "Poslední spuštění",
+    "amountMoved": "Převedená částka",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Na účtu není dost peněz",
+      "INVALID": "Převod nebyl platný",
+      "PLATFORM": "Systém nemohl převod provést",
+      "OTHER": "Převod selhal"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Vložte peníze na zdrojový účet nebo příkaz změňte.",
+      "OTHER": "Otevřete příkaz a zkontrolujte oba účty."
+    },
+    "failingSince": "Selhává od",
+    "firstFailure": "První selhání v tomto období",
+    "serverMessage": "Zpráva ze serveru",
+    "runHistory": "Historie spuštění",
+    "showEveryRun": "Zobrazit každé spuštění",
+    "groupRuns": "Seskupit spuštění",
+    "failedRuns": "Neúspěšná spuštění",
+    "successfulRuns": "Úspěšná spuštění"
+  },
   "transactionHistory": {
     "title": "Historie transakcí",
     "description": "Vyhledávejte a kontrolujte dokončené transakce Base Teller, podrobnosti nominálů a účtenky.",

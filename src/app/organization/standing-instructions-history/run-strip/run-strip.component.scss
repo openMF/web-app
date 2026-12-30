@@ -1,0 +1,70 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+}
+
+// The slot takes the pointer over the full height, so a day without a run also shows its date.
+.strip-slot {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 0.5px;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--ds-text-2) 16%, transparent);
+  }
+}
+
+// The height repeats what the colour says, for people who cannot tell the colours apart.
+.strip-bar {
+  width: 100%;
+  max-width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--ds-border-strong);
+}
+
+.strip-succeeded,
+.strip-partial,
+.strip-failed,
+.strip-mixed {
+  border-radius: 2px;
+}
+
+.strip-succeeded {
+  height: 16px;
+  background-color: var(--ds-paid);
+}
+
+.strip-partial {
+  height: 24px;
+  background-color: var(--ds-partial);
+}
+
+.strip-failed {
+  height: 100%;
+  background-color: var(--ds-alert);
+}
+
+.strip-mixed {
+  height: 100%;
+  background: linear-gradient(to top, var(--strip-moved, var(--ds-paid)) 0 50%, var(--ds-alert) 50% 100%);
+}
+
+// Failed and partial runs, but none that moved the full amount.
+.strip-mixed-partial {
+  --strip-moved: var(--ds-partial);
+}

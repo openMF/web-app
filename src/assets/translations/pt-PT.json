@@ -9830,6 +9830,55 @@
       "receipt": "Não foi possível carregar o recibo"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Com falhas agora: {{count}} de {{total}} instruções permanentes",
+    "noneFailing": "Nenhuma instrução permanente está a falhar agora",
+    "runTotals": "Execuções: {{total}} · Com êxito: {{succeeded}} · Falhadas: {{failed}}",
+    "health": {
+      "ALL": "Todas",
+      "FAILING": "Com falhas agora",
+      "RECOVERED": "Recuperadas",
+      "WORKING": "Sem falhas"
+    },
+    "search": "Pesquisar por cliente ou conta",
+    "period": {
+      "30": "30 dias",
+      "90": "90 dias",
+      "365": "12 meses",
+      "CUSTOM": "Personalizado"
+    },
+    "truncated": "A mostrar as últimas {{shown}} de {{total}} execuções. Escolha um período mais curto para ver as restantes.",
+    "empty": "Nenhuma instrução permanente foi executada neste período",
+    "outcome": {
+      "NONE": "Sem execução",
+      "SUCCEEDED": "Com êxito",
+      "FAILED": "Falhada",
+      "MIXED": "Algumas execuções falharam"
+    },
+    "daysPerBar": "Cada barra representa {{count}} dias",
+    "lastFailed": "A última execução falhou",
+    "lastFailedInARow": "As últimas {{count}} execuções falharam",
+    "lastRun": "Última execução",
+    "amountMoved": "Montante transferido",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Não há dinheiro suficiente na conta",
+      "INVALID": "A transferência não era válida",
+      "PLATFORM": "O sistema não conseguiu fazer a transferência",
+      "OTHER": "A transferência falhou"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Deposite dinheiro na conta de origem ou altere a instrução.",
+      "OTHER": "Abra a instrução e verifique as duas contas."
+    },
+    "failingSince": "A falhar desde",
+    "firstFailure": "Primeira falha neste período",
+    "serverMessage": "Mensagem do servidor",
+    "runHistory": "Histórico de execuções",
+    "showEveryRun": "Mostrar cada execução",
+    "groupRuns": "Agrupar execuções",
+    "failedRuns": "Execuções falhadas",
+    "successfulRuns": "Execuções com êxito"
+  },
   "transactionHistory": {
     "title": "Histórico de transações",
     "description": "Pesquise e reveja transações Base Teller concluídas, detalhes de denominações e recibos.",

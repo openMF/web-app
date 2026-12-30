@@ -9830,6 +9830,55 @@
       "receipt": "No se pudo cargar el recibo"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Con fallos ahora: {{count}} de {{total}} instrucciones permanentes",
+    "noneFailing": "Ninguna instrucción permanente falla ahora",
+    "runTotals": "Ejecuciones: {{total}} · Correctas: {{succeeded}} · Fallidas: {{failed}}",
+    "health": {
+      "ALL": "Todas",
+      "FAILING": "Con fallos ahora",
+      "RECOVERED": "Recuperadas",
+      "WORKING": "Sin fallos"
+    },
+    "search": "Buscar por cliente o cuenta",
+    "period": {
+      "30": "30 días",
+      "90": "90 días",
+      "365": "12 meses",
+      "CUSTOM": "Personalizado"
+    },
+    "truncated": "Se muestran las últimas {{shown}} de {{total}} ejecuciones. Elija un período más corto para ver el resto.",
+    "empty": "Ninguna instrucción permanente se ejecutó en este período",
+    "outcome": {
+      "NONE": "Sin ejecución",
+      "SUCCEEDED": "Correcta",
+      "FAILED": "Fallida",
+      "MIXED": "Algunas ejecuciones fallaron"
+    },
+    "daysPerBar": "Cada barra son {{count}} días",
+    "lastFailed": "La última ejecución falló",
+    "lastFailedInARow": "Las últimas {{count}} ejecuciones fallaron",
+    "lastRun": "Última ejecución",
+    "amountMoved": "Importe transferido",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "No hay dinero suficiente en la cuenta",
+      "INVALID": "La transferencia no era válida",
+      "PLATFORM": "El sistema no pudo hacer la transferencia",
+      "OTHER": "La transferencia falló"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Deposite dinero en la cuenta de origen o cambie la instrucción.",
+      "OTHER": "Abra la instrucción y revise las dos cuentas."
+    },
+    "failingSince": "Falla desde",
+    "firstFailure": "Primer fallo de este período",
+    "serverMessage": "Mensaje del servidor",
+    "runHistory": "Historial de ejecuciones",
+    "showEveryRun": "Mostrar cada ejecución",
+    "groupRuns": "Agrupar ejecuciones",
+    "failedRuns": "Ejecuciones fallidas",
+    "successfulRuns": "Ejecuciones correctas"
+  },
   "transactionHistory": {
     "title": "Historial de transacciones",
     "description": "Busque y revise transacciones de Base Teller completadas, detalles de denominaciones y recibos.",

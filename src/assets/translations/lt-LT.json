@@ -9830,6 +9830,55 @@
       "receipt": "Nepavyko įkelti kvito"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Dabar nepavyksta: {{count}} iš {{total}} nuolatinių nurodymų",
+    "noneFailing": "Dabar visi nuolatiniai nurodymai vykdomi be klaidų",
+    "runTotals": "Vykdymai: {{total}} · Sėkmingi: {{succeeded}} · Nesėkmingi: {{failed}}",
+    "health": {
+      "ALL": "Visi",
+      "FAILING": "Dabar nepavyksta",
+      "RECOVERED": "Atsistatę",
+      "WORKING": "Be klaidų"
+    },
+    "search": "Ieškoti pagal klientą arba sąskaitą",
+    "period": {
+      "30": "30 dienų",
+      "90": "90 dienų",
+      "365": "12 mėnesių",
+      "CUSTOM": "Pasirinktinis"
+    },
+    "truncated": "Rodomi naujausi vykdymai: {{shown}} iš {{total}}. Norėdami matyti kitus, pasirinkite trumpesnį laikotarpį.",
+    "empty": "Šiuo laikotarpiu nebuvo vykdytas nė vienas nuolatinis nurodymas",
+    "outcome": {
+      "NONE": "Nevykdyta",
+      "SUCCEEDED": "Pavyko",
+      "FAILED": "Nepavyko",
+      "MIXED": "Kai kurie vykdymai nepavyko"
+    },
+    "daysPerBar": "Dienų viename stulpelyje: {{count}}",
+    "lastFailed": "Paskutinis vykdymas nepavyko",
+    "lastFailedInARow": "Paskutinių nesėkmingų vykdymų skaičius: {{count}}",
+    "lastRun": "Paskutinis vykdymas",
+    "amountMoved": "Pervesta suma",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Sąskaitoje nepakanka pinigų",
+      "INVALID": "Pervedimas buvo netinkamas",
+      "PLATFORM": "Sistema negalėjo atlikti pervedimo",
+      "OTHER": "Pervedimas nepavyko"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Įneškite pinigų į sąskaitą, iš kurios pervedama, arba pakeiskite nurodymą.",
+      "OTHER": "Atidarykite nurodymą ir patikrinkite abi sąskaitas."
+    },
+    "failingSince": "Nepavyksta nuo",
+    "firstFailure": "Pirmoji klaida šiuo laikotarpiu",
+    "serverMessage": "Serverio pranešimas",
+    "runHistory": "Vykdymų istorija",
+    "showEveryRun": "Rodyti kiekvieną vykdymą",
+    "groupRuns": "Grupuoti vykdymus",
+    "failedRuns": "Nesėkmingi vykdymai",
+    "successfulRuns": "Sėkmingi vykdymai"
+  },
   "transactionHistory": {
     "title": "Operacijų istorija",
     "description": "Ieškokite ir peržiūrėkite užbaigtas Base Teller operacijas, nominalų informaciją ir kvitus.",
