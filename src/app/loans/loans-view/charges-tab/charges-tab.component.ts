@@ -52,7 +52,7 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 
 /** Custom Models */
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { loanChargeAmountField } from '../loan-charge-amount-field';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { Dates } from 'app/core/utils/dates';
 import { SystemService } from 'app/system/system.service';
@@ -372,13 +372,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
 
   editCharge(charge: any) {
     const formfields: FormfieldBase[] = [
-      new InputBase({
-        controlName: 'amount',
-        label: 'Amount',
-        value: this.isPercentageCharge(charge) ? charge.amountOrPercentage : charge.amount,
-        type: 'number',
-        required: true
-      })
+      loanChargeAmountField(charge, this.translateService)
     ];
     const data = {
       title: `Edit Charge ${charge.id}`,

@@ -98,6 +98,28 @@ describe('ViewChargeComponent', () => {
     component = TestBed.inject(ViewChargeComponent);
   });
 
+  it.each([
+    { scenario: 'missing', fields: {} },
+    { scenario: 'null', fields: { amountOrPercentage: null } }
+  ])('requires an explicit installment amount when the fee is $scenario', ({ fields }) => {
+    Object.assign(TestBed.inject(Dates), { parseDate: () => new Date(2027, 0, 15) });
+    component.chargeData = {
+      ...chargeData,
+      chargeTimeType: { id: 8 },
+      chargeCalculationType: { code: 'chargeCalculationType.flat' },
+      amount: 50,
+      ...fields
+    };
+
+    component.editCharge();
+
+    expect(dialogStub.open.mock.calls[0][1].data.formfields[0]).toMatchObject({
+      label: 'labels.inputs.Installment Amount',
+      value: '',
+      required: true
+    });
+  });
+
   it('should initialize component and determine waive permission', () => {
     expect(component).toBeTruthy();
     expect(component.chargeData.id).toBe(3109);
@@ -206,6 +228,29 @@ describe('ViewChargeComponent edit', () => {
 
     return { amountShown, sent: editLoansAccountCharge.mock.calls[0][2] };
   }
+
+  it.each([
+    { amount: 50, amountOrPercentage: 10 },
+    { amount: 61.25, amountOrPercentage: 12.25 },
+    { amount: 0, amountOrPercentage: 0 }
+  ])(
+    'keeps the per-installment fee of $amountOrPercentage when only the date changes',
+    ({ amount, amountOrPercentage }) => {
+      const { amountShown, sent } = editDueDate({
+        amount,
+        amountOrPercentage,
+        chargeTimeType: { id: 8 },
+        chargeCalculationType: { code: 'chargeCalculationType.flat' }
+      });
+      expect(amountShown).toBe(amountOrPercentage);
+      expect(sent).toEqual({
+        amount: amountOrPercentage,
+        dueDate: '20 January 2027',
+        dateFormat: 'dd MMMM yyyy',
+        locale: 'en'
+      });
+    }
+  );
 
   it('shows and sends the percentage of a percentage charge, not the calculated fee', () => {
     const { amountShown, sent } = editDueDate({
