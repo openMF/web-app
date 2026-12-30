@@ -14775,7 +14775,8 @@
     "nav": {
       "dashboard": "Přehled",
       "inbox": "Schránka autorizací",
-      "exceptions": "Výjimky vedení"
+      "exceptions": "Výjimky vedení",
+      "configuration": "Limity a pravidla"
     },
     "filters": {
       "all": "Vše",
@@ -14819,7 +14820,9 @@
       "loanNumber": "Úvěr č. {{id}}",
       "destination": "Cílový účet",
       "exceededLimits": "Překročené limity",
-      "exceptionReason": "Důvod výjimky"
+      "exceptionReason": "Důvod výjimky",
+      "userNumber": "Uživatel {{id}}",
+      "you": "vy"
     },
     "errors": {
       "load": "Informace se nepodařilo načíst.",
@@ -15223,6 +15226,193 @@
         "REVIEW_REQUIRED": "Vyžaduje kontrolu",
         "FAILED": "Neúspěšné",
         "NOT_RUN": "Neprovedeno"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Čeká na schválení",
+        "APPROVED": "Schváleno",
+        "REJECTED": "Zamítnuto"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Zakázat",
+        "EXCEPTION_APPROVAL": "Povolit se schválením vedení"
+      },
+      "section": {
+        "schemaVersion": "Verze formátu",
+        "treasuryEnabled": "Zapnutí operací treasury",
+        "businessTimezone": "Provozní časové pásmo",
+        "currencies": "Měny",
+        "hostToHost": "Připojení Host to Host",
+        "dailyBatch": "Plán denní dávky",
+        "accounts": "Účty",
+        "services": "Služby",
+        "classificationRules": "Pravidla klasifikace",
+        "dailyLimits": "Denní limity",
+        "authorization": "Pravidla autorizace",
+        "stp": "Připojení STP",
+        "reconciliation": "Odsouhlasení"
+      }
+    },
+    "configuration": {
+      "title": "Limity a pravidla autorizace",
+      "description": "Limity určují barvu rizika dávky a potřebné podpisy. Také změna limitu vyžaduje dvě osoby.",
+      "propose": "Navrhnout změnu",
+      "loading": "Načítání konfigurace",
+      "back": "Zpět na limity a pravidla",
+      "inForce": "Platné zásady",
+      "version": "Verze {{version}}",
+      "notStated": "Neuvedeno",
+      "none": "Zatím nebyla schválena žádná konfigurace, proto nelze odesílat dávky. První je nutné vytvořit přes API i s účty a službami.",
+      "disabled": "Operace treasury jsou v této konfiguraci vypnuté.",
+      "fields": {
+        "version": "Verze",
+        "status": "Stav",
+        "maker": "Navrhl(a)",
+        "checker": "Rozhodl(a)",
+        "reason": "Důvod",
+        "changes": "Změny",
+        "currencies": "Měny",
+        "policyReference": "Reference zásad",
+        "limitExceeded": "Když dávka překročí maximum",
+        "maximumTransactionAmount": "Maximum na transakci",
+        "maximumBatchAmount": "Maximum na dávku",
+        "warningBatchAmount": "Upozornění na dávku",
+        "maximumBatchItems": "Maximální počet transakcí v dávce",
+        "ceilingTransactionAmount": "Absolutní maximum na transakci",
+        "ceilingBatchAmount": "Absolutní maximum na dávku",
+        "ceilingBatchItems": "Absolutní maximum transakcí v dávce",
+        "warningAmount": "Částka pro upozornění",
+        "maximumAmount": "Maximální částka",
+        "maximumOperations": "Maximální počet transakcí",
+        "ceilingAmount": "Absolutní maximální částka",
+        "ceilingOperations": "Absolutní maximum transakcí"
+      },
+      "tiers": {
+        "warning": "Upozornění",
+        "warningHint": "Od této částky musí schvalovatel připojit komentář.",
+        "maximum": "Maximum",
+        "maximumHint": "Nad ním se dávka řídí pravidlem pro překročené limity.",
+        "ceiling": "Absolutní maximum",
+        "ceilingHint": "Dávku nad ním nemůže schválit nikdo."
+      },
+      "rules": {
+        "title": "Pravidla autorizace",
+        "referenceHint": "Název, který těmto zásadám dala vaše instituce",
+        "effect": {
+          "PROHIBITED": "Maximum je konečné: dávku nad ním nelze odeslat a absolutní maxima se nepoužívají.",
+          "EXCEPTION_APPROVAL": "Dávka nad maximem potřebuje schvalovatele a poté vedení. Absolutní maximum ani tak nelze překročit."
+        }
+      },
+      "services": {
+        "title": "Limity podle služby",
+        "description": "Částky jsou v měně účtu, ze kterého daná služba platí.",
+        "empty": "Tato konfigurace nemá žádné služby."
+      },
+      "daily": {
+        "title": "Denní limity",
+        "description": "Vše odeslané pro jedno obchodní datum ({{timezone}}). Měny se nikdy nesčítají dohromady.",
+        "allGroups": "Všechny skupiny dohromady",
+        "empty": "Není uveden žádný denní limit, proto nelze odesílat dávky.",
+        "number": "Denní limit {{number}}",
+        "add": "Přidat denní limit",
+        "remove": "Odebrat",
+        "removeNumber": "Odebrat denní limit {{number}}"
+      },
+      "signatures": {
+        "title": "Podpisy požadované pro každou barvu",
+        "GREEN": "Zpracovatel a jeden schvalovatel.",
+        "AMBER": "Zpracovatel a jeden schvalovatel, který dávku prověří důkladněji a připojí komentář.",
+        "RED_PROHIBITED": "Nemůže ji schválit nikdo: podle těchto zásad nelze dávku nad maximem odeslat.",
+        "RED_EXCEPTION_APPROVAL": "Zpracovatel, schvalovatel a vedení, tři různé osoby. Nad absolutním maximem nebo u neaktuální žádosti ji nemůže schválit nikdo.",
+        "UNAVAILABLE": "Chybí limit. To neznamená neomezeně: dávku nelze odeslat."
+      },
+      "pending": {
+        "title": "Verze {{version}} čeká na schválení.",
+        "notInForce": "Její hodnoty zatím neplatí.",
+        "review": "Zkontrolovat návrh"
+      },
+      "history": {
+        "title": "Historie verzí",
+        "inForce": "Platná",
+        "changes": "Změněné hodnoty: {{count}}",
+        "first": "První konfigurace",
+        "otherSections": "Mění také další nastavení",
+        "older": "Zobrazit starší verze ({{count}})",
+        "empty": "Zatím neexistují žádné verze."
+      },
+      "changes": {
+        "setting": "Nastavení",
+        "previous": "Dříve schváleno",
+        "proposed": "Navrženo",
+        "added": "Nové",
+        "removed": "Odebráno",
+        "none": "Žádný limit ani pravidlo autorizace se nemění.",
+        "comparedWith": "Porovnáno s verzí {{version}}, která byla schválena předtím.",
+        "otherTitle": "Mění se i další nastavení",
+        "other": "Tato verze mění také následující nastavení. Jejich hodnoty se zde nezobrazují; před podpisem je ověřte u toho, kdo verzi navrhl."
+      },
+      "blocked": {
+        "none": "Neexistuje schválená konfigurace, ze které by bylo možné vyjít.",
+        "pending": "Na schválení již čeká jiný návrh. Než podáte další, musí se o něm rozhodnout.",
+        "incomplete": "Server neposlal úplnou konfiguraci. Návrh změny by teď mohl vymazat nastavení, proto jsou úpravy zablokovány."
+      },
+      "editor": {
+        "title": "Navrhnout jiné limity a pravidla",
+        "description": "Na základě verze {{version}}. Vše, co zde nezměníte, zůstane beze změny.",
+        "review": "Zkontrolovat změnu",
+        "checkAgain": "Ověřit znovu",
+        "startAgain": "Zahodit a načíst aktuální zásady"
+      },
+      "review": {
+        "title": "Zkontrolovat návrh",
+        "description": "Nahradil by verzi {{version}}.",
+        "notInForce": "Návrh začne platit, až jej schválí jiný uživatel. Do té doby platí současné zásady.",
+        "back": "Pokračovat v úpravách",
+        "submit": "Odeslat ke schválení"
+      },
+      "decision": {
+        "approveTitle": "Schválit verzi {{version}}",
+        "rejectTitle": "Zamítnout verzi {{version}}",
+        "approve": "Schválit",
+        "reject": "Zamítnout",
+        "approveEffect": "Nové zásady začnou platit okamžitě. Dávky, které ještě nebyly odeslány do banky, je pak nutné znovu sestavit a podepsat, i když už jsou autorizované.",
+        "rejectEffect": "Platné zásady se nemění.",
+        "own": "Tuto verzi jste navrhli vy, proto o ní musí rozhodnout jiný uživatel.",
+        "noPermission": "Tato verze čeká na uživatele, který smí schvalovat konfigurace."
+      },
+      "notices": {
+        "proposed": "Návrh byl odeslán a čeká na schválení. Současné zásady zůstávají v platnosti.",
+        "APPROVED": "Verze byla schválena a nyní platí.",
+        "REJECTED": "Návrh byl zamítnut. Platné zásady se nezměnily.",
+        "invalid": "Nejprve opravte označené hodnoty.",
+        "unchanged": "Nic se nezměnilo, proto není co navrhnout.",
+        "checking": "Server neodpověděl. Ověřuje se, zda požadavek zaznamenal…",
+        "notRecorded": "Návrh nebyl zaznamenán. Můžete jej odeslat znovu.",
+        "notDecided": "Rozhodnutí nebylo zaznamenáno. Můžete rozhodnout znovu.",
+        "unverified": "Server neodpověděl, proto není známo, zda byl požadavek zaznamenán. Než to zkusíte znovu, ověřte to.",
+        "signInChanged": "Vaše relace přihlášení se změnila. Než budete pokračovat, otevřete tuto stránku znovu."
+      },
+      "refused": {
+        "pending": "Na schválení již čeká jiný návrh. Váš nebyl zaznamenán.",
+        "selfApproval": "Kdo verzi navrhl, nemůže o ní rozhodnout.",
+        "notFound": "Tato verze neexistuje.",
+        "invalid": "Server tyto hodnoty odmítl. Nic nebylo zaznamenáno.",
+        "forbidden": "K této akci nemáte oprávnění.",
+        "outdated": "Konfiguraci mezitím změnil někdo jiný. Nic nebylo zaznamenáno; zkontrolujte její aktuální stav.",
+        "other": "Server požadavek odmítl. Nic nebylo zaznamenáno."
+      },
+      "errors": {
+        "required": "Zadejte hodnotu.",
+        "amount": "Zadejte částku větší než nula, pouze číslice a desetinnou tečku, například 1500000.50.",
+        "precision": "Měna nemá tolik desetinných míst.",
+        "count": "Zadejte celé číslo větší než nula.",
+        "aboveBatchMaximum": "Nesmí překročit maximum na dávku.",
+        "aboveMaximum": "Nesmí překročit maximální částku.",
+        "aboveBatchCeiling": "Nesmí překročit absolutní maximum na dávku.",
+        "belowMaximum": "Nesmí být nižší než maximum.",
+        "ceilingRequired": "Uveďte absolutní maximum, protože tyto zásady povolují výjimky.",
+        "policyReference": "Použijte 1 až 60 písmen, číslic, teček, spojovníků nebo podtržítek bez mezer.",
+        "duplicateDailyLimit": "Dva denní limity platí pro stejnou měnu a skupinu. Jeden z nich odeberte.",
+        "missingDailyLimit": "Každá měna, ve které služby platí, potřebuje denní limit pro všechny skupiny dohromady. Chybí: {{currencies}}."
       }
     },
     "exceptions": {

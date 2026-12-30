@@ -1,0 +1,398 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header>
+  <div>
+    <h2>{{ 'treasury.configuration.title' | translate }}</h2>
+    <p>{{ 'treasury.configuration.description' | translate }}</p>
+  </div>
+  <div class="actions">
+    <button mat-button type="button" [disabled]="versions.loading()" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      {{ 'labels.buttons.Refresh' | translate }}
+    </button>
+    @if (canPropose()) {
+      <a mat-flat-button color="primary" routerLink="edit">{{ 'treasury.configuration.propose' | translate }}</a>
+    }
+  </div>
+</header>
+
+<div class="progress">
+  @if (versions.loading()) {
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="'treasury.configuration.loading' | translate"
+    ></mat-progress-bar>
+  }
+</div>
+
+@if (versions.failure(); as failure) {
+  <div class="message error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>
+      {{ failure | translate }}
+      @if (versions.value()) {
+        {{ 'treasury.errors.showingEarlier' | translate }}
+      }
+    </span>
+    <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+  </div>
+}
+
+@if (versions.value()) {
+  @if (pending(); as proposal) {
+    <section class="message warning pending" role="status">
+      <mat-icon aria-hidden="true">pending_actions</mat-icon>
+      <p>
+        <strong>{{ 'treasury.configuration.pending.title' | translate: { version: proposal.version } }}</strong>
+        {{ 'treasury.configuration.pending.notInForce' | translate }}
+        <span class="secondary">
+          {{ 'treasury.configuration.fields.maker' | translate }}:
+          <mifosx-treasury-user [userId]="proposal.makerId"></mifosx-treasury-user> ·
+          {{ proposal.submittedAt | datetimeFormat }}
+        </span>
+      </p>
+      <a mat-stroked-button [routerLink]="['versions', proposal.version]">
+        {{ 'treasury.configuration.pending.review' | translate }}
+      </a>
+    </section>
+  }
+
+  @if (active(); as version) {
+    <mat-card>
+      <mat-card-content>
+        <div class="heading">
+          <h3>{{ 'treasury.configuration.inForce' | translate }}</h3>
+          <mifosx-treasury-status group="configuration" [code]="version.status"></mifosx-treasury-status>
+        </div>
+        @if (!version.configuration.treasuryEnabled) {
+          <div class="message warning" role="note">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <span>{{ 'treasury.configuration.disabled' | translate }}</span>
+          </div>
+        }
+        <dl>
+          <div>
+            <dt>{{ 'treasury.configuration.fields.version' | translate }}</dt>
+            <dd>{{ version.version }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.configuration.fields.policyReference' | translate }}</dt>
+            <dd>{{ version.configuration.authorization?.policyReference ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.configuration.fields.currencies' | translate }}</dt>
+            <dd>{{ version.configuration.currencies.join(', ') || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.configuration.fields.checker' | translate }}</dt>
+            <dd>
+              @if (version.checkerId !== null) {
+                <mifosx-treasury-user [userId]="version.checkerId"></mifosx-treasury-user>
+              }
+              <span class="secondary">{{ version.decidedAt | datetimeFormat }}</span>
+            </dd>
+          </div>
+          @if (version.configuration.authorization; as rules) {
+            <div class="wide">
+              <dt>{{ 'treasury.configuration.fields.limitExceeded' | translate }}</dt>
+              <dd>
+                {{ rules.limitExceeded | treasuryLabel: 'limitExceeded' }}
+                <span class="secondary">{{
+                  'treasury.configuration.rules.effect.' + rules.limitExceeded | translate
+                }}</span>
+              </dd>
+            </div>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="heading">
+          <div>
+            <h3>{{ 'treasury.configuration.services.title' | translate }}</h3>
+            <p>{{ 'treasury.configuration.services.description' | translate }}</p>
+          </div>
+        </div>
+        @if (services().length) {
+          <div
+            class="table limits"
+            role="region"
+            tabindex="0"
+            [attr.aria-label]="'treasury.configuration.services.title' | translate"
+          >
+            <table mat-table [dataSource]="services()">
+              <ng-container matColumnDef="service">
+                <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.service' | translate }}</th>
+                <td mat-cell *matCellDef="let service" [attr.data-label]="'treasury.fields.service' | translate">
+                  <strong>{{ service.code }}</strong>
+                  <span class="secondary">
+                    {{ service.channel | treasuryLabel: 'channel' }} ·
+                    {{ service.currencyCode || '—' }}
+                  </span>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="classification">
+                <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.classification' | translate }}</th>
+                <td mat-cell *matCellDef="let service" [attr.data-label]="'treasury.fields.classification' | translate">
+                  <span>{{ service.classification | treasuryLabel: 'classification' }}</span>
+                </td>
+              </ng-container>
+              @for (field of limitFields; track field) {
+                <ng-container [matColumnDef]="field">
+                  <th mat-header-cell *matHeaderCellDef class="number">
+                    {{ 'treasury.configuration.fields.' + field | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let service"
+                    class="number"
+                    [attr.data-label]="'treasury.configuration.fields.' + field | translate"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="limit"
+                      [ngTemplateOutletContext]="{
+                        value: service.limits?.[field],
+                        field: field,
+                        currency: service.currencyCode
+                      }"
+                    ></ng-container>
+                  </td>
+                </ng-container>
+              }
+              <tr mat-header-row *matHeaderRowDef="limitColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: limitColumns"></tr>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">{{ 'treasury.configuration.services.empty' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="heading">
+          <div>
+            <h3>{{ 'treasury.configuration.daily.title' | translate }}</h3>
+            <p>
+              {{
+                'treasury.configuration.daily.description'
+                  | translate: { timezone: version.configuration.businessTimezone }
+              }}
+            </p>
+          </div>
+        </div>
+        @if (version.configuration.dailyLimits.length) {
+          <div
+            class="table"
+            role="region"
+            tabindex="0"
+            [attr.aria-label]="'treasury.configuration.daily.title' | translate"
+          >
+            <table mat-table [dataSource]="version.configuration.dailyLimits">
+              <ng-container matColumnDef="currency">
+                <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.currency' | translate }}</th>
+                <td mat-cell *matCellDef="let daily" [attr.data-label]="'treasury.fields.currency' | translate">
+                  <strong>{{ daily.currencyCode }}</strong>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="classification">
+                <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.classification' | translate }}</th>
+                <td mat-cell *matCellDef="let daily" [attr.data-label]="'treasury.fields.classification' | translate">
+                  <span>{{
+                    daily.classification
+                      ? (daily.classification | treasuryLabel: 'classification')
+                      : ('treasury.configuration.daily.allGroups' | translate)
+                  }}</span>
+                </td>
+              </ng-container>
+              @for (field of dailyFields; track field) {
+                <ng-container [matColumnDef]="field">
+                  <th mat-header-cell *matHeaderCellDef class="number">
+                    {{ 'treasury.configuration.fields.' + field | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let daily"
+                    class="number"
+                    [attr.data-label]="'treasury.configuration.fields.' + field | translate"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="limit"
+                      [ngTemplateOutletContext]="{ value: daily[field], field: field, currency: daily.currencyCode }"
+                    ></ng-container>
+                  </td>
+                </ng-container>
+              }
+              <tr mat-header-row *matHeaderRowDef="dailyColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: dailyColumns"></tr>
+            </table>
+          </div>
+        } @else {
+          <div class="message warning" role="note">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <span>{{ 'treasury.configuration.daily.empty' | translate }}</span>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="heading">
+          <h3>{{ 'treasury.configuration.signatures.title' | translate }}</h3>
+        </div>
+        <ul class="signatures">
+          <li>
+            <mifosx-treasury-status group="risk" code="GREEN"></mifosx-treasury-status>
+            <span>{{ 'treasury.configuration.signatures.GREEN' | translate }}</span>
+          </li>
+          <li>
+            <mifosx-treasury-status group="risk" code="AMBER"></mifosx-treasury-status>
+            <span>{{ 'treasury.configuration.signatures.AMBER' | translate }}</span>
+          </li>
+          <li>
+            <mifosx-treasury-status group="risk" code="RED"></mifosx-treasury-status>
+            <span>{{
+              'treasury.configuration.signatures.RED_' +
+                (version.configuration.authorization?.limitExceeded ?? 'PROHIBITED') | translate
+            }}</span>
+          </li>
+          <li>
+            <mifosx-treasury-status group="risk" code="UNAVAILABLE"></mifosx-treasury-status>
+            <span>{{ 'treasury.configuration.signatures.UNAVAILABLE' | translate }}</span>
+          </li>
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="message warning" role="status">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>{{ 'treasury.configuration.none' | translate }}</span>
+    </div>
+  }
+
+  <mat-card>
+    <mat-card-content>
+      <div class="heading">
+        <h3>{{ 'treasury.configuration.history.title' | translate }}</h3>
+      </div>
+      @if (history().length) {
+        <div
+          class="table"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'treasury.configuration.history.title' | translate"
+        >
+          <table mat-table [dataSource]="history()">
+            <ng-container matColumnDef="version">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.configuration.fields.version' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let version"
+                [attr.data-label]="'treasury.configuration.fields.version' | translate"
+              >
+                <a [routerLink]="['versions', version.version]">{{
+                  'treasury.configuration.version' | translate: { version: version.version }
+                }}</a>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.configuration.fields.status' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let version"
+                [attr.data-label]="'treasury.configuration.fields.status' | translate"
+              >
+                <mifosx-treasury-status group="configuration" [code]="version.status"></mifosx-treasury-status>
+                @if (version.version === active()?.version) {
+                  <span class="secondary">{{ 'treasury.configuration.history.inForce' | translate }}</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="maker">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.configuration.fields.maker' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let version"
+                [attr.data-label]="'treasury.configuration.fields.maker' | translate"
+              >
+                <mifosx-treasury-user [userId]="version.makerId"></mifosx-treasury-user>
+                <span class="secondary">{{ version.submittedAt | datetimeFormat }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="checker">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.configuration.fields.checker' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let version"
+                [attr.data-label]="'treasury.configuration.fields.checker' | translate"
+              >
+                @if (version.checkerId !== null) {
+                  <mifosx-treasury-user [userId]="version.checkerId"></mifosx-treasury-user>
+                  <span class="secondary">{{ version.decidedAt | datetimeFormat }}</span>
+                } @else {
+                  <span>—</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="reason">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.configuration.fields.reason' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let version"
+                [attr.data-label]="'treasury.configuration.fields.reason' | translate"
+              >
+                <span class="reason">{{ version.reason || '—' }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="changes">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.configuration.fields.changes' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let version"
+                [attr.data-label]="'treasury.configuration.fields.changes' | translate"
+              >
+                <span>{{
+                  version.first
+                    ? ('treasury.configuration.history.first' | translate)
+                    : ('treasury.configuration.history.changes' | translate: { count: version.changes })
+                }}</span>
+                @if (version.otherSections) {
+                  <span class="secondary">{{ 'treasury.configuration.history.otherSections' | translate }}</span>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: historyColumns"></tr>
+          </table>
+        </div>
+        @if (olderVersions() > 0) {
+          <button mat-button type="button" class="older" (click)="allVersions.set(true)">
+            {{ 'treasury.configuration.history.older' | translate: { count: olderVersions() } }}
+          </button>
+        }
+      } @else {
+        <p class="empty">{{ 'treasury.configuration.history.empty' | translate }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+}
+
+<ng-template #limit let-value="value" let-field="field" let-currency="currency">
+  <span [class.absent]="value === null || value === undefined">{{
+    value === null || value === undefined
+      ? ('treasury.configuration.notStated' | translate)
+      : isCount(field)
+        ? (value | treasuryCount)
+        : (value | treasuryMoney: currency)
+  }}</span>
+</ng-template>

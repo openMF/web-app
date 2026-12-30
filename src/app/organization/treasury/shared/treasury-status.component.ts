@@ -19,6 +19,9 @@ const TONES: Record<string, Tone> = {
   PENDING_EXCEPTION: 'warning',
   AUTHORIZED: 'success',
   REJECTED: 'error',
+  // Versions of the configuration
+  PENDING_APPROVAL: 'warning',
+  APPROVED: 'success',
   // Processing. An authorized or a transmitted batch is not a paid one, so only the last two are green.
   READY_FOR_TRANSMISSION: 'info',
   TRANSMITTING: 'info',

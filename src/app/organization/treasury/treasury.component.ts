@@ -54,6 +54,11 @@ export class TreasuryComponent {
       label: 'treasury.nav.exceptions',
       match: { ...TreasuryComponent.match, paths: 'subset' as const },
       executive: true
+    },
+    {
+      link: '/organization/treasury/configuration',
+      label: 'treasury.nav.configuration',
+      match: { ...TreasuryComponent.match, paths: 'subset' as const }
     }
   ];
 }

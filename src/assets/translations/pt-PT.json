@@ -14773,7 +14773,8 @@
     "nav": {
       "dashboard": "Painel",
       "inbox": "Caixa de Autorizações",
-      "exceptions": "Exceções executivas"
+      "exceptions": "Exceções executivas",
+      "configuration": "Limites e regras"
     },
     "filters": {
       "all": "Todos",
@@ -14817,7 +14818,9 @@
       "loanNumber": "Empréstimo n.º {{id}}",
       "destination": "Conta de destino",
       "exceededLimits": "Limites excedidos",
-      "exceptionReason": "Motivo da exceção"
+      "exceptionReason": "Motivo da exceção",
+      "userNumber": "Utilizador {{id}}",
+      "you": "o próprio"
     },
     "errors": {
       "load": "Não foi possível carregar a informação.",
@@ -15221,6 +15224,193 @@
         "REVIEW_REQUIRED": "Precisa de revisão",
         "FAILED": "Falhado",
         "NOT_RUN": "Não executado"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "A aguardar aprovação",
+        "APPROVED": "Aprovada",
+        "REJECTED": "Rejeitada"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Proibir",
+        "EXCEPTION_APPROVAL": "Permitir com aprovação executiva"
+      },
+      "section": {
+        "schemaVersion": "Versão do formato",
+        "treasuryEnabled": "Ativação das operações de tesouraria",
+        "businessTimezone": "Fuso horário da atividade",
+        "currencies": "Moedas",
+        "hostToHost": "Ligação Host to Host",
+        "dailyBatch": "Horário do lote diário",
+        "accounts": "Contas",
+        "services": "Serviços",
+        "classificationRules": "Regras de classificação",
+        "dailyLimits": "Limites diários",
+        "authorization": "Regras de autorização",
+        "stp": "Ligação STP",
+        "reconciliation": "Reconciliação"
+      }
+    },
+    "configuration": {
+      "title": "Limites e regras de autorização",
+      "description": "Os limites determinam a cor de risco de um lote e as assinaturas de que necessita. Alterar um limite também exige duas pessoas.",
+      "propose": "Propor uma alteração",
+      "loading": "A carregar a configuração",
+      "back": "Voltar aos limites e regras",
+      "inForce": "Política em vigor",
+      "version": "Versão {{version}}",
+      "notStated": "Não definido",
+      "none": "Ainda não foi aprovada nenhuma configuração, pelo que não é possível submeter lotes. A primeira tem de ser criada através da API, com as suas contas e serviços.",
+      "disabled": "As operações de tesouraria estão desativadas nesta configuração.",
+      "fields": {
+        "version": "Versão",
+        "status": "Estado",
+        "maker": "Proposta por",
+        "checker": "Decidida por",
+        "reason": "Motivo",
+        "changes": "Alterações",
+        "currencies": "Moedas",
+        "policyReference": "Referência da política",
+        "limitExceeded": "Quando um lote excede um máximo",
+        "maximumTransactionAmount": "Máximo por transação",
+        "maximumBatchAmount": "Máximo por lote",
+        "warningBatchAmount": "Aviso por lote",
+        "maximumBatchItems": "Máximo de transações por lote",
+        "ceilingTransactionAmount": "Máximo absoluto por transação",
+        "ceilingBatchAmount": "Máximo absoluto por lote",
+        "ceilingBatchItems": "Máximo absoluto de transações por lote",
+        "warningAmount": "Montante de aviso",
+        "maximumAmount": "Montante máximo",
+        "maximumOperations": "Máximo de transações",
+        "ceilingAmount": "Montante máximo absoluto",
+        "ceilingOperations": "Máximo absoluto de transações"
+      },
+      "tiers": {
+        "warning": "Aviso",
+        "warningHint": "A partir deste montante, o autorizador tem de deixar um comentário.",
+        "maximum": "Máximo",
+        "maximumHint": "Acima dele, o lote segue a regra para limites excedidos.",
+        "ceiling": "Máximo absoluto",
+        "ceilingHint": "Ninguém pode aprovar um lote acima dele."
+      },
+      "rules": {
+        "title": "Regras de autorização",
+        "referenceHint": "Nome que a sua instituição dá a esta política",
+        "effect": {
+          "PROHIBITED": "O máximo é definitivo: um lote acima dele não pode ser submetido e os máximos absolutos não são utilizados.",
+          "EXCEPTION_APPROVAL": "Um lote acima de um máximo precisa de um autorizador e depois de um executivo. Um máximo absoluto continua a não poder ser excedido."
+        }
+      },
+      "services": {
+        "title": "Limites por serviço",
+        "description": "Os montantes estão na moeda da conta a partir da qual cada serviço paga.",
+        "empty": "Esta configuração não tem serviços."
+      },
+      "daily": {
+        "title": "Limites diários",
+        "description": "Tudo o que é submetido para a mesma data operacional ({{timezone}}). As moedas nunca são somadas entre si.",
+        "allGroups": "Todos os grupos em conjunto",
+        "empty": "Não está definido nenhum limite diário, pelo que não é possível submeter lotes.",
+        "number": "Limite diário {{number}}",
+        "add": "Adicionar um limite diário",
+        "remove": "Remover",
+        "removeNumber": "Remover o limite diário {{number}}"
+      },
+      "signatures": {
+        "title": "Assinaturas exigidas por cada cor",
+        "GREEN": "O preparador e um autorizador.",
+        "AMBER": "O preparador e um autorizador, que o analisa com mais pormenor e deixa um comentário.",
+        "RED_PROHIBITED": "Ninguém o pode aprovar: com esta política, um lote acima de um máximo não pode ser submetido.",
+        "RED_EXCEPTION_APPROVAL": "O preparador, um autorizador e um executivo, três pessoas diferentes. Acima de um máximo absoluto, ou quando o pedido deixa de estar atualizado, ninguém o pode aprovar.",
+        "UNAVAILABLE": "Falta um limite. Isso não significa que seja ilimitado: o lote não pode ser submetido."
+      },
+      "pending": {
+        "title": "A versão {{version}} aguarda aprovação.",
+        "notInForce": "Os seus valores não estão em vigor.",
+        "review": "Rever a proposta"
+      },
+      "history": {
+        "title": "Histórico de versões",
+        "inForce": "Em vigor",
+        "changes": "Valores alterados: {{count}}",
+        "first": "Primeira configuração",
+        "otherSections": "Também altera outras definições",
+        "older": "Mostrar versões anteriores ({{count}})",
+        "empty": "Ainda não existem versões."
+      },
+      "changes": {
+        "setting": "Definição",
+        "previous": "Aprovado antes",
+        "proposed": "Proposto",
+        "added": "Novo",
+        "removed": "Removido",
+        "none": "Nenhum limite nem regra de autorização é alterado.",
+        "comparedWith": "Comparada com a versão {{version}}, aprovada anteriormente.",
+        "otherTitle": "Outras definições também mudam",
+        "other": "Esta versão altera também as seguintes definições. Os seus valores não são apresentados aqui; confirme-os com quem a propôs antes de assinar."
+      },
+      "blocked": {
+        "none": "Não existe uma configuração aprovada a partir da qual começar.",
+        "pending": "Já existe uma proposta a aguardar aprovação. Tem de ser decidida antes de se fazer outra.",
+        "incomplete": "O servidor não enviou a configuração completa. Propor uma alteração agora poderia apagar definições, pelo que a edição está bloqueada."
+      },
+      "editor": {
+        "title": "Propor outros limites e regras",
+        "description": "Com base na versão {{version}}. Tudo o que não alterar aqui fica como está.",
+        "review": "Rever a alteração",
+        "checkAgain": "Verificar novamente",
+        "startAgain": "Descartar e carregar a política atual"
+      },
+      "review": {
+        "title": "Rever a proposta",
+        "description": "Substituiria a versão {{version}}.",
+        "notInForce": "A proposta só produz efeito quando outro utilizador a aprovar. Até lá, a política atual mantém-se em vigor.",
+        "back": "Continuar a editar",
+        "submit": "Submeter para aprovação"
+      },
+      "decision": {
+        "approveTitle": "Aprovar a versão {{version}}",
+        "rejectTitle": "Rejeitar a versão {{version}}",
+        "approve": "Aprovar",
+        "reject": "Rejeitar",
+        "approveEffect": "A nova política produz efeito de imediato. Os lotes que ainda não foram enviados ao banco têm então de ser reconstruídos e assinados novamente, mesmo os que já estão autorizados.",
+        "rejectEffect": "A política em vigor não muda.",
+        "own": "Propôs esta versão, pelo que outro utilizador tem de decidir sobre ela.",
+        "noPermission": "Esta versão aguarda um utilizador que possa aprovar configurações."
+      },
+      "notices": {
+        "proposed": "A proposta foi submetida e aguarda aprovação. A política atual mantém-se em vigor.",
+        "APPROVED": "A versão foi aprovada e está agora em vigor.",
+        "REJECTED": "A proposta foi rejeitada. A política em vigor não mudou.",
+        "invalid": "Corrija primeiro os valores assinalados.",
+        "unchanged": "Nada foi alterado, pelo que não há nada a propor.",
+        "checking": "O servidor não respondeu. A verificar se registou o pedido…",
+        "notRecorded": "A proposta não ficou registada. Pode submetê-la novamente.",
+        "notDecided": "A decisão não ficou registada. Pode decidir novamente.",
+        "unverified": "O servidor não respondeu, pelo que não se sabe se o pedido ficou registado. Verifique antes de tentar novamente.",
+        "signInChanged": "A sua sessão mudou. Volte a abrir esta página antes de continuar."
+      },
+      "refused": {
+        "pending": "Outra proposta já aguarda aprovação. A sua não ficou registada.",
+        "selfApproval": "Quem propôs uma versão não pode decidir sobre ela.",
+        "notFound": "Esta versão não existe.",
+        "invalid": "O servidor recusou estes valores. Nada ficou registado.",
+        "forbidden": "Não tem permissão para fazer isto.",
+        "outdated": "Entretanto, outra pessoa alterou a configuração. Nada ficou registado; reveja o seu estado atual.",
+        "other": "O servidor recusou o pedido. Nada ficou registado."
+      },
+      "errors": {
+        "required": "Introduza um valor.",
+        "amount": "Introduza um montante superior a zero, apenas com algarismos e ponto decimal, por exemplo 1500000.50.",
+        "precision": "A moeda não tem tantas casas decimais.",
+        "count": "Introduza um número inteiro superior a zero.",
+        "aboveBatchMaximum": "Não pode exceder o máximo por lote.",
+        "aboveMaximum": "Não pode exceder o montante máximo.",
+        "aboveBatchCeiling": "Não pode exceder o máximo absoluto por lote.",
+        "belowMaximum": "Não pode ser inferior ao máximo.",
+        "ceilingRequired": "Defina um máximo absoluto, porque esta política permite exceções.",
+        "policyReference": "Utilize de 1 a 60 letras, algarismos, pontos, hífenes ou sublinhados, sem espaços.",
+        "duplicateDailyLimit": "Dois limites diários aplicam-se à mesma moeda e ao mesmo grupo. Remova um deles.",
+        "missingDailyLimit": "Cada moeda em que os serviços pagam precisa de um limite diário para todos os grupos em conjunto. Em falta: {{currencies}}."
       }
     },
     "exceptions": {

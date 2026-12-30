@@ -42,6 +42,9 @@ describe('treasury access', () => {
       'authorizations/:authorizationId',
       'exceptions/',
       'exceptions/:authorizationId',
+      'configuration/',
+      'configuration/edit',
+      'configuration/versions/:version',
       'batches/:batchId'
     ]);
   });

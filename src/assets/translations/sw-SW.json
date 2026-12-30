@@ -14773,7 +14773,8 @@
     "nav": {
       "dashboard": "Dashibodi",
       "inbox": "Kikasha cha Idhini",
-      "exceptions": "Ruhusa maalum za mtendaji"
+      "exceptions": "Ruhusa maalum za mtendaji",
+      "configuration": "Vikomo na kanuni"
     },
     "filters": {
       "all": "Zote",
@@ -14817,7 +14818,9 @@
       "loanNumber": "Mkopo na. {{id}}",
       "destination": "Akaunti ya mpokeaji",
       "exceededLimits": "Vikomo vilivyozidiwa",
-      "exceptionReason": "Sababu ya ruhusa maalum"
+      "exceptionReason": "Sababu ya ruhusa maalum",
+      "userNumber": "Mtumiaji {{id}}",
+      "you": "wewe"
     },
     "errors": {
       "load": "Taarifa hazikuweza kupakiwa.",
@@ -15221,6 +15224,193 @@
         "REVIEW_REQUIRED": "Inahitaji ukaguzi",
         "FAILED": "Imeshindwa",
         "NOT_RUN": "Haikuendeshwa"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Inasubiri idhini",
+        "APPROVED": "Imeidhinishwa",
+        "REJECTED": "Imekataliwa"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Kataza",
+        "EXCEPTION_APPROVAL": "Ruhusu kwa idhini ya mtendaji"
+      },
+      "section": {
+        "schemaVersion": "Toleo la muundo",
+        "treasuryEnabled": "Kuwasha shughuli za hazina",
+        "businessTimezone": "Saa za eneo la kazi",
+        "currencies": "Sarafu",
+        "hostToHost": "Muunganisho wa Host to Host",
+        "dailyBatch": "Ratiba ya fungu la kila siku",
+        "accounts": "Akaunti",
+        "services": "Huduma",
+        "classificationRules": "Kanuni za uainishaji",
+        "dailyLimits": "Vikomo vya siku",
+        "authorization": "Kanuni za uidhinishaji",
+        "stp": "Muunganisho wa STP",
+        "reconciliation": "Usuluhishi"
+      }
+    },
+    "configuration": {
+      "title": "Vikomo na kanuni za uidhinishaji",
+      "description": "Vikomo huamua rangi ya hatari ya fungu na saini zinazohitajika. Kubadilisha kikomo pia kunahitaji watu wawili.",
+      "propose": "Pendekeza mabadiliko",
+      "loading": "Inapakia usanidi",
+      "back": "Rudi kwenye vikomo na kanuni",
+      "inForce": "Sera inayotumika",
+      "version": "Toleo la {{version}}",
+      "notStated": "Haijabainishwa",
+      "none": "Hakuna usanidi ulioidhinishwa bado, kwa hiyo hakuna fungu linaloweza kuwasilishwa. Wa kwanza lazima uundwe kupitia API, pamoja na akaunti na huduma zake.",
+      "disabled": "Shughuli za hazina zimezimwa katika usanidi huu.",
+      "fields": {
+        "version": "Toleo",
+        "status": "Hali",
+        "maker": "Imependekezwa na",
+        "checker": "Imeamuliwa na",
+        "reason": "Sababu",
+        "changes": "Mabadiliko",
+        "currencies": "Sarafu",
+        "policyReference": "Rejea ya sera",
+        "limitExceeded": "Fungu linapozidi kiwango cha juu",
+        "maximumTransactionAmount": "Kiwango cha juu kwa muamala",
+        "maximumBatchAmount": "Kiwango cha juu kwa fungu",
+        "warningBatchAmount": "Onyo kwa fungu",
+        "maximumBatchItems": "Idadi ya juu ya miamala kwa fungu",
+        "ceilingTransactionAmount": "Kiwango cha juu kabisa kwa muamala",
+        "ceilingBatchAmount": "Kiwango cha juu kabisa kwa fungu",
+        "ceilingBatchItems": "Idadi ya juu kabisa ya miamala kwa fungu",
+        "warningAmount": "Kiasi cha onyo",
+        "maximumAmount": "Kiasi cha juu",
+        "maximumOperations": "Idadi ya juu ya miamala",
+        "ceilingAmount": "Kiasi cha juu kabisa",
+        "ceilingOperations": "Idadi ya juu kabisa ya miamala"
+      },
+      "tiers": {
+        "warning": "Onyo",
+        "warningHint": "Kuanzia kiasi hiki mkaguzi lazima aache maoni.",
+        "maximum": "Kiwango cha juu",
+        "maximumHint": "Juu yake, fungu hufuata kanuni ya vikomo vilivyozidiwa.",
+        "ceiling": "Kiwango cha juu kabisa",
+        "ceilingHint": "Hakuna anayeweza kuidhinisha fungu linalokizidi."
+      },
+      "rules": {
+        "title": "Kanuni za uidhinishaji",
+        "referenceHint": "Jina ambalo taasisi yako inaipa sera hii",
+        "effect": {
+          "PROHIBITED": "Kiwango cha juu ni cha mwisho: fungu linalokizidi haliwezi kuwasilishwa, na viwango vya juu kabisa havitumiki.",
+          "EXCEPTION_APPROVAL": "Fungu linalozidi kiwango cha juu linahitaji mkaguzi kisha mtendaji. Kiwango cha juu kabisa bado hakiwezi kuzidiwa."
+        }
+      },
+      "services": {
+        "title": "Vikomo kwa kila huduma",
+        "description": "Kiasi kiko katika sarafu ya akaunti ambayo kila huduma hulipia kutoka.",
+        "empty": "Usanidi huu hauna huduma."
+      },
+      "daily": {
+        "title": "Vikomo vya siku",
+        "description": "Kila kitu kilichowasilishwa kwa tarehe moja ya biashara ({{timezone}}). Sarafu hazijumlishwi pamoja kamwe.",
+        "allGroups": "Vikundi vyote kwa pamoja",
+        "empty": "Hakuna kikomo cha siku kilichobainishwa, kwa hiyo mafungu hayawezi kuwasilishwa.",
+        "number": "Kikomo cha siku {{number}}",
+        "add": "Ongeza kikomo cha siku",
+        "remove": "Ondoa",
+        "removeNumber": "Ondoa kikomo cha siku {{number}}"
+      },
+      "signatures": {
+        "title": "Saini zinazohitajika kwa kila rangi",
+        "GREEN": "Mtayarishaji na mkaguzi mmoja.",
+        "AMBER": "Mtayarishaji na mkaguzi mmoja, anayelikagua kwa undani zaidi na kuacha maoni.",
+        "RED_PROHIBITED": "Hakuna anayeweza kuliidhinisha: chini ya sera hii, fungu linalozidi kiwango cha juu haliwezi kuwasilishwa.",
+        "RED_EXCEPTION_APPROVAL": "Mtayarishaji, mkaguzi na mtendaji, watu watatu tofauti. Juu ya kiwango cha juu kabisa, au ombi likipitwa na wakati, hakuna anayeweza kuliidhinisha.",
+        "UNAVAILABLE": "Kikomo kinakosekana. Hiyo haimaanishi bila kikomo: fungu haliwezi kuwasilishwa."
+      },
+      "pending": {
+        "title": "Toleo la {{version}} linasubiri idhini.",
+        "notInForce": "Thamani zake bado hazitumiki.",
+        "review": "Kagua pendekezo"
+      },
+      "history": {
+        "title": "Historia ya matoleo",
+        "inForce": "Linatumika",
+        "changes": "Thamani zilizobadilishwa: {{count}}",
+        "first": "Usanidi wa kwanza",
+        "otherSections": "Pia hubadilisha mipangilio mingine",
+        "older": "Onyesha matoleo ya zamani ({{count}})",
+        "empty": "Bado hakuna matoleo."
+      },
+      "changes": {
+        "setting": "Mpangilio",
+        "previous": "Iliyoidhinishwa awali",
+        "proposed": "Inayopendekezwa",
+        "added": "Mpya",
+        "removed": "Imeondolewa",
+        "none": "Hakuna kikomo wala kanuni ya uidhinishaji inayobadilika.",
+        "comparedWith": "Imelinganishwa na toleo la {{version}}, lililoidhinishwa kabla yake.",
+        "otherTitle": "Mipangilio mingine pia inabadilika",
+        "other": "Toleo hili pia hubadilisha mipangilio ifuatayo. Thamani zake hazionyeshwi hapa; zihakikishe na aliyelipendekeza kabla ya kutia saini."
+      },
+      "blocked": {
+        "none": "Hakuna usanidi ulioidhinishwa wa kuanzia.",
+        "pending": "Pendekezo moja tayari linasubiri idhini. Lazima liamuliwe kabla ya kutoa lingine.",
+        "incomplete": "Seva haikutuma usanidi kamili. Kupendekeza mabadiliko sasa kunaweza kufuta mipangilio, kwa hiyo uhariri umezuiwa."
+      },
+      "editor": {
+        "title": "Pendekeza vikomo na kanuni nyingine",
+        "description": "Kulingana na toleo la {{version}}. Kila usichobadilisha hapa kinabaki kilivyo.",
+        "review": "Kagua mabadiliko",
+        "checkAgain": "Angalia tena",
+        "startAgain": "Tupa na upakie sera ya sasa"
+      },
+      "review": {
+        "title": "Kagua pendekezo",
+        "description": "Lingechukua nafasi ya toleo la {{version}}.",
+        "notInForce": "Pendekezo linaanza kutumika tu mtumiaji mwingine anapoliidhinisha. Hadi wakati huo sera ya sasa inaendelea kutumika.",
+        "back": "Endelea kuhariri",
+        "submit": "Wasilisha kwa idhini"
+      },
+      "decision": {
+        "approveTitle": "Idhinisha toleo la {{version}}",
+        "rejectTitle": "Kataa toleo la {{version}}",
+        "approve": "Idhinisha",
+        "reject": "Kataa",
+        "approveEffect": "Sera mpya inaanza kutumika mara moja. Mafungu ambayo bado hayajatumwa benki lazima yaundwe na kutiwa saini upya, hata yale yaliyokwisha idhinishwa.",
+        "rejectEffect": "Sera inayotumika haibadiliki.",
+        "own": "Ulipendekeza toleo hili, kwa hiyo mtumiaji mwingine lazima aamue kulihusu.",
+        "noPermission": "Toleo hili linasubiri mtumiaji anayeweza kuidhinisha usanidi."
+      },
+      "notices": {
+        "proposed": "Pendekezo limewasilishwa na linasubiri idhini. Sera ya sasa inaendelea kutumika.",
+        "APPROVED": "Toleo limeidhinishwa na sasa linatumika.",
+        "REJECTED": "Pendekezo limekataliwa. Sera inayotumika haijabadilika.",
+        "invalid": "Rekebisha kwanza thamani zilizowekewa alama.",
+        "unchanged": "Hakuna kilichobadilika, kwa hiyo hakuna cha kupendekeza.",
+        "checking": "Seva haikujibu. Inakagua kama ombi lilirekodiwa…",
+        "notRecorded": "Pendekezo halikurekodiwa. Unaweza kuliwasilisha tena.",
+        "notDecided": "Uamuzi haukurekodiwa. Unaweza kuamua tena.",
+        "unverified": "Seva haikujibu, kwa hiyo haijulikani kama ombi lilirekodiwa. Hakikisha kabla ya kujaribu tena.",
+        "signInChanged": "Kipindi chako cha kuingia kimebadilika. Fungua ukurasa huu tena kabla ya kuendelea."
+      },
+      "refused": {
+        "pending": "Pendekezo jingine tayari linasubiri idhini. Lako halikurekodiwa.",
+        "selfApproval": "Aliyependekeza toleo hawezi kuamua kulihusu.",
+        "notFound": "Toleo hili halipo.",
+        "invalid": "Seva ilikataa thamani hizi. Hakuna kilichorekodiwa.",
+        "forbidden": "Huna ruhusa ya kufanya hivi.",
+        "outdated": "Mtu mwingine alibadilisha usanidi wakati huo huo. Hakuna kilichorekodiwa; kagua hali yake ya sasa.",
+        "other": "Seva ilikataa ombi. Hakuna kilichorekodiwa."
+      },
+      "errors": {
+        "required": "Weka thamani.",
+        "amount": "Weka kiasi kikubwa kuliko sifuri kwa tarakimu na nukta ya desimali pekee, kwa mfano 1500000.50.",
+        "precision": "Sarafu haina nafasi nyingi hivyo za desimali.",
+        "count": "Weka nambari nzima kubwa kuliko sifuri.",
+        "aboveBatchMaximum": "Haiwezi kuzidi kiwango cha juu kwa fungu.",
+        "aboveMaximum": "Haiwezi kuzidi kiasi cha juu.",
+        "aboveBatchCeiling": "Haiwezi kuzidi kiwango cha juu kabisa kwa fungu.",
+        "belowMaximum": "Haiwezi kuwa chini ya kiwango cha juu.",
+        "ceilingRequired": "Bainisha kiwango cha juu kabisa, kwa sababu sera hii inaruhusu ruhusa maalum.",
+        "policyReference": "Tumia herufi, tarakimu, nukta, vistari au mistari ya chini 1 hadi 60, bila nafasi.",
+        "duplicateDailyLimit": "Vikomo viwili vya siku vinahusu sarafu na kikundi kile kile. Ondoa kimoja.",
+        "missingDailyLimit": "Kila sarafu ambayo huduma hulipia inahitaji kikomo cha siku kwa vikundi vyote kwa pamoja. Zinazokosekana: {{currencies}}."
       }
     },
     "exceptions": {

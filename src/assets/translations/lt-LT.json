@@ -14773,7 +14773,8 @@
     "nav": {
       "dashboard": "Suvestinė",
       "inbox": "Patvirtinimų dėžutė",
-      "exceptions": "Vadovo išimtys"
+      "exceptions": "Vadovo išimtys",
+      "configuration": "Limitai ir taisyklės"
     },
     "filters": {
       "all": "Visi",
@@ -14817,7 +14818,9 @@
       "loanNumber": "Paskola Nr. {{id}}",
       "destination": "Gavėjo sąskaita",
       "exceededLimits": "Viršyti limitai",
-      "exceptionReason": "Išimties priežastis"
+      "exceptionReason": "Išimties priežastis",
+      "userNumber": "Naudotojas {{id}}",
+      "you": "jūs"
     },
     "errors": {
       "load": "Nepavyko įkelti informacijos.",
@@ -15221,6 +15224,193 @@
         "REVIEW_REQUIRED": "Reikia peržiūrėti",
         "FAILED": "Nepavyko",
         "NOT_RUN": "Nevykdyta"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Laukiama patvirtinimo",
+        "APPROVED": "Patvirtinta",
+        "REJECTED": "Atmesta"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Drausti",
+        "EXCEPTION_APPROVAL": "Leisti vadovui patvirtinus"
+      },
+      "section": {
+        "schemaVersion": "Formato versija",
+        "treasuryEnabled": "Iždo operacijų įjungimas",
+        "businessTimezone": "Veiklos laiko juosta",
+        "currencies": "Valiutos",
+        "hostToHost": "„Host to Host“ ryšys",
+        "dailyBatch": "Dienos paketo tvarkaraštis",
+        "accounts": "Sąskaitos",
+        "services": "Paslaugos",
+        "classificationRules": "Klasifikavimo taisyklės",
+        "dailyLimits": "Dienos limitai",
+        "authorization": "Autorizavimo taisyklės",
+        "stp": "STP ryšys",
+        "reconciliation": "Sutikrinimas"
+      }
+    },
+    "configuration": {
+      "title": "Limitai ir autorizavimo taisyklės",
+      "description": "Limitai lemia paketo rizikos spalvą ir reikalingus parašus. Limitui pakeisti taip pat reikia dviejų asmenų.",
+      "propose": "Siūlyti pakeitimą",
+      "loading": "Įkeliama konfigūracija",
+      "back": "Grįžti į limitus ir taisykles",
+      "inForce": "Galiojanti politika",
+      "version": "Versija {{version}}",
+      "notStated": "Nenurodyta",
+      "none": "Dar nepatvirtinta jokia konfigūracija, todėl paketų pateikti negalima. Pirmąją reikia sukurti per API kartu su sąskaitomis ir paslaugomis.",
+      "disabled": "Šioje konfigūracijoje iždo operacijos išjungtos.",
+      "fields": {
+        "version": "Versija",
+        "status": "Būsena",
+        "maker": "Pasiūlė",
+        "checker": "Nusprendė",
+        "reason": "Priežastis",
+        "changes": "Pakeitimai",
+        "currencies": "Valiutos",
+        "policyReference": "Politikos nuoroda",
+        "limitExceeded": "Kai paketas viršija maksimumą",
+        "maximumTransactionAmount": "Maksimumas vienai operacijai",
+        "maximumBatchAmount": "Maksimumas paketui",
+        "warningBatchAmount": "Įspėjimas paketui",
+        "maximumBatchItems": "Didžiausias operacijų skaičius pakete",
+        "ceilingTransactionAmount": "Absoliutus maksimumas operacijai",
+        "ceilingBatchAmount": "Absoliutus maksimumas paketui",
+        "ceilingBatchItems": "Absoliutus operacijų skaičiaus pakete maksimumas",
+        "warningAmount": "Įspėjimo suma",
+        "maximumAmount": "Maksimali suma",
+        "maximumOperations": "Didžiausias operacijų skaičius",
+        "ceilingAmount": "Absoliuti maksimali suma",
+        "ceilingOperations": "Absoliutus operacijų skaičiaus maksimumas"
+      },
+      "tiers": {
+        "warning": "Įspėjimas",
+        "warningHint": "Nuo šios sumos tikrintojas turi palikti komentarą.",
+        "maximum": "Maksimumas",
+        "maximumHint": "Jį viršijus paketui taikoma viršytų limitų taisyklė.",
+        "ceiling": "Absoliutus maksimumas",
+        "ceilingHint": "Jį viršijančio paketo niekas negali patvirtinti."
+      },
+      "rules": {
+        "title": "Autorizavimo taisyklės",
+        "referenceHint": "Pavadinimas, kurį šiai politikai suteikė jūsų įstaiga",
+        "effect": {
+          "PROHIBITED": "Maksimumas galutinis: jį viršijančio paketo pateikti negalima, o absoliutūs maksimumai nenaudojami.",
+          "EXCEPTION_APPROVAL": "Maksimumą viršijančiam paketui reikia tikrintojo, o paskui vadovo. Absoliutaus maksimumo vis tiek viršyti negalima."
+        }
+      },
+      "services": {
+        "title": "Limitai pagal paslaugą",
+        "description": "Sumos nurodytos sąskaitos, iš kurios moka kiekviena paslauga, valiuta.",
+        "empty": "Šioje konfigūracijoje paslaugų nėra."
+      },
+      "daily": {
+        "title": "Dienos limitai",
+        "description": "Viskas, kas pateikta vienai operacinei dienai ({{timezone}}). Valiutos niekada nesumuojamos.",
+        "allGroups": "Visos grupės kartu",
+        "empty": "Nenurodytas joks dienos limitas, todėl paketų pateikti negalima.",
+        "number": "Dienos limitas {{number}}",
+        "add": "Pridėti dienos limitą",
+        "remove": "Pašalinti",
+        "removeNumber": "Pašalinti dienos limitą {{number}}"
+      },
+      "signatures": {
+        "title": "Kiekvienai spalvai reikalingi parašai",
+        "GREEN": "Rengėjas ir vienas tikrintojas.",
+        "AMBER": "Rengėjas ir vienas tikrintojas, kuris patikrina atidžiau ir palieka komentarą.",
+        "RED_PROHIBITED": "Niekas negali jo patvirtinti: pagal šią politiką maksimumą viršijančio paketo pateikti negalima.",
+        "RED_EXCEPTION_APPROVAL": "Rengėjas, tikrintojas ir vadovas, trys skirtingi asmenys. Viršijus absoliutų maksimumą arba prašymui pasenus, niekas negali jo patvirtinti.",
+        "UNAVAILABLE": "Trūksta limito. Tai nereiškia, kad jis neribotas: paketo pateikti negalima."
+      },
+      "pending": {
+        "title": "Versija {{version}} laukia patvirtinimo.",
+        "notInForce": "Jos reikšmės dar negalioja.",
+        "review": "Peržiūrėti pasiūlymą"
+      },
+      "history": {
+        "title": "Versijų istorija",
+        "inForce": "Galioja",
+        "changes": "Pakeistos reikšmės: {{count}}",
+        "first": "Pirmoji konfigūracija",
+        "otherSections": "Taip pat keičia kitus nustatymus",
+        "older": "Rodyti senesnes versijas ({{count}})",
+        "empty": "Versijų dar nėra."
+      },
+      "changes": {
+        "setting": "Nustatymas",
+        "previous": "Anksčiau patvirtinta",
+        "proposed": "Siūloma",
+        "added": "Nauja",
+        "removed": "Pašalinta",
+        "none": "Nesikeičia nei limitai, nei autorizavimo taisyklės.",
+        "comparedWith": "Palyginta su anksčiau patvirtinta versija {{version}}.",
+        "otherTitle": "Keičiasi ir kiti nustatymai",
+        "other": "Ši versija taip pat keičia toliau nurodytus nustatymus. Jų reikšmės čia nerodomos; prieš pasirašydami pasitikslinkite su ją pasiūliusiu asmeniu."
+      },
+      "blocked": {
+        "none": "Nėra patvirtintos konfigūracijos, nuo kurios būtų galima pradėti.",
+        "pending": "Vienas pasiūlymas jau laukia patvirtinimo. Prieš teikiant kitą, dėl jo reikia nuspręsti.",
+        "incomplete": "Serveris neatsiuntė visos konfigūracijos. Dabar pasiūlius pakeitimą nustatymai galėtų būti ištrinti, todėl redaguoti negalima."
+      },
+      "editor": {
+        "title": "Siūlyti kitus limitus ir taisykles",
+        "description": "Pagal versiją {{version}}. Viskas, ko čia nepakeisite, liks kaip yra.",
+        "review": "Peržiūrėti pakeitimą",
+        "checkAgain": "Tikrinti dar kartą",
+        "startAgain": "Atmesti ir įkelti dabartinę politiką"
+      },
+      "review": {
+        "title": "Peržiūrėti pasiūlymą",
+        "description": "Jis pakeistų versiją {{version}}.",
+        "notInForce": "Pasiūlymas įsigalios tik tada, kai jį patvirtins kitas naudotojas. Iki tol galioja dabartinė politika.",
+        "back": "Tęsti redagavimą",
+        "submit": "Pateikti tvirtinti"
+      },
+      "decision": {
+        "approveTitle": "Patvirtinti versiją {{version}}",
+        "rejectTitle": "Atmesti versiją {{version}}",
+        "approve": "Patvirtinti",
+        "reject": "Atmesti",
+        "approveEffect": "Nauja politika įsigalioja iš karto. Bankui dar neišsiųstus paketus tada reikia sudaryti ir pasirašyti iš naujo, net jei jie jau autorizuoti.",
+        "rejectEffect": "Galiojanti politika nesikeičia.",
+        "own": "Šią versiją pasiūlėte jūs, todėl dėl jos turi spręsti kitas naudotojas.",
+        "noPermission": "Ši versija laukia naudotojo, galinčio tvirtinti konfigūracijas."
+      },
+      "notices": {
+        "proposed": "Pasiūlymas pateiktas ir laukia patvirtinimo. Tebegalioja dabartinė politika.",
+        "APPROVED": "Versija patvirtinta ir jau galioja.",
+        "REJECTED": "Pasiūlymas atmestas. Galiojanti politika nepasikeitė.",
+        "invalid": "Pirmiausia pataisykite pažymėtas reikšmes.",
+        "unchanged": "Niekas nepakeista, todėl nėra ko siūlyti.",
+        "checking": "Serveris neatsakė. Tikrinama, ar užklausa užregistruota…",
+        "notRecorded": "Pasiūlymas neužregistruotas. Galite pateikti jį dar kartą.",
+        "notDecided": "Sprendimas neužregistruotas. Galite spręsti dar kartą.",
+        "unverified": "Serveris neatsakė, todėl nežinoma, ar užklausa užregistruota. Prieš bandydami dar kartą, patikrinkite.",
+        "signInChanged": "Jūsų prisijungimo seansas pasikeitė. Prieš tęsdami atidarykite šį puslapį dar kartą."
+      },
+      "refused": {
+        "pending": "Kitas pasiūlymas jau laukia patvirtinimo. Jūsiškis neužregistruotas.",
+        "selfApproval": "Versiją pasiūlęs asmuo negali dėl jos spręsti.",
+        "notFound": "Tokios versijos nėra.",
+        "invalid": "Serveris atmetė šias reikšmes. Niekas neužregistruota.",
+        "forbidden": "Neturite teisės tai atlikti.",
+        "outdated": "Tuo tarpu kažkas kitas pakeitė konfigūraciją. Niekas neužregistruota; peržiūrėkite jos dabartinę būseną.",
+        "other": "Serveris atmetė užklausą. Niekas neužregistruota."
+      },
+      "errors": {
+        "required": "Įveskite reikšmę.",
+        "amount": "Įveskite didesnę už nulį sumą, tik skaitmenis ir dešimtainį tašką, pavyzdžiui, 1500000.50.",
+        "precision": "Ši valiuta neturi tiek skaitmenų po kablelio.",
+        "count": "Įveskite sveikąjį skaičių, didesnį už nulį.",
+        "aboveBatchMaximum": "Negali viršyti maksimumo paketui.",
+        "aboveMaximum": "Negali viršyti maksimalios sumos.",
+        "aboveBatchCeiling": "Negali viršyti absoliutaus maksimumo paketui.",
+        "belowMaximum": "Negali būti mažesnė už maksimumą.",
+        "ceilingRequired": "Nurodykite absoliutų maksimumą, nes ši politika leidžia išimtis.",
+        "policyReference": "Naudokite nuo 1 iki 60 raidžių, skaitmenų, taškų, brūkšnelių arba pabraukimo brūkšnių be tarpų.",
+        "duplicateDailyLimit": "Du dienos limitai taikomi tai pačiai valiutai ir grupei. Vieną iš jų pašalinkite.",
+        "missingDailyLimit": "Kiekvienai valiutai, kuria moka paslaugos, reikia dienos limito visoms grupėms kartu. Trūksta: {{currencies}}."
       }
     },
     "exceptions": {
