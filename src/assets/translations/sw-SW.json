@@ -14438,7 +14438,39 @@
       "lateInterestVat": "Late interest VAT",
       "chargesVat": "Charges VAT",
       "lateInterestProjected": "Late interest is projected to this date with the formula of the product.",
-      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown."
+      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown.",
+      "credit": "Loan",
+      "queryType": "Query type",
+      "branch": "Branch",
+      "client": "Client",
+      "status": "Status",
+      "loanType": "Loan type",
+      "company": "Company",
+      "currency": "Currency",
+      "modality": "Modality",
+      "onTimePaymentDiscount": "On-time payment discount",
+      "requestedAsOf": "Requested as of",
+      "usgaapDate": "US GAAP date",
+      "bankBalance": "Bank balance",
+      "fundBalance": "Fund balance",
+      "codes": {
+        "NORMAL": "Normal",
+        "SOLICITADO": "Submitted",
+        "APROBADO": "Approved",
+        "VIGENTE": "Active",
+        "RETIRADO": "Withdrawn",
+        "RECHAZADO": "Rejected",
+        "LIQUIDADO": "Closed",
+        "CASTIGADO": "Written off",
+        "SOBREPAGADO": "Overpaid",
+        "SI": "Yes",
+        "NO": "No"
+      },
+      "issue": {
+        "forbidden": "Your user cannot read the MX IVA statement (permission READ_IVA_LOAN). The native Fineract balance is shown instead.",
+        "rejected": "The MX IVA plugin rejected this date. The native Fineract balance is shown instead.",
+        "unavailable": "The MX IVA statement did not answer. The native Fineract balance is shown instead."
+      }
     },
     "summary": {
       "principal": "Mtaji",

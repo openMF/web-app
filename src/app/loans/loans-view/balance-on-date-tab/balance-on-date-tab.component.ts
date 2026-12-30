@@ -48,6 +48,9 @@ function millisecondsToMidnight(): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
 }
 
+/** Why the MX IVA statement could not be read: no permission, date rejected, or no answer. */
+type StatementIssue = 'forbidden' | 'rejected' | 'unavailable';
+
 /** What the tab shows for the date in the field. The rows exist only for the date they were read for. */
 type BalanceOnDateState =
   | { status: 'idle' }
@@ -55,7 +58,11 @@ type BalanceOnDateState =
   | { status: 'error' }
   /** A date after the business date when the MX IVA statement cannot be read: there is nothing to show. */
   | { status: 'futureUnavailable' }
-  | { status: 'ready'; date: Date; today: Date; rows: LoanBalanceRow[] }
+  /**
+   * Native balances. With the MX IVA plugin they are shown only when its statement could not be read,
+   * and `statementIssue` says why, so the missing statement is never silent.
+   */
+  | { status: 'ready'; date: Date; today: Date; rows: LoanBalanceRow[]; statementIssue?: StatementIssue }
   /** MX IVA plugin statement, with the layout of the source system (past, today or future dates). */
   | { status: 'statement'; date: Date; statement: MxIvaStatement; view: MxIvaStatementView };
 
@@ -202,7 +209,9 @@ export class BalanceOnDateTabComponent {
             if (date.getTime() > this.settingsService.businessDate.getTime()) {
               return of<BalanceOnDateState>({ status: 'futureUnavailable' });
             }
-            return this.readNativeBalance(date, 0);
+            const issue: StatementIssue =
+              result.state === 'forbidden' || result.state === 'rejected' ? result.state : 'unavailable';
+            return this.readNativeBalance(date, 0, issue);
           })
         )
       ),
@@ -211,7 +220,11 @@ export class BalanceOnDateTabComponent {
   }
 
   /** Reads the native balance on a past date next to the one of today. */
-  private readNativeBalance(date: Date, delayMs = BALANCE_ON_DATE_DELAY_MS): Observable<BalanceOnDateState> {
+  private readNativeBalance(
+    date: Date,
+    delayMs = BALANCE_ON_DATE_DELAY_MS,
+    statementIssue?: StatementIssue
+  ): Observable<BalanceOnDateState> {
     const loan = this.loan();
     return (delayMs > 0 ? timer(delayMs) : of(0)).pipe(
       switchMap(() => {
@@ -225,7 +238,7 @@ export class BalanceOnDateTabComponent {
         }).pipe(
           map(({ atDate, current }): BalanceOnDateState =>
             atDate && current
-              ? { status: 'ready', date, today, rows: compareLoanBalances(atDate, current.summary) }
+              ? { status: 'ready', date, today, rows: compareLoanBalances(atDate, current.summary), statementIssue }
               : { status: 'error' }
           )
         );

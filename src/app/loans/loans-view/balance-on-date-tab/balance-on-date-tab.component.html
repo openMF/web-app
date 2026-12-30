@@ -79,17 +79,22 @@
           }
           <section class="statement-section">
             <h4>{{ 'mxIva.statement.general' | translate }}</h4>
-            <table class="statement-table">
-              <tbody>
-                <tr>
-                  <th scope="row">{{ 'mxIva.statement.date' | translate }}</th>
-                  <td class="r-amount">{{ current.date | dateFormat }}</td>
-                </tr>
-                @for (line of current.view.general; track line.label) {
-                  <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
-                }
-              </tbody>
-            </table>
+            <div class="statement-columns">
+              <table class="statement-table" data-testid="mx-iva-statement-general">
+                <tbody>
+                  @for (line of current.view.general; track line.label) {
+                    <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
+                  }
+                </tbody>
+              </table>
+              <table class="statement-table" data-testid="mx-iva-statement-dates">
+                <tbody>
+                  @for (line of current.view.generalDates; track line.label) {
+                    <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
+                  }
+                </tbody>
+              </table>
+            </div>
           </section>
           <section class="statement-section">
             <h4>{{ 'mxIva.statement.balances' | translate }}</h4>
@@ -131,6 +136,11 @@
           }
         </div>
       } @else if (current.status === 'ready') {
+        @if (current.statementIssue) {
+          <p class="note statement-issue" role="alert" data-testid="mx-iva-statement-issue">
+            {{ 'mxIva.statement.issue.' + current.statementIssue | translate }}
+          </p>
+        }
         <table mat-table [dataSource]="current.rows">
           <ng-container matColumnDef="label">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Outstanding Balance' | translate }}</th>
@@ -163,12 +173,14 @@
   <tr [class.total]="line.isTotal">
     <th scope="row">{{ 'mxIva.statement.' + line.label | translate }}</th>
     <td class="r-amount">
-      @if (line.value === null) {
+      @if (line.value === null || line.value === '') {
         -
       } @else if (line.type === 'date') {
         {{ line.value | dateFormat }}
-      } @else if (line.type === 'count') {
+      } @else if (line.type === 'count' || line.type === 'text') {
         {{ line.value }}
+      } @else if (line.type === 'code') {
+        {{ 'mxIva.statement.codes.' + line.value | translate }}
       } @else {
         {{ line.value | currency: currency()?.code : currency()?.displaySymbol : amountDigits() }}
       }

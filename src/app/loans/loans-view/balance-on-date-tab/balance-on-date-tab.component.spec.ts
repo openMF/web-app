@@ -469,7 +469,24 @@ describe('BalanceOnDateTabComponent', () => {
       avisos: [
         'FECHA_FUTURA',
         'MORATORIO_PROYECTADO'
-      ]
+      ],
+      general: {
+        credito: '627',
+        tipoConsulta: 'NORMAL',
+        sucursal: '1-1.CORPORATIVO',
+        cliente: '194 - OPERACIONES DE TU LADO SA DE CV SFP',
+        estatus: 'VIGENTE',
+        tipoCredito: 'Crédito Comercial PyME',
+        empresa: '1-DETULADO 01',
+        moneda: '1-PESOS',
+        modalidad: '21000-PYME',
+        descuentoPagoOportuno: 'NO',
+        solicitadoAl: '2027-12-28',
+        fechaUsgaap: null,
+        saldoBanco: '513691.18',
+        saldoFondo: '0.00',
+        fondo: null
+      }
     };
 
     function answerStatement(index: number, value: MxIvaStatementResult): void {
@@ -527,6 +544,76 @@ describe('BalanceOnDateTabComponent', () => {
       expect(text()).toContain('mxIva.statement.lateInterestProjected');
     });
 
+    it('shows every field of the header of the source system', () => {
+      createTab();
+      pick(new Date(2027, 11, 28));
+      waitForRequest();
+      answerStatement(0, { state: 'ready', statement });
+
+      const labels = (selector: string) =>
+        Array.from(query(selector).querySelectorAll('th'), (cell) =>
+          cell.textContent.trim().replace('mxIva.statement.', '')
+        );
+      expect(labels('[data-testid="mx-iva-statement-general"]')).toEqual([
+        'credit',
+        'queryType',
+        'branch',
+        'client',
+        'status',
+        'loanAmount',
+        'loanType',
+        'installmentNumber',
+        'company',
+        'currency',
+        'modality',
+        'onTimePaymentDiscount'
+      ]);
+      expect(labels('[data-testid="mx-iva-statement-dates"]')).toEqual([
+        'date',
+        'requestedAsOf',
+        'disbursedOn',
+        'maturityDate',
+        'nextInstallment',
+        'nextInterest',
+        'usgaapDate',
+        'overdueInstallments'
+      ]);
+      expect(statementRow('credit')).toBe('627');
+      expect(statementRow('queryType')).toBe('mxIva.statement.codes.NORMAL');
+      expect(statementRow('branch')).toBe('1-1.CORPORATIVO');
+      expect(statementRow('client')).toBe('194 - OPERACIONES DE TU LADO SA DE CV SFP');
+      expect(statementRow('status')).toBe('mxIva.statement.codes.VIGENTE');
+      expect(statementRow('loanAmount')).toBe('$715,993.05');
+      expect(statementRow('loanType')).toBe('Crédito Comercial PyME');
+      expect(statementRow('company')).toBe('1-DETULADO 01');
+      expect(statementRow('currency')).toBe('1-PESOS');
+      expect(statementRow('modality')).toBe('21000-PYME');
+      expect(statementRow('onTimePaymentDiscount')).toBe('mxIva.statement.codes.NO');
+      expect(statementRow('date')).toBe('2027-12-28');
+      expect(statementRow('requestedAsOf')).toBe('2027-12-28');
+      expect(statementRow('disbursedOn')).toBe('2025-12-09');
+      expect(statementRow('maturityDate')).toBe('2030-12-09');
+      expect(statementRow('usgaapDate')).toBe('-');
+      expect(statementRow('bankBalance')).toBe('$513,691.18');
+      expect(statementRow('fundBalance')).toBe('$0.00');
+      expect(statementRow('availableToDisburse')).toBe('$0.00');
+      expect(statementRow('insurance')).toBe('$0.00');
+      expect(statementRow('chargesVat')).toBe('$0.00');
+    });
+
+    it('shows the header with dashes when the plugin does not send it yet', () => {
+      createTab();
+      pick(new Date(2027, 11, 28));
+      waitForRequest();
+      answerStatement(0, { state: 'ready', statement: { ...statement, general: undefined, externalId: 'MEBA-627' } });
+
+      expect(statementRow('credit')).toBe('MEBA-627');
+      expect(statementRow('company')).toBe('-');
+      expect(statementRow('bankBalance')).toBe('-');
+      expect(statementRow('outstandingPrincipal')).toBe('$513,691.18');
+      expect(text()).toContain('mxIva.statement.lateInterestProjected');
+    });
+
     it('falls back to the native balance for a past date when the plugin does not answer', () => {
       createTab();
       pick(new Date(2026, 10, 15));
@@ -541,6 +628,21 @@ describe('BalanceOnDateTabComponent', () => {
         '$300.00',
         '$200.00'
       ]);
+      expect(query('[data-testid="mx-iva-statement-issue"]').textContent.trim()).toBe(
+        'mxIva.statement.issue.unavailable'
+      );
+    });
+
+    it('says when the user cannot read the statement, next to the native balance', () => {
+      createTab();
+      pick(new Date(2026, 10, 15));
+      waitForRequest();
+      answerStatement(0, { state: 'forbidden' });
+      answer(0, atDate(300));
+
+      expect(query('[data-testid="mx-iva-statement-issue"]').textContent.trim()).toBe(
+        'mxIva.statement.issue.forbidden'
+      );
     });
 
     it('says that a later date cannot be shown when the plugin does not answer', () => {

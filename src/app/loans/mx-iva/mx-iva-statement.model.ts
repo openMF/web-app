@@ -53,19 +53,50 @@ export interface MxIvaStatement {
   };
   /** FECHA_FUTURA, MORATORIO_PROYECTADO, MORATORIO_SIN_PARAMETROS, IVA_NO_CONFIGURADO, PRESTAMO_LIQUIDADO. */
   avisos: string[];
+  /** Header fields of the source system (plugin ADR-014b). Older plugins do not send it. */
+  general?: MxIvaStatementGeneral | null;
 }
 
-/** One line of the statement: a label under `mxIva.statement` and an amount, date or count. */
+/**
+ * Header of the statement of the source system. `tipoConsulta`, `estatus` and `descuentoPagoOportuno` are
+ * codes (NORMAL; VIGENTE, LIQUIDADO…; SI or NO); the other values are shown as they come.
+ */
+export interface MxIvaStatementGeneral {
+  credito?: string | null;
+  tipoConsulta?: string | null;
+  sucursal?: string | null;
+  cliente?: string | null;
+  estatus?: string | null;
+  tipoCredito?: string | null;
+  empresa?: string | null;
+  moneda?: string | null;
+  modalidad?: string | null;
+  descuentoPagoOportuno?: string | null;
+  solicitadoAl?: string | null;
+  /** No equivalent in Mifos: always empty for now. */
+  fechaUsgaap?: string | null;
+  saldoBanco?: string | null;
+  saldoFondo?: string | null;
+  fondo?: string | null;
+}
+
+/**
+ * One line of the statement: a label under `mxIva.statement` and an amount, date, count, text or code. A
+ * code is translated under `mxIva.statement.codes`.
+ */
 export interface MxIvaStatementLine {
   label: string;
-  type: 'amount' | 'date' | 'count';
+  type: 'amount' | 'date' | 'count' | 'text' | 'code';
   value: string | number | null;
   isTotal?: boolean;
 }
 
 /** The statement grouped as the source system shows it. */
 export interface MxIvaStatementView {
+  /** Left column of the general information of the source system. */
   general: MxIvaStatementLine[];
+  /** Right column of the general information: the dates and the overdue installments. */
+  generalDates: MxIvaStatementLine[];
   balances: MxIvaStatementLine[];
   current: MxIvaStatementLine[];
   overdue: MxIvaStatementLine[];
@@ -73,19 +104,37 @@ export interface MxIvaStatementView {
 
 /** Groups the statement in the order of the source system. */
 export function statementView(s: MxIvaStatement): MxIvaStatementView {
+  const g: MxIvaStatementGeneral = s.general ?? {};
   return {
     general: [
+      { label: 'credit', type: 'text', value: g.credito ?? s.externalId ?? s.accountNo ?? null },
+      { label: 'queryType', type: 'code', value: g.tipoConsulta ?? null },
+      { label: 'branch', type: 'text', value: g.sucursal ?? null },
+      { label: 'client', type: 'text', value: g.cliente ?? null },
+      { label: 'status', type: 'code', value: g.estatus ?? null },
       { label: 'loanAmount', type: 'amount', value: s.importeCredito },
+      { label: 'loanType', type: 'text', value: g.tipoCredito ?? null },
+      { label: 'installmentNumber', type: 'count', value: s.numeroAmortizacion ?? null },
+      { label: 'company', type: 'text', value: g.empresa ?? null },
+      { label: 'currency', type: 'text', value: g.moneda ?? null },
+      { label: 'modality', type: 'text', value: g.modalidad ?? null },
+      { label: 'onTimePaymentDiscount', type: 'code', value: g.descuentoPagoOportuno ?? null }
+    ],
+    generalDates: [
+      { label: 'date', type: 'date', value: s.fecha },
+      { label: 'requestedAsOf', type: 'date', value: g.solicitadoAl ?? null },
       { label: 'disbursedOn', type: 'date', value: s.fechaAlta ?? null },
       { label: 'maturityDate', type: 'date', value: s.fechaVencimiento ?? null },
       { label: 'nextInstallment', type: 'date', value: s.proximaAmortizacion ?? null },
       { label: 'nextInterest', type: 'date', value: s.proximosIntereses ?? null },
-      { label: 'installmentNumber', type: 'count', value: s.numeroAmortizacion ?? null },
+      { label: 'usgaapDate', type: 'date', value: g.fechaUsgaap ?? null },
       { label: 'overdueInstallments', type: 'count', value: s.numPagosVencidos }
     ],
     balances: [
       { label: 'availableToDisburse', type: 'amount', value: s.montoPorDisponer },
       { label: 'outstandingPrincipal', type: 'amount', value: s.saldoInsoluto },
+      { label: 'bankBalance', type: 'amount', value: g.saldoBanco ?? null },
+      { label: 'fundBalance', type: 'amount', value: g.saldoFondo ?? null },
       { label: 'interestAndCharges', type: 'amount', value: s.saldoInteresComisionesHoy, isTotal: true }
     ],
     current: [
