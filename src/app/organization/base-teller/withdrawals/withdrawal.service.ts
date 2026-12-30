@@ -46,7 +46,14 @@ export class WithdrawalService {
   }
   get pending(): PendingWithdrawal | null {
     const value = sessionStorage.getItem(this.storageKey);
-    return value ? JSON.parse(value) : null;
+    if (!value) {
+      return null;
+    }
+    try {
+      return JSON.parse(value) as PendingWithdrawal;
+    } catch {
+      return null;
+    }
   }
   async remember(request: WithdrawalRequest): Promise<void> {
     const { identificationReference, ...safe } = request;

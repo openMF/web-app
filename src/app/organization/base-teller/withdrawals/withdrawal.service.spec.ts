@@ -134,4 +134,11 @@ describe('WEB-1263 exact API and recovery contracts', () => {
     tenant = 'tenant-a';
     expect(api.pending?.request.idempotencyKey).toBe('fixed-key');
   });
+  it('returns null when saved pending withdrawal JSON is malformed', async () => {
+    await api.remember(request);
+    const [key] = Array.from(stored.keys());
+    sessionStorage.setItem(key, '{not-valid-json');
+    expect(api.pending).toBeNull();
+    expect(await api.recover('private-1234')).toBeNull();
+  });
 });

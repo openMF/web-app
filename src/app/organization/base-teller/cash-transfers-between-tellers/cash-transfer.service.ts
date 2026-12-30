@@ -36,7 +36,14 @@ export class CashTransferService {
   }
   get pending(): PendingCashTransfer | undefined {
     const saved = sessionStorage.getItem(this.storageKey);
-    return saved ? JSON.parse(saved) : undefined;
+    if (!saved) {
+      return undefined;
+    }
+    try {
+      return JSON.parse(saved) as PendingCashTransfer;
+    } catch {
+      return undefined;
+    }
   }
   remember(pending: PendingCashTransfer): void {
     sessionStorage.setItem(this.storageKey, JSON.stringify(pending));

@@ -191,6 +191,12 @@ describe('cash transfer HTTP and recovery contract', () => {
     service.clearPending();
     expect(service.pending).toBeUndefined();
   });
+  it('returns undefined when saved pending transfer JSON is malformed', () => {
+    service.remember({ request: { ...request, idempotencyKey: 'bad-json-key' }, preview });
+    const [key] = (sessionStorage.setItem as jest.Mock).mock.calls.at(-1);
+    sessionStorage.setItem(key, '{not-valid-json');
+    expect(service.pending).toBeUndefined();
+  });
 });
 describe('cash transfer workflow', () => {
   let component: CashTransfersBetweenTellersComponent;
