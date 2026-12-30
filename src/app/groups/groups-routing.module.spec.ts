@@ -79,4 +79,17 @@ describe('Groups routing', () => {
 
     expect(shown()).toBe('Achieng, Mary');
   });
+
+  it('has the pages of fixed and recurring deposits under a group', () => {
+    const paths = groupRoute()
+      .children.filter((route) => route.loadChildren)
+      .map((route) => route.path);
+
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        'fixed-deposits-accounts',
+        'recurring-deposits-accounts'
+      ])
+    );
+  });
 });

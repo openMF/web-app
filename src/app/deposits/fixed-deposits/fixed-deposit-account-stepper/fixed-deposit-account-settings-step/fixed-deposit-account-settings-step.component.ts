@@ -15,6 +15,7 @@ import {
   Validators,
   ReactiveFormsModule
 } from '@angular/forms';
+import { depositClosureOptions, isGroupDeposit } from 'app/deposits/deposit-owner';
 import { SettingsService } from 'app/settings/settings.service';
 import { OptionData } from 'app/shared/models/option-data.model';
 import { MatDivider } from '@angular/material/divider';
@@ -169,6 +170,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
     });
   }
 
+  /** A group deposit can't be linked to a savings account, so the transfers to savings are not offered. */
+  get isGroupAccount(): boolean {
+    return isGroupDeposit(this.fixedDepositsAccountTemplate);
+  }
+
   /**
    * Subscribes to value changes and sets new form controls accordingly.
    */
@@ -189,7 +195,7 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
       }
     });
     this.fixedDepositAccountSettingsForm.get('maturityInstructionId')!.valueChanges.subscribe((value: number) => {
-      if (value > 100) {
+      if (value > 100 && !this.isGroupAccount) {
         // Set the saved account only when the field appears, so an account the user picked stays when the
         // instruction changes between 200, 300 and 400.
         this.fixedDepositAccountSettingsForm.addControl(
@@ -215,7 +221,10 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
     this.savingsAccountsData = this.fixedDepositsAccountProductTemplate.savingsAccounts;
     this.preClosurePenalInterestOnTypeData =
       this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnTypeOptions;
-    this.maturityInstructionOptions = this.fixedDepositsAccountProductTemplate.maturityInstructionOptions;
+    this.maturityInstructionOptions = depositClosureOptions(
+      this.fixedDepositsAccountProductTemplate.maturityInstructionOptions,
+      this.isGroupAccount
+    );
   }
 
   /**

@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, OnInit, Input, Output, EventEmitter
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { isGroupDeposit } from 'app/deposits/deposit-owner';
 
 /** Custom Services */
 import { FixedDepositsService } from '../../fixed-deposits.service';
@@ -115,13 +116,16 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
    * Fetches fixed deposits account product template on productId value changes
    */
   buildDependencies() {
-    const clientId = this.fixedDepositsAccountTemplate.clientId;
+    const isGroup = isGroupDeposit(this.fixedDepositsAccountTemplate);
+    const entityId = isGroup ? this.fixedDepositsAccountTemplate.groupId : this.fixedDepositsAccountTemplate.clientId;
     // A new selection drops the pending request, so a late reply can't bring back the old product
     this.fixedDepositAccountDetailsForm
       .get('productId')
       .valueChanges.pipe(
         switchMap((productId: string) =>
-          this.fixedDepositsService.getFixedDepositsAccountTemplate(clientId, productId).pipe(catchError(() => EMPTY))
+          this.fixedDepositsService
+            .getFixedDepositsAccountTemplate(entityId, productId, isGroup)
+            .pipe(catchError(() => EMPTY))
         )
       )
       .subscribe((response: any) => {

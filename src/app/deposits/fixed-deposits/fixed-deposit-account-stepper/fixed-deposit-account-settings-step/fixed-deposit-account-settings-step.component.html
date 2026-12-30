@@ -90,28 +90,30 @@
 
     <mat-divider class="flex-98"></mat-divider>
 
-    <h3 class="mat-h3 flex-23">{{ 'labels.heading.Interest Transfer' | translate }}</h3>
+    @if (!isGroupAccount) {
+      <h3 class="mat-h3 flex-23">{{ 'labels.heading.Interest Transfer' | translate }}</h3>
 
-    <mat-checkbox class="flex-32 margin-b" labelPosition="before" formControlName="transferInterestToSavings">
-      {{ 'labels.inputs.Transfer Interest to Linked Savings Account' | translate }}?
-    </mat-checkbox>
+      <mat-checkbox class="flex-32 margin-b" labelPosition="before" formControlName="transferInterestToSavings">
+        {{ 'labels.inputs.Transfer Interest to Linked Savings Account' | translate }}?
+      </mat-checkbox>
 
-    @if (fixedDepositAccountSettingsForm.contains('linkAccountId')) {
-      <mat-form-field class="margin-b flex-48">
-        <mat-label>{{ 'labels.inputs.Linked Savings Account' | translate }}</mat-label>
-        <mat-select formControlName="linkAccountId" required>
-          @for (account of savingsAccountsData; track account) {
-            <mat-option [value]="account.id"> ({{ account.accountNo }}) {{ account.savingsProductName }} </mat-option>
-          }
-        </mat-select>
-        <mat-error>
-          {{ 'labels.inputs.Linked Savings Account' | translate }} {{ 'labels.commons.is' | translate }}
-          <strong>{{ 'labels.commons.required' | translate }}</strong>
-        </mat-error>
-      </mat-form-field>
+      @if (fixedDepositAccountSettingsForm.contains('linkAccountId')) {
+        <mat-form-field class="margin-b flex-48">
+          <mat-label>{{ 'labels.inputs.Linked Savings Account' | translate }}</mat-label>
+          <mat-select formControlName="linkAccountId" required>
+            @for (account of savingsAccountsData; track account) {
+              <mat-option [value]="account.id"> ({{ account.accountNo }}) {{ account.savingsProductName }} </mat-option>
+            }
+          </mat-select>
+          <mat-error>
+            {{ 'labels.inputs.Linked Savings Account' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        </mat-form-field>
+      }
+
+      <mat-divider class="flex-98"></mat-divider>
     }
-
-    <mat-divider class="flex-98"></mat-divider>
 
     <mat-form-field class="flex-48">
       <mat-label>{{ 'labels.inputs.Maturity Instructions' | translate }}</mat-label>

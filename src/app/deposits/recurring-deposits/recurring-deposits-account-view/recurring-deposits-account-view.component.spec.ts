@@ -246,3 +246,53 @@ describe('RecurringDepositsAccountViewComponent notes tab', () => {
     expect(await renderTabs(['READ_SAVINGSACCOUNT'])).not.toContain('labels.inputs.Notes');
   });
 });
+
+describe('RecurringDepositsAccountViewComponent of a group', () => {
+  it('reloads through the page of the group', () => {
+    const navigateByUrl = jest.fn(() => Promise.resolve(true));
+    const account = { groupId: 13, status: { id: 300, value: 'Active' }, charges: [] as unknown[] };
+    const data = of({ recurringDepositsAccountData: account, savingsDatatables: [] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: { data, parent: { data } } },
+        {
+          provide: Router,
+          useValue: { url: '/groups/13/recurring-deposits-accounts/2', navigateByUrl, navigate: jest.fn() }
+        },
+        { provide: RecurringDepositsService, useValue: {} },
+        { provide: SavingsService, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new RecurringDepositsAccountViewComponent());
+
+    (component as any).reload({});
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/groups/13/recurring-deposits-accounts', { skipLocationChange: true });
+  });
+
+  it('offers the actions of an active account', () => {
+    const account = { groupId: 13, status: { id: 300, value: 'Active' }, taxGroup: { id: 1 }, withHoldTax: true };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({ recurringDepositsAccountData: account, savingsDatatables: [] }) }
+        },
+        { provide: Router, useValue: { url: '/groups/13/recurring-deposits-accounts/2' } },
+        { provide: RecurringDepositsService, useValue: {} },
+        { provide: SavingsService, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new RecurringDepositsAccountViewComponent());
+
+    component.setConditionalButtons();
+
+    expect(component.entityType).toBe('Group');
+    expect(component.buttonConfig.singleButtons.map((button) => button.name)).toContain('Close');
+    expect(component.buttonConfig.options.map((option) => option.name)).toContain('Disable Withhold Tax');
+  });
+});

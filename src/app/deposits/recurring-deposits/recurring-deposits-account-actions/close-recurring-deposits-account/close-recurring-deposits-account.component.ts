@@ -21,6 +21,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecurringDepositsService } from '../../recurring-deposits.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { depositClosureOptions } from 'app/deposits/deposit-owner';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
@@ -80,7 +81,10 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
     this.route.data.subscribe((data: { recurringDepositsAccountActionData: any }) => {
       this.savingsAccountsData = data.recurringDepositsAccountActionData.savingsAccounts;
       this.maturityAmount = data.recurringDepositsAccountActionData.maturityAmount;
-      this.onAccountClosureOptions = data.recurringDepositsAccountActionData.onAccountClosureOptions;
+      this.onAccountClosureOptions = depositClosureOptions(
+        data.recurringDepositsAccountActionData.onAccountClosureOptions,
+        !!this.route.parent.snapshot.params['groupId']
+      );
       this.paymentTypes = data.recurringDepositsAccountActionData.paymentTypeOptions;
       if (data.recurringDepositsAccountActionData.maturityAmount) {
         this.title = 'Recurring Deposit Closure on Maturity';

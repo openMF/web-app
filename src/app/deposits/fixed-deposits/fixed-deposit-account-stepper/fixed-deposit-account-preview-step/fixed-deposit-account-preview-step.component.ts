@@ -40,6 +40,7 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Dates } from 'app/core/utils/dates';
+import { isGroupDeposit } from 'app/deposits/deposit-owner';
 import { SettingsService } from 'app/settings/settings.service';
 
 /**
@@ -91,6 +92,11 @@ export class FixedDepositAccountPreviewStepComponent implements OnChanges {
   @Input() fixedDepositsAccountProductTemplate: any;
   /** Fixed Deposits Account Data */
   @Input() fixedDepositAccountData: any;
+
+  /** Transfers to savings are not offered for a group, so they are not shown either. */
+  get isGroupAccount(): boolean {
+    return isGroupDeposit(this.fixedDepositsAccountTemplate);
+  }
 
   /** Charges Displayed Columns */
   chargesDisplayedColumns: string[] = [

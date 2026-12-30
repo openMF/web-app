@@ -8,6 +8,11 @@
 
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatStepperNext, MatStepperPrevious } from '@angular/material/stepper';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { RecurringDepositsAccountSettingsStepComponent } from './recurring-deposits-account-settings-step.component';
@@ -180,5 +185,36 @@ describe('RecurringDepositsAccountSettingsStepComponent', () => {
 
   it('starts a new account with the group or center meeting box off', () => {
     expect(createComponent(true).recurringDepositAccountSettings.isCalendarInherited).toBe(false);
+  });
+
+  it.each([
+    { owner: { clientId: 12 }, offered: true },
+    { owner: { groupId: 13 }, offered: false }
+  ])('offers to follow the meeting: $offered for $owner', ({ owner, offered }) => {
+    TestBed.configureTestingModule({
+      imports: [
+        RecurringDepositsAccountSettingsStepComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideNativeDateAdapter(),
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 9, 1) } },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    TestBed.overrideComponent(RecurringDepositsAccountSettingsStepComponent, {
+      remove: { imports: [
+          MatStepperPrevious,
+          MatStepperNext
+        ] }
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
+    const fixture = TestBed.createComponent(RecurringDepositsAccountSettingsStepComponent);
+    fixture.componentRef.setInput('recurringDepositsAccountTemplate', owner);
+    fixture.componentRef.setInput('recurringDepositsAccountProductTemplate', productTerms);
+    fixture.detectChanges();
+
+    expect(!!fixture.nativeElement.querySelector('[formControlName="isCalendarInherited"]')).toBe(offered);
+    expect(fixture.componentInstance.recurringDepositAccountSettings.isCalendarInherited).toBe(false);
   });
 });

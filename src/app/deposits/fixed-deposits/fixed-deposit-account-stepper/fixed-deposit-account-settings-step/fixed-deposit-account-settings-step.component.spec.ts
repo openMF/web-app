@@ -278,4 +278,18 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
       expect(fixture.componentInstance.fixedDepositAccountSettings).toMatchObject(accountValues);
     });
   });
+  it.each([
+    { owner: { clientId: 12 }, offered: true },
+    { owner: { groupId: 13 }, offered: false }
+  ])('offers transfers to savings: $offered for $owner', ({ owner, offered }) => {
+    const fixture = renderFixture(owner);
+    const component = fixture.componentInstance;
+
+    expect(!!fixture.nativeElement.querySelector('[formControlName="transferInterestToSavings"]')).toBe(offered);
+    expect(component.maturityInstructionOptions.some((option) => option.id === 200)).toBe(offered);
+
+    component.fixedDepositAccountSettingsForm.get('maturityInstructionId')!.setValue(300);
+
+    expect(component.fixedDepositAccountSettingsForm.contains('transferToSavingsId')).toBe(offered);
+  });
 });

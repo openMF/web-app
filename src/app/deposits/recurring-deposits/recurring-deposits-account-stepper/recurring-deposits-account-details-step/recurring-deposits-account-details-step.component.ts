@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, OnInit, Input, Output, EventEmitter
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { isGroupDeposit } from 'app/deposits/deposit-owner';
 
 /** Custom Services */
 import { RecurringDepositsService } from '../../recurring-deposits.service';
@@ -115,14 +116,17 @@ export class RecurringDepositsAccountDetailsStepComponent implements OnInit {
    * Fetches recurring deposits account product template on productId value changes
    */
   buildDependencies() {
-    const clientId = this.recurringDepositsAccountTemplate.clientId;
+    const isGroup = isGroupDeposit(this.recurringDepositsAccountTemplate);
+    const entityId = isGroup
+      ? this.recurringDepositsAccountTemplate.groupId
+      : this.recurringDepositsAccountTemplate.clientId;
     // A new selection drops the pending request, so a late reply can't bring back the old product
     this.recurringDepositAccountDetailsForm
       .get('productId')
       .valueChanges.pipe(
         switchMap((productId: string) =>
           this.recurringDepositsService
-            .getRecurringDepositsAccountTemplate(clientId, productId)
+            .getRecurringDepositsAccountTemplate(entityId, productId, isGroup)
             .pipe(catchError(() => EMPTY))
         )
       )

@@ -40,6 +40,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { SettingsService } from 'app/settings/settings.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 
@@ -85,7 +86,8 @@ export class TransactionsTabComponent implements OnInit {
   private pendingApproval = inject(PendingApprovalService);
   dialog = inject(MatDialog);
 
-  clientId: string;
+  /** Address of the client or group that owns the account. */
+  ownerUrl: string;
   accountId: string;
   status: any;
   /** Transactions Data */
@@ -117,7 +119,7 @@ export class TransactionsTabComponent implements OnInit {
   constructor() {
     this.route.parent.data.subscribe((data: { fixedDepositsAccountData: any }) => {
       this.transactionsData = data.fixedDepositsAccountData.transactions;
-      this.clientId = this.route.parent.snapshot.params['clientId'];
+      this.ownerUrl = depositOwnerUrl(data.fixedDepositsAccountData);
       this.accountId = this.route.parent.snapshot.params['fixedDepositAccountId'];
       this.status = data.fixedDepositsAccountData.status.value;
     });
@@ -248,7 +250,7 @@ export class TransactionsTabComponent implements OnInit {
   reload() {
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${this.clientId}/fixed-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${this.ownerUrl}/fixed-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 

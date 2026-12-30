@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { RecurringDepositsService } from '../recurring-deposits.service';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { SavingsService } from 'app/savings/savings.service';
 
 /** Custom Buttons Configuration */
@@ -135,7 +136,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       });
     }
 
-    if (this.recurringDepositsAccountData.clientId && this.recurringDepositsAccountData.status.value === 'Active') {
+    if (this.recurringDepositsAccountData.status.value === 'Active') {
       if (this.recurringDepositsAccountData.allowWithdrawal === true) {
         this.buttonConfig.addOption({
           name: 'Withdrawal',
@@ -172,10 +173,10 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
   reload() {
-    const clientId = this.recurringDepositsAccountData.clientId;
+    const ownerUrl = depositOwnerUrl(this.recurringDepositsAccountData);
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${clientId}/recurring-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${ownerUrl}/recurring-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 

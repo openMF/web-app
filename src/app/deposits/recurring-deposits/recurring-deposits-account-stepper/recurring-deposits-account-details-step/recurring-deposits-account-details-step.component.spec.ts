@@ -61,4 +61,26 @@ describe('RecurringDepositsAccountDetailsStepComponent', () => {
 
     expect(loadedProducts).toEqual([2]);
   });
+
+  it.each([
+    { owner: { clientId: 12 }, request: [
+        12,
+        1,
+        false
+      ] },
+    { owner: { groupId: 13 }, request: [
+        13,
+        1,
+        true
+      ] }
+  ])('loads the product for the owner of the account: $owner', ({ owner, request }) => {
+    const getTemplate = jest.spyOn(TestBed.inject(RecurringDepositsService), 'getRecurringDepositsAccountTemplate');
+    const ownerComponent = TestBed.runInInjectionContext(() => new RecurringDepositsAccountDetailsStepComponent());
+    ownerComponent.recurringDepositsAccountTemplate = owner;
+    ownerComponent.ngOnInit();
+
+    ownerComponent.recurringDepositAccountDetailsForm.get('productId')!.setValue(1);
+
+    expect(getTemplate).toHaveBeenCalledWith(...request);
+  });
 });

@@ -22,6 +22,7 @@ import { FixedDepositsButtonsConfiguration } from './fixed-deposits-buttons.conf
 
 /** Custom Services */
 import { FixedDepositsService } from '../fixed-deposits.service';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { SavingsService } from 'app/savings/savings.service';
 import { Currency } from 'app/shared/models/general.model';
 import {
@@ -148,10 +149,10 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
   reload() {
-    const clientId = this.fixedDepositsAccountData.clientId;
+    const ownerUrl = depositOwnerUrl(this.fixedDepositsAccountData);
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${clientId}/fixed-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${ownerUrl}/fixed-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 

@@ -61,4 +61,26 @@ describe('FixedDepositAccountDetailsStepComponent', () => {
 
     expect(loadedProducts).toEqual([2]);
   });
+
+  it.each([
+    { owner: { clientId: 12 }, request: [
+        12,
+        1,
+        false
+      ] },
+    { owner: { groupId: 13 }, request: [
+        13,
+        1,
+        true
+      ] }
+  ])('loads the product for the owner of the account: $owner', ({ owner, request }) => {
+    const getTemplate = jest.spyOn(TestBed.inject(FixedDepositsService), 'getFixedDepositsAccountTemplate');
+    const ownerComponent = TestBed.runInInjectionContext(() => new FixedDepositAccountDetailsStepComponent());
+    ownerComponent.fixedDepositsAccountTemplate = owner;
+    ownerComponent.ngOnInit();
+
+    ownerComponent.fixedDepositAccountDetailsForm.get('productId')!.setValue(1);
+
+    expect(getTemplate).toHaveBeenCalledWith(...request);
+  });
 });

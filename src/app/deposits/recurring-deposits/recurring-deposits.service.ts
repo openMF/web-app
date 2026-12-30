@@ -58,11 +58,12 @@ export class RecurringDepositsService {
 
   /**
    * Returns Recurring Deposit Account Template Data
-   * @param clientId Client ID
+   * @param entityId ID of the client or group that owns the account
    * @param productId Product ID
+   * @param isGroup Whether the owner is a group
    */
-  getRecurringDepositsAccountTemplate(clientId: any, productId?: any): Observable<any> {
-    let httpParams = new HttpParams().set('clientId', clientId);
+  getRecurringDepositsAccountTemplate(entityId: any, productId?: any, isGroup = false): Observable<any> {
+    let httpParams = new HttpParams().set(isGroup ? 'groupId' : 'clientId', entityId);
     httpParams = productId ? httpParams.set('productId', productId) : httpParams;
     return this.http.get(`/recurringdepositaccounts/template`, { params: httpParams });
   }

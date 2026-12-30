@@ -315,10 +315,9 @@ export class SearchPageComponent {
         ]);
         break;
       case 'SAVING':
-        // Fixed and recurring deposit routes only exist under clients.
         if (entity.subEntityType === 'depositAccountType.recurringDeposit') {
           this.router.navigate([
-            'clients',
+            this.parentRoute(entity),
             entity.parentId,
             'recurring-deposits-accounts',
             entity.entityId,
@@ -326,7 +325,7 @@ export class SearchPageComponent {
           ]);
         } else if (entity.subEntityType === 'depositAccountType.fixedDeposit') {
           this.router.navigate([
-            'clients',
+            this.parentRoute(entity),
             entity.parentId,
             'fixed-deposits-accounts',
             entity.entityId,

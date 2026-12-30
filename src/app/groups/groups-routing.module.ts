@@ -159,6 +159,18 @@ const routes: Routes = [
             {
               path: 'savings-accounts',
               loadChildren: () => import('../savings/savings.module').then((m) => m.SavingsModule)
+            },
+            {
+              path: 'fixed-deposits-accounts',
+              loadChildren: () =>
+                import('../deposits/fixed-deposits/fixed-deposits.module').then((m) => m.FixedDepositsModule)
+            },
+            {
+              path: 'recurring-deposits-accounts',
+              loadChildren: () =>
+                import('../deposits/recurring-deposits/recurring-deposits.module').then(
+                  (m) => m.RecurringDepositsModule
+                )
             }
           ]
         }

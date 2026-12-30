@@ -217,6 +217,20 @@
       >
         {{ 'labels.buttons.Group Saving Application' | translate }}
       </button>
+      <button
+        mat-menu-item
+        *mifosxHasPermission="'CREATE_FIXEDDEPOSITACCOUNT'"
+        [routerLink]="['fixed-deposits-accounts', 'create']"
+      >
+        {{ 'labels.buttons.New Fixed Deposits Account' | translate }}
+      </button>
+      <button
+        mat-menu-item
+        *mifosxHasPermission="'CREATE_RECURRINGDEPOSITACCOUNT'"
+        [routerLink]="['recurring-deposits-accounts', 'create-recurring-deposits-account']"
+      >
+        {{ 'labels.buttons.New Recurring Deposit Account' | translate }}
+      </button>
       <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'" [routerLink]="['loans-accounts', 'create']">
         {{ 'labels.buttons.Group Loan Application' | translate }}
       </button>
