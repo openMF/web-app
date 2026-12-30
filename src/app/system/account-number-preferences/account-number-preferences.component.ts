@@ -38,7 +38,7 @@ export class AccountNumberPreferencesComponent {
     title: 'labels.heading.Account Number Preferences',
     icon: 'sliders-h',
     load: () => this.systemService.getAccountNumberPreferences(),
-    create: { label: 'labels.buttons.Create Preference', permission: 'ADD_PREFERENCES' },
+    create: { label: 'labels.buttons.Create Preference', permission: 'CREATE_ACCOUNTNUMBERFORMAT' },
     editPermission: 'UPDATE_ACCOUNTNUMBERFORMAT',
     columns: [
       {

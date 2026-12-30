@@ -8,6 +8,7 @@
 
 import { of } from 'rxjs';
 import { createListPage } from 'app/shared/list-page/list-page-testing';
+import { environment } from '../../../environments/environment';
 import { SystemService } from '../system.service';
 import { AccountNumberPreferencesComponent } from './account-number-preferences.component';
 
@@ -17,10 +18,30 @@ const PREFERENCES = [
 ];
 
 describe('AccountNumberPreferencesComponent', () => {
-  const create = () =>
-    createListPage(AccountNumberPreferencesComponent, [
-      { provide: SystemService, useValue: { getAccountNumberPreferences: () => of(PREFERENCES) } }
-    ]);
+  const enableRBAC = environment.productionModeEnableRBAC;
+  const create = (permissions?: string[]) =>
+    createListPage(
+      AccountNumberPreferencesComponent,
+      [
+        { provide: SystemService, useValue: { getAccountNumberPreferences: () => of(PREFERENCES) } }
+      ],
+      permissions
+    );
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = enableRBAC;
+  });
+
+  it.each([
+    { permission: 'CREATE_ACCOUNTNUMBERFORMAT', canCreate: true },
+    { permission: 'READ_ACCOUNTNUMBERFORMAT', canCreate: false },
+    { permission: 'ALL_FUNCTIONS', canCreate: true }
+  ])('checks Create Preference for $permission', ({ permission, canCreate }) => {
+    environment.productionModeEnableRBAC = true;
+    const page = create([permission]);
+
+    expect(Boolean(page.button('labels.buttons.Create Preference'))).toBe(canCreate);
+  });
 
   it('shows the preferences as words, also without a prefix', () => {
     expect(create().rows()).toEqual([
