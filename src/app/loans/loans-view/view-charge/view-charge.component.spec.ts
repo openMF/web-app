@@ -104,6 +104,33 @@ describe('ViewChargeComponent', () => {
     expect(component.allowWaive).toBe(true);
   });
 
+  describe('Refund Charge', () => {
+    const paidCharge = { ...chargeData, amountPaid: 110, amountOutstanding: 0, paid: true };
+    const allowRefund = (charge: object, loan: object, isWorkingCapital = false): boolean => {
+      loanProductServiceStub.isWorkingCapital = isWorkingCapital;
+      TestBed.inject(ActivatedRoute).data = of({ loansAccountCharge: charge, loanDetailsData: loan });
+      return TestBed.runInInjectionContext(() => new ViewChargeComponent()).allowRefund;
+    };
+    const activeLoan = { id: 115, status: { value: 'Active', active: true } };
+
+    it('is offered for a paid charge until all of it was refunded', () => {
+      const refunded = {
+        type: { chargeRefund: true },
+        loanChargePaidByList: [{ chargeId: 3109, amount: -110 }]
+      };
+
+      expect(allowRefund(paidCharge, activeLoan)).toBe(true);
+      expect(allowRefund(chargeData, activeLoan)).toBe(false);
+      expect(allowRefund(paidCharge, { ...activeLoan, transactions: [refunded] })).toBe(false);
+    });
+
+    it('is offered on a closed loan, but not on a pending or working capital loan', () => {
+      expect(allowRefund(paidCharge, { id: 115, status: { value: 'Closed', closedObligationsMet: true } })).toBe(true);
+      expect(allowRefund(paidCharge, { id: 115, status: { value: 'Approved' } })).toBe(false);
+      expect(allowRefund(paidCharge, activeLoan, true)).toBe(false);
+    });
+  });
+
   it('should not throw TypeError and should open confirmation dialog on waiveCharge', () => {
     const reloadSpy = jest.spyOn(component as any, 'reload').mockImplementation();
 

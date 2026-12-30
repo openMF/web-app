@@ -1720,6 +1720,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Částka je vyšší než to, co lze u tohoto poplatku ještě vrátit.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2161,6 +2162,7 @@
       "Clone": "Klonovat",
       "Finalize": "Dokončit",
       "New Operation": "Nová operace",
+      "Refund Charge": "Vrátit poplatek",
       "Select Check": "Vybrat šek",
       "Accept Transfer": "Přijmout převod",
       "Actions": "Akce",
@@ -2560,6 +2562,7 @@
       "Buy Down Fee": "Poplatek za odkup",
       "Buy Down Fee Adjustment": "Úprava poplatku za odkup",
       "CENTER": "CENTRUM",
+      "Charge Refund": "Vrácení poplatku",
       "CLIENT": "KLIENT",
       "Capitalized Income": "Kapitalizovaný příjem",
       "Capitalized Income Adjustment": "Úprava kapitalizovaného příjmu",
@@ -3603,6 +3606,7 @@
       "Balance on Date": "Zůstatek k datu"
     },
     "inputs": {
+      "Already Refunded": "Již vráceno",
       "Amortization Calculation Type": "Typ výpočtu amortizace",
       "Amortization Days": "Dny amortizace",
       "Amortization Income Type": "Typ výnosu z amortizace",
@@ -3611,6 +3615,7 @@
       "Guaranteed Amount": "Zaručená částka",
       "Loan Amount": "Výše úvěru",
       "Released Amount": "Uvolněná částka",
+      "Refund Date": "Datum vrácení",
       "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
       "Transferred Amount": "Převedená částka",
       "Usage": "Použití",
@@ -6055,6 +6060,7 @@
       "No savings were put on hold for a loan": "Žádné úspory na tomto účtu nebyly blokovány kvůli úvěru.",
       "On hold funds could not be loaded": "Blokované prostředky se nepodařilo načíst.",
       "Savings on hold as a guarantee for loans": "Úspory blokované a uvolněné jako záruka za úvěry.",
+      "Nothing can be refunded on this charge": "U tohoto poplatku nelze nic vrátit.",
       "Showing offices of total": "Zobrazeno {{shown}} z {{total}} kanceláří",
       "No offices match the search": "Hledání neodpovídá žádná kancelář.",
       "Manage employees description": "Zaměstnanci vaší organizace seskupení podle kanceláře, ve které pracují.",
@@ -6082,6 +6088,7 @@
       "Sub-account codes outside parent range": "Kódy podúčtů {{codes}} leží mimo rozsah {{parentCode}} nadřazeného účtu. Jednotné kódy usnadňují čtení výkazů.",
       "No accounts match the filters": "Aktuálnímu hledání a filtrům neodpovídají žádné účty.",
       "No valid saved coordinates": "Mapa není k dispozici, protože uložené souřadnice chybí nebo jsou neplatné.",
+      "The refund is credited to the loan": "Vrácená částka se připíše k úvěru. Klientovi se nic nevyplácí.",
       "The transaction receipt could not be loaded. This may be due to:": "Účtenku transakce se nepodařilo načíst. Důvodem může být:",
       "Missing or incomplete report configuration": "Chybějící nebo neúplná konfigurace sestavy",
       "Report generation service unavailable": "Služba generování sestav není k dispozici",
@@ -7673,6 +7680,7 @@
       }
     },
     "messages": {
+      "Charge refunded": "Poplatek byl vrácen",
       "No Accounts Found": "Nebyly nalezeny žádné účty.",
       "No Active Fixed Deposit Accounts Found": "Žádné aktivní účty termínovaných vkladů nenalezeny",
       "No Active Loan Accounts Found": "Žádné aktivní úvěrové účty nenalezeny",

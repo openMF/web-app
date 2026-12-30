@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Summa ir lielāka par to, ko par šo maksu vēl var atmaksāt.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2160,6 +2161,7 @@
       "Clone": "Klonēt",
       "Finalize": "Pabeigt",
       "New Operation": "Jauna operācija",
+      "Refund Charge": "Atmaksāt maksu",
       "Select Check": "Atlasīt čeku",
       "Accept Transfer": "Pieņemt pārsūtīšanu",
       "Actions": "Darbības",
@@ -2559,6 +2561,7 @@
       "Buy Down Fee": "Pirkšanas maksa",
       "Buy Down Fee Adjustment": "Izpirkšanas maksas korekcija",
       "CENTER": "CENTRS",
+      "Charge Refund": "Maksas atmaksa",
       "CLIENT": "KLIENTS",
       "Capitalized Income": "Kapitalizētie ienākumi",
       "Capitalized Income Adjustment": "Kapitalizēto ienākumu korekcija",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "Atlikums datumā"
     },
     "inputs": {
+      "Already Refunded": "Jau atmaksāts",
       "Amortization Calculation Type": "Amortizācijas aprēķina veids",
       "Amortization Days": "Amortizācijas dienas",
       "Amortization Income Type": "Amortizācijas ienākumu veids",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "Garantētā summa",
       "Loan Amount": "Aizdevuma summa",
       "Released Amount": "Atbrīvotā summa",
+      "Refund Date": "Atmaksas datums",
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
       "Transferred Amount": "Pārskaitītā summa",
       "Usage": "Lietojums",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "Šī konta uzkrājumi nav aizturēti aizdevuma dēļ.",
       "On hold funds could not be loaded": "Aizturētos līdzekļus neizdevās ielādēt.",
       "Savings on hold as a guarantee for loans": "Uzkrājumi, kas aizturēti un atbrīvoti kā aizdevumu garantija.",
+      "Nothing can be refunded on this charge": "Šai maksai nav ko atmaksāt.",
       "Showing offices of total": "Rāda {{shown}} no {{total}} birojiem",
       "No offices match the search": "Meklēšanai neatbilst neviens birojs.",
       "Manage employees description": "Jūsu organizācijas darbinieki, sagrupēti pēc biroja, kurā viņi strādā.",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "Apakškontu kodi {{codes}} ir ārpus virskonta {{parentCode}} diapazona. Konsekventi kodi atvieglo pārskatu lasīšanu.",
       "No accounts match the filters": "Pašreizējai meklēšanai un filtriem neatbilst neviens konts.",
       "No valid saved coordinates": "Karte nav pieejama, jo saglabāto koordinātu trūkst vai tās nav derīgas.",
+      "The refund is credited to the loan": "Atmaksa tiek ieskaitīta aizdevumā. Klientam nauda netiek izmaksāta.",
       "The transaction receipt could not be loaded. This may be due to:": "Darījuma čeku nevarēja ielādēt. Tas var būt saistīts ar:",
       "Missing or incomplete report configuration": "Trūkst vai ir nepilnīga pārskata konfigurācija",
       "Report generation service unavailable": "Pārskatu ģenerēšanas pakalpojums nav pieejams",
@@ -7771,6 +7778,7 @@
       "Login": "Pieslēgties"
     },
     "messages": {
+      "Charge refunded": "Maksa atmaksāta",
       "No Accounts Found": "Konti nav atrasti.",
       "No Active Fixed Deposit Accounts Found": "Nav atrasts aktīvu termiņnoguldījumu kontu",
       "No Active Loan Accounts Found": "Nav atrasts aktīvu aizdevumu kontu",

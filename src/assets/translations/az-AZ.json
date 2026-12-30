@@ -1405,6 +1405,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Yalnız ödəniş, haqqdan imtina, hesablama, kredit qalığının qaytarılması, kapitallaşdırılmış gəlir, kapitallaşdırılmış gəlirə düzəliş, faiz dərəcəsinin azaldılması haqqı və ya həmin haqqa düzəliş əməliyyatlarına düzəliş etmək olar.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "Bu əməliyyat hesablararası köçürmənin bir hissəsidir və ona düzəliş etmək olmaz.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Məbləğ bu haqq üzrə hələ geri qaytarıla biləcək məbləğdən çoxdur.",
     "error.msg.loan.written.off.update.not.allowed": "Kredit silinib, buna görə onun əməliyyatlarına düzəliş etmək olmaz.",
     "error.msg.loan.transaction.update.not.allowed": "Bu əməliyyat başqa əməliyyatla əlaqəli olduğuna görə ona düzəliş etmək olmaz.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "Bu növ əməliyyatı yalnız geri almaq olar: məbləğini dəyişmək olmaz.",
@@ -1873,6 +1874,7 @@
       "Disable Delinquency": "Gecikmənin qiymətləndirilməsini söndür",
       "Enable Delinquency": "Gecikmənin qiymətləndirilməsini aktivləşdir",
       "Pin": "Sancaqla",
+      "Refund Charge": "Haqqı geri qaytar",
       "Reset Filters": "Süzgəcləri sıfırla",
       "Allocate Cash": "Nağd vəsait ayır",
       "Applications": "Müraciətlər",
@@ -2239,6 +2241,7 @@
       "Buy Down Fee": "Faiz dərəcəsinin azaldılması haqqı",
       "Buy Down Fee Adjustment": "Faiz dərəcəsinin azaldılması haqqına düzəliş",
       "CENTER": "Mərkəz",
+      "Charge Refund": "Haqqın geri qaytarılması",
       "CLIENT": "Müştəri",
       "Capitalized Income": "Kapitallaşdırılmış gəlir",
       "Capitalized Income Adjustment": "Kapitallaşdırılmış gəlirə düzəliş",
@@ -3282,6 +3285,7 @@
       "Balance on Date": "Tarixə qalıq"
     },
     "inputs": {
+      "Already Refunded": "Artıq geri qaytarılıb",
       "Amortization Calculation Type": "Amortizasiyanın hesablanma növü",
       "Amortization Days": "Amortizasiya günləri",
       "Amortization Income Type": "Amortizasiya gəlirinin növü",
@@ -3290,6 +3294,7 @@
       "Guaranteed Amount": "Zəmanət verilən məbləğ",
       "Loan Amount": "Kredit məbləği",
       "Released Amount": "Azad edilmiş məbləğ",
+      "Refund Date": "Geri qaytarma tarixi",
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
       "Transferred Amount": "Köçürülmüş məbləğ",
       "Usage": "İstifadə",
@@ -5728,6 +5733,7 @@
       "No savings were put on hold for a loan": "Bu hesabın əmanətləri heç bir kredit üçün saxlanılmayıb.",
       "On hold funds could not be loaded": "Saxlanılan vəsaitləri yükləmək mümkün olmadı.",
       "Savings on hold as a guarantee for loans": "Kreditlərə zəmanət kimi saxlanılan və azad edilən əmanətlər.",
+      "Nothing can be refunded on this charge": "Bu haqq üzrə geri qaytarıla biləcək məbləğ yoxdur.",
       "Showing offices of total": "{{total}} filialdan {{shown}} filial göstərilir",
       "No offices match the search": "Axtarışa uyğun filial yoxdur.",
       "Manage employees description": "Təşkilatınızın əməkdaşları, işlədikləri filiala görə qruplaşdırılıb.",
@@ -5755,6 +5761,7 @@
       "Sub-account codes outside parent range": "Alt hesab kodları {{codes}} əsas hesabın {{parentCode}} diapazonundan kənardadır. Ardıcıl kodlar hesabatların oxunmasını asanlaşdırır.",
       "No accounts match the filters": "Cari axtarışa və filtrlərə uyğun hesab yoxdur.",
       "No valid saved coordinates": "Saxlanılmış koordinatlar çatışmadığı və ya etibarsız olduğu üçün xəritə mövcud deyil.",
+      "The refund is credited to the loan": "Geri qaytarılan məbləğ kreditə yazılır. Müştəriyə pul ödənilmir.",
       "The transaction receipt could not be loaded. This may be due to:": "Əməliyyat qəbzini yükləmək mümkün olmadı. Bunun səbəbi ola bilər:",
       "Missing or incomplete report configuration": "Hesabat konfiqurasiyası çatışmır və ya natamamdır",
       "Report generation service unavailable": "Hesabat yaratma xidməti əlçatan deyil",
@@ -7445,6 +7452,7 @@
       "Login": "Giriş"
     },
     "messages": {
+      "Charge refunded": "Haqq geri qaytarıldı",
       "No Accounts Found": "Hesab tapılmadı.",
       "No Active Fixed Deposit Accounts Found": "Aktiv müddətli əmanət hesabı tapılmadı",
       "No Active Loan Accounts Found": "Aktiv kredit hesabı tapılmadı",

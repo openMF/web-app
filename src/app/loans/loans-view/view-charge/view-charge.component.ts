@@ -34,6 +34,8 @@ import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { ChargeAmortizationDetailsComponent } from 'app/products/charges/charge-amortization-details/charge-amortization-details.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { REFUND_LOAN_CHARGE_PERMISSION } from 'app/loans/models/loan-charge-refund.model';
+import { chargeRefundOptions, loanAllowsChargeRefund } from '../loan-account-actions/refund-loan-charge/charge-refund';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
 
 /**
@@ -69,6 +71,9 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   loansAccountData: any;
   allowPayCharge = true;
   allowWaive = true;
+  /** Whether part of what was paid on the charge can still be refunded. */
+  allowRefund = false;
+  readonly refundPermission = REFUND_LOAN_CHARGE_PERMISSION;
 
   /**
    * Retrieves the Charge data from `resolve`.
@@ -89,6 +94,11 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
         // Working Capital loans do not support the waive charge command.
         this.allowWaive = !this.chargeData.chargeTimeType.waived && !this.loanProductService.isWorkingCapital;
         this.loansAccountData = data.loanDetailsData;
+        // Working Capital loans have no charge refund command.
+        this.allowRefund =
+          !this.loanProductService.isWorkingCapital &&
+          loanAllowsChargeRefund(this.loansAccountData) &&
+          chargeRefundOptions(this.chargeData, this.loansAccountData).refundable > 0;
       });
   }
 
@@ -245,7 +255,15 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   }
 
   adjustmentCharge(): void {
-    this.router.navigate(['adjustment'], {
+    this.openChargeForm('adjustment');
+  }
+
+  refundCharge(): void {
+    this.openChargeForm('refund');
+  }
+
+  private openChargeForm(path: 'adjustment' | 'refund'): void {
+    this.router.navigate([path], {
       queryParams: {
         productType: this.loanProductService.productType.value
       },

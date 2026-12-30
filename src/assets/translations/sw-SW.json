@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Kiasi ni zaidi ya kile ambacho bado kinaweza kurejeshwa kwenye ada hii.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2160,6 +2161,7 @@
       "Clone": "Nakili",
       "Finalize": "Kamilisha",
       "New Operation": "Operesheni mpya",
+      "Refund Charge": "Rejesha ada",
       "Select Check": "Chagua hundi",
       "Accept Transfer": "Kubali Uhamisho",
       "Actions": "Vitendo",
@@ -2559,6 +2561,7 @@
       "Buy Down Fee": "Ada ya Kununua Chini",
       "Buy Down Fee Adjustment": "Nunua Marekebisho ya Ada ya Chini",
       "CENTER": "KITUO",
+      "Charge Refund": "Marejesho ya ada",
       "CLIENT": "MTEJA",
       "Capitalized Income": "Mapato ya Mtaji",
       "Capitalized Income Adjustment": "Marekebisho ya Mapato ya Mtaji",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "Salio kwa Tarehe"
     },
     "inputs": {
+      "Already Refunded": "Tayari imerejeshwa",
       "Amortization Calculation Type": "Aina ya ukokotoaji wa upunguzaji",
       "Amortization Days": "Siku za upunguzaji",
       "Amortization Income Type": "Aina ya mapato ya upunguzaji",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "Kiasi kilichodhaminiwa",
       "Loan Amount": "Kiasi cha mkopo",
       "Released Amount": "Kiasi kilichoachiliwa",
+      "Refund Date": "Tarehe ya marejesho",
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
       "Transferred Amount": "Kiasi kilichohamishwa",
       "Usage": "Matumizi",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "Hakuna akiba ya akaunti hii iliyozuiwa kwa ajili ya mkopo.",
       "On hold funds could not be loaded": "Fedha zilizozuiwa hazikuweza kupakiwa.",
       "Savings on hold as a guarantee for loans": "Akiba iliyozuiwa na kuachiliwa kama dhamana ya mikopo.",
+      "Nothing can be refunded on this charge": "Hakuna cha kurejesha kwenye ada hii.",
       "Showing offices of total": "Inaonyesha ofisi {{shown}} kati ya {{total}}",
       "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",
       "Manage employees description": "Wafanyakazi wa shirika lako, wamepangwa kwa ofisi wanayofanyia kazi.",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "Misimbo ya akaunti ndogo {{codes}} iko nje ya masafa ya {{parentCode}} ya akaunti kuu. Misimbo inayofuata mpangilio mmoja hurahisisha usomaji wa ripoti.",
       "No accounts match the filters": "Hakuna akaunti inayolingana na utafutaji na vichujio vya sasa.",
       "No valid saved coordinates": "Ramani haipatikani kwa sababu viwianishi vilivyohifadhiwa havipo au si sahihi.",
+      "The refund is credited to the loan": "Marejesho yanawekwa kwenye mkopo. Mteja halipwi pesa.",
       "The transaction receipt could not be loaded. This may be due to:": "Risiti ya muamala haikuweza kupakiwa. Hii inaweza kuwa kutokana na:",
       "Missing or incomplete report configuration": "Usanidi wa ripoti haupo au haujakamilika",
       "Report generation service unavailable": "Huduma ya kuzalisha ripoti haipatikani",
@@ -7771,6 +7778,7 @@
       "Login": "Ingia"
     },
     "messages": {
+      "Charge refunded": "Ada imerejeshwa",
       "No Accounts Found": "Hakuna akaunti zilizopatikana.",
       "No Active Fixed Deposit Accounts Found": "Hakuna akaunti za amana za kudumu zinazofanya kazi zilizopatikana",
       "No Active Loan Accounts Found": "Hakuna akaunti za mikopo zinazofanya kazi zilizopatikana",

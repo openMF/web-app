@@ -75,6 +75,7 @@ import { LoanDelinquencyTagsTabComponent } from './loans-view/loan-delinquency-t
 import { LoanReschedulesResolver } from './common-resolvers/loan-reschedules.resolver';
 import { RescheduleLoanTabComponent } from './loans-view/reschedule-loan-tab/reschedule-loan-tab.component';
 import { AdjustLoanChargeComponent } from './loans-view/loan-account-actions/adjust-loan-charge/adjust-loan-charge.component';
+import { RefundLoanChargeComponent } from './loans-view/loan-account-actions/refund-loan-charge/refund-loan-charge.component';
 import { ExternalAssetOwnerTabComponent } from './loans-view/external-asset-owner-tab/external-asset-owner-tab.component';
 import { ExternalAssetOwnerTransferStateResolver } from './common-resolvers/external-asset-owner-transfer-state.resolver';
 import { ExternalAssetOwnerActiveTransferResolver } from './common-resolvers/external-asset-owner-active-transfer.resolver';
@@ -531,6 +532,23 @@ const routes: Routes = [
             path: ':id/adjustment',
             data: { routeParamBreadcrumb: false, breadcrumb: 'labels.buttons.Adjustment' },
             component: AdjustLoanChargeComponent,
+            resolve: {
+              loansAccountCharge: LoansAccountChargeResolver,
+              loanDetailsData: LoanDetailsResolver
+            }
+          },
+          {
+            path: ':id/refund',
+            data: {
+              routeParamBreadcrumb: false,
+              breadcrumb: 'labels.buttons.Refund Charge',
+              // Rebuild the form for another loan or charge, so a refund never goes to the previous one.
+              reuseByParam: [
+                'loanId',
+                'id'
+              ]
+            },
+            component: RefundLoanChargeComponent,
             resolve: {
               loansAccountCharge: LoansAccountChargeResolver,
               loanDetailsData: LoanDetailsResolver
