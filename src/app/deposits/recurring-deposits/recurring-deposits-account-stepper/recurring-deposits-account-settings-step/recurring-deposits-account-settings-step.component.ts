@@ -9,6 +9,7 @@
 /** Angular Imports */
 import { ChangeDetectionStrategy, Component, OnInit, Input, OnChanges, inject } from '@angular/core';
 import {
+  AbstractControl,
   UntypedFormGroup,
   UntypedFormBuilder,
   Validators,
@@ -52,6 +53,8 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
 
+  private readonly manualSchedule: Record<string, AbstractControl>;
+
   @Input() isNew = true;
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
@@ -78,6 +81,10 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
    */
   constructor() {
     this.createRecurringDepositAccountSettingsForm();
+    // Keep the original controls and their validators when the meeting hides the manual schedule.
+    const { expectedFirstDepositOnDate, recurringFrequency, recurringFrequencyType } =
+      this.recurringDepositAccountSettingsForm.controls;
+    this.manualSchedule = { expectedFirstDepositOnDate, recurringFrequency, recurringFrequencyType };
     this.buildDependencies();
   }
 
@@ -87,6 +94,13 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
       : this.recurringDepositsAccountTemplate;
     if (recurringDepositsAccount) {
       this.currency = recurringDepositsAccount.currency;
+      // A product change also updates the manual fields when they are detached from the form.
+      this.manualSchedule.expectedFirstDepositOnDate.setValue(
+        recurringDepositsAccount.expectedFirstDepositOnDate &&
+          this.dateUtils.parseDate(recurringDepositsAccount.expectedFirstDepositOnDate)
+      );
+      this.manualSchedule.recurringFrequency.setValue(recurringDepositsAccount.recurringFrequency);
+      this.manualSchedule.recurringFrequencyType.setValue(recurringDepositsAccount.recurringFrequencyType?.id ?? '');
       this.recurringDepositAccountSettingsForm.patchValue({
         isMandatoryDeposit: recurringDepositsAccount.isMandatoryDeposit,
         adjustAdvanceTowardsFuturePayments: recurringDepositsAccount.adjustAdvanceTowardsFuturePayments,
@@ -117,14 +131,7 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
         depositPeriod: this.isNew ? recurringDepositsAccount.minDepositTerm : recurringDepositsAccount.depositPeriod,
         depositPeriodFrequencyId: this.isNew
           ? recurringDepositsAccount.minDepositTermType?.id
-          : recurringDepositsAccount.depositPeriodFrequency?.id,
-        expectedFirstDepositOnDate:
-          recurringDepositsAccount.expectedFirstDepositOnDate &&
-          this.dateUtils.parseDate(recurringDepositsAccount.expectedFirstDepositOnDate),
-        recurringFrequency: recurringDepositsAccount.recurringFrequency,
-        recurringFrequencyType: recurringDepositsAccount.recurringFrequencyType
-          ? recurringDepositsAccount.recurringFrequencyType.id
-          : ''
+          : recurringDepositsAccount.depositPeriodFrequency?.id
       });
       // The product has no meeting, so choosing one keeps what the user ticked for a new account
       if (!this.isNew) {
@@ -229,19 +236,16 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
    * Subscribes to value changes and sets new form controls accordingly.
    */
   buildDependencies() {
-    this.recurringDepositAccountSettingsForm
-      .get('isCalendarInherited')!
-      .valueChanges.subscribe((isCalendarInherited: any) => {
-        if (isCalendarInherited) {
-          this.recurringDepositAccountSettingsForm.removeControl('expectedFirstDepositOnDate');
-          this.recurringDepositAccountSettingsForm.removeControl('recurringFrequency');
-          this.recurringDepositAccountSettingsForm.removeControl('recurringFrequencyType');
+    const form = this.recurringDepositAccountSettingsForm;
+    form.get('isCalendarInherited')!.valueChanges.subscribe((inherited: boolean) => {
+      for (const name of Object.keys(this.manualSchedule)) {
+        if (inherited) {
+          form.removeControl(name);
         } else {
-          this.recurringDepositAccountSettingsForm.addControl('expectedFirstDepositOnDate', new UntypedFormControl());
-          this.recurringDepositAccountSettingsForm.addControl('recurringFrequency', new UntypedFormControl(''));
-          this.recurringDepositAccountSettingsForm.addControl('recurringFrequencyType', new UntypedFormControl(''));
+          form.addControl(name, this.manualSchedule[name]);
         }
-      });
+      }
+    });
   }
 
   /**
