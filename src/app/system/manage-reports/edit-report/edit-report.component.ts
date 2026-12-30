@@ -205,7 +205,7 @@ export class EditReportComponent implements OnInit {
       data: this.dataForDialog
     });
     addReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== '') {
+      if (response) {
         this.reportParametersData.push({
           id: '',
           parameterName: this.reportTemplateData.allowedParameters.find(
@@ -214,7 +214,7 @@ export class EditReportComponent implements OnInit {
           parameterId: response.parameterName,
           reportParameterName: response.reportParameterName ? response.reportParameterName : undefined
         });
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
         this.isReportParametersChanged = true;
       }
     });
@@ -231,7 +231,7 @@ export class EditReportComponent implements OnInit {
       data: this.dataForDialog
     });
     editReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== '') {
+      if (response) {
         this.reportParametersData[this.reportParametersData.indexOf(reportParameter)] = {
           id: reportParameter.id,
           parameterName: this.reportTemplateData.allowedParameters.find(
@@ -240,7 +240,7 @@ export class EditReportComponent implements OnInit {
           parameterId: response.parameterName,
           reportParameterName: response.reportParameterName
         };
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
         this.isReportParametersChanged = true;
       }
     });
@@ -257,7 +257,7 @@ export class EditReportComponent implements OnInit {
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         this.reportParametersData.splice(this.reportParametersData.indexOf(reportParameter), 1);
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
         this.isReportParametersChanged = true;
       }
     });
