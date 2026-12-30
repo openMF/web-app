@@ -155,7 +155,7 @@
   </mat-card-header>
 
   <mat-card-content class="content">
-    @if (isActive) {
+    @if (isActive || showAcquisitionStatus) {
       <nav mat-tab-nav-bar class="navigation-tabs" [tabPanel]="tabPanel">
         <a
           mat-tab-link
@@ -166,101 +166,100 @@
         >
           {{ 'labels.inputs.General' | translate }}
         </a>
-        <a
-          mat-tab-link
-          [routerLink]="['./dashboard']"
-          routerLinkActive
-          #dashboard="routerLinkActive"
-          [active]="dashboard.isActive"
-        >
-          {{ 'labels.inputs.Dashboard' | translate }}
-        </a>
-        @if (savingsAccountData.clientId) {
-          <ng-container *mifosxHasPermission="'READ_CLIENT'">
-            <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNT'">
-              <a
-                mat-tab-link
-                *mifosxHasPermission="'READ_ENROLLMENT_STATUS'"
-                [routerLink]="['./acquisition-status']"
-                routerLinkActive
-                #acquisitionStatus="routerLinkActive"
-                [active]="acquisitionStatus.isActive"
-              >
-                {{ 'acquisition.title' | translate }}
-              </a>
-            </ng-container>
-          </ng-container>
-        }
-        <a
-          mat-tab-link
-          [routerLink]="['./transactions']"
-          routerLinkActive
-          #transactions="routerLinkActive"
-          [active]="transactions.isActive"
-        >
-          {{ 'labels.inputs.Transactions' | translate }}
-        </a>
-        <a
-          mat-tab-link
-          [routerLink]="['./charges']"
-          routerLinkActive
-          #charges="routerLinkActive"
-          [active]="charges.isActive"
-        >
-          {{ 'labels.inputs.Charges' | translate }}
-        </a>
-        <a
-          mat-tab-link
-          [routerLink]="['./on-hold-funds']"
-          routerLinkActive
-          #onHoldFunds="routerLinkActive"
-          [active]="onHoldFunds.isActive"
-        >
-          {{ 'labels.inputs.On Hold Funds' | translate }}
-        </a>
-        <a
-          mat-tab-link
-          [routerLink]="['./documents']"
-          routerLinkActive
-          #savingsDocuments="routerLinkActive"
-          [active]="savingsDocuments.isActive"
-        >
-          {{ 'labels.inputs.Documents' | translate }}
-        </a>
-        <a
-          mat-tab-link
-          *mifosxHasPermission="'READ_SAVINGSNOTE'"
-          [routerLink]="['./notes']"
-          routerLinkActive
-          #notes="routerLinkActive"
-          [active]="notes.isActive"
-        >
-          {{ 'labels.inputs.Notes' | translate }}
-        </a>
-        <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNTCHARGE'">
-          @if (savingsAccountData.clientId) {
-            <a
-              mat-tab-link
-              [routerLink]="['./standing-instructions']"
-              routerLinkActive
-              #standingInstructions="routerLinkActive"
-              [active]="standingInstructions.isActive"
-            >
-              {{ 'labels.inputs.Standing Instructions' | translate }}
-            </a>
-          }
-        </ng-container>
-        @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
+        @if (isActive) {
           <a
             mat-tab-link
-            *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
-            [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+            [routerLink]="['./dashboard']"
             routerLinkActive
-            #datatable="routerLinkActive"
-            [active]="datatable.isActive"
+            #dashboard="routerLinkActive"
+            [active]="dashboard.isActive"
           >
-            {{ savingsDatatable.registeredTableName | datatableDisplayLabel }}
+            {{ 'labels.inputs.Dashboard' | translate }}
           </a>
+        }
+        @if (showAcquisitionStatus) {
+          <a
+            mat-tab-link
+            [routerLink]="['./acquisition-status']"
+            routerLinkActive
+            #acquisitionStatus="routerLinkActive"
+            [active]="acquisitionStatus.isActive"
+          >
+            {{ 'acquisition.title' | translate }}
+          </a>
+        }
+        @if (isActive) {
+          <a
+            mat-tab-link
+            [routerLink]="['./transactions']"
+            routerLinkActive
+            #transactions="routerLinkActive"
+            [active]="transactions.isActive"
+          >
+            {{ 'labels.inputs.Transactions' | translate }}
+          </a>
+          <a
+            mat-tab-link
+            [routerLink]="['./charges']"
+            routerLinkActive
+            #charges="routerLinkActive"
+            [active]="charges.isActive"
+          >
+            {{ 'labels.inputs.Charges' | translate }}
+          </a>
+          <a
+            mat-tab-link
+            [routerLink]="['./on-hold-funds']"
+            routerLinkActive
+            #onHoldFunds="routerLinkActive"
+            [active]="onHoldFunds.isActive"
+          >
+            {{ 'labels.inputs.On Hold Funds' | translate }}
+          </a>
+          <a
+            mat-tab-link
+            [routerLink]="['./documents']"
+            routerLinkActive
+            #savingsDocuments="routerLinkActive"
+            [active]="savingsDocuments.isActive"
+          >
+            {{ 'labels.inputs.Documents' | translate }}
+          </a>
+          <a
+            mat-tab-link
+            *mifosxHasPermission="'READ_SAVINGSNOTE'"
+            [routerLink]="['./notes']"
+            routerLinkActive
+            #notes="routerLinkActive"
+            [active]="notes.isActive"
+          >
+            {{ 'labels.inputs.Notes' | translate }}
+          </a>
+          <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNTCHARGE'">
+            @if (savingsAccountData.clientId) {
+              <a
+                mat-tab-link
+                [routerLink]="['./standing-instructions']"
+                routerLinkActive
+                #standingInstructions="routerLinkActive"
+                [active]="standingInstructions.isActive"
+              >
+                {{ 'labels.inputs.Standing Instructions' | translate }}
+              </a>
+            }
+          </ng-container>
+          @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
+            <a
+              mat-tab-link
+              *mifosxHasPermission="'READ_' + savingsDatatable.registeredTableName"
+              [routerLink]="['./datatables', savingsDatatable.registeredTableName]"
+              routerLinkActive
+              #datatable="routerLinkActive"
+              [active]="datatable.isActive"
+            >
+              {{ savingsDatatable.registeredTableName | datatableDisplayLabel }}
+            </a>
+          }
         }
       </nav>
     }

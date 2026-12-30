@@ -166,6 +166,20 @@ describe('FixedDepositAccountViewComponent notes tab', () => {
   it('hides the notes tab from a user who can not read savings notes', async () => {
     expect(await renderTabs(['READ_SAVINGSACCOUNT'])).not.toContain('labels.inputs.Notes');
   });
+
+  it('shows the acquisition status tab once, only with every permission of the acquisition board', async () => {
+    const permissions = [
+      'READ_CLIENT',
+      'READ_SAVINGSACCOUNT',
+      'READ_ENROLLMENT_STATUS'
+    ];
+    expect((await renderTabs(permissions)).filter((tab) => tab === 'acquisition.title')).toHaveLength(1);
+    for (const missing of permissions) {
+      expect(await renderTabs(permissions.filter((permission) => permission !== missing))).not.toContain(
+        'acquisition.title'
+      );
+    }
+  });
 });
 
 describe('FixedDepositAccountViewComponent dialog actions', () => {

@@ -1,0 +1,90 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="acquisition-operations-title">
+  <mat-card-content>
+    <div class="panel-header">
+      <h3 id="acquisition-operations-title">{{ 'acquisition.operations.title' | translate }}</h3>
+      @if (transactions().length) {
+        <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'" class="view-all" [routerLink]="['../transactions']">
+          {{ 'acquisition.operations.viewAll' | translate }}
+        </a>
+      }
+    </div>
+
+    @if (transactions().length) {
+      <ul class="transactions" role="list">
+        @for (transaction of transactions(); track transaction.transactionId) {
+          <li [attr.data-transaction]="transaction.transactionId">
+            <mat-icon
+              [class]="'direction tone-' + (transaction.deposit ? 'completed' : 'blocked')"
+              aria-hidden="true"
+              >{{ transaction.deposit ? 'arrow_downward' : 'arrow_upward' }}</mat-icon
+            >
+            <div class="transaction-text">
+              <p class="transaction-title">
+                {{ transaction.label | translate }}
+                <a
+                  *mifosxHasPermission="'READ_SAVINGSACCOUNT'"
+                  [routerLink]="['../transactions', transaction.transactionId]"
+                  [attr.aria-label]="'acquisition.viewTransaction' | translate: { id: transaction.transactionId }"
+                  >#{{ transaction.transactionId }}</a
+                >
+              </p>
+              <p class="transaction-detail">
+                <time [attr.datetime]="transaction.occurredAt">{{ transaction.occurredAt | acquisitionMoment }}</time>
+                @if (transaction.channelLabel; as channel) {
+                  · {{ channel | translate }}
+                }
+                @for (part of transaction.place; track $index) {
+                  · {{ part }}
+                }
+                @if (transaction.paymentType) {
+                  · {{ transaction.paymentType }}
+                }
+              </p>
+            </div>
+            <div class="transaction-amounts">
+              <p [class]="'transaction-amount ' + (transaction.deposit ? 'credit' : 'debit')">
+                {{ transaction.amountLabel }}
+              </p>
+              @if (transaction.balanceLabel; as amount) {
+                <p class="transaction-detail">{{ 'acquisition.operations.balance' | translate: { amount } }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="panel-note">{{ 'acquisition.operations.empty' | translate }}</p>
+    }
+
+    <dl class="totals">
+      <div>
+        <dt>{{ 'acquisition.operations.deposits' | translate: { count: operations().depositCount } }}</dt>
+        <dd>{{ totals().deposits || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.operations.withdrawals' | translate: { count: operations().withdrawalCount } }}</dt>
+        <dd>{{ totals().withdrawals || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.operations.registrationToDeposit' | translate }}</dt>
+        <dd>
+          @if (operations().daysFromOnboardingToFirstDeposit; as days) {
+            {{ 'acquisition.duration.wholeDays' | translate: { days } }}
+          } @else if (operations().daysFromOnboardingToFirstDeposit === 0) {
+            {{ 'acquisition.duration.sameDay' | translate }}
+          } @else {
+            {{ 'acquisition.notAvailable' | translate }}
+          }
+        </dd>
+      </div>
+    </dl>
+  </mat-card-content>
+</mat-card>

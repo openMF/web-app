@@ -896,7 +896,8 @@
     "errors": {
       "forbidden": "Bu müştəri cəlbinin vəziyyətinə baxmağa icazəniz yoxdur.",
       "notFound": "Bu hesab üçün müştəri cəlbinin vəziyyəti tapılmadı.",
-      "generic": "Müştəri cəlbinin vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin."
+      "generic": "Müştəri cəlbinin vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin.",
+      "mismatch": "Bu hesab seçilmiş müştəriyə aid deyil."
     },
     "stages": {
       "ONBOARDING": "Kommersiya qeydiyyatı / Onboarding",
@@ -968,6 +969,218 @@
       "CLOSED": "Bağlanıb",
       "PRE_MATURE_CLOSURE": "Vaxtından əvvəl bağlanma",
       "MATURED": "Müddəti başa çatıb"
+    },
+    "accessLog": {
+      "description": "Mifos X-də edilən son baxışlar, bu baxış da daxil olmaqla. Digər sistemlərdəki baxışlar göstərilmir.",
+      "title": "Dosyeyə baxış tarixçəsi"
+    },
+    "actionRequired": "Tədbir tələb olunur",
+    "aging": {
+      "orange": "6–10 gün",
+      "red": "10 gündən çox",
+      "rule": "Heç bir potensial müştəri 10 gündən çox diqqətsiz qalmamalıdır.",
+      "title": "Fəaliyyətsiz günlər",
+      "yellow": "1–5 gün"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Bu hesaba bir neçə Twenty CRM imkanı bağlıdır. Əlaqə düzəldilənə qədər heç biri göstərilmir.",
+        "title": "Birdən çox bağlı imkan"
+      },
+      "blocked": {
+        "message": "Hesab Mifos X-də rədd edilib, geri götürülüb və ya bağlanıb."
+      },
+      "lost": {
+        "message": "Twenty CRM imkanı itirilmiş kimi qeyd edib, buna görə qalan mərhələlər ləğv olunub.",
+        "title": "İmkan itirilib"
+      },
+      "notLinked": {
+        "message": "Bu hesaba heç bir Twenty CRM imkanı bağlı deyil, buna görə yalnız Mifos X məlumatı göstərilir.",
+        "title": "Bağlı imkan yoxdur"
+      },
+      "operating": {
+        "message": "Aktivləşdirilib: {{activated}}. İlk əmanət: {{deposit}}.",
+        "title": "Hesab aktivdir və işləyir"
+      },
+      "overdue": {
+        "message": "{{stage}} mərhələsində {{days}} gün fəaliyyət yoxdur. Hədd 10 gündür.",
+        "title": "Müddəti keçib"
+      },
+      "pendingActivation": {
+        "message": "İmkan qazanılıb, lakin hesab Mifos X-də hələ aktivləşdirilməyib.",
+        "title": "Aktivləşdirmə gözlənilir"
+      },
+      "stale": {
+        "message": "Son sinxronizasiyadan bir dəqiqədən çox keçib, buna görə CRM mərhələləri göstərilmir. Hesab məlumatı Mifos X-dən gəlir.",
+        "title": "Twenty CRM məlumatı köhnəlib"
+      },
+      "unavailable": {
+        "message": "CRM mərhələləri hazırda təsdiqlənə bilmir. Hesab məlumatı Mifos X-dən gəlir.",
+        "title": "Twenty CRM əlçatan deyil"
+      },
+      "unknownState": {
+        "message": "Twenty CRM bu panelin tanımadığı vəziyyət bildirib, buna görə CRM mərhələləri təsdiqlənməyib.",
+        "title": "Naməlum CRM vəziyyəti"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Uyğunluq yoxlaması",
+      "CONFIRMATION": "Təsdiq",
+      "DATA_CAPTURED": "Məlumatlar toplanıb",
+      "HUMAN_REVIEW": "Əl ilə baxış",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Şəxsiyyət və vergi sənədləri",
+      "LOST": "İtirilib",
+      "NEW": "Yeni",
+      "PROPOSAL": "Təklif",
+      "UNDER_VERIFICATION": "Yoxlanılır",
+      "VERIFIED": "Yoxlanılıb",
+      "WON": "Qazanılıb"
+    },
+    "daysWithoutAction": "Fəaliyyətsiz günlər: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Hesab və əməliyyatlar",
+      "BANK_STATEMENTS": "Bank çıxarışları",
+      "IDENTIFICATION": "Rəsmi şəxsiyyət sənədi",
+      "INTERNAL_CONTROL_APPROVAL": "Daxili nəzarətin təsdiqi",
+      "PROOF_OF_ADDRESS": "Ünvan təsdiqi (ən çoxu 3 aylıq)",
+      "SIGNED_CONTRACT": "İmzalanmış hesab müqaviləsi",
+      "TAX_CERTIFICATE": "Vergi statusu arayışı"
+    },
+    "duration": {
+      "days": "{{days}} gün {{hours}} saat",
+      "hours": "{{hours}} saat {{minutes}} dəq",
+      "sameDay": "Eyni gün",
+      "short": "{{days}} g",
+      "wholeDays": "{{days}} gün"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Hesab aktivləşdirilib",
+      "APPROVAL": "Qeydiyyatın təsdiqi",
+      "DOCUMENTS_RECEIVED": "Sənədlər qəbul edilib",
+      "DOCUMENT_VALIDATED": "Sənəd yoxlanılıb",
+      "OFFER_ACCEPTED": "Təklif qəbul edilib"
+    },
+    "fileIndex": {
+      "complete": "Tamdır",
+      "custodian": "Saxlamağa cavabdeh",
+      "description": "Hər sənədin harada saxlandığı və kimin cavabdeh olduğu. Sənədlərin məzmunu, CURP, RFC və tam idHash göstərilmir.",
+      "document": "Sənəd",
+      "error": "İndeksi yükləmək mümkün olmadı. Onu bağlayıb yenidən açın.",
+      "externalId": "Xarici ID",
+      "hide": "İndeksi gizlət",
+      "indexedCount": "İndiyə qədər tələb olunan sənədlər: {{required}}. İndeksləşdirilib: {{indexed}}.",
+      "loading": "İndeks yüklənir",
+      "missingItems": "Çatışmır: {{count}}",
+      "noneRequired": "Hələ heç bir sənəd tələb olunmur.",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "İndeksləşdirilib",
+        "MISSING": "Çatışmır"
+      },
+      "system": "Sistem",
+      "systems": {
+        "CREDIT_BUREAU": "Kredit bürosu",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Repozitoriya",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "İş qovluğunun indeksi",
+      "unavailable": "Dosye indeksi hazırda əlçatan deyil.",
+      "view": "İndeksə bax"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Aktivləşdirmə",
+      "APPROVAL": "Təsdiq / Daxili nəzarət",
+      "COMPLIANCE": "Dosye",
+      "DEPOSIT": "İlk əmanət",
+      "ONBOARDING": "Kommersiya qeydiyyatı",
+      "WITHDRAWAL": "Çıxarış"
+    },
+    "legacyNotice": "Bu server panelin 1.3 versiyasını dəstəkləmir. Gedişat yalnız Mifos X-in qeyd etdiklərini göstərir və Twenty CRM ilə yoxlanılmayıb.",
+    "legalForms": {
+      "ENTITY": "Hüquqi şəxs",
+      "PERSON": "Fiziki şəxs"
+    },
+    "operations": {
+      "balance": "Qalıq {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Hesablararası köçürmə",
+        "TELLER": "Kassa"
+      },
+      "deposits": "Əmanətlər ({{count}})",
+      "empty": "Heç bir əmanət və ya çıxarış qeydə alınmayıb.",
+      "firstWithdrawal": "İlk çıxarış",
+      "registrationToDeposit": "Qeydiyyatdan ilk əmanətə qədər",
+      "title": "Mifos X-də hesab əməliyyatları",
+      "viewAll": "Bütün əməliyyatlara bax",
+      "withdrawals": "Çıxarışlar ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Müraciət ID-si",
+      "availableBalance": "Əlçatan qalıq",
+      "balance": "Cari qalıq",
+      "branch": "Filial",
+      "executive": "Kommersiya meneceri",
+      "idHash": "Müştərinin idHash dəyəri",
+      "legalForm": "Hüquqi forma",
+      "originatingCredit": "Dayandırılmış {{id}} kredit müraciətindən gəlir",
+      "title": "Müraciət və hesab"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Hələ tələb olunmur",
+      "OPTIONAL": "İstəyə bağlı",
+      "PENDING_VALIDATION": "Yoxlama gözlənilir",
+      "VALIDATED": "Yoxlanılıb"
+    },
+    "requirementsPanel": {
+      "entity": "Hüquqi şəxs: son 3 ayın bank çıxarışları məcburidir.",
+      "person": "Fiziki şəxs: bank çıxarışları istəyə bağlıdır.",
+      "title": "Dosyenin yoxlanması üçün tələblər",
+      "unknown": "Müştərinin hüquqi forması qeyd olunmayıb, buna görə bank çıxarışlarının tələb olunub-olunmadığı məlum deyil."
+    },
+    "retention": {
+      "notConfigured": "Əmanət sənədləri üçün müddət təyin edilməyib. On illik müddət yalnız kredit dosyelərinə aiddir.",
+      "period": "Saxlama müddəti",
+      "privacy": "Şəxsi məlumatlar",
+      "privacyText": "CURP, RFC və sənədlər dosyeni saxlayan sistemlərdə qalır. Bu panel nə onları, nə də tam idHash dəyərini göstərir.",
+      "title": "Əmanət sənədlərinin saxlanması",
+      "traceability": "İş qovluğunun indeksi və izlənmə",
+      "traceabilityText": "İndeks hər sənədin sistemini, xarici ID-sini və saxlayanını qeyd edir. Mifos X-də hər açılış qeydə alınır.",
+      "years": "{{years}} il"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM və Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "{{account}} hesabı Mifos X-də aktivdir",
+      "actionReason": "Tələb olunan tədbirin səbəbi",
+      "duration": "Müddət",
+      "lastAction": "Son tədbir",
+      "pending": "Gözləyən tələblər",
+      "started": "Başlayıb",
+      "title": "Mərhələlər üzrə gedişat"
+    },
+    "sync": {
+      "crmReadAt": "Twenty CRM-in son sinxronizasiyası",
+      "mifosReadAt": "Mifos X-in son oxunuşu",
+      "refreshFailed": "Panel yenilənə bilmədi. Bu məlumat {{time}} tarixində oxunub.",
+      "statuses": {
+        "AMBIGUOUS": "Qeyri-müəyyən əlaqə",
+        "AVAILABLE": "Aktualdır",
+        "NOT_LINKED": "Bağlı deyil",
+        "STALE": "Köhnəlib",
+        "UNAVAILABLE": "Mövcud deyil"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Tarix məlum deyil",
+      "empty": "Heç bir hadisə qeydə alınmayıb.",
+      "humanDecision": "İnsan qərarı",
+      "onlyMifos": "Twenty CRM hadisələri hazırda göstərilmir.",
+      "title": "Zaman xətti"
     }
   },
   "APP_NAME": "Mifos® X veb tətbiqi",

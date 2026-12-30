@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "तपाईंसँग यो प्राप्ति स्थिति हेर्ने अनुमति छैन।",
       "notFound": "यस खाताको प्राप्ति स्थिति फेला परेन।",
-      "generic": "प्राप्ति स्थिति लोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+      "generic": "प्राप्ति स्थिति लोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
+      "mismatch": "यो खाता चयन गरिएको ग्राहकको होइन।"
     },
     "stages": {
       "ONBOARDING": "व्यावसायिक दर्ता / अनबोर्डिङ",
@@ -1290,6 +1291,218 @@
       "CLOSED": "बन्द",
       "PRE_MATURE_CLOSURE": "समयअगावै बन्द",
       "MATURED": "परिपक्व"
+    },
+    "accessLog": {
+      "description": "Mifos X मा गरिएका पछिल्ला अवलोकनहरू, यो सहित। अन्य प्रणालीमा गरिएका अवलोकनहरू सूचीबद्ध छैनन्।",
+      "title": "फाइल अवलोकन इतिहास"
+    },
+    "actionRequired": "कारबाही आवश्यक",
+    "aging": {
+      "orange": "६–१० दिन",
+      "red": "१० दिनभन्दा बढी",
+      "rule": "कुनै पनि सम्भावित ग्राहक १० दिनभन्दा बढी बेवास्तामा रहनु हुँदैन।",
+      "title": "कारबाही नभएका दिन",
+      "yellow": "१–५ दिन"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "यस खातासँग Twenty CRM का धेरै अवसरहरू जोडिएका छन्। लिङ्क सच्याइएसम्म कुनै पनि देखाइँदैन।",
+        "title": "एकभन्दा बढी जोडिएका अवसर"
+      },
+      "blocked": {
+        "message": "खाता Mifos X मा अस्वीकृत, फिर्ता वा बन्द गरिएको थियो।"
+      },
+      "lost": {
+        "message": "Twenty CRM ले अवसरलाई गुमेको भनी चिन्ह लगायो, त्यसैले बाँकी चरणहरू रद्द भए।",
+        "title": "अवसर गुम्यो"
+      },
+      "notLinked": {
+        "message": "यस खातासँग Twenty CRM को कुनै अवसर जोडिएको छैन, त्यसैले Mifos X को जानकारी मात्र देखाइन्छ।",
+        "title": "जोडिएको अवसर छैन"
+      },
+      "operating": {
+        "message": "{{activated}} मा सक्रिय। पहिलो निक्षेप {{deposit}} मा।",
+        "title": "खाता सक्रिय र सञ्चालनमा"
+      },
+      "overdue": {
+        "message": "{{stage}} चरणमा {{days}} दिनदेखि कारबाही भएको छैन। सीमा १० दिन हो।",
+        "title": "समय नाघेको"
+      },
+      "pendingActivation": {
+        "message": "अवसर जितिएको छ, तर खाता Mifos X मा सक्रिय गरिएको छैन।",
+        "title": "सक्रियता बाँकी"
+      },
+      "stale": {
+        "message": "पछिल्लो समक्रमण एक मिनेटभन्दा पुरानो छ, त्यसैले CRM का चरणहरू देखाइँदैनन्। खाताको जानकारी Mifos X बाट आउँछ।",
+        "title": "Twenty CRM को जानकारी पुरानो भयो"
+      },
+      "unavailable": {
+        "message": "अहिले CRM का चरणहरू पुष्टि गर्न सकिँदैन। खाताको जानकारी Mifos X बाट आउँछ।",
+        "title": "Twenty CRM उपलब्ध छैन"
+      },
+      "unknownState": {
+        "message": "Twenty CRM ले यो ड्यासबोर्डले नचिन्ने अवस्था पठायो, त्यसैले CRM का चरणहरू पुष्टि भएका छैनन्।",
+        "title": "अज्ञात CRM अवस्था"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "अनुपालन समीक्षा",
+      "CONFIRMATION": "पुष्टि",
+      "DATA_CAPTURED": "तथ्याङ्क सङ्कलन भयो",
+      "HUMAN_REVIEW": "मानवीय समीक्षा",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "पहिचान तथा करसम्बन्धी कागजातहरू",
+      "LOST": "असफल",
+      "NEW": "नयाँ",
+      "PROPOSAL": "प्रस्ताव",
+      "UNDER_VERIFICATION": "प्रमाणीकरण हुँदै",
+      "VERIFIED": "प्रमाणित",
+      "WON": "सफल"
+    },
+    "daysWithoutAction": "कारबाही नभएका दिन: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "खाता र कारोबार",
+      "BANK_STATEMENTS": "बैंक विवरण",
+      "IDENTIFICATION": "आधिकारिक परिचयपत्र",
+      "INTERNAL_CONTROL_APPROVAL": "आन्तरिक नियन्त्रणको स्वीकृति",
+      "PROOF_OF_ADDRESS": "ठेगाना प्रमाण (बढीमा ३ महिना पुरानो)",
+      "SIGNED_CONTRACT": "हस्ताक्षरित खाता सम्झौता",
+      "TAX_CERTIFICATE": "कर स्थिति प्रमाणपत्र"
+    },
+    "duration": {
+      "days": "{{days}} दिन {{hours}} घण्टा",
+      "hours": "{{hours}} घण्टा {{minutes}} मिनेट",
+      "sameDay": "सोही दिन",
+      "short": "{{days}} दिन",
+      "wholeDays": "{{days}} दिन"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "खाता सक्रिय गरियो",
+      "APPROVAL": "दर्ता स्वीकृति",
+      "DOCUMENTS_RECEIVED": "कागजातहरू प्राप्त भए",
+      "DOCUMENT_VALIDATED": "कागजात प्रमाणित भयो",
+      "OFFER_ACCEPTED": "प्रस्ताव स्वीकार गरियो"
+    },
+    "fileIndex": {
+      "complete": "पूर्ण",
+      "custodian": "संरक्षक",
+      "description": "प्रत्येक कागजात कहाँ राखिएको छ र को जिम्मेवार छ। कागजातको सामग्री, CURP, RFC र पूर्ण idHash देखाइँदैन।",
+      "document": "कागजात",
+      "error": "फाइल अनुक्रमणिका लोड गर्न सकिएन। बन्द गरेर फेरि खोल्नुहोस्।",
+      "externalId": "बाह्य ID",
+      "hide": "फाइल अनुक्रमणिका लुकाउनुहोस्",
+      "indexedCount": "हालसम्म आवश्यक कागजात: {{required}}। अनुक्रमित: {{indexed}}।",
+      "loading": "फाइल अनुक्रमणिका लोड हुँदै",
+      "missingItems": "नपुगेका: {{count}}",
+      "noneRequired": "अहिलेसम्म कुनै कागजात आवश्यक छैन।",
+      "status": "स्थिति",
+      "statuses": {
+        "INDEXED": "अनुक्रमित",
+        "MISSING": "नपुगेको"
+      },
+      "system": "प्रणाली",
+      "systems": {
+        "CREDIT_BUREAU": "कर्जा सूचना केन्द्र",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "भण्डार",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "फाइल अनुक्रमणिका",
+      "unavailable": "फाइल सूची अहिले उपलब्ध छैन।",
+      "view": "फाइल अनुक्रमणिका हेर्नुहोस्"
+    },
+    "journeyStages": {
+      "ACTIVATION": "सक्रियता",
+      "APPROVAL": "स्वीकृति / आन्तरिक नियन्त्रण",
+      "COMPLIANCE": "फाइल",
+      "DEPOSIT": "पहिलो निक्षेप",
+      "ONBOARDING": "व्यावसायिक दर्ता",
+      "WITHDRAWAL": "निकासी"
+    },
+    "legacyNotice": "यो सर्भरले यस ड्यासबोर्डको संस्करण 1.3 समर्थन गर्दैन। यात्राले Mifos X ले रेकर्ड गरेको मात्र देखाउँछ र Twenty CRM सँग प्रमाणित गरिएको छैन।",
+    "legalForms": {
+      "ENTITY": "कानुनी संस्था",
+      "PERSON": "व्यक्ति"
+    },
+    "operations": {
+      "balance": "मौज्दात {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "खाता स्थानान्तरण",
+        "TELLER": "टेलर"
+      },
+      "deposits": "निक्षेप ({{count}})",
+      "empty": "कुनै निक्षेप वा निकासी दर्ता गरिएको छैन।",
+      "firstWithdrawal": "पहिलो निकासी",
+      "registrationToDeposit": "दर्तादेखि पहिलो निक्षेपसम्म",
+      "title": "Mifos X मा खाताका कारोबार",
+      "viewAll": "सबै कारोबार हेर्नुहोस्",
+      "withdrawals": "निकासी ({{count}})"
+    },
+    "overview": {
+      "applicationId": "आवेदन ID",
+      "availableBalance": "उपलब्ध मौज्दात",
+      "balance": "हालको मौज्दात",
+      "branch": "शाखा",
+      "executive": "व्यावसायिक कार्यकारी",
+      "idHash": "ग्राहकको idHash",
+      "legalForm": "कानुनी स्वरूप",
+      "originatingCredit": "रोकिएको ऋण आवेदन {{id}} बाट आएको",
+      "title": "आवेदन र खाता"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "अहिले आवश्यक छैन",
+      "OPTIONAL": "ऐच्छिक",
+      "PENDING_VALIDATION": "प्रमाणीकरण बाँकी",
+      "VALIDATED": "प्रमाणित"
+    },
+    "requirementsPanel": {
+      "entity": "कानुनी संस्था: पछिल्ला ३ महिनाका बैंक विवरण अनिवार्य छन्।",
+      "person": "व्यक्ति: बैंक विवरण ऐच्छिक छन्।",
+      "title": "फाइल प्रमाणित गर्ने आवश्यकताहरू",
+      "unknown": "ग्राहकको कानुनी स्वरूप रेकर्ड गरिएको छैन, त्यसैले बैंक विवरण आवश्यक छ कि छैन थाहा छैन।"
+    },
+    "retention": {
+      "notConfigured": "निक्षेप कागजातका लागि कुनै अवधि तोकिएको छैन। दस वर्षको अवधि ऋण फाइलहरूमा मात्र लागू हुन्छ।",
+      "period": "संरक्षण अवधि",
+      "privacy": "व्यक्तिगत विवरण",
+      "privacyText": "CURP, RFC र कागजातहरू फाइल राख्ने प्रणालीमै रहन्छन्। यो ड्यासबोर्डले ती विवरण र पूर्ण idHash देखाउँदैन।",
+      "title": "निक्षेप कागजातको संरक्षण",
+      "traceability": "फाइल अनुक्रमणिका र अनुगमनयोग्यता",
+      "traceabilityText": "सूचीले प्रत्येक कागजातको प्रणाली, बाह्य ID र संरक्षक रेकर्ड गर्छ। Mifos X मा खोलिएको प्रत्येक पटक पहुँच रेकर्ड हुन्छ।",
+      "years": "{{years}} वर्ष"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM र Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "खाता {{account}} Mifos X मा सक्रिय",
+      "actionReason": "कारबाही आवश्यक हुनुको कारण",
+      "duration": "अवधि",
+      "lastAction": "अन्तिम कारबाही",
+      "pending": "बाँकी आवश्यकताहरू",
+      "started": "सुरु गरिएको",
+      "title": "चरण अनुसार यात्रा"
+    },
+    "sync": {
+      "crmReadAt": "Twenty CRM को पछिल्लो समक्रमण",
+      "mifosReadAt": "Mifos X को पछिल्लो पठन",
+      "refreshFailed": "ड्यासबोर्ड अद्यावधिक गर्न सकिएन। यो जानकारी {{time}} मा पढिएको थियो।",
+      "statuses": {
+        "AMBIGUOUS": "अस्पष्ट लिङ्क",
+        "AVAILABLE": "अद्यावधिक",
+        "NOT_LINKED": "नजोडिएको",
+        "STALE": "पुरानो",
+        "UNAVAILABLE": "उपलब्ध छैन"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "मिति उपलब्ध छैन",
+      "empty": "कुनै घटना अभिलेख छैन।",
+      "humanDecision": "मानवीय निर्णय",
+      "onlyMifos": "Twenty CRM का घटनाहरू अहिले देखाइँदैनन्।",
+      "title": "समयरेखा"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

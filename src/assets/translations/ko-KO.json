@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "이 고객 획득 상태를 볼 권한이 없습니다.",
       "notFound": "이 계좌의 고객 획득 상태를 찾을 수 없습니다.",
-      "generic": "고객 획득 상태를 불러올 수 없습니다. 다시 시도해 주세요."
+      "generic": "고객 획득 상태를 불러올 수 없습니다. 다시 시도해 주세요.",
+      "mismatch": "이 계좌는 선택한 고객의 계좌가 아닙니다."
     },
     "stages": {
       "ONBOARDING": "상업 등록 / 온보딩",
@@ -1290,6 +1291,218 @@
       "CLOSED": "해지됨",
       "PRE_MATURE_CLOSURE": "중도 해지",
       "MATURED": "만기"
+    },
+    "accessLog": {
+      "description": "이번 조회를 포함하여 Mifos X에서 이루어진 최근 조회입니다. 다른 시스템에서의 조회는 표시되지 않습니다.",
+      "title": "파일 조회 기록"
+    },
+    "actionRequired": "조치 필요",
+    "aging": {
+      "orange": "6~10일",
+      "red": "10일 초과",
+      "rule": "어떤 잠재 고객도 10일 넘게 방치되어서는 안 됩니다.",
+      "title": "조치 없는 일수",
+      "yellow": "1~5일"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "이 계좌에 여러 Twenty CRM 기회가 연결되어 있습니다. 연결이 수정될 때까지 아무것도 표시되지 않습니다.",
+        "title": "연결된 기회가 둘 이상임"
+      },
+      "blocked": {
+        "message": "계좌가 Mifos X에서 거절, 철회 또는 해지되었습니다."
+      },
+      "lost": {
+        "message": "Twenty CRM에서 기회가 실패로 표시되어 나머지 단계가 취소되었습니다.",
+        "title": "기회 실패"
+      },
+      "notLinked": {
+        "message": "이 계좌에 연결된 Twenty CRM 기회가 없으므로 Mifos X 정보만 표시됩니다.",
+        "title": "연결된 기회 없음"
+      },
+      "operating": {
+        "message": "{{activated}}에 활성화되었습니다. 첫 입금: {{deposit}}.",
+        "title": "계좌 활성 및 운영 중"
+      },
+      "overdue": {
+        "message": "{{stage}} 단계에서 {{days}}일 동안 조치가 없습니다. 한도는 10일입니다.",
+        "title": "기한 초과"
+      },
+      "pendingActivation": {
+        "message": "기회는 성사되었지만 계좌가 Mifos X에서 활성화되지 않았습니다.",
+        "title": "활성화 대기 중"
+      },
+      "stale": {
+        "message": "마지막 동기화가 1분보다 오래되어 CRM 단계가 표시되지 않습니다. 계좌 정보는 Mifos X에서 제공됩니다.",
+        "title": "Twenty CRM 정보가 최신이 아님"
+      },
+      "unavailable": {
+        "message": "지금은 CRM 단계를 확인할 수 없습니다. 계좌 정보는 Mifos X에서 제공됩니다.",
+        "title": "Twenty CRM을 사용할 수 없음"
+      },
+      "unknownState": {
+        "message": "Twenty CRM이 이 대시보드에서 인식하지 못하는 상태를 보고하여 CRM 단계가 확인되지 않았습니다.",
+        "title": "알 수 없는 CRM 상태"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "규정 준수 검토",
+      "CONFIRMATION": "확인",
+      "DATA_CAPTURED": "데이터 수집 완료",
+      "HUMAN_REVIEW": "수동 검토",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "신분증 및 세무 서류",
+      "LOST": "미성사",
+      "NEW": "신규",
+      "PROPOSAL": "제안",
+      "UNDER_VERIFICATION": "검증 중",
+      "VERIFIED": "검증 완료",
+      "WON": "성사"
+    },
+    "daysWithoutAction": "조치 없는 일수: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "계좌 및 거래",
+      "BANK_STATEMENTS": "은행 거래 명세서",
+      "IDENTIFICATION": "공식 신분증",
+      "INTERNAL_CONTROL_APPROVAL": "내부 통제 승인",
+      "PROOF_OF_ADDRESS": "주소 증명(최대 3개월 이내)",
+      "SIGNED_CONTRACT": "서명된 계좌 계약서",
+      "TAX_CERTIFICATE": "납세 상태 증명서"
+    },
+    "duration": {
+      "days": "{{days}}일 {{hours}}시간",
+      "hours": "{{hours}}시간 {{minutes}}분",
+      "sameDay": "당일",
+      "short": "{{days}}일",
+      "wholeDays": "{{days}}일"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "계좌 활성화됨",
+      "APPROVAL": "가입 승인",
+      "DOCUMENTS_RECEIVED": "서류 접수됨",
+      "DOCUMENT_VALIDATED": "서류 검증됨",
+      "OFFER_ACCEPTED": "제안 수락됨"
+    },
+    "fileIndex": {
+      "complete": "완료",
+      "custodian": "보관 책임자",
+      "description": "각 문서의 보관 위치와 담당자입니다. 문서 내용, CURP, RFC 및 전체 idHash는 표시되지 않습니다.",
+      "document": "문서",
+      "error": "파일 색인을 불러올 수 없습니다. 닫은 후 다시 여십시오.",
+      "externalId": "외부 ID",
+      "hide": "파일 색인 숨기기",
+      "indexedCount": "현재까지 필요한 문서: {{required}}. 색인됨: {{indexed}}.",
+      "loading": "파일 색인을 불러오는 중",
+      "missingItems": "누락 항목: {{count}}",
+      "noneRequired": "아직 필요한 문서가 없습니다.",
+      "status": "상태",
+      "statuses": {
+        "INDEXED": "색인됨",
+        "MISSING": "누락"
+      },
+      "system": "시스템",
+      "systems": {
+        "CREDIT_BUREAU": "신용정보기관",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "저장소",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "파일 색인",
+      "unavailable": "지금은 파일 색인을 사용할 수 없습니다.",
+      "view": "파일 색인 보기"
+    },
+    "journeyStages": {
+      "ACTIVATION": "활성화",
+      "APPROVAL": "승인 / 내부 통제",
+      "COMPLIANCE": "파일",
+      "DEPOSIT": "첫 입금",
+      "ONBOARDING": "영업 등록",
+      "WITHDRAWAL": "출금"
+    },
+    "legacyNotice": "이 서버는 이 대시보드의 버전 1.3을 지원하지 않습니다. 여정에는 Mifos X에 기록된 내용만 표시되며 Twenty CRM으로 확인되지 않았습니다.",
+    "legalForms": {
+      "ENTITY": "법인",
+      "PERSON": "개인"
+    },
+    "operations": {
+      "balance": "잔액 {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "계좌 이체",
+        "TELLER": "창구"
+      },
+      "deposits": "입금({{count}})",
+      "empty": "기록된 입금 또는 출금이 없습니다.",
+      "firstWithdrawal": "첫 출금",
+      "registrationToDeposit": "등록부터 첫 입금까지",
+      "title": "Mifos X의 계좌 거래",
+      "viewAll": "모든 거래 보기",
+      "withdrawals": "출금({{count}})"
+    },
+    "overview": {
+      "applicationId": "신청 ID",
+      "availableBalance": "사용 가능 잔액",
+      "balance": "현재 잔액",
+      "branch": "지점",
+      "executive": "영업 담당자",
+      "idHash": "고객 idHash",
+      "legalForm": "법적 형태",
+      "originatingCredit": "중단된 대출 신청 {{id}}에서 전환됨",
+      "title": "신청 및 계좌"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "아직 필요하지 않음",
+      "OPTIONAL": "선택 사항",
+      "PENDING_VALIDATION": "검증 대기 중",
+      "VALIDATED": "검증됨"
+    },
+    "requirementsPanel": {
+      "entity": "법인: 최근 3개월의 은행 거래 명세서가 필수입니다.",
+      "person": "개인: 은행 거래 명세서는 선택 사항입니다.",
+      "title": "파일 확인 요건",
+      "unknown": "고객의 법적 형태가 기록되지 않아 은행 거래 명세서가 필요한지 알 수 없습니다."
+    },
+    "retention": {
+      "notConfigured": "예금 서류에 대해 설정된 기간이 없습니다. 10년 기간은 대출 파일에만 적용됩니다.",
+      "period": "보존 기간",
+      "privacy": "개인 정보",
+      "privacyText": "CURP, RFC 및 서류는 파일을 보관하는 시스템에 남아 있습니다. 이 대시보드에는 이러한 정보와 전체 idHash가 표시되지 않습니다.",
+      "title": "예금 서류 보존",
+      "traceability": "파일 색인 및 추적성",
+      "traceabilityText": "색인에는 각 서류의 시스템, 외부 ID 및 보관 책임자가 기록됩니다. Mifos X에서 열 때마다 조회가 기록됩니다.",
+      "years": "{{years}}년"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM 및 Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "계좌 {{account}}이(가) Mifos X에서 활성 상태임",
+      "actionReason": "조치가 필요한 이유",
+      "duration": "소요 시간",
+      "lastAction": "마지막 조치",
+      "pending": "미완료 요구 사항",
+      "started": "시작됨",
+      "title": "단계별 여정"
+    },
+    "sync": {
+      "crmReadAt": "Twenty CRM 마지막 동기화",
+      "mifosReadAt": "Mifos X 마지막 조회",
+      "refreshFailed": "대시보드를 새로 고칠 수 없습니다. 이 정보는 {{time}}에 조회되었습니다.",
+      "statuses": {
+        "AMBIGUOUS": "모호한 연결",
+        "AVAILABLE": "최신 상태",
+        "NOT_LINKED": "연결되지 않음",
+        "STALE": "최신 아님",
+        "UNAVAILABLE": "사용할 수 없음"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "날짜 정보 없음",
+      "empty": "기록된 이벤트가 없습니다.",
+      "humanDecision": "사람의 결정",
+      "onlyMifos": "지금은 Twenty CRM 이벤트가 표시되지 않습니다.",
+      "title": "타임라인"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

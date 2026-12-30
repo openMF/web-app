@@ -10,9 +10,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, jest } from '@jest/globals';
 
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
 import { SavingsService } from '../savings.service';
 import { SavingsAccountViewComponent } from './savings-account-view.component';
@@ -21,7 +22,9 @@ describe('SavingsAccountViewComponent menu and actions', () => {
   let fixture: ComponentFixture<SavingsAccountViewComponent>;
   let component: SavingsAccountViewComponent;
   let router: { url: string; navigate: jest.Mock; navigateByUrl: jest.Mock };
+  let permissions: string[] = [];
   const originalFastPaymentFlag = environment.mifosInterbankTransfersEnabled;
+  const originalRbacFlag = environment.productionModeEnableRBAC;
 
   const savingsAccountData = (overrides: any = {}) => ({
     id: 87,
@@ -39,7 +42,13 @@ describe('SavingsAccountViewComponent menu and actions', () => {
     ...overrides
   });
 
+  let routeData: BehaviorSubject<{ savingsAccountData: any; savingsDatatables: any[] }>;
+
   const setup = async (accountOverrides: any = {}) => {
+    routeData = new BehaviorSubject({
+      savingsAccountData: savingsAccountData(accountOverrides),
+      savingsDatatables: []
+    });
     router = {
       url: '/clients/90/savings-accounts/87/general',
       navigate: jest.fn(),
@@ -55,10 +64,7 @@ describe('SavingsAccountViewComponent menu and actions', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({
-              savingsAccountData: savingsAccountData(accountOverrides),
-              savingsDatatables: []
-            }),
+            data: routeData,
             snapshot: {
               paramMap: {
                 get: jest.fn(() => '87')
@@ -75,6 +81,10 @@ describe('SavingsAccountViewComponent menu and actions', () => {
           useValue: {}
         },
         {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions }) }
+        },
+        {
           provide: MatDialog,
           useValue: {}
         }
@@ -83,11 +93,48 @@ describe('SavingsAccountViewComponent menu and actions', () => {
 
     fixture = TestBed.createComponent(SavingsAccountViewComponent);
     component = fixture.componentInstance;
-    component.ngOnInit();
   };
 
   afterEach(() => {
     environment.mifosInterbankTransfersEnabled = originalFastPaymentFlag;
+    environment.productionModeEnableRBAC = originalRbacFlag;
+  });
+
+  it('updates the tabs and the actions when the router reuses the page for another account', async () => {
+    await setup({ status: { value: 'Submitted and pending approval' } });
+    expect(component.isActive).toBe(false);
+    const names = () => component.buttonConfig.singleButtons.map((button) => button.name);
+    expect(names()).toContain('Approve');
+
+    routeData.next({ savingsAccountData: savingsAccountData({ id: 88 }), savingsDatatables: [] });
+
+    expect(component.isActive).toBe(true);
+    expect(names()).not.toContain('Approve');
+  });
+
+  it('offers the acquisition status of a client account before and after its activation, with permission', async () => {
+    environment.productionModeEnableRBAC = true;
+    permissions = [
+      'READ_CLIENT',
+      'READ_SAVINGSACCOUNT',
+      'READ_ENROLLMENT_STATUS'
+    ];
+    await setup({ status: { value: 'Submitted and pending approval' } });
+    expect(component.isActive).toBe(false);
+    expect(component.showAcquisitionStatus).toBe(true);
+
+    TestBed.resetTestingModule();
+    await setup();
+    expect(component.showAcquisitionStatus).toBe(true);
+
+    TestBed.resetTestingModule();
+    await setup({ clientId: undefined });
+    expect(component.showAcquisitionStatus).toBe(false);
+
+    TestBed.resetTestingModule();
+    permissions = ['READ_SAVINGSACCOUNT'];
+    await setup();
+    expect(component.showAcquisitionStatus).toBe(false);
   });
 
   it('shows Link to payment system under More when the account has clientId', async () => {

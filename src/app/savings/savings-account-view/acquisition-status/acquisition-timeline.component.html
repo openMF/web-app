@@ -1,0 +1,64 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="acquisition-timeline-title">
+  <mat-card-content>
+    <h3 id="acquisition-timeline-title">{{ 'acquisition.timeline.title' | translate }}</h3>
+    @if (!crmAvailable()) {
+      <p class="panel-note">{{ 'acquisition.timeline.onlyMifos' | translate }}</p>
+    }
+
+    @if (history().length) {
+      <ol class="events" role="list">
+        @for (event of history(); track $index) {
+          <li [attr.data-event]="event.type" [class.warning]="event.icon === 'warning_amber'">
+            <mat-icon class="event-icon" aria-hidden="true">{{ event.icon }}</mat-icon>
+            <div class="event-text">
+              <p class="event-title">
+                {{ event.label | translate }}
+                @if (event.documentLabel; as document) {
+                  · {{ document | translate }}
+                }
+                @if (event.money; as amount) {
+                  · {{ amount }}
+                }
+              </p>
+              @if (event.humanDecision) {
+                <span class="status-chip tone-completed">{{ 'acquisition.timeline.humanDecision' | translate }}</span>
+              }
+              @if (event.reason) {
+                <p class="event-detail">{{ event.reason }}</p>
+              }
+              <p class="event-detail">
+                @if (event.actor) {
+                  {{ event.actor }} ·
+                }
+                @if (event.department) {
+                  {{ event.department }} ·
+                }
+                @if (event.occurredAt; as occurredAt) {
+                  <time [attr.datetime]="occurredAt">{{ occurredAt | acquisitionMoment }}</time>
+                } @else {
+                  {{ 'acquisition.timeline.dateNotAvailable' | translate }}
+                }
+              </p>
+              <p class="event-detail">
+                @if (event.stageLabel; as stage) {
+                  {{ stage | translate }} ·
+                }
+                {{ event.sourceLabel | translate }}
+              </p>
+            </div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="panel-note">{{ 'acquisition.timeline.empty' | translate }}</p>
+    }
+  </mat-card-content>
+</mat-card>

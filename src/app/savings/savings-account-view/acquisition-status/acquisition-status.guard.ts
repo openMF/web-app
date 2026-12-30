@@ -26,11 +26,12 @@ export function hasAcquisitionBoardPermissions(permissions: string[]): boolean {
   );
 }
 
-export const acquisitionStatusGuard: CanActivateFn = () => {
-  if (!environment.productionModeEnableRBAC) {
-    return true;
-  }
+export function canViewAcquisitionBoard(authentication: AuthenticationService): boolean {
+  return (
+    !environment.productionModeEnableRBAC ||
+    hasAcquisitionBoardPermissions(authentication.getCredentials()?.permissions ?? [])
+  );
+}
 
-  const permissions = inject(AuthenticationService).getCredentials()?.permissions ?? [];
-  return hasAcquisitionBoardPermissions(permissions) || inject(Router).createUrlTree(['/']);
-};
+export const acquisitionStatusGuard: CanActivateFn = () =>
+  canViewAcquisitionBoard(inject(AuthenticationService)) || inject(Router).createUrlTree(['/']);
