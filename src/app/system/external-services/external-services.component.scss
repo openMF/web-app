@@ -1,0 +1,389 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.services {
+  --services-accent: var(--brand-primary-500, #1074b9);
+  --services-complete: #2e7d32;
+  --services-incomplete: #b45309;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .services {
+  --services-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --services-complete: #81c784;
+  --services-incomplete: #ffb74d;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .services-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.services-icon-start {
+  margin-inline-end: 8px;
+}
+
+.services-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary and filter =====
+.services-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--services-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.services-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--services-accent);
+  background-color: color-mix(in srgb, var(--services-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.services-summary-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.services-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.services-summary-description {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.services-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--services-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--services-accent);
+  }
+}
+
+// Some of the status labels are written in capitals and some are not, so show all of them in capitals.
+.services-chip-label,
+.services-badge {
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.services-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Services =====
+.services-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.services-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(336px, 1fr)); /* stylelint-disable-line unit-allowed-list */
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.services-card,
+.services-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.services-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 184px;
+  padding: 24px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--services-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--services-accent);
+    outline-offset: 2px;
+  }
+}
+
+.services-card.services-card-selected {
+  border-color: var(--services-accent);
+  box-shadow: inset 0 0 0 1px var(--services-accent);
+}
+
+.services-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.services-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface-alt);
+}
+
+.services-tile-set {
+  color: var(--services-accent);
+  background-color: color-mix(in srgb, var(--services-accent) 12%, transparent);
+}
+
+.services-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.services-card-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.services-card-address {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.services-unset {
+  color: var(--ds-text-2);
+}
+
+.services-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: auto;
+}
+
+.services-failed {
+  color: var(--services-incomplete);
+}
+
+// One step for each setting, filled when it is set.
+.services-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.services-steps {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.services-step {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ds-text-3);
+  border-radius: 50%;
+}
+
+.services-step-set {
+  border-color: var(--services-accent);
+  background-color: var(--services-accent);
+}
+
+// ===== Badges =====
+.services-badge {
+  --services-badge-tone: var(--ds-text-2);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--services-badge-tone);
+  background-color: color-mix(in srgb, var(--services-badge-tone) 12%, transparent);
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+
+  &[data-status='COMPLETE'] {
+    --services-badge-tone: var(--services-complete);
+  }
+
+  &[data-status='INCOMPLETE'] {
+    --services-badge-tone: var(--services-incomplete);
+  }
+}
+
+// ===== Messages =====
+.services-message {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.services-message-small {
+  padding: 16px;
+}
+
+// ===== Details panel =====
+.services-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.services-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.services-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.services-settings-title {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.services-settings {
+  margin: 0;
+}
+
+.services-setting {
+  padding: 8px 0;
+  border-top: 1px solid var(--ds-border);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.services-setting-unset dd {
+  color: var(--services-incomplete);
+}
+
+.services-lock {
+  margin-inline-start: 4px;
+  font-size: 11px;
+}
+
+.services-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the services =====
+@media (width <= 1100px) {
+  .services-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .services-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .services {
+    padding: 16px 0;
+  }
+
+  .services-grid {
+    grid-template-columns: 100%;
+  }
+}
