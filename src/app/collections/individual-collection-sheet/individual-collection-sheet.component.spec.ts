@@ -43,6 +43,10 @@ describe('IndividualCollectionSheetComponent', () => {
   let dialogStub: { open: jest.Mock };
   let cdrStub: { markForCheck: jest.Mock };
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   /** The form dialog closes with `{ data: form }`. */
   function dialogClosingWith(value: any) {
     return { afterClosed: () => of({ data: { value } }) };
@@ -208,6 +212,116 @@ describe('IndividualCollectionSheetComponent', () => {
     expect(payload.bulkDisbursementTransactions.bulkSavingsDueTransactions).toEqual([
       expect.objectContaining({ savingsId: 5, transactionAmount: 25, paymentTypeId: 1, receiptNumber: 'R-9' })
     ]);
+  });
+
+  describe('payment details dialog', () => {
+    it.each([
+      [
+        'loans',
+        undefined
+      ],
+      [
+        'loans',
+        null
+      ],
+      [
+        'loans',
+        ''
+      ],
+      [
+        'loans',
+        {}
+      ],
+      [
+        'savings',
+        undefined
+      ],
+      [
+        'savings',
+        null
+      ],
+      [
+        'savings',
+        ''
+      ],
+      [
+        'savings',
+        {}
+      ]
+    ] as const)(
+      'does not throw or modify payments when the %s payment dialog is dismissed with %p',
+      (type, dismissedResult) => {
+        jest.useFakeTimers();
+        try {
+          const component = createComponent();
+          component.previewCollectionSheet();
+          const row = type === 'loans' ? component.loansData[0] : component.savingsData[0];
+          dialogStub.open.mockReturnValue({ afterClosed: () => of(dismissedResult) });
+          cdrStub.markForCheck.mockClear();
+
+          expect(() => {
+            component.showAndStorePaymentDetails(type, row, 0);
+            jest.runAllTimers();
+          }).not.toThrow();
+          expect(component.bulkRepaymentTransactions).toEqual([]);
+          expect(component.bulkSavingsDueTransactions).toEqual([]);
+          expect(cdrStub.markForCheck).not.toHaveBeenCalled();
+        } finally {
+          jest.useRealTimers();
+        }
+      }
+    );
+
+    it.each([
+      'loans',
+      'savings'
+    ] as const)('preserves an existing %s payment when the dialog is dismissed with undefined', (type) => {
+      jest.useFakeTimers();
+      try {
+        const component = createComponent();
+        component.previewCollectionSheet();
+        const row = type === 'loans' ? component.loansData[0] : component.savingsData[0];
+        addPayment(component, type, { paymentTypeId: 1, receiptNumber: 'KEEP-1' });
+        dialogStub.open.mockReturnValue({ afterClosed: () => of(undefined) });
+        cdrStub.markForCheck.mockClear();
+
+        expect(() => {
+          component.showAndStorePaymentDetails(type, row, 0);
+          jest.runAllTimers();
+        }).not.toThrow();
+        expect(component.getPayment(type, row)).toEqual(expect.objectContaining({ receiptNumber: 'KEEP-1' }));
+        expect(cdrStub.markForCheck).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it.each([
+      [
+        'loans',
+        'bulkRepaymentTransactions',
+        { loanId: 3, transactionAmount: 642.92, paymentTypeId: 1, receiptNumber: 'R-42' }
+      ],
+      [
+        'savings',
+        'bulkSavingsDueTransactions',
+        { savingsId: 5, transactionAmount: 25, paymentTypeId: 1, receiptNumber: 'R-42' }
+      ]
+    ] as const)(
+      'stores the %s payment and marks view for check when the dialog is submitted',
+      (type, transactionsKey, expectedPayment) => {
+        const component = createComponent();
+        component.previewCollectionSheet();
+        const row = type === 'loans' ? component.loansData[0] : component.savingsData[0];
+        dialogStub.open.mockReturnValue(dialogClosingWith({ paymentTypeId: 1, receiptNumber: 'R-42' }));
+        cdrStub.markForCheck.mockClear();
+
+        component.showAndStorePaymentDetails(type, row, 0);
+
+        expect(component[transactionsKey]).toEqual([expect.objectContaining(expectedPayment)]);
+        expect(cdrStub.markForCheck).toHaveBeenCalledTimes(1);
+      }
+    );
   });
 
   describe('one payment per account', () => {
