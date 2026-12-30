@@ -10,7 +10,7 @@ import { TestBed } from '@angular/core/testing';
 import { MatSelectChange } from '@angular/material/select';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -19,7 +19,7 @@ import { SystemService } from 'app/system/system.service';
 import { LoansService } from '../../loans.service';
 import { LoansAccountDetailsStepComponent } from './loans-account-details-step.component';
 
-describe('LoansAccountDetailsStepComponent - products offered', () => {
+describe('LoansAccountDetailsStepComponent', () => {
   const products = [
     { id: 1, name: 'Weekly Group Loan', shortName: 'WGL', productType: 'loan' },
     { id: 2, name: 'Merchant Advance', shortName: 'MA', productType: 'working-capital' }
@@ -34,7 +34,7 @@ describe('LoansAccountDetailsStepComponent - products offered', () => {
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { params: {}, data: {} } } },
-        { provide: LoansService, useValue: {} },
+        { provide: LoansService, useValue: { getLoansAccountTemplateResource: () => NEVER } },
         { provide: SettingsService, useValue: { maxFutureDate: new Date(2030, 0, 1), dateFormat: 'dd MMMM yyyy' } },
         { provide: Dates, useValue: { formatDate: jest.fn() } },
         { provide: SystemService, useValue: { getConfigurationByName: () => of({ enabled: false }) } },
@@ -80,5 +80,24 @@ describe('LoansAccountDetailsStepComponent - products offered', () => {
       'Merchant Advance',
       'Weekly Group Loan'
     ]);
+  });
+
+  it('clears the linked savings account of the loan together with its standing instruction', () => {
+    const component = setUp({
+      clientId: 1,
+      loanProductId: 1,
+      linkedAccount: { id: 70 },
+      createStandingInstructionAtDisbursement: true
+    });
+    const linkedAccount = component.loansAccountDetailsForm.get('linkAccountId')!;
+    const standingInstruction = component.loansAccountDetailsForm.get('createStandingInstructionAtDisbursement')!;
+    expect(linkedAccount.value).toBe(70);
+    expect(standingInstruction.value).toBe(true);
+
+    component.clearLinkedAccount(new Event('click'));
+
+    expect(linkedAccount.value).toBe('');
+    expect(standingInstruction.value).toBe(false);
+    expect(component.loansAccountDetailsForm.dirty).toBe(true);
   });
 });

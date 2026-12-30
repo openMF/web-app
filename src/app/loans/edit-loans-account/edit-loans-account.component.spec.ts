@@ -6,14 +6,20 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { DatePipe } from '@angular/common';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
 import { ClientsService } from 'app/clients/clients.service';
 import { LoansService } from '../loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
+import { SystemService } from 'app/system/system.service';
+import { LoansAccountDetailsStepComponent } from '../loans-account-stepper/loans-account-details-step/loans-account-details-step.component';
+import { LoansAccountTermsStepComponent } from '../loans-account-stepper/loans-account-terms-step/loans-account-terms-step.component';
 import { EditLoansAccountComponent } from './edit-loans-account.component';
 
 // The stepper pulls in the schedule tab, whose PDF export imports these ES-module-only packages.
@@ -268,5 +274,171 @@ describe('EditLoansAccountComponent — loan product', () => {
 
       expect(payload).not.toHaveProperty('disbursementData');
     });
+  });
+});
+
+describe('EditLoansAccountComponent — saved values of the loan', () => {
+  /** What the loan and the template of its product have in common. */
+  const TERMS = {
+    currency: { code: 'USD' },
+    product: { id: 5, allowAttributeOverrides: { repaymentEvery: true } },
+    termFrequency: 12,
+    termPeriodFrequencyType: { id: 2 },
+    numberOfRepayments: 12,
+    repaymentEvery: 1,
+    repaymentFrequencyType: { id: 2 },
+    amortizationType: { id: 1 },
+    interestType: { id: 0 },
+    interestCalculationPeriodType: { id: 1 },
+    interestRateFrequencyType: { id: 3 },
+    transactionProcessingStrategyCode: 'mifos-standard-strategy',
+    transactionProcessingStrategyOptions: [{ code: 'mifos-standard-strategy' }],
+    loanScheduleType: { code: 'CUMULATIVE' },
+    accountLinkingOptions: [{ id: 70 }]
+  };
+  const SAVED_LOAN = {
+    ...TERMS,
+    id: 1,
+    accountNo: '000000001',
+    clientId: 3,
+    loanProductId: 5,
+    principal: 1000,
+    externalId: 'before',
+    timeline: { submittedOnDate: [
+        2027,
+        1,
+        1
+      ], expectedDisbursementDate: [
+        2027,
+        1,
+        4
+      ] },
+    expectedFirstRepaymentOnDate: [
+      2027,
+      2,
+      1
+    ],
+    interestChargedFromDate: [
+      2027,
+      1,
+      31
+    ],
+    linkedAccount: { id: 70, accountNo: '000000070' },
+    createStandingInstructionAtDisbursement: true,
+    // Fineract returns "on the first Monday" only as the calendar of the loan.
+    meeting: { id: 47, frequency: { id: 3 }, repeatsOnDay: { id: 1 }, repeatsOnNthDayOfMonth: { id: 1 } },
+    isTopup: true,
+    closureLoanId: 12
+  };
+
+  let fixture: ComponentFixture<EditLoansAccountComponent>;
+  let updateLoansAccount: jest.Mock;
+
+  beforeEach(() => {
+    const productTemplate = new Subject<any>();
+    updateLoansAccount = jest.fn().mockReturnValue(of({}));
+    TestBed.configureTestingModule({
+      imports: [
+        EditLoansAccountComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountAndTemplate: SAVED_LOAN,
+              loanProductsBasicDetails: [{ id: 5, name: 'Monthly Loan', shortName: 'ML', productType: 'loan' }]
+            }),
+            snapshot: { params: { loanId: '1' }, data: {}, queryParamMap: new Map() }
+          }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: MatDialog, useValue: {} },
+        {
+          provide: LoanProductService,
+          useValue: {
+            initialize: jest.fn(),
+            isLoanProduct: true,
+            isWorkingCapital: false,
+            loanAccountPath: 'loans',
+            productType: { value: 'loan' }
+          }
+        },
+        {
+          provide: LoansService,
+          useValue: { updateLoansAccount, getLoansAccountTemplateResource: () => productTemplate }
+        },
+        { provide: ClientsService, useValue: { getCollateralTemplate: () => of([]) } },
+        { provide: SystemService, useValue: { getConfigurationByName: () => of({ enabled: false }) } },
+        {
+          provide: SettingsService,
+          useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', maxFutureDate: new Date(2100, 0, 1) }
+        }
+      ]
+    })
+      .overrideComponent(LoansAccountDetailsStepComponent, { set: { template: '', imports: [] } })
+      .overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } })
+      .overrideComponent(EditLoansAccountComponent, {
+        set: {
+          imports: [
+            LoansAccountDetailsStepComponent,
+            LoansAccountTermsStepComponent
+          ],
+          template: `
+            <mifosx-loans-account-details-step
+              [loansAccountTemplate]="loansAccountAndTemplate"
+              [loanProductsBasicDetails]="loanProductsBasicDetails"
+              (loansAccountProductTemplate)="setTemplate($event)"
+            />
+            <mifosx-loans-account-terms-step
+              [loansAccountProductTemplate]="loansAccountProductTemplate"
+              [loansAccountTemplate]="loansAccountAndTemplate"
+            />
+          `
+        }
+      });
+    fixture = TestBed.createComponent(EditLoansAccountComponent);
+    fixture.detectChanges();
+    productTemplate.next({ ...TERMS, principal: 500 });
+    fixture.detectChanges();
+  });
+
+  function requestAfterChanging(details: Record<string, unknown>, terms: Record<string, unknown> = {}): any {
+    fixture.componentInstance.loansAccountDetailsForm.patchValue(details);
+    fixture.componentInstance.loansAccountTermsForm.patchValue(terms);
+    fixture.componentInstance.submit();
+    return updateLoansAccount.mock.calls[0][2];
+  }
+
+  it('sends the saved values when only the external id changes', () => {
+    expect(requestAfterChanging({ externalId: 'after' })).toMatchObject({
+      externalId: 'after',
+      principal: 1000,
+      linkAccountId: 70,
+      createStandingInstructionAtDisbursement: true,
+      interestChargedFromDate: '31 January 2027',
+      repaymentsStartingFromDate: '01 February 2027',
+      repaymentFrequencyNthDayType: 1,
+      repaymentFrequencyDayOfWeekType: 1,
+      isTopup: true,
+      loanIdToClose: 12
+    });
+  });
+
+  it('sends the new values of the fields that the user changes', () => {
+    const request = requestAfterChanging(
+      { linkAccountId: 71, createStandingInstructionAtDisbursement: false },
+      { interestChargedFromDate: '', repaymentFrequencyNthDayType: -1, repaymentFrequencyDayOfWeekType: 5 }
+    );
+
+    expect(request).toMatchObject({
+      linkAccountId: 71,
+      createStandingInstructionAtDisbursement: false,
+      repaymentFrequencyNthDayType: -1,
+      repaymentFrequencyDayOfWeekType: 5
+    });
+    expect(request.interestChargedFromDate).toBeFalsy();
   });
 });
