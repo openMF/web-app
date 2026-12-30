@@ -208,7 +208,8 @@ test('an administrator configures denominations from an empty Cash Drawer Openin
   await page.screenshot({ path: info.outputPath('catalog-after-admin.png'), fullPage: true });
 
   await page.getByTestId('denomination-return-to-opening').click();
-  await expect(page.locator('.cash-allocation .denomination-row')).toHaveCount(2);
+  // The redesigned count shows one tile, with its own quantity input, per active denomination.
+  await expect(page.locator('.cash-allocation input[formcontrolname="quantity"]')).toHaveCount(2);
   await expect(page.locator('.cash-allocation .empty-state')).toHaveCount(0);
 });
 

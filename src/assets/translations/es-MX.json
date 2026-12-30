@@ -431,7 +431,10 @@
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
       "retrySameTransaction": "Reintentar la misma transacción",
-      "configureDenominations": "Configurar denominaciones"
+      "configureDenominations": "Configurar denominaciones",
+      "standardFund": "Usar fondo estándar · {{amount}}",
+      "clear": "Limpiar",
+      "review": "Revisar y confirmar"
     },
     "denominationTypes": {
       "BANKNOTE": "Billete",
@@ -466,7 +469,15 @@
       "cashier": "No hay una asignación de cajero elegible para esta oficina y fecha operativa.",
       "businessDate": "La fecha operativa ha cambiado. Recargue la página para obtener el contexto actual de asignación.",
       "accounting": "Faltan asignaciones contables requeridas. Solicite a un administrador autorizado que revise las cuentas de bóveda, efectivo del cajero y contrapartida de saldos iniciales.",
-      "accountingMapping": "No hay una cuenta mayor asignada a la actividad financiera {{mapping}}, por lo que esta transacción no se puede registrar. No se registró nada."
+      "accountingMapping": "No hay una cuenta mayor asignada a la actividad financiera {{mapping}}, por lo que esta transacción no se puede registrar. No se registró nada.",
+      "signatureRequired": "Una segunda persona debe firmar esta asignación.",
+      "signatureInvalid": "La firma no es válida para esta asignación o venció. Solicítala de nuevo.",
+      "signatureSelf": "Debe firmar una persona distinta.",
+      "signatureScope": "La oficina está fuera de la jerarquía de quien firma.",
+      "signatureReceiver": "Solo el cajero que recibe puede firmar este abastecimiento.",
+      "signatureSigner": "Elige un usuario activo que pueda firmar asignaciones de efectivo.",
+      "signatureInitiator": "El usuario que prepara la asignación no está activo.",
+      "signatureClosed": "La solicitud ya no está abierta: fue resuelta, retirada o venció."
     },
     "labels": {
       "businessDate": "Fecha de operación",
@@ -490,7 +501,11 @@
       "type": "Tipo",
       "vaultBalance": "Saldo de bóveda",
       "vouchersInflow": "Entrada de vales",
-      "vouchersOutflow": "Salida de vales"
+      "vouchersOutflow": "Salida de vales",
+      "vault": "Bóveda",
+      "fundingSource": "Origen de los fondos",
+      "openingBalances": "Saldos iniciales (mapeo contable)",
+      "availableToTransfer": "Disponible para transferir"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Abastecimiento del cajero principal",
@@ -508,7 +523,12 @@
       "sourceAfter": "Saldo de origen posterior",
       "sourceBefore": "Saldo de origen anterior",
       "status": "Estado",
-      "title": "Recibo de asignación de efectivo"
+      "title": "Recibo de asignación de efectivo",
+      "roles": {
+        "CUSTODIAN": "Custodio",
+        "DELIVERER": "Entrega",
+        "RECEIVER": "Recibe"
+      }
     },
     "status": {
       "loading": "Cargando la configuración de asignación de efectivo...",
@@ -531,6 +551,126 @@
       "storage": "No se pudo acceder a la información de recuperación de asignación de efectivo. Revise el almacenamiento de sesión y reintente.",
       "scope": "Esta asignación pertenece a otro servidor, entidad, usuario u oficina. Vuelva al ámbito de inicio de sesión original para recuperarla.",
       "changed": "La información de recuperación o el ámbito de inicio de sesión cambió. Recargue para recuperar la solicitud actual."
+    },
+    "progress": {
+      "label": "Progreso",
+      "step1": "Operación",
+      "step2": "Conteo",
+      "step3": "Confirmación"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Apertura de caja / bóveda",
+        "description": "Fondo inicial del día. Una vez por fecha y moneda."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Abastecimiento del cajero principal",
+        "description": "Bóveda → cajero principal."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Abastecimiento del cajero operativo",
+        "description": "Cajero principal → cajero operativo."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Reabastecimiento de bóveda",
+        "description": "Efectivo recibido del banco."
+      },
+      "doneToday": "Ya registrada hoy en {{currency}}",
+      "suppliedToday": "Hecho hoy · {{amount}} {{currency}}",
+      "requiresOpenVault": "Requiere bóveda abierta",
+      "requiresHeadCashier": "Requiere cajero principal abastecido",
+      "noVaultPermission": "Requiere permiso de bóveda",
+      "previewOnly": "Solo vista previa"
+    },
+    "vault": {
+      "open": "Abierta",
+      "closed": "Cerrada"
+    },
+    "count": {
+      "openingTitle": "Conteo del efectivo de apertura",
+      "openingHint": "Registra cuántas piezas de cada denominación entran a la bóveda.",
+      "supplyHint": "Cuenta las piezas que salen del origen. Cada denominación muestra su subtotal.",
+      "billsHeading": "Billetes",
+      "coinsHeading": "Monedas",
+      "bills": "Billetes",
+      "coins": "Monedas",
+      "pieces": "Piezas",
+      "openingAmount": "Monto de apertura",
+      "transferAmount": "Monto a transferir",
+      "decrease": "Quitar una pieza de {{value}}",
+      "increase": "Agregar una pieza de {{value}}",
+      "quantityOf": "Cantidad de {{value}}"
+    },
+    "summary": {
+      "title": "Resumen",
+      "vaultBalance": "Saldo de bóveda",
+      "sourceBalance": "Saldo del origen",
+      "afterOpening": "Después de la apertura",
+      "afterTransfer": "Después de la transferencia",
+      "vaultLimit": "Límite de bóveda {{amount}}",
+      "sourceUsage": "Uso del saldo del origen",
+      "custodians": "Custodios",
+      "signatures": "Firmas",
+      "you": "Tú · {{role}}",
+      "roleCustodian": "custodio",
+      "roleDeliverer": "entrega",
+      "secondCustodian": "Segundo custodio",
+      "receiver": "Cajero que recibe",
+      "requiredOpening": "Obligatorio para abrir la bóveda",
+      "requiredSupply": "Obligatorio para entregar el efectivo",
+      "optional": "Opcional"
+    },
+    "checks": {
+      "noOpeningToday": "No hay apertura registrada hoy en {{currency}}",
+      "openedToday": "Ya hay una apertura registrada hoy en {{currency}}",
+      "withinSource": "El monto no supera el saldo del origen",
+      "overSource": "El monto supera el saldo del origen",
+      "denominations": "Denominaciones {{currency}} configuradas",
+      "noDenominations": "No hay denominaciones {{currency}} configuradas",
+      "withinLimit": "Dentro del límite de bóveda",
+      "overLimit": "Supera el límite de bóveda",
+      "custodianMissing": "Falta el segundo custodio",
+      "receiverMissing": "Falta la confirmación de quien recibe",
+      "custodianSigned": "El segundo custodio firmó",
+      "receiverSigned": "El cajero que recibe firmó",
+      "signaturePending": "Esperando la segunda firma"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "La apertura solo se hace una vez por fecha y moneda. El efectivo que se agregue a la bóveda después pasa por <strong>{{restock}}</strong>, que puede mostrar la vista previa de un depósito pero todavía no puede registrarlo.",
+      "HEAD_CASHIER_ALLOCATION": "El abastecimiento mueve efectivo de la bóveda abierta a una caja. El primer abastecimiento del día abre la caja; los siguientes le agregan efectivo.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Las cajas operativas se abastecen desde la caja principal, no desde la bóveda. Si la caja principal no tiene suficiente, primero usa <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Abrir bóveda con",
+      "transfer": "Transferir"
+    },
+    "signature": {
+      "chooseCustodian": "Elegir segundo custodio",
+      "ask": "Solicitar firma",
+      "askAgain": "Solicitar de nuevo",
+      "withdraw": "Retirar solicitud",
+      "withdrawFailed": "No se pudo cancelar una solicitud que retiraste; la segunda persona todavía puede firmarla.",
+      "retryWithdraw": "Retirar de nuevo",
+      "ownSession": "Firma desde su propia sesión.",
+      "waiting": "Esperando la firma de {{name}}",
+      "approved": "Firmado",
+      "rejected": "{{name}} rechazó firmar",
+      "expired": "La solicitud venció",
+      "cancelled": "Solicitud retirada",
+      "changed": "La asignación cambió después de la solicitud. Solicita la firma de nuevo.",
+      "noCustodians": "Ningún otro custodio puede firmar en esta oficina.",
+      "error": "No se pudo enviar la solicitud de firma.",
+      "reviewLocked": "Podrás revisar cuando firme la segunda persona."
+    },
+    "inbox": {
+      "title": "Firmas pendientes para ti",
+      "asks": "{{name}} pide tu firma",
+      "approve": "Firmar",
+      "reject": "Rechazar",
+      "expires": "Vence a las {{time}}",
+      "pieces": "{{count}} piezas",
+      "to": "Para {{name}}",
+      "error": "No se pudo resolver la solicitud."
     }
   },
   "denominationCatalog": {

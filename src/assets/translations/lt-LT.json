@@ -431,7 +431,10 @@
       "printReceipt": "Spausdinti kvitą",
       "reprintReceipt": "Perspausdinti kvitą",
       "retrySameTransaction": "Pakartoti tą pačią operaciją",
-      "configureDenominations": "Konfigūruoti nominalus"
+      "configureDenominations": "Konfigūruoti nominalus",
+      "standardFund": "Naudoti standartinį fondą · {{amount}}",
+      "clear": "Išvalyti",
+      "review": "Peržiūrėti ir patvirtinti"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknotas",
@@ -466,7 +469,15 @@
       "cashier": "Šiam padaliniui ir darbo dienai nėra tinkamo kasininko paskyrimo.",
       "businessDate": "Darbo diena pasikeitė. Įkelkite puslapį iš naujo, kad gautumėte dabartinį kontekstą.",
       "accounting": "Trūksta privalomų apskaitos sąsajų. Paprašykite įgalioto administratoriaus patikrinti saugyklos, kasos ir pradinių likučių priešpriešines sąskaitas.",
-      "accountingMapping": "Finansinei veiklai {{mapping}} nepriskirta jokia DK sąskaita, todėl šios operacijos negalima užregistruoti. Niekas nebuvo užregistruota."
+      "accountingMapping": "Finansinei veiklai {{mapping}} nepriskirta jokia DK sąskaita, todėl šios operacijos negalima užregistruoti. Niekas nebuvo užregistruota.",
+      "signatureRequired": "Šį paskirstymą turi pasirašyti antrasis asmuo.",
+      "signatureInvalid": "Parašas šiam paskirstymui negalioja arba baigėsi. Prašykite dar kartą.",
+      "signatureSelf": "Turi pasirašyti kitas asmuo.",
+      "signatureScope": "Padalinys nepriklauso pasirašančiojo hierarchijai.",
+      "signatureReceiver": "Šį aprūpinimą gali pasirašyti tik priimantis kasininkas.",
+      "signatureSigner": "Pasirinkite aktyvų naudotoją, galintį pasirašyti grynųjų paskirstymus.",
+      "signatureInitiator": "Paskirstymą rengiantis naudotojas neaktyvus.",
+      "signatureClosed": "Prašymas nebeatviras: išspręstas, atšauktas arba baigėsi."
     },
     "labels": {
       "businessDate": "Veiklos data",
@@ -490,7 +501,11 @@
       "type": "Tipas",
       "vaultBalance": "Seifo likutis",
       "vouchersInflow": "Kuponų įplaukos",
-      "vouchersOutflow": "Kuponų išmokos"
+      "vouchersOutflow": "Kuponų išmokos",
+      "vault": "Saugykla",
+      "fundingSource": "Lėšų šaltinis",
+      "openingBalances": "Pradiniai likučiai (apskaitos susiejimas)",
+      "availableToTransfer": "Galima pervesti"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Vyriausiojo kasininko aprūpinimas",
@@ -508,7 +523,12 @@
       "sourceAfter": "Šaltinio likutis po operacijos",
       "sourceBefore": "Šaltinio likutis prieš operaciją",
       "status": "Būsena",
-      "title": "Grynųjų pinigų paskirstymo kvitas"
+      "title": "Grynųjų pinigų paskirstymo kvitas",
+      "roles": {
+        "CUSTODIAN": "Saugotojas",
+        "DELIVERER": "Perduoda",
+        "RECEIVER": "Priima"
+      }
     },
     "status": {
       "loading": "Įkeliama grynųjų pinigų paskirstymo konfigūracija...",
@@ -531,6 +551,126 @@
       "storage": "Nepavyko pasiekti grynųjų skyrimo atkūrimo duomenų. Patikrinkite seanso saugyklą ir bandykite dar kartą.",
       "scope": "Šis skyrimas priklauso kitam serveriui, nuomininkui, naudotojui arba padaliniui. Atkūrimui grįžkite į pradinę prisijungimo sritį.",
       "changed": "Atkūrimo duomenys arba prisijungimo sritis pasikeitė. Įkelkite iš naujo dabartinei užklausai atkurti."
+    },
+    "progress": {
+      "label": "Eiga",
+      "step1": "Operacija",
+      "step2": "Skaičiavimas",
+      "step3": "Patvirtinimas"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Kasos / saugyklos atidarymas",
+        "description": "Dienos pradinis fondas. Kartą per datą ir valiutą."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Vyriausiojo kasininko aprūpinimas",
+        "description": "Saugykla → vyriausiasis kasininkas."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Operacinio kasininko aprūpinimas",
+        "description": "Vyriausiasis kasininkas → operacinis kasininkas."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Saugyklos papildymas",
+        "description": "Iš banko gauti grynieji."
+      },
+      "doneToday": "Šiandien jau užregistruota {{currency}}",
+      "suppliedToday": "Šiandien atlikta · {{amount}} {{currency}}",
+      "requiresOpenVault": "Reikia atidarytos saugyklos",
+      "requiresHeadCashier": "Reikia aprūpinto vyriausiojo kasininko",
+      "noVaultPermission": "Reikia saugyklos leidimo",
+      "previewOnly": "Tik peržiūra"
+    },
+    "vault": {
+      "open": "Atidaryta",
+      "closed": "Uždaryta"
+    },
+    "count": {
+      "openingTitle": "Pradinių grynųjų skaičiavimas",
+      "openingHint": "Įrašykite, kiek kiekvieno nominalo vienetų patenka į saugyklą.",
+      "supplyHint": "Suskaičiuokite iš šaltinio išeinančius vienetus. Kiekvienas nominalas rodo tarpinę sumą.",
+      "billsHeading": "Banknotai",
+      "coinsHeading": "Monetos",
+      "bills": "Banknotai",
+      "coins": "Monetos",
+      "pieces": "Vienetai",
+      "openingAmount": "Atidarymo suma",
+      "transferAmount": "Pervedama suma",
+      "decrease": "Pašalinti vieną {{value}}",
+      "increase": "Pridėti vieną {{value}}",
+      "quantityOf": "{{value}} kiekis"
+    },
+    "summary": {
+      "title": "Santrauka",
+      "vaultBalance": "Saugyklos likutis",
+      "sourceBalance": "Šaltinio likutis",
+      "afterOpening": "Po atidarymo",
+      "afterTransfer": "Po pervedimo",
+      "vaultLimit": "Saugyklos limitas {{amount}}",
+      "sourceUsage": "Šaltinio likučio naudojimas",
+      "custodians": "Saugotojai",
+      "signatures": "Parašai",
+      "you": "Jūs · {{role}}",
+      "roleCustodian": "saugotojas",
+      "roleDeliverer": "perduoda",
+      "secondCustodian": "Antrasis saugotojas",
+      "receiver": "Priimantis kasininkas",
+      "requiredOpening": "Privaloma saugyklai atidaryti",
+      "requiredSupply": "Privaloma grynaisiais perduoti",
+      "optional": "Neprivaloma"
+    },
+    "checks": {
+      "noOpeningToday": "Šiandien {{currency}} atidarymas neužregistruotas",
+      "openedToday": "Šiandien {{currency}} atidarymas jau užregistruotas",
+      "withinSource": "Suma neviršija šaltinio likučio",
+      "overSource": "Suma viršija šaltinio likutį",
+      "denominations": "{{currency}} nominalai sukonfigūruoti",
+      "noDenominations": "{{currency}} nominalai nesukonfigūruoti",
+      "withinLimit": "Neviršija saugyklos limito",
+      "overLimit": "Viršija saugyklos limitą",
+      "custodianMissing": "Trūksta antrojo saugotojo",
+      "receiverMissing": "Trūksta gavėjo patvirtinimo",
+      "custodianSigned": "Antrasis saugotojas pasirašė",
+      "receiverSigned": "Priimantis kasininkas pasirašė",
+      "signaturePending": "Laukiama antrojo parašo"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Atidarymas atliekamas tik kartą per datą ir valiutą. Vėliau į saugyklą pridedami grynieji eina per <strong>{{restock}}</strong>: ten galima peržiūrėti įmoką, bet jos dar negalima užregistruoti.",
+      "HEAD_CASHIER_ALLOCATION": "Aprūpinimas perkelia grynuosius iš atidarytos saugyklos į kasą. Pirmasis dienos aprūpinimas atidaro kasą, vėlesni prideda grynųjų.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operacinės kasos aprūpinamos iš vyriausiojo kasininko, ne iš saugyklos. Jei jam neužtenka, pirmiausia naudokite <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Atidaryti saugyklą su",
+      "transfer": "Pervesti"
+    },
+    "signature": {
+      "chooseCustodian": "Pasirinkite antrąjį saugotoją",
+      "ask": "Prašyti parašo",
+      "askAgain": "Prašyti dar kartą",
+      "withdraw": "Atšaukti prašymą",
+      "withdrawFailed": "Atšauktos užklausos nepavyko atšaukti, todėl antrasis asmuo vis dar gali ją pasirašyti.",
+      "retryWithdraw": "Atšaukti dar kartą",
+      "ownSession": "Pasirašo savo sesijoje.",
+      "waiting": "Laukiama {{name}} parašo",
+      "approved": "Pasirašyta",
+      "rejected": "{{name}} atsisakė pasirašyti",
+      "expired": "Prašymo galiojimas baigėsi",
+      "cancelled": "Prašymas atšauktas",
+      "changed": "Paskirstymas pasikeitė po prašymo. Prašykite parašo dar kartą.",
+      "noCustodians": "Šiame padalinyje negali pasirašyti joks kitas saugotojas.",
+      "error": "Nepavyko išsiųsti parašo prašymo.",
+      "reviewLocked": "Peržiūrėti galėsite, kai pasirašys antrasis asmuo."
+    },
+    "inbox": {
+      "title": "Jūsų laukiantys parašai",
+      "asks": "{{name}} prašo jūsų parašo",
+      "approve": "Pasirašyti",
+      "reject": "Atmesti",
+      "expires": "Baigiasi {{time}}",
+      "pieces": "{{count}} vnt.",
+      "to": "Kam: {{name}}",
+      "error": "Nepavyko išspręsti prašymo."
     }
   },
   "denominationCatalog": {
