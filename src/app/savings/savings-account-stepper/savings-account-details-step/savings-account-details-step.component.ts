@@ -132,7 +132,6 @@ export class SavingsAccountDetailsStepComponent implements OnInit {
         this.savingsService
           .getSavingsAccountTemplate(entityId, productId, this.savingsAccountTemplate.groupId ? true : false)
           .subscribe((response: any) => {
-            this.savingsAccountProductTemplate.emit(response);
             this.fieldOfficerData = response.fieldOfficerOptions;
             this.savingsProductSelected = true;
             if (!this.isFieldOfficerPatched && this.savingsAccountTemplate.fieldOfficerId) {
@@ -143,6 +142,8 @@ export class SavingsAccountDetailsStepComponent implements OnInit {
             } else {
               this.savingsAccountDetailsForm.get('fieldOfficerId').patchValue('');
             }
+            // Last, because the create page refreshes the steps when it gets the product.
+            this.savingsAccountProductTemplate.emit(response);
           });
       });
   }
