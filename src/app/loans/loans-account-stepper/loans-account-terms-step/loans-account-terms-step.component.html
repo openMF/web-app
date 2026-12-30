@@ -360,7 +360,7 @@
       }
       @if (hasFixedLength()) {
         <span class="flex-20 label-field">{{
-          loansAccountTermsForm.value.loanTermFrequencyType | find: termFrequencyTypeData : 'id' : 'value'
+          loansAccountTermsForm.getRawValue().loanTermFrequencyType | find: termFrequencyTypeData : 'id' : 'value'
         }}</span>
       }
 

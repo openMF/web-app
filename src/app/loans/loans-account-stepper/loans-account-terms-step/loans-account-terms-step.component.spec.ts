@@ -1506,6 +1506,58 @@ describe('LoansAccountTermsStepComponent — product limits', () => {
     expect(control('interestRatePerPeriod').disabled).toBe(true);
     expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
   });
+
+  it('returns true from isEqualPrincipalPayments even when amortizationType is disabled and initializes percentage control', () => {
+    const first = {
+      ...limitedTemplate(),
+      amortizationType: { id: 0, value: 'Equal principal payments' },
+      fixedPrincipalPercentagePerInstallment: 25,
+      product: {
+        ...limitedTemplate().product,
+        amortizationType: { id: 0, value: 'Equal principal payments' },
+        allowAttributeOverrides: {
+          ...limitedTemplate().product.allowAttributeOverrides,
+          amortizationType: false
+        }
+      }
+    };
+    receive(first);
+    component.ngOnInit();
+
+    expect(control('amortizationType').disabled).toBe(true);
+    expect(component.isEqualPrincipalPayments()).toBe(true);
+    expect(control('fixedPrincipalPercentagePerInstallment')?.value).toBe(25);
+
+    receive(
+      {
+        ...limitedTemplate(),
+        amortizationType: { id: 1, value: 'Equal installments' }
+      },
+      first
+    );
+    expect(component.isEqualPrincipalPayments()).toBe(false);
+    expect(control('fixedPrincipalPercentagePerInstallment')).toBeNull();
+  });
+
+  it('clears fixedPrincipalPercentagePerInstallment when switching to an equal-principal product without a saved percentage', () => {
+    const first = {
+      ...limitedTemplate(),
+      amortizationType: { id: 0, value: 'Equal principal payments' },
+      fixedPrincipalPercentagePerInstallment: 25
+    };
+    receive(first);
+    component.ngOnInit();
+    expect(control('fixedPrincipalPercentagePerInstallment')?.value).toBe(25);
+
+    receive(
+      {
+        ...limitedTemplate(),
+        amortizationType: { id: 0, value: 'Equal principal payments' }
+      },
+      first
+    );
+    expect(control('fixedPrincipalPercentagePerInstallment')?.value).toBe('');
+  });
 });
 
 describe('LoansAccountTermsStepComponent — loan rates', () => {

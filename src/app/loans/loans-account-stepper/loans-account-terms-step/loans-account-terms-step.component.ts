@@ -904,14 +904,27 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       .get('amortizationType')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((amortizationType) => {
-        if (amortizationType === 0) {
-          // Equal Principal Payments
-          this.loansAccountTermsForm.addControl('fixedPrincipalPercentagePerInstallment', new UntypedFormControl(''));
-        } else {
-          // Equal Installments
-          this.loansAccountTermsForm.removeControl('fixedPrincipalPercentagePerInstallment');
-        }
+        this.syncFixedPrincipalPercentageControl(amortizationType);
       });
+    this.syncFixedPrincipalPercentageControl(this.loansAccountTermsForm.getRawValue().amortizationType);
+  }
+
+  private syncFixedPrincipalPercentageControl(amortizationType: number | null | undefined) {
+    if (amortizationType === 0) {
+      // Equal Principal Payments
+      const savedPercentage = this.loansAccountTermsData?.fixedPrincipalPercentagePerInstallment ?? '';
+      if (!this.loansAccountTermsForm.contains('fixedPrincipalPercentagePerInstallment')) {
+        this.loansAccountTermsForm.addControl(
+          'fixedPrincipalPercentagePerInstallment',
+          new UntypedFormControl(savedPercentage)
+        );
+      } else {
+        this.loansAccountTermsForm.get('fixedPrincipalPercentagePerInstallment')?.setValue(savedPercentage);
+      }
+    } else {
+      // Equal Installments
+      this.loansAccountTermsForm.removeControl('fixedPrincipalPercentagePerInstallment');
+    }
   }
 
   /** Prevent negative values in numeric fields */
@@ -1138,7 +1151,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   }
 
   isEqualPrincipalPayments(): boolean {
-    return this.loansAccountTermsForm.value.amortizationType === 0;
+    return this.loansAccountTermsForm.getRawValue().amortizationType === 0;
   }
 
   /** Create Loans Account Terms Form */
