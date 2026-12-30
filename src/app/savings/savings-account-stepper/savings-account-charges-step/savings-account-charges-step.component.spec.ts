@@ -81,6 +81,54 @@ describe('SavingsAccountChargesStepComponent', () => {
     });
   });
 
+  describe('when the product template arrives on Modify Application', () => {
+    const savedCharge = { chargeId: 3, name: 'Withdrawal Fee', amount: 2, amountOrPercentage: 2 };
+    const savedProduct = { savingsProductId: 1, charges: [{ chargeId: 7, amount: 5 }] };
+    const otherProduct = { savingsProductId: 2, charges: [{ chargeId: 8, amount: 9 }] };
+
+    const openApplication = (charges?: any[]) => {
+      component.savingsAccountTemplate = { id: 4, savingsProductId: 1, charges };
+      component.ngOnChanges();
+      component.ngOnInit();
+    };
+
+    const receiveTemplate = (productTemplate: any) => {
+      component.savingsAccountProductTemplate = productTemplate;
+      component.ngOnChanges();
+    };
+
+    it('keeps an application that was saved without charges free of charges', () => {
+      openApplication();
+      receiveTemplate(savedProduct);
+
+      expect(component.chargesDataSource).toEqual([]);
+    });
+
+    it('loads the charges of another product when it is selected', () => {
+      openApplication([savedCharge]);
+      receiveTemplate(savedProduct);
+      receiveTemplate(otherProduct);
+
+      expect(component.chargesDataSource).toEqual([{ chargeId: 8, amount: 9, id: 8 }]);
+    });
+
+    it('restores the saved charges when the saved product is selected again', () => {
+      openApplication([savedCharge]);
+      receiveTemplate(otherProduct);
+      receiveTemplate(savedProduct);
+
+      expect(component.chargesDataSource).toEqual([{ ...savedCharge, id: 3 }]);
+    });
+
+    it('keeps a charge change made before the template arrives', () => {
+      openApplication([savedCharge]);
+      component.chargesDataSource = [];
+      receiveTemplate(savedProduct);
+
+      expect(component.chargesDataSource).toEqual([]);
+    });
+  });
+
   it('uses the product charges when creating an application', () => {
     component.savingsAccountTemplate = { clientId: 1 };
     component.ngOnInit();
