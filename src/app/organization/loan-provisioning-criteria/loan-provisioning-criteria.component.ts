@@ -49,8 +49,8 @@ export class LoanProvisioningCriteriaComponent {
             criterias.map((criteria) => ({ ...criteria, id: criteria.criteriaId }))
           )
         ),
-    create: { label: 'labels.buttons.Create Provisioning Criteria', permission: 'CREATE_PROVISIONING_CRITERIA' },
-    editPermission: 'UPDATE_CRITERIA',
+    create: { label: 'labels.buttons.Create Provisioning Criteria', permission: 'CREATE_PROVISIONCRITERIA' },
+    editPermission: 'UPDATE_PROVISIONCRITERIA',
     columns: [
       { id: 'criteriaName', label: 'labels.inputs.name', value: (criteria) => criteria.criteriaName },
       { id: 'createdBy', label: 'labels.inputs.Created By', value: (criteria) => criteria.createdBy ?? '' }
