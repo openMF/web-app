@@ -231,7 +231,11 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
 
   private seedCharges() {
     const isModification = this.loanId != null;
+    // On Modify, fill the table from the product only when the officer picks another product, so an application
+    // saved without charges does not get the product's charges back.
+    const isOtherProduct = this.loansAccountProductTemplate.product?.id !== this.loansAccountTemplate?.loanProductId;
     if (
+      (!isModification || isOtherProduct) &&
       this.loansAccountProductTemplate.charges &&
       this.loansAccountProductTemplate.charges.length > 0 &&
       this.chargesDataSource.length === 0
