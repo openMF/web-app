@@ -1,0 +1,302 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="schedule">
+  @if (!installments().length) {
+    <p class="empty">{{ 'labels.text.No repayment schedule available' | translate }}</p>
+  } @else {
+    <!-- Where the loan stands -->
+    <section class="figures">
+      <div class="figure figure-progress">
+        <span class="figure-label">{{ 'labels.inputs.Schedule Progress' | translate }}</span>
+        <span class="figure-value">{{ summary().progress | number: '1.0-1' }}%</span>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="summary().progress"
+          [attr.aria-label]="'labels.inputs.Schedule Progress' | translate"
+        ></mat-progress-bar>
+        <span class="figure-note">
+          {{ 'labels.inputs.Paid' | translate }}
+          {{ totals().paid | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+          {{ 'labels.text.of' | translate }}
+          {{ totals().due | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+        </span>
+      </div>
+
+      @if (summary().overdueSince; as oldest) {
+        <button type="button" class="figure figure-overdue" (click)="showOverdue(oldest)">
+          <span class="figure-label">
+            <fa-icon icon="exclamation-circle" class="overdue-icon"></fa-icon>
+            {{ 'labels.inputs.Total Overdue' | translate }}
+          </span>
+          <span class="figure-value">
+            {{ summary().overdueAmount | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+          </span>
+          <span class="figure-note">
+            {{ 'labels.payoffCalculator.Installments' | translate }}: {{ summary().overdueCount }} ·
+            {{ 'labels.inputs.Arrears Since' | translate }} {{ oldest.dueDate | dateFormat }}
+          </span>
+        </button>
+      }
+
+      @if (summary().next; as next) {
+        <button type="button" class="figure" (click)="view.set('SUMMARY'); showInstallment(next.number)">
+          <span class="figure-label">{{ 'labels.inputs.Next Repayment Date' | translate }}</span>
+          <span class="figure-value">{{ next.dueDate | dateFormat }}</span>
+          <span class="figure-note">
+            {{ 'labels.inputs.Due' | translate }}
+            {{ next.outstanding | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+          </span>
+        </button>
+      }
+
+      <div class="figure">
+        <span class="figure-label">{{ 'labels.inputs.Total Outstanding' | translate }}</span>
+        <span class="figure-value">
+          {{ totals().outstanding | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+        </span>
+        @if (totals().waived) {
+          <span class="figure-note">
+            {{ 'labels.inputs.Waived' | translate }}
+            {{ totals().waived | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+          </span>
+        }
+        @if (totals().writtenOff) {
+          <span class="figure-note">
+            {{ 'labels.inputs.Written Off' | translate }}
+            {{ totals().writtenOff | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+          </span>
+        }
+      </div>
+    </section>
+
+    <!-- Every installment at a glance -->
+    <section class="card">
+      <h3 class="card-title">{{ 'labels.payoffCalculator.Installments' | translate }}</h3>
+      <mifosx-installment-timeline
+        [installments]="installments()"
+        [selected]="selectedNumber()"
+        [today]="today()"
+        (picked)="view.set('SUMMARY'); showInstallment($event)"
+      ></mifosx-installment-timeline>
+    </section>
+
+    <div class="toolbar">
+      @if (view() === 'SUMMARY') {
+        <mat-chip-listbox
+          class="filters"
+          [value]="activeFilter()"
+          (change)="filter.set($event.value)"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (option of filters(); track option.value) {
+            <mat-chip-option [value]="option.value">
+              {{ option.labelKey | translate }} <span class="count">{{ option.count }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      }
+      <div class="toolbar-end">
+        <mat-button-toggle-group
+          [value]="view()"
+          (change)="view.set($event.value)"
+          [attr.aria-label]="'labels.buttons.View' | translate"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle value="SUMMARY">{{ 'labels.inputs.Summary' | translate }}</mat-button-toggle>
+          <mat-button-toggle value="BREAKDOWN">{{ 'labels.inputs.Breakdown' | translate }}</mat-button-toggle>
+        </mat-button-toggle-group>
+        <button mat-raised-button color="primary" type="button" (click)="exportToPDF()">
+          <fa-icon icon="download" class="m-r-10"></fa-icon>{{ 'labels.buttons.Export to PDF' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Every column of every installment. Always rendered, because the PDF is made from this table. -->
+    <mifosx-repayment-schedule-tab
+      [class.unseen]="view() !== 'BREAKDOWN'"
+      [repaymentScheduleDetails]="schedule()"
+      [currencyCode]="currencyCode()"
+      [showExport]="false"
+    ></mifosx-repayment-schedule-tab>
+
+    @if (view() === 'SUMMARY') {
+      <div class="body">
+        <div class="table-card">
+          <table
+            mat-table
+            [dataSource]="rows()"
+            [trackBy]="trackRow"
+            [attr.aria-label]="'labels.inputs.Repayment Schedule' | translate"
+          >
+            <ng-container matColumnDef="number">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let row">{{ row.installment?.number }}</td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="dueDate">
+              <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Due Date' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="date">
+                {{ row.installment?.dueDate ?? row.disbursement?.date | dateFormat }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef>{{ 'labels.inputs.Total' | translate }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.installment; as installment) {
+                  <span
+                    class="state"
+                    [class.is-paid]="installment.state === 'PAID'"
+                    [class.is-overdue]="installment.state === 'OVERDUE'"
+                  >
+                    <fa-icon [icon]="stateIcons[installment.state]" class="state-icon"></fa-icon>
+                    {{ stateLabels[installment.state] | translate }}
+                  </span>
+                  @if (installment.downPayment) {
+                    <span class="tag">{{ 'labels.heading.Down Payment' | translate }}</span>
+                  }
+                  @if (installment.state === 'OVERDUE') {
+                    <span class="note">{{ 'labels.inputs.Days' | translate }}: {{ installment.daysLate }}</span>
+                  } @else if (installment.paidDate) {
+                    <span class="note">
+                      {{ installment.paidDate | dateFormat }}
+                      @if (installment.daysLate > 0) {
+                        · {{ 'labels.inputs.Late' | translate }}
+                      } @else if (installment.daysLate < 0) {
+                        · {{ 'labels.inputs.In advance' | translate }}
+                      }
+                    </span>
+                  }
+                } @else {
+                  <span class="state">
+                    <fa-icon icon="money-bill-wave" class="state-icon"></fa-icon>
+                    {{
+                      (row.disbursement.disbursed
+                        ? 'labels.inputs.Disbursed Amount'
+                        : 'creditReview.expectedDisbursement'
+                      ) | translate
+                    }}
+                  </span>
+                  <span class="note">{{ row.disbursement.amount | formatNumber }}</span>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="due">
+              <th mat-header-cell *matHeaderCellDef class="money">{{ 'labels.inputs.Due' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="money">
+                @if (row.installment || row.disbursement.due) {
+                  {{ (row.installment ?? row.disbursement).due | formatNumber }}
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="money">{{ filteredTotals().due | formatNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="paid">
+              <th mat-header-cell *matHeaderCellDef class="money">{{ 'labels.inputs.Paid' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="money">
+                @if (row.installment || row.disbursement.due) {
+                  {{ (row.installment ?? row.disbursement).paid | formatNumber }}
+                }
+                @if (row.installment?.paid > 0 && row.installment?.outstanding > 0) {
+                  <span class="part-paid" aria-hidden="true">
+                    <span [style.width.%]="(row.installment.paid / row.installment.due) * 100"></span>
+                  </span>
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="money">{{ filteredTotals().paid | formatNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="outstanding">
+              <th mat-header-cell *matHeaderCellDef class="money">
+                {{ 'labels.inputs.Outstanding' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row" class="money strong">
+                @if (row.installment || row.disbursement.due) {
+                  {{ (row.installment ?? row.disbursement).outstanding | formatNumber }}
+                }
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="money">
+                {{ filteredTotals().outstanding | formatNumber }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="balance">
+              <th mat-header-cell *matHeaderCellDef class="money">
+                {{ 'labels.inputs.Balance Of Loan' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row" class="money">
+                {{ (row.installment ?? row.disbursement).balance | formatNumber }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <!-- One row per year in long schedules -->
+            <ng-container matColumnDef="year">
+              <td mat-cell *matCellDef="let row" colspan="3">
+                <button
+                  type="button"
+                  class="year-toggle"
+                  [attr.aria-expanded]="row.expanded"
+                  (click)="toggleYear(row.year)"
+                >
+                  <fa-icon [icon]="row.expanded ? 'chevron-down' : 'chevron-right'" class="year-icon"></fa-icon>
+                  {{ row.year }}
+                </button>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="yearDue">
+              <td mat-cell *matCellDef="let row" class="money">{{ row.totals.due | formatNumber }}</td>
+            </ng-container>
+            <ng-container matColumnDef="yearPaid">
+              <td mat-cell *matCellDef="let row" class="money">{{ row.totals.paid | formatNumber }}</td>
+            </ng-container>
+            <ng-container matColumnDef="yearOutstanding">
+              <td mat-cell *matCellDef="let row" class="money">{{ row.totals.outstanding | formatNumber }}</td>
+            </ng-container>
+            <ng-container matColumnDef="yearBalance">
+              <td mat-cell *matCellDef="let row"></td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: yearColumns(); when: isYear" class="year-row"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: columns(); when: isEntry"
+              [class.installment]="row.kind === 'INSTALLMENT'"
+              [class.selected]="row.kind === 'INSTALLMENT' && row.installment.number === selectedNumber()"
+              [attr.data-row]="row.installment?.number"
+              [attr.tabindex]="row.kind === 'INSTALLMENT' ? 0 : null"
+              (click)="toggleInstallment(row)"
+              (keydown.enter)="toggleInstallment(row)"
+              (keydown.space)="toggleInstallment(row); $event.preventDefault()"
+            ></tr>
+            <tr mat-footer-row *matFooterRowDef="columns()"></tr>
+          </table>
+        </div>
+
+        @if (selected(); as installment) {
+          <mifosx-installment-panel
+            class="details"
+            [installment]="installment"
+            [hasPrevious]="selectedIndex() > 0"
+            [hasNext]="selectedIndex() < installments().length - 1"
+            (stepped)="step($event)"
+            (closed)="closePanel()"
+          ></mifosx-installment-panel>
+        }
+      </div>
+    }
+  }
+</div>

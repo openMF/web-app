@@ -18,7 +18,7 @@ import { LoansViewComponent } from './loans-view/loans-view.component';
 import { GeneralTabComponent } from './loans-view/general-tab/general-tab.component';
 import { AccountDetailsComponent } from './loans-view/account-details/account-details.component';
 import { NotesTabComponent } from './loans-view/notes-tab/notes-tab.component';
-import { RepaymentScheduleTabComponent } from './loans-view/repayment-schedule-tab/repayment-schedule-tab.component';
+import { ScheduleOverviewComponent } from './loans-view/repayment-schedule-tab/schedule-overview/schedule-overview.component';
 import { TransactionsTabComponent } from './loans-view/transactions-tab/transactions-tab.component';
 import { OriginalScheduleTabComponent } from './loans-view/original-schedule-tab/original-schedule-tab.component';
 import { OverdueChargesTabComponent } from './loans-view/overdue-charges-tab/overdue-charges-tab.component';
@@ -189,7 +189,7 @@ const routes: Routes = [
           },
           {
             path: 'repayment-schedule',
-            component: RepaymentScheduleTabComponent,
+            component: ScheduleOverviewComponent,
             data: { title: 'Repayment Schedule', breadcrumb: 'Repayment Schedule', routeParamBreadcrumb: false }
           },
           {

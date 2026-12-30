@@ -7,7 +7,7 @@
 -->
 
 <div class="container">
-  @if (!forEditing) {
+  @if (!forEditing && showExport) {
     <div class="layout-row m-t-20 align-end align-items-center">
       <button mat-raised-button color="primary" (click)="exportToPDF()">
         <fa-icon icon="download" class="m-r-10"></fa-icon>{{ 'labels.buttons.Export to PDF' | translate }}

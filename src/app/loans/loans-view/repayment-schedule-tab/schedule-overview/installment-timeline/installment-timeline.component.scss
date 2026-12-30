@@ -1,0 +1,254 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.timeline {
+  position: relative;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.paid {
+  background-color: var(--schedule-paid);
+}
+
+.overdue {
+  background-color: var(--schedule-overdue);
+}
+
+.left {
+  background-color: var(--schedule-left);
+}
+
+.waived {
+  background-color: var(--ds-text-3);
+}
+
+.written-off {
+  background-color: var(--ds-text-2);
+}
+
+// ===== Plot =====
+.chart {
+  --plot-height: 176px;
+  --plot-top: 32px;
+
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.axis {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 56px;
+  height: var(--plot-height);
+  margin-top: var(--plot-top);
+}
+
+.tick {
+  position: absolute;
+  inset-inline-end: 0;
+  transform: translateY(50%);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.grid {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--plot-top);
+  height: var(--plot-height);
+  border-bottom: 1px solid var(--ds-border-strong);
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background-color: var(--ds-border);
+}
+
+.scroller {
+  position: relative;
+  overflow-x: auto;
+}
+
+.slots {
+  position: relative;
+  display: flex;
+  min-width: 100%;
+  width: max-content;
+}
+
+.slot {
+  position: relative;
+  flex: 1 0 32px;
+  box-sizing: border-box;
+  padding: var(--plot-top) 1px 0;
+  cursor: pointer;
+  outline: none;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--schedule-paid) 8%, transparent);
+  }
+
+  &.selected {
+    background-color: color-mix(in srgb, var(--schedule-paid) 16%, transparent);
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--schedule-paid);
+  }
+
+  &.today::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    inset-inline-start: 0;
+    height: calc(var(--plot-height) + 8px);
+    border-inline-start: 2px dashed var(--ds-text-2);
+  }
+}
+
+.narrow .slot {
+  flex-basis: 8px;
+}
+
+.today-label {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 0;
+  z-index: 1;
+  color: var(--ds-text-1);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.column {
+  display: flex;
+  flex-direction: column-reverse;
+  max-width: 24px;
+  height: var(--plot-height);
+  margin: 0 auto;
+}
+
+.segment {
+  box-sizing: border-box;
+  flex: none;
+  min-height: 3px;
+
+  // The gap between two parts of a column.
+  &:not(:first-child) {
+    border-bottom: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  &:last-child {
+    border-start-start-radius: 4px;
+    border-start-end-radius: 4px;
+  }
+}
+
+.narrow .segment:last-child {
+  border-start-start-radius: 2px;
+  border-start-end-radius: 2px;
+}
+
+.when {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 40px;
+  padding-top: 4px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.year {
+  color: var(--ds-text-1);
+  font-weight: 500;
+}
+
+.narrow .when {
+  width: 0;
+  align-items: flex-start;
+}
+
+// ===== Hint =====
+.hint {
+  position: absolute;
+  bottom: calc(100% - 56px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 240px;
+  max-width: 100%;
+  padding: 8px 16px;
+  transform: translateX(-50%);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface);
+  box-shadow: var(--ds-shadow-md);
+  color: var(--ds-text-1);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.hint-state {
+  color: var(--ds-text-2);
+}
+
+.hint-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    font-weight: 500;
+  }
+}
+
+@media (width <= 700px) {
+  .chart {
+    --plot-height: 136px;
+  }
+}

@@ -1,0 +1,111 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="timeline" #timeline>
+  <ul class="legend">
+    @for (item of legend(); track item.kind) {
+      <li><span class="key" [ngClass]="item.kind" aria-hidden="true"></span>{{ item.labelKey | translate }}</li>
+    }
+  </ul>
+
+  <div class="chart">
+    <div class="axis" aria-hidden="true">
+      @for (tick of ticks(); track tick) {
+        <span class="tick" [style.bottom.%]="(tick / top()) * 100">{{ tick | number: '1.0-2' }}</span>
+      }
+    </div>
+
+    <div class="plot">
+      <div class="grid" aria-hidden="true">
+        @for (tick of ticks(); track tick) {
+          <span class="line" [style.bottom.%]="(tick / top()) * 100"></span>
+        }
+      </div>
+
+      <div class="scroller" #scroller (scroll)="hint.set(null)" (mouseleave)="hint.set(null)">
+        <div
+          class="slots"
+          [class.narrow]="narrow()"
+          role="listbox"
+          aria-orientation="horizontal"
+          [attr.aria-label]="'labels.payoffCalculator.Installments' | translate"
+        >
+          @for (slot of slots(); track slot.installment.number; let index = $index) {
+            <div
+              class="slot"
+              role="option"
+              [attr.data-installment]="slot.installment.number"
+              [class.selected]="slot.installment.number === selected()"
+              [class.today]="slot.installment.number === todayBefore()"
+              [attr.aria-selected]="slot.installment.number === selected()"
+              [attr.aria-label]="
+                slot.installment.number +
+                ', ' +
+                (slot.installment.dueDate | dateFormat) +
+                ', ' +
+                (stateLabels[slot.installment.state] | translate) +
+                ', ' +
+                ('labels.inputs.Due' | translate) +
+                ' ' +
+                (slot.installment.due | formatNumber) +
+                ', ' +
+                ('labels.inputs.Outstanding' | translate) +
+                ' ' +
+                (slot.installment.outstanding | formatNumber)
+              "
+              [tabindex]="slot.installment.number === tabStop() ? 0 : -1"
+              (click)="picked.emit(slot.installment.number)"
+              (keydown.enter)="picked.emit(slot.installment.number)"
+              (keydown.space)="picked.emit(slot.installment.number); $event.preventDefault()"
+              (keydown)="move($event, index)"
+              (mouseenter)="showHint(slot.installment, $event.currentTarget)"
+              (focus)="showHint(slot.installment, $event.currentTarget)"
+              (blur)="hint.set(null)"
+            >
+              @if (slot.installment.number === todayBefore()) {
+                <span class="today-label">{{ 'labels.inputs.Today' | translate }}</span>
+              }
+              <span class="column">
+                @for (segment of slot.segments; track segment.kind) {
+                  <span class="segment" [ngClass]="segment.kind" [style.height.%]="segment.height"></span>
+                }
+              </span>
+              <span class="when">
+                @if (slot.showMonth) {
+                  <span>{{ slot.installment.dueDate | dateFormat: 'MMM' }}</span>
+                }
+                @if (slot.showYear) {
+                  <span class="year">{{ slot.installment.dueDate | dateFormat: 'yyyy' }}</span>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (hint(); as shown) {
+    <div class="hint" [style.left.px]="shown.left" aria-hidden="true">
+      <strong>#{{ shown.installment.number }} · {{ shown.installment.dueDate | dateFormat }}</strong>
+      <span class="hint-state">{{ stateLabels[shown.installment.state] | translate }}</span>
+      <span class="hint-line">
+        <span>{{ 'labels.inputs.Due' | translate }}</span
+        ><b>{{ shown.installment.due | formatNumber }}</b>
+      </span>
+      <span class="hint-line">
+        <span>{{ 'labels.inputs.Paid' | translate }}</span
+        ><b>{{ shown.installment.paid | formatNumber }}</b>
+      </span>
+      <span class="hint-line">
+        <span>{{ 'labels.inputs.Outstanding' | translate }}</span
+        ><b>{{ shown.installment.outstanding | formatNumber }}</b>
+      </span>
+    </div>
+  }
+</div>
