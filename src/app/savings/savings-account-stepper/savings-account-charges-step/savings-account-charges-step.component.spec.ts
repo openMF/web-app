@@ -6,12 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe, registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
 import { ChangeDetectorRef, EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
-import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 import { SavingsAccountChargesStepComponent } from './savings-account-charges-step.component';
 import { Dates } from 'app/core/utils/dates';
@@ -241,6 +243,20 @@ describe('SavingsAccountChargesStepComponent unconfirmed charge edits', () => {
     expect(component.chargesDataSource).toEqual([{ ...charge, dueDate: pickedDate }]);
   });
 
+  it('keeps the picked day of an annual fee as a date', () => {
+    const annualFee = { chargeTimeType: { value: 'Annual Fee' }, feeOnMonthDay: [
+        3,
+        15
+      ], amount: 10 };
+    const pickedDate = new Date(2027, 11, 15);
+    component.chargesDataSource = [annualFee];
+
+    component.editChargeDate(annualFee);
+    afterClosed.next({ data: { value: { date: pickedDate } } });
+
+    expect(component.chargesDataSource).toEqual([{ ...annualFee, feeOnMonthDay: pickedDate }]);
+  });
+
   it('does not insert undefined when editChargeDate receives an unsupported chargeTimeType', () => {
     const unknownCharge = { chargeTimeType: { value: 'Unknown Fee' }, amount: 10 };
     component.chargesDataSource = [unknownCharge];
@@ -250,5 +266,53 @@ describe('SavingsAccountChargesStepComponent unconfirmed charge edits', () => {
 
     expect(component.chargesDataSource).toEqual([unknownCharge]);
     expect(component.pristine).toBe(true);
+  });
+});
+
+describe('SavingsAccountChargesStepComponent fee day in Spanish', () => {
+  const annualFee = { chargeTimeType: { value: 'Annual Fee' }, feeOnMonthDay: [
+      3,
+      15
+    ], amount: 10 };
+  let component: SavingsAccountChargesStepComponent;
+  let dates: Dates;
+
+  beforeEach(() => {
+    registerLocaleData(localeEs, 'es');
+    // setup-jest.ts replaces localStorage with jest.fn() stubs, so the UI language is given through getItem.
+    jest
+      .mocked(localStorage.getItem)
+      .mockImplementation((key: string) =>
+        key === 'mifosXLanguage' ? JSON.stringify({ code: 'es', name: 'Español' }) : null
+      );
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        DatePipe,
+        Dates,
+        {
+          provide: MatDialog,
+          useValue: {
+            open: jest.fn(() => ({ afterClosed: () => of({ data: { value: { date: new Date(2026, 11, 15) } } }) }))
+          }
+        },
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1), dateFormat: 'dd MMMM yyyy' } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    });
+    dates = TestBed.inject(Dates);
+    component = TestBed.runInInjectionContext(() => new SavingsAccountChargesStepComponent());
+    component.chargesDataSource = [annualFee];
+  });
+
+  afterEach(() => jest.mocked(localStorage.getItem).mockReset());
+
+  it('keeps a new fee day that Create Savings Account and GSIM can send', () => {
+    component.editChargeDate(annualFee);
+    const [editedFee] = component.chargesDataSource as (typeof annualFee)[];
+
+    // The same call as the submit of Create Savings Account and Create GSIM Account.
+    expect(dates.formatMonthDay(editedFee.feeOnMonthDay, 'dd MMMM', 'dd MMMM yyyy')).toBe('15 diciembre');
   });
 });
