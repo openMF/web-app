@@ -255,6 +255,32 @@ describe('EditRepaymentScheduleComponent', () => {
       expect(component.wasValidated).toBe(false);
     });
 
+    it('loads the schedule once when Pattern puts the old principal back on several rows', () => {
+      const component = loadSchedule(1, 1);
+      (TestBed.inject(MatDialog) as any).open = () => ({
+        afterClosed: () => of({ data: { value: { fromPeriod: 1, toPeriod: 2, amount: 500 } } })
+      });
+      const loads = loansServiceStub.getLoanAccountResource.mock.calls.length;
+
+      component.applyPattern();
+
+      expect(component.repaymentScheduleChanges).toEqual({});
+      expect(component.wasChanged).toBe(false);
+      expect(loansServiceStub.getLoanAccountResource).toHaveBeenCalledTimes(loads + 1);
+    });
+
+    it('keeps Submit on when the Pattern range has no row', () => {
+      const component = loadSchedule(1, 1);
+      component.wasValidated = true;
+      (TestBed.inject(MatDialog) as any).open = () => ({
+        afterClosed: () => of({ data: { value: { fromPeriod: 3, toPeriod: 1, amount: 500 } } })
+      });
+
+      component.applyPattern();
+
+      expect(component.wasValidated).toBe(true);
+    });
+
     it('keeps the old values of an edited row through Validate', () => {
       const component = loadSchedule(1, 1);
       (TestBed.inject(Dates) as any).formatDate = (date: number[]) => date.join('-');

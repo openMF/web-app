@@ -98,6 +98,11 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
 
   /** Registers a single-row installment change emitted by the schedule table. */
   onInstallmentEdited(change: ScheduleChangeRecord): void {
+    this.recordChange(change);
+    this.afterChange();
+  }
+
+  private recordChange(change: ScheduleChangeRecord): void {
     if (
       change.installmentAmount === undefined &&
       change.principal === undefined &&
@@ -108,7 +113,6 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
     } else {
       this.repaymentScheduleChanges[change.dueDate] = change;
     }
-    this.afterChange();
   }
 
   /** Registers the delete/restore toggle of an installment emitted by the schedule table. */
@@ -205,6 +209,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
           const toPeriod = response.data.value.toPeriod;
           const amount = response.data.value.amount;
           const periodsVariation: EditablePeriod[] = [];
+          let edited = false;
           this.repaymentScheduleDetails.periods.forEach((period: EditablePeriod) => {
             const dueDate = this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat);
             if (period.period && !period.deleted && fromPeriod <= period.period && toPeriod >= period.period) {
@@ -231,13 +236,18 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
               if (dueDate !== period.originalDueDate) {
                 change.modifiedDueDate = dueDate;
               }
-              this.onInstallmentEdited(change);
+              this.recordChange(change);
+              edited = true;
             }
             periodsVariation.push(period);
           });
           // New object reference so the OnPush schedule table picks up the change via ngOnChanges;
           // dialog afterClosed runs outside this component's template events, hence the explicit mark.
           this.repaymentScheduleDetails = { ...this.repaymentScheduleDetails, periods: periodsVariation };
+          // Once after the loop, so a Pattern that leaves no change loads the schedule once, not once per row.
+          if (edited) {
+            this.afterChange();
+          }
           this.cdr.markForCheck();
         }
       });
