@@ -24,6 +24,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 /** Custom Imports */
 import { clientParameterLabels, loanParameterLabels, repaymentParameterLabels } from '../template-parameter-labels';
 import { TemplateTextFormat, htmlToPlainText, isHtmlText, plainTextToHtml } from '../template-text.utils';
+import { TemplateMapper } from '../template.model';
 
 /** Custom Services */
 import { TemplatesService } from '../templates.service';
@@ -354,10 +355,10 @@ export class CreateEditComponent implements OnInit {
   submit() {
     const template: any = {
       ...this.templateForm.value,
-      mappers: this.mappers.map((mapper: any) => ({
-        mappersorder: mapper.mappersorder,
-        mapperskey: mapper.mapperskey.value,
-        mappersvalue: mapper.mappersvalue.value
+      mappers: this.mappers.map((mapper: any): TemplateMapper => ({
+        mapperorder: mapper.mappersorder,
+        mapperkey: mapper.mapperskey.value,
+        mappervalue: mapper.mappersvalue.value
       })),
       text: this.getEditorContent()
     };
