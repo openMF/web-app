@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "You do not have permission to view this acquisition status.",
       "notFound": "Acquisition status was not found for this account.",
-      "generic": "Unable to load acquisition status. Please try again."
+      "generic": "Unable to load acquisition status. Please try again.",
+      "mismatch": "This account does not belong to the selected client."
     },
     "stages": {
       "ONBOARDING": "Commercial registration / Onboarding",
@@ -1290,6 +1291,218 @@
       "CLOSED": "Closed",
       "PRE_MATURE_CLOSURE": "Premature closure",
       "MATURED": "Matured"
+    },
+    "accessLog": {
+      "description": "The latest consultations made through Mifos X, including this one. Consultations made in other systems are not listed.",
+      "title": "File consultation history"
+    },
+    "actionRequired": "Action required",
+    "aging": {
+      "orange": "6–10 days",
+      "red": "More than 10 days",
+      "rule": "No prospect should remain unattended for more than 10 days.",
+      "title": "Days without action",
+      "yellow": "1–5 days"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Several Twenty CRM Opportunities are linked to this account. None is shown until the link is corrected.",
+        "title": "More than one linked Opportunity"
+      },
+      "blocked": {
+        "message": "The account was rejected, withdrawn or closed in Mifos X."
+      },
+      "lost": {
+        "message": "Twenty CRM marked the Opportunity as Lost, so the remaining stages are cancelled.",
+        "title": "Opportunity lost"
+      },
+      "notLinked": {
+        "message": "No Twenty CRM Opportunity is linked to this account, so only the information of Mifos X is shown.",
+        "title": "No linked Opportunity"
+      },
+      "operating": {
+        "message": "Activated on {{activated}}. First deposit on {{deposit}}.",
+        "title": "Account active and operating"
+      },
+      "overdue": {
+        "message": "{{days}} days without action in the stage {{stage}}. The limit is 10 days.",
+        "title": "Overdue"
+      },
+      "pendingActivation": {
+        "message": "The Opportunity is Won, but the account has not been activated in Mifos X.",
+        "title": "Pending activation"
+      },
+      "stale": {
+        "message": "The last synchronization is more than one minute old, so the CRM stages are not shown. The account information comes from Mifos X.",
+        "title": "The Twenty CRM information is out of date"
+      },
+      "unavailable": {
+        "message": "The CRM stages cannot be confirmed now. The account information comes from Mifos X.",
+        "title": "Twenty CRM is not available"
+      },
+      "unknownState": {
+        "message": "Twenty CRM reported a state that this dashboard does not recognize, so the CRM stages are not confirmed.",
+        "title": "Unknown CRM state"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Compliance review",
+      "CONFIRMATION": "Confirmation",
+      "DATA_CAPTURED": "Data captured",
+      "HUMAN_REVIEW": "Human review",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Identification and tax documents",
+      "LOST": "Lost",
+      "NEW": "New",
+      "PROPOSAL": "Proposal",
+      "UNDER_VERIFICATION": "In verification",
+      "VERIFIED": "Verified",
+      "WON": "Won"
+    },
+    "daysWithoutAction": "Days without action: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Account and transactions",
+      "BANK_STATEMENTS": "Bank statements",
+      "IDENTIFICATION": "Official identification",
+      "INTERNAL_CONTROL_APPROVAL": "Internal control approval",
+      "PROOF_OF_ADDRESS": "Proof of address (up to 3 months old)",
+      "SIGNED_CONTRACT": "Signed account contract",
+      "TAX_CERTIFICATE": "Tax status certificate"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "sameDay": "Same day",
+      "short": "{{days}} d",
+      "wholeDays": "{{days}} days"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Account activated",
+      "APPROVAL": "Onboarding approval",
+      "DOCUMENTS_RECEIVED": "Documents received",
+      "DOCUMENT_VALIDATED": "Document validated",
+      "OFFER_ACCEPTED": "Offer accepted"
+    },
+    "fileIndex": {
+      "complete": "Complete",
+      "custodian": "Custodian",
+      "description": "Where each document is kept and who is responsible for it. Document contents, CURP, RFC and the full idHash are not shown.",
+      "document": "Document",
+      "error": "Unable to load the file index. Close it and open it again.",
+      "externalId": "External ID",
+      "hide": "Hide file index",
+      "indexedCount": "Documents required so far: {{required}}. Indexed: {{indexed}}.",
+      "loading": "Loading file index",
+      "missingItems": "Missing items: {{count}}",
+      "noneRequired": "No documents are required yet.",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "Indexed",
+        "MISSING": "Missing"
+      },
+      "system": "System",
+      "systems": {
+        "CREDIT_BUREAU": "Credit Bureau",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Repository",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "File index",
+      "unavailable": "The file index is not available now.",
+      "view": "View file index"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Activation",
+      "APPROVAL": "Approval / Internal control",
+      "COMPLIANCE": "File",
+      "DEPOSIT": "First deposit",
+      "ONBOARDING": "Commercial registration",
+      "WITHDRAWAL": "Withdrawal"
+    },
+    "legacyNotice": "This server does not support version 1.3 of this dashboard. The journey shows only what Mifos X recorded and was not verified against Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Legal entity",
+      "PERSON": "Individual"
+    },
+    "operations": {
+      "balance": "Balance {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Account transfer",
+        "TELLER": "Teller"
+      },
+      "deposits": "Deposits ({{count}})",
+      "empty": "No deposits or withdrawals have been posted.",
+      "firstWithdrawal": "First withdrawal",
+      "registrationToDeposit": "From registration to first deposit",
+      "title": "Account operations in Mifos X",
+      "viewAll": "View all transactions",
+      "withdrawals": "Withdrawals ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Application ID",
+      "availableBalance": "Available balance",
+      "balance": "Current balance",
+      "branch": "Branch",
+      "executive": "Commercial executive",
+      "idHash": "Client idHash",
+      "legalForm": "Legal form",
+      "originatingCredit": "Comes from the stopped credit application {{id}}",
+      "title": "Application and account"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Not yet required",
+      "OPTIONAL": "Optional",
+      "PENDING_VALIDATION": "Pending validation",
+      "VALIDATED": "Validated"
+    },
+    "requirementsPanel": {
+      "entity": "Legal entity: the bank statements of the last 3 months are mandatory.",
+      "person": "Individual: bank statements are optional.",
+      "title": "Requirements to verify the file",
+      "unknown": "The legal form of the client is not recorded, so it is not known whether bank statements are required."
+    },
+    "retention": {
+      "notConfigured": "No period is configured for deposit documents. The ten-year period applies only to credit files.",
+      "period": "Retention period",
+      "privacy": "Personal data",
+      "privacyText": "CURP, RFC and documents stay in the systems that hold the file. This dashboard shows neither them nor the full idHash.",
+      "title": "Retention of deposit documents",
+      "traceability": "File index and traceability",
+      "traceabilityText": "The index records the system, external ID and custodian of each document. Every time it is opened in Mifos X, the access is recorded.",
+      "years": "{{years}} years"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM and Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Account {{account}} active in Mifos X",
+      "actionReason": "Reason for action",
+      "duration": "Duration",
+      "lastAction": "Last action",
+      "pending": "Pending requirements",
+      "started": "Started",
+      "title": "Journey by stage"
+    },
+    "sync": {
+      "crmReadAt": "Last synchronization of Twenty CRM",
+      "mifosReadAt": "Last reading of Mifos X",
+      "refreshFailed": "The dashboard could not be refreshed. This information was read on {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Ambiguous link",
+        "AVAILABLE": "Up to date",
+        "NOT_LINKED": "Not linked",
+        "STALE": "Out of date",
+        "UNAVAILABLE": "Not available"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Date not available",
+      "empty": "No events recorded.",
+      "humanDecision": "Human decision",
+      "onlyMifos": "The events of Twenty CRM are not shown now.",
+      "title": "Timeline"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

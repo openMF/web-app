@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from '@jest/globals';
 
 import { BYPASS_HTTP_CACHE, READ_ONLY_REQUEST } from 'app/core/http/cache.interceptor';
-import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { AcquisitionBoard } from './models/acquisition-board.model';
 import { SavingsService } from './savings.service';
 
@@ -159,6 +159,32 @@ describe('SavingsService SINPE enrollment methods', () => {
     req.flush(board);
 
     expect(await resultPromise).toEqual(board);
+  });
+
+  it('reads the acquisition file index from its own endpoint without using the cache', async () => {
+    const index = { applicationId: 'SOL-1', status: 'COMPLETE', entries: [] as unknown[] };
+    const resultPromise = firstValueFrom(service.getAcquisitionFileIndex(90, 87));
+
+    const req = httpMock.expectOne(
+      (request) =>
+        request.url === '/v2/onboarding/cases/90/accounts/87/acquisition-board/file-index' && request.method === 'GET'
+    );
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush(index);
+
+    expect(await resultPromise).toEqual(index);
+  });
+
+  it('leaves acquisition failures to the tab, except an expired session', () => {
+    service.getAcquisitionBoard(90, 87).subscribe();
+    service.getAcquisitionFileIndex(90, 87).subscribe();
+
+    const requests = httpMock.match((request) => request.url.includes('/acquisition-board'));
+    expect(requests).toHaveLength(2);
+    for (const { request } of requests) {
+      expect(request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      expect(request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    }
   });
 
   it('requests SINPE enrollment OTP using the v2 endpoint', async () => {

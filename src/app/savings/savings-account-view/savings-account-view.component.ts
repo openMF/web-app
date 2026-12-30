@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,6 +20,8 @@ import { ToggleWithholdTaxDialogComponent } from './custom-dialogs/toggle-withho
 
 /** Custom Buttons Configuration */
 import { SavingsButtonsConfiguration } from './savings-buttons.config';
+import { canViewAcquisitionBoard } from './acquisition-status/acquisition-status.guard';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SavingsService } from '../savings.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { Currency } from 'app/shared/models/general.model';
@@ -83,11 +85,12 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SavingsAccountViewComponent implements OnInit {
+export class SavingsAccountViewComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);
   private translateService = inject(TranslateService);
+  private authentication = inject(AuthenticationService);
   dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
 
@@ -101,6 +104,8 @@ export class SavingsAccountViewComponent implements OnInit {
   entityType: string;
 
   isActive = false;
+  /** Also before the activation, which is one of the stages that the tab follows. */
+  showAcquisitionStatus = false;
   currency: Currency;
 
   /**
@@ -116,6 +121,8 @@ export class SavingsAccountViewComponent implements OnInit {
         this.savingsAccountData = data.savingsAccountData;
         this.currency = this.savingsAccountData.currency;
         this.savingsDatatables = data.savingsDatatables;
+        // The router reuses this component for another account, whose tabs and actions may differ.
+        this.setConditionalButtons();
       });
     if (this.router.url.includes('clients')) {
       this.entityType = 'Client';
@@ -126,16 +133,13 @@ export class SavingsAccountViewComponent implements OnInit {
     }
   }
 
-  ngOnInit() {
-    this.setConditionalButtons();
-  }
-
   /**
    * Adds options to button config. conditionaly.
    */
   setConditionalButtons() {
     const status = this.savingsAccountData.status.value;
     this.isActive = status === 'Active';
+    this.showAcquisitionStatus = !!this.savingsAccountData.clientId && canViewAcquisitionBoard(this.authentication);
     const subStatus = this.savingsAccountData.subStatus;
     this.buttonConfig = new SavingsButtonsConfiguration(status, subStatus);
     if (this.savingsAccountData.clientId) {

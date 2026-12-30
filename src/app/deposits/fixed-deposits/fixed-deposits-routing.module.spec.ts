@@ -10,6 +10,11 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Route, RouterModule, ROUTES } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { AcquisitionStatusComponent } from 'app/savings/savings-account-view/acquisition-status/acquisition-status.component';
+import {
+  ACQUISITION_BOARD_PERMISSIONS,
+  acquisitionStatusGuard
+} from 'app/savings/savings-account-view/acquisition-status/acquisition-status.guard';
 import { FixedDepositsRoutingModule } from './fixed-deposits-routing.module';
 import { FixedDepositsAccountViewResolver } from './common-resolvers/fixed-deposit-account-view.resolver';
 
@@ -41,6 +46,14 @@ describe('Fixed deposits account routing', () => {
 
     expect(route.resolve['fixedDepositsAccountData']).toBe(FixedDepositsAccountViewResolver);
     expect(route.runGuardsAndResolvers).toBe('always');
+  });
+
+  it('guards the acquisition status tab like the one of the savings accounts', () => {
+    const route = flatten(accountRoute().children).find((child) => child.path === 'acquisition-status');
+
+    expect(route.component).toBe(AcquisitionStatusComponent);
+    expect(route.canActivate).toEqual([acquisitionStatusGuard]);
+    expect(route.data['permissions']).toEqual(ACQUISITION_BOARD_PERMISSIONS);
   });
 
   it('loads the account again after a transaction edit, so the transactions tab has the new data', async () => {

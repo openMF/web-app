@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "Nemáte oprávnění zobrazit tento stav akvizice.",
       "notFound": "Stav akvizice pro tento účet nebyl nalezen.",
-      "generic": "Stav akvizice se nepodařilo načíst. Zkuste to znovu."
+      "generic": "Stav akvizice se nepodařilo načíst. Zkuste to znovu.",
+      "mismatch": "Tento účet nepatří vybranému klientovi."
     },
     "stages": {
       "ONBOARDING": "Obchodní registrace / Onboarding",
@@ -1290,6 +1291,218 @@
       "CLOSED": "Uzavřeno",
       "PRE_MATURE_CLOSURE": "Předčasně uzavřeno",
       "MATURED": "Splatné"
+    },
+    "accessLog": {
+      "description": "Poslední nahlédnutí provedená v Mifos X, včetně tohoto. Nahlédnutí v jiných systémech zde uvedena nejsou.",
+      "title": "Historie nahlížení do spisu"
+    },
+    "actionRequired": "Vyžaduje akci",
+    "aging": {
+      "orange": "6–10 dní",
+      "red": "Více než 10 dní",
+      "rule": "Žádný zájemce nesmí zůstat bez péče déle než 10 dní.",
+      "title": "Dny bez akce",
+      "yellow": "1–5 dní"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "K tomuto účtu je připojeno více příležitostí z Twenty CRM. Dokud nebude propojení opraveno, žádná se nezobrazí.",
+        "title": "Více než jedna připojená příležitost"
+      },
+      "blocked": {
+        "message": "Účet byl v Mifos X zamítnut, stažen nebo uzavřen."
+      },
+      "lost": {
+        "message": "Twenty CRM označil příležitost jako ztracenou, proto jsou zbývající fáze zrušeny.",
+        "title": "Ztracená příležitost"
+      },
+      "notLinked": {
+        "message": "K tomuto účtu není připojena žádná příležitost z Twenty CRM, proto se zobrazují pouze informace z Mifos X.",
+        "title": "Žádná připojená příležitost"
+      },
+      "operating": {
+        "message": "Aktivován {{activated}}. První vklad {{deposit}}.",
+        "title": "Účet je aktivní a v provozu"
+      },
+      "overdue": {
+        "message": "{{days}} dní bez akce ve fázi {{stage}}. Limit je 10 dní.",
+        "title": "Po termínu"
+      },
+      "pendingActivation": {
+        "message": "Příležitost je získaná, ale účet zatím nebyl v Mifos X aktivován.",
+        "title": "Čeká na aktivaci"
+      },
+      "stale": {
+        "message": "Poslední synchronizace je starší než jedna minuta, proto se fáze CRM nezobrazují. Informace o účtu pocházejí z Mifos X.",
+        "title": "Informace z Twenty CRM nejsou aktuální"
+      },
+      "unavailable": {
+        "message": "Fáze CRM teď nelze potvrdit. Informace o účtu pocházejí z Mifos X.",
+        "title": "Twenty CRM není dostupný"
+      },
+      "unknownState": {
+        "message": "Twenty CRM nahlásil stav, který tento přehled nezná, proto fáze CRM nejsou potvrzeny.",
+        "title": "Neznámý stav CRM"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Kontrola souladu",
+      "CONFIRMATION": "Potvrzení",
+      "DATA_CAPTURED": "Údaje shromážděny",
+      "HUMAN_REVIEW": "Ruční kontrola",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Doklady totožnosti a daňové doklady",
+      "LOST": "Ztraceno",
+      "NEW": "Nové",
+      "PROPOSAL": "Nabídka",
+      "UNDER_VERIFICATION": "Probíhá ověřování",
+      "VERIFIED": "Ověřeno",
+      "WON": "Získáno"
+    },
+    "daysWithoutAction": "Dny bez akce: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Účet a transakce",
+      "BANK_STATEMENTS": "Bankovní výpisy",
+      "IDENTIFICATION": "Úřední doklad totožnosti",
+      "INTERNAL_CONTROL_APPROVAL": "Schválení interní kontrolou",
+      "PROOF_OF_ADDRESS": "Doklad o adrese (nejvýše 3 měsíce starý)",
+      "SIGNED_CONTRACT": "Podepsaná smlouva o účtu",
+      "TAX_CERTIFICATE": "Potvrzení o daňové situaci"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "sameDay": "Tentýž den",
+      "short": "{{days}} d",
+      "wholeDays": "{{days}} dní"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Účet aktivován",
+      "APPROVAL": "Schválení registrace",
+      "DOCUMENTS_RECEIVED": "Dokumenty přijaty",
+      "DOCUMENT_VALIDATED": "Dokument ověřen",
+      "OFFER_ACCEPTED": "Nabídka přijata"
+    },
+    "fileIndex": {
+      "complete": "Úplné",
+      "custodian": "Odpovědný za úschovu",
+      "description": "Kde je každý dokument uložen a kdo za něj odpovídá. Obsah dokumentů, CURP, RFC ani úplný idHash se nezobrazují.",
+      "document": "Dokument",
+      "error": "Rejstřík spisu se nepodařilo načíst. Zavřete jej a otevřete znovu.",
+      "externalId": "Externí ID",
+      "hide": "Skrýt rejstřík spisu",
+      "indexedCount": "Dosud požadované dokumenty: {{required}}. Zaevidováno: {{indexed}}.",
+      "loading": "Načítání rejstříku spisu",
+      "missingItems": "Chybí: {{count}}",
+      "noneRequired": "Zatím nejsou požadovány žádné dokumenty.",
+      "status": "Stav",
+      "statuses": {
+        "INDEXED": "Zaevidováno",
+        "MISSING": "Chybí"
+      },
+      "system": "Systém",
+      "systems": {
+        "CREDIT_BUREAU": "Úvěrový registr",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Úložiště",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Rejstřík spisu",
+      "unavailable": "Rejstřík spisu teď není dostupný.",
+      "view": "Zobrazit rejstřík spisu"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Aktivace",
+      "APPROVAL": "Schválení / Interní kontrola",
+      "COMPLIANCE": "Spis",
+      "DEPOSIT": "První vklad",
+      "ONBOARDING": "Obchodní registrace",
+      "WITHDRAWAL": "Výběr"
+    },
+    "legacyNotice": "Tento server nepodporuje verzi 1.3 tohoto přehledu. Průběh ukazuje pouze to, co zaznamenal Mifos X, a nebyl ověřen v Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Právnická osoba",
+      "PERSON": "Fyzická osoba"
+    },
+    "operations": {
+      "balance": "Zůstatek {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Převod mezi účty",
+        "TELLER": "Pokladna"
+      },
+      "deposits": "Vklady ({{count}})",
+      "empty": "Nebyly zaúčtovány žádné vklady ani výběry.",
+      "firstWithdrawal": "První výběr",
+      "registrationToDeposit": "Od registrace k prvnímu vkladu",
+      "title": "Operace na účtu v Mifos X",
+      "viewAll": "Zobrazit všechny transakce",
+      "withdrawals": "Výběry ({{count}})"
+    },
+    "overview": {
+      "applicationId": "ID žádosti",
+      "availableBalance": "Dostupný zůstatek",
+      "balance": "Aktuální zůstatek",
+      "branch": "Pobočka",
+      "executive": "Obchodní referent",
+      "idHash": "idHash klienta",
+      "legalForm": "Právní forma",
+      "originatingCredit": "Pochází ze zastavené žádosti o úvěr {{id}}",
+      "title": "Žádost a účet"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Zatím se nevyžaduje",
+      "OPTIONAL": "Nepovinné",
+      "PENDING_VALIDATION": "Čeká na ověření",
+      "VALIDATED": "Ověřeno"
+    },
+    "requirementsPanel": {
+      "entity": "Právnická osoba: bankovní výpisy za poslední 3 měsíce jsou povinné.",
+      "person": "Fyzická osoba: bankovní výpisy jsou nepovinné.",
+      "title": "Požadavky pro ověření spisu",
+      "unknown": "Právní forma klienta není zaznamenána, proto není známo, zda jsou bankovní výpisy vyžadovány."
+    },
+    "retention": {
+      "notConfigured": "Pro vkladové dokumenty není nastavena žádná lhůta. Desetiletá lhůta platí pouze pro úvěrové spisy.",
+      "period": "Doba uchování",
+      "privacy": "Osobní údaje",
+      "privacyText": "CURP, RFC a dokumenty zůstávají v systémech, které spis uchovávají. Tento přehled je nezobrazuje a nezobrazuje ani úplný idHash.",
+      "title": "Uchovávání vkladových dokumentů",
+      "traceability": "Rejstřík spisu a sledovatelnost",
+      "traceabilityText": "Rejstřík zaznamenává systém, externí ID a správce každého dokumentu. Každé otevření v Mifos X se zaznamená.",
+      "years": "Počet let: {{years}}"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM a Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Účet {{account}} je v Mifos X aktivní",
+      "actionReason": "Důvod požadované akce",
+      "duration": "Doba trvání",
+      "lastAction": "Poslední akce",
+      "pending": "Nesplněné požadavky",
+      "started": "Zahájeno",
+      "title": "Průběh podle fází"
+    },
+    "sync": {
+      "crmReadAt": "Poslední synchronizace Twenty CRM",
+      "mifosReadAt": "Poslední načtení z Mifos X",
+      "refreshFailed": "Přehled se nepodařilo aktualizovat. Tyto informace byly načteny {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Nejednoznačné propojení",
+        "AVAILABLE": "Aktuální",
+        "NOT_LINKED": "Nepropojeno",
+        "STALE": "Neaktuální",
+        "UNAVAILABLE": "Není k dispozici"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Datum není k dispozici",
+      "empty": "Nejsou zaznamenány žádné události.",
+      "humanDecision": "Lidské rozhodnutí",
+      "onlyMifos": "Události z Twenty CRM se teď nezobrazují.",
+      "title": "Časová osa"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DecimalPipe } from '@angular/common';
+import { DOCUMENT, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -16,23 +16,44 @@ import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, _ as extract } from '@ngx-translate/core';
 import { DateFormatPipe } from '@pipes/date-format.pipe';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { FormatNumberPipe } from '@pipes/format-number.pipe';
-import { Observable, Subject, catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import {
+  Observable,
+  Subject,
+  catchError,
+  distinctUntilChanged,
+  exhaustMap,
+  filter,
+  fromEvent,
+  interval,
+  map,
+  merge,
+  of,
+  scan,
+  shareReplay,
+  startWith,
+  switchMap,
+  timeout
+} from 'rxjs';
 
 import {
   AcquisitionBoard,
+  AcquisitionDashboard,
   AcquisitionStage,
   AcquisitionStageCode,
   AcquisitionStageStatus
 } from '../../models/acquisition-board.model';
 import { SavingsService } from '../../savings.service';
+import { AcquisitionDashboardComponent } from './acquisition-dashboard.component';
+import { AcquisitionFileIndexView } from './acquisition-file-index.component';
+import { ACCOUNT_STATUS_LABELS, formatExactAmount } from './acquisition-labels';
+import { AcquisitionMomentPipe } from './acquisition-moment.pipe';
 
-function extract(key: string): string {
-  return key;
-}
+const REFRESH_INTERVAL_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 25_000;
 
 /** The four visual states of the v1.2 journey. Every backend status maps to one of them. */
 type StageTone = 'completed' | 'current' | 'pending' | 'blocked';
@@ -132,20 +153,6 @@ const UNKNOWN_STATUS: StatusPresentation = {
   label: extract('acquisition.statuses.UNKNOWN')
 };
 
-/** Savings account statuses as `SavingsAccountStatusType` names them. */
-const ACCOUNT_STATUS_LABELS: Record<string, string> = {
-  SUBMITTED_AND_PENDING_APPROVAL: extract('acquisition.accountStatuses.SUBMITTED_AND_PENDING_APPROVAL'),
-  APPROVED: extract('acquisition.accountStatuses.APPROVED'),
-  ACTIVE: extract('acquisition.accountStatuses.ACTIVE'),
-  TRANSFER_IN_PROGRESS: extract('acquisition.accountStatuses.TRANSFER_IN_PROGRESS'),
-  TRANSFER_ON_HOLD: extract('acquisition.accountStatuses.TRANSFER_ON_HOLD'),
-  WITHDRAWN_BY_APPLICANT: extract('acquisition.accountStatuses.WITHDRAWN_BY_APPLICANT'),
-  REJECTED: extract('acquisition.accountStatuses.REJECTED'),
-  CLOSED: extract('acquisition.accountStatuses.CLOSED'),
-  PRE_MATURE_CLOSURE: extract('acquisition.accountStatuses.PRE_MATURE_CLOSURE'),
-  MATURED: extract('acquisition.accountStatuses.MATURED')
-};
-
 export interface AcquisitionStageView {
   code: AcquisitionStageCode;
   label: string;
@@ -182,10 +189,18 @@ interface DashboardView {
   allCompleted: boolean;
 }
 
-type AcquisitionError = 'forbidden' | 'not-found' | 'generic';
+/** The board of a savings plugin that supports v1.3. */
+interface JourneyView {
+  kind: 'journey';
+  dashboard: AcquisitionDashboard;
+}
+
+/** After 'generic' the last data of the account stays on screen; any other error removes it. */
+type AcquisitionError = 'forbidden' | 'not-found' | 'mismatch' | 'other-account' | 'generic';
 
 export type AcquisitionView =
   | DashboardView
+  | JourneyView
   | { kind: 'loading' }
   | { kind: 'empty' }
   | { kind: 'unavailable' }
@@ -196,20 +211,50 @@ interface AccountKey {
   accountId: string;
 }
 
+interface AcquisitionState {
+  view: AcquisitionView;
+  /** When the board on screen was read. */
+  readAt: string | null;
+  /** The board on screen could not be refreshed, so it may be out of date. */
+  refreshFailed: boolean;
+}
+
 const LOADING_VIEW: AcquisitionView = { kind: 'loading' };
+const LOADING_STATE: AcquisitionState = { view: LOADING_VIEW, readAt: null, refreshFailed: false };
+const FILE_INDEX_CLOSED: AcquisitionFileIndexView = { kind: 'closed' };
+
+const ACCOUNT_CLIENT_MISMATCH = 'error.msg.acquisition.board.account.client.mismatch';
+
+function hasData(view: AcquisitionView): boolean {
+  return view.kind === 'journey' || view.kind === 'dashboard';
+}
+
+/** An outage keeps the last data of the same account, marked as such; anything else replaces it. */
+function nextState(state: AcquisitionState, view: AcquisitionView): AcquisitionState {
+  if (view.kind === 'error' && view.error === 'generic' && hasData(state.view)) {
+    return { ...state, refreshFailed: true };
+  }
+  return { view, readAt: hasData(view) ? new Date().toISOString() : null, refreshFailed: false };
+}
+
+function errorOf(error: HttpErrorResponse | undefined): AcquisitionError {
+  switch (error?.status) {
+    case 403:
+      return error.error?.errors?.some(
+        (detail: { userMessageGlobalisationCode?: string }) =>
+          detail?.userMessageGlobalisationCode === ACCOUNT_CLIENT_MISMATCH
+      )
+        ? 'mismatch'
+        : 'forbidden';
+    case 404:
+      return 'not-found';
+    default:
+      return 'generic';
+  }
+}
 
 function present<T>(value: T | null | undefined): value is T {
   return value !== null && value !== undefined && (value as unknown) !== '';
-}
-
-function formatExactAmount(amount: string): string {
-  const [
-    whole,
-    fraction = ''
-  ] = amount.split('.');
-  const groupedWhole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const significantFraction = fraction.replace(/0+$/, '');
-  return significantFraction ? `${groupedWhole}.${significantFraction}` : groupedWhole;
 }
 
 function stageView(definition: StageDefinition, stage: AcquisitionStage | undefined, current: boolean) {
@@ -293,6 +338,8 @@ function belongsTo(board: AcquisitionBoard, key: AccountKey): boolean {
   templateUrl: './acquisition-status.component.html',
   styleUrls: ['./acquisition-status.component.scss'],
   imports: [
+    AcquisitionDashboardComponent,
+    AcquisitionMomentPipe,
     DateFormatPipe,
     DatetimeFormatPipe,
     FormatNumberPipe,
@@ -305,57 +352,130 @@ function belongsTo(board: AcquisitionBoard, key: AccountKey): boolean {
     RouterLink,
     TranslatePipe
   ],
-  providers: [DecimalPipe],
+  providers: [
+    DateFormatPipe,
+    DatetimeFormatPipe,
+    DecimalPipe
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AcquisitionStatusComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly savingsService = inject(SavingsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private readonly retry$ = new Subject<void>();
+  private readonly fileIndexToggled$ = new Subject<boolean>();
+  private applicationId: string | null = null;
 
-  readonly view = signal<AcquisitionView>(LOADING_VIEW);
+  readonly tab = signal<AcquisitionState>(LOADING_STATE);
+  /** Kept apart from the board, so that refreshing it neither closes the index nor reads it again. */
+  readonly fileIndex = signal<AcquisitionFileIndexView>(FILE_INDEX_CLOSED);
   readonly totalStages = STAGES.length;
 
   ngOnInit(): void {
-    // Following the parent route's data reloads the board when the account changes under a reused
-    // component; switchMap drops the previous account's request so its answer can never land here.
-    (this.route.parent ?? this.route).data
+    // Savings and fixed deposit accounts use this tab. Following the parent route's data reloads the board when the
+    // account changes under a reused component; switchMap drops the previous account's request so its answer can
+    // never land here.
+    const account$ = (this.route.parent ?? this.route).data.pipe(
+      map((data) => accountKey(data?.['savingsAccountData'] ?? data?.['fixedDepositsAccountData'])),
+      distinctUntilChanged((a, b) => a?.clientId === b?.clientId && a?.accountId === b?.accountId),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+    const isVisible = () => this.document.visibilityState !== 'hidden';
+    const shown$ = fromEvent(this.document, 'visibilitychange').pipe(startWith(null), filter(isVisible));
+
+    account$
       .pipe(
-        map((data) => accountKey(data?.['savingsAccountData'])),
-        distinctUntilChanged((a, b) => a?.clientId === b?.clientId && a?.accountId === b?.accountId),
         switchMap((key) =>
-          key
-            ? this.retry$.pipe(
-                startWith(undefined),
-                switchMap(() => this.loadBoard(key))
-              )
-            : of<AcquisitionView>({ kind: 'unavailable' })
+          this.fileIndexToggled$.pipe(
+            switchMap((open) => (open && key ? this.loadFileIndex(key) : of(FILE_INDEX_CLOSED))),
+            startWith(FILE_INDEX_CLOSED)
+          )
         ),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((view) => this.view.set(view));
+      .subscribe((fileIndex) => this.fileIndex.set(fileIndex));
+
+    account$
+      .pipe(
+        switchMap((key) =>
+          key
+            ? shown$.pipe(
+                // Reads at once when the page becomes visible again, in place of a read that is still running, then
+                // every 30 seconds while it stays visible. The timer and Retry never start a second read.
+                switchMap(() =>
+                  merge(
+                    interval(REFRESH_INTERVAL_MS).pipe(
+                      startWith(0),
+                      filter(isVisible),
+                      map(() => this.loadBoard(key))
+                    ),
+                    this.retry$.pipe(map(() => this.loadBoard(key).pipe(startWith(LOADING_VIEW))))
+                  ).pipe(exhaustMap((request) => request))
+                ),
+                scan(nextState, LOADING_STATE),
+                startWith(LOADING_STATE)
+              )
+            : of<AcquisitionState>({ ...LOADING_STATE, view: { kind: 'unavailable' } })
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((state) => this.show(state));
   }
 
   retry(): void {
     this.retry$.next();
   }
 
+  toggleFileIndex(open: boolean): void {
+    this.fileIndexToggled$.next(open);
+  }
+
+  /** The index on screen belongs to one Opportunity, so it closes when that one changes or cannot be confirmed. */
+  private show(state: AcquisitionState): void {
+    const applicationId = state.view.kind === 'journey' ? state.view.dashboard.applicationId : null;
+    if (applicationId !== this.applicationId) {
+      this.applicationId = applicationId;
+      this.fileIndexToggled$.next(false);
+    }
+    this.tab.set(state);
+  }
+
+  /** The backend logs each call as an access to the file of the customer. */
+  private loadFileIndex(key: AccountKey): Observable<AcquisitionFileIndexView> {
+    return this.savingsService.getAcquisitionFileIndex(key.clientId, key.accountId).pipe(
+      timeout({ first: REQUEST_TIMEOUT_MS }),
+      map((index): AcquisitionFileIndexView =>
+        // The Opportunity changed since the board was read: the next refresh shows it.
+        index && (index.applicationId === null || index.applicationId === this.applicationId)
+          ? { kind: 'open', index }
+          : { kind: 'error', message: extract('acquisition.fileIndex.error') }
+      ),
+      catchError((error: HttpErrorResponse) =>
+        of<AcquisitionFileIndexView>({
+          kind: 'error',
+          message:
+            error?.status === 403 ? extract('acquisition.errors.forbidden') : extract('acquisition.fileIndex.error')
+        })
+      ),
+      startWith<AcquisitionFileIndexView>({ kind: 'loading' })
+    );
+  }
+
   private loadBoard(key: AccountKey): Observable<AcquisitionView> {
     return this.savingsService.getAcquisitionBoard(key.clientId, key.accountId).pipe(
+      timeout({ first: REQUEST_TIMEOUT_MS }),
       map((board): AcquisitionView => {
         if (!board || !belongsTo(board, key)) {
-          return { kind: 'error', error: 'generic' };
+          return { kind: 'error', error: 'other-account' };
+        }
+        if (board.dashboard) {
+          return { kind: 'journey', dashboard: board.dashboard };
         }
         return board.stages?.length ? dashboardView(board) : { kind: 'empty' };
       }),
-      catchError((error: HttpErrorResponse) =>
-        of<AcquisitionView>({
-          kind: 'error',
-          error: error?.status === 403 ? 'forbidden' : error?.status === 404 ? 'not-found' : 'generic'
-        })
-      ),
-      startWith(LOADING_VIEW)
+      catchError((error: HttpErrorResponse) => of<AcquisitionView>({ kind: 'error', error: errorOf(error) }))
     );
   }
 }

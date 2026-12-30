@@ -10,12 +10,12 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 import { BYPASS_HTTP_CACHE, READ_ONLY_REQUEST } from 'app/core/http/cache.interceptor';
-import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable, map, switchMap } from 'rxjs';
 
-import { AcquisitionBoard } from './models/acquisition-board.model';
+import { AcquisitionBoard, AcquisitionFileIndex } from './models/acquisition-board.model';
 import { OnHoldFundsPage } from './models/on-hold-fund.model';
 import { SavingsTransactionsPage, SavingsTransactionsSearch } from './models/savings-transactions-search.model';
 
@@ -211,12 +211,38 @@ export class SavingsService {
    * @returns Acquisition board returned by the savings plugin.
    */
   getAcquisitionBoard(clientId: string | number, savingsAccountId: string | number): Observable<AcquisitionBoard> {
+    return this.readAcquisition<AcquisitionBoard>(clientId, savingsAccountId, 'acquisition-board');
+  }
+
+  /**
+   * Every successful call is logged by the backend as an access to the file of the customer, so call it only when
+   * the user asks for the index.
+   *
+   * @param clientId Client id that owns the savings account.
+   * @param savingsAccountId Savings account id.
+   * @returns System, external ID and custodian of each document, never the documents.
+   */
+  getAcquisitionFileIndex(
+    clientId: string | number,
+    savingsAccountId: string | number
+  ): Observable<AcquisitionFileIndex> {
+    return this.readAcquisition<AcquisitionFileIndex>(clientId, savingsAccountId, 'acquisition-board/file-index');
+  }
+
+  /**
+   * The tab shows every failure itself, also those of its automatic refresh, so none may raise a global alert.
+   * `skipErrorHandler` leaves out only one of the two registrations of the error handler; the context silences the
+   * other. An expired session is still handled as usual.
+   */
+  private readAcquisition<T>(clientId: string | number, savingsAccountId: string | number, resource: string) {
     const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
     const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
-    return http.get<AcquisitionBoard>(
-      `/v2/onboarding/cases/${clientId}/accounts/${savingsAccountId}/acquisition-board`,
-      { context: new HttpContext().set(BYPASS_HTTP_CACHE, true) }
-    );
+    return http.get<T>(`/v2/onboarding/cases/${clientId}/accounts/${savingsAccountId}/${resource}`, {
+      context: new HttpContext()
+        .set(BYPASS_HTTP_CACHE, true)
+        .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+        .set(HANDLE_SESSION_EXPIRY, true)
+    });
   }
 
   /**

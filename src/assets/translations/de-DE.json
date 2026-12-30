@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "Sie sind nicht berechtigt, diesen Akquisitionsstatus anzuzeigen.",
       "notFound": "Für dieses Konto wurde kein Akquisitionsstatus gefunden.",
-      "generic": "Der Akquisitionsstatus konnte nicht geladen werden. Bitte versuchen Sie es erneut."
+      "generic": "Der Akquisitionsstatus konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "mismatch": "Dieses Konto gehört nicht zum ausgewählten Kunden."
     },
     "stages": {
       "ONBOARDING": "Kommerzielle Registrierung / Onboarding",
@@ -1290,6 +1291,218 @@
       "CLOSED": "Geschlossen",
       "PRE_MATURE_CLOSURE": "Vorzeitig geschlossen",
       "MATURED": "Fällig"
+    },
+    "accessLog": {
+      "description": "Die letzten Einsichtnahmen in Mifos X, einschließlich dieser. Einsichtnahmen in anderen Systemen werden nicht aufgeführt.",
+      "title": "Verlauf der Akteneinsicht"
+    },
+    "actionRequired": "Aktion erforderlich",
+    "aging": {
+      "orange": "6–10 Tage",
+      "red": "Mehr als 10 Tage",
+      "rule": "Kein Interessent soll länger als 10 Tage unbetreut bleiben.",
+      "title": "Tage ohne Aktion",
+      "yellow": "1–5 Tage"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Mit diesem Konto sind mehrere Twenty-CRM-Opportunities verknüpft. Bis die Verknüpfung korrigiert ist, wird keine angezeigt.",
+        "title": "Mehr als eine verknüpfte Opportunity"
+      },
+      "blocked": {
+        "message": "Das Konto wurde in Mifos X abgelehnt, zurückgezogen oder geschlossen."
+      },
+      "lost": {
+        "message": "Twenty CRM hat die Opportunity als verloren markiert, daher sind die übrigen Phasen storniert.",
+        "title": "Opportunity verloren"
+      },
+      "notLinked": {
+        "message": "Mit diesem Konto ist keine Twenty-CRM-Opportunity verknüpft, daher werden nur die Informationen aus Mifos X angezeigt.",
+        "title": "Keine verknüpfte Opportunity"
+      },
+      "operating": {
+        "message": "Aktiviert am {{activated}}. Erste Einzahlung am {{deposit}}.",
+        "title": "Konto aktiv und in Betrieb"
+      },
+      "overdue": {
+        "message": "{{days}} Tage ohne Aktion in der Phase {{stage}}. Die Grenze liegt bei 10 Tagen.",
+        "title": "Überfällig"
+      },
+      "pendingActivation": {
+        "message": "Die Opportunity ist gewonnen, aber das Konto wurde in Mifos X noch nicht aktiviert.",
+        "title": "Aktivierung ausstehend"
+      },
+      "stale": {
+        "message": "Die letzte Synchronisierung liegt mehr als eine Minute zurück, daher werden die CRM-Phasen nicht angezeigt. Die Kontoinformationen stammen aus Mifos X.",
+        "title": "Die Informationen aus Twenty CRM sind veraltet"
+      },
+      "unavailable": {
+        "message": "Die CRM-Phasen können derzeit nicht bestätigt werden. Die Kontoinformationen stammen aus Mifos X.",
+        "title": "Twenty CRM ist nicht verfügbar"
+      },
+      "unknownState": {
+        "message": "Twenty CRM hat einen Status gemeldet, den dieses Dashboard nicht kennt, daher sind die CRM-Phasen nicht bestätigt.",
+        "title": "Unbekannter CRM-Status"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Compliance-Prüfung",
+      "CONFIRMATION": "Bestätigung",
+      "DATA_CAPTURED": "Daten erfasst",
+      "HUMAN_REVIEW": "Manuelle Prüfung",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Identitäts- und Steuerdokumente",
+      "LOST": "Verloren",
+      "NEW": "Neu",
+      "PROPOSAL": "Angebot",
+      "UNDER_VERIFICATION": "In Prüfung",
+      "VERIFIED": "Verifiziert",
+      "WON": "Gewonnen"
+    },
+    "daysWithoutAction": "Tage ohne Aktion: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Konto und Transaktionen",
+      "BANK_STATEMENTS": "Kontoauszüge",
+      "IDENTIFICATION": "Amtlicher Ausweis",
+      "INTERNAL_CONTROL_APPROVAL": "Genehmigung der internen Kontrolle",
+      "PROOF_OF_ADDRESS": "Adressnachweis (höchstens 3 Monate alt)",
+      "SIGNED_CONTRACT": "Unterzeichneter Kontovertrag",
+      "TAX_CERTIFICATE": "Steuerbescheinigung"
+    },
+    "duration": {
+      "days": "{{days}} T. {{hours}} Std.",
+      "hours": "{{hours}} Std. {{minutes}} Min.",
+      "sameDay": "Am selben Tag",
+      "short": "{{days}} T",
+      "wholeDays": "{{days}} Tage"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Konto aktiviert",
+      "APPROVAL": "Onboarding-Genehmigung",
+      "DOCUMENTS_RECEIVED": "Dokumente erhalten",
+      "DOCUMENT_VALIDATED": "Dokument validiert",
+      "OFFER_ACCEPTED": "Angebot angenommen"
+    },
+    "fileIndex": {
+      "complete": "Vollständig",
+      "custodian": "Verwahrungsverantwortung",
+      "description": "Wo jedes Dokument aufbewahrt wird und wer dafür verantwortlich ist. Dokumentinhalte, CURP, RFC und der vollständige idHash werden nicht angezeigt.",
+      "document": "Dokument",
+      "error": "Das Aktenverzeichnis konnte nicht geladen werden. Schließen und öffnen Sie es erneut.",
+      "externalId": "Externe ID",
+      "hide": "Aktenverzeichnis ausblenden",
+      "indexedCount": "Bisher erforderliche Dokumente: {{required}}. Erfasst: {{indexed}}.",
+      "loading": "Aktenverzeichnis wird geladen",
+      "missingItems": "Fehlend: {{count}}",
+      "noneRequired": "Es sind noch keine Dokumente erforderlich.",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "Erfasst",
+        "MISSING": "Fehlt"
+      },
+      "system": "System",
+      "systems": {
+        "CREDIT_BUREAU": "Kreditauskunftei",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Ablage",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Aktenverzeichnis",
+      "unavailable": "Das Aktenverzeichnis ist derzeit nicht verfügbar.",
+      "view": "Aktenverzeichnis anzeigen"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Aktivierung",
+      "APPROVAL": "Genehmigung / Interne Kontrolle",
+      "COMPLIANCE": "Akte",
+      "DEPOSIT": "Erste Einzahlung",
+      "ONBOARDING": "Kaufmännische Registrierung",
+      "WITHDRAWAL": "Auszahlung"
+    },
+    "legacyNotice": "Dieser Server unterstützt Version 1.3 dieses Dashboards nicht. Der Verlauf zeigt nur, was Mifos X erfasst hat, und wurde nicht mit Twenty CRM abgeglichen.",
+    "legalForms": {
+      "ENTITY": "Juristische Person",
+      "PERSON": "Natürliche Person"
+    },
+    "operations": {
+      "balance": "Saldo {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Kontoübertrag",
+        "TELLER": "Kasse"
+      },
+      "deposits": "Einzahlungen ({{count}})",
+      "empty": "Es wurden keine Ein- oder Auszahlungen gebucht.",
+      "firstWithdrawal": "Erste Auszahlung",
+      "registrationToDeposit": "Von der Registrierung bis zur ersten Einzahlung",
+      "title": "Kontobewegungen in Mifos X",
+      "viewAll": "Alle Transaktionen anzeigen",
+      "withdrawals": "Auszahlungen ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Antrags-ID",
+      "availableBalance": "Verfügbarer Saldo",
+      "balance": "Aktueller Saldo",
+      "branch": "Filiale",
+      "executive": "Vertriebsmitarbeiter",
+      "idHash": "idHash des Kunden",
+      "legalForm": "Rechtsform",
+      "originatingCredit": "Stammt aus dem gestoppten Kreditantrag {{id}}",
+      "title": "Antrag und Konto"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Noch nicht erforderlich",
+      "OPTIONAL": "Optional",
+      "PENDING_VALIDATION": "Validierung ausstehend",
+      "VALIDATED": "Validiert"
+    },
+    "requirementsPanel": {
+      "entity": "Juristische Person: Die Kontoauszüge der letzten 3 Monate sind verpflichtend.",
+      "person": "Natürliche Person: Kontoauszüge sind optional.",
+      "title": "Anforderungen zur Prüfung der Akte",
+      "unknown": "Die Rechtsform des Kunden ist nicht erfasst, daher ist nicht bekannt, ob Kontoauszüge erforderlich sind."
+    },
+    "retention": {
+      "notConfigured": "Für Einlagendokumente ist keine Frist konfiguriert. Die Zehnjahresfrist gilt nur für Kreditakten.",
+      "period": "Aufbewahrungsfrist",
+      "privacy": "Personenbezogene Daten",
+      "privacyText": "CURP, RFC und Dokumente verbleiben in den Systemen, die die Akte verwahren. Dieses Dashboard zeigt weder sie noch den vollständigen idHash.",
+      "title": "Aufbewahrung der Einlagendokumente",
+      "traceability": "Aktenverzeichnis und Nachvollziehbarkeit",
+      "traceabilityText": "Das Verzeichnis erfasst System, externe ID und Verwahrer jedes Dokuments. Jedes Öffnen in Mifos X wird protokolliert.",
+      "years": "{{years}} Jahre"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM und Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Konto {{account}} in Mifos X aktiv",
+      "actionReason": "Grund für den Handlungsbedarf",
+      "duration": "Dauer",
+      "lastAction": "Letzte Aktion",
+      "pending": "Offene Anforderungen",
+      "started": "Gestartet",
+      "title": "Verlauf nach Phase"
+    },
+    "sync": {
+      "crmReadAt": "Letzte Synchronisierung von Twenty CRM",
+      "mifosReadAt": "Letzter Abruf aus Mifos X",
+      "refreshFailed": "Das Dashboard konnte nicht aktualisiert werden. Diese Informationen wurden am {{time}} abgerufen.",
+      "statuses": {
+        "AMBIGUOUS": "Mehrdeutige Verknüpfung",
+        "AVAILABLE": "Aktuell",
+        "NOT_LINKED": "Nicht verknüpft",
+        "STALE": "Veraltet",
+        "UNAVAILABLE": "Nicht verfügbar"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Datum nicht verfügbar",
+      "empty": "Keine Ereignisse erfasst.",
+      "humanDecision": "Menschliche Entscheidung",
+      "onlyMifos": "Die Ereignisse aus Twenty CRM werden derzeit nicht angezeigt.",
+      "title": "Zeitachse"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

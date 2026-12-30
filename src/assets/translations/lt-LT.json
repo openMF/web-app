@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "Neturite leidimo peržiūrėti šią įsigijimo būseną.",
       "notFound": "Šios sąskaitos įsigijimo būsena nerasta.",
-      "generic": "Nepavyko įkelti įsigijimo būsenos. Bandykite dar kartą."
+      "generic": "Nepavyko įkelti įsigijimo būsenos. Bandykite dar kartą.",
+      "mismatch": "Ši sąskaita nepriklauso pasirinktam klientui."
     },
     "stages": {
       "ONBOARDING": "Komercinė registracija / Įtraukimas",
@@ -1290,6 +1291,218 @@
       "CLOSED": "Uždaryta",
       "PRE_MATURE_CLOSURE": "Uždaryta anksčiau laiko",
       "MATURED": "Sukakęs terminas"
+    },
+    "accessLog": {
+      "description": "Naujausios peržiūros „Mifos X“ sistemoje, įskaitant šią. Peržiūros kitose sistemose nerodomos.",
+      "title": "Bylos peržiūrų istorija"
+    },
+    "actionRequired": "Reikia imtis veiksmų",
+    "aging": {
+      "orange": "6–10 dienų",
+      "red": "Daugiau nei 10 dienų",
+      "rule": "Joks potencialus klientas neturi likti be dėmesio ilgiau nei 10 dienų.",
+      "title": "Dienos be veiksmų",
+      "yellow": "1–5 dienos"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Su šia sąskaita susietos kelios „Twenty CRM“ galimybės. Kol susiejimas nebus pataisytas, nerodoma nė viena.",
+        "title": "Susieta daugiau nei viena galimybė"
+      },
+      "blocked": {
+        "message": "Sąskaita „Mifos X“ sistemoje buvo atmesta, atsiimta arba uždaryta."
+      },
+      "lost": {
+        "message": "„Twenty CRM“ pažymėjo galimybę kaip prarastą, todėl likę etapai atšaukti.",
+        "title": "Galimybė prarasta"
+      },
+      "notLinked": {
+        "message": "Su šia sąskaita nesusieta jokia „Twenty CRM“ galimybė, todėl rodoma tik „Mifos X“ informacija.",
+        "title": "Nėra susietos galimybės"
+      },
+      "operating": {
+        "message": "Aktyvinta {{activated}}. Pirmasis indėlis {{deposit}}.",
+        "title": "Sąskaita aktyvi ir veikia"
+      },
+      "overdue": {
+        "message": "Dienos be veiksmų etape „{{stage}}“: {{days}}. Riba – 10 dienų.",
+        "title": "Pradelsta"
+      },
+      "pendingActivation": {
+        "message": "Galimybė laimėta, bet sąskaita „Mifos X“ sistemoje dar neaktyvinta.",
+        "title": "Laukiama aktyvinimo"
+      },
+      "stale": {
+        "message": "Paskutinis sinchronizavimas senesnis nei viena minutė, todėl CRM etapai nerodomi. Sąskaitos informacija gaunama iš „Mifos X“.",
+        "title": "„Twenty CRM“ informacija pasenusi"
+      },
+      "unavailable": {
+        "message": "Šiuo metu CRM etapų patvirtinti negalima. Sąskaitos informacija gaunama iš „Mifos X“.",
+        "title": "„Twenty CRM“ nepasiekiama"
+      },
+      "unknownState": {
+        "message": "„Twenty CRM“ pranešė būseną, kurios šis skydelis neatpažįsta, todėl CRM etapai nepatvirtinti.",
+        "title": "Nežinoma CRM būsena"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Atitikties patikra",
+      "CONFIRMATION": "Patvirtinimas",
+      "DATA_CAPTURED": "Duomenys surinkti",
+      "HUMAN_REVIEW": "Rankinė peržiūra",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Tapatybės ir mokesčių dokumentai",
+      "LOST": "Prarasta",
+      "NEW": "Nauja",
+      "PROPOSAL": "Pasiūlymas",
+      "UNDER_VERIFICATION": "Tikrinama",
+      "VERIFIED": "Patikrinta",
+      "WON": "Laimėta"
+    },
+    "daysWithoutAction": "Dienos be veiksmų: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Sąskaita ir operacijos",
+      "BANK_STATEMENTS": "Banko išrašai",
+      "IDENTIFICATION": "Oficialus tapatybės dokumentas",
+      "INTERNAL_CONTROL_APPROVAL": "Vidaus kontrolės patvirtinimas",
+      "PROOF_OF_ADDRESS": "Adreso įrodymas (ne senesnis nei 3 mėnesių)",
+      "SIGNED_CONTRACT": "Pasirašyta sąskaitos sutartis",
+      "TAX_CERTIFICATE": "Mokestinės padėties pažyma"
+    },
+    "duration": {
+      "days": "{{days}} d. {{hours}} val.",
+      "hours": "{{hours}} val. {{minutes}} min.",
+      "sameDay": "Tą pačią dieną",
+      "short": "{{days}} d.",
+      "wholeDays": "Dienų: {{days}}"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Sąskaita aktyvinta",
+      "APPROVAL": "Registracijos patvirtinimas",
+      "DOCUMENTS_RECEIVED": "Dokumentai gauti",
+      "DOCUMENT_VALIDATED": "Dokumentas patikrintas",
+      "OFFER_ACCEPTED": "Pasiūlymas priimtas"
+    },
+    "fileIndex": {
+      "complete": "Užbaigta",
+      "custodian": "Saugotojas",
+      "description": "Kur saugomas kiekvienas dokumentas ir kas už jį atsakingas. Dokumentų turinys, CURP, RFC ir visas idHash nerodomi.",
+      "document": "Dokumentas",
+      "error": "Nepavyko įkelti bylos rodyklės. Uždarykite ją ir atidarykite iš naujo.",
+      "externalId": "Išorinis ID",
+      "hide": "Slėpti bylos rodyklę",
+      "indexedCount": "Iki šiol reikalingi dokumentai: {{required}}. Įtraukta: {{indexed}}.",
+      "loading": "Įkeliama bylos rodyklė",
+      "missingItems": "Trūksta: {{count}}",
+      "noneRequired": "Dokumentų dar nereikia.",
+      "status": "Būsena",
+      "statuses": {
+        "INDEXED": "Įtraukta",
+        "MISSING": "Trūksta"
+      },
+      "system": "Sistema",
+      "systems": {
+        "CREDIT_BUREAU": "Kredito biuras",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Saugykla",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Bylos rodyklė",
+      "unavailable": "Bylos rodyklė šiuo metu nepasiekiama.",
+      "view": "Rodyti bylos rodyklę"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Aktyvinimas",
+      "APPROVAL": "Patvirtinimas / Vidaus kontrolė",
+      "COMPLIANCE": "Byla",
+      "DEPOSIT": "Pirmasis indėlis",
+      "ONBOARDING": "Komercinė registracija",
+      "WITHDRAWAL": "Išėmimas"
+    },
+    "legacyNotice": "Šis serveris nepalaiko šio skydelio 1.3 versijos. Eiga rodo tik tai, ką užregistravo „Mifos X“, ir nebuvo patikrinta su „Twenty CRM“.",
+    "legalForms": {
+      "ENTITY": "Juridinis asmuo",
+      "PERSON": "Fizinis asmuo"
+    },
+    "operations": {
+      "balance": "Likutis {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Pervedimas tarp sąskaitų",
+        "TELLER": "Kasa"
+      },
+      "deposits": "Indėliai ({{count}})",
+      "empty": "Indėlių ar išėmimų neužregistruota.",
+      "firstWithdrawal": "Pirmasis išėmimas",
+      "registrationToDeposit": "Nuo registracijos iki pirmojo indėlio",
+      "title": "Sąskaitos operacijos „Mifos X“ sistemoje",
+      "viewAll": "Peržiūrėti visas operacijas",
+      "withdrawals": "Išėmimai ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Paraiškos ID",
+      "availableBalance": "Turimas likutis",
+      "balance": "Dabartinis likutis",
+      "branch": "Filialas",
+      "executive": "Komercijos vadybininkas",
+      "idHash": "Kliento idHash",
+      "legalForm": "Teisinė forma",
+      "originatingCredit": "Iš sustabdytos kredito paraiškos {{id}}",
+      "title": "Paraiška ir sąskaita"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Dar nereikia",
+      "OPTIONAL": "Neprivaloma",
+      "PENDING_VALIDATION": "Laukiama patikros",
+      "VALIDATED": "Patikrinta"
+    },
+    "requirementsPanel": {
+      "entity": "Juridinis asmuo: paskutinių 3 mėnesių banko išrašai privalomi.",
+      "person": "Fizinis asmuo: banko išrašai neprivalomi.",
+      "title": "Bylos patikros reikalavimai",
+      "unknown": "Kliento teisinė forma neužregistruota, todėl nežinoma, ar reikalingi banko išrašai."
+    },
+    "retention": {
+      "notConfigured": "Indėlių dokumentams terminas nenustatytas. Dešimties metų terminas taikomas tik kredito byloms.",
+      "period": "Saugojimo terminas",
+      "privacy": "Asmens duomenys",
+      "privacyText": "CURP, RFC ir dokumentai lieka sistemose, kuriose saugoma byla. Šis skydelis nerodo nei jų, nei viso idHash.",
+      "title": "Indėlių dokumentų saugojimas",
+      "traceability": "Bylos rodyklė ir atsekamumas",
+      "traceabilityText": "Rodyklėje nurodoma kiekvieno dokumento sistema, išorinis ID ir saugotojas. Kiekvienas atidarymas „Mifos X“ sistemoje registruojamas.",
+      "years": "Metų: {{years}}"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "„Twenty CRM“ ir „Mifos X“"
+    },
+    "stageDetails": {
+      "accountActivated": "Sąskaita {{account}} aktyvi „Mifos X“ sistemoje",
+      "actionReason": "Reikalaujamo veiksmo priežastis",
+      "duration": "Trukmė",
+      "lastAction": "Paskutinis veiksmas",
+      "pending": "Neįvykdyti reikalavimai",
+      "started": "Pradėta",
+      "title": "Eiga pagal etapus"
+    },
+    "sync": {
+      "crmReadAt": "Paskutinis „Twenty CRM“ sinchronizavimas",
+      "mifosReadAt": "Paskutinis „Mifos X“ nuskaitymas",
+      "refreshFailed": "Skydelio atnaujinti nepavyko. Ši informacija nuskaityta {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Neaiškus susiejimas",
+        "AVAILABLE": "Atnaujinta",
+        "NOT_LINKED": "Nesusieta",
+        "STALE": "Pasenusi",
+        "UNAVAILABLE": "Nėra duomenų"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Data nežinoma",
+      "empty": "Įvykių neužregistruota.",
+      "humanDecision": "Žmogaus sprendimas",
+      "onlyMifos": "„Twenty CRM“ įvykiai šiuo metu nerodomi.",
+      "title": "Laiko juosta"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "Jums nav atļaujas skatīt šo piesaistes statusu.",
       "notFound": "Šim kontam piesaistes statuss netika atrasts.",
-      "generic": "Neizdevās ielādēt piesaistes statusu. Mēģiniet vēlreiz."
+      "generic": "Neizdevās ielādēt piesaistes statusu. Mēģiniet vēlreiz.",
+      "mismatch": "Šis konts nepieder izvēlētajam klientam."
     },
     "stages": {
       "ONBOARDING": "Komerciālā reģistrācija / Iesaiste",
@@ -1290,6 +1291,218 @@
       "CLOSED": "Slēgts",
       "PRE_MATURE_CLOSURE": "Slēgts pirms termiņa",
       "MATURED": "Termiņš beidzies"
+    },
+    "accessLog": {
+      "description": "Pēdējās skatīšanās reizes sistēmā Mifos X, ieskaitot šo. Skatīšanās citās sistēmās nav uzskaitīta.",
+      "title": "Lietas skatīšanas vēsture"
+    },
+    "actionRequired": "Nepieciešama darbība",
+    "aging": {
+      "orange": "6–10 dienas",
+      "red": "Vairāk nekā 10 dienas",
+      "rule": "Neviens potenciālais klients nedrīkst palikt bez uzmanības ilgāk par 10 dienām.",
+      "title": "Dienas bez darbības",
+      "yellow": "1–5 dienas"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Ar šo kontu ir saistītas vairākas Twenty CRM iespējas. Neviena netiek rādīta, kamēr saite nav izlabota.",
+        "title": "Saistīta vairāk nekā viena iespēja"
+      },
+      "blocked": {
+        "message": "Konts sistēmā Mifos X tika noraidīts, atsaukts vai slēgts."
+      },
+      "lost": {
+        "message": "Twenty CRM atzīmēja iespēju kā zaudētu, tāpēc atlikušie posmi ir atcelti.",
+        "title": "Iespēja zaudēta"
+      },
+      "notLinked": {
+        "message": "Ar šo kontu nav saistīta neviena Twenty CRM iespēja, tāpēc tiek rādīta tikai Mifos X informācija.",
+        "title": "Nav saistītas iespējas"
+      },
+      "operating": {
+        "message": "Aktivizēts {{activated}}. Pirmā iemaksa {{deposit}}.",
+        "title": "Konts ir aktīvs un darbojas"
+      },
+      "overdue": {
+        "message": "Dienas bez darbības posmā {{stage}}: {{days}}. Ierobežojums ir 10 dienas.",
+        "title": "Nokavēts"
+      },
+      "pendingActivation": {
+        "message": "Iespēja ir iegūta, bet konts sistēmā Mifos X vēl nav aktivizēts.",
+        "title": "Gaida aktivizēšanu"
+      },
+      "stale": {
+        "message": "Pēdējā sinhronizācija ir vecāka par vienu minūti, tāpēc CRM posmi netiek rādīti. Konta informācija nāk no Mifos X.",
+        "title": "Twenty CRM informācija ir novecojusi"
+      },
+      "unavailable": {
+        "message": "CRM posmus pašlaik nevar apstiprināt. Konta informācija nāk no Mifos X.",
+        "title": "Twenty CRM nav pieejams"
+      },
+      "unknownState": {
+        "message": "Twenty CRM ziņoja par stāvokli, ko šis panelis neatpazīst, tāpēc CRM posmi nav apstiprināti.",
+        "title": "Nezināms CRM stāvoklis"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Atbilstības pārbaude",
+      "CONFIRMATION": "Apstiprinājums",
+      "DATA_CAPTURED": "Dati apkopoti",
+      "HUMAN_REVIEW": "Manuāla pārskatīšana",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Personu apliecinoši un nodokļu dokumenti",
+      "LOST": "Zaudēts",
+      "NEW": "Jauns",
+      "PROPOSAL": "Piedāvājums",
+      "UNDER_VERIFICATION": "Notiek pārbaude",
+      "VERIFIED": "Pārbaudīts",
+      "WON": "Iegūts"
+    },
+    "daysWithoutAction": "Dienas bez darbības: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Konts un darījumi",
+      "BANK_STATEMENTS": "Bankas izraksti",
+      "IDENTIFICATION": "Oficiāls personu apliecinošs dokuments",
+      "INTERNAL_CONTROL_APPROVAL": "Iekšējās kontroles apstiprinājums",
+      "PROOF_OF_ADDRESS": "Adreses apliecinājums (ne vecāks par 3 mēnešiem)",
+      "SIGNED_CONTRACT": "Parakstīts konta līgums",
+      "TAX_CERTIFICATE": "Izziņa par nodokļu statusu"
+    },
+    "duration": {
+      "days": "{{days}} d. {{hours}} st.",
+      "hours": "{{hours}} st. {{minutes}} min",
+      "sameDay": "Tajā pašā dienā",
+      "short": "{{days}} d.",
+      "wholeDays": "Dienas: {{days}}"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Konts aktivizēts",
+      "APPROVAL": "Reģistrācijas apstiprinājums",
+      "DOCUMENTS_RECEIVED": "Dokumenti saņemti",
+      "DOCUMENT_VALIDATED": "Dokuments pārbaudīts",
+      "OFFER_ACCEPTED": "Piedāvājums pieņemts"
+    },
+    "fileIndex": {
+      "complete": "Pabeigts",
+      "custodian": "Glabātājs",
+      "description": "Kur katrs dokuments tiek glabāts un kas par to atbild. Dokumentu saturs, CURP, RFC un pilns idHash netiek rādīti.",
+      "document": "Dokuments",
+      "error": "Neizdevās ielādēt lietas rādītāju. Aizveriet to un atveriet vēlreiz.",
+      "externalId": "Ārējais ID",
+      "hide": "Paslēpt lietas rādītāju",
+      "indexedCount": "Līdz šim nepieciešamie dokumenti: {{required}}. Indeksēti: {{indexed}}.",
+      "loading": "Notiek lietas rādītāja ielāde",
+      "missingItems": "Trūkst: {{count}}",
+      "noneRequired": "Dokumenti vēl nav nepieciešami.",
+      "status": "Statuss",
+      "statuses": {
+        "INDEXED": "Indeksēts",
+        "MISSING": "Trūkst"
+      },
+      "system": "Sistēma",
+      "systems": {
+        "CREDIT_BUREAU": "Kredītbirojs",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Krātuve",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Lietas rādītājs",
+      "unavailable": "Lietas rādītājs pašlaik nav pieejams.",
+      "view": "Skatīt lietas rādītāju"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Aktivizēšana",
+      "APPROVAL": "Apstiprināšana / Iekšējā kontrole",
+      "COMPLIANCE": "Lieta",
+      "DEPOSIT": "Pirmā iemaksa",
+      "ONBOARDING": "Komerciālā reģistrācija",
+      "WITHDRAWAL": "Izmaksa"
+    },
+    "legacyNotice": "Šis serveris neatbalsta šī paneļa versiju 1.3. Gaita rāda tikai to, ko reģistrēja Mifos X, un nav pārbaudīta ar Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Juridiska persona",
+      "PERSON": "Fiziska persona"
+    },
+    "operations": {
+      "balance": "Atlikums {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Pārskaitījums starp kontiem",
+        "TELLER": "Kase"
+      },
+      "deposits": "Iemaksas ({{count}})",
+      "empty": "Nav grāmatota neviena iemaksa vai izmaksa.",
+      "firstWithdrawal": "Pirmā izmaksa",
+      "registrationToDeposit": "No reģistrācijas līdz pirmajai iemaksai",
+      "title": "Konta darījumi sistēmā Mifos X",
+      "viewAll": "Skatīt visus darījumus",
+      "withdrawals": "Izmaksas ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Pieteikuma ID",
+      "availableBalance": "Pieejamais atlikums",
+      "balance": "Pašreizējais atlikums",
+      "branch": "Filiāle",
+      "executive": "Komercdarbības vadītājs",
+      "idHash": "Klienta idHash",
+      "legalForm": "Juridiskā forma",
+      "originatingCredit": "No apturētā kredīta pieteikuma {{id}}",
+      "title": "Pieteikums un konts"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Vēl nav nepieciešams",
+      "OPTIONAL": "Neobligāti",
+      "PENDING_VALIDATION": "Gaida pārbaudi",
+      "VALIDATED": "Pārbaudīts"
+    },
+    "requirementsPanel": {
+      "entity": "Juridiska persona: pēdējo 3 mēnešu bankas izraksti ir obligāti.",
+      "person": "Fiziska persona: bankas izraksti nav obligāti.",
+      "title": "Prasības lietas pārbaudei",
+      "unknown": "Klienta juridiskā forma nav reģistrēta, tāpēc nav zināms, vai bankas izraksti ir nepieciešami."
+    },
+    "retention": {
+      "notConfigured": "Noguldījumu dokumentiem termiņš nav konfigurēts. Desmit gadu termiņš attiecas tikai uz kredītlietām.",
+      "period": "Glabāšanas termiņš",
+      "privacy": "Personas dati",
+      "privacyText": "CURP, RFC un dokumenti paliek sistēmās, kurās glabājas lieta. Šis panelis nerāda ne tos, ne pilnu idHash.",
+      "title": "Noguldījumu dokumentu glabāšana",
+      "traceability": "Lietas rādītājs un izsekojamība",
+      "traceabilityText": "Rādītājā ir norādīta katra dokumenta sistēma, ārējais ID un glabātājs. Katra atvēršana sistēmā Mifos X tiek reģistrēta.",
+      "years": "Gadi: {{years}}"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM un Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Konts {{account}} ir aktīvs sistēmā Mifos X",
+      "actionReason": "Nepieciešamās darbības iemesls",
+      "duration": "Ilgums",
+      "lastAction": "Pēdējā darbība",
+      "pending": "Neizpildītās prasības",
+      "started": "Sākts",
+      "title": "Gaita pa posmiem"
+    },
+    "sync": {
+      "crmReadAt": "Pēdējā Twenty CRM sinhronizācija",
+      "mifosReadAt": "Pēdējā nolasīšana no Mifos X",
+      "refreshFailed": "Paneli neizdevās atjaunināt. Šī informācija nolasīta {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Neviennozīmīga saite",
+        "AVAILABLE": "Atjaunināts",
+        "NOT_LINKED": "Nav saistīts",
+        "STALE": "Novecojis",
+        "UNAVAILABLE": "Nav pieejams"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Datums nav pieejams",
+      "empty": "Nav reģistrētu notikumu.",
+      "humanDecision": "Cilvēka lēmums",
+      "onlyMifos": "Twenty CRM notikumi pašlaik netiek rādīti.",
+      "title": "Laika skala"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

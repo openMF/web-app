@@ -35,6 +35,11 @@ import { FixedDepositsAccountAndTemplateResolver } from './common-resolvers/fixe
 import { GeneralTabComponent } from './fixed-deposit-account-view/general-tab/general-tab.component';
 import { NotesTabComponent } from './fixed-deposit-account-view/notes-tab/notes-tab.component';
 import { FixedDepositNotesResolver } from './common-resolvers/fixed-deposit-notes.resolver';
+import { AcquisitionStatusComponent } from 'app/savings/savings-account-view/acquisition-status/acquisition-status.component';
+import {
+  ACQUISITION_BOARD_PERMISSIONS,
+  acquisitionStatusGuard
+} from 'app/savings/savings-account-view/acquisition-status/acquisition-status.guard';
 
 const routes: Routes = [
   {
@@ -83,6 +88,17 @@ const routes: Routes = [
                   title: 'Fixed Deposit Account Interest Rate Chart',
                   breadcrumb: 'labels.heading.Interest Rate Chart',
                   routeParamBreadcrumb: false
+                }
+              },
+              {
+                path: 'acquisition-status',
+                component: AcquisitionStatusComponent,
+                canActivate: [acquisitionStatusGuard],
+                data: {
+                  title: 'Acquisition Status',
+                  breadcrumb: 'Acquisition Status',
+                  routeParamBreadcrumb: false,
+                  permissions: ACQUISITION_BOARD_PERMISSIONS
                 }
               },
               {

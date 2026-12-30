@@ -1218,7 +1218,8 @@
     "errors": {
       "forbidden": "Huna ruhusa ya kuona hali hii ya upataji.",
       "notFound": "Hali ya upataji haikupatikana kwa akaunti hii.",
-      "generic": "Imeshindikana kupakia hali ya upataji. Tafadhali jaribu tena."
+      "generic": "Imeshindikana kupakia hali ya upataji. Tafadhali jaribu tena.",
+      "mismatch": "Akaunti hii si ya mteja aliyechaguliwa."
     },
     "stages": {
       "ONBOARDING": "Usajili wa kibiashara / Uandikishaji",
@@ -1290,6 +1291,218 @@
       "CLOSED": "Imefungwa",
       "PRE_MATURE_CLOSURE": "Imefungwa mapema",
       "MATURED": "Imekomaa"
+    },
+    "accessLog": {
+      "description": "Mapitio ya hivi karibuni yaliyofanywa katika Mifos X, pamoja na hili. Mapitio yaliyofanywa katika mifumo mingine hayaorodheshwi.",
+      "title": "Historia ya mapitio ya faili"
+    },
+    "actionRequired": "Hatua inahitajika",
+    "aging": {
+      "orange": "Siku 6–10",
+      "red": "Zaidi ya siku 10",
+      "rule": "Hakuna mteja mtarajiwa anayepaswa kukaa bila kuhudumiwa kwa zaidi ya siku 10.",
+      "title": "Siku bila hatua",
+      "yellow": "Siku 1–5"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Fursa kadhaa za Twenty CRM zimeunganishwa na akaunti hii. Hakuna inayoonyeshwa hadi muunganisho urekebishwe.",
+        "title": "Zaidi ya Fursa moja imeunganishwa"
+      },
+      "blocked": {
+        "message": "Akaunti ilikataliwa, iliondolewa au ilifungwa katika Mifos X."
+      },
+      "lost": {
+        "message": "Twenty CRM iliweka Fursa kuwa Imepotea, kwa hivyo hatua zilizobaki zimeghairiwa.",
+        "title": "Fursa imepotea"
+      },
+      "notLinked": {
+        "message": "Hakuna Fursa ya Twenty CRM iliyounganishwa na akaunti hii, kwa hivyo taarifa za Mifos X pekee ndizo zinazoonyeshwa.",
+        "title": "Hakuna Fursa iliyounganishwa"
+      },
+      "operating": {
+        "message": "Iliamilishwa tarehe {{activated}}. Amana ya kwanza tarehe {{deposit}}.",
+        "title": "Akaunti inatumika na inafanya kazi"
+      },
+      "overdue": {
+        "message": "Siku {{days}} bila hatua katika hatua ya {{stage}}. Kikomo ni siku 10.",
+        "title": "Imechelewa"
+      },
+      "pendingActivation": {
+        "message": "Fursa Imeshinda, lakini akaunti haijaamilishwa katika Mifos X.",
+        "title": "Inasubiri kuamilishwa"
+      },
+      "stale": {
+        "message": "Usawazishaji wa mwisho una zaidi ya dakika moja, kwa hivyo hatua za CRM hazionyeshwi. Taarifa za akaunti zinatoka Mifos X.",
+        "title": "Taarifa za Twenty CRM zimepitwa na wakati"
+      },
+      "unavailable": {
+        "message": "Hatua za CRM haziwezi kuthibitishwa kwa sasa. Taarifa za akaunti zinatoka Mifos X.",
+        "title": "Twenty CRM haipatikani"
+      },
+      "unknownState": {
+        "message": "Twenty CRM iliripoti hali ambayo dashibodi hii haiitambui, kwa hivyo hatua za CRM hazijathibitishwa.",
+        "title": "Hali ya CRM haijulikani"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Ukaguzi wa uzingatiaji",
+      "CONFIRMATION": "Uthibitisho",
+      "DATA_CAPTURED": "Taarifa zimekusanywa",
+      "HUMAN_REVIEW": "Ukaguzi wa mhusika",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Nyaraka za utambulisho na za kodi",
+      "LOST": "Haikufanikiwa",
+      "NEW": "Mpya",
+      "PROPOSAL": "Pendekezo",
+      "UNDER_VERIFICATION": "Inathibitishwa",
+      "VERIFIED": "Imethibitishwa",
+      "WON": "Imefanikiwa"
+    },
+    "daysWithoutAction": "Siku bila hatua: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Akaunti na miamala",
+      "BANK_STATEMENTS": "Taarifa za benki",
+      "IDENTIFICATION": "Kitambulisho rasmi",
+      "INTERNAL_CONTROL_APPROVAL": "Idhini ya udhibiti wa ndani",
+      "PROOF_OF_ADDRESS": "Uthibitisho wa anwani (usiozidi miezi 3)",
+      "SIGNED_CONTRACT": "Mkataba wa akaunti uliosainiwa",
+      "TAX_CERTIFICATE": "Cheti cha hali ya kodi"
+    },
+    "duration": {
+      "days": "siku {{days}} saa {{hours}}",
+      "hours": "saa {{hours}} dakika {{minutes}}",
+      "sameDay": "Siku hiyo hiyo",
+      "short": "Siku {{days}}",
+      "wholeDays": "Siku {{days}}"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Akaunti imeamilishwa",
+      "APPROVAL": "Idhini ya usajili",
+      "DOCUMENTS_RECEIVED": "Nyaraka zimepokelewa",
+      "DOCUMENT_VALIDATED": "Waraka umethibitishwa",
+      "OFFER_ACCEPTED": "Ofa imekubaliwa"
+    },
+    "fileIndex": {
+      "complete": "Imekamilika",
+      "custodian": "Mhifadhi",
+      "description": "Mahali kila hati inapohifadhiwa na anayewajibika. Maudhui ya hati, CURP, RFC na idHash kamili havionyeshwi.",
+      "document": "Hati",
+      "error": "Imeshindwa kupakia faharasa ya faili. Ifunge kisha uifungue tena.",
+      "externalId": "Kitambulisho cha nje",
+      "hide": "Ficha faharasa ya faili",
+      "indexedCount": "Hati zinazohitajika hadi sasa: {{required}}. Zilizoorodheshwa: {{indexed}}.",
+      "loading": "Inapakia faharasa ya faili",
+      "missingItems": "Zinazokosekana: {{count}}",
+      "noneRequired": "Hakuna hati zinazohitajika bado.",
+      "status": "Hali",
+      "statuses": {
+        "INDEXED": "Imeorodheshwa",
+        "MISSING": "Inakosekana"
+      },
+      "system": "Mfumo",
+      "systems": {
+        "CREDIT_BUREAU": "Ofisi ya mikopo",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Hazina",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Faharasa ya faili",
+      "unavailable": "Faharasa ya faili haipatikani kwa sasa.",
+      "view": "Tazama faharasa ya faili"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Uamilishaji",
+      "APPROVAL": "Uidhinishaji / Udhibiti wa ndani",
+      "COMPLIANCE": "Faili",
+      "DEPOSIT": "Amana ya kwanza",
+      "ONBOARDING": "Usajili wa kibiashara",
+      "WITHDRAWAL": "Utoaji"
+    },
+    "legacyNotice": "Seva hii haitumii toleo la 1.3 la dashibodi hii. Safari inaonyesha tu kile ambacho Mifos X ilirekodi na haikuthibitishwa na Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Taasisi ya kisheria",
+      "PERSON": "Mtu binafsi"
+    },
+    "operations": {
+      "balance": "Salio {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Uhamisho kati ya akaunti",
+        "TELLER": "Dirisha la fedha"
+      },
+      "deposits": "Amana ({{count}})",
+      "empty": "Hakuna amana wala utoaji uliorekodiwa.",
+      "firstWithdrawal": "Utoaji wa kwanza",
+      "registrationToDeposit": "Kutoka usajili hadi amana ya kwanza",
+      "title": "Shughuli za akaunti katika Mifos X",
+      "viewAll": "Tazama miamala yote",
+      "withdrawals": "Utoaji ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Kitambulisho cha ombi",
+      "availableBalance": "Salio linalopatikana",
+      "balance": "Salio la sasa",
+      "branch": "Tawi",
+      "executive": "Afisa biashara",
+      "idHash": "idHash ya mteja",
+      "legalForm": "Muundo wa kisheria",
+      "originatingCredit": "Inatokana na ombi la mkopo lililosimamishwa {{id}}",
+      "title": "Ombi na akaunti"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Haihitajiki bado",
+      "OPTIONAL": "Si lazima",
+      "PENDING_VALIDATION": "Inasubiri kuthibitishwa",
+      "VALIDATED": "Imethibitishwa"
+    },
+    "requirementsPanel": {
+      "entity": "Taasisi ya kisheria: taarifa za benki za miezi 3 iliyopita ni za lazima.",
+      "person": "Mtu binafsi: taarifa za benki si za lazima.",
+      "title": "Mahitaji ya kuthibitisha faili",
+      "unknown": "Muundo wa kisheria wa mteja haujarekodiwa, kwa hivyo haijulikani kama taarifa za benki zinahitajika."
+    },
+    "retention": {
+      "notConfigured": "Hakuna muda uliowekwa kwa nyaraka za amana. Muda wa miaka kumi unatumika kwa faili za mikopo pekee.",
+      "period": "Muda wa kuhifadhi",
+      "privacy": "Data binafsi",
+      "privacyText": "CURP, RFC na nyaraka hubaki katika mifumo inayohifadhi faili. Dashibodi hii haivionyeshi, wala idHash kamili.",
+      "title": "Uhifadhi wa nyaraka za amana",
+      "traceability": "Faharasa ya faili na ufuatiliaji",
+      "traceabilityText": "Faharasa inarekodi mfumo, kitambulisho cha nje na mtunzaji wa kila waraka. Kila inapofunguliwa katika Mifos X, ufikiaji hurekodiwa.",
+      "years": "Miaka {{years}}"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM na Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Akaunti {{account}} inatumika katika Mifos X",
+      "actionReason": "Sababu ya hatua inayohitajika",
+      "duration": "Muda",
+      "lastAction": "Hatua ya mwisho",
+      "pending": "Mahitaji ambayo hayajatimizwa",
+      "started": "Imeanza",
+      "title": "Safari kwa hatua"
+    },
+    "sync": {
+      "crmReadAt": "Usawazishaji wa mwisho wa Twenty CRM",
+      "mifosReadAt": "Usomaji wa mwisho wa Mifos X",
+      "refreshFailed": "Dashibodi haikuweza kusasishwa. Taarifa hizi zilisomwa tarehe {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Muunganisho wenye utata",
+        "AVAILABLE": "Imesasishwa",
+        "NOT_LINKED": "Haijaunganishwa",
+        "STALE": "Imepitwa na wakati",
+        "UNAVAILABLE": "Haipatikani"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Tarehe haipatikani",
+      "empty": "Hakuna matukio yaliyorekodiwa.",
+      "humanDecision": "Uamuzi wa binadamu",
+      "onlyMifos": "Matukio ya Twenty CRM hayaonyeshwi kwa sasa.",
+      "title": "Mfuatano wa matukio"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

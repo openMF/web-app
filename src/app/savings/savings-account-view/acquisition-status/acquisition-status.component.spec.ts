@@ -14,9 +14,10 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRouteSnapshot, RouterOutlet, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable, Subject, finalize, of, throwError } from 'rxjs';
+import { Observable, Subject, defer, finalize, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import azAz from 'assets/translations/az-AZ.json';
 import csCs from 'assets/translations/cs-CS.json';
@@ -34,6 +35,13 @@ import ptPt from 'assets/translations/pt-PT.json';
 import swSw from 'assets/translations/sw-SW.json';
 import { AcquisitionBoard, AcquisitionStage, AcquisitionStageCode } from '../../models/acquisition-board.model';
 import { SavingsService } from '../../savings.service';
+import {
+  boardOf,
+  completedDashboard,
+  pendingDashboard,
+  pendingFileIndex,
+  withoutCrm
+} from './acquisition-dashboard.fixtures';
 import { AcquisitionStatusComponent } from './acquisition-status.component';
 
 @Component({ selector: 'mifosx-test-account', imports: [RouterOutlet], template: '<router-outlet />' })
@@ -141,10 +149,14 @@ const activeBoard: AcquisitionBoard = {
 describe('AcquisitionStatusComponent', () => {
   let harness: RouterTestingHarness;
   let getAcquisitionBoard: jest.Mock<(clientId: string | number, accountId: string | number) => Observable<unknown>>;
+  let getAcquisitionFileIndex: typeof getAcquisitionBoard;
 
   beforeEach(async () => {
     getAcquisitionBoard = jest.fn<(clientId: string | number, accountId: string | number) => Observable<unknown>>(() =>
       of(board)
+    );
+    getAcquisitionFileIndex = jest.fn<(clientId: string | number, accountId: string | number) => Observable<unknown>>(
+      () => of(pendingFileIndex)
     );
     TestBed.configureTestingModule({
       imports: [
@@ -162,7 +174,8 @@ describe('AcquisitionStatusComponent', () => {
             language: { code: 'en', name: 'en-US' }
           }
         },
-        { provide: SavingsService, useValue: { getAcquisitionBoard } },
+        { provide: SavingsService, useValue: { getAcquisitionBoard, getAcquisitionFileIndex } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         provideRouter([
           {
             path: 'savings-accounts/:savingAccountId',
@@ -174,6 +187,14 @@ describe('AcquisitionStatusComponent', () => {
               { path: 'acquisition-status', component: AcquisitionStatusComponent },
               { path: 'transactions/:id', children: [] }
             ]
+          },
+          {
+            path: 'fixed-deposits-accounts/:id',
+            component: AccountShellComponent,
+            resolve: {
+              fixedDepositsAccountData: (route: ActivatedRouteSnapshot) => accounts[route.paramMap.get('id')]
+            },
+            children: [{ path: 'acquisition-status', component: AcquisitionStatusComponent }]
           }
         ])
       ]
@@ -663,6 +684,292 @@ describe('AcquisitionStatusComponent', () => {
     });
   });
 
+  describe('v1.3 dashboard', () => {
+    const REFRESH = 30_000;
+    let visibility: DocumentVisibilityState;
+
+    beforeEach(() => {
+      visibility = 'visible';
+      jest.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+      jest.useFakeTimers({ doNotFake: [
+          'queueMicrotask',
+          'nextTick',
+          'setImmediate'
+        ] });
+      getAcquisitionBoard.mockImplementation(() => of(boardOf(pendingDashboard)));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    function setVisibility(state: DocumentVisibilityState): void {
+      visibility = state;
+      document.dispatchEvent(new Event('visibilitychange'));
+      harness.detectChanges();
+    }
+
+    function wait(milliseconds: number): void {
+      jest.advanceTimersByTime(milliseconds);
+      harness.detectChanges();
+    }
+
+    function toggleFileIndex(root: HTMLElement): void {
+      (root.querySelector('button.toggle') as HTMLButtonElement).click();
+      harness.detectChanges();
+    }
+
+    it('shows the v1.3 journey when the backend sends it, for savings and fixed deposit accounts', async () => {
+      getAcquisitionBoard.mockImplementation((_, accountId) =>
+        of(boardOf(accountId === '88' ? completedDashboard : pendingDashboard, Number(accountId)))
+      );
+      const savings = await open();
+      expect(savings.querySelector('mifosx-acquisition-dashboard')).not.toBeNull();
+      expect(savings.querySelector('.legacy-notice')).toBeNull();
+      expect(text(savings)).toContain('SOL-26-05031');
+
+      await harness.navigateByUrl('/fixed-deposits-accounts/88/acquisition-status');
+      harness.detectChanges();
+      const deposits = harness.routeNativeElement as HTMLElement;
+      expect(getAcquisitionBoard).toHaveBeenLastCalledWith('90', '88');
+      expect(deposits.querySelector('mifosx-acquisition-dashboard')).not.toBeNull();
+      expect(text(deposits)).toContain('SOL-26-04702');
+      expect(deposits.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('keeps the v1.2 journey for an older plugin and says that it was not verified against the CRM', async () => {
+      getAcquisitionBoard.mockReturnValue(of(board));
+      const root = await open();
+
+      expect(root.querySelector('mifosx-acquisition-dashboard')).toBeNull();
+      expect(root.querySelectorAll('.stage-node')).toHaveLength(6);
+      expect(text(root.querySelector('.legacy-notice'))).toContain('acquisition.legacyNotice');
+    });
+
+    it('refreshes every 30 seconds without reading the file index', async () => {
+      const root = await open();
+      getAcquisitionBoard.mockImplementation(() => of(boardOf(completedDashboard)));
+
+      wait(REFRESH - 1);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(1);
+      wait(1);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(2);
+      expect(text(root)).toContain('SOL-26-04702');
+      wait(3 * REFRESH);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(5);
+      expect(getAcquisitionFileIndex).not.toHaveBeenCalled();
+    });
+
+    it('does not start a refresh while another one is running, and stops when the tab is left', async () => {
+      await open();
+      const slow = new Subject<AcquisitionBoard>();
+      let cancelled = false;
+      getAcquisitionBoard.mockImplementation(() => slow.pipe(finalize(() => (cancelled = true))));
+
+      wait(REFRESH);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(2);
+      wait(REFRESH - 6_000);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(2);
+
+      await harness.navigateByUrl('/savings-accounts/87/transactions/1');
+      expect(cancelled).toBe(true);
+      wait(5 * REFRESH);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(2);
+    });
+
+    it('pauses while the page is hidden and refreshes at once when the user returns', async () => {
+      const root = await open();
+      setVisibility('hidden');
+      wait(10 * REFRESH);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(1);
+
+      setVisibility('visible');
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(2);
+      expect(root.querySelector('mat-spinner')).toBeNull();
+    });
+
+    it('replaces a read that is still running when the user returns, and keeps to one read at a time', async () => {
+      const root = await open();
+      let running = 0;
+      const stuck = new Subject<AcquisitionBoard>();
+      getAcquisitionBoard.mockImplementation(() =>
+        defer(() => {
+          running++;
+          return stuck.pipe(finalize(() => running--));
+        })
+      );
+      wait(REFRESH);
+      setVisibility('hidden');
+      wait(2_000);
+      expect(running).toBe(1);
+
+      setVisibility('visible');
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(3);
+      expect(running).toBe(1);
+
+      setVisibility('hidden');
+      getAcquisitionBoard.mockImplementation(() => of(boardOf(completedDashboard)));
+      setVisibility('visible');
+      expect(running).toBe(0);
+      expect(text(root)).toContain('SOL-26-04702');
+      wait(REFRESH);
+      expect(getAcquisitionBoard).toHaveBeenCalledTimes(5);
+    });
+
+    it('finishes the first read when the page is hidden meanwhile', async () => {
+      const response = new Subject<AcquisitionBoard>();
+      getAcquisitionBoard.mockReturnValue(response);
+      const root = await open();
+      setVisibility('hidden');
+      response.next(boardOf(pendingDashboard));
+      response.complete();
+      harness.detectChanges();
+
+      expect(text(root)).toContain('SOL-26-05031');
+    });
+
+    it.each([
+      500,
+      0
+    ])('keeps the last data after HTTP %s, marks it, and recovers', async (status) => {
+      const root = await open();
+      getAcquisitionBoard.mockImplementation(() => throwError(() => new HttpErrorResponse({ status })));
+      wait(REFRESH);
+      expect(text(root)).toContain('SOL-26-05031');
+      expect(text(root.querySelector('[role="alert"]'))).toContain('acquisition.sync.refreshFailed');
+
+      getAcquisitionBoard.mockImplementation(() => of(boardOf(pendingDashboard)));
+      wait(REFRESH);
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('treats a request without an answer as a failed refresh', async () => {
+      const root = await open();
+      getAcquisitionBoard.mockImplementation(() => new Subject());
+      wait(REFRESH);
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+      wait(25_000);
+      expect(text(root.querySelector('[role="alert"]'))).toContain('acquisition.sync.refreshFailed');
+    });
+
+    it.each([
+      [
+        403,
+        'acquisition.errors.forbidden'
+      ],
+      [
+        404,
+        'acquisition.errors.notFound'
+      ]
+    ])('removes the data when a refresh answers %s', async (status, message) => {
+      const root = await open();
+      toggleFileIndex(root);
+      getAcquisitionBoard.mockImplementation(() => throwError(() => new HttpErrorResponse({ status })));
+      wait(REFRESH);
+
+      expect(text(root)).toContain(message);
+      expect(text(root)).not.toContain('SOL-26-05031');
+      expect(text(root)).not.toContain('did_e81b07c4');
+    });
+
+    it('tells an account of another client apart from a missing permission', async () => {
+      getAcquisitionBoard.mockImplementation(() =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 403,
+              error: {
+                errors: [{ userMessageGlobalisationCode: 'error.msg.acquisition.board.account.client.mismatch' }]
+              }
+            })
+        )
+      );
+      const root = await open();
+
+      expect(text(root.querySelector('[role="alert"]'))).toContain('acquisition.errors.mismatch');
+      expect(root.querySelector('button')).toBeNull();
+    });
+
+    it('never shows the previous account while the next one loads', async () => {
+      const root = await open('87');
+      toggleFileIndex(root);
+      getAcquisitionBoard.mockImplementation(() => new Subject());
+      const next = await open('88');
+
+      expect(text(next)).not.toContain('SOL-26-05031');
+      expect(text(next)).not.toContain('did_e81b07c4');
+      expect(next.querySelector('mat-spinner')).not.toBeNull();
+    });
+
+    describe('file index', () => {
+      it('reads the index once per explicit opening, whatever the refreshes', async () => {
+        const root = await open();
+        toggleFileIndex(root);
+        expect(getAcquisitionFileIndex).toHaveBeenCalledTimes(1);
+        expect(getAcquisitionFileIndex).toHaveBeenCalledWith('90', '87');
+        expect(text(root)).toContain('did_e81b07c4');
+
+        wait(4 * REFRESH);
+        expect(getAcquisitionBoard).toHaveBeenCalledTimes(5);
+        expect(getAcquisitionFileIndex).toHaveBeenCalledTimes(1);
+        expect(text(root)).toContain('did_e81b07c4');
+
+        toggleFileIndex(root);
+        expect(text(root)).not.toContain('did_e81b07c4');
+        expect(getAcquisitionFileIndex).toHaveBeenCalledTimes(1);
+        toggleFileIndex(root);
+        expect(getAcquisitionFileIndex).toHaveBeenCalledTimes(2);
+      });
+
+      it.each([
+        [
+          'another Opportunity',
+          boardOf(completedDashboard)
+        ],
+        [
+          'no confirmed Opportunity',
+          boardOf(withoutCrm('STALE'))
+        ]
+      ])('closes when a refresh brings %s', async (_, refreshed) => {
+        const root = await open();
+        toggleFileIndex(root);
+        getAcquisitionBoard.mockImplementation(() => of(refreshed));
+        wait(REFRESH);
+
+        expect(text(root)).not.toContain('did_e81b07c4');
+        expect(getAcquisitionFileIndex).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not show the index of another Opportunity', async () => {
+        getAcquisitionFileIndex.mockReturnValue(of({ ...pendingFileIndex, applicationId: 'SOL-26-99999' }));
+        const root = await open();
+        toggleFileIndex(root);
+
+        expect(text(root)).not.toContain('did_e81b07c4');
+        expect(text(root)).toContain('acquisition.fileIndex.error');
+      });
+
+      it.each([
+        [
+          403,
+          'acquisition.errors.forbidden'
+        ],
+        [
+          500,
+          'acquisition.fileIndex.error'
+        ]
+      ])('explains HTTP %s and keeps the dashboard', async (status, message) => {
+        getAcquisitionFileIndex.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+        const root = await open();
+        toggleFileIndex(root);
+
+        expect(text(root.querySelector('#acquisition-file-index-details'))).toContain(message);
+        expect(text(root)).toContain('SOL-26-05031');
+      });
+    });
+  });
+
   it('is read-only: a loaded board offers no buttons or form controls', async () => {
     const root = await open();
 
@@ -736,6 +1043,19 @@ describe('AcquisitionStatusComponent', () => {
     it('translates the Spanish catalogs', () => {
       expect(esMx.acquisition.statuses.CURRENT).toBe('En curso');
       expect(esCl.acquisition.requirements.DEPOSIT).toBe('Registrar el primer depósito en la cuenta.');
+    });
+
+    it('uses the terms of the specification in Mexican Spanish', () => {
+      expect(esMx.acquisition.journeyStages).toEqual({
+        ONBOARDING: 'Alta comercial',
+        COMPLIANCE: 'Expediente',
+        APPROVAL: 'Aprobación / Control interno',
+        ACTIVATION: 'Activación',
+        DEPOSIT: 'Primer depósito',
+        WITHDRAWAL: 'Retiro'
+      });
+      expect(esMx.acquisition.fileIndex.title).toBe('Índice del expediente');
+      expect(esMx.acquisition.actionRequired).toBe('Requiere acción');
     });
   });
 });

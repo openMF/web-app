@@ -1,0 +1,373 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let view = journey();
+@let data = dashboard();
+
+@if (refreshFailed()) {
+  <div class="banner tone-orange" role="alert">
+    <mat-icon aria-hidden="true">sync_problem</mat-icon>
+    <p>
+      {{
+        'acquisition.sync.refreshFailed'
+          | translate: { time: readAt() ? (readAt()! | acquisitionMoment) : ('acquisition.notAvailable' | translate) }
+      }}
+    </p>
+  </div>
+}
+
+@if (view.banner; as banner) {
+  <div [class]="'banner tone-' + banner.tone" role="status">
+    <mat-icon aria-hidden="true">{{ banner.icon }}</mat-icon>
+    <div>
+      <p class="banner-title">
+        {{ banner.title | translate: { stage: (banner.stageLabel || '' | translate) } }}
+      </p>
+      @if (banner.detail) {
+        <p>{{ banner.detail }}</p>
+      }
+      @if (banner.days !== null) {
+        <p>
+          {{
+            banner.message
+              | translate
+                : {
+                    stage: (banner.stageLabel || '' | translate),
+                    days: banner.days,
+                    activated: data.account.activatedOn
+                      ? (data.account.activatedOn | acquisitionMoment)
+                      : ('acquisition.notAvailable' | translate),
+                    deposit: data.operations.firstDeposit
+                      ? (data.operations.firstDeposit.occurredAt | acquisitionMoment)
+                      : ('acquisition.notAvailable' | translate)
+                  }
+          }}
+        </p>
+      }
+    </div>
+  </div>
+}
+
+<mat-card role="region" aria-labelledby="acquisition-overview-title">
+  <mat-card-content>
+    <div class="panel-header">
+      <h3 id="acquisition-overview-title">{{ 'acquisition.overview.title' | translate }}</h3>
+      <span [class]="'status-chip tone-' + view.crmChip.tone">
+        <mat-icon aria-hidden="true">{{ view.crmChip.icon }}</mat-icon>
+        {{ 'acquisition.sources.TWENTY_CRM' | translate }}: {{ view.crmChip.label | translate }}
+      </span>
+    </div>
+    @if (data.originatingCreditApplicationId; as credit) {
+      <p class="origin">
+        <mat-icon aria-hidden="true">link</mat-icon>
+        {{ 'acquisition.overview.originatingCredit' | translate: { id: credit } }}
+      </p>
+    }
+    <dl class="facts">
+      <div>
+        <dt>{{ 'acquisition.overview.applicationId' | translate }}</dt>
+        <dd>{{ data.applicationId || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.overview.idHash' | translate }}</dt>
+        <dd>{{ data.maskedIdHash || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.fields.accountStatus' | translate }}</dt>
+        <dd>{{ view.accountStatusLabel | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.overview.legalForm' | translate }}</dt>
+        <dd>{{ view.legalFormLabel | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.overview.branch' | translate }}</dt>
+        <dd>{{ data.account.branch || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.overview.executive' | translate }}</dt>
+        <dd>{{ data.account.assignedExecutive || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.overview.balance' | translate }}</dt>
+        <dd class="amount">{{ view.balance || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.overview.availableBalance' | translate }}</dt>
+        <dd class="amount">{{ view.availableBalance || ('acquisition.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.sync.crmReadAt' | translate }}</dt>
+        <dd>
+          @if (data.sourceObservedAt; as observedAt) {
+            <time [attr.datetime]="observedAt">{{ observedAt | acquisitionMoment }}</time>
+          } @else {
+            {{ 'acquisition.notAvailable' | translate }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'acquisition.sync.mifosReadAt' | translate }}</dt>
+        <dd>
+          @if (readAt(); as time) {
+            <time [attr.datetime]="time">{{ time | acquisitionMoment }}</time>
+          } @else {
+            {{ 'acquisition.notAvailable' | translate }}
+          }
+        </dd>
+      </div>
+    </dl>
+  </mat-card-content>
+</mat-card>
+
+<mat-card role="region" aria-labelledby="acquisition-journey-title">
+  <mat-card-content class="journey-content">
+    <div class="panel-header">
+      <h3 id="acquisition-journey-title">{{ 'acquisition.journey' | translate }}</h3>
+      <span>
+        {{ 'acquisition.summary.completedCount' | translate: { completed: view.completedCount, total: totalStages } }}
+      </span>
+    </div>
+    <ol class="track" role="list" aria-labelledby="acquisition-journey-title">
+      @for (stage of view.stages; track stage.code) {
+        <li
+          [attr.data-stage]="stage.code"
+          [attr.data-status]="stage.data?.status"
+          [attr.data-tone]="stage.markerTone"
+          [attr.aria-current]="stage.current ? 'step' : null"
+          [class.connected]="stage.completed"
+        >
+          <span
+            [class]="'marker tone-' + stage.markerTone"
+            [class.filled]="stage.completed || stage.current"
+            aria-hidden="true"
+          >
+            @if (stage.completed) {
+              <mat-icon>check</mat-icon>
+            } @else if (stage.days) {
+              {{ 'acquisition.duration.short' | translate: { days: stage.days } }}
+            } @else if (stage.chip.tone === 'blocked' || stage.data?.status === 'UNAVAILABLE') {
+              <mat-icon>{{ stage.chip.icon }}</mat-icon>
+            } @else {
+              {{ stage.number }}
+            }
+          </span>
+          <span class="track-text">
+            <span class="track-label">{{ stage.label | translate }}</span>
+            <span class="track-status">{{ stage.chip.label | translate }}</span>
+          </span>
+        </li>
+      }
+    </ol>
+    <div class="legend">
+      <ul role="list" [attr.aria-label]="'acquisition.aging.title' | translate">
+        @for (item of agingLegend; track item.tone) {
+          <li>
+            <span [class]="'dot tone-' + item.tone" aria-hidden="true"></span>
+            {{ item.label | translate }}
+          </li>
+        }
+      </ul>
+      <p>{{ 'acquisition.aging.rule' | translate }}</p>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<div class="columns">
+  <div class="column">
+    <mat-card role="region" aria-labelledby="acquisition-details-title">
+      <mat-card-content>
+        <h3 id="acquisition-details-title">{{ 'acquisition.stageDetails.title' | translate }}</h3>
+        <ol class="stages" role="list">
+          @for (stage of view.stages; track stage.code) {
+            <li [attr.data-details]="stage.code" [class]="stage.current ? 'current tone-' + stage.markerTone : ''">
+              <div class="stage-heading">
+                <h4>{{ stage.number }}. {{ stage.label | translate }}</h4>
+                <span [class]="'status-chip tone-' + stage.chip.tone">
+                  <mat-icon aria-hidden="true">{{ stage.chip.icon }}</mat-icon>
+                  {{ stage.chip.label | translate }}
+                </span>
+              </div>
+              <p class="stage-origin">
+                <span class="source-chip">{{ stage.sourceLabel | translate }}</span>
+                @if (stage.crmStateLabel && stage.crmStateLabel !== stage.chip.label) {
+                  <span>{{ stage.crmStateLabel | translate }}</span>
+                }
+                @for (part of stage.responsible; track $index) {
+                  <span>{{ part }}</span>
+                }
+                @if (stage.transactionAmount) {
+                  <strong>{{ stage.transactionAmount }}</strong>
+                }
+              </p>
+
+              @if (stage.data; as details) {
+                @if (stage.showDates) {
+                  <dl class="stage-facts">
+                    <div>
+                      <dt>{{ 'acquisition.stageDetails.started' | translate }}</dt>
+                      <dd>
+                        @if (details.enteredAt) {
+                          <time [attr.datetime]="details.enteredAt">{{ details.enteredAt | acquisitionMoment }}</time>
+                        } @else {
+                          {{ 'acquisition.notAvailable' | translate }}
+                        }
+                      </dd>
+                    </div>
+                    @if (stage.completed) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.completedOn' | translate }}</dt>
+                        <dd>
+                          @if (details.completedAt) {
+                            <time [attr.datetime]="details.completedAt">{{
+                              details.completedAt | acquisitionMoment
+                            }}</time>
+                          } @else {
+                            {{ 'acquisition.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'acquisition.stageDetails.duration' | translate }}</dt>
+                        <dd>
+                          @if (stage.duration; as length) {
+                            {{ length.label | translate: length.values }}
+                          } @else {
+                            {{ 'acquisition.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                    } @else {
+                      <div>
+                        <dt>{{ 'acquisition.stageDetails.lastAction' | translate }}</dt>
+                        <dd>
+                          @if (details.lastActionAt) {
+                            <time [attr.datetime]="details.lastActionAt">{{
+                              details.lastActionAt | acquisitionMoment
+                            }}</time>
+                          } @else {
+                            {{ 'acquisition.notAvailable' | translate }}
+                          }
+                          @if (details.lastAction) {
+                            · {{ details.lastAction }}
+                          }
+                        </dd>
+                      </div>
+                      @if (stage.current && (stage.days !== null || stage.lastActionUnknown)) {
+                        <div>
+                          <dt>{{ 'acquisition.aging.title' | translate }}</dt>
+                          <dd data-aging>{{ stage.days ?? ('acquisition.notAvailable' | translate) }}</dd>
+                        </div>
+                      }
+                    }
+                  </dl>
+                }
+                @if (stage.code === 'ACTIVATION' && stage.completed && details.sourceReference) {
+                  <p class="stage-note">
+                    {{ 'acquisition.stageDetails.accountActivated' | translate: { account: details.sourceReference } }}
+                  </p>
+                }
+                @if (details.actionRequiredReason) {
+                  <p class="stage-note">
+                    <strong>{{ 'acquisition.stageDetails.actionReason' | translate }}:</strong>
+                    {{ details.actionRequiredReason }}
+                  </p>
+                }
+                @if (details.pendingRequirements?.length) {
+                  <div class="stage-note">
+                    <strong>{{ 'acquisition.stageDetails.pending' | translate }}:</strong>
+                    <ul>
+                      @for (requirement of details.pendingRequirements; track $index) {
+                        <li>{{ requirement }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              }
+            </li>
+          }
+        </ol>
+      </mat-card-content>
+    </mat-card>
+
+    <mifosx-acquisition-operations [operations]="data.operations"></mifosx-acquisition-operations>
+
+    <mifosx-acquisition-file-index
+      [summary]="data.fileIndexSummary"
+      [view]="fileIndex()"
+      (toggled)="fileIndexToggled.emit($event)"
+    ></mifosx-acquisition-file-index>
+  </div>
+
+  <div class="column">
+    <mat-card role="region" aria-labelledby="acquisition-requirements-title">
+      <mat-card-content>
+        <h3 id="acquisition-requirements-title">{{ 'acquisition.requirementsPanel.title' | translate }}</h3>
+        <p class="panel-note">{{ view.requirementsNote | translate }}</p>
+        <ul class="requirements" role="list">
+          @for (requirement of view.requirements; track requirement.document) {
+            <li [attr.data-requirement]="requirement.document">
+              <div>
+                <p class="requirement-title">{{ requirement.label | translate }}</p>
+                @if (requirement.validatedAt) {
+                  <p class="panel-note">
+                    <time [attr.datetime]="requirement.validatedAt">{{
+                      requirement.validatedAt | acquisitionMoment
+                    }}</time>
+                  </p>
+                }
+                @if (requirement.reason) {
+                  <p class="panel-note">{{ requirement.reason }}</p>
+                }
+              </div>
+              <span [class]="'status-chip tone-' + requirement.chip.tone">
+                <mat-icon aria-hidden="true">{{ requirement.chip.icon }}</mat-icon>
+                {{ requirement.chip.label | translate }}
+              </span>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+
+    <mifosx-acquisition-timeline
+      [events]="data.timeline"
+      [currencyCode]="data.operations.currencyCode"
+      [crmAvailable]="data.sourceStatus === 'AVAILABLE'"
+    ></mifosx-acquisition-timeline>
+
+    <mat-card role="region" aria-labelledby="acquisition-retention-title">
+      <mat-card-content>
+        <h3 id="acquisition-retention-title">{{ 'acquisition.retention.title' | translate }}</h3>
+        <dl class="retention">
+          <div>
+            <dt>{{ 'acquisition.retention.period' | translate }}</dt>
+            <dd>
+              @if (data.retention.periodYears) {
+                {{ 'acquisition.retention.years' | translate: { years: data.retention.periodYears } }}
+                @if (data.retention.policyReference) {
+                  · {{ data.retention.policyReference }}
+                }
+              } @else {
+                {{ 'acquisition.retention.notConfigured' | translate }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'acquisition.retention.traceability' | translate }}</dt>
+            <dd>{{ 'acquisition.retention.traceabilityText' | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'acquisition.retention.privacy' | translate }}</dt>
+            <dd>{{ 'acquisition.retention.privacyText' | translate }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
