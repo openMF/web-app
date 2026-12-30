@@ -52,7 +52,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!loanInterestForm.valid"
+            [disabled]="!loanInterestForm.valid || isSubmitting"
             *mifosxHasPermission="'WAIVEINTERESTPORTION_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
