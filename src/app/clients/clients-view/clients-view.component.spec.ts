@@ -123,7 +123,7 @@ describe('ClientsViewComponent Actions menu', () => {
 
     const items = openMenu();
 
-    expect(items.has('labels.buttons.Transfer Client')).toBe(true);
+    expect(items.has(status === 'Closed' ? 'labels.buttons.Reactivate' : 'labels.buttons.Close')).toBe(true);
     expect(items.has('labels.buttons.Undo Withdrawal')).toBe(false);
   });
 
@@ -132,7 +132,7 @@ describe('ClientsViewComponent Actions menu', () => {
 
     const items = openMenu();
 
-    expect(items.has('labels.buttons.Transfer Client')).toBe(true);
+    expect(items.has('labels.buttons.Close')).toBe(true);
     expect(items.has('labels.buttons.Undo Withdrawal')).toBe(false);
   });
 
