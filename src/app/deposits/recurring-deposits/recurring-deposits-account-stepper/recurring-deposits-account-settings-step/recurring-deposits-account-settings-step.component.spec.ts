@@ -116,4 +116,29 @@ describe('RecurringDepositsAccountSettingsStepComponent', () => {
 
     expect(component.recurringDepositAccountSettings.mandatoryRecommendedDepositAmount).toBe(50.25);
   });
+
+  it('ticks the group or center meeting box for a saved account that follows the meeting', () => {
+    const component = createComponent(false);
+    component.recurringDepositsAccountTemplate = { ...accountTemplate, isCalendarInherited: true };
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.isCalendarInherited).toBe(true);
+    // The meeting sets these, so an empty one must not keep the user from saving.
+    expect(component.recurringDepositAccountSettingsForm.get('expectedFirstDepositOnDate')).toBeNull();
+    expect(component.recurringDepositAccountSettingsForm.get('recurringFrequency')).toBeNull();
+    expect(component.recurringDepositAccountSettingsForm.get('recurringFrequencyType')).toBeNull();
+  });
+
+  it('keeps the group or center meeting box ticked when another product is chosen for a new account', () => {
+    const component = createComponent(true);
+    component.recurringDepositAccountSettingsForm.patchValue({ isCalendarInherited: true });
+    component.recurringDepositsAccountProductTemplate = { ...productTerms, isCalendarInherited: false };
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.isCalendarInherited).toBe(true);
+  });
+
+  it('starts a new account with the group or center meeting box off', () => {
+    expect(createComponent(true).recurringDepositAccountSettings.isCalendarInherited).toBe(false);
+  });
 });

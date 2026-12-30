@@ -126,10 +126,10 @@
 
   <div class="layout-row flex-100">
     <span class="flex-40">{{ 'labels.inputs.Deposit Frequency Same as Group/Center meeting' | translate }}:</span>
-    <span class="flex-60">{{ recurringDepositsAccountProductTemplate.isCalendarInherited | yesNo }}</span>
+    <span class="flex-60">{{ recurringDepositAccountData.isCalendarInherited | yesNo }}</span>
   </div>
 
-  <ng-container *ngIf="!recurringDepositsAccountProductTemplate.isCalendarInherited">
+  <ng-container *ngIf="!recurringDepositAccountData.isCalendarInherited">
     <div class="layout-row flex-100">
       <span class="flex-40">{{ 'labels.inputs.Deposit Start Date' | translate }}:</span>
       <span class="flex-60">{{ recurringDepositAccountData.expectedFirstDepositOnDate | dateFormat }}</span>

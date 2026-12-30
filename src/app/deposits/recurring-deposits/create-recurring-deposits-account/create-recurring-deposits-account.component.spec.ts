@@ -8,6 +8,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { of } from 'rxjs';
@@ -40,5 +41,34 @@ describe('CreateRecurringDepositsAccountComponent', () => {
 
     component.setTemplate({ depositProductId: 22 });
     expect(component.recurringDepositAccountFormValid).toBe(true);
+  });
+
+  it.each([
+    true,
+    false
+  ])('sends whether the deposits follow the group or center meeting: %s', (isCalendarInherited: boolean) => {
+    const createRecurringDepositAccount = jest.fn((_account: Record<string, unknown>) => of({ resourceId: 5 }));
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({ recurringDepositsAccountTemplate: { clientId: 12 } }) }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: RecurringDepositsService, useValue: { createRecurringDepositAccount } },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: Dates, useValue: { formatDate: (): null => null } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateRecurringDepositsAccountComponent());
+    component.recurringDepositsAccountDetailsStep = { recurringDepositAccountDetails: { productId: 22 } } as any;
+    component.recurringDepositAccountTermsStep = { recurringDepositAccountTerms: {} } as any;
+    component.recurringDepositAccountSettingsStep = { recurringDepositAccountSettings: { isCalendarInherited } } as any;
+    component.recurringDepositAccountChargesStep = { recurringDepositAccountCharges: { charges: [] } } as any;
+
+    component.submit();
+
+    expect(createRecurringDepositAccount.mock.calls[0][0]['isCalendarInherited']).toBe(isCalendarInherited);
   });
 });

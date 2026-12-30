@@ -126,6 +126,12 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
           ? recurringDepositsAccount.recurringFrequencyType.id
           : ''
       });
+      // The product has no meeting, so choosing one keeps what the user ticked for a new account
+      if (!this.isNew) {
+        this.recurringDepositAccountSettingsForm.patchValue({
+          isCalendarInherited: !!recurringDepositsAccount.isCalendarInherited
+        });
+      }
       // The page shows the tax box when there is a tax group, even if the tax is off
       if (recurringDepositsAccount.taxGroup) {
         this.recurringDepositAccountSettingsForm.addControl('withHoldTax', new UntypedFormControl(false));
@@ -187,7 +193,7 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
         '',
         Validators.required
       ],
-      isCalendarInherited: [''],
+      isCalendarInherited: [false],
       expectedFirstDepositOnDate: [''],
       recurringFrequency: [
         '',
