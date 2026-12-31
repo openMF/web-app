@@ -1,0 +1,68 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="summary-row">
+  <span>{{ 'labels.inputs.Current Balance' | translate }}</span>
+  <span class="summary-amount">{{ currentBalance() | currency: currencyCode() : 'symbol-narrow' : digits() }}</span>
+</div>
+@if (onHold()) {
+  <div class="summary-row">
+    <span>{{ 'labels.inputs.On Hold Funds' | translate }}</span>
+    <span class="summary-amount">{{ amountOnHold() | currency: currencyCode() : 'symbol-narrow' : digits() }}</span>
+  </div>
+}
+@if (account().allowOverdraft) {
+  <div class="summary-row">
+    <span>{{ 'labels.inputs.Overdraft Limit' | translate }}</span>
+    <span class="summary-amount">{{
+      account().overdraftLimit ?? 0 | currency: currencyCode() : 'symbol-narrow' : digits()
+    }}</span>
+  </div>
+}
+<div class="summary-row">
+  <span>{{ 'labels.inputs.Forced Withdrawal Limit' | translate }}</span>
+  <span class="summary-amount">{{ limit() | currency: currencyCode() : 'symbol-narrow' : digits() }}</span>
+</div>
+@if (mostAllowed() !== undefined) {
+  <div class="summary-row">
+    <span>{{ 'labels.inputs.Most You Can Withdraw' | translate }}</span>
+    <span class="summary-amount">{{ mostAllowed() | currency: currencyCode() : 'symbol-narrow' : digits() }}</span>
+  </div>
+}
+<div class="summary-row summary-result">
+  <span>{{ 'labels.inputs.Balance After Withdrawal' | translate }}</span>
+  <span class="summary-amount" [class.negative]="balanceAfter() < 0">{{
+    balanceAfter() | currency: currencyCode() : 'symbol-narrow' : digits()
+  }}</span>
+</div>
+
+@if (onHold()) {
+  <p class="summary-note">{{ 'labels.text.Forced withdrawal with amount on hold' | translate }}</p>
+}
+@if (withdrawalFee()) {
+  <p class="summary-note">{{ 'labels.text.Forced withdrawal fee on top' | translate }}</p>
+}
+<div aria-live="polite">
+  @if (pastLimit()) {
+    <p class="summary-message past-limit">
+      <fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon>
+      <span>{{
+        'labels.text.Forced withdrawal past the limit'
+          | translate: { amount: (mostAllowed() | currency: currencyCode() : 'symbol-narrow' : digits()) }
+      }}</span>
+    </p>
+  } @else if (belowZero()) {
+    <p class="summary-message below-zero">
+      <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+      <span>{{
+        'labels.text.Forced withdrawal below zero'
+          | translate: { balance: (balanceAfter() | currency: currencyCode() : 'symbol-narrow' : digits()) }
+      }}</span>
+    </p>
+  }
+</div>

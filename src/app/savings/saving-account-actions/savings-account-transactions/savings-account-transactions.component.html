@@ -13,6 +13,11 @@
         {{ 'labels.heading.Withdraw Money From Saving Account' | translate }}
       </mat-card-title>
     }
+    @if (transactionType.forceWithdrawal) {
+      <mat-card-title class="form-heading">
+        {{ 'labels.heading.Force Withdrawal From Savings Account' | translate }}
+      </mat-card-title>
+    }
     @if (transactionType.deposit) {
       <mat-card-title class="form-heading">
         {{ 'labels.heading.Deposit Money To Saving Account' | translate }}
@@ -58,6 +63,19 @@
                 [minVal]="minimumTransactionAmount"
               >
               </mifosx-input-amount>
+
+              @if (forceWithdrawal; as forced) {
+                <mifosx-force-withdrawal-summary
+                  [account]="forced.account"
+                  [limit]="forced.setting.limit"
+                  [amount]="savingAccountTransactionForm.controls.transactionAmount.value"
+                ></mifosx-force-withdrawal-summary>
+                @if (hasUnconfirmedWithdrawal) {
+                  <p role="alert" class="unconfirmed">
+                    {{ 'labels.text.Forced withdrawal not confirmed' | translate }}
+                  </p>
+                }
+              }
 
               <mat-form-field>
                 <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
@@ -163,13 +181,15 @@
                 <span class="detail-label">{{ 'labels.inputs.Transaction Amount' | translate }}</span>
                 <span class="detail-value">
                   {{ currency?.displaySymbol || '' }}
-                  {{ savingAccountTransactionForm.value.transactionAmount | number: '1.2-2' }}
+                  {{ savingAccountTransactionForm.value.transactionAmount | number: amountDigits }}
                 </span>
               </div>
 
               <div class="detail-row">
                 <span class="detail-label">{{ 'labels.inputs.Payment Type' | translate }}</span>
-                <span class="detail-value">{{ getPaymentTypeName() }}</span>
+                <span class="detail-value">{{
+                  getPaymentTypeName(savingAccountTransactionForm.value.paymentTypeId)
+                }}</span>
               </div>
 
               @if (addPaymentDetailsFlag && savingAccountTransactionForm.value.accountNumber) {
@@ -215,6 +235,20 @@
               }
             </div>
 
+            @if (forceWithdrawal; as forced) {
+              <mifosx-force-withdrawal-summary
+                [account]="forced.account"
+                [limit]="forced.setting.limit"
+                [amount]="savingAccountTransactionForm.controls.transactionAmount.value"
+              ></mifosx-force-withdrawal-summary>
+              @if (refusalMessage) {
+                <p role="alert" class="refusal">{{ refusalMessage }}</p>
+              }
+              @if (hasUnconfirmedWithdrawal) {
+                <p role="alert" class="unconfirmed">{{ 'labels.text.Forced withdrawal not confirmed' | translate }}</p>
+              }
+            }
+
             <mat-card-actions class="layout-row layout-xs-column layout-align-center gap-5px">
               <button type="button" mat-raised-button (click)="goBack()">
                 {{ 'labels.buttons.Cancel' | translate }}
@@ -223,7 +257,7 @@
                 type="button"
                 mat-raised-button
                 color="primary"
-                [disabled]="isSubmitting"
+                [disabled]="isSubmitting || !!transactionResponse"
                 (click)="confirmTransaction()"
               >
                 @if (isSubmitting) {
@@ -261,15 +295,18 @@
                 <div class="detail-row">
                   <span class="detail-label">{{ 'labels.inputs.Transaction Type' | translate }}</span>
                   <span class="detail-value">{{
-                    (transactionType.withdrawal ? 'labels.catalogs.Withdrawal' : 'labels.catalogs.Deposit') | translate
+                    (transactionType.forceWithdrawal
+                      ? 'labels.menus.Force Withdrawal'
+                      : transactionType.withdrawal
+                        ? 'labels.catalogs.Withdrawal'
+                        : 'labels.catalogs.Deposit'
+                    ) | translate
                   }}</span>
                 </div>
 
                 <div class="detail-row">
                   <span class="detail-label">{{ 'labels.inputs.Transaction Date' | translate }}</span>
-                  <span class="detail-value">{{
-                    savingAccountTransactionForm.value.transactionDate | date: 'dd MMMM yyyy'
-                  }}</span>
+                  <span class="detail-value">{{ submittedValues.transactionDate | date: 'dd MMMM yyyy' }}</span>
                 </div>
 
                 <div class="detail-row">
@@ -282,21 +319,20 @@
                 <div class="detail-row highlight">
                   <span class="detail-label">{{ 'labels.inputs.Amount' | translate }}</span>
                   <span class="detail-value amount">
-                    {{ currency?.displaySymbol || ''
-                    }}{{ savingAccountTransactionForm.value.transactionAmount | number: '1.2-2' }}
+                    {{ currency?.displaySymbol || '' }}{{ submittedValues.transactionAmount | number: amountDigits }}
                   </span>
                 </div>
 
-                @if (savingAccountTransactionForm.value.note) {
+                @if (submittedValues.note) {
                   <div class="detail-row">
                     <span class="detail-label">{{ 'labels.inputs.Note' | translate }}</span>
-                    <span class="detail-value">{{ savingAccountTransactionForm.value.note }}</span>
+                    <span class="detail-value">{{ submittedValues.note }}</span>
                   </div>
                 }
 
                 <div class="detail-row">
                   <span class="detail-label">{{ 'labels.inputs.Payment Type' | translate }}</span>
-                  <span class="detail-value">{{ getPaymentTypeName() }}</span>
+                  <span class="detail-value">{{ getPaymentTypeName(submittedValues.paymentTypeId) }}</span>
                 </div>
               </div>
 

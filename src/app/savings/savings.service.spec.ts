@@ -10,7 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
 import { BYPASS_HTTP_CACHE, READ_ONLY_REQUEST } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
@@ -36,6 +36,37 @@ describe('SavingsService SINPE enrollment methods', () => {
 
   afterEach(() => {
     httpMock.verify();
+  });
+
+  it.each([
+    [
+      403,
+      false
+    ],
+    [
+      404,
+      false
+    ],
+    [
+      500,
+      true
+    ],
+    [
+      0,
+      true
+    ]
+  ])('treats forced withdrawals as off after status %s, marked as a failed read: %s', (status, lookupFailed) => {
+    const seen = jest.fn();
+    service.getForceWithdrawalSetting().subscribe(seen);
+
+    const request = httpMock.expectOne('/configurations/name/allow-force-withdrawal-on-savings-account');
+    if (status === 0) {
+      request.error(new ProgressEvent('error'));
+    } else {
+      request.flush({}, { status, statusText: 'Error' });
+    }
+
+    expect(seen).toHaveBeenCalledWith({ enabled: false, limit: 0, lookupFailed });
   });
 
   it('reads the account with its charges and without its transactions', () => {

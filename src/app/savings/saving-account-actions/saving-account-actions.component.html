@@ -33,7 +33,33 @@
 @if (actions['Add Charge']) {
   <mifosx-add-charge-savings-account></mifosx-add-charge-savings-account>
 }
-@if (actions['Withdrawal'] || actions['Deposit']) {
+@if (actions['Force Withdrawal'] && !forceWithdrawalEnabled) {
+  <div class="container mat-elevation-z8">
+    <mat-card>
+      <mat-card-content>
+        <p role="alert">
+          {{
+            (forceWithdrawalLookupFailed
+              ? 'labels.text.Forced withdrawal setting not loaded'
+              : 'labels.text.Forced withdrawal not available'
+            ) | translate
+          }}
+        </p>
+      </mat-card-content>
+      <mat-card-actions class="layout-row layout-align-center gap-5px">
+        <button type="button" mat-raised-button [routerLink]="['../../transactions']">
+          {{ 'labels.buttons.Back' | translate }}
+        </button>
+        @if (forceWithdrawalLookupFailed) {
+          <button type="button" mat-raised-button color="primary" (click)="retry()">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        }
+      </mat-card-actions>
+    </mat-card>
+  </div>
+}
+@if (actions['Withdrawal'] || actions['Deposit'] || (actions['Force Withdrawal'] && forceWithdrawalEnabled)) {
   <mifosx-savings-transactions></mifosx-savings-transactions>
 }
 @if (actions['Close']) {

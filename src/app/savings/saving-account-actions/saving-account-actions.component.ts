@@ -9,7 +9,7 @@
 /** Angular Imports */
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Currency } from 'app/shared/models/general.model';
 import { ApproveSavingsAccountComponent } from './approve-savings-account/approve-savings-account.component';
 import { RejectSavingsAccountComponent } from './reject-savings-account/reject-savings-account.component';
@@ -55,6 +55,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 })
 export class SavingAccountActionsComponent {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
   /** Flag object to store possible actions and render appropriate UI to the user */
@@ -62,6 +63,7 @@ export class SavingAccountActionsComponent {
     Approve: boolean;
     Reject: boolean;
     Withdrawal: boolean;
+    'Force Withdrawal': boolean;
     Deposit: boolean;
     Activate: boolean;
     Close: boolean;
@@ -84,6 +86,7 @@ export class SavingAccountActionsComponent {
     Approve: false,
     Reject: false,
     Withdrawal: false,
+    'Force Withdrawal': false,
     Deposit: false,
     Activate: false,
     Close: false,
@@ -107,6 +110,10 @@ export class SavingAccountActionsComponent {
   currency: Currency;
   /** Highest amount that can be held as a lien, or null when the account does not allow liens. */
   lienLimit: number | null = null;
+  /** Whether the global setting allows forced withdrawals: this page can also be opened by its address. */
+  forceWithdrawalEnabled = false;
+  /** Whether that setting could not be read, for another reason than a missing permission. */
+  forceWithdrawalLookupFailed = false;
 
   /**
    * @param {ActivatedRoute} route Activated Route
@@ -118,11 +125,21 @@ export class SavingAccountActionsComponent {
         this.lienLimit = data.savingsAccountActionData.lienAllowed
           ? (data.savingsAccountActionData.maxAllowedLienLimit ?? 0)
           : null;
+        const setting = data.savingsAccountActionData.forceWithdrawal?.setting;
+        this.forceWithdrawalEnabled = setting?.enabled === true;
+        this.forceWithdrawalLookupFailed = setting?.lookupFailed === true;
       }
     });
     const name = this.route.snapshot.params['name'] as string;
     if (name in this.actions) {
       this.actions[name as keyof typeof this.actions] = true;
     }
+  }
+
+  /** Opens this page again, so that its data is read again. */
+  retry() {
+    const url = this.router.url;
+    const accountsUrl = url.slice(0, url.indexOf('savings-accounts') + 'savings-accounts'.length);
+    this.router.navigateByUrl(accountsUrl, { skipLocationChange: true }).then(() => this.router.navigateByUrl(url));
   }
 }

@@ -1,0 +1,53 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #e0e0e0);
+}
+
+.summary-amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.summary-result {
+  font-weight: 600;
+}
+
+.negative {
+  color: var(--mat-sys-error, #ba1a1a);
+}
+
+.summary-note {
+  margin: 8px 0 0;
+}
+
+.summary-message {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 8px 16px;
+  border-inline-start: 4px solid;
+
+  &.below-zero {
+    border-color: var(--mdc-theme-warning, #b26a00);
+  }
+
+  &.past-limit {
+    border-color: var(--mat-sys-error, #ba1a1a);
+  }
+}

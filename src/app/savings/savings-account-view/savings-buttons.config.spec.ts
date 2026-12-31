@@ -31,4 +31,38 @@ describe('SavingsButtonsConfiguration', () => {
     expect(config.optionPermissions).not.toBe(before);
     expect(config.optionPermissions).toContain('CREATE_ACCOUNTTRANSFER');
   });
+
+  it('puts Force Withdrawal right after Withdrawal, with its own permission', () => {
+    const config = new SavingsButtonsConfiguration('Active', {});
+    config.addForceWithdrawal();
+
+    const names = config.singleButtons.map((button) => button.name);
+    expect(names.indexOf('Force Withdrawal')).toBe(names.indexOf('Withdrawal') + 1);
+    expect(config.singleButtons.find((button) => button.name === 'Force Withdrawal').taskPermissionName).toBe(
+      'FORCE_WITHDRAWAL_SAVINGSACCOUNT'
+    );
+  });
+
+  it.each([
+    [
+      'the account is blocked',
+      'Active',
+      { block: true }
+    ],
+    [
+      'withdrawals are blocked',
+      'Active',
+      { blockDebit: true }
+    ],
+    [
+      'the account is not active',
+      'Approved',
+      {}
+    ]
+  ])('does not offer Force Withdrawal when %s', (_reason, status, subStatus) => {
+    const config = new SavingsButtonsConfiguration(status, subStatus);
+    config.addForceWithdrawal();
+
+    expect(config.singleButtons.map((button) => button.name)).not.toContain('Force Withdrawal');
+  });
 });

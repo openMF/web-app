@@ -7,10 +7,11 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 
 /** Custom Dialogs */
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
@@ -23,6 +24,7 @@ import { SavingsButtonsConfiguration } from './savings-buttons.config';
 import { canViewAcquisitionBoard } from './acquisition-status/acquisition-status.guard';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SavingsService } from '../savings.service';
+import { withdrawableBalance } from '../shared/withdrawable-balance';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { Currency } from 'app/shared/models/general.model';
 import { ChargeAppliesToCode } from 'app/products/charges/models/charge.model';
@@ -92,7 +94,11 @@ export class SavingsAccountViewComponent {
   private translateService = inject(TranslateService);
   private authentication = inject(AuthenticationService);
   dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+  /** Open message that offers to read the Force Withdrawal setting again. */
+  private settingRetry: MatSnackBarRef<TextOnlySnackBar> | null = null;
 
   /** Savings Account Data */
   savingsAccountData: any;
@@ -123,7 +129,9 @@ export class SavingsAccountViewComponent {
         this.savingsDatatables = data.savingsDatatables;
         // The router reuses this component for another account, whose tabs and actions may differ.
         this.setConditionalButtons();
+        this.offerForceWithdrawal();
       });
+    this.destroyRef.onDestroy(() => this.settingRetry?.dismiss());
     if (this.router.url.includes('clients')) {
       this.entityType = 'Client';
     } else if (this.router.url.includes('groups')) {
@@ -131,6 +139,56 @@ export class SavingsAccountViewComponent {
     } else if (this.router.url.includes('centers')) {
       this.entityType = 'Center';
     }
+  }
+
+  /**
+   * Adds Force Withdrawal to the menu when the global setting allows it.
+   */
+  private offerForceWithdrawal() {
+    this.settingRetry?.dismiss();
+    this.settingRetry = null;
+    if (!this.isActive) {
+      return;
+    }
+    const buttonConfig = this.buttonConfig;
+    this.savingsService
+      .getForceWithdrawalSetting()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((setting) => {
+        // A late answer for the menu of the previous account says nothing about the current one.
+        if (this.buttonConfig !== buttonConfig) {
+          return;
+        }
+        if (setting.enabled) {
+          buttonConfig.addForceWithdrawal();
+          this.changeDetectorRef.markForCheck();
+        } else if (setting.lookupFailed && this.mayForceWithdrawals()) {
+          this.offerSettingRetry();
+        }
+      });
+  }
+
+  /** Without this message, a failed read would look as if forced withdrawals were turned off. */
+  private offerSettingRetry() {
+    this.settingRetry = this.snackBar.open(
+      this.translateService.instant('labels.text.Forced withdrawal setting not loaded'),
+      this.translateService.instant('labels.buttons.Retry'),
+      { duration: 8000 }
+    );
+    this.settingRetry
+      .onAction()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.offerForceWithdrawal());
+  }
+
+  /** The same rule as for the menu entry, so that other users do not see the message. */
+  private mayForceWithdrawals(): boolean {
+    const permissions = this.authentication.getCredentials()?.permissions ?? [];
+    return (
+      !environment.productionModeEnableRBAC ||
+      permissions.includes('ALL_FUNCTIONS') ||
+      permissions.includes('FORCE_WITHDRAWAL_SAVINGSACCOUNT')
+    );
   }
 
   /**
@@ -236,7 +294,8 @@ export class SavingsAccountViewComponent {
         this.router.navigate([`actions/${name}`], { relativeTo: this.route });
         break;
       case 'Withdrawal':
-        this.router.navigate([`actions/Withdrawal`], { relativeTo: this.route });
+      case 'Force Withdrawal':
+        this.router.navigate([`actions/${name}`], { relativeTo: this.route });
         break;
       case 'Modify Application':
         this.router.navigate(
@@ -292,31 +351,9 @@ export class SavingsAccountViewComponent {
     }
   }
 
-  /**
-   * What a transfer can take: as for a withdrawal, Fineract keeps back an enforced minimum balance
-   * and lets it use the unused overdraft.
-   */
+  /** What a transfer can take. Without it the transfer page falls back to its template. */
   private get transferableBalance(): number | undefined {
-    const {
-      summary,
-      allowOverdraft,
-      overdraftLimit,
-      enforceMinRequiredBalance,
-      minRequiredBalance,
-      savingsAmountOnHold,
-      currency
-    } = this.savingsAccountData;
-    // Without an available balance the transfer page falls back to its template, as before.
-    if (typeof summary.availableBalance !== 'number') {
-      return undefined;
-    }
-    // While an amount is on hold, Fineract ignores the overdraft unless the minimum balance is enforced.
-    const overdraftUsable = allowOverdraft && (enforceMinRequiredBalance || !(savingsAmountOnHold > 0));
-    // The available balance from Fineract does not take off the minimum balance, so it comes off here.
-    const minimumBalance = enforceMinRequiredBalance ? (minRequiredBalance ?? 0) : 0;
-    const balance = summary.availableBalance - minimumBalance + (overdraftUsable ? (overdraftLimit ?? 0) : 0);
-    // Rounded to the currency, so that 100.1 + 200.2 allows a transfer of 300.30.
-    return Number(balance.toFixed(currency?.decimalPlaces ?? 2));
+    return withdrawableBalance(this.savingsAccountData);
   }
 
   /**

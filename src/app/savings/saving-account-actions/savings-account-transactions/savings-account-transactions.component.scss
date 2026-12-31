@@ -83,6 +83,16 @@
   }
 }
 
+.refusal,
+.unconfirmed {
+  padding: 8px 16px;
+  border-inline-start: 4px solid var(--mat-sys-error, #ba1a1a);
+}
+
+.unconfirmed {
+  border-color: var(--mdc-theme-warning, #b26a00);
+}
+
 /* Success container styles */
 .success-container {
   padding: 1rem 0;
