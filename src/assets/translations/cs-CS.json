@@ -8059,7 +8059,8 @@
       "Date after the business date": "Datum nemůže být pozdější než {{date}}.",
       "Loading the balance on this date": "Načítání zůstatku k tomuto datu…",
       "Balance on this date could not be loaded": "Zůstatek k tomuto datu se nepodařilo načíst.",
-      "Balance on date charges note": "Poplatky a penále splatné po zvoleném datu nejsou v zůstatku k tomuto datu zahrnuty. Dnešní zůstatek zahrnuje všechny poplatky a penále úvěru."
+      "Balance on date charges note": "Poplatky a penále splatné po zvoleném datu nejsou v zůstatku k tomuto datu zahrnuty. Dnešní zůstatek zahrnuje všechny poplatky a penále úvěru.",
+      "Sell Loans": "Prodej půjček"
     },
     "permissions": {
       "actions": {
@@ -14107,6 +14108,71 @@
       "intermediarySale": "Půjčka přejde nejprve na zprostředkovatele. Po provedení tohoto prodeje ji můžete prodat investorovi.",
       "investorSale": "Půjčka přejde ze zprostředkovatele na investora.",
       "notAvailable": "Tato akce není pro půjčku nyní dostupná. Aktuální stav najdete na kartě Externí vlastník aktiv."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Výběr půjček",
+        "review": "Kontrola",
+        "results": "Výsledky"
+      },
+      "terms": "Podmínky prodeje",
+      "search": "Hledat podle jména klienta nebo čísla účtu",
+      "checking": "Kontroluje se…",
+      "sellable": "Lze prodat",
+      "checkAgain": "Zkontrolovat znovu",
+      "selectPage": "Vybrat všechny půjčky na této stránce, které lze prodat",
+      "selected": "Vybrané půjčky: {{count}}",
+      "noLoans": "Nebyly nalezeny žádné aktivní půjčky.",
+      "totalOutstanding": "Celková nesplacená jistina",
+      "running": "Prodej půjček: hotovo {{done}} z {{total}}. Nechte tuto stránku otevřenou, dokud nebude vše hotovo.",
+      "hints": {
+        "terms": "Tyto podmínky platí pro všechny vybrané půjčky. Každý převod automaticky dostane vlastní externí ID.",
+        "activeOnly": "Zobrazují se pouze aktivní půjčky.",
+        "review": "Zkontrolujte podmínky a půjčky. Každá půjčka se prodává samostatně, takže pokud je jedna odmítnuta, ostatní se přesto prodají.",
+        "settlement": "Prodeje nabudou účinnosti na konci pracovního dne v den vypořádání."
+      },
+      "errors": {
+        "ratio": "Zadejte poměr od 0 do 100.",
+        "pastDate": "Datum vypořádání nemůže být v minulosti."
+      },
+      "columns": {
+        "borrower": "Klient nebo skupina",
+        "account": "Úvěrový účet",
+        "product": "Úvěrový produkt",
+        "outstanding": "Nesplacená jistina",
+        "availability": "Dostupnost",
+        "result": "Výsledek"
+      },
+      "buttons": {
+        "review": "Zkontrolovat prodej",
+        "back": "Zpět",
+        "sell": "Prodat půjčky ({{count}})",
+        "retry": "Zkusit znovu ({{count}})",
+        "investors": "Zpět na investory"
+      },
+      "summary": {
+        "sold": "Prodej vyžádán: {{count}}",
+        "approval": "Čeká na schválení: {{count}}",
+        "failed": "Neprodáno: {{count}}",
+        "unknown": "Bez odpovědi: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Čeká",
+        "running": "Prodává se…",
+        "sold": "Prodej vyžádán",
+        "approval": "Čeká na schválení",
+        "failed": "Odmítnuto",
+        "blocked": "Neodesláno",
+        "unknown": "Bez odpovědi"
+      },
+      "reasons": {
+        "intermediary": "Tato půjčka se prodává přes zprostředkovatele. Prodejte ji na stránce půjčky.",
+        "unknown": "Půjčku se nepodařilo zkontrolovat.",
+        "unanswered": "Nepřišla žádná odpověď, prodej tedy mohl být vyžádán. Nový pokus půjčku nejprve zkontroluje a neprodá ji dvakrát.",
+        "approvalHidden": "Prodej možná čeká na schválení, ale nemáte oprávnění takové žádosti vidět. Nebyl odeslán znovu. Zeptejte se uživatele, který prodeje schvaluje.",
+        "refused": "Prodej byl odmítnut bez uvedení důvodu.",
+        "approval": "Tento prodej musí schválit druhý uživatel."
+      }
     }
   },
   "creditProductPolicy": {

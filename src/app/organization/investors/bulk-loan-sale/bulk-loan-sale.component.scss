@@ -1,0 +1,230 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sale {
+  --sale-accent: var(--brand-primary-500, #1074b9);
+  --sale-good: #2e7d32;
+  --sale-wait: #9a5b00;
+  --sale-bad: #c62828;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 500;
+    outline: none;
+  }
+}
+
+// The brand and state colours are too dim on the dark surface.
+:host-context(.dark-theme) .sale {
+  --sale-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --sale-good: #81c784;
+  --sale-wait: #ffb74d;
+  --sale-bad: #ef9a9a;
+}
+
+.sale-hint {
+  margin: 0 0 16px;
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+td .sale-hint {
+  margin: 0;
+}
+
+// ===== Steps =====
+.sale-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  padding: 16px;
+  margin: 0;
+  border-bottom: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.sale-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.sale-step-current,
+.sale-step-done {
+  color: var(--sale-accent);
+}
+
+.sale-step-current {
+  font-weight: 500;
+}
+
+mat-card-content {
+  padding-top: 24px;
+}
+
+// ===== Terms =====
+.sale-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-bottom: 8px;
+
+  .mat-mdc-form-field {
+    flex: 1 1 240px;
+  }
+}
+
+.sale-search {
+  width: 100%;
+}
+
+.sale-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  padding: 16px;
+  margin: 0 0 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  background-color: var(--ds-surface-alt);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ===== Loans =====
+.sale-table {
+  overflow: auto hidden;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--ds-border);
+    text-align: start;
+  }
+
+  th {
+    color: var(--ds-text-2);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .sale-check {
+    width: 48px;
+    padding: 0 8px;
+  }
+
+  .sale-amount {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+// More specific than the striping of all tables.
+.sale-table tbody tr.sale-picked {
+  background-color: color-mix(in srgb, var(--sale-accent) 10%, transparent);
+}
+
+.sale-blocked {
+  color: var(--ds-text-2);
+}
+
+.sale-result {
+  min-width: 240px;
+}
+
+.sale-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--ds-text-2);
+  background-color: color-mix(in srgb, currentcolor 12%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.sale-good {
+  color: var(--sale-good);
+}
+
+.sale-wait {
+  color: var(--sale-wait);
+}
+
+.sale-bad {
+  color: var(--sale-bad);
+}
+
+.sale-detail {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.sale-message {
+  padding: 24px;
+  text-align: center;
+}
+
+.sale-running {
+  margin-bottom: 16px;
+}
+
+.sale-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+// ===== Actions =====
+.sale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.sale-selected {
+  margin-inline-end: auto;
+}

@@ -154,6 +154,7 @@ import { ViewFundComponent } from './manage-funds/view-fund/view-fund.component'
 import { EditFundComponent } from './manage-funds/edit-fund/edit-fund.component';
 import { CreateFundComponent } from './manage-funds/create-fund/create-fund.component';
 import { InvestorsComponent } from './investors/investors.component';
+import { BulkLoanSaleComponent } from './investors/bulk-loan-sale/bulk-loan-sale.component';
 import { LoanOriginatorsComponent } from './loan-originators/loan-originators.component';
 import { LoanOriginatorsResolver } from './loan-originators/loan-originators.resolver';
 import { ViewLoanOriginatorComponent } from './loan-originators/view-loan-originator/view-loan-originator.component';
@@ -507,9 +508,19 @@ const routes: Routes = [
         },
         {
           path: 'investors',
-          component: InvestorsComponent,
           data: { title: 'Investors', breadcrumb: 'Investors' },
-          resolve: {}
+          children: [
+            {
+              path: '',
+              component: InvestorsComponent
+            },
+            {
+              path: 'sell-loans',
+              component: BulkLoanSaleComponent,
+              canDeactivate: [stayWhileSubmittingGuard],
+              data: { title: 'Sell Loans', breadcrumb: 'Sell Loans' }
+            }
+          ]
         },
         {
           path: 'adhoc-query',

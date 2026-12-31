@@ -11,6 +11,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { LoansService } from '../loans.service';
 import { AssetTransferState } from '../models/external-asset-owner.model';
 import { ExternalAssetOwnerService } from './external-asset-owner.service';
@@ -143,5 +145,80 @@ describe('ExternalAssetOwnerService', () => {
     expect(http.expectOne({ method: 'POST', url }).request.body).toEqual(attribute);
     expect(http.expectOne({ method: 'PUT', url: `${url}/3` }).request.body).toEqual(attribute);
     http.expectOne({ method: 'DELETE', url: `${url}/3` });
+  });
+
+  it('reads one page of active loans, filtered by client or account number', () => {
+    let total: number;
+    service
+      .retrieveActiveLoans({ offset: 10, limit: 10, clientId: 4 })
+      .subscribe((page) => (total = page.totalFilteredRecords));
+
+    http
+      .expectOne('/loans?status=300&orderBy=id&sortOrder=desc&offset=10&limit=10&clientId=4')
+      .flush({ totalFilteredRecords: 11, pageItems: [] });
+    expect(total).toBe(11);
+
+    service.retrieveActiveLoans({ offset: 0, limit: 10, accountNo: '000000005' }).subscribe();
+    http
+      .expectOne('/loans?status=300&orderBy=id&sortOrder=desc&offset=0&limit=10&accountNo=000000005')
+      .flush({ totalFilteredRecords: 0, pageItems: [] });
+  });
+
+  it.each([
+    false,
+    true
+  ])('reads the settlement settings past the cache only for a caller that decides on them: %s', (fresh) => {
+    service.retrieveTransferState('5', fresh).subscribe();
+    const requests = [
+      http.expectOne(`${BASE}/transfers?loanId=5`),
+      loanAttributes()
+    ];
+    requests[1].flush({ loanId: 5, hasLoanLevelCopy: false, attributes: [] });
+    requests.push(productAttributes());
+
+    expect(requests.map(({ request }) => request.context.get(BYPASS_HTTP_CACHE))).toEqual([
+      fresh,
+      fresh,
+      fresh
+    ]);
+    expect(loansService.getLoanAccountResource).toHaveBeenCalledWith('5', '', true, fresh);
+  });
+
+  it('finds the sale of a loan that waits for approval', () => {
+    const found: (number | null)[] = [];
+    [
+      [{ id: 77 }],
+      []
+    ].forEach((requests) => {
+      service.retrievePendingSale('5').subscribe((id) => found.push(id));
+      const pending = http.expectOne('/makercheckers?actionName=SALE&entityName=LOAN&loanid=5');
+      expect(pending.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+      pending.flush(requests);
+    });
+
+    expect(found).toEqual([
+      77,
+      null
+    ]);
+  });
+
+  it('leaves the errors of a sale to the caller only when asked, but still ends an expired session', () => {
+    const contextOf = (handleErrorLocally?: boolean) => {
+      service.executeExternalAssetOwnerLoanCommand('5', {}, 'sale', handleErrorLocally).subscribe();
+      const { request } = http.expectOne(`${BASE}/transfers/loans/5?command=sale`);
+      return [
+        request.context.get(HANDLE_HTTP_ERROR_LOCALLY),
+        request.context.get(HANDLE_SESSION_EXPIRY)
+      ];
+    };
+
+    expect(contextOf()).toEqual([
+      false,
+      false
+    ]);
+    expect(contextOf(true)).toEqual([
+      true,
+      true
+    ]);
   });
 });

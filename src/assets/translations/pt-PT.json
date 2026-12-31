@@ -8058,7 +8058,8 @@
       "Date after the business date": "A data não pode ser posterior a {{date}}.",
       "Loading the balance on this date": "A carregar o saldo nesta data…",
       "Balance on this date could not be loaded": "Não foi possível carregar o saldo nesta data.",
-      "Balance on date charges note": "As taxas e penalizações com vencimento após a data escolhida não estão incluídas no saldo nessa data. O saldo de hoje inclui todas as taxas e penalizações do empréstimo."
+      "Balance on date charges note": "As taxas e penalizações com vencimento após a data escolhida não estão incluídas no saldo nessa data. O saldo de hoje inclui todas as taxas e penalizações do empréstimo.",
+      "Sell Loans": "Vender empréstimos"
     },
     "permissions": {
       "actions": {
@@ -14105,6 +14106,71 @@
       "intermediarySale": "O empréstimo passa primeiro para o intermediário. Depois de executada essa venda, pode vendê-lo ao investidor.",
       "investorSale": "O empréstimo passa do intermediário para o investidor.",
       "notAvailable": "Esta ação não está disponível para o empréstimo neste momento. Consulte o separador Proprietário de ativo externo para ver o estado atual."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Selecionar empréstimos",
+        "review": "Rever",
+        "results": "Resultados"
+      },
+      "terms": "Condições da venda",
+      "search": "Pesquisar por nome do cliente ou número de conta",
+      "checking": "A verificar…",
+      "sellable": "Pode ser vendido",
+      "checkAgain": "Verificar novamente",
+      "selectPage": "Selecionar todos os empréstimos desta página que podem ser vendidos",
+      "selected": "Empréstimos selecionados: {{count}}",
+      "noLoans": "Não foram encontrados empréstimos ativos.",
+      "totalOutstanding": "Total do capital em dívida",
+      "running": "A vender os empréstimos: {{done}} de {{total}} concluídos. Mantenha esta página aberta até todos estarem concluídos.",
+      "hints": {
+        "terms": "Estas condições aplicam-se a todos os empréstimos selecionados. Cada transferência recebe automaticamente o seu próprio ID externo.",
+        "activeOnly": "Só são apresentados os empréstimos ativos.",
+        "review": "Verifique as condições e os empréstimos. Cada empréstimo é vendido em separado, por isso, se um for recusado, os outros são vendidos na mesma.",
+        "settlement": "As vendas produzem efeito no fecho do dia da data de liquidação."
+      },
+      "errors": {
+        "ratio": "Introduza uma relação entre 0 e 100.",
+        "pastDate": "A data de liquidação não pode estar no passado."
+      },
+      "columns": {
+        "borrower": "Cliente ou grupo",
+        "account": "Conta de empréstimo",
+        "product": "Produto de empréstimo",
+        "outstanding": "Capital em dívida",
+        "availability": "Disponibilidade",
+        "result": "Resultado"
+      },
+      "buttons": {
+        "review": "Rever venda",
+        "back": "Voltar",
+        "sell": "Vender empréstimos ({{count}})",
+        "retry": "Tentar novamente ({{count}})",
+        "investors": "Voltar aos Investidores"
+      },
+      "summary": {
+        "sold": "Venda pedida: {{count}}",
+        "approval": "A aguardar aprovação: {{count}}",
+        "failed": "Não vendidos: {{count}}",
+        "unknown": "Sem resposta: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Em espera",
+        "running": "A vender…",
+        "sold": "Venda pedida",
+        "approval": "A aguardar aprovação",
+        "failed": "Recusado",
+        "blocked": "Não enviado",
+        "unknown": "Sem resposta"
+      },
+      "reasons": {
+        "intermediary": "Este empréstimo é vendido através de um intermediário. Venda-o na página do empréstimo.",
+        "unknown": "Não foi possível verificar o empréstimo.",
+        "unanswered": "Não chegou nenhuma resposta, por isso a venda pode ter sido pedida. Ao tentar novamente, o empréstimo é verificado primeiro e não é vendido duas vezes.",
+        "approvalHidden": "A venda pode estar a aguardar aprovação, mas não tem permissão para ver esses pedidos. Não foi enviada novamente. Pergunte a um utilizador que aprova vendas.",
+        "refused": "A venda foi recusada sem indicação do motivo.",
+        "approval": "Um segundo utilizador tem de aprovar esta venda."
+      }
     }
   },
   "creditProductPolicy": {

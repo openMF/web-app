@@ -8053,7 +8053,8 @@
       "Date after the business date": "La fecha no puede ser posterior al {{date}}.",
       "Loading the balance on this date": "Cargando el saldo a esta fecha…",
       "Balance on this date could not be loaded": "No se pudo cargar el saldo a esta fecha.",
-      "Balance on date charges note": "Las comisiones y penalizaciones con vencimiento posterior a la fecha elegida no se incluyen en el saldo a esa fecha. El saldo de hoy incluye todas las comisiones y penalizaciones del préstamo."
+      "Balance on date charges note": "Las comisiones y penalizaciones con vencimiento posterior a la fecha elegida no se incluyen en el saldo a esa fecha. El saldo de hoy incluye todas las comisiones y penalizaciones del préstamo.",
+      "Sell Loans": "Vender créditos"
     },
     "permissions": {
       "actions": {
@@ -14244,6 +14245,71 @@
       "intermediarySale": "El crédito pasa primero al intermediario. Una vez ejecutada la venta, puede venderlo al inversionista.",
       "investorSale": "El crédito pasa del intermediario al inversionista.",
       "notAvailable": "Esta acción no está disponible para el crédito en este momento. Consulte la pestaña Propietario de activos externos para ver su estado actual."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Seleccionar créditos",
+        "review": "Revisar",
+        "results": "Resultados"
+      },
+      "terms": "Condiciones de la venta",
+      "search": "Buscar por nombre del cliente o número de cuenta",
+      "checking": "Comprobando…",
+      "sellable": "Se puede vender",
+      "checkAgain": "Comprobar de nuevo",
+      "selectPage": "Seleccionar todos los créditos de esta página que se pueden vender",
+      "selected": "Créditos seleccionados: {{count}}",
+      "noLoans": "No se encontraron créditos activos.",
+      "totalOutstanding": "Capital pendiente total",
+      "running": "Vendiendo los créditos: {{done}} de {{total}} listos. Mantenga esta página abierta hasta que terminen todos.",
+      "hints": {
+        "terms": "Estas condiciones se aplican a todos los créditos seleccionados. Cada transferencia recibe automáticamente su propio ID externo.",
+        "activeOnly": "Solo se muestran los créditos activos.",
+        "review": "Revise las condiciones y los créditos. Cada crédito se vende por separado, así que si uno es rechazado, los demás se venden igualmente.",
+        "settlement": "Las ventas se hacen efectivas al cierre de operaciones de la fecha de liquidación."
+      },
+      "errors": {
+        "ratio": "Ingrese una relación entre 0 y 100.",
+        "pastDate": "La fecha de liquidación no puede estar en el pasado."
+      },
+      "columns": {
+        "borrower": "Cliente o grupo",
+        "account": "Cuenta de crédito",
+        "product": "Producto de crédito",
+        "outstanding": "Capital pendiente",
+        "availability": "Disponibilidad",
+        "result": "Resultado"
+      },
+      "buttons": {
+        "review": "Revisar venta",
+        "back": "Atrás",
+        "sell": "Vender créditos ({{count}})",
+        "retry": "Intentar de nuevo ({{count}})",
+        "investors": "Volver a Inversores"
+      },
+      "summary": {
+        "sold": "Venta solicitada: {{count}}",
+        "approval": "Pendiente de aprobación: {{count}}",
+        "failed": "No vendidos: {{count}}",
+        "unknown": "Sin respuesta: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "En espera",
+        "running": "Vendiendo…",
+        "sold": "Venta solicitada",
+        "approval": "Pendiente de aprobación",
+        "failed": "Rechazado",
+        "blocked": "No enviado",
+        "unknown": "Sin respuesta"
+      },
+      "reasons": {
+        "intermediary": "Este crédito se vende a través de un intermediario. Véndalo desde la página del crédito.",
+        "unknown": "No se pudo comprobar el crédito.",
+        "unanswered": "No llegó ninguna respuesta, por lo que la venta pudo haberse solicitado. Al intentar de nuevo, primero se comprueba el crédito y no se vende dos veces.",
+        "approvalHidden": "Es posible que la venta esté pendiente de aprobación, pero no tiene permiso para ver esas solicitudes. No se envió de nuevo. Consulte a un usuario que apruebe ventas.",
+        "refused": "La venta fue rechazada sin indicar un motivo.",
+        "approval": "Un segundo usuario debe aprobar esta venta."
+      }
     }
   },
   "creditProductPolicy": {

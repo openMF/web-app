@@ -277,11 +277,16 @@ export class LoansService {
    * @param associations Associations to include, e.g. `transactions`
    * @param handleErrorLocally When true, a failed request does not raise the global error alert
    */
-  getLoanAccountResource(loanId: string, associations: string, handleErrorLocally = false): Observable<any> {
+  getLoanAccountResource(
+    loanId: string,
+    associations: string,
+    handleErrorLocally = false,
+    bypassCache = false
+  ): Observable<any> {
     const httpParams = new HttpParams().set('associations', associations);
     return this.http.get(`/loans/${loanId}`, {
       params: httpParams,
-      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally).set(BYPASS_HTTP_CACHE, bypassCache)
     });
   }
 

@@ -88,3 +88,20 @@ export interface LoanAssetOwnerAttributes {
   hasLoanLevelCopy: boolean;
   attributes: AssetOwnerAttribute[];
 }
+
+/** The fields of a Fineract loan that the bulk sale shows. */
+export interface ActiveLoan {
+  id: number;
+  accountNo: string;
+  clientName?: string;
+  group?: { name?: string };
+  loanProductName?: string;
+  currency?: { code?: string; decimalPlaces?: number };
+  summary?: { principalOutstanding?: number };
+}
+
+/** One page of the active loans. */
+export interface ActiveLoansPage {
+  totalFilteredRecords: number;
+  pageItems: ActiveLoan[];
+}
