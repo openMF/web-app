@@ -211,11 +211,7 @@ export class EditChargeComponent implements OnInit {
       }
       default: {
         this.chargeCalculationTypeOptions = this.chargeData.clientChargeCalculationTypeOptions;
-        this.chargeCalculationTypeOptions = this.chargeData.loanChargeCalculationTypeOptions.filter(
-          (calculationType: any) => {
-            return [1].includes(calculationType.id); // Only Flat
-          }
-        );
+        this.chargeTimeTypeOptions = this.chargeData.clientChargeTimeTypeOptions;
         this.showGLAccount = true;
         this.addFeeFrequency = false;
         this.chargeForm.addControl(
@@ -231,7 +227,7 @@ export class EditChargeComponent implements OnInit {
         this.formBuilder.control({ value: this.chargeData.taxGroup.id, disabled: true })
       );
     } else {
-      this.chargeForm.addControl('taxGroupId', this.formBuilder.control({ value: '' }));
+      this.chargeForm.addControl('taxGroupId', this.formBuilder.control(''));
     }
     addChargeAmortization(this.chargeForm, this.chargeData, this.destroyRef, this.chargeData);
     addWithdrawalFeeRules(this.chargeForm, this.destroyRef, this.chargeData);
@@ -311,7 +307,7 @@ export class EditChargeComponent implements OnInit {
     delete charges[CHARGE_AMORTIZATION_GROUP];
     delete charges[WITHDRAWAL_FEE_RULES_GROUP];
     charges.locale = this.settingsService.language.code;
-    if (charges.taxGroupId.value === '') {
+    if (charges.taxGroupId === '' || charges.taxGroupId === null || charges.taxGroupId === undefined) {
       delete charges.taxGroupId;
     }
     if (!charges.minCap) {
