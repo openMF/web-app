@@ -9,6 +9,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faClose } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { describe, expect, it, jest } from '@jest/globals';
@@ -48,6 +50,7 @@ describe('EditGlAccountComponent', () => {
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
       ]
     }).compileComponents();
+    TestBed.inject(FaIconLibrary).addIcons(faClose);
 
     const fixture: ComponentFixture<EditGlAccountComponent> = TestBed.createComponent(EditGlAccountComponent);
     fixture.detectChanges();
@@ -100,5 +103,50 @@ describe('EditGlAccountComponent', () => {
     });
 
     expect(component.glAccountForm.valid).toBe(true);
+  });
+
+  describe('parent and tag', () => {
+    const assetAccount = {
+      ...baseTemplate,
+      parentId: 10,
+      tagId: { id: 50, name: 'Asset tag' },
+      accountTypeOptions: [
+        { id: 1, value: 'ASSET' },
+        { id: 2, value: 'LIABILITY' }
+      ],
+      assetHeaderAccountOptions: [{ id: 10, name: 'Assets', glCode: '10000' }],
+      allowedAssetsTagOptions: [{ id: 50, name: 'Asset tag' }],
+      liabilityHeaderAccountOptions: [{ id: 20, name: 'Liabilities', glCode: '20000' }],
+      allowedLiabilitiesTagOptions: [{ id: 60, name: 'Liability tag' }]
+    };
+
+    it('are removed from the account when its type is changed', async () => {
+      const { component } = await renderWithTemplate(assetAccount);
+
+      component.glAccountForm.patchValue({ type: 2 });
+      component.submit();
+
+      // Fineract keeps the old parent and tag when they are missing from the request, so they must be sent as null.
+      expect(TestBed.inject(AccountingService).updateGlAccount).toHaveBeenCalledWith(
+        129,
+        expect.objectContaining({ type: 2, parentId: null, tagId: null })
+      );
+    });
+
+    it('stay on the account when they are no longer offered and the type is not changed', async () => {
+      const { component } = await renderWithTemplate({
+        ...assetAccount,
+        assetHeaderAccountOptions: [],
+        allowedAssetsTagOptions: []
+      });
+
+      component.glAccountForm.patchValue({ name: 'New name' });
+      component.submit();
+
+      expect(TestBed.inject(AccountingService).updateGlAccount).toHaveBeenCalledWith(
+        129,
+        expect.objectContaining({ name: 'New name', type: 1, parentId: 10, tagId: 50 })
+      );
+    });
   });
 });
