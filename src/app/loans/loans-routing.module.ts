@@ -44,6 +44,7 @@ import { ExportTransactionsComponent } from './loans-view/transactions/export-tr
 import { GlimAccountComponent } from './glim-account/glim-account.component';
 import { stayWhileSubmittingGuard } from './glim-account/stay-while-submitting.guard';
 import { CreateGlimAccountComponent } from './glim-account/create-glim-account/create-glim-account.component';
+import { CreateBulkJlgLoansComponent } from './bulk-jlg-loans/create-bulk-jlg-loans/create-bulk-jlg-loans.component';
 import { LoanBuyDownFeesTabComponent } from './loans-view/loan-buy-down-fees-tab/loan-buy-down-fees-tab.component';
 import { LoanAccountDashboardComponent } from './loans-view/loan-account-dashboard/loan-account-dashboard.component';
 import { CreditOriginationStatusComponent } from './loans-view/credit-origination-status/credit-origination-status.component';
@@ -585,6 +586,27 @@ const routes: Routes = [
         component: EditLoansAccountComponent,
         resolve: {
           loansAccountAndTemplate: LoansAccountAndTemplateResolver
+        }
+      }
+    ]
+  },
+  {
+    path: 'bulk-jlg-loans',
+    data: { title: 'Loans', breadcrumb: 'Loans', routeParamBreadcrumb: false, addBreadcrumbLink: false },
+    children: [
+      {
+        path: 'create',
+        data: {
+          title: 'labels.buttons.Bulk JLG Loan Application',
+          breadcrumb: 'labels.buttons.Bulk JLG Loan Application',
+          routeParamBreadcrumb: false
+        },
+        component: CreateBulkJlgLoansComponent,
+        canDeactivate: [stayWhileSubmittingGuard],
+        resolve: {
+          loansAccountTemplate: GLIMLoanTemplateResolver,
+          loanProductsBasicDetails: LoanProductsResolver,
+          loanOriginatorsData: LoanOriginatorsCatalogResolver
         }
       }
     ]

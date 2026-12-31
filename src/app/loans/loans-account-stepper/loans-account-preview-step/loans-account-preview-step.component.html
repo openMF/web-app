@@ -580,7 +580,11 @@
     <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
     {{ 'labels.buttons.Previous' | translate }}
   </button>
-  <button mat-raised-button [routerLink]="['..']" [queryParams]="{ productType: loanProductService.productType.value }">
+  <button
+    mat-raised-button
+    [routerLink]="cancelLink"
+    [queryParams]="{ productType: loanProductService.productType.value }"
+  >
     {{ 'labels.buttons.Cancel' | translate }}
   </button>
   <button mat-raised-button color="primary" [disabled]="submitting" (click)="submitEvent.emit()">

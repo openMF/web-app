@@ -192,7 +192,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    * would lose it without an error: the section is not offered there.
    */
   get collateralAllowed(): boolean {
-    return !(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
+    return !this.loanPerMember && !(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
   }
 
   /**
@@ -200,6 +200,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    * share this step but build their own requests.
    */
   @Input() allowMeetingSync = false;
+  /** Whether the terms are shared by one JLG loan per member of the group. */
+  @Input() loanPerMember = false;
 
   /**
    * Offered for group and JLG loans whose group has a meeting. Fineract has no semi-monthly meetings

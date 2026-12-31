@@ -9,7 +9,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { CdkStepper } from '@angular/cdk/stepper';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
@@ -81,6 +81,24 @@ describe('LoansAccountPreviewStepComponent', () => {
     const groupRow = element.querySelector('[data-testid="group-row"]');
     expect(groupRow?.textContent).toContain('Market Women Group');
     expect(element.querySelector('[data-testid="client-row"]')).toBeNull();
+  });
+
+  it('opens the given page on Cancel', () => {
+    const element = render(GROUP_PRODUCT_TEMPLATE);
+    fixture.componentRef.setInput('cancelLink', [
+      '/groups',
+      1,
+      'general'
+    ]);
+    fixture.detectChanges();
+    const open = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    const cancel = Array.from(element.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('labels.buttons.Cancel')
+    );
+    cancel?.click();
+
+    expect(String(open.mock.calls[0]?.[0])).toBe('/groups/1/general?productType=loan');
   });
 
   it('still shows the client for an individual loan application', () => {

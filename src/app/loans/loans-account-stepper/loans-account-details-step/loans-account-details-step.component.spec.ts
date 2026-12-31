@@ -25,6 +25,13 @@ describe('LoansAccountDetailsStepComponent', () => {
     { id: 2, name: 'Merchant Advance', shortName: 'MA', productType: 'working-capital' }
   ] as LoanProductBasicDetails[];
 
+  const loansService = {
+    getLoansAccountTemplateResource: jest.fn(() => NEVER),
+    getJlgBulkLoansAccountTemplateResource: jest.fn(() => NEVER)
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
   const setUp = (template: any, catalog: LoanProductBasicDetails[] = products): LoansAccountDetailsStepComponent => {
     TestBed.configureTestingModule({
       imports: [
@@ -34,7 +41,7 @@ describe('LoansAccountDetailsStepComponent', () => {
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { params: {}, data: {} } } },
-        { provide: LoansService, useValue: { getLoansAccountTemplateResource: () => NEVER } },
+        { provide: LoansService, useValue: loansService },
         { provide: SettingsService, useValue: { maxFutureDate: new Date(2030, 0, 1), dateFormat: 'dd MMMM yyyy' } },
         { provide: Dates, useValue: { formatDate: jest.fn() } },
         { provide: SystemService, useValue: { getConfigurationByName: () => of({ enabled: false }) } },
@@ -73,6 +80,28 @@ describe('LoansAccountDetailsStepComponent', () => {
     component.productChange({ value: 'GL' } as MatSelectChange);
 
     expect(component.productSelected).toEqual(expect.objectContaining({ id: 1, productType: 'loan' }));
+  });
+
+  it.each([
+    [
+      true,
+      'getJlgBulkLoansAccountTemplateResource',
+      'getLoansAccountTemplateResource'
+    ],
+    [
+      false,
+      'getLoansAccountTemplateResource',
+      'getJlgBulkLoansAccountTemplateResource'
+    ]
+  ] as const)('with one loan per member %s, reads the product terms with %s', (loanPerMember, used, unused) => {
+    const component = setUp({ group: { id: 2 } });
+    component.loanPerMember = loanPerMember;
+
+    component.productChange({ value: 'WGL' } as MatSelectChange);
+
+    expect(loansService[used]).toHaveBeenCalledTimes(1);
+    expect((loansService[used].mock.calls[0] as unknown[])[0]).toBe(2);
+    expect(loansService[unused]).not.toHaveBeenCalled();
   });
 
   it('keeps offering working capital products to a client', () => {

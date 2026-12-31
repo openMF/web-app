@@ -96,6 +96,8 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
   @Input() loanProductsBasicDetails: LoanProductBasicDetails[];
   /** Creation can reuse the product selector while a credit quotation owns the other fields. */
   @Input() productSelectionOnly = false;
+  /** The form is shared by one JLG loan per member, so what belongs to a single loan is not asked here. */
+  @Input() loanPerMember = false;
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -416,7 +418,9 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
               this.loansAccountTemplate.clientId,
               this.productSelected.id
             )
-          : this.loansService.getLoansAccountTemplateResource(entityId, isGroup, this.productSelected.id);
+          : this.loanPerMember
+            ? this.loansService.getJlgBulkLoansAccountTemplateResource(entityId, this.productSelected.id)
+            : this.loansService.getLoansAccountTemplateResource(entityId, isGroup, this.productSelected.id);
         this.templateRequest = productTemplate$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: (response: any) => {
             this.loansAccountProductTemplate.emit(response);

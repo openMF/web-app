@@ -210,7 +210,11 @@
     <mat-menu #AccountApplications="matMenu">
       @if (groupViewData.clientMembers) {
         <span>
-          <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'">
+          <button
+            mat-menu-item
+            *mifosxHasPermission="'CREATE_LOAN'"
+            [routerLink]="['loans-accounts', 'bulk-jlg-loans', 'create']"
+          >
             {{ 'labels.buttons.Bulk JLG Loan Application' | translate }}
           </button></span
         >
