@@ -228,6 +228,11 @@ const FILE_STATUS_BADGES: Record<string, CreditOriginationBadge> = {
   OPTIONAL: { label: extract('creditOrigination.scoring.optional'), status: 'unknown' }
 };
 
+const FILE_INDEX_BADGES: Record<string, CreditOriginationBadge> = {
+  COMPLETE: { label: extract('creditOrigination.fileIndex.complete'), status: 'completed' },
+  MISSING_ITEMS: { label: extract('creditOrigination.fileIndex.missing'), status: 'rejected' }
+};
+
 function known<T>(labels: Record<string, T>, code: string | null | undefined, fallback: T): T {
   return code && Object.hasOwn(labels, code) ? labels[code] : fallback;
 }
@@ -261,6 +266,10 @@ export const fileSystemLabel = (system: string | null): string | null => known(F
 
 export const fileStatusBadge = (status: string): CreditOriginationBadge =>
   known(FILE_STATUS_BADGES, status, UNKNOWN_BADGE);
+
+/** Completeness of a file index. The label of MISSING_ITEMS takes the count of missing documents. */
+export const fileIndexBadge = (status: string | null | undefined): CreditOriginationBadge =>
+  known(FILE_INDEX_BADGES, status, UNKNOWN_BADGE);
 
 export const componentLabel = (code: string): string =>
   known(COMPONENT_LABELS, code, extract('creditOrigination.scoring.unknownComponent'));

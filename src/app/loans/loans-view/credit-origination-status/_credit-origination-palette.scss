@@ -1,0 +1,86 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Colours of the origination statuses, shared by the individual board and the commercial portfolio. */
+@mixin tokens {
+  --origination-surface: var(--mat-card-elevated-container-color, #fff);
+  --origination-ink: var(--mat-app-text-color, #252b33);
+  --origination-primary: var(--md-sys-color-primary, #1074b9);
+  --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
+  --origination-muted: color-mix(in srgb, var(--origination-ink) 78%, var(--origination-surface));
+  --origination-success: #2e7d32;
+  --origination-pending: #a06000;
+  --origination-danger: #c62828;
+  --origination-yellow: #806000;
+  --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
+}
+
+@mixin dark-tokens {
+  --origination-primary: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 64%, #fff);
+  --origination-success: #81c784;
+  --origination-pending: #ffb74d;
+  --origination-danger: #f2a6a6;
+  --origination-yellow: #ffe082;
+}
+
+@mixin pills {
+  /* Status chips and pills share one semantic palette. */
+  mat-chip,
+  .pill {
+    --status-color: var(--origination-neutral);
+
+    border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
+    background: color-mix(in srgb, var(--status-color) 14%, var(--origination-surface));
+    color: var(--origination-ink);
+  }
+
+  .pill {
+    padding: 0 8px;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+
+  .co-status-completed,
+  .co-status-pre-approved,
+  .aging-on_time {
+    --status-color: var(--origination-success);
+  }
+
+  .co-status-current,
+  .co-status-in-progress {
+    --status-color: var(--origination-primary);
+  }
+
+  .co-status-pending,
+  .co-status-human-review,
+  .co-status-orange,
+  .co-status-paused,
+  .co-status-policy-unresolved,
+  .pill-required {
+    --status-color: var(--origination-pending);
+  }
+
+  .co-status-rejected,
+  .co-status-blocked,
+  .co-status-failed,
+  .co-status-cancelled,
+  .co-status-withdrawn,
+  .co-status-written-off,
+  .co-status-lost,
+  .co-status-invalid-evidence,
+  .co-status-red,
+  .aging-stalled {
+    --status-color: var(--origination-danger);
+  }
+
+  .co-status-yellow {
+    --status-color: var(--origination-yellow);
+  }
+}

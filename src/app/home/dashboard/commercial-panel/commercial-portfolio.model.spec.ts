@@ -292,6 +292,134 @@ describe('WEB-1670 commercial portfolio contract', () => {
     expect(readFullPortfolio(fullResponse([fullApplication(1, 'YELLOW', overrides)]), fullQuery)).toBeNull();
   });
 
+  it('reads the regulatory information of an application, and leaves unreported fields empty', () => {
+    const { rows } = readFullPortfolio(
+      fullResponse([
+        fullApplication(1, 'YELLOW', {
+          score: {
+            state: 'PAUSED',
+            accumulatedPoints: 35,
+            projectedOutcome: 'REJECTED',
+            progressionPaused: true,
+            pauseReason: 'COMMITMENTS_AT_OR_ABOVE_30_PERCENT_OF_INCOME',
+            depositOfferEvent: { occurredOn: '2026-12-02T10:00:00Z' }
+          },
+          application: { type: 'RENEWAL', maskedIdHash: '••••9f3a', previousLoan: { reference: '90' } },
+          regulatory: { updatedBureau: { status: 'MISSING_CONSULTATION', blocks: 'PROPOSAL' } },
+          fileIndexSummary: { status: 'MISSING_ITEMS', missingCount: 1, missingDocuments: ['PROOF_OF_ADDRESS'] }
+        }),
+        fullApplication(2, 'YELLOW')
+      ]),
+      fullQuery
+    );
+    expect(rows[0]).toMatchObject({
+      finalScore: null,
+      outcome: null,
+      provisional: { points: 35, outcome: 'REJECTED' },
+      paused: true,
+      application: { type: 'RENEWAL', maskedIdHash: '••••9f3a', previousLoan: { loanId: null, reference: '90' } },
+      regulatory: { updatedBureau: { status: 'MISSING_CONSULTATION', blocks: 'PROPOSAL' }, c0441: null },
+      fileIndexSummary: { status: 'MISSING_ITEMS', missingCount: 1 },
+      missingDocuments: ['PROOF_OF_ADDRESS']
+    });
+    expect(rows[0].offeredOn).not.toBeNull();
+    expect(rows[1]).toMatchObject({
+      paused: false,
+      application: null,
+      regulatory: null,
+      fileIndexSummary: null,
+      missingDocuments: []
+    });
+  });
+
+  describe('regulatory totals', () => {
+    const totals = {
+      fileIndex: { total: 2, complete: 1, missingItems: 0, unknown: 1, missingDocuments: 0 },
+      updatedBureau: {
+        total: 1,
+        renewals: 1,
+        restructurings: 0,
+        satisfied: 0,
+        missingConsultation: 1,
+        missingAuthorization: 0,
+        unknown: 0,
+        blockedBeforeProposal: 1,
+        typeUnknown: 1
+      },
+      c0441: {
+        effectiveFrom: [
+          2028,
+          1,
+          1
+        ],
+        legalEntities: 1,
+        applicable: 0,
+        complete: 0,
+        incomplete: 0,
+        dataUnknown: 0,
+        beforeEffectiveDate: 1,
+        otherCreditClass: 0,
+        applicabilityUnknown: 0,
+        profileUnknown: 0
+      }
+    };
+    const read = (regulatory?: unknown) =>
+      readFullPortfolio(
+        fullResponse(
+          [
+            fullApplication(1, 'YELLOW'),
+            fullApplication(2, 'YELLOW')
+          ],
+          { regulatory }
+        ),
+        fullQuery
+      ).regulatory;
+
+    it('keeps the totals of the backend', () => {
+      expect(read(totals)).toEqual({ ...totals, c0441: { ...totals.c0441, effectiveFrom: '2028-01-01' } });
+    });
+
+    it('is empty for a plugin that does not report them', () => {
+      expect(read()).toBeNull();
+    });
+
+    it.each([
+      [
+        'fileIndex',
+        { total: 3 }
+      ],
+      [
+        'fileIndex',
+        { unknown: 0 }
+      ],
+      [
+        'updatedBureau',
+        { restructurings: 1 }
+      ],
+      [
+        'updatedBureau',
+        { satisfied: 1 }
+      ],
+      [
+        'c0441',
+        { applicable: 1 }
+      ],
+      [
+        'c0441',
+        { complete: 1 }
+      ],
+      [
+        'c0441',
+        { legalEntities: undefined }
+      ]
+    ])('drops only the %s card when its parts do not add up (%o)', (card, change) => {
+      const key = card as keyof typeof totals;
+      const result = read({ ...totals, [key]: { ...totals[key], ...change } });
+      expect(result[key]).toBeNull();
+      expect(Object.values(result).filter((value) => value === null)).toHaveLength(1);
+    });
+  });
+
   it('reads history for the selected application only, newest first', () => {
     const row = readFullPortfolio(fullResponse([fullApplication(1, 'YELLOW')]), fullQuery).rows[0];
     const value = {

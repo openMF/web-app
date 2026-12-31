@@ -8,6 +8,9 @@
 
 import {
   CREDIT_ORIGINATION_STAGE_CODES,
+  CreditFileIndexSummary,
+  CreditOriginationApplication,
+  CreditOriginationRegulatory,
   CreditOriginationStage,
   CreditOriginationStageCode,
   CreditOriginationStageStatus,
@@ -15,8 +18,12 @@ import {
   isPositiveId,
   isRecord,
   isStageCode,
+  normalizeApplication,
   normalizeCreditOriginationStage,
+  normalizeFileIndexSummary,
   normalizeLocalDate,
+  normalizeOffer,
+  normalizeRegulatory,
   normalizeTimestamp,
   stringOrNull
 } from 'app/loans/models/credit-origination-board.model';
@@ -102,6 +109,57 @@ export interface PortfolioApplication {
   daysInactive: number | null;
   aging: PortfolioAging;
   outcome: string | null;
+  /** From the onboarding entry to today, or to the disbursement. */
+  daysInOrigination: number | null;
+  disbursedOn: string | null;
+  /** What the backend reports while the score is not final. It is never shown as the result. */
+  provisional: { points: number | null; outcome: string | null } | null;
+  /** Origination stopped because the commitments take 30% of the income or more. */
+  paused: boolean;
+  offeredOn: string | null;
+  /** Null on plugin versions before WEB-1840, like the two fields after it. */
+  application: CreditOriginationApplication | null;
+  regulatory: CreditOriginationRegulatory | null;
+  fileIndexSummary: CreditFileIndexSummary | null;
+  /** Types of the required documents that no source reports. They name no document of the customer. */
+  missingDocuments: string[];
+}
+
+/**
+ * Regulatory totals of every application matching the filters. `unknown` counts what no source system reports; it is
+ * never part of the complete, missing or not applicable counts. A card is null when its totals do not add up.
+ */
+export interface PortfolioRegulatorySummary {
+  fileIndex: {
+    total: number;
+    complete: number;
+    missingItems: number;
+    unknown: number;
+    missingDocuments: number;
+  } | null;
+  updatedBureau: {
+    total: number;
+    renewals: number;
+    restructurings: number;
+    satisfied: number;
+    missingConsultation: number;
+    missingAuthorization: number;
+    unknown: number;
+    blockedBeforeProposal: number;
+    typeUnknown: number;
+  } | null;
+  c0441: {
+    effectiveFrom: string | null;
+    legalEntities: number;
+    applicable: number;
+    complete: number;
+    incomplete: number;
+    dataUnknown: number;
+    beforeEffectiveDate: number;
+    otherCreditClass: number;
+    applicabilityUnknown: number;
+    profileUnknown: number;
+  } | null;
 }
 
 interface PortfolioStage {
@@ -113,6 +171,8 @@ interface PortfolioStage {
   attention: number | null;
   atRisk: number | null;
   overdue: number | null;
+  /** Applications that a regulatory rule keeps from Proposal or Won. */
+  blocked: number | null;
   eventsOnly: boolean;
 }
 
@@ -128,6 +188,11 @@ export interface CommercialPortfolio {
   agingCounts: PortfolioAgingCounts | null;
   period: { from: string; to: string } | null;
   cycleTimeDays: number | null;
+  medianCycleTimeDays: number | null;
+  /** Applications stopped by their payment capacity. */
+  paused: number | null;
+  /** Null on plugin versions before WEB-1840 and for the overdue scope. */
+  regulatory: PortfolioRegulatorySummary | null;
   actionRequiredRate: number | null;
   tenDayCompliance: number | null;
   slaCompliance: number | null;
@@ -231,7 +296,16 @@ function readOverdueApplication(value: unknown): PortfolioApplication | null {
     responsibleParty: stringOrNull(value.responsibleParty),
     daysInactive,
     aging: daysInactive === null ? 'UNKNOWN' : 'RED',
-    outcome: stringOrNull(value.scoreOutcome)
+    outcome: stringOrNull(value.scoreOutcome),
+    daysInOrigination: null,
+    disbursedOn: null,
+    provisional: null,
+    paused: false,
+    offeredOn: null,
+    application: null,
+    regulatory: null,
+    fileIndexSummary: null,
+    missingDocuments: []
   };
 }
 
@@ -278,6 +352,7 @@ export function readCommercialPortfolio(
       attention: null,
       atRisk: countOrNull(stage.stalledOrangeApplicationCount),
       overdue: countOrNull(stage.stalledRedApplicationCount),
+      blocked: null,
       eventsOnly: stage.statusAvailability === 'EVENTS_ONLY'
     });
   }
@@ -311,6 +386,9 @@ export function readCommercialPortfolio(
     agingCounts: null,
     period: null,
     cycleTimeDays: null,
+    medianCycleTimeDays: null,
+    paused: null,
+    regulatory: null,
     actionRequiredRate: null,
     executives: [],
     tenDayCompliance,
@@ -375,7 +453,8 @@ function readFullApplication(value: unknown): PortfolioApplication | null {
   const pendingItems = readPendingItems(value.pendingItems);
   if (progress === undefined || pendingItems === null) return null;
   const executive = isRecord(value.executive) ? value.executive : {};
-  const score = isRecord(value.score) && value.score.state === 'FINALIZED' ? value.score : null;
+  const scoring = isRecord(value.score) ? value.score : null;
+  const score = scoring?.state === 'FINALIZED' ? scoring : null;
   const finalScore = countOrNull(score?.finalScore);
   return {
     key: creditApplicationId ? `loan:${creditApplicationId}` : `crm:${applicationId}`,
@@ -403,7 +482,22 @@ function readFullApplication(value: unknown): PortfolioApplication | null {
     responsibleParty: stringOrNull(value.responsibleUser),
     daysInactive: countOrNull(aging.daysSinceLastAction),
     aging: aging.trafficLight,
-    outcome: score ? stringOrNull(score.outcome) : null
+    outcome: score ? stringOrNull(score.outcome) : null,
+    daysInOrigination: countOrNull(aging.daysInOrigination),
+    disbursedOn: normalizeLocalDate(aging.disbursedOn),
+    provisional:
+      scoring && !score
+        ? { points: countOrNull(scoring.accumulatedPoints), outcome: stringOrNull(scoring.projectedOutcome) }
+        : null,
+    paused: scoring?.progressionPaused === true,
+    offeredOn: normalizeOffer(scoring?.depositOfferEvent)?.occurredOn ?? null,
+    application: normalizeApplication(value.application),
+    regulatory: normalizeRegulatory(value.regulatory),
+    fileIndexSummary: normalizeFileIndexSummary(value.fileIndexSummary),
+    missingDocuments:
+      isRecord(value.fileIndexSummary) && Array.isArray(value.fileIndexSummary.missingDocuments)
+        ? value.fileIndexSummary.missingDocuments.filter((code): code is string => typeof code === 'string')
+        : []
   };
 }
 
@@ -417,6 +511,80 @@ function readAgingCounts(value: unknown): PortfolioAgingCounts | null {
     UNKNOWN: value.unknown
   };
   return Object.values(counts).every(isCount) ? (counts as PortfolioAgingCounts) : null;
+}
+
+/** The named counts of a record, or null when one of them is missing. */
+function readCounts<K extends string>(value: unknown, keys: readonly K[]): Record<K, number> | null {
+  return isRecord(value) && keys.every((key) => isCount(value[key]))
+    ? (Object.fromEntries(
+        keys.map((key) => [
+          key,
+          value[key]
+        ])
+      ) as Record<K, number>)
+    : null;
+}
+
+/** Shows a card only when its parts add up and it covers the same applications as the metrics. */
+function readRegulatorySummary(value: unknown, totalApplications: number): PortfolioRegulatorySummary | null {
+  if (!isRecord(value)) return null;
+  const file = readCounts(value.fileIndex, [
+    'total',
+    'complete',
+    'missingItems',
+    'unknown',
+    'missingDocuments'
+  ]);
+  const bureau = readCounts(value.updatedBureau, [
+    'total',
+    'renewals',
+    'restructurings',
+    'satisfied',
+    'missingConsultation',
+    'missingAuthorization',
+    'unknown',
+    'blockedBeforeProposal',
+    'typeUnknown'
+  ]);
+  const c0441 = readCounts(value.c0441, [
+    'legalEntities',
+    'applicable',
+    'complete',
+    'incomplete',
+    'dataUnknown',
+    'beforeEffectiveDate',
+    'otherCreditClass',
+    'applicabilityUnknown',
+    'profileUnknown'
+  ]);
+  return {
+    fileIndex:
+      file &&
+      file.total === totalApplications &&
+      file.complete + file.missingItems + file.unknown === file.total &&
+      file.missingDocuments >= file.missingItems
+        ? file
+        : null,
+    updatedBureau:
+      bureau &&
+      bureau.renewals + bureau.restructurings === bureau.total &&
+      bureau.satisfied + bureau.missingConsultation + bureau.missingAuthorization + bureau.unknown === bureau.total &&
+      bureau.blockedBeforeProposal <= bureau.total &&
+      bureau.total + bureau.typeUnknown <= totalApplications
+        ? bureau
+        : null,
+    c0441:
+      c0441 &&
+      c0441.complete + c0441.incomplete + c0441.dataUnknown === c0441.applicable &&
+      c0441.applicable + c0441.beforeEffectiveDate + c0441.otherCreditClass + c0441.applicabilityUnknown ===
+        c0441.legalEntities &&
+      c0441.legalEntities + c0441.profileUnknown <= totalApplications
+        ? {
+            ...c0441,
+            effectiveFrom: isRecord(value.c0441) ? normalizeLocalDate(value.c0441.effectiveFrom) : null
+          }
+        : null
+  };
 }
 
 function readFullStage(value: unknown, order: number): PortfolioStage | null {
@@ -440,14 +608,15 @@ function readFullStage(value: unknown, order: number): PortfolioStage | null {
     attention: value.yellow,
     atRisk: value.orange,
     overdue: value.red,
+    blocked: countOrNull(value.blocked),
     eventsOnly: false
   };
 }
 
 /**
- * WEB-1670 BE-01 commercial portfolio. Every metric covers the whole authorized population matching the
- * request's filters, never the page. A response computed for other filters, or whose page contradicts its
- * total, is rejected rather than shown.
+ * WEB-1670 BE-01 commercial portfolio, with the regulatory follow-up of WEB-1840. Every metric covers the whole
+ * authorized population matching the request's filters, never the page. A response computed for other filters, or
+ * whose page contradicts its total, is rejected rather than shown.
  */
 export function readFullPortfolio(value: unknown, query: PortfolioQuery): CommercialPortfolio | null {
   if (!isRecord(value) || value.inactiveThresholdDays !== 10 || !isRecord(value.filters)) return null;
@@ -499,6 +668,7 @@ export function readFullPortfolio(value: unknown, query: PortfolioQuery): Commer
   const actionRequired = isRecord(metrics.actionRequired) ? metrics.actionRequired : {};
   const scores = isRecord(metrics.scoreDistribution) ? metrics.scoreDistribution : {};
   const averageDays = finiteOrNull(cycle.averageDays);
+  const medianDays = finiteOrNull(cycle.medianDays);
   const period = isRecord(value.period)
     ? { from: normalizeLocalDate(value.period.from), to: normalizeLocalDate(value.period.to) }
     : null;
@@ -512,6 +682,9 @@ export function readFullPortfolio(value: unknown, query: PortfolioQuery): Commer
     agingCounts,
     period: period?.from && period.to ? { from: period.from, to: period.to } : null,
     cycleTimeDays: averageDays !== null && averageDays >= 0 ? averageDays : null,
+    medianCycleTimeDays: medianDays !== null && medianDays >= 0 ? medianDays : null,
+    paused: countOrNull(metrics.pausedForPaymentCapacity),
+    regulatory: readRegulatorySummary(value.regulatory, metrics.totalApplications),
     actionRequiredRate: ratioOrNull(actionRequired.percent),
     tenDayCompliance: ratioOrNull(rule.compliancePercent),
     // Stays null with availability UNDEFINED until the business-hour SLA is defined.

@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+@use '../../../loans/loans-view/credit-origination-status/credit-origination-palette' as palette;
+
 /* stylelint-disable unit-allowed-list -- Fractional units keep responsive columns within the shell. */
 
 :host {
@@ -17,7 +19,30 @@
   --portfolio-primary: var(--brand-primary-500, #1074b9);
   --portfolio-border: color-mix(in srgb, var(--portfolio-ink) 16%, transparent);
   --portfolio-tint: color-mix(in srgb, var(--portfolio-primary) 8%, var(--portfolio-surface));
+
+  @include palette.tokens;
+
+  /* The primary colour alone is too faint for text on a striped, selected or dark surface. */
+  --portfolio-link: color-mix(in srgb, var(--origination-primary) 88%, var(--portfolio-ink));
 }
+
+:host-context(.dark-theme) {
+  @include palette.dark-tokens;
+}
+
+:host .mat-mdc-button.mat-primary {
+  --mat-button-text-label-text-color: var(--portfolio-link);
+}
+
+:host .mat-mdc-outlined-button.mat-primary {
+  --mat-button-outlined-label-text-color: var(--portfolio-link);
+}
+
+:host .mat-mdc-icon-button.mat-primary {
+  --mat-icon-button-icon-color: var(--portfolio-link);
+}
+
+@include palette.pills;
 
 .portfolio {
   display: grid;
@@ -88,6 +113,10 @@ mat-card-content {
   margin: 0;
 }
 
+.scope-note mat-icon {
+  flex-shrink: 0;
+}
+
 .summary-grid strong {
   display: block;
   margin-top: 8px;
@@ -152,6 +181,11 @@ dt {
   gap: 8px;
 }
 
+/* A block would lose the size of the dot. */
+.funnel .aging {
+  display: flex;
+}
+
 .dot {
   width: 8px;
   height: 8px;
@@ -172,8 +206,19 @@ dt {
 }
 
 table {
-  min-width: 800px;
+  min-width: 960px;
   background: transparent;
+}
+
+td .pill {
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* Over the link colour that the dark theme forces on every page. */
+:host .application-link {
+  color: var(--portfolio-link) !important;
+  font-weight: 600;
 }
 
 td,
@@ -200,6 +245,50 @@ th {
 .tracker .completed {
   background: var(--portfolio-tint);
   font-weight: 700;
+}
+
+.tracker .halted {
+  border: 1px solid var(--origination-danger);
+  background: color-mix(in srgb, var(--origination-danger) 14%, var(--portfolio-surface));
+  color: var(--portfolio-ink);
+}
+
+.tracker .paused {
+  border: 1px solid var(--origination-pending);
+  background: color-mix(in srgb, var(--origination-pending) 14%, var(--portfolio-surface));
+  color: var(--portfolio-ink);
+}
+
+.blocked-icon {
+  flex-shrink: 0;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  color: var(--origination-danger);
+  font-size: 1rem;
+}
+
+.block-alert {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-inline-start: 4px solid var(--status-color);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--status-color) 8%, var(--portfolio-surface));
+}
+
+.detail-grid h4 {
+  margin: 16px 0 8px;
+}
+
+.block-alert mat-icon {
+  flex-shrink: 0;
+  color: var(--status-color);
+}
+
+.block-alert p {
+  margin: 4px 0 0;
 }
 
 .detail-grid {
@@ -347,6 +436,7 @@ dd {
 
 .attention-card small,
 .pending-items small,
+.detail-fields small,
 .event-detail {
   display: block;
   color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
@@ -386,8 +476,58 @@ dd {
   flex: 1 1 240px;
 }
 
+.event-detail span + span::before {
+  content: ' · ';
+}
+
 .detail-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Every application becomes a block of labelled values. The header row stays available to screen readers, and the
+   column that sorts the list stays visible. */
+@media (width <= 959px) {
+  table {
+    min-width: 0;
+  }
+
+  table,
+  .mat-mdc-header-row,
+  .mat-mdc-row,
+  td {
+    display: block;
+    height: auto;
+  }
+
+  .mat-mdc-header-cell:not(.mat-column-inactivity) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mat-mdc-header-cell.mat-column-inactivity {
+    display: block;
+    border-bottom: 0;
+  }
+
+  .mat-mdc-row {
+    padding: 8px;
+    border-top: 1px solid var(--portfolio-border);
+  }
+
+  .mat-mdc-cell {
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .mat-mdc-cell[data-label]::before {
+    display: block;
+    color: var(--origination-muted);
+    font-size: 0.75rem;
+    content: attr(data-label);
+  }
 }

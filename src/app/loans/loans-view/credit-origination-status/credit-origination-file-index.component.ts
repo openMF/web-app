@@ -26,8 +26,8 @@ import {
 } from '../../models/credit-origination-board.model';
 import { LoansService } from '../../loans.service';
 import {
-  CreditOriginationBadge,
   fileDocumentLabel,
+  fileIndexBadge,
   fileStatusBadge,
   fileSystemLabel,
   stageLabel
@@ -74,7 +74,8 @@ export class CreditOriginationFileIndexComponent {
   private readonly destroyRef = inject(DestroyRef);
   private request: Subscription | null = null;
 
-  readonly board = input.required<CreditOriginationBoard>();
+  readonly board =
+    input.required<Pick<CreditOriginationBoard, 'creditApplicationId' | 'applicationId' | 'fileIndexSummary'>>();
 
   protected readonly fileDocumentLabel = fileDocumentLabel;
   protected readonly fileSystemLabel = fileSystemLabel;
@@ -94,16 +95,7 @@ export class CreditOriginationFileIndexComponent {
     const view = this.view();
     return view.kind === 'open' ? view.index : (this.board().fileIndexSummary ?? null);
   });
-  protected readonly badge = computed((): CreditOriginationBadge => {
-    switch (this.counts()?.status) {
-      case 'COMPLETE':
-        return { label: extract('creditOrigination.fileIndex.complete'), status: 'completed' };
-      case 'MISSING_ITEMS':
-        return { label: extract('creditOrigination.fileIndex.missing'), status: 'rejected' };
-      default:
-        return { label: extract('creditOrigination.guidance.notVerified'), status: 'unknown' };
-    }
-  });
+  protected readonly badge = computed(() => fileIndexBadge(this.counts()?.status));
 
   toggle(): void {
     this.request?.unsubscribe();

@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -17,6 +17,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { LoansService } from 'app/loans/loans.service';
 import { CREDIT_ORIGINATION_STAGE_CODES } from 'app/loans/models/credit-origination-board.model';
 import { CreditCommercialPortfolioQuery } from 'app/loans/models/credit-origination-dashboard.model';
+import { SettingsService } from 'app/settings/settings.service';
 import { environment } from 'environments/environment';
 import { CommercialPortfolioComponent } from './commercial-portfolio.component';
 
@@ -44,6 +45,13 @@ interface FakeApplication {
     string
   ];
   pending?: { code: string; status: string; reason: string | null }[];
+  type?: 'NEW' | 'RENEWAL' | 'RESTRUCTURING';
+  previousLoan?: { loanId: number | null; accountNo: string | null; reference: string | null };
+  /** Result of the updated Bureau rule of a renewal or restructuring. */
+  bureau?: 'SATISFIED' | 'MISSING_CONSULTATION' | 'MISSING_AUTHORIZATION' | 'UNKNOWN';
+  /** Types of the missing documents; absent when no source reports the file. */
+  missing?: string[];
+  paused?: boolean;
 }
 
 const app = (overrides: Partial<FakeApplication> & Pick<FakeApplication, 'customerName'>): FakeApplication => ({
@@ -89,6 +97,13 @@ const fixtures: FakeApplication[] = [
     score: [
       72,
       'HUMAN_REVIEW'
+    ],
+    type: 'RENEWAL',
+    previousLoan: { loanId: 90, accountNo: '000000090', reference: '90' },
+    bureau: 'MISSING_CONSULTATION',
+    missing: [
+      'PROOF_OF_ADDRESS',
+      'SIGNED_CONTRACT'
     ]
   }),
   app({
@@ -107,7 +122,9 @@ const fixtures: FakeApplication[] = [
       89,
       'PRE_APPROVED'
     ],
-    pending: [{ code: 'PROPOSAL', status: 'CURRENT', reason: 'Electronic signature pending' }]
+    pending: [{ code: 'PROPOSAL', status: 'CURRENT', reason: 'Electronic signature pending' }],
+    type: 'NEW',
+    missing: []
   }),
   // CRM-only: no Fineract loan or client yet.
   app({
@@ -139,7 +156,8 @@ const fixtures: FakeApplication[] = [
     stage: 'FILE_INTEGRATION',
     crmStatus: null,
     days: 1,
-    light: 'YELLOW'
+    light: 'YELLOW',
+    paused: true
   }),
   app({
     applicationId: 'SOL-07',
@@ -236,15 +254,101 @@ function toBackend(row: FakeApplication): Record<string, unknown> {
     },
     score: row.score
       ? { state: 'FINALIZED', finalScore: row.score[0], outcome: row.score[1], progressionPaused: false }
-      : { state: 'IN_PROGRESS', finalScore: null, outcome: null, projectedOutcome: 'PRE_APPROVED' },
+      : {
+          state: row.paused ? 'PAUSED' : 'IN_PROGRESS',
+          finalScore: null,
+          outcome: null,
+          accumulatedPoints: 35,
+          projectedOutcome: 'PRE_APPROVED',
+          progressionPaused: !!row.paused,
+          pauseReason: row.paused ? 'COMMITMENTS_AT_OR_ABOVE_30_PERCENT_OF_INCOME' : null
+        },
     aging: {
       lastActionOn: row.days === null ? null : '2026-12-01T10:00:00Z',
       daysSinceLastAction: row.days,
       trafficLight: row.light,
-      status: row.light === 'RED' ? 'STALLED' : 'ON_TIME'
+      status: row.light === 'RED' ? 'STALLED' : 'ON_TIME',
+      originationStartedOn: '2026-12-01T10:00:00Z',
+      daysInOrigination: 19
     },
     pendingItems: (row.pending ?? []).map((item) => ({ ...item, stage: row.stage, source: 'TWENTY_CRM' })),
+    application: {
+      type: row.type ?? 'UNKNOWN',
+      typeSource: row.type ? 'TWENTY_CRM' : null,
+      submittedOn: '2026-12-01T06:00:00Z',
+      maskedIdHash: '••••••••••9f3a',
+      previousLoan: row.previousLoan ?? null
+    },
+    regulatory: {
+      updatedBureau: {
+        status: row.bureau ?? (row.type ? 'NOT_APPLICABLE' : 'UNKNOWN'),
+        reason: row.bureau === 'MISSING_CONSULTATION' ? 'NO_CONSULTATION' : null,
+        blocks: row.bureau?.startsWith('MISSING') ? 'PROPOSAL' : null
+      },
+      c0441: {
+        status: 'NOT_APPLICABLE',
+        reason: row.profile === 'LEGAL_ENTITY' ? 'BEFORE_EFFECTIVE_DATE' : 'CUSTOMER_PROFILE',
+        effectiveFrom: [
+          2028,
+          1,
+          1
+        ]
+      },
+      retention: { status: 'NOT_STARTED', reason: 'OBLIGATIONS_OUTSTANDING', periodYears: 10, legalHold: false }
+    },
+    fileIndexSummary: row.missing
+      ? {
+          status: row.missing.length ? 'MISSING_ITEMS' : 'COMPLETE',
+          requiredCount: 9,
+          indexedCount: 9 - row.missing.length,
+          missingCount: row.missing.length,
+          missingDocuments: row.missing
+        }
+      : { status: 'UNKNOWN' },
     crmSync: { status: row.crmSync ?? 'AVAILABLE', observedAt: '2026-12-20T09:00:00Z' }
+  };
+}
+
+/** The totals that CreditCommercialPortfolioRegulatoryCounter reports for the matching applications. */
+function regulatoryTotals(rows: FakeApplication[]): Record<string, unknown> {
+  const count = (matches: (row: FakeApplication) => boolean) => rows.filter(matches).length;
+  const continuation = (row: FakeApplication) => row.type === 'RENEWAL' || row.type === 'RESTRUCTURING';
+  const legalEntities = count((row) => row.profile === 'LEGAL_ENTITY');
+  return {
+    fileIndex: {
+      total: rows.length,
+      complete: count((row) => row.missing?.length === 0),
+      missingItems: count((row) => row.missing?.length > 0),
+      unknown: count((row) => !row.missing),
+      missingDocuments: rows.reduce((sum, row) => sum + (row.missing?.length ?? 0), 0)
+    },
+    updatedBureau: {
+      total: count(continuation),
+      renewals: count((row) => row.type === 'RENEWAL'),
+      restructurings: count((row) => row.type === 'RESTRUCTURING'),
+      satisfied: count((row) => row.bureau === 'SATISFIED'),
+      missingConsultation: count((row) => row.bureau === 'MISSING_CONSULTATION'),
+      missingAuthorization: count((row) => row.bureau === 'MISSING_AUTHORIZATION'),
+      unknown: count((row) => row.bureau === 'UNKNOWN'),
+      blockedBeforeProposal: count((row) => !!row.bureau?.startsWith('MISSING')),
+      typeUnknown: count((row) => !row.type)
+    },
+    c0441: {
+      effectiveFrom: [
+        2028,
+        1,
+        1
+      ],
+      legalEntities,
+      applicable: 0,
+      complete: 0,
+      incomplete: 0,
+      dataUnknown: 0,
+      beforeEffectiveDate: legalEntities,
+      otherCreditClass: 0,
+      applicabilityUnknown: 0,
+      profileUnknown: 0
+    }
   };
 }
 
@@ -357,10 +461,11 @@ function backendPortfolio(
         rejected: matching.filter((row) => row.score?.[1] === 'REJECTED').length,
         notScored: matching.filter((row) => !row.score).length
       },
-      pausedForPaymentCapacity: 0,
+      pausedForPaymentCapacity: matching.filter((row) => row.paused).length,
       businessHourSlaCompliance: null,
       businessHourSlaAvailability: 'UNDEFINED'
     },
+    regulatory: regulatoryTotals(matching),
     stages: STAGES.map((code, index) => {
       const atStage = open.filter((row) => row.stage === code);
       const previous = index === 0 ? matching.length : reached(index);
@@ -376,6 +481,7 @@ function backendPortfolio(
         orange: count('ORANGE', atStage),
         red: count('RED', atStage),
         unknownAging: count('UNKNOWN', atStage),
+        blocked: atStage.filter((row) => row.bureau?.startsWith('MISSING')).length,
         reached: reached(index + 1),
         conversion: {
           numerator: reached(index + 1),
@@ -438,6 +544,15 @@ const overdueResponse = {
   stalledApplications: { totalFilteredRecords: 0, pageItems: [] as unknown[] }
 };
 
+/** What the application provides to the date pipes. */
+const dateProviders = [
+  DatePipe,
+  {
+    provide: SettingsService,
+    useValue: { dateFormat: 'dd MMMM yyyy', datetimeFormat: 'dd MMMM yyyy HH:mm:ss', language: { code: 'en' } }
+  }
+];
+
 const httpError = (status: number) => throwError(() => new HttpErrorResponse({ status }));
 
 describe('CommercialPortfolioComponent with the production source', () => {
@@ -450,6 +565,7 @@ describe('CommercialPortfolioComponent with the production source', () => {
   let getOverdue: jest.Mock;
   let getHistory: jest.Mock;
   let getProspectHistory: jest.Mock;
+  let getFileIndex: jest.Mock;
   let getStaff: jest.Mock;
   let document: Document;
   let isHidden: jest.SpyInstance;
@@ -469,6 +585,17 @@ describe('CommercialPortfolioComponent with the production source', () => {
       of(history({ creditApplicationId: id, applicationId: rows.find((row) => row.loanId === id)?.applicationId }))
     );
     getProspectHistory = jest.fn((id: string) => of(history({ creditApplicationId: null, applicationId: id })));
+    getFileIndex = jest.fn((creditApplicationId: number) =>
+      of({
+        creditApplicationId,
+        applicationId: rows.find((row) => row.loanId === creditApplicationId)?.applicationId,
+        status: 'MISSING_ITEMS',
+        requiredCount: 9,
+        indexedCount: 7,
+        missingCount: 2,
+        entries: [{ document: 'PROOF_OF_ADDRESS', stage: 'ONBOARDING', status: 'MISSING' }]
+      })
+    );
     getStaff = jest.fn(() =>
       of([
         { id: 2, displayName: 'Executive B' },
@@ -483,13 +610,15 @@ describe('CommercialPortfolioComponent with the production source', () => {
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
+        ...dateProviders,
         {
           provide: LoansService,
           useValue: {
             getCreditCommercialPortfolio: getPortfolio,
             getCreditOriginationDashboard: getOverdue,
             getCreditApplicationHistory: getHistory,
-            getCreditProspectHistory: getProspectHistory
+            getCreditProspectHistory: getProspectHistory,
+            getCreditOriginationFileIndex: getFileIndex
           }
         },
         { provide: HttpClient, useValue: { get: getStaff } },
@@ -514,6 +643,13 @@ describe('CommercialPortfolioComponent with the production source', () => {
   const text = (selector: string) => view.querySelector(selector)?.textContent ?? '';
   const texts = (selector: string) =>
     Array.from(view.querySelectorAll(selector)).map((element) => element.textContent.trim());
+  const FOLIOS = 'tbody td:first-child > a, tbody td:first-child > strong';
+  const rowOf = (folio: string) =>
+    Array.from(view.querySelectorAll('tbody tr')).find((row) => row.textContent.includes(folio))!;
+  const select = (folio: string) => {
+    rowOf(folio).querySelector<HTMLButtonElement>('td:last-child button').click();
+    render();
+  };
   const categoryButtons = () => Array.from(view.querySelectorAll<HTMLButtonElement>('.aging-categories button'));
   const render = () => {
     fixture.detectChanges();
@@ -527,7 +663,7 @@ describe('CommercialPortfolioComponent with the production source', () => {
     expect(lastQuery()).toMatchObject({ offset: 0, limit: 10, sortOrder: 'DESC', aging: null, q: '' });
     expect(component.scope()).toBe('portfolio');
     expect(view.querySelectorAll('tbody tr')).toHaveLength(10);
-    expect(texts('tbody tr td:first-child button')).toEqual([
+    expect(texts(FOLIOS)).toEqual([
       'SOL-01',
       'SOL-11',
       'SOL-10',
@@ -645,7 +781,7 @@ describe('CommercialPortfolioComponent with the production source', () => {
       expect(lastQuery()).toMatchObject({ aging: light, offset: 0 });
       expect(categoryButtons()[index].getAttribute('aria-pressed')).toBe('true');
       expect(categoryButtons()[index].querySelector('mat-icon')?.textContent).toBe('check');
-      expect(texts('tbody tr td:first-child button')).toEqual(folios);
+      expect(texts(FOLIOS)).toEqual(folios);
       expect(component.data().rows.every((row) => row.aging === light)).toBe(true);
       // Counts of the other filters stay visible while a category is selected.
       expect(texts('.aging-categories .count')).toEqual([
@@ -832,7 +968,7 @@ describe('CommercialPortfolioComponent with the production source', () => {
     tick(1);
     render();
     expect(lastQuery().q).toBe('Bea');
-    expect(texts('tbody tr td:first-child button')).toEqual(['SOL-02']);
+    expect(texts(FOLIOS)).toEqual(['SOL-02']);
     input.value = 'nobody';
     input.dispatchEvent(new Event('input'));
     tick(300);
@@ -855,26 +991,25 @@ describe('CommercialPortfolioComponent with the production source', () => {
     render();
     expect(view.querySelector('th[aria-sort]').getAttribute('aria-sort')).toBe('ascending');
     expect(lastQuery()).toMatchObject({ sortOrder: 'ASC', offset: 0 });
-    expect(texts('tbody tr td:first-child button').slice(0, 2)).toEqual([
+    expect(texts(FOLIOS).slice(0, 2)).toEqual([
       'CRM-05',
       '000000006'
     ]);
-    expect(texts('tbody tr td:first-child button').slice(-2)).toEqual([
+    expect(texts(FOLIOS).slice(-2)).toEqual([
       'SOL-01',
       'CRM-04'
     ]);
     component.changePage({ pageIndex: 1, pageSize: 10, length: 11 });
     render();
-    expect(texts('tbody tr td:first-child button')).toEqual(['SOL-07']);
+    expect(texts(FOLIOS)).toEqual(['SOL-07']);
     fixture.destroy();
   }));
 
-  it('loads only the selected history, never routes a CRM-only application, and cancels stale detail', fakeAsync(() => {
+  it('loads only the selected history, routes a CRM-only application to its own board, and cancels stale detail', fakeAsync(() => {
     render();
     expect(getHistory).not.toHaveBeenCalled();
     expect(getProspectHistory).not.toHaveBeenCalled();
-    view.querySelector<HTMLButtonElement>('tbody tr td:first-child button').click();
-    render();
+    select('SOL-01');
     expect(getHistory).toHaveBeenCalledTimes(1);
     expect(getHistory).toHaveBeenCalledWith(1, expect.anything());
     expect(text('.timeline')).toContain('commercialPortfolio.events.STAGE_EVENT');
@@ -883,18 +1018,22 @@ describe('CommercialPortfolioComponent with the production source', () => {
     const entries = Array.from(view.querySelectorAll('.timeline li')) as HTMLElement[];
     expect(entries.map((entry) => entry.querySelector('strong').textContent.trim())).toEqual([
       'commercialPortfolio.events.STAGE_EVENT',
-      'commercialPortfolio.events.CRM_HUMAN_DECISION',
+      'creditOrigination.timeline.onboardingApproval',
       'commercialPortfolio.events.LOAN_SUBMITTED'
     ]);
     const parts = (entry: HTMLElement) =>
       Array.from(entry.querySelectorAll('.event-detail > span')).map((part) => part.textContent.trim());
-    expect(parts(entries[1])).toEqual([
-      'enrollmentStatus.decisions.onboardingApproval',
-      'APPROVED'
+    expect(parts(entries[0])).toEqual([
+      'commercialPipeline.stages.COMPLIANCE',
+      'creditOrigination.statuses.CURRENT'
     ]);
-    expect(entries[1].querySelector('.event-detail').textContent.replace(/\s+/g, ' ').trim()).toBe(
-      'enrollmentStatus.decisions.onboardingApproval · APPROVED'
-    );
+    // The same labels as the individual board, never the code of the decision or its status.
+    expect(parts(entries[1])).toEqual([
+      'commercialPipeline.stages.ONBOARDING',
+      'labels.status.Approved'
+    ]);
+    // Fineract records this as a date. Midnight UTC is not shown as the previous evening in Mexico.
+    expect(entries[2].textContent).toContain('20 November 2026');
     expect(view.querySelector('.detail-actions a').getAttribute('href')).toBe(
       '/clients/101/loans-accounts/1/origination-status'
     );
@@ -908,8 +1047,10 @@ describe('CommercialPortfolioComponent with the production source', () => {
     render();
     expect(pending.observed).toBe(false);
     expect(getProspectHistory).toHaveBeenCalledWith('CRM-04', expect.anything());
-    expect(view.querySelector('.detail-actions a')).toBeNull();
-    expect(text('.detail-grid')).toContain('SAT');
+    expect(view.querySelector('.detail-actions a').getAttribute('href')).toBe(
+      '/dashboard/origination/prospects/CRM-04'
+    );
+    expect(text('.pending-items')).toContain('creditOrigination.scoring.components.SAT');
     expect(text('.detail-grid')).toContain('commercialPortfolio.crmRowStale');
     fixture.destroy();
   }));
@@ -949,7 +1090,10 @@ describe('CommercialPortfolioComponent with the production source', () => {
       ],
       [
         'SOL-02',
-        ['atRisk']
+        [
+          'atRisk',
+          'blocked'
+        ]
       ],
       [
         'SOL-09',
@@ -961,7 +1105,10 @@ describe('CommercialPortfolioComponent with the production source', () => {
       ],
       [
         '000000006',
-        ['actionRequired']
+        [
+          'paused',
+          'actionRequired'
+        ]
       ],
       [
         'CRM-04',
@@ -991,7 +1138,7 @@ describe('CommercialPortfolioComponent with the production source', () => {
     fixture.destroy();
   }));
 
-  it('refreshes once a visible minute, skips overlapping refreshes, and keeps filters and selection', fakeAsync(() => {
+  it('refreshes twice a visible minute, skips overlapping refreshes, and keeps filters and selection', fakeAsync(() => {
     render();
     component.selectAging('ORANGE');
     render();
@@ -999,7 +1146,7 @@ describe('CommercialPortfolioComponent with the production source', () => {
     const calls = getPortfolio.mock.calls.length;
     const pending = new Subject<unknown>();
     getPortfolio.mockReturnValueOnce(pending);
-    tick(60000);
+    tick(30000);
     // A refresh with a category re-reads the category counts too.
     expect(getPortfolio.mock.calls.length).toBe(calls + 2);
     component.refresh();
@@ -1029,11 +1176,86 @@ describe('CommercialPortfolioComponent with the production source', () => {
     getPortfolio.mockReturnValueOnce(httpError(503));
     component.refresh();
     render();
-    expect(component.state()).toBe('error');
+    expect(component.state()).toBe('busy');
     expect(text('[role="alert"]')).toContain('commercialPortfolio.stale');
     expect(view.querySelectorAll('tbody tr')).toHaveLength(10);
     fixture.destroy();
   }));
+
+  it.each([
+    [
+      503,
+      ['commercialPortfolio.serviceUnavailable']
+    ],
+    [
+      0,
+      ['creditOrigination.dashboard.errors.network']
+    ],
+    [
+      400,
+      ['creditOrigination.dashboard.errors.validation']
+    ],
+    [
+      500,
+      []
+    ]
+  ])(
+    'says why a refresh failed next to the kept results, HTTP %i',
+    fakeAsync((status: number, cause: string[]) => {
+      render();
+      getPortfolio.mockReturnValueOnce(httpError(status));
+      component.refresh();
+      render();
+      expect(text('[role="alert"]').trim().split(/\s+/)).toEqual([
+        'commercialPortfolio.stale',
+        ...cause
+      ]);
+      expect(view.querySelectorAll('tbody tr')).toHaveLength(10);
+      component.refresh();
+      render();
+      expect(view.querySelector('[role="alert"]')).toBeNull();
+      fixture.destroy();
+    })
+  );
+
+  it.each([
+    [
+      503,
+      'commercialPortfolio.serviceUnavailable'
+    ],
+    [
+      0,
+      'creditOrigination.dashboard.errors.network'
+    ],
+    [
+      500,
+      null
+    ]
+  ])(
+    'says why the history of an application could not be read, HTTP %i',
+    fakeAsync((status: number, cause: string | null) => {
+      const message = () => text('.detail-grid h4 + p[role="status"]').trim().split(/\s+/);
+      render();
+      getHistory.mockReturnValueOnce(httpError(status));
+      select('SOL-01');
+      expect(message()).toEqual([cause ?? 'commercialPipeline.unavailable']);
+      component.refresh();
+      render();
+      expect(view.querySelectorAll('.timeline li')).toHaveLength(3);
+
+      getHistory.mockReturnValueOnce(httpError(status));
+      component.refresh();
+      render();
+      expect(message()).toEqual(
+        cause ? [
+              'commercialPortfolio.stale',
+              cause
+            ] : ['commercialPortfolio.stale']
+      );
+      expect(view.querySelectorAll('.timeline li')).toHaveLength(3);
+      fixture.destroy();
+    })
+  );
 
   it('clears authorized data and never falls back when access is denied', fakeAsync(() => {
     render();
@@ -1084,6 +1306,213 @@ describe('CommercialPortfolioComponent with the production source', () => {
     fixture.destroy();
   }));
 
+  it('links the Application ID to the individual board of the loan, or of the CRM application without one', fakeAsync(() => {
+    render();
+    const link = (folio: string) => rowOf(folio).querySelector('td:first-child a');
+    expect(link('SOL-02').getAttribute('href')).toBe('/clients/102/loans-accounts/2/origination-status');
+    expect(link('SOL-02').getAttribute('aria-label')).toBe('commercialPortfolio.openBoardOf');
+    expect(link('CRM-05').getAttribute('href')).toBe('/dashboard/origination/prospects/CRM-05');
+    expect(rowOf('SOL-02').querySelector('td:last-child button').getAttribute('aria-pressed')).toBe('false');
+    select('SOL-02');
+    expect(rowOf('SOL-02').querySelector('td:last-child button').getAttribute('aria-pressed')).toBe('true');
+    fixture.destroy();
+  }));
+
+  it('shows the type, the previous loan, the blocks and the file of each application as the backend reports them', fakeAsync(() => {
+    render();
+    const renewal = rowOf('SOL-02');
+    expect(renewal.querySelector('[data-type]').textContent).toContain('creditOrigination.application.types.RENEWAL');
+    expect(renewal.textContent).toContain('000000090');
+    expect(renewal.querySelector('[data-blocked]').textContent).toContain(
+      'creditOrigination.regulatory.blocksProposal'
+    );
+    expect(renewal.textContent).toContain('creditOrigination.fileIndex.missing');
+    expect(rowOf('SOL-03').querySelector('[data-type]').textContent).toContain(
+      'creditOrigination.application.types.NEW'
+    );
+    expect(rowOf('SOL-03').querySelector('[data-blocked]')).toBeNull();
+    expect(rowOf('SOL-03').textContent).toContain('creditOrigination.fileIndex.complete');
+    // An unreported type is not shown as new, and an unreported file is neither complete nor missing.
+    expect(rowOf('SOL-01').querySelector('[data-type]')).toBeNull();
+    expect(rowOf('SOL-01').textContent).toContain('creditOrigination.guidance.notVerified');
+    expect(rowOf('000000006').querySelector('[data-paused]')).toBeTruthy();
+    expect(texts('.funnel > li')[4]).toContain('commercialPortfolio.blockedCount');
+    expect(text('.side-column')).toContain('commercialPortfolio.pausedCount');
+    fixture.destroy();
+  }));
+
+  it('keeps the regulatory cards on the whole filtered population, not on the page', fakeAsync(() => {
+    render();
+    const figures = (card: string) => texts(`[data-card="${card}"] dd, [data-card="${card}"] .figure strong`);
+    const all = [
+      '1',
+      '1',
+      '2',
+      '9'
+    ];
+    expect(figures('file-index')).toEqual(all);
+    expect(figures('updated-bureau')).toEqual([
+      '1',
+      '0',
+      '1',
+      '1',
+      '0',
+      '0'
+    ]);
+    expect(figures('c0441')).toEqual([
+      '2',
+      '0',
+      '0',
+      '0',
+      '2',
+      '0'
+    ]);
+    component.changePage({ pageIndex: 1, pageSize: 10, length: 11 });
+    render();
+    expect(figures('file-index')).toEqual(all);
+    component.filters.controls.stage.setValue('CREDIT_ANALYSIS');
+    render();
+    expect(figures('file-index')).toEqual([
+      '0',
+      '1',
+      '2',
+      '0'
+    ]);
+    fixture.destroy();
+  }));
+
+  it('explains the block and the pause of the selected application without its raw identity', fakeAsync(() => {
+    render();
+    select('SOL-02');
+    const alert = view.querySelector('.block-alert').textContent;
+    expect(alert).toContain('creditOrigination.regulatory.blocksProposal');
+    expect(alert).toContain('creditOrigination.bureau.reasons.NO_CONSULTATION');
+    expect(alert).toContain('creditOrigination.bureau.departmentAction');
+    expect(text('.detail-fields')).toContain('••••••••••9f3a');
+    expect(texts('[data-missing-documents] li')).toEqual([
+      'creditOrigination.fileIndex.documents.PROOF_OF_ADDRESS',
+      'creditOrigination.fileIndex.documents.SIGNED_CONTRACT'
+    ]);
+    expect(view.querySelectorAll('[data-rule]')).toHaveLength(3);
+    select('000000006');
+    expect(view.querySelector('.block-alert').textContent).toContain('creditOrigination.scoring.capacityPause');
+    // Points before the final score are named as such.
+    expect(text('.detail-fields')).toContain('creditOrigination.scoring.accumulatedPoints');
+    expect(text('.detail-fields')).toContain('creditOrigination.scoring.projectedOutcome');
+    fixture.destroy();
+  }));
+
+  it.each([
+    [
+      'with regulatory values that block nothing',
+      false
+    ],
+    [
+      'from an older plugin without regulatory values',
+      true
+    ]
+  ])(
+    'marks a stage recorded as blocked in the table and the summary, %s',
+    fakeAsync((_case: string, older: boolean) => {
+      rows = rows.map((row) => (row.applicationId === 'SOL-03' ? { ...row, status: 'BLOCKED' } : row));
+      getPortfolio.mockImplementation((query: CreditCommercialPortfolioQuery) => {
+        const response = backendPortfolio(rows, query);
+        const items = (response.applications as { pageItems: Record<string, unknown>[] }).pageItems;
+        if (older) items.forEach((item) => delete item.regulatory);
+        return of(response);
+      });
+      render();
+      expect(rowOf('SOL-03').querySelector('[data-blocked]').textContent.trim()).toBe(
+        'creditOrigination.statuses.BLOCKED'
+      );
+      select('SOL-03');
+      // C-0441 does not apply here, so its reason explains no block.
+      expect(texts('.block-alert div > *')).toEqual(['creditOrigination.statuses.BLOCKED']);
+      fixture.destroy();
+    })
+  );
+
+  it('shows recorded text in capitals and leaves out only codes without a label', fakeAsync(() => {
+    const reasons = [
+      'RFC',
+      'INE 2',
+      'SOME_UNMAPPED_CODE',
+      'COMMITMENTS_AT_OR_ABOVE_30_PERCENT_OF_INCOME'
+    ];
+    rows = rows.map((row) =>
+      row.applicationId === 'SOL-01'
+        ? { ...row, pending: reasons.map((reason) => ({ code: 'SAT', status: 'IN_PROGRESS', reason })) }
+        : row
+    );
+    getHistory.mockReturnValue(
+      of({
+        ...history({ creditApplicationId: 1, applicationId: 'SOL-01' }),
+        events: reasons.map((reason) => ({
+          occurredOn: '2026-12-01T10:00:00Z',
+          type: 'STAGE_EVENT',
+          stage: 'COMPLIANCE',
+          reason
+        })),
+        humanDecisions: []
+      })
+    );
+    render();
+    select('SOL-01');
+    expect(texts('.pending-items small')).toEqual([
+      'RFC',
+      'INE 2',
+      'creditOrigination.scoring.capacityPause'
+    ]);
+    expect(rowOf('SOL-01').textContent).toContain('RFC');
+    expect(text('.timeline')).toContain('RFC');
+    expect(text('.timeline')).toContain('INE 2');
+    expect(text('.portfolio')).not.toContain('SOME_UNMAPPED_CODE');
+    fixture.destroy();
+  }));
+
+  it('opens the audited file index only on request and never from a refresh or another selection', fakeAsync(() => {
+    render();
+    select('SOL-02');
+    tick(30000);
+    render();
+    expect(getFileIndex).not.toHaveBeenCalled();
+    view.querySelector<HTMLButtonElement>('mifosx-credit-origination-file-index button').click();
+    render();
+    expect(getFileIndex).toHaveBeenCalledTimes(1);
+    expect(getFileIndex).toHaveBeenCalledWith(2);
+    tick(60000);
+    render();
+    expect(view.querySelector('mifosx-credit-origination-file-index table')).toBeTruthy();
+    expect(getFileIndex).toHaveBeenCalledTimes(1);
+    select('SOL-03');
+    expect(view.querySelector('mifosx-credit-origination-file-index table')).toBeNull();
+    expect(getFileIndex).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+  }));
+
+  it('shows the v1.3 information as unavailable for a plugin that does not report it', fakeAsync(() => {
+    getPortfolio.mockImplementation((query: CreditCommercialPortfolioQuery) => {
+      const response = backendPortfolio(rows, query);
+      delete response.regulatory;
+      const page = (response.applications as { pageItems: Record<string, unknown>[] }).pageItems;
+      page.forEach((row) => {
+        delete row.application;
+        delete row.regulatory;
+        delete row.fileIndexSummary;
+      });
+      return of(response);
+    });
+    render();
+    expect(component.data().total).toBe(11);
+    expect(view.querySelectorAll('mifosx-commercial-portfolio-regulatory .unavailable')).toHaveLength(3);
+    expect(rowOf('SOL-02').querySelector('[data-type]')).toBeNull();
+    expect(rowOf('SOL-02').querySelector('td:nth-child(6)').textContent).toContain('commercialPipeline.unavailable');
+    select('SOL-02');
+    expect(text('.detail-grid')).toContain('creditOrigination.fileIndex.unavailable');
+    expect(text('.detail-grid')).toContain('commercialPortfolio.regulatory.unavailable');
+    fixture.destroy();
+  }));
+
   it('keeps the funnel, metrics and table in one server scope for stage filters', fakeAsync(() => {
     render();
     const stageButton = view.querySelectorAll<HTMLButtonElement>('.funnel .stage-filter')[5];
@@ -1117,6 +1546,7 @@ describe('CommercialPortfolioComponent compatibility with older backends', () =>
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
+        ...dateProviders,
         {
           provide: LoansService,
           useValue: { getCreditCommercialPortfolio: getPortfolio, getCreditOriginationDashboard: getOverdue }
@@ -1165,7 +1595,11 @@ describe('CommercialPortfolioComponent compatibility with older backends', () =>
     ],
     [
       0,
-      'error'
+      'offline'
+    ],
+    [
+      503,
+      'busy'
     ]
   ])(
     'does not fall back after HTTP %i',
@@ -1206,6 +1640,7 @@ describe('CommercialPortfolioComponent overdue-scope refresh', () => {
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
+        ...dateProviders,
         {
           provide: LoansService,
           useValue: { getCreditCommercialPortfolio: () => httpError(404), getCreditOriginationDashboard: getOverdue }

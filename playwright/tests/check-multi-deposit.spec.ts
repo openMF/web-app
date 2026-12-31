@@ -720,6 +720,8 @@ test.describe('WEB-1566 check deposits (mocked API)', () => {
   test('receipts download as PDF and reprint from the stored record without posting (scenario 12)', async ({
     page
   }) => {
+    // The PDF export waits for every web font, so a stalled Google Fonts request would block the download.
+    await page.route(/^https:\/\/fonts\.(gstatic|googleapis)\.com\//, (route) => route.abort());
     const { writes, receiptReads } = await mockTeller(page);
     await selectAccount(page);
     await chooseChecks(page, '75.00');
