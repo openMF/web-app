@@ -7,7 +7,7 @@
  */
 
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { take } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,6 +16,8 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { ASSET_TRANSFER_PERMISSIONS } from 'app/loans/models/external-asset-owner.model';
 import { ExternalAssetOwner } from 'app/loans/services/external-asset-owner';
 import { ExternalAssetOwnerService } from 'app/loans/services/external-asset-owner.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -70,6 +72,10 @@ export class InvestorsComponent implements OnInit {
   private externalAssetOwner = inject(ExternalAssetOwner);
   private externalAssetOwnerService = inject(ExternalAssetOwnerService);
   private dateUtils = inject(Dates);
+  private pendingApproval = inject(PendingApprovalService);
+
+  readonly cancelPermission = ASSET_TRANSFER_PERMISSIONS.cancel;
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum transaction date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -140,28 +146,12 @@ export class InvestorsComponent implements OnInit {
     return this.externalAssetOwner.itemStatus(status);
   }
 
-  isPending(item: any): boolean {
-    return this.externalAssetOwner.isPending(item);
-  }
-
-  isPendingOrCanceled(item: any): boolean {
-    return this.externalAssetOwner.isPendingOrCanceled(item);
-  }
-
-  isBuyBackPending(item: any): boolean {
-    return this.externalAssetOwner.isBuyBackPending(item);
+  statusLabel(item: any): string {
+    return this.externalAssetOwner.statusLabel(item);
   }
 
   canBeCancelled(item: any): boolean {
-    return this.externalAssetOwner.validateStatus(item, 'PENDING');
-  }
-
-  canBeSold(item: any): boolean {
-    return this.externalAssetOwner.canBeSold(item);
-  }
-
-  canBeBuyed(item: any): boolean {
-    return this.externalAssetOwner.validateStatus(item, 'ACTIVE');
+    return this.externalAssetOwner.canBeCancelled(item);
   }
 
   searchEAO(): void {
@@ -198,6 +188,8 @@ export class InvestorsComponent implements OnInit {
         this.dataSource.data = response.content;
         this.searchResults = response.content;
         this.isLoading = false;
+        // OnPush: the response arrives after the click, so the view has to be told to update.
+        this.cdr.markForCheck();
       });
   }
 
@@ -216,7 +208,7 @@ export class InvestorsComponent implements OnInit {
       data: { cancelContext: `the Asset Transfer with the Owner External Id ${transfer.owner.externalId} ` }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.cancel) {
+      if (response?.cancel) {
         const payload: any = {
           transferExternalId: transfer.transferExternalId
         };
@@ -224,6 +216,7 @@ export class InvestorsComponent implements OnInit {
           .executeExternalAssetOwnerTransferCommand(transfer.transferId, payload, 'cancel')
           .pipe(take(1))
           .subscribe((result: any) => {
+            this.pendingApproval.handle(result);
             this.reload();
           });
       }

@@ -284,20 +284,21 @@ function significantScale(value: Decimal): number {
 }
 
 /**
- * Formats an exact decimal as currency for the given locale. The currency's own minor-unit count is the minimum, and a
- * value with finer precision (up to 6 digits) is never rounded away, so a sub-cent difference is not shown as 0.00.
+ * Formats an exact decimal as currency for the given locale. Fractional digits range from the currency's minor-unit
+ * count to the supplied limit, which defaults to six digits.
  */
 export function formatMoney(
   value: Decimal,
   currencyCode: string,
   locale: string,
-  decimalPlaces: number | null = null
+  decimalPlaces: number | null = null,
+  fractionDigitLimit = 6
 ): string {
   const code = currencyCode.trim().toUpperCase();
   try {
     const base = new Intl.NumberFormat(locale, { style: 'currency', currency: code });
     const minimum = decimalPlaces ?? base.resolvedOptions().minimumFractionDigits ?? 2;
-    const digits = Math.min(Math.max(minimum, significantScale(value)), 6);
+    const digits = Math.min(Math.max(minimum, significantScale(value)), fractionDigitLimit);
     const format = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: code,
@@ -309,6 +310,30 @@ export function formatMoney(
     return format.format(decimalToString(value) as unknown as number);
   } catch {
     return `${decimalToString(value)} ${code}`;
+  }
+}
+
+/**
+ * The digits of {@link formatMoney} without symbol or code, for tables that name the currency in its own column. An
+ * unknown currency is formatted with two decimals.
+ */
+export function formatAmount(
+  value: Decimal,
+  currencyCode: string | null | undefined,
+  locale: string,
+  decimalPlaces: number | null = null
+): string {
+  const digits = Math.max(decimalPlaces ?? currencyDigits(currencyCode), significantScale(value));
+  const format = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return format.format(decimalToString(value) as unknown as number);
+}
+
+function currencyDigits(currencyCode: string | null | undefined): number {
+  try {
+    const format = new Intl.NumberFormat('en-US', { style: 'currency', currency: currencyCode ?? '' });
+    return format.resolvedOptions().minimumFractionDigits ?? 2;
+  } catch {
+    return 2;
   }
 }
 

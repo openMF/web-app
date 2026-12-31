@@ -101,7 +101,13 @@
     >
   </div>
 
-  <div class="layout-row flex-100" *ngIf="recurringDepositAccountData.mandatoryRecommendedDepositAmount">
+  <div
+    class="layout-row flex-100"
+    *ngIf="
+      recurringDepositAccountData.mandatoryRecommendedDepositAmount ||
+      recurringDepositAccountData.mandatoryRecommendedDepositAmount === 0
+    "
+  >
     <span class="flex-40">{{ 'labels.inputs.Recurring Deposit Amount' | translate }}:</span>
     <span class="flex-60">{{ recurringDepositAccountData.mandatoryRecommendedDepositAmount | formatNumber }}</span>
   </div>
@@ -118,12 +124,12 @@
     >
   </div>
 
-  <div class="layout-row flex-100">
+  <div class="layout-row flex-100" *ngIf="!isGroupAccount">
     <span class="flex-40">{{ 'labels.inputs.Deposit Frequency Same as Group/Center meeting' | translate }}:</span>
-    <span class="flex-60">{{ recurringDepositsAccountProductTemplate.isCalendarInherited | yesNo }}</span>
+    <span class="flex-60">{{ recurringDepositAccountData.isCalendarInherited | yesNo }}</span>
   </div>
 
-  <ng-container *ngIf="!recurringDepositsAccountProductTemplate.isCalendarInherited">
+  <ng-container *ngIf="!recurringDepositAccountData.isCalendarInherited">
     <div class="layout-row flex-100">
       <span class="flex-40">{{ 'labels.inputs.Deposit Start Date' | translate }}:</span>
       <span class="flex-60">{{ recurringDepositAccountData.expectedFirstDepositOnDate | dateFormat }}</span>
@@ -391,7 +397,9 @@
             {{ (charge.dueDate | dateFormat) || ('Unassigned' | translateKey: 'inputs') }}
           </span>
           <span *ngIf="charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'">
-            {{ (charge.feeOnMonthDay | dateFormat) || ('Unassigned' | translateKey: 'inputs') }}
+            {{
+              charge.feeOnMonthDay ? formatFeeOnMonthDay(charge.feeOnMonthDay) : ('Unassigned' | translateKey: 'inputs')
+            }}
           </span>
           <span
             *ngIf="

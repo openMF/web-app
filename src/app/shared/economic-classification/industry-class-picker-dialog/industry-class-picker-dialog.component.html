@@ -1,0 +1,428 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="picker-header">
+  <div class="picker-heading">
+    <h2 id="industry-class-picker-title">{{ 'labels.economicActivity.picker.title' | translate }}</h2>
+    @if (metadata(); as catalog) {
+      <p class="picker-subtitle">
+        {{
+          'labels.economicActivity.picker.subtitle'
+            | translate: { version: catalog.activeVersion, count: subtitleCount() }
+        }}
+      </p>
+    }
+  </div>
+  <button mat-icon-button type="button" (click)="cancel()" [attr.aria-label]="'labels.buttons.Close' | translate">
+    <fa-icon icon="times" aria-hidden="true"></fa-icon>
+  </button>
+</header>
+
+<div class="picker-tools">
+  <div class="search-row">
+    <div class="search-box">
+      <fa-icon icon="search" aria-hidden="true"></fa-icon>
+      <input
+        #searchInput
+        id="industry-class-search"
+        type="search"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-controls="industry-class-results"
+        aria-describedby="industry-class-search-help"
+        [attr.aria-label]="'labels.economicActivity.picker.searchLabel' | translate"
+        [attr.aria-expanded]="mode() === 'search' && results().length > 0"
+        [attr.aria-activedescendant]="activeDescendant()"
+        [attr.maxlength]="queryLength"
+        [attr.placeholder]="'labels.economicActivity.picker.searchPlaceholder' | translate"
+        [formControl]="query"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </div>
+    <mat-button-toggle-group
+      class="mode-toggle"
+      hideSingleSelectionIndicator
+      [value]="mode()"
+      (change)="setMode($event.value)"
+      [attr.aria-label]="'labels.economicActivity.picker.mode' | translate"
+    >
+      <mat-button-toggle value="search">{{ 'labels.economicActivity.picker.search' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="browse">{{ 'labels.economicActivity.picker.browse' | translate }}</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+  <p id="industry-class-search-help" class="cdk-visually-hidden">
+    {{ 'labels.economicActivity.picker.keyboardHelp' | translate }}
+  </p>
+
+  @if (popular().length) {
+    <div class="popular" role="group" aria-labelledby="industry-class-popular-label">
+      <span id="industry-class-popular-label" class="popular-label">
+        {{ 'labels.economicActivity.picker.popular' | translate }}
+      </span>
+      @for (item of popular(); track item.id) {
+        <button
+          type="button"
+          class="popular-chip"
+          [class.selected]="chosen()?.id === item.id"
+          [attr.aria-pressed]="chosen()?.id === item.id"
+          [attr.title]="item.code + ' · ' + item.name"
+          (click)="choosePopular(item)"
+        >
+          <b>{{ item.code }}</b> · {{ item.name }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (unavailableSelection(); as saved) {
+    <p class="picker-notice" role="status">
+      <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+      {{
+        'labels.economicActivity.picker.savedUnavailable'
+          | translate: { code: saved.code, name: saved.name, version: saved.catalog?.version }
+      }}
+    </p>
+  }
+</div>
+
+<div class="picker-body">
+  @switch (catalogState()) {
+    @case ('loading') {
+      <div class="picker-state" role="status">
+        <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+        <span>{{ 'labels.economicActivity.picker.loadingCatalog' | translate }}</span>
+      </div>
+    }
+    @case ('failed') {
+      <div class="picker-state" role="alert">
+        <fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon>
+        <span>{{ 'errors.economicActivity.catalog.' + catalogError() | translate }}</span>
+        @if (catalogError() === 'error') {
+          <button mat-stroked-button type="button" (click)="retryCatalog()">
+            {{ 'labels.economicActivity.retry' | translate }}
+          </button>
+        }
+      </div>
+    }
+    @default {
+      @if (mode() === 'browse') {
+        <div class="columns" (keydown)="onColumnKeydown($event)">
+          <section class="column" data-column="0" aria-labelledby="industry-column-sector">
+            <h3 id="industry-column-sector" class="column-title">
+              {{ 'labels.economicActivity.levels.SECTOR' | translate }}
+            </h3>
+            <div class="column-list" role="listbox" aria-labelledby="industry-column-sector">
+              @for (group of sectorGroups(); track group.group) {
+                <div role="group" [attr.aria-label]="'labels.economicActivity.groups.' + group.group | translate">
+                  <h4 class="group-title" aria-hidden="true">
+                    {{ 'labels.economicActivity.groups.' + group.group | translate }}
+                  </h4>
+                  @for (entry of group.sectors; track entry.id) {
+                    <div
+                      class="node"
+                      role="option"
+                      data-option
+                      [class.selected]="sector()?.id === entry.id"
+                      [attr.aria-selected]="sector()?.id === entry.id"
+                      [attr.tabindex]="isTabStop(0, entry.code) ? 0 : -1"
+                      [attr.title]="entry.name"
+                      (click)="selectSector(entry)"
+                    >
+                      <span class="node-code">{{ nodeCode(entry) }}</span>
+                      <span class="node-name">{{ entry.name }}</span>
+                      <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="column" data-column="1" aria-labelledby="industry-column-subsector">
+            <h3 id="industry-column-subsector" class="column-title">
+              {{ 'labels.economicActivity.levels.SUBSECTOR' | translate }}
+              @if (sector(); as parent) {
+                <span>· {{ nodeCode(parent) }}</span>
+              }
+            </h3>
+            @switch (subsectors().state) {
+              @case ('ready') {
+                <div class="column-list" role="listbox" aria-labelledby="industry-column-subsector">
+                  @for (node of subsectors().items; track node.id) {
+                    <div
+                      class="node"
+                      role="option"
+                      data-option
+                      [class.selected]="subsector()?.id === node.id"
+                      [attr.aria-selected]="subsector()?.id === node.id"
+                      [attr.tabindex]="isTabStop(1, node.code) ? 0 : -1"
+                      [attr.title]="node.name"
+                      (click)="selectSubsector(node)"
+                    >
+                      <span class="node-code">{{ node.code }}</span>
+                      <span class="node-name">{{ node.name }}</span>
+                      <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon>
+                    </div>
+                  } @empty {
+                    <p class="column-state">{{ 'labels.economicActivity.picker.noChildren' | translate }}</p>
+                  }
+                </div>
+              }
+              @case ('loading') {
+                <p class="column-state" role="status">{{ 'labels.economicActivity.picker.loading' | translate }}</p>
+              }
+              @case ('failed') {
+                <div class="column-state" role="alert">
+                  <span>{{ 'errors.economicActivity.catalog.' + subsectors().failure | translate }}</span>
+                  <button mat-button type="button" (click)="retryColumn(0)">
+                    {{ 'labels.economicActivity.retry' | translate }}
+                  </button>
+                </div>
+              }
+              @default {
+                <p class="column-state">{{ 'labels.economicActivity.picker.chooseSector' | translate }}</p>
+              }
+            }
+          </section>
+
+          <section class="column ramas" data-column="2" aria-labelledby="industry-column-rama">
+            <h3 id="industry-column-rama" class="column-title">
+              {{ 'labels.economicActivity.levels.RAMA' | translate }}
+              @if (subsector(); as parent) {
+                <span>· {{ parent.code }}</span>
+              }
+            </h3>
+            @switch (ramas().state) {
+              @case ('ready') {
+                <div class="column-list" role="listbox" aria-labelledby="industry-column-rama">
+                  @for (node of ramas().items; track node.id) {
+                    <div
+                      class="node"
+                      role="option"
+                      data-option
+                      [class.selected]="rama()?.id === node.id"
+                      [attr.aria-selected]="rama()?.id === node.id"
+                      [attr.tabindex]="isTabStop(2, node.code) ? 0 : -1"
+                      [attr.title]="node.name"
+                      (click)="selectRama(node)"
+                    >
+                      <span class="node-code">{{ node.code }}</span>
+                      <span class="node-name">{{ node.name }}</span>
+                      <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon>
+                    </div>
+                  } @empty {
+                    <p class="column-state">{{ 'labels.economicActivity.picker.noChildren' | translate }}</p>
+                  }
+                </div>
+              }
+              @case ('loading') {
+                <p class="column-state" role="status">{{ 'labels.economicActivity.picker.loading' | translate }}</p>
+              }
+              @case ('failed') {
+                <div class="column-state" role="alert">
+                  <span>{{ 'errors.economicActivity.catalog.' + ramas().failure | translate }}</span>
+                  <button mat-button type="button" (click)="retryColumn(1)">
+                    {{ 'labels.economicActivity.retry' | translate }}
+                  </button>
+                </div>
+              }
+              @default {
+                <p class="column-state">{{ 'labels.economicActivity.picker.chooseSubsector' | translate }}</p>
+              }
+            }
+          </section>
+
+          <section class="column classes" data-column="3" aria-labelledby="industry-column-class">
+            <h3 id="industry-column-class" class="column-title">
+              {{ 'labels.economicActivity.levels.CLASE' | translate }}
+            </h3>
+            @switch (classGroups().state) {
+              @case ('ready') {
+                <div class="column-list">
+                  @for (group of classGroups().items; track group.subrama.id) {
+                    <h4 class="subrama-title" [id]="'industry-subrama-' + group.subrama.code">
+                      {{ group.subrama.code }} · {{ group.subrama.name }}
+                    </h4>
+                    <div
+                      class="class-options"
+                      role="radiogroup"
+                      [attr.aria-labelledby]="'industry-subrama-' + group.subrama.code"
+                    >
+                      @for (node of group.classes; track node.id) {
+                        <div
+                          class="class-option"
+                          role="radio"
+                          data-option
+                          [class.selected]="chosenCode() === node.code"
+                          [attr.aria-checked]="chosenCode() === node.code"
+                          [attr.tabindex]="isTabStop(3, node.code) ? 0 : -1"
+                          (click)="chooseNode(node)"
+                        >
+                          <span class="radio-mark" aria-hidden="true"></span>
+                          <span class="class-text">
+                            <span class="node-code">{{ node.code }}</span>
+                            <span class="class-name">{{ node.name }}</span>
+                          </span>
+                          @if (node.riskLevel === 'HIGH' || node.riskLevel === 'MEDIUM') {
+                            <mifosx-risk-badge
+                              [level]="node.riskLevel"
+                              [configured]="node.riskLevelConfigured"
+                            ></mifosx-risk-badge>
+                          }
+                        </div>
+                      }
+                    </div>
+                  } @empty {
+                    <p class="column-state">{{ 'labels.economicActivity.picker.noChildren' | translate }}</p>
+                  }
+                </div>
+              }
+              @case ('loading') {
+                <p class="column-state" role="status">{{ 'labels.economicActivity.picker.loading' | translate }}</p>
+              }
+              @case ('failed') {
+                <div class="column-state" role="alert">
+                  <span>{{ 'errors.economicActivity.catalog.' + classGroups().failure | translate }}</span>
+                  <button mat-button type="button" (click)="retryColumn(2)">
+                    {{ 'labels.economicActivity.retry' | translate }}
+                  </button>
+                </div>
+              }
+              @default {
+                <p class="column-state">{{ 'labels.economicActivity.picker.chooseRama' | translate }}</p>
+              }
+            }
+          </section>
+        </div>
+      } @else {
+        <section class="search-results" aria-labelledby="industry-class-search-title">
+          <h3 id="industry-class-search-title" class="cdk-visually-hidden">
+            {{ 'labels.economicActivity.picker.results' | translate }}
+          </h3>
+          @switch (search().state) {
+            @case ('idle') {
+              <p class="column-state">{{ 'labels.economicActivity.picker.searchHint' | translate }}</p>
+            }
+            @case ('problem') {
+              <p class="column-state" role="alert">
+                {{ 'errors.economicActivity.search.' + search().problem | translate }}
+              </p>
+            }
+            @case ('failed') {
+              <p class="column-state" role="alert">
+                {{ 'errors.economicActivity.catalog.' + search().failure | translate }}
+              </p>
+            }
+          }
+          @if (search().state === 'loading' && !results().length) {
+            <p class="column-state" role="status">{{ 'labels.economicActivity.picker.searching' | translate }}</p>
+          }
+          @if (search().state === 'ready' && !results().length) {
+            <p class="column-state" role="status">
+              {{ 'labels.economicActivity.picker.noResults' | translate: { query: search().query } }}
+            </p>
+          }
+          @if ((search().state === 'ready' || search().state === 'loading') && results().length) {
+            <p class="results-summary" role="status">
+              {{ 'labels.economicActivity.picker.resultCount' | translate: { count: results().length } }}
+              @if (search().result?.truncated) {
+                <span class="truncated">{{ 'labels.economicActivity.picker.truncated' | translate }}</span>
+              }
+            </p>
+            <cdk-virtual-scroll-viewport
+              class="results-viewport"
+              [itemSize]="rowHeight"
+              minBufferPx="400"
+              maxBufferPx="800"
+            >
+              <div
+                id="industry-class-results"
+                role="listbox"
+                [attr.aria-label]="'labels.economicActivity.picker.results' | translate"
+              >
+                <div
+                  *cdkVirtualFor="let result of results(); let index = index; trackBy: trackResult"
+                  class="result"
+                  role="option"
+                  tabindex="-1"
+                  [id]="resultId(index)"
+                  [class.active]="activeResult() === index"
+                  [class.selected]="chosenCode() === result.code"
+                  [attr.aria-selected]="chosenCode() === result.code"
+                  [attr.aria-posinset]="index + 1"
+                  [attr.aria-setsize]="results().length"
+                  (click)="chooseClass(result); activeResult.set(index)"
+                >
+                  <span class="radio-mark" aria-hidden="true"></span>
+                  <span class="result-text">
+                    <span class="result-title">
+                      <span class="node-code">
+                        @for (part of highlight(result.code, true); track $index) {
+                          @if (part.match) {
+                            <mark>{{ part.text }}</mark>
+                          } @else {
+                            {{ part.text }}
+                          }
+                        }
+                      </span>
+                      <span class="result-name" [attr.title]="result.name">
+                        @for (part of highlight(result.name); track $index) {
+                          @if (part.match) {
+                            <mark>{{ part.text }}</mark>
+                          } @else {
+                            {{ part.text }}
+                          }
+                        }
+                      </span>
+                    </span>
+                    <span class="result-path" [attr.title]="resultPath(result)">{{ resultPath(result) }}</span>
+                  </span>
+                  <mifosx-risk-badge
+                    [level]="result.riskLevel"
+                    [configured]="result.riskLevelConfigured"
+                  ></mifosx-risk-badge>
+                </div>
+              </div>
+            </cdk-virtual-scroll-viewport>
+          }
+        </section>
+      }
+    }
+  }
+</div>
+
+<footer class="picker-footer">
+  <div class="selection" aria-live="polite">
+    <span class="selection-label">{{ 'labels.economicActivity.picker.selected' | translate }}</span>
+    @if (chosen(); as selected) {
+      <span class="selection-path">
+        @for (part of footerPath(); track $index) {
+          <span>{{ part }}</span>
+          <span class="separator"> › </span>
+        }
+        <strong>{{ selected.code }} {{ selected.name }}</strong>
+      </span>
+    } @else if (chosenState() === 'loading') {
+      <span class="selection-path">{{ 'labels.economicActivity.picker.loading' | translate }}</span>
+    } @else if (chosenState() === 'failed') {
+      <span class="selection-path error" role="alert">
+        {{ 'errors.economicActivity.class.' + chosenError() | translate }}
+      </span>
+    } @else {
+      <span class="selection-path muted">{{ 'labels.economicActivity.picker.nothingSelected' | translate }}</span>
+    }
+  </div>
+  <div class="actions">
+    <button mat-stroked-button type="button" (click)="cancel()">{{ 'labels.buttons.Cancel' | translate }}</button>
+    <button mat-flat-button color="primary" type="button" [disabled]="!canConfirm()" (click)="confirm()">
+      <fa-icon icon="check" aria-hidden="true"></fa-icon>
+      {{ 'labels.economicActivity.picker.use' | translate }}
+    </button>
+  </div>
+</footer>

@@ -6,8 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { describe, it, expect, beforeEach } from '@jest/globals';
-import { InputSanitizer, MAX_INPUT_LENGTH } from './input-sanitizer';
+import { describe, it, expect, beforeEach, jest } from '@jest/globals';
+import { InputSanitizer, MAX_INPUT_LENGTH, RAW_INPUT_LENGTH_FACTOR } from './input-sanitizer';
 
 describe('InputSanitizer', () => {
   let sanitizer: InputSanitizer;
@@ -32,6 +32,29 @@ describe('InputSanitizer', () => {
     const result = sanitizer.sanitize("<script>alert('x')</script>");
     expect(result.blocked).toBe(true);
     expect(result.reason).toBe('invalid_length');
+  });
+
+  it('removes nested tags that would reassemble after a single pass', () => {
+    const result = sanitizer.sanitize('Show <scr<script>x</script>ipt>loans</script>');
+    expect(result.blocked).toBe(false);
+    expect(result.text).not.toMatch(/<\/?[a-zA-Z]/);
+  });
+
+  it('blocks raw input above the raw limit before tag removal', () => {
+    const tag = '<b>';
+    const input = tag.repeat(Math.ceil((MAX_INPUT_LENGTH * RAW_INPUT_LENGTH_FACTOR) / tag.length) + 1);
+    const stripSpy = jest.spyOn(sanitizer, 'stripDangerous');
+    const result = sanitizer.sanitize(input);
+    expect(result.blocked).toBe(true);
+    expect(result.reason).toBe('invalid_length');
+    expect(stripSpy).not.toHaveBeenCalled();
+  });
+
+  it('allows markup-heavy raw input that is within the raw limit and cleans to within the limit', () => {
+    const input = `<b>${'a'.repeat(MAX_INPUT_LENGTH)}</b>`;
+    const result = sanitizer.sanitize(input);
+    expect(result.blocked).toBe(false);
+    expect(result.text).toHaveLength(MAX_INPUT_LENGTH);
   });
 
   it('blocks empty and whitespace-only input', () => {

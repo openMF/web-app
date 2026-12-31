@@ -24,7 +24,7 @@ export const COMMERCIAL_STAGES: readonly CommercialStage[] = [
   { code: 'CREDIT_ANALYSIS', department: 'credit' },
   { code: 'APPROVAL', department: 'committee' },
   { code: 'LEGAL_INSTRUMENTATION', department: 'legal' },
-  { code: 'DISBURSEMENT', department: 'committee' }
+  { code: 'DISBURSEMENT', department: 'operations' }
 ];
 
 export interface ProspectSnapshot {

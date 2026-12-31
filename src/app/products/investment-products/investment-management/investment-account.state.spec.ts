@@ -24,11 +24,7 @@ import {
   servicingRenewal
 } from './investment-management.fixtures';
 import { InvestmentManagementService, ServicingPermission } from './investment-management.service';
-import {
-  InvestmentReferenceStore,
-  InvestmentRequestKeyStore,
-  MAX_TRACKED_REFERENCES
-} from './investment-reference.store';
+import { InvestmentRequestKeyStore } from './investment-request-key.store';
 
 describe('InvestmentAccountState', () => {
   let state: InvestmentAccountState;
@@ -41,14 +37,9 @@ describe('InvestmentAccountState', () => {
     renewal: jest.Mock;
     maturityStatus: jest.Mock;
   };
-  let remembered: [
-    number,
-    string
-  ][];
 
   beforeEach(() => {
     denied = new Set();
-    remembered = [];
     applications = { [servicingId]: () => of(servicingApplication) };
     api = {
       can: (permission) => !denied.has(permission),
@@ -64,17 +55,7 @@ describe('InvestmentAccountState', () => {
     TestBed.configureTestingModule({
       providers: [
         InvestmentAccountState,
-        { provide: InvestmentManagementService, useValue: api },
-        {
-          provide: InvestmentReferenceStore,
-          useValue: {
-            remember: (clientId: number, id: string) =>
-              remembered.push([
-                clientId,
-                id
-              ])
-          }
-        }
+        { provide: InvestmentManagementService, useValue: api }
       ]
     });
     state = TestBed.inject(InvestmentAccountState);
@@ -88,10 +69,6 @@ describe('InvestmentAccountState', () => {
     expect(state.interest().value).toBe(servicingReadiness);
     expect(state.maturityDate()).toBe(servicingAccount.maturityDate);
     expect(state.businessDate()).toBe('2026-12-02');
-    expect(remembered).toEqual([[
-        servicingClientId,
-        servicingId
-      ]]);
   });
 
   it('never requests servicing evidence for an application owned by another customer', () => {
@@ -101,7 +78,6 @@ describe('InvestmentAccountState', () => {
     expect(api.interestReadiness).not.toHaveBeenCalled();
     expect(api.renewal).not.toHaveBeenCalled();
     expect(api.maturityStatus).not.toHaveBeenCalled();
-    expect(remembered).toEqual([]);
   });
 
   it('marks each evidence source denied without requesting it when the permission is missing', () => {
@@ -166,105 +142,6 @@ describe('InvestmentAccountState', () => {
   });
 });
 
-describe('InvestmentReferenceStore', () => {
-  let credentials: { userId: number; rememberMe: boolean } | null;
-  let tenant: string;
-  let store: InvestmentReferenceStore;
-  // setup-jest.ts replaces both Web Storage objects with one shared mock; back it with a map for these tests.
-  let entries: Map<string, string>;
-  const storageKey = 'mifosXInvestmentReferences:default:1:7';
-
-  beforeEach(() => {
-    entries = new Map();
-    (localStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
-    (localStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
-    (localStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
-    credentials = { userId: 1, rememberMe: false };
-    tenant = 'default';
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: AuthenticationService, useValue: { getCredentials: () => credentials } },
-        {
-          provide: SettingsService,
-          useValue: {
-            get tenantIdentifier() {
-              return tenant;
-            }
-          }
-        }
-      ]
-    });
-    store = TestBed.inject(InvestmentReferenceStore);
-  });
-  afterEach(() => {
-    (localStorage.getItem as jest.Mock).mockReset();
-    (localStorage.setItem as jest.Mock).mockReset();
-    (localStorage.removeItem as jest.Mock).mockReset();
-  });
-
-  it('partitions references by tenant, user and customer', () => {
-    store.remember(7, servicingId);
-    expect(entries.get(storageKey)).toBe(JSON.stringify([servicingId]));
-    expect(store.list(7)).toEqual([servicingId]);
-    expect(store.list(8)).toEqual([]);
-    tenant = 'other';
-    expect(store.list(7)).toEqual([]);
-    tenant = 'default';
-    credentials = { userId: 2, rememberMe: false };
-    expect(store.list(7)).toEqual([]);
-  });
-
-  it('keeps the newest reference first and removes the key when the list is empty', () => {
-    store.remember(7, servicingId);
-    store.remember(7, otherServicingId);
-    store.remember(7, servicingId);
-    expect(store.list(7)).toEqual([
-      servicingId,
-      otherServicingId
-    ]);
-    store.forget(7, servicingId);
-    store.forget(7, otherServicingId);
-    expect(entries.has(storageKey)).toBe(false);
-  });
-
-  it('ignores invalid identifiers, tampered storage and anonymous sessions', () => {
-    store.remember(7, 'not-a-uuid');
-    expect(store.list(7)).toEqual([]);
-    entries.set(
-      storageKey,
-      JSON.stringify([
-        servicingId,
-        '../../admin',
-        42
-      ])
-    );
-    expect(store.list(7)).toEqual([servicingId]);
-    entries.set(storageKey, '{broken');
-    expect(store.list(7)).toEqual([]);
-    credentials = null;
-    store.remember(7, servicingId);
-    expect(store.list(7)).toEqual([]);
-  });
-
-  it('caps the tracked references', () => {
-    const ids = Array.from(
-      { length: MAX_TRACKED_REFERENCES + 5 },
-      (_, index) => '0b8f8c1e-6a3b-4f61-9d0e-' + index.toString(16).padStart(12, '0')
-    );
-    ids.forEach((id) => store.remember(7, id));
-    expect(store.list(7)).toHaveLength(MAX_TRACKED_REFERENCES);
-    expect(store.list(7)[0]).toBe(ids.at(-1));
-  });
-
-  it('survives storage that refuses writes', () => {
-    (localStorage.setItem as jest.Mock).mockImplementation(() => {
-      throw new Error('QuotaExceededError');
-    });
-    expect(() => store.remember(7, servicingId)).not.toThrow();
-    expect(store.list(7)).toEqual([]);
-  });
-});
-
 describe('InvestmentRequestKeyStore', () => {
   let credentials: { userId: number; rememberMe: boolean } | null;
   let tenant: string;
@@ -274,9 +151,9 @@ describe('InvestmentRequestKeyStore', () => {
 
   beforeEach(() => {
     entries = new Map();
-    (localStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
-    (localStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
-    (localStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
+    (sessionStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
+    (sessionStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
+    (sessionStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
     credentials = { userId: 1, rememberMe: false };
     tenant = 'default';
     TestBed.configureTestingModule({
@@ -295,9 +172,9 @@ describe('InvestmentRequestKeyStore', () => {
     store = TestBed.inject(InvestmentRequestKeyStore);
   });
   afterEach(() => {
-    (localStorage.getItem as jest.Mock).mockReset();
-    (localStorage.setItem as jest.Mock).mockReset();
-    (localStorage.removeItem as jest.Mock).mockReset();
+    (sessionStorage.getItem as jest.Mock).mockReset();
+    (sessionStorage.setItem as jest.Mock).mockReset();
+    (sessionStorage.removeItem as jest.Mock).mockReset();
   });
 
   it('keeps one unresolved key per tenant, user, application and action until cleared', () => {
@@ -324,7 +201,7 @@ describe('InvestmentRequestKeyStore', () => {
   });
 
   it('keeps the key in memory when storage refuses writes', () => {
-    (localStorage.setItem as jest.Mock).mockImplementation(() => {
+    (sessionStorage.setItem as jest.Mock).mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
     const reconcile = store.slot(servicingId, 'MATURITY_RECONCILE');

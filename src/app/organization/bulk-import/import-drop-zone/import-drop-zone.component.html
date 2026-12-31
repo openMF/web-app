@@ -1,0 +1,21 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+<label
+  class="drop-zone"
+  [class.drop-zone-active]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <input #fileInput type="file" class="cdk-visually-hidden" accept=".xls,.xlsx" (change)="onSelect(fileInput)" />
+  <fa-icon icon="cloud-upload-alt" class="drop-zone-icon" aria-hidden="true"></fa-icon>
+  <span class="drop-zone-title">{{ 'bulkImport.dropFile' | translate }}</span>
+  @if (hint(); as hintKey) {
+    <span class="drop-zone-hint">{{ hintKey | translate }}</span>
+  }
+</label>

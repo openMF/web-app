@@ -248,6 +248,25 @@ test('uncertain POST remains locked across status checks and page reload', async
   await expect(page.getByRole('button', { name: 'Check Closing Status' })).toBeVisible();
   expect(posts).toHaveLength(1);
 });
+test('shows a definitive self-authorization rejection and keeps the open drawer count editable', async ({ page }) => {
+  await load(page);
+  await declare(page);
+  await page.context().route('**/closings', async (route) => {
+    posts.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 403,
+      json: { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.closing.self.authorization.forbidden' }] }
+    });
+  });
+  await confirm(page);
+  await expect(page.getByRole('alert')).toContainText('A cashier closing must be authorized by a different user.');
+  await expect(page.locator('.register-status')).toContainText('Open');
+  await expect(page.locator('input[formcontrolname="quantity"]')).toBeEditable();
+  await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('100');
+  await expect(page.getByRole('button', { name: 'Copy Register Link' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check Closing Status' })).toHaveCount(0);
+  expect(posts).toHaveLength(1);
+});
 test('confirmed receipt survives a failed context refresh', async ({ page }) => {
   await load(page);
   await declare(page);
@@ -308,8 +327,17 @@ test('keyboard confirmation and rapid clicks dispatch one command', async ({ pag
   await load(page);
   await declare(page);
   const finalize = page.getByRole('button', { name: 'Finalize Closing', exact: true });
-  await finalize.click({ clickCount: 2 });
+  await expect(finalize).toBeEnabled();
+  // Both clicks run in one task, so the second always reaches the button's guard. A mouse
+  // double-click can land its second click on the dialog backdrop when rendering is slow.
+  await finalize.evaluate((button: HTMLElement) => {
+    button.click();
+    button.click();
+  });
   await expect(page.getByRole('dialog')).toHaveCount(1);
+  // The dialog focuses its first button once it has opened. Focusing Confirm before that loses the
+  // focus to Cancel, and Enter would cancel the closing.
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Confirm', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.register-status')).toContainText('Closed');

@@ -16,6 +16,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { EnrollmentCase, EnrollmentCasesResponse, TasksService } from 'app/tasks/tasks.service';
+import { OperationsDashboardComponent } from '../operations-dashboard/operations-dashboard.component';
 import { OnboardingBoardComponent } from './onboarding-board.component';
 import { environment } from 'environments/environment';
 
@@ -25,6 +26,9 @@ const synthetic = (id = 1): EnrollmentCase => ({
   officeId: (id % 2) + 1,
   kycEvidence: { verificationId: id + 10, derivedKycStatus: 'In Review' }
 });
+
+@Component({ selector: 'mifosx-operations-dashboard', standalone: true, template: '' })
+class OperationsStubComponent {}
 
 @Component({ selector: 'mifosx-onboarding-tasks', standalone: true, template: '' })
 class OnboardingTasksStubComponent {}
@@ -60,8 +64,14 @@ describe('OnboardingBoardComponent', () => {
       ]
     })
       .overrideComponent(OnboardingBoardComponent, {
-        remove: { imports: [OnboardingTasksComponent] },
-        add: { imports: [OnboardingTasksStubComponent] }
+        remove: { imports: [
+            OnboardingTasksComponent,
+            OperationsDashboardComponent
+          ] },
+        add: { imports: [
+            OnboardingTasksStubComponent,
+            OperationsStubComponent
+          ] }
       })
       .compileComponents();
   });
@@ -135,16 +145,20 @@ describe('OnboardingBoardComponent', () => {
     expect(component.rows).toEqual([]);
   });
 
-  it('keeps tasks visible without requesting an optional endpoint when the feature is disabled', () => {
+  it('keeps the financial panel and pending accounts available when enrollment is disabled', () => {
     environment.enableEnrollmentPipeline = false;
     create();
-    expect(fixture.nativeElement.querySelector('mifosx-onboarding-tasks')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('.consultation-panel')).toBeNull();
+    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.pending-accounts-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mifosx-onboarding-tasks')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.enrollment-consultation')).toBeNull();
     expect(getEnrollmentCases).not.toHaveBeenCalled();
   });
 
   it('recreates the task list on tenant changes to clear old tasks and subscriptions', () => {
     create(false);
+    fixture.nativeElement.querySelector('.pending-accounts-panel mat-expansion-panel-header').click();
+    fixture.detectChanges();
     const before = fixture.debugElement.query(By.directive(OnboardingTasksStubComponent)).componentInstance;
     settings.tenantIdentifier = 'tenant-b';
     fixture.detectChanges();
@@ -161,6 +175,18 @@ describe('OnboardingBoardComponent', () => {
     expect(getEnrollmentCases).toHaveBeenCalledTimes(2);
     component.openPipeline();
     expect(getEnrollmentCases).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the collapsed enrollment consultation unloaded across scope changes', () => {
+    create();
+    expect(getEnrollmentCases).toHaveBeenCalledTimes(2);
+    component.closePipeline();
+    settings.tenantIdentifier = 'tenant-b';
+    fixture.detectChanges();
+    expect(getEnrollmentCases).toHaveBeenCalledTimes(2);
+    expect(component.rows).toEqual([]);
+    component.openPipeline();
+    expect(getEnrollmentCases).toHaveBeenCalledTimes(4);
   });
 
   it('applies the same search again after a tenant scope change', fakeAsync(() => {

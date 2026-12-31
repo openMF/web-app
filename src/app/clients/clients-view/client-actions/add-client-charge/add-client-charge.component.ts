@@ -14,7 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 
 /** rxjs Imports */
 import { EMPTY } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { ClientsService } from 'app/clients/clients.service';
@@ -22,6 +22,8 @@ import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientActionNotifierService } from '../client-action-notifier.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
+import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
 
 /**
  * Add Clients Charge component.
@@ -31,7 +33,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './add-client-charge.component.html',
   styleUrls: ['./add-client-charge.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -51,11 +54,13 @@ export class AddClientChargeComponent implements OnInit {
   maxDate = new Date();
   /** Add Clients Charge form. */
   clientChargeForm: FormGroup;
+  /** True while the charge is being added, so a second click can't add it again. */
+  isSubmitting = false;
   /** clients charge options. */
   clientChargeOptions: any;
   /** clients Id */
   clientId: string;
-  /** charge details */
+  /** Details of the selected charge; null until they have loaded. */
   chargeDetails: any;
 
   /**
@@ -80,6 +85,11 @@ export class AddClientChargeComponent implements OnInit {
   buildDependencies() {
     this.clientChargeForm.controls.chargeId.valueChanges
       .pipe(
+        // The previous charge's details must not be shown or sent with this one.
+        tap(() => {
+          this.chargeDetails = null;
+          this.changeDetectorRef.markForCheck();
+        }),
         switchMap((chargeId) => this.clientsService.getChargeAndTemplate(chargeId).pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -136,7 +146,10 @@ export class AddClientChargeComponent implements OnInit {
       ],
       amount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          greaterThanZeroValidator()
+        ]
       ],
       chargeCalculationType: [{ value: '', disabled: true }],
       chargeTimeType: [{ value: '', disabled: true }]
@@ -147,7 +160,11 @@ export class AddClientChargeComponent implements OnInit {
    * Submits Client charge.
    */
   submit() {
-    const clientCharge = this.clientChargeForm.value;
+    // The fields to send depend on the selected charge's details, so wait until they have loaded.
+    if (this.isSubmitting || !this.chargeDetails) {
+      return;
+    }
+    const clientCharge = { ...this.clientChargeForm.value };
     clientCharge.locale = this.settingsService.language.code;
     if (!clientCharge.feeInterval) {
       clientCharge.feeInterval = this.chargeDetails.feeInterval;
@@ -169,9 +186,15 @@ export class AddClientChargeComponent implements OnInit {
         }
       }
     }
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
     this.clientsService.createClientCharge(this.clientId, clientCharge).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.addCharge.success', this.route),
-      error: () => this.notifier.notify('clients.actions.addCharge.failure')
+      next: (response) => this.notifier.notifyAndNavigate('clients.actions.addCharge.success', this.route, response),
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+        this.notifier.notify('clients.actions.addCharge.failure');
+      }
     });
   }
 }

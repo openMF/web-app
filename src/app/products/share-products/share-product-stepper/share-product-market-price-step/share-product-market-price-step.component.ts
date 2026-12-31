@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -17,6 +17,9 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+
+/** Custom Models */
+import { ShareMarketPrice } from '../../share-product-presentation';
 
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
@@ -72,6 +75,7 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() shareProductsTemplate: any;
 
@@ -98,7 +102,13 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
     if (this.shareProductsTemplate) {
       this.shareProductMarketPriceForm.setControl(
         'marketPricePeriods',
-        this.formBuilder.array(this.shareProductsTemplate.marketPrice)
+        // The date picker can't read Fineract's [year, month, day], and Safari would save it as a month later
+        this.formBuilder.array(
+          this.shareProductsTemplate.marketPrice.map((price: ShareMarketPrice) => ({
+            ...price,
+            fromDate: this.dateUtils.parseDate(price.fromDate)
+          }))
+        )
       );
     }
   }
@@ -123,9 +133,10 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
     const data = this.getData();
     const addMarketPricePeriodDialogRef = this.dialog.open(FormDialogComponent, { data });
     addMarketPricePeriodDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         this.marketPricePeriods.push(response.data);
         this.setShareProductMarketPriceFormDirty();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -134,9 +145,10 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
     const data = { ...this.getData(this.marketPricePeriods.at(index).value), layout: { addButtonText: 'Edit' } };
     const addMarketPricePeriodDialogRef = this.dialog.open(FormDialogComponent, { data });
     addMarketPricePeriodDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         this.marketPricePeriods.at(index).patchValue(response.data.value);
         this.setShareProductMarketPriceFormDirty();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -146,9 +158,10 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
       data: { deleteContext: `this` }
     });
     deleteMarketPricePeriodDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.marketPricePeriods.removeAt(index);
         this.setShareProductMarketPriceFormDirty();
+        this.cdr.markForCheck();
       }
     });
   }

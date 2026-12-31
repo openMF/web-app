@@ -1,0 +1,254 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// Unencapsulated: every rule is scoped to the panel or to the print class it sets on <body>.
+.deposit-receipt-panel {
+  display: block;
+
+  .receipt-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius, 8px);
+    background: var(--ds-surface);
+    color: var(--ds-text-1);
+  }
+
+  .receipt-panel-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .receipt-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+  }
+
+  .receipt-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  .receipt-number {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-family: monospace;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-amount {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      font-size: 1rem;
+      color: var(--ds-text-2);
+    }
+  }
+
+  .receipt-outcome {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .receipt-copy {
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px dashed var(--ds-border-strong, var(--ds-border));
+    border-radius: var(--ds-radius-sm, 4px);
+  }
+
+  .receipt-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: var(--ds-radius-sm, 4px);
+  }
+
+  .receipt-notice-pending,
+  .receipt-notice-warning {
+    color: var(--ds-partial);
+    background: var(--ds-partial-bg);
+  }
+
+  .receipt-notice-error {
+    color: var(--ds-alert);
+    background: var(--ds-alert-bg);
+  }
+
+  h4 {
+    margin: 8px 0 0;
+  }
+
+  .receipt-grid {
+    display: grid;
+    /* stylelint-disable-next-line unit-allowed-list -- Fluid receipt columns. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 8px 24px;
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    dt {
+      color: var(--ds-text-2);
+      font-size: 0.875rem;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .receipt-pending-figure dd {
+    color: var(--ds-partial);
+  }
+
+  .receipt-total-figure dd {
+    font-weight: 600;
+  }
+
+  .receipt-footnote {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 0.875rem;
+  }
+
+  .receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    caption {
+      padding-bottom: 8px;
+      text-align: start;
+      font-weight: 500;
+    }
+
+    th,
+    td {
+      padding: 8px;
+      border-bottom: 1px solid var(--ds-border);
+      text-align: start;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      color: var(--ds-text-2);
+      font-weight: 500;
+    }
+
+    .numeric {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    small {
+      display: block;
+      color: var(--ds-text-2);
+    }
+  }
+
+  .receipt-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    mat-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}
+
+@media (width <= 599px) {
+  .deposit-receipt-panel {
+    .receipt-panel {
+      padding: 16px;
+    }
+
+    .receipt-table {
+      display: block;
+      overflow-x: auto;
+    }
+
+    .receipt-panel-actions button {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+@media print {
+  // The host page keeps its receipt panels as direct children of `.receipt-print-root`, itself a direct child of the
+  // workflow card. Only the panel being printed stays in the document.
+  body.deposit-receipt-printing {
+    .base-teller-deposit .workflow-card > mat-card-content > :not(.receipt-print-root),
+    .receipt-print-root > :not(.print-active) {
+      display: none !important;
+    }
+
+    .base-teller-deposit,
+    .base-teller-deposit .workflow-card,
+    .receipt-print-root {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: #fff !important;
+    }
+
+    .deposit-receipt-panel.print-active {
+      --ds-surface: #fff;
+      --ds-text-1: #111;
+      --ds-text-2: #444;
+      --ds-border: #999;
+
+      color: #111;
+
+      .receipt-panel {
+        max-width: 720px;
+        margin: 0 auto;
+        border: 0;
+      }
+
+      .receipt-panel-actions,
+      .receipt-panel-state {
+        display: none !important;
+      }
+
+      .receipt-table tr {
+        break-inside: avoid;
+      }
+    }
+  }
+}

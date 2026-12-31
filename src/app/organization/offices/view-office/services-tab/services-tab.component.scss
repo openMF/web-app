@@ -296,6 +296,7 @@ p {
   margin-inline-start: 8px;
 }
 
+.service-badge,
 .configured-badge {
   display: inline-block;
   background: var(--ds-surface-alt);
@@ -305,8 +306,53 @@ p {
   font-size: 0.75rem;
 }
 
+.service-badge {
+  margin-top: 8px;
+  margin-inline-end: 8px;
+}
+
+.services-table .service-name strong {
+  display: block;
+}
+
+// The app theme defines no track color for a switch that is on.
+mat-slide-toggle {
+  --service-switch-track: color-mix(in srgb, var(--office-accent) 40%, var(--ds-surface));
+  --mat-slide-toggle-selected-track-color: var(--service-switch-track);
+  --mat-slide-toggle-selected-hover-track-color: var(--service-switch-track);
+  --mat-slide-toggle-selected-focus-track-color: var(--service-switch-track);
+  --mat-slide-toggle-selected-pressed-track-color: var(--service-switch-track);
+}
+
+.requirements-toggle {
+  margin-inline-start: -8px;
+  padding-inline: 8px;
+}
+
+.requirement-list,
+.catalog-list {
+  margin: 8px 0;
+  padding-inline-start: 16px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.requirement-list li {
+  margin-bottom: 8px;
+}
+
+.catalog-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.catalog-available {
+  margin-top: 24px;
+}
+
 .row-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
 }

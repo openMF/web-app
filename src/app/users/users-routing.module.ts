@@ -49,7 +49,7 @@ const mifosRoutes: Routes = [
   {
     path: 'self-service',
     component: SelfServiceUsersComponent,
-    data: { title: 'Self-Service Users', breadcrumb: 'Self-Service Users' }
+    data: { title: 'Self Service Users', breadcrumb: 'Self Service Users' }
   },
   {
     path: 'create',
@@ -69,7 +69,7 @@ const mifosRoutes: Routes = [
       {
         path: 'edit',
         component: EditUserComponent,
-        data: { title: 'Edit User', breadcrumb: 'Edit', routeResolveBreadcrumb: false },
+        data: { title: 'Edit User', breadcrumb: 'Edit', routeParamBreadcrumb: false },
         resolve: {
           user: UserResolver,
           usersTemplate: UsersTemplateResolver
@@ -91,7 +91,7 @@ const zitadelRoutes: Routes = [
   {
     path: 'self-service',
     component: SelfServiceUsersComponent,
-    data: { title: 'Self-Service Users', breadcrumb: 'Self-Service Users' }
+    data: { title: 'Self Service Users', breadcrumb: 'Self Service Users' }
   },
   {
     path: 'create',
@@ -111,7 +111,7 @@ const zitadelRoutes: Routes = [
       {
         path: 'edit',
         component: EditUserZitadelComponent,
-        data: { title: 'Edit User', breadcrumb: 'Edit', routeResolveBreadcrumb: false },
+        data: { title: 'Edit User', breadcrumb: 'Edit', routeParamBreadcrumb: false },
         resolve: {
           user: UserZitadelResolver,
           usersTemplate: UsersZitadelTemplateResolver

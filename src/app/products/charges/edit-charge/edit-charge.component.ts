@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -25,6 +25,22 @@ import {
   DOWN_PAYMENT_CHARGE_TIME_TYPE_ID,
   isDownPaymentPercentageCharge
 } from 'app/products/charges/models/charge.model';
+import {
+  addChargeAmortization,
+  CHARGE_AMORTIZATION_GROUP,
+  chargeAmortizationPayload,
+  ChargeAmortizationFormGroup
+} from 'app/products/charges/models/charge-amortization';
+import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields/charge-amortization-fields.component';
+import {
+  addWithdrawalFeeRules,
+  chargedPaymentType,
+  ChargePaymentType,
+  WITHDRAWAL_FEE_RULES_GROUP,
+  WithdrawalFeeRulesFormGroup,
+  withdrawalFeeRulesPayload
+} from 'app/products/charges/models/withdrawal-fee-rules';
+import { WithdrawalFeeRulesFieldsComponent } from '../withdrawal-fee-rules-fields/withdrawal-fee-rules-fields.component';
 
 /**
  * Edit Charge component.
@@ -37,6 +53,8 @@ import {
     ...STANDALONE_SHARED_IMPORTS,
     ValidateOnFocusDirective,
     GlAccountSelectorComponent,
+    ChargeAmortizationFieldsComponent,
+    WithdrawalFeeRulesFieldsComponent,
     MatCheckbox
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -47,6 +65,7 @@ export class EditChargeComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private destroyRef = inject(DestroyRef);
 
   /** Selected Data. */
   chargeData: any;
@@ -214,6 +233,8 @@ export class EditChargeComponent implements OnInit {
     } else {
       this.chargeForm.addControl('taxGroupId', this.formBuilder.control({ value: '' }));
     }
+    addChargeAmortization(this.chargeForm, this.chargeData, this.destroyRef, this.chargeData);
+    addWithdrawalFeeRules(this.chargeForm, this.destroyRef, this.chargeData);
   }
 
   /** Charge calculation types allowed for the selected charge time type. */
@@ -231,6 +252,22 @@ export class EditChargeComponent implements OnInit {
       this.chargeForm.get('chargeTimeType').value,
       this.chargeForm.get('chargeCalculationType').value
     );
+  }
+
+  /** Free withdrawals and payment type rules, while the charge is a savings withdrawal fee. */
+  get withdrawalFeeRulesForm(): WithdrawalFeeRulesFormGroup | null {
+    const group = this.chargeForm.get(WITHDRAWAL_FEE_RULES_GROUP) as WithdrawalFeeRulesFormGroup | null;
+    return group?.enabled ? group : null;
+  }
+
+  get savedPaymentType(): ChargePaymentType | null {
+    return chargedPaymentType(this.chargeData);
+  }
+
+  /** Amortization settings, while the charge can be amortized and the server supports it. */
+  get amortizationForm(): ChargeAmortizationFormGroup | null {
+    const group = this.chargeForm.get(CHARGE_AMORTIZATION_GROUP) as ChargeAmortizationFormGroup | null;
+    return group?.enabled ? group : null;
   }
 
   /** A down payment fee cannot be a penalty and supports only Flat and % Amount. */
@@ -266,7 +303,13 @@ export class EditChargeComponent implements OnInit {
    * Submits Edit Charge form.
    */
   submit() {
-    const charges = this.chargeForm.getRawValue();
+    const charges = {
+      ...this.chargeForm.getRawValue(),
+      ...chargeAmortizationPayload(this.chargeForm),
+      ...withdrawalFeeRulesPayload(this.chargeForm, this.chargeData)
+    };
+    delete charges[CHARGE_AMORTIZATION_GROUP];
+    delete charges[WITHDRAWAL_FEE_RULES_GROUP];
     charges.locale = this.settingsService.language.code;
     if (charges.taxGroupId.value === '') {
       delete charges.taxGroupId;

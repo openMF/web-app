@@ -240,6 +240,40 @@
             </div>
           </mat-list-item>
 
+          <mat-list-item [routerLink]="['loan-rates']" *mifosxHasPermission="'READ_RATE'">
+            <div class="menu-list-item-content">
+              <div class="menu-left-section" [routerLink]="['loan-rates']">
+                <mat-icon matListIcon>
+                  <fa-icon icon="tags" size="sm"></fa-icon>
+                </mat-icon>
+                <div matLine>
+                  {{ 'labels.heading.Loan Rates' | translate }}
+                  @if (arrowBooleans[14]) {
+                    <p matLine [routerLink]="['loan-rates']">
+                      {{ 'labels.text.Define rates that add up to the interest rate of a loan' | translate }}
+                    </p>
+                  }
+                </div>
+              </div>
+              <div class="menu-right-section">
+                @if (!arrowBooleans[14]) {
+                  <fa-icon
+                    (click)="arrowBooleansToggle(14); $event.stopPropagation()"
+                    icon="arrow-down"
+                    size="md"
+                  ></fa-icon>
+                }
+                @if (arrowBooleans[14]) {
+                  <fa-icon
+                    (click)="arrowBooleansToggle(14); $event.stopPropagation()"
+                    icon="arrow-up"
+                    size="md"
+                  ></fa-icon>
+                }
+              </div>
+            </div>
+          </mat-list-item>
+
           <mat-list-item [routerLink]="['breach-configurations']" *mifosxHasPermission="'READ_WORKINGCAPITALBREACH'">
             <div class="menu-list-item-content">
               <div class="menu-left-section" [routerLink]="['breach-configurations']">

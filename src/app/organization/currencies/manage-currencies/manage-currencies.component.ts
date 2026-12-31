@@ -8,46 +8,90 @@
 
 /** Angular Imports */
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  OnInit,
-  TemplateRef,
   ElementRef,
+  TemplateRef,
   ViewChild,
-  AfterViewInit,
-  OnChanges,
-  SimpleChanges,
-  inject,
-  DestroyRef
+  computed,
+  inject
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import { MatIconButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
-import { FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { take } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { MatPrefix } from '@angular/material/form-field';
+import { MatTooltip } from '@angular/material/tooltip';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
-/** Custom Dialogs */
-import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
+/** rxjs Imports */
+import { debounceTime, map } from 'rxjs/operators';
 
 /** Custom Services */
-import { AlertService } from 'app/core/alert/alert.service';
-import { OrganizationService } from '../../organization.service';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
-
-/** Custom Dialog Component */
 import { ContinueSetupDialogComponent } from '../../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
-import { ReplaySubject } from 'rxjs';
-import { Currency } from 'app/shared/models/general.model';
-import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
-import { AsyncPipe } from '@angular/common';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatGridList, MatGridTile } from '@angular/material/grid-list';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { CurrencyEditor, CurrenciesData } from '../currency-editor';
+import { CurrencyUsageBarComponent } from '../currency-usage-bar/currency-usage-bar.component';
+import {
+  LetterGroup,
+  OrganizationCurrency,
+  groupByLetter,
+  matchesCurrencySearch,
+  sortCurrencies,
+  USAGE_KIND_LABELS
+} from '../currency-presentation';
+
+/** How long to wait after typing before filtering the catalog. */
+export const CATALOG_SEARCH_DEBOUNCE_MS = 200;
+
+/** Which currencies of the catalog to show. */
+export type CatalogFilter = 'ALL' | 'SELECTED' | 'AVAILABLE';
+
+export const CATALOG_FILTERS: CatalogFilter[] = [
+  'ALL',
+  'SELECTED',
+  'AVAILABLE'
+];
+
+export const CATALOG_FILTER_LABELS: Record<CatalogFilter, string> = {
+  ALL: 'labels.inputs.All',
+  SELECTED: 'labels.inputs.Selected',
+  AVAILABLE: 'cashExchange.available'
+};
+
+/** What the catalog is grouped and ordered by. */
+export type CatalogGrouping = 'NAME' | 'CODE';
+
+/** Every decimal places setting found in the catalog, as a filter; null shows them all. */
+export type PlacesFilter = number | null;
+
+/** A tile of the catalog. */
+export interface CatalogTile {
+  currency: OrganizationCurrency;
+  name: string;
+  symbol: string;
+  selected: boolean;
+  usageTotal: number;
+}
+
+/** A letter of the catalog with its tiles. */
+export interface CatalogGroup {
+  letter: string;
+  tiles: CatalogTile[];
+}
 
 /**
  * Manage Currencies component.
+ *
+ * Every currency the organization may use, as a catalog grouped by letter with a letter index. A tile
+ * adds its currency, or removes it after showing what still uses it. The organization's currencies stay
+ * listed beside the catalog, and the last change can be undone.
  */
 @Component({
   selector: 'mifosx-manage-currencies',
@@ -55,154 +99,207 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./manage-currencies.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    NgxMatSelectSearchModule,
+    CurrencyUsageBarComponent,
     FaIconComponent,
-    MatGridList,
-    MatGridTile,
-    AsyncPipe
+    MatButtonToggle,
+    MatButtonToggleGroup,
+    MatChipListbox,
+    MatChipOption,
+    MatIconButton,
+    MatPrefix,
+    MatTooltip
   ],
+  providers: [CurrencyEditor],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChanges {
+export class ManageCurrenciesComponent implements AfterViewInit {
   private route = inject(ActivatedRoute);
-  private formBuilder = inject(FormBuilder);
-  private organizationservice = inject(OrganizationService);
-  private alertService = inject(AlertService);
-  dialog = inject(MatDialog);
+  readonly dialog = inject(MatDialog);
   private router = inject(Router);
-  private translateService = inject(TranslateService);
-  private configurationWizardService = inject(ConfigurationWizardService);
+  protected configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
-  private destroyRef = inject(DestroyRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly editor = inject(CurrencyEditor);
 
-  //** Defining PlaceHolders for the search bar */
-  placeHolderLabel = '';
-  noEntriesFoundLabel = '';
-  /** Selected Currencies data. */
-  selectedCurrencies: any[];
-  /** Currency options data */
-  currencyList: Currency[] = [];
-  /** Currency form */
-  currencyForm: any;
+  readonly filters = CATALOG_FILTERS;
+  readonly filterLabels = CATALOG_FILTER_LABELS;
+  readonly kindLabels = USAGE_KIND_LABELS;
 
-  /** Currency form reference */
-  @ViewChild('formRef', { static: true }) formRef: any;
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly filterControl = new FormControl<CatalogFilter>('ALL', { nonNullable: true });
+  readonly groupingControl = new FormControl<CatalogGrouping>('NAME', { nonNullable: true });
+  readonly placesControl = new FormControl<PlacesFilter>(null);
+
+  private readonly searchTerm = toSignal(
+    this.searchControl.valueChanges.pipe(
+      debounceTime(CATALOG_SEARCH_DEBOUNCE_MS),
+      map((value) => value.trim())
+    ),
+    { initialValue: '' }
+  );
+  private readonly filter = toSignal(this.filterControl.valueChanges.pipe(map((filter) => filter ?? 'ALL')), {
+    initialValue: this.filterControl.value
+  });
+  private readonly grouping = toSignal(this.groupingControl.valueChanges, {
+    initialValue: this.groupingControl.value
+  });
+  private readonly places = toSignal(this.placesControl.valueChanges, { initialValue: this.placesControl.value });
+
+  /** Every tile, before the search and filters. */
+  private readonly allTiles = computed<CatalogTile[]>(() => {
+    // Read the usage so the tiles follow it once it arrives.
+    this.editor.usage();
+    const selected = this.editor.selectedCodes();
+    return this.editor.catalog().map((currency) => ({
+      currency,
+      name: this.editor.nameOf(currency),
+      symbol: this.editor.symbolOf(currency),
+      selected: selected.has(currency.code),
+      usageTotal: this.editor.usageOf(currency.code).total
+    }));
+  });
+
+  /** The decimal places settings found in the catalog, smallest first. */
+  readonly placesOptions = computed(() =>
+    [...new Set(this.editor.catalog().map((currency) => Number(currency.decimalPlaces)))]
+      .filter((places) => Number.isFinite(places))
+      .sort((a, b) => a - b)
+  );
+
+  /** Tiles that match the search and the decimal places, before the selection filter, so its chips can count. */
+  private readonly searchedTiles = computed(() => {
+    const term = this.searchTerm();
+    const places = this.places();
+    return this.allTiles().filter(
+      (tile) =>
+        matchesCurrencySearch(tile.currency, tile.name, tile.symbol, term) &&
+        (places == null || Number(tile.currency.decimalPlaces) === places)
+    );
+  });
+
+  readonly filterCounts = computed<Record<CatalogFilter, number>>(() => {
+    const tiles = this.searchedTiles();
+    const selected = tiles.filter((tile) => tile.selected).length;
+    return { ALL: tiles.length, SELECTED: selected, AVAILABLE: tiles.length - selected };
+  });
+
+  /** The catalog shown, grouped by the first letter of the name or the code. */
+  readonly groups = computed<CatalogGroup[]>(() => {
+    const filter = this.filter();
+    const tiles = this.searchedTiles().filter(
+      (tile) => filter === 'ALL' || (filter === 'SELECTED' ? tile.selected : !tile.selected)
+    );
+    const byCode = new Map(
+      tiles.map((tile) => [
+        tile.currency.code,
+        tile
+      ])
+    );
+    const grouping = this.grouping();
+    const sorted = sortCurrencies(
+      tiles.map((tile) => tile.currency),
+      grouping,
+      (currency) => byCode.get(currency.code)?.name ?? currency.name,
+      () => 0
+    );
+    return groupByLetter(sorted, (currency) =>
+      grouping === 'CODE' ? currency.code : (byCode.get(currency.code)?.name ?? currency.name)
+    ).map((group: LetterGroup) => ({
+      letter: group.letter,
+      tiles: group.currencies.map((currency) => byCode.get(currency.code) as CatalogTile)
+    }));
+  });
+
+  /**
+   * The letters of the index, each with whether any currency of the catalog shown starts with it. Names in
+   * other scripts are grouped under '#', which is listed only when there are any.
+   */
+  readonly letters = computed(() => {
+    const present = new Set(this.groups().map((group) => group.letter));
+    const index = present.has('#') ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return index.split('').map((letter) => ({ letter, present: present.has(letter) }));
+  });
+
+  readonly shownCount = computed(() => this.groups().reduce((sum, group) => sum + group.tiles.length, 0));
+
+  /** The organization's currencies, by name, for the list beside the catalog. */
+  readonly selectedTiles = computed(() => {
+    const tiles = this.allTiles();
+    const byCode = new Map(
+      tiles.map((tile) => [
+        tile.currency.code,
+        tile
+      ])
+    );
+    return this.editor.selected().map(
+      (currency) =>
+        byCode.get(currency.code) ?? {
+          currency,
+          name: this.editor.nameOf(currency),
+          symbol: this.editor.symbolOf(currency),
+          selected: true,
+          usageTotal: this.editor.usageOf(currency.code).total
+        }
+    );
+  });
+
+  readonly hasFilters = computed(() => !!this.searchTerm() || this.filter() !== 'ALL' || this.places() != null);
+
   @ViewChild('currencyFormRef') currencyFormRef: ElementRef<any>;
   @ViewChild('templateCurrencyFormRef') templateCurrencyFormRef: TemplateRef<any>;
 
-  /** Currency data. */
-  protected currencyData: ReplaySubject<Currency[]> = new ReplaySubject<Currency[]>(1);
-
-  /** control for the filter select */
-  protected filterFormCtrl: FormControl = new FormControl('');
-
-  /**
-   * Retrieves the currency data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route
-   * @param {FormBuilder} formBuilder Form Builder
-   * @param {OrganizationService} organizationservice Organization Service
-   * @param {MatDialog} dialog Mat Dialog
-   */
   constructor() {
-    this.route.parent.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { currencies: any }) => {
-      this.selectedCurrencies = data.currencies.selectedCurrencyOptions;
-      this.currencyList = data.currencies.currencyOptions;
+    this.route.parent.data.pipe(takeUntilDestroyed()).subscribe((data: { currencies: CurrenciesData }) => {
+      this.editor.attach(data.currencies);
     });
-  }
-
-  ngOnInit() {
-    this.placeHolderLabel = this.translateService.instant('labels.text.Search');
-    this.noEntriesFoundLabel = this.translateService.instant('labels.text.No data found');
-    this.filterFormCtrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.searchItem();
-    });
-    this.createCurrencyForm();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (this.currencyList) {
-      this.currencyData.next(this.currencyList.slice());
-    }
-  }
-
-  /**
-   * Creates the currency form.
-   */
-  createCurrencyForm() {
-    this.currencyForm = this.formBuilder.group({
-      currency: [
-        '',
-        Validators.required
-      ]
-    });
-  }
-
-  searchItem(): void {
-    if (this.currencyList) {
-      const search: string = this.filterFormCtrl.value.toLowerCase();
-
-      if (!search) {
-        this.currencyData.next(this.currencyList.slice());
-      } else {
-        this.currencyData.next(
-          this.currencyList.filter((option: Currency) => {
-            return option.name.toLowerCase().indexOf(search) >= 0 || option.code.toLowerCase().indexOf(search) >= 0;
-          })
-        );
-      }
-    }
-  }
-
-  /**
-   * Adds a new currency to the list.
-   */
-  addCurrency() {
-    const newCurrency = this.currencyForm.value.currency;
-    const selectedCurrencyCodes: any[] = this.selectedCurrencies.map((currency) => currency.code);
-    if (selectedCurrencyCodes.includes(newCurrency.code)) {
-      this.alertService.alert({
-        type: 'error',
-        message: this.translateService.instant('labels.text.This currency has already been added')
-      });
-      this.formRef.resetForm();
-      return;
-    }
-    selectedCurrencyCodes.push(newCurrency.code);
-    this.organizationservice
-      .updateCurrencies(selectedCurrencyCodes)
-      .pipe(take(1))
-      .subscribe((response: any) => {
-        this.selectedCurrencies.push(newCurrency);
-        this.formRef.resetForm();
-        if (this.configurationWizardService.showCurrencyForm) {
-          this.configurationWizardService.showCurrencyForm = false;
-          this.openDialog();
-        }
-      });
-  }
-
-  /**
-   * Deletes Currency
-   * @param {string} currencyCode Currency Code
-   * @param {number} index Index
-   */
-  deleteCurrency(currencyCode: string, index: number) {
-    const selectedCurrencyCodes: any[] = this.selectedCurrencies.map((currency) => currency.code);
-    selectedCurrencyCodes.splice(index, 1);
-    const deleteCurrencyDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `currency: ${currencyCode}` }
-    });
-    deleteCurrencyDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.organizationservice
-          .updateCurrencies(selectedCurrencyCodes)
-          .pipe(take(1))
-          .subscribe(() => {
-            this.selectedCurrencies.splice(index, 1);
-            this.formRef.resetForm();
-          });
+    this.editor.loadUsage();
+    // Clicking the selected chip clears the filter, which then selects All again.
+    this.filterControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((filter) => {
+      if (filter == null) {
+        this.filterControl.setValue('ALL');
       }
     });
+  }
+
+  /** Whether a change is being saved. The next page would start from the list as it was before it. */
+  isCommandRunning(): boolean {
+    return this.editor.submitting();
+  }
+
+  /** Adds the currency of a tile, or removes it when the organization has it. */
+  toggle(tile: CatalogTile): void {
+    if (tile.selected) {
+      this.editor.remove(tile.currency);
+    } else {
+      this.add(tile.currency);
+    }
+  }
+
+  /** Adds a currency, and continues the setup wizard when it is open. */
+  add(currency: OrganizationCurrency): void {
+    this.editor.add(currency, () => {
+      if (this.configurationWizardService.showCurrencyForm) {
+        this.configurationWizardService.showCurrencyForm = false;
+        this.openDialog();
+      }
+    });
+  }
+
+  remove(currency: OrganizationCurrency): void {
+    this.editor.remove(currency);
+  }
+
+  clearFilters(): void {
+    this.searchControl.setValue('');
+    this.filterControl.setValue('ALL');
+    this.placesControl.setValue(null);
+  }
+
+  /** Scrolls the catalog to the currencies of a letter. */
+  jumpTo(letter: string): void {
+    const group = this.host.nativeElement.querySelector<HTMLElement>(`[id="catalog-letter-${letter}"]`);
+    group?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    group?.focus({ preventScroll: true });
   }
 
   showPopover(
@@ -240,7 +337,10 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
         stepName: 'currency'
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showCurrencyForm = false;
         this.router.navigate(['../'], { relativeTo: this.route });

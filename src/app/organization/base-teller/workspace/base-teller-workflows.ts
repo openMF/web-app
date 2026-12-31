@@ -12,7 +12,9 @@ import { _ as extract } from '@ngx-translate/core';
 import { environment } from 'environments/environment';
 import { canReadTransfers } from '../account-transfers/account-transfer.guard';
 import { canReadCashTransfers } from '../cash-transfers-between-tellers/cash-transfer.guard';
+import { canReadDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
 import { canReadVault, canReadVaultHistory } from '../vault-cash-deposit/vault-cash-deposit.guard';
+import { canReadDepositSessions } from '../savings-account-deposit/multi-deposit.guard';
 import { canReadWithdrawals } from '../withdrawals/withdrawal.guard';
 import { hasFxPermission } from '../../foreign-currency/foreign-currency.guard';
 
@@ -91,10 +93,22 @@ function tellerRoute(...segments: string[]): readonly string[] {
 }
 
 /**
- * Every Base Teller operation (25 distinct routes), in display order. Routes and permissions are unchanged from the
+ * Every Base Teller operation in display order. Routes and permissions are unchanged from the
  * previous landing page; vault deposit, vault history and withdrawals used to be computed in component getters.
+ * WEB-1511 added the Denomination Catalog. WEB-1567 retired the manual Catalog Updates screen.
  */
 export const BASE_TELLER_WORKFLOWS: readonly BaseTellerWorkflow[] = [
+  {
+    id: 'multiDeposit',
+    label: extract('multiDeposit.title'),
+    descriptionKey: extract('baseTellerWorkspace.operations.multiDeposit.description'),
+    termsKey: extract('baseTellerWorkspace.operations.multiDeposit.terms'),
+    materialIcon: 'payments',
+    permission: 'READ_BASE_TELLER_DEPOSIT_SESSION',
+    route: tellerRoute('deposits'),
+    category: 'customer',
+    authorize: canReadDepositSessions
+  },
   {
     id: 'savingsDeposit',
     label: 'labels.heading.Savings Account Deposit',
@@ -329,14 +343,15 @@ export const BASE_TELLER_WORKFLOWS: readonly BaseTellerWorkflow[] = [
     category: 'consultations'
   },
   {
-    id: 'catalogUpdates',
-    label: 'labels.heading.Catalog Updates',
-    descriptionKey: extract('baseTellerWorkspace.operations.catalogUpdates.description'),
-    termsKey: extract('baseTellerWorkspace.operations.catalogUpdates.terms'),
-    materialIcon: 'sync',
-    permission: 'READ_BASE_TELLER_CATALOG_UPDATE',
-    route: tellerRoute('catalog-updates'),
-    category: 'consultations'
+    id: 'denominationCatalog',
+    label: 'denominationCatalog.title',
+    descriptionKey: extract('baseTellerWorkspace.operations.denominationCatalog.description'),
+    termsKey: extract('baseTellerWorkspace.operations.denominationCatalog.terms'),
+    materialIcon: 'toll',
+    permission: 'READ_BASE_TELLER_DENOMINATION_CATALOG',
+    route: tellerRoute('denomination-catalog'),
+    category: 'consultations',
+    authorize: canReadDenominationCatalog
   },
   {
     id: 'cashRegisterClosing',

@@ -111,7 +111,7 @@
           </ng-container>
 
           <ng-container matColumnDef="parameterNamePassed">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="reportParameterName">
               {{ 'labels.inputs.Parameter Name Passed to Report Engine' | translate }}
             </th>
             <td mat-cell *matCellDef="let reportParameter">

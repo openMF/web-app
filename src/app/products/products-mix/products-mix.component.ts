@@ -7,100 +7,69 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 /** rxjs Imports */
-import { of } from 'rxjs';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { map } from 'rxjs/operators';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS } from 'app/shared/list-page/list-page-format';
+import { ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { ProductsService } from '../products.service';
+
+/** A loan product and the products that a client cannot have beside it. Fineract gives it no ID of its own. */
+interface ProductMix extends ListItem {
+  productId: number;
+  productName: string;
+  restrictedProducts?: { name: string }[];
+}
 
 /**
- * Products Mix component.
+ * Products mix component.
  */
 @Component({
   selector: 'mifosx-products-mix',
-  templateUrl: './products-mix.component.html',
-  styleUrls: ['./products-mix.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProductsMixComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class ProductsMixComponent {
+  private productsService = inject(ProductsService);
 
-  /** productMix data. */
-  productMixData: any;
-  /** Columns to be displayed in products mix table. */
-  displayedColumns: string[] = ['productName'];
-  /** Data source for products mix table. */
-  dataSource: MatTableDataSource<any>;
-  /** Paginator for manage data tables table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for manage data tables table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the products data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { products: any }) => {
-      this.productMixData = data.products;
-    });
-  }
-
-  /**
-   * Filters data in products mix table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the products mix table.
-   */
-  ngOnInit() {
-    this.setProductsMix();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for products mix table.
-   */
-  setProductsMix() {
-    this.dataSource = new MatTableDataSource(this.productMixData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
+  readonly config: ListPageConfig<ProductMix> = {
+    title: 'labels.heading.Products Mix',
+    icon: 'random',
+    load: () =>
+      this.productsService
+        .getProductMixes()
+        .pipe(
+          map((productMixes: Omit<ProductMix, 'id'>[]) =>
+            productMixes.map((productMix) => ({ ...productMix, id: productMix.productId }))
+          )
+        ),
+    create: { label: 'labels.buttons.Add', permission: 'CREATE_PRODUCTMIX' },
+    editPermission: 'UPDATE_PRODUCTMIX',
+    columns: [
+      { id: 'productName', label: 'labels.inputs.Product Name', value: (productMix) => productMix.productName },
+      {
+        id: 'restrictedProducts',
+        label: 'labels.inputs.Restricted products',
+        value: (productMix) => String(productMix.restrictedProducts?.length ?? 0),
+        sortBy: (productMix) => productMix.restrictedProducts?.length ?? 0
+      }
+    ],
+    details: (productMix) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          {
+            label: 'labels.inputs.Restricted products',
+            value: productMix.restrictedProducts?.map((product) => product.name).join(', ')
+          }
+        ]
+      }
+    ]
+  };
 }

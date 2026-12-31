@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -84,6 +85,18 @@ export class AccountTransfersService {
     return this.http.post(`/accounttransfers`, data);
   }
 
+  /**
+   * Refunds money paid in advance on an active loan into a savings account. Fineract rejects an
+   * ordinary account transfer from such a loan, which is not overpaid.
+   * @param data Account transfer from the loan to the savings account
+   * @param idempotencyKey Reuse it only to retry this exact request
+   */
+  refundLoanByTransfer(data: Record<string, unknown>, idempotencyKey: string): Observable<any> {
+    return this.http.post(`/accounttransfers/refundByTransfer`, data, {
+      headers: { 'Idempotency-Key': idempotencyKey }
+    });
+  }
+
   undoAccountTransfer(transferId: any): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     const httpParams = new HttpParams().set('command', 'undo');
@@ -126,8 +139,14 @@ export class AccountTransfersService {
     return this.http.get(`/standinginstructions/${standingInstructionsId}`, { params: httpParams });
   }
 
-  getViewAccountTransferDetails(transferId: any): Observable<any> {
-    return this.http.get(`/accounttransfers/${transferId}`);
+  /**
+   * @param transferId Account transfer id
+   * @param handleErrorLocally When true, a failed request does not raise the global error alert
+   */
+  getViewAccountTransferDetails(transferId: any, handleErrorLocally = false): Observable<any> {
+    return this.http.get(`/accounttransfers/${transferId}`, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   getAccountByNumber(accountNumber: string, currency: string): Observable<any> {

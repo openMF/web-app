@@ -55,6 +55,8 @@ import type { GalleryItem } from 'lightgallery/lg-utils';
 import { DocumentPreviewService, PDF_GALLERY_THUMBNAIL } from 'app/shared/services/document-preview.service';
 import { SpreadsheetPreview, SpreadsheetPreviewService } from 'app/shared/services/spreadsheet-preview.service';
 import { SpreadsheetPreviewDialogComponent } from 'app/shared/documents/spreadsheet-preview-dialog/spreadsheet-preview-dialog.component';
+import { VideoPreviewDialogComponent } from 'app/shared/documents/video-preview-dialog/video-preview-dialog.component';
+import { canThumbnailVideo, captureVideoFrame } from 'app/shared/documents/video.utils';
 import { TranslateService } from '@ngx-translate/core';
 import { ClientIdentifierPayload, ClientsService } from '../../clients.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -63,6 +65,7 @@ import { Dates } from 'app/core/utils/dates';
 import { downloadBlob } from 'app/core/utils/file-download.utils';
 import { SettingsService } from 'app/settings/settings.service';
 import { AlertService } from 'app/core/alert/alert.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** How much of a sheet fits legibly on a card before it stops being a glance and starts being noise. */
 const THUMBNAIL_ROWS = 5;
@@ -146,6 +149,7 @@ export class IdentitiesTabComponent implements OnDestroy {
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
+  private pendingApproval = inject(PendingApprovalService);
 
   private destroyRef = inject(DestroyRef);
 
@@ -184,6 +188,7 @@ export class IdentitiesTabComponent implements OnDestroy {
    */
   private spreadsheetLoads = new Map<string, Promise<SpreadsheetPreview>>();
   private lightboxInstance: LightGallery | null = null;
+  private isDestroyed = false;
   private readonly lightboxPlugins = [
     lgZoom,
     lgThumbnail,
@@ -209,6 +214,7 @@ export class IdentitiesTabComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.isDestroyed = true;
     this.destroyLightbox();
     if (Array.isArray(this.clientIdentities)) {
       this.clientIdentities.forEach((identity: any) => {
@@ -252,6 +258,9 @@ export class IdentitiesTabComponent implements OnDestroy {
         // First create the identifier
         this.clientService.addClientIdentifier(this.clientId, identifierData).subscribe({
           next: (res: any) => {
+            if (this.pendingApproval.handle(res)) {
+              return;
+            }
             const newIdentifierId = res.resourceId;
             const selectedDocType = this.clientIdentifierTemplate.allowedDocumentTypes.find(
               (doc: any) => doc.id === response.documentTypeId
@@ -285,7 +294,8 @@ export class IdentitiesTabComponent implements OnDestroy {
                     parentEntityType: 'client_identifiers',
                     parentEntityId: newIdentifierId,
                     name: response.fileName,
-                    fileName: response.file.name
+                    fileName: response.file.name,
+                    size: response.file.size
                   };
                   newIdentity.documents.push(newDoc);
                   this.clientIdentities.push(newIdentity);
@@ -345,7 +355,10 @@ export class IdentitiesTabComponent implements OnDestroy {
       if (response) {
         const identifierData = this.buildIdentifierPayload(response, false);
         this.clientService.editClientIdentifier(this.clientId, identity.id, identifierData).subscribe({
-          next: () => {
+          next: (res: any) => {
+            if (this.pendingApproval.handle(res)) {
+              return;
+            }
             const selectedDocType = this.clientIdentifierTemplate.allowedDocumentTypes.find(
               (doc: ClientIdentifierDocumentType) => doc.id === response.documentTypeId
             );
@@ -365,7 +378,8 @@ export class IdentitiesTabComponent implements OnDestroy {
                     parentEntityType: 'client_identifiers',
                     parentEntityId: identity.id,
                     name: response.fileName,
-                    fileName: response.file.name
+                    fileName: response.file.name,
+                    size: response.file.size
                   };
                   identity.documents = identity.documents || [];
                   identity.documents.push(newDoc);
@@ -405,6 +419,9 @@ export class IdentitiesTabComponent implements OnDestroy {
     deleteIdentifierDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         this.clientService.deleteClientIdentifier(clientId, identifierId).subscribe((res) => {
+          if (this.pendingApproval.handle(res)) {
+            return;
+          }
           this.clientIdentities.splice(index, 1);
           this.identifiersTable.renderRows();
         });
@@ -418,6 +435,10 @@ export class IdentitiesTabComponent implements OnDestroy {
 
   isSpreadsheet(document: any): boolean {
     return this.isPreviewable(document) && this.documentPreviewService.getPreviewType(document) === 'spreadsheet';
+  }
+
+  isVideo(document: any): boolean {
+    return this.isPreviewable(document) && this.documentPreviewService.getPreviewType(document) === 'video';
   }
 
   /** Rows shown on the card itself, as a taste of the sheet rather than a usable grid. */
@@ -443,8 +464,8 @@ export class IdentitiesTabComponent implements OnDestroy {
   }
 
   /**
-   * Open whichever viewer suits the document: a spreadsheet becomes a grid in its own dialog,
-   * everything else a slide in the lightbox carousel.
+   * Open whichever viewer suits the document: a spreadsheet becomes a grid and a video a player in
+   * a dialog of their own, everything else a slide in the lightbox carousel.
    */
   async openDocumentPreview(identity: any, document: any): Promise<void> {
     if (!this.isPreviewable(document)) {
@@ -452,6 +473,10 @@ export class IdentitiesTabComponent implements OnDestroy {
     }
     if (this.isSpreadsheet(document)) {
       await this.openSpreadsheetPreview(identity, document);
+      return;
+    }
+    if (this.isVideo(document)) {
+      this.openVideoPreview(identity, document);
       return;
     }
     try {
@@ -504,6 +529,21 @@ export class IdentitiesTabComponent implements OnDestroy {
   /** The stored file name carries the extension the browser needs to open the download. */
   private resolveDownloadName(document: any): string {
     return document?.fileName || document?.name || `document-${document?.id}`;
+  }
+
+  private openVideoPreview(identity: any, document: any): void {
+    this.dialog.open(VideoPreviewDialogComponent, {
+      data: { name: document.fileName || document.name, url: this.resolveVideoUrl(identity, document) },
+      width: '56rem',
+      maxWidth: '95vw'
+    });
+  }
+
+  private async resolveVideoUrl(identity: any, document: any): Promise<string> {
+    const preview = await this.documentPreviewService.resolvePreviewUrl(document, () =>
+      this.clientService.downloadClientIdentificationDocument(document.parentEntityId || identity.id, document.id)
+    );
+    return preview.url;
   }
 
   private async openSpreadsheetPreview(identity: any, document: any): Promise<void> {
@@ -589,8 +629,12 @@ export class IdentitiesTabComponent implements OnDestroy {
     }
   }
 
+  /**
+   * An upload can finish after the tab is gone. It still counts, but it must not start a preview
+   * download that nothing would release.
+   */
   private setThumbnail(document: any, identity?: any): void {
-    if (!this.documentPreviewService.isPreviewable(document)) {
+    if (this.isDestroyed || !this.documentPreviewService.isPreviewable(document)) {
       return;
     }
     if (this.isSpreadsheet(document)) {
@@ -602,6 +646,10 @@ export class IdentitiesTabComponent implements OnDestroy {
     }
     const identifierId = document.parentEntityId || identity?.id;
     if (!identifierId) {
+      return;
+    }
+    if (this.isVideo(document)) {
+      this.setVideoThumbnail(identity, document);
       return;
     }
     this.documentPreviewService
@@ -621,6 +669,17 @@ export class IdentitiesTabComponent implements OnDestroy {
           this.changeDetectorRef.markForCheck();
         }
       })
+      .catch((): void => undefined);
+  }
+
+  /** A video whose still cannot be taken keeps the file icon; the player explains the problem. */
+  private setVideoThumbnail(identity: any, document: any): void {
+    if (!canThumbnailVideo(document.size)) {
+      return;
+    }
+    this.resolveVideoUrl(identity, document)
+      .then((url) => captureVideoFrame(url))
+      .then((frame) => this.setPreviewThumbnail(document.id, frame))
       .catch((): void => undefined);
   }
 

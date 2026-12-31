@@ -15,6 +15,13 @@ export interface SanitizeResult {
 
 export const MAX_INPUT_LENGTH = 500;
 
+/**
+ * The raw input limit is this number multiplied by the cleaned input limit.
+ * The sanitizer rejects longer raw input before the repeated tag removal starts,
+ * because the time for that removal increases with the input length.
+ */
+export const RAW_INPUT_LENGTH_FACTOR = 4;
+
 /** Known prompt-injection phrasings, kept narrow to avoid blocking real banking queries. */
 const INJECTION_PATTERNS: RegExp[] = [
   /ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous\s+|prior\s+|above\s+|earlier\s+)?(?:instructions?|prompts?|rules?|context|directives?)/i,
@@ -41,9 +48,17 @@ export class InputSanitizer {
 
   /** Remove script/style blocks, HTML tags, invisible/control characters, then collapse whitespace. */
   stripDangerous(input: string): string {
-    return (input ?? '')
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-      .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+    let text = input ?? '';
+    let previous: string;
+    do {
+      previous = text;
+      text = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    } while (text !== previous);
+    do {
+      previous = text;
+      text = text.replace(/<\/?[a-zA-Z][^>]*>/g, '');
+    } while (text !== previous);
+    return text
       .replace(/\p{Cf}/gu, '')
       .replace(/\p{Cc}/gu, ' ')
       .replace(/\s+/g, ' ')
@@ -55,8 +70,11 @@ export class InputSanitizer {
     return INJECTION_PATTERNS.some((pattern) => pattern.test(input));
   }
 
-  /** Clean -> length check -> injection check. Returns the cleaned text when allowed. */
+  /** Raw length check -> clean -> length check -> injection check. Returns the cleaned text when allowed. */
   sanitize(input: string): SanitizeResult {
+    if ((input ?? '').length > this.maxLength * RAW_INPUT_LENGTH_FACTOR) {
+      return { blocked: true, reason: 'invalid_length' };
+    }
     const cleaned = this.stripDangerous(input);
     if (cleaned.length === 0 || cleaned.length > this.maxLength) {
       return { blocked: true, reason: 'invalid_length' };

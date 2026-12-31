@@ -1,0 +1,200 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.denomination-catalog {
+  mat-card {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+
+    > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--ds-text-2);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+
+    mat-form-field {
+      flex: 1 1 200px;
+    }
+
+    button {
+      min-width: 112px;
+    }
+  }
+
+  .loading-state,
+  .message {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--ds-radius);
+  }
+
+  .loading-state {
+    justify-content: center;
+  }
+
+  .success {
+    color: var(--ds-paid);
+    background: var(--ds-paid-bg);
+  }
+
+  .error {
+    color: var(--ds-alert);
+    background: var(--ds-alert-bg);
+  }
+
+  .currency-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .group-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  .currency-name,
+  .summary {
+    color: var(--ds-text-2);
+    font-weight: 400;
+  }
+
+  .currency-name {
+    margin-left: 8px;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 560px;
+  }
+
+  .numeric {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .actions {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .inactive-row td {
+    color: var(--ds-text-2);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ds-text-2);
+    background: var(--ds-surface-alt);
+
+    &.active {
+      border-color: transparent;
+      color: var(--ds-paid);
+      background: var(--ds-paid-bg);
+    }
+
+    &.warning {
+      border-color: transparent;
+      color: var(--ds-partial);
+      background: var(--ds-partial-bg);
+    }
+  }
+
+  .empty-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border: 1px dashed var(--ds-border-strong);
+    border-radius: var(--ds-radius);
+  }
+
+  button mat-spinner {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+}
+
+@media (width <= 600px) {
+  .denomination-catalog {
+    header,
+    .filter-panel {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .header-actions {
+      justify-content: stretch;
+      flex-direction: column;
+    }
+
+    .filter-panel mat-form-field,
+    .filter-panel button {
+      flex: none;
+      width: 100%;
+    }
+  }
+}

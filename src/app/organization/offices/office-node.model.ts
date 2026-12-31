@@ -10,6 +10,8 @@
  * Office as returned by the server.
  */
 export interface Office {
+  status?: 'ACTIVE' | 'DISABLED';
+  officeType?: 'FIXED' | 'MOBILE';
   id: number;
   name: string;
   hierarchy: string;
@@ -35,6 +37,8 @@ export class OfficeNode {
     public hierarchy: string = '',
     public externalId: string = '',
     public parentName: string = '',
-    public openingDate?: number[] | string
+    public openingDate?: number[] | string,
+    public status?: Office['status'],
+    public officeType?: Office['officeType']
   ) {}
 }

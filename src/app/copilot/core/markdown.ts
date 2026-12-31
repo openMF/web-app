@@ -184,17 +184,21 @@ function renderText(escaped: string): string {
 
     // "1." / "2)" — a model asked for steps answers with these constantly, and they were
     // reaching the screen as literal digits followed by a full stop.
-    const numbered = /^\s*\d{1,3}[.)]\s+(.*)$/.exec(line);
+    const numbered = /^\s*(\d{1,3})[.)]\s+(.*)$/.exec(line);
     if (numbered) {
       if (listOpen) {
         out.push('</ul>');
         listOpen = false;
       }
       if (!numberedOpen) {
-        out.push('<ol class="md-list md-list--numbered">');
+        // Bullets, a blank line or a table between two steps close the list. The next one has to
+        // carry on from the number the reply wrote, or every step reads as number 1.
+        const first = Number(numbered[1]);
+        const start = first === 1 ? '' : ` start="${first}"`;
+        out.push(`<ol class="md-list md-list--numbered"${start}>`);
         numberedOpen = true;
       }
-      out.push(`<li>${inline(numbered[1])}</li>`);
+      out.push(`<li>${inline(numbered[2])}</li>`);
       continue;
     }
 

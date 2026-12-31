@@ -30,7 +30,7 @@ export class CallbackComponent implements OnInit {
       const success = await this.authenticationService.handleOAuthCallback();
 
       if (success) {
-        this.router.navigate(['/home']);
+        this.router.navigateByUrl(this.authenticationService.consumeOAuthReturnUrl());
       } else {
         this.alertService.alert({
           type: this.translateService.instant('errors.auth.callbackFailed.type'),

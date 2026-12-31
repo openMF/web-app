@@ -1,0 +1,78 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="tab-container mat-typography">
+  <h3>{{ 'labels.inputs.On Hold Funds' | translate }}</h3>
+  <p>{{ 'labels.text.Savings on hold as a guarantee for loans' | translate }}</p>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.text.Loading' | translate"></mat-progress-bar>
+  }
+  @if (loadFailed()) {
+    <div class="load-error layout-row align-items-center gap-8px" role="alert">
+      <span>{{ 'labels.text.On hold funds could not be loaded' | translate }}</span>
+      <button mat-stroked-button type="button" color="primary" (click)="retry()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  }
+
+  <table mat-table [dataSource]="page()?.pageItems ?? []">
+    <ng-container matColumnDef="date">
+      <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Transaction Date' | translate }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.transactionDate | dateFormat }}</td>
+    </ng-container>
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Type' | translate }}</th>
+      <td mat-cell *matCellDef="let row">{{ typeLabel(row) | translateKey: 'catalogs' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="amount">
+      <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Amount' | translate }}</th>
+      <td mat-cell *matCellDef="let row" class="r-amount">
+        {{ row.amount | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="loan">
+      <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Loan Account' | translate }}</th>
+      <td mat-cell *matCellDef="let row">
+        @if (row.loanId && canReadLoans) {
+          <a [routerLink]="['/loans', row.loanId, 'general']">{{ row.loanAccountNo }}</a>
+        } @else {
+          {{ row.loanAccountNo }}
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="borrower">
+      <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Borrower' | translate }}</th>
+      <td mat-cell *matCellDef="let row">{{ borrowerName(row.loanClientName) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="reversed">
+      <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Reversed' | translate }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.reversed | yesNo }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+        @if (page()) {
+          {{ 'labels.text.No savings were put on hold for a loan' | translate }}
+        }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="page()?.totalFilteredRecords ?? 0"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    [disabled]="loading()"
+    (page)="changePage($event)"
+    showFirstLastButtons
+  ></mat-paginator>
+</div>

@@ -17,6 +17,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit tax component.
@@ -31,6 +32,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditTaxComponentComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
   private route = inject(ActivatedRoute);
@@ -124,6 +126,9 @@ export class EditTaxComponentComponent implements OnInit {
       locale
     };
     this.productsService.updateTaxComponent(this.taxComponentData.id, data).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../../',

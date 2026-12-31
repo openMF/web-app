@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   EventEmitter,
@@ -19,7 +20,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { filter, switchMap } from 'rxjs/operators';
+import { filter, switchMap, tap } from 'rxjs/operators';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
 import { LegalFormId } from 'app/clients/models/legal-form.enum';
@@ -62,6 +63,7 @@ export class ClientGeneralStepComponent implements OnInit {
   private clientService = inject(ClientsService);
   externalNationalIdService = inject(ExternalNationalIdService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   @Output() legalFormChangeEvent = new EventEmitter<{ legalForm: number }>();
 
@@ -246,12 +248,17 @@ export class ClientGeneralStepComponent implements OnInit {
     this.createClientForm
       .get('officeId')
       .valueChanges.pipe(
+        tap(() => {
+          this.createClientForm.get('staffId')?.setValue('');
+          this.staffOptions = [];
+        }),
         filter((officeId: number) => !!officeId),
         switchMap((officeId: number) => this.clientService.getClientWithOfficeTemplate(officeId)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((clientTemplate: any) => {
-        this.staffOptions = clientTemplate.staffOptions;
+        this.staffOptions = clientTemplate?.staffOptions ?? [];
+        this.changeDetectorRef.markForCheck();
       });
   }
 

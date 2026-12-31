@@ -6,73 +6,260 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container">
-  <mat-card>
-    <div #currencyFormRef class="currency-form-container">
-      <form #formRef="ngForm" [formGroup]="currencyForm" class="layout-row gap-20px">
-        <mat-form-field class="currency-search-field">
-          <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
-          <mat-select required formControlName="currency">
-            <mat-option>
-              <ngx-mat-select-search
-                placeholderLabel="{{ placeHolderLabel }}"
-                noEntriesFoundLabel="{{ noEntriesFoundLabel }}"
-                [formControl]="filterFormCtrl"
-              ></ngx-mat-select-search>
-            </mat-option>
-            @for (currency of currencyData | async; track currency) {
-              <mat-option [value]="currency"> ({{ currency.code }}) {{ currency.name }} </mat-option>
-            }
-          </mat-select>
-          @if (currencyForm.controls.currency.hasError('required')) {
-            <mat-error>
-              {{ 'labels.inputs.Currency' | translate }} {{ 'labels.commons.is' | translate }}
-              <strong>{{ 'labels.commons.required' | translate }}</strong>
-            </mat-error>
-          }
-        </mat-form-field>
+<div class="catalog">
+  <!-- Summary -->
+  <section class="catalog-summary">
+    <span class="catalog-summary-icon" aria-hidden="true">
+      <fa-icon icon="globe"></fa-icon>
+    </span>
+    <div class="catalog-summary-text">
+      <h2 class="catalog-summary-title">{{ 'labels.text.Manage Currencies' | translate }}</h2>
+      <p class="catalog-summary-count">
+        {{ 'labels.inputs.Selected' | translate }}: <strong>{{ editor.selected().length }}</strong>
+        {{ 'labels.text.of' | translate }} {{ editor.catalog().length }}
+      </p>
+    </div>
+    <button mat-stroked-button type="button" [routerLink]="['..']">
+      <fa-icon icon="arrow-left" class="catalog-icon-start"></fa-icon>
+      {{ 'labels.heading.Currency Configuration' | translate }}
+    </button>
+  </section>
 
-        <button
-          type="submit"
-          mat-raised-button
-          class="add-currency-button"
-          color="primary"
-          [disabled]="!currencyForm.valid"
-          (click)="addCurrency()"
-          [attr.aria-label]="'labels.buttons.Add Currency' | translate"
-          [title]="'labels.buttons.Add Currency' | translate"
-          *mifosxHasPermission="'UPDATE_CURRENCY'"
+  <!-- The last change, which can be undone -->
+  @if (editor.lastChange(); as change) {
+    <div class="catalog-notice" role="status">
+      <fa-icon [icon]="change.type === 'ADDED' ? 'check-circle' : 'trash'" aria-hidden="true"></fa-icon>
+      <span class="catalog-notice-text">
+        {{ (change.type === 'ADDED' ? 'labels.text.Added' : 'labels.text.Removed') | translate }}:
+        <strong>{{ change.currency.code }}</strong>
+        · {{ editor.nameOf(change.currency) }}
+      </span>
+      <button mat-button type="button" [disabled]="editor.submitting()" (click)="editor.undo()">
+        <fa-icon icon="undo" class="catalog-icon-start"></fa-icon>
+        {{ 'labels.buttons.Undo' | translate }}
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="editor.dismissChange()"
+        [matTooltip]="'labels.buttons.Close' | translate"
+        [attr.aria-label]="'labels.buttons.Close' | translate"
+      >
+        <fa-icon icon="times"></fa-icon>
+      </button>
+    </div>
+  }
+
+  <!-- Lists that could not be read -->
+  @if (editor.usage()?.failedKinds?.length) {
+    <div class="catalog-notice catalog-notice-warning" role="alert">
+      <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+      <span class="catalog-notice-text">
+        {{ 'labels.text.Failed to load' | translate }}:
+        @for (kind of editor.usage()?.failedKinds; track kind; let last = $last) {
+          {{ kindLabels[kind] | translate }}{{ last ? '' : ', ' }}
+        }
+      </span>
+      <button mat-button type="button" [disabled]="editor.usageLoading()" (click)="editor.loadUsage()">
+        <fa-icon icon="sync" class="catalog-icon-start"></fa-icon>
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  }
+
+  <div class="catalog-body">
+    <div class="catalog-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div #currencyFormRef class="catalog-toolbar">
+        <div class="catalog-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="catalog-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
+
+        <mat-chip-listbox
+          class="catalog-chips"
+          [formControl]="filterControl"
+          [attr.aria-label]="'labels.inputs.Currency' | translate"
+          hideSingleSelectionIndicator
+          required
         >
-          <fa-icon icon="plus"></fa-icon>
-        </button>
-      </form>
+          @for (filterOption of filters; track filterOption) {
+            <mat-chip-option [value]="filterOption">
+              {{ filterLabels[filterOption] | translate }}
+              <span class="catalog-chip-count">{{ filterCounts()[filterOption] }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+
+        <div class="catalog-toolbar-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="catalog-places">
+            <mat-label>{{ 'labels.inputs.Decimal Places' | translate }}</mat-label>
+            <mat-select [formControl]="placesControl">
+              <mat-option [value]="null">{{ 'labels.inputs.All' | translate }}</mat-option>
+              @for (places of placesOptions(); track places) {
+                <mat-option [value]="places">{{ places }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-button-toggle-group
+            class="catalog-grouping"
+            [formControl]="groupingControl"
+            hideSingleSelectionIndicator
+            [attr.aria-label]="'loanDocuments.sort' | translate"
+          >
+            <mat-button-toggle value="NAME">{{ 'labels.inputs.Name' | translate }}</mat-button-toggle>
+            <mat-button-toggle value="CODE">{{ 'labels.inputs.Code' | translate }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      </div>
+
+      <!-- Letter index -->
+      <nav class="catalog-letters" [attr.aria-label]="'labels.inputs.List' | translate">
+        @for (entry of letters(); track entry.letter) {
+          <button
+            type="button"
+            class="catalog-letter"
+            [disabled]="!entry.present"
+            (click)="jumpTo(entry.letter)"
+            [attr.aria-label]="entry.letter"
+          >
+            {{ entry.letter }}
+          </button>
+        }
+      </nav>
+
+      <!-- Catalog -->
+      <div class="catalog-groups" [attr.aria-busy]="editor.submitting()">
+        @for (group of groups(); track group.letter) {
+          <section class="catalog-group" [attr.aria-labelledby]="'catalog-letter-' + group.letter">
+            <h3 class="catalog-group-letter" [id]="'catalog-letter-' + group.letter" tabindex="-1">
+              {{ group.letter }}
+              <span class="catalog-chip-count">{{ group.tiles.length }}</span>
+            </h3>
+            <ul class="catalog-tiles">
+              @for (tile of group.tiles; track tile.currency.code) {
+                <li>
+                  <button
+                    type="button"
+                    class="catalog-tile"
+                    [class.catalog-tile-selected]="tile.selected"
+                    [attr.aria-pressed]="tile.selected"
+                    [disabled]="editor.submitting() || !editor.canEdit"
+                    (click)="toggle(tile)"
+                    [matTooltip]="(tile.selected ? 'labels.buttons.Remove' : 'labels.buttons.Add') | translate"
+                    matTooltipShowDelay="500"
+                  >
+                    <span class="catalog-tile-symbol" aria-hidden="true">{{ tile.symbol || tile.currency.code }}</span>
+                    <span class="catalog-tile-text">
+                      <span class="catalog-tile-name" [attr.title]="tile.name">{{ tile.name }}</span>
+                      <span class="catalog-tile-meta">
+                        <span class="catalog-tile-code">{{ tile.currency.code }}</span>
+                        · {{ tile.currency.decimalPlaces }} {{ 'labels.commons.decimal places' | translate }}
+                      </span>
+                    </span>
+                    @if (tile.selected && tile.usageTotal) {
+                      <span
+                        class="catalog-tile-used"
+                        [matTooltip]="('labels.text.Used by' | translate) + ': ' + editor.usageCount(tile.usageTotal)"
+                      >
+                        {{ editor.usageCount(tile.usageTotal) }}
+                      </span>
+                    }
+                    <span class="catalog-tile-state" aria-hidden="true">
+                      <fa-icon [icon]="tile.selected ? 'check' : 'plus'"></fa-icon>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <div class="catalog-message">
+            <fa-icon icon="search" size="2x"></fa-icon>
+            <p>
+              {{
+                (hasFilters() ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                  | translate
+              }}
+            </p>
+            @if (hasFilters()) {
+              <button mat-stroked-button type="button" (click)="clearFilters()">
+                {{ 'SavingsProducts.ClearFilters' | translate }}
+              </button>
+            }
+          </div>
+        }
+      </div>
     </div>
 
-    <mat-grid-list cols="2" rowHeight="50px">
-      @for (currency of selectedCurrencies; track currency; let i = $index) {
-        <mat-grid-tile class="grid-tile-content">
-          <div class="grid-container">
-            <div>
+    <!-- The organization's currencies -->
+    <aside class="catalog-selected mat-elevation-z2" [attr.aria-label]="'labels.inputs.Selected' | translate">
+      <header class="catalog-selected-header">
+        <h3 class="catalog-selected-title">
+          {{ 'labels.inputs.Selected' | translate }}
+          <span class="catalog-chip-count">{{ editor.selected().length }}</span>
+        </h3>
+      </header>
+
+      @if (selectedTiles().length) {
+        <ul class="catalog-selected-list">
+          @for (tile of selectedTiles(); track tile.currency.code) {
+            <li class="catalog-selected-item">
+              <span class="catalog-tile-symbol catalog-selected-symbol" aria-hidden="true">
+                {{ tile.symbol || tile.currency.code }}
+              </span>
+              <span class="catalog-selected-text">
+                <span class="catalog-tile-name" [attr.title]="tile.name">{{ tile.name }}</span>
+                <span class="catalog-selected-meta">
+                  <span class="catalog-tile-code">{{ tile.currency.code }}</span>
+                  @if (editor.usage()) {
+                    ·
+                    @if (tile.usageTotal) {
+                      {{ 'labels.text.Used by' | translate }} {{ editor.usageCount(tile.usageTotal) }}
+                    } @else if (editor.usageComplete()) {
+                      {{ 'labels.text.Not used' | translate }}
+                    } @else {
+                      {{ 'labels.text.Used by' | translate }}: {{ 'labels.inputs.Unknown' | translate }}
+                    }
+                  }
+                </span>
+                @if (!editor.isUsageUnknown(tile.usageTotal)) {
+                  <mifosx-currency-usage-bar
+                    [usage]="editor.usageOf(tile.currency.code)"
+                    [loading]="editor.usageLoading() && !editor.usage()"
+                    [slim]="true"
+                  ></mifosx-currency-usage-bar>
+                }
+              </span>
               <button
+                mat-icon-button
                 type="button"
-                mat-button
-                color="warn"
-                (click)="deleteCurrency(currency.code, i)"
-                [attr.aria-label]="'labels.buttons.Delete' | translate"
-                [title]="'labels.buttons.Delete' | translate"
+                class="catalog-selected-remove"
                 *mifosxHasPermission="'UPDATE_CURRENCY'"
+                [disabled]="editor.submitting()"
+                (click)="remove(tile.currency)"
+                [matTooltip]="'labels.buttons.Remove' | translate"
+                [attr.aria-label]="('labels.buttons.Remove' | translate) + ' ' + tile.currency.code"
               >
-                <fa-icon icon="trash"></fa-icon>
+                <fa-icon icon="times"></fa-icon>
               </button>
-            </div>
-            <span class="label m-l-10 p-t-5"
-              ><b>{{ currency.name }}</b></span
-            >
-          </div>
-        </mat-grid-tile>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="catalog-secondary catalog-selected-empty">{{ 'labels.text.No data found' | translate }}</p>
       }
-    </mat-grid-list>
-  </mat-card>
+    </aside>
+  </div>
 </div>
 
 <ng-template #templateCurrencyFormRef let-popover="popover">

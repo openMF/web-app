@@ -17,6 +17,8 @@ import { AccountTransfersService } from '../account-transfers.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { notBeforeDateValidator } from 'app/shared/validators/not-before-date.validator';
+import { SAVINGS_ACCOUNT_TYPE_ID } from '../standing-instruction-account-type';
 
 /**
  * Edit Standing Instructions
@@ -77,9 +79,9 @@ export class EditStandingInstructionsComponent implements OnInit {
       .subscribe((data: { standingInstructionsDataAndTemplate: any }) => {
         this.standingInstructionsData = data.standingInstructionsDataAndTemplate;
         this.standingInstructionsId = data.standingInstructionsDataAndTemplate.id;
-        if (this.standingInstructionsData.fromClient.id === this.standingInstructionsData.toClient.id) {
-          this.allowclientedit = false;
-        }
+        // Fineract does not store the destination. Another client is Within Bank, the same client is Own Account.
+        this.allowclientedit =
+          this.standingInstructionsData.fromClient.id !== this.standingInstructionsData.toClient.id;
         this.setOptions();
       });
   }
@@ -104,11 +106,13 @@ export class EditStandingInstructionsComponent implements OnInit {
       toAccount: this.standingInstructionsData.toAccount.productName,
       instructionType: this.standingInstructionsData.instructionType.id,
       amount: this.standingInstructionsData.amount,
+      allowPartialTransfer: !!this.standingInstructionsData.allowPartialTransfer,
       validFrom: this.standingInstructionsData.validFrom && new Date(this.standingInstructionsData.validFrom),
       validTill: this.standingInstructionsData.validTill && new Date(this.standingInstructionsData.validTill),
       recurrenceType: this.standingInstructionsData.recurrenceType.id,
       recurrenceInterval: this.standingInstructionsData.recurrenceInterval,
-      recurrenceFrequency: this.standingInstructionsData.recurrenceFrequency.id,
+      // An As per dues instruction has no recurrence frequency.
+      recurrenceFrequency: this.standingInstructionsData.recurrenceFrequency?.id,
       recurrenceOnMonthDay: this.getRecurrenceOnMonthDay()
     });
   }
@@ -151,13 +155,17 @@ export class EditStandingInstructionsComponent implements OnInit {
       toAccount: [{ value: '', disabled: true }],
       instructionType: '',
       amount: '',
+      allowPartialTransfer: false,
       validFrom: [
         '',
         Validators.required
       ],
       validTill: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          notBeforeDateValidator(() => this.editStandingInstructionsForm?.get('validFrom').value)
+        ]
       ],
       recurrenceType: [
         '',
@@ -167,6 +175,16 @@ export class EditStandingInstructionsComponent implements OnInit {
       recurrenceFrequency: '',
       recurrenceOnMonthDay: ''
     });
+    // The end date is checked against the start date, so check it again when the start date changes.
+    this.editStandingInstructionsForm
+      .get('validFrom')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.editStandingInstructionsForm.get('validTill').updateValueAndValidity());
+  }
+
+  /** Only a transfer from a savings account can be partial. */
+  get isFromSavings(): boolean {
+    return this.standingInstructionsData.fromAccountType.id === SAVINGS_ACCOUNT_TYPE_ID;
   }
 
   setOptions() {
@@ -203,6 +221,9 @@ export class EditStandingInstructionsComponent implements OnInit {
     const recurrenceOnMonthDay = this.editStandingInstructionsForm.get('recurrenceOnMonthDay');
     if (recurrenceOnMonthDay.dirty) {
       standingInstructionData.recurrenceOnMonthDay = this.dateUtils.formatDate(recurrenceOnMonthDay.value, 'dd MMMM');
+    }
+    if (this.isFromSavings) {
+      standingInstructionData.allowPartialTransfer = this.editStandingInstructionsForm.value.allowPartialTransfer;
     }
     this.accountTransfersService
       .updateStandingInstructionsData(this.standingInstructionsId, standingInstructionData)

@@ -51,7 +51,8 @@ export class CreateNearBreachConfigurationComponent implements OnInit {
       nearBreachName: [
         '',
         [
-          Validators.required
+          Validators.required,
+          Validators.maxLength(100)
         ]
       ],
       nearBreachFrequency: [

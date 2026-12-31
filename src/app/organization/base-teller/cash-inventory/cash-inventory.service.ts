@@ -7,8 +7,10 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 export type CashInventoryCustodianType = 'TELLER' | 'VAULT' | 'TRANSIT';
 export type CashInventoryTransactionType = 'CASH' | 'CHECK';
@@ -59,6 +61,11 @@ export interface CashInventoryRow {
   asOf: string;
 }
 
+/** Fineract omits null properties, so these row fields may be absent from the response. */
+type CashInventoryOptionalField = 'userId' | 'lastCutOffAt' | 'lastCutOffAmount';
+type CashInventoryRowResponse = Omit<CashInventoryRow, CashInventoryOptionalField> &
+  Partial<Pick<CashInventoryRow, CashInventoryOptionalField>>;
+
 export interface CashInventoryFilters {
   custodianKey?: string | null;
   transactionType?: CashInventoryTransactionType | null;
@@ -89,6 +96,23 @@ export class CashInventoryService {
     if (filters.showLastCutOff) {
       params = params.set('showLastCutOff', 'true');
     }
-    return this.http.get<CashInventoryRow[]>(this.inventoryPath, { params });
+    return this.http
+      .get<CashInventoryRowResponse[]>(this.inventoryPath, {
+        params,
+        // The screen shows every inventory error inline, including rejected filters, which the
+        // API returns as HTTP 403. A global alert would repeat them as an authorization failure.
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(map((rows) => rows.map(toInventoryRow)));
   }
+}
+
+/** Amounts are passed through unchanged: the backend balance is authoritative. */
+function toInventoryRow(row: CashInventoryRowResponse): CashInventoryRow {
+  return {
+    ...row,
+    userId: row.userId ?? null,
+    lastCutOffAt: row.lastCutOffAt ?? null,
+    lastCutOffAmount: row.lastCutOffAmount ?? null
+  };
 }

@@ -17,6 +17,7 @@ import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Withdrawn by Client Savings Account Component
@@ -38,6 +39,7 @@ export class WithdrawByClientSavingsAccountComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -98,8 +100,11 @@ export class WithdrawByClientSavingsAccountComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.savingsService.executeSavingsAccountCommand(this.accountId, 'withdrawnByApplicant', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.savingsService
+      .executeSavingsAccountCommand(this.accountId, 'withdrawnByApplicant', data)
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
 }

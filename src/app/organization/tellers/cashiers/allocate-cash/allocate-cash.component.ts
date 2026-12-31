@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import { Dates } from 'app/core/utils/dates';
 /** Custom Services. */
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -39,6 +40,7 @@ export class AllocateCashComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -48,6 +50,8 @@ export class AllocateCashComponent implements OnInit {
   cashierData: any;
   /** Cashier Form. */
   allocateCashForm: FormGroup;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
 
   /**
    * Get cashier data from `Resolver`.
@@ -96,7 +100,10 @@ export class AllocateCashComponent implements OnInit {
       ],
       txnAmount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          positiveAmountValidator()
+        ]
       ],
       txnNote: [
         '',
@@ -109,6 +116,10 @@ export class AllocateCashComponent implements OnInit {
    * Submits Allocate Cash form.
    */
   submit() {
+    if (this.allocateCashForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
     const allocateCashFormData = this.allocateCashForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -124,8 +135,14 @@ export class AllocateCashComponent implements OnInit {
     this.organizationService
       .allocateCash(this.cashierData.tellerId, this.cashierData.cashierId, data)
       .pipe(take(1))
-      .subscribe((response: any) => {
-        this.router.navigate(['../'], { relativeTo: this.route });
+      .subscribe({
+        next: () => {
+          this.router.navigate(['../'], { relativeTo: this.route });
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
       });
   }
 }

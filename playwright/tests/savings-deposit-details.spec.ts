@@ -42,6 +42,7 @@ async function openDetails(page: Page, currency = 'MXN', includeSecondAccount = 
     const url = new URL(route.request().url());
     const path = url.pathname.replace(/^.*\/api\/v\d+/, '');
     requests.push(path);
+    if (path === '/base-teller/aml/screenings') return route.fulfill({ status: 404, json: {} });
     if (route.request().method() !== 'GET') {
       writes.push(path);
       await route.fulfill({ status: 409, json: {} });

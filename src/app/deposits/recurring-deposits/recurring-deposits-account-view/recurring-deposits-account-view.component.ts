@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { RecurringDepositsService } from '../recurring-deposits.service';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { SavingsService } from 'app/savings/savings.service';
 
 /** Custom Buttons Configuration */
@@ -87,8 +88,6 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
   recurringDepositsAccountData: any;
   /** Button Configuration */
   buttonConfig: RecurringDepositsButtonsConfiguration;
-  /** Charges Data */
-  charges: any;
   /** Savings Data Tables */
   savingsDatatables: any;
   /** Is Prematured Allowed */
@@ -105,7 +104,6 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
   constructor() {
     this.route.data.subscribe((data: { recurringDepositsAccountData: any; savingsDatatables: any }) => {
       this.recurringDepositsAccountData = data.recurringDepositsAccountData;
-      this.charges = this.recurringDepositsAccountData.charges;
       this.savingsDatatables = data.savingsDatatables;
       this.currency = this.recurringDepositsAccountData.currency;
       this.isprematureAllowed = data.recurringDepositsAccountData.maturityDate != null;
@@ -138,32 +136,11 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       });
     }
 
-    if (this.recurringDepositsAccountData.charges && this.recurringDepositsAccountData.status.value === 'Matured') {
-      this.charges.forEach((element: any) => {
-        if (element.name === 'Annual fee - INR') {
-          this.buttonConfig.addOption({
-            name: 'Apply Annual Fees',
-            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-          });
-        }
-      });
-    }
-
-    if (this.recurringDepositsAccountData.clientId && this.recurringDepositsAccountData.status.value === 'Active') {
+    if (this.recurringDepositsAccountData.status.value === 'Active') {
       if (this.recurringDepositsAccountData.allowWithdrawal === true) {
         this.buttonConfig.addOption({
           name: 'Withdrawal',
           taskPermissionName: 'WITHDRAW_RECURRINGDEPOSITACCOUNT'
-        });
-      }
-      if (this.recurringDepositsAccountData.charges) {
-        this.charges.forEach((element: any) => {
-          if (element.name === 'Annual fee - INR') {
-            this.buttonConfig.addOption({
-              name: 'Apply Annual Fees',
-              taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-            });
-          }
         });
       }
 
@@ -196,10 +173,10 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
   reload() {
-    const clientId = this.recurringDepositsAccountData.clientId;
+    const ownerUrl = depositOwnerUrl(this.recurringDepositsAccountData);
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${clientId}/recurring-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${ownerUrl}/recurring-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 
@@ -210,7 +187,6 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
   doAction(name: string) {
     switch (name) {
       case 'Activate':
-      case 'Undo Activation':
       case 'Approve':
       case 'Reject':
       case 'Undo Approval':
@@ -220,6 +196,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       case 'Close':
       case 'Deposit':
       case 'Withdrawal':
+      case 'Update Deposit Amount':
         this.router.navigate([`actions/${name}`], { relativeTo: this.route });
         break;
       case 'Modify Application':
@@ -251,7 +228,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       data: { deleteContext: `Recurring deposit account with id: ${this.recurringDepositsAccountData.id}` }
     });
     deleteRecurringDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.recurringDepositsService
           .deleteRecurringDepositsAccount(this.recurringDepositsAccountData.id)
           .subscribe(() => {
@@ -274,7 +251,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.recurringDepositsService
           .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
@@ -295,7 +272,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.recurringDepositsService
           .executeRecurringDepositsAccountCommand(this.recurringDepositsAccountData.id, 'postInterest', {})
           .subscribe(() => {
@@ -317,7 +294,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: true
@@ -341,7 +318,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       }
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.recurringDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: false

@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { hasCoordinatePrecision } from '../../office-coordinate';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -724,31 +725,16 @@ export class AddressTabComponent implements OnInit {
       if (parseCoordinate(control.value, type) === null) {
         return { invalidNumber: true };
       }
-      return this.hasCoordinatePrecision(control.value) ? null : { maxDecimals: { decimals: this.coordinateDecimals } };
+      return hasCoordinatePrecision(control.value) ? null : { maxDecimals: { decimals: this.coordinateDecimals } };
     };
-  }
-
-  private hasCoordinatePrecision(value: string | number): boolean {
-    const match = /^[+-]?(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(String(value).trim());
-    if (!match) {
-      return false;
-    }
-    const integer = match[1];
-    const fraction = match[2] ?? '';
-    const exponent = Number(match[3] ?? 0);
-    const significantDigits = (integer + fraction).replace(/0+$/, '');
-    // Count the expanded fractional digits without allocating an exponent-sized string or rounding.
-    return (
-      significantDigits.length === 0 || significantDigits.length - integer.length - exponent <= this.coordinateDecimals
-    );
   }
 
   private isValidLocationInput(data: any): boolean {
     return (
       (!this.hasValue(data.latitude) && !this.hasValue(data.longitude)) ||
       (hasValidCoordinatePair(data.latitude, data.longitude) &&
-        this.hasCoordinatePrecision(data.latitude) &&
-        this.hasCoordinatePrecision(data.longitude))
+        hasCoordinatePrecision(data.latitude) &&
+        hasCoordinatePrecision(data.longitude))
     );
   }
 

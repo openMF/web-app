@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SavingsService } from 'app/savings/savings.service';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Undo Approval Savings Account Component
@@ -34,6 +35,7 @@ export class UndoApprovalSavingsAccountComponent implements OnInit {
   private savingsService = inject(SavingsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Undo Approval Savings Account form. */
   undoApprovalSavingsAccountForm: FormGroup;
@@ -74,8 +76,11 @@ export class UndoApprovalSavingsAccountComponent implements OnInit {
     const data = {
       ...this.undoApprovalSavingsAccountForm.value
     };
-    this.savingsService.executeSavingsAccountCommand(this.accountId, 'undoapproval', data).subscribe(() => {
-      this.router.navigate(['../../transactions'], { relativeTo: this.route });
-    });
+    this.savingsService
+      .executeSavingsAccountCommand(this.accountId, 'undoapproval', data)
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      });
   }
 }

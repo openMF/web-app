@@ -57,12 +57,25 @@ describe('EditSavingsAccountComponent', () => {
     expect(charge.feeOnMonthDay).toBe('15 March');
   });
 
-  it('keeps a fee day picked again in the charges step', () => {
+  it('sends a fee day picked again in the charges step as day and month', () => {
+    // The charges step keeps the picked date itself.
     const [charge] = submittedCharges([
-      { id: 4, amount: 10, feeOnMonthDay: '20 April', dueDate: null }
+      { id: 4, amount: 10, feeOnMonthDay: new Date(2026, 3, 20), dueDate: null }
     ]);
 
     expect(charge.feeOnMonthDay).toBe('20 April');
+  });
+
+  it('sends the fee day of a product charge as day and month', () => {
+    // A product template gives the fee day as [month, day], for example after the product is changed.
+    const [charge] = submittedCharges([
+      { id: 4, amount: 10, feeOnMonthDay: [
+          3,
+          15
+        ], dueDate: null }
+    ]);
+
+    expect(charge.feeOnMonthDay).toBe('15 March');
   });
 
   it('leaves charges without a fee day unchanged', () => {

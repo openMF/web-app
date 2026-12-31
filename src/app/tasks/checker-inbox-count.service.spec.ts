@@ -55,6 +55,19 @@ describe('Session scoped authoritative checker counts', () => {
     expect(service.count()).toBe(0);
     http.expectNone('/makercheckers');
   });
+  it('keeps the authoritative total when the inbox reads pending CREATE CLIENT payloads for the type of person', () => {
+    tasks.getMakerCheckerData().subscribe();
+    http.expectOne('/makercheckers').flush([
+      { id: 1 },
+      { id: 2 },
+      { id: 3 }
+    ]);
+    tasks.getMakerCheckerData({ actionName: 'CREATE', entityName: 'CLIENT', includeJson: true }).subscribe();
+    http
+      .expectOne('/makercheckers?actionName=CREATE&entityName=CLIENT&includeJson=true')
+      .flush([{ id: 3, commandAsJson: '{"legalFormId":2}' }]);
+    expect(service.count()).toBe(3);
+  });
   it('discards stale count responses including a logout/login to the same account', () => {
     tasks.getMakerCheckerData().subscribe();
     const old = http.expectOne('/makercheckers');
@@ -88,9 +101,25 @@ describe('Session scoped authoritative checker counts', () => {
     expect(service.count()).toBeNull();
   });
   it('makes failed and malformed counts unavailable instead of displaying zero', () => {
+    expect(service.unavailable()).toBe(false);
     tasks.getMakerCheckerData().subscribe({ error: () => undefined });
     http.expectOne('/makercheckers').flush({ errors: [] }, { status: 503, statusText: 'Unavailable' });
     expect(service.count()).toBeNull();
+    expect(service.unavailable()).toBe(true);
+    // A filtered failure says nothing about the total and cannot mark it unavailable.
+    tasks.getMakerCheckerData().subscribe();
+    http.expectOne('/makercheckers').flush([{ id: 1 }]);
+    expect(service.unavailable()).toBe(false);
+    tasks.getMakerCheckerData({ actionName: 'CREATE' }).subscribe({ error: () => undefined });
+    http.expectOne('/makercheckers?actionName=CREATE').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(service.count()).toBe(1);
+    expect(service.unavailable()).toBe(false);
+    // Another tenant or user never inherits the unavailable state.
+    tasks.getMakerCheckerData().subscribe({ error: () => undefined });
+    http.expectOne('/makercheckers').flush({}, { status: 503, statusText: 'Unavailable' });
+    settings.tenantIdentifier = 'two';
+    expect(service.unavailable()).toBe(false);
+    settings.tenantIdentifier = 'one';
     tasks.getMakerCheckerData().subscribe({ error: () => undefined });
     http.expectOne('/makercheckers').flush({});
     expect(service.count()).toBeNull();

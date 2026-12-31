@@ -42,6 +42,8 @@ export class RecurringDepositsAccountActionsResolver {
           recurringDepositAccountId,
           'close'
         );
+      case 'Update Deposit Amount':
+        return this.recurringDepositsService.getRecurringDepositsAccountData(recurringDepositAccountId);
       case 'Deposit':
       case 'Withdrawal':
         return this.recurringDepositsService.getRecurringDepositAccountTransactionTemplateResource(

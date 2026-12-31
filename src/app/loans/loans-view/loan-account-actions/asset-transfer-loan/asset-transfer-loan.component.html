@@ -8,79 +8,109 @@
 
 <div class="container mat-elevation-z8">
   <mat-card>
-    <form [formGroup]="saleLoanForm" (ngSubmit)="submit()">
+    @if (!command) {
       <mat-card-content>
-        <div class="layout-column">
-          <mat-form-field (click)="settlementDatePicker.open()">
-            <mat-label>{{ 'labels.inputs.Settlement Date' | translate }}</mat-label>
-            <input
-              matInput
-              [min]="minDate"
-              [max]="maxDate"
-              [matDatepicker]="settlementDatePicker"
-              required
-              formControlName="settlementDate"
-            />
-            <mat-datepicker-toggle matSuffix [for]="settlementDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #settlementDatePicker></mat-datepicker>
-            @if (saleLoanForm.controls.settlementDate.hasError('required')) {
-              <mat-error>
-                {{ 'labels.inputs.Settlement Date' | translate }} {{ 'labels.commons.is' | translate }}
-                <strong>{{ 'labels.commons.required' | translate }}</strong>
-              </mat-error>
-            }
-          </mat-form-field>
-
-          @if (!isBuyBack()) {
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Purchase Price Ratio' | translate }}</mat-label>
-              <input
-                type="number"
-                matInput
-                required
-                formControlName="purchasePriceRatio"
-                min="0"
-                max="100"
-                step="0.01"
-                mifosxPositiveNumber
-              />
-              @if (saleLoanForm.controls.purchasePriceRatio.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Purchase Price Ratio' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-            </mat-form-field>
-          }
-
-          @if (!isBuyBack()) {
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Owner External Id' | translate }}</mat-label>
-              <input matInput formControlName="ownerExternalId" />
-              @if (saleLoanForm.controls.ownerExternalId.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Owner External Id' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-            </mat-form-field>
-          }
-
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Transfer External Id' | translate }}</mat-label>
-            <input matInput formControlName="transferExternalId" />
-          </mat-form-field>
-        </div>
-
-        <mat-card-actions class="layout-row align-center gap-5px responsive-column">
-          <button type="button" mat-raised-button (click)="gotoLoanDefaultView()">
-            {{ 'labels.buttons.Cancel' | translate }}
-          </button>
-          <button mat-raised-button color="primary" [disabled]="!saleLoanForm.valid" *mifosxHasPermission="'SALE_LOAN'">
-            {{ 'labels.buttons.Submit' | translate }}
+        <p>{{ unavailableHint | translate }}</p>
+        <mat-card-actions class="layout-row align-center">
+          <button type="button" mat-raised-button (click)="gotoLoanView('external-asset-owner')">
+            {{ 'labels.buttons.Back' | translate }}
           </button>
         </mat-card-actions>
       </mat-card-content>
-    </form>
+    } @else {
+      <form [formGroup]="saleLoanForm" (ngSubmit)="submit()">
+        <mat-card-content>
+          @if (saleHint; as hint) {
+            <p>{{ hint | translate }}</p>
+          }
+          <div class="layout-column">
+            <mat-form-field (click)="settlementDatePicker.open()">
+              <mat-label>{{ 'labels.inputs.Settlement Date' | translate }}</mat-label>
+              <input
+                matInput
+                [min]="minDate"
+                [max]="maxDate"
+                [matDatepicker]="settlementDatePicker"
+                required
+                formControlName="settlementDate"
+              />
+              <mat-datepicker-toggle matSuffix [for]="settlementDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #settlementDatePicker></mat-datepicker>
+              @if (saleLoanForm.controls.settlementDate.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Settlement Date' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
+            </mat-form-field>
+
+            @if (!isBuyBack()) {
+              <mat-form-field>
+                <mat-label>{{ 'labels.inputs.Purchase Price Ratio' | translate }}</mat-label>
+                <input
+                  type="number"
+                  matInput
+                  required
+                  formControlName="purchasePriceRatio"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  mifosxPositiveNumber
+                />
+                @if (saleLoanForm.controls.purchasePriceRatio.hasError('required')) {
+                  <mat-error>
+                    {{ 'labels.inputs.Purchase Price Ratio' | translate }} {{ 'labels.commons.is' | translate }}
+                    <strong>{{ 'labels.commons.required' | translate }}</strong>
+                  </mat-error>
+                }
+              </mat-form-field>
+            }
+
+            @if (!isBuyBack()) {
+              <mat-form-field>
+                <mat-label>{{
+                  (isIntermediarySale()
+                    ? 'assetOwner.inputs.intermediaryExternalId'
+                    : 'labels.inputs.Owner External Id'
+                  ) | translate
+                }}</mat-label>
+                <input matInput formControlName="ownerExternalId" />
+                @if (saleLoanForm.controls.ownerExternalId.hasError('required')) {
+                  <mat-error>
+                    {{
+                      (isIntermediarySale()
+                        ? 'assetOwner.inputs.intermediaryExternalId'
+                        : 'labels.inputs.Owner External Id'
+                      ) | translate
+                    }}
+                    {{ 'labels.commons.is' | translate }}
+                    <strong>{{ 'labels.commons.required' | translate }}</strong>
+                  </mat-error>
+                }
+              </mat-form-field>
+            }
+
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Transfer External Id' | translate }}</mat-label>
+              <input matInput formControlName="transferExternalId" />
+            </mat-form-field>
+          </div>
+
+          <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+            <button type="button" mat-raised-button (click)="gotoLoanDefaultView()">
+              {{ 'labels.buttons.Cancel' | translate }}
+            </button>
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="!saleLoanForm.valid || isSubmitting"
+              *mifosxHasPermission="permission"
+            >
+              {{ 'labels.buttons.Submit' | translate }}
+            </button>
+          </mat-card-actions>
+        </mat-card-content>
+      </form>
+    }
   </mat-card>
 </div>

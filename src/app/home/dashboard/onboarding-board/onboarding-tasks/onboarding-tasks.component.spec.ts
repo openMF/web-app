@@ -28,12 +28,7 @@ describe('OnboardingTasksComponent', () => {
   let permissions: string[];
   const rbacEnabled = environment.productionModeEnableRBAC;
 
-  interface CalendarAgingTestComponent {
-    daysBetween(start: Date, end: Date): number;
-  }
-
   beforeEach(async () => {
-    jest.useFakeTimers().setSystemTime(new Date(2026, 8, 10));
     tasksService = {
       getGroupedClientsData: jest.fn(),
       getAllLoansToBeApproved: jest.fn(),
@@ -59,7 +54,6 @@ describe('OnboardingTasksComponent', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
     environment.productionModeEnableRBAC = rbacEnabled;
   });
 
@@ -69,29 +63,9 @@ describe('OnboardingTasksComponent', () => {
     fixture.detectChanges();
   }
 
-  function mockClientTasks(
-    pageItems: Array<{ id: number; displayName: string; accountNo: string; submittedOnDate?: number[] | string | null }>
-  ): void {
-    tasksService.getGroupedClientsData.mockReturnValue(
-      of({
-        pageItems: pageItems.map((item) => ({
-          id: item.id,
-          displayName: item.displayName,
-          accountNo: item.accountNo,
-          officeName: 'North',
-          status: { value: 'Pending' },
-          timeline: 'submittedOnDate' in item ? { submittedOnDate: item.submittedOnDate } : undefined
-        }))
-      })
-    );
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
-  }
-
-  it('shows loading and renders pending onboarding and portfolio work', () => {
+  it('shows loading and renders authorized client activation', () => {
     const clients = new Subject<any>();
     tasksService.getGroupedClientsData.mockReturnValue(clients);
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
     tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
 
     createComponent();
@@ -118,43 +92,38 @@ describe('OnboardingTasksComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Amina Yusuf');
     expect(fixture.nativeElement.textContent).toContain('000007');
-    expect(fixture.nativeElement.querySelector('.aging-indicator')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.mat-column-aging')).toBeNull();
     expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toContain('/clients/7/general');
   });
 
-  it('filters and reloads nullable client names for both group loans and savings', () => {
+  it('filters and reloads group savings with nullable client names', () => {
     tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllLoansToBeApproved.mockReturnValue(
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(
       of({
         pageItems: [
           {
-            id: 11,
-            clientId: null,
+            id: 12,
+            status: { id: 100 },
             clientName: null,
-            group: { id: 3, name: 'Loan group' },
-            accountNo: 'L-11',
+            groupId: 4,
+            groupName: 'Savings group',
+            accountNo: 'S-12',
             officeName: 'North'
           }
         ]
       })
     );
-    tasksService.getAllSavingsToBeApproved.mockReturnValue(
-      of({ pageItems: [
-          { id: 12, clientName: null, groupId: 4, groupName: 'Savings group', accountNo: 'S-12', officeName: 'North' }
-        ] })
-    );
     createComponent();
     component.searchControl.setValue('group');
-    expect(component.filteredTasks).toHaveLength(2);
+    expect(component.filteredTasks).toHaveLength(1);
     component.loadTasks();
     expect(component.loading).toBe(false);
-    expect(component.filteredTasks).toHaveLength(2);
+    expect(component.filteredTasks).toHaveLength(1);
     fixture.detectChanges();
     const links = Array.from(fixture.nativeElement.querySelectorAll('a')).map((link: HTMLAnchorElement) =>
       link.getAttribute('href')
     );
     expect(links).toEqual([
-      '/groups/3/loans-accounts/11',
       '/groups/4/savings-accounts/12'
     ]);
     component.searchControl.setValue('S-12');
@@ -163,24 +132,23 @@ describe('OnboardingTasksComponent', () => {
 
   it('retains client ownership when both client and group IDs are present', () => {
     tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllLoansToBeApproved.mockReturnValue(
-      of({ pageItems: [
-          { id: 11, clientId: 2, clientName: 'Client', group: { id: 3 }, accountNo: 'L-11', officeName: 'North' }
-        ] })
-    );
     tasksService.getAllSavingsToBeApproved.mockReturnValue(
-      of({ pageItems: [
-          { id: 12, clientId: 2, clientName: 'Client', groupId: 4, accountNo: 'S-12', officeName: 'North' }
-        ] })
+      of({
+        pageItems: [
+          {
+            id: 12,
+            status: { id: 200 },
+            clientId: 2,
+            clientName: 'Client',
+            groupId: 4,
+            accountNo: 'S-12',
+            officeName: 'North'
+          }
+        ]
+      })
     );
     createComponent();
     expect(component.tasks.map((task) => task.route)).toEqual([
-      [
-        '/clients',
-        2,
-        'loans-accounts',
-        11
-      ],
       [
         '/clients',
         2,
@@ -192,18 +160,13 @@ describe('OnboardingTasksComponent', () => {
 
   it('keeps ownerless records searchable without generating invalid routes', () => {
     tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllLoansToBeApproved.mockReturnValue(
-      of({ pageItems: [
-          { id: 11, clientName: null, accountNo: 'L-11', officeName: null }
-        ] })
-    );
     tasksService.getAllSavingsToBeApproved.mockReturnValue(
       of({ pageItems: [
-          { id: 12, clientName: null, groupId: 0, accountNo: 'S-12', officeName: null }
+          { id: 12, status: { id: 100 }, clientName: null, groupId: 0, accountNo: 'S-12', officeName: null }
         ] })
     );
     createComponent();
-    component.searchControl.setValue('L-11');
+    component.searchControl.setValue('S-12');
     expect(component.filteredTasks).toHaveLength(1);
     expect(component.filteredTasks[0].customer).toBe('');
     expect(component.tasks.every((task) => task.route === null)).toBe(true);
@@ -211,9 +174,32 @@ describe('OnboardingTasksComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('a')).toHaveLength(0);
   });
 
+  it('excludes active and closed savings accounts from pending tasks', () => {
+    tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(
+      of({
+        pageItems: [
+          {
+            id: 4,
+            clientId: 2,
+            clientName: 'Approved Savings',
+            accountNo: 'S-1',
+            officeName: 'HQ',
+            status: { id: 200 }
+          },
+          { id: 5, clientId: 2, clientName: 'Active Savings', accountNo: 'S-2', officeName: 'HQ', status: { id: 300 } },
+          { id: 6, clientId: 2, clientName: 'Closed Savings', accountNo: 'S-3', officeName: 'HQ', status: { id: 600 } }
+        ]
+      })
+    );
+    createComponent();
+    expect(component.tasks.map((task) => task.reference)).toEqual([
+      'S-1'
+    ]);
+  });
+
   it('shows the empty state', () => {
     tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
     tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
 
     createComponent();
@@ -223,7 +209,6 @@ describe('OnboardingTasksComponent', () => {
 
   it('shows an error and retries loading', () => {
     tasksService.getGroupedClientsData.mockReturnValue(throwError(() => new Error('network')));
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
     tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
 
     createComponent();
@@ -245,7 +230,6 @@ describe('OnboardingTasksComponent', () => {
         ]
       })
     );
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
     tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
 
     createComponent();
@@ -256,212 +240,19 @@ describe('OnboardingTasksComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Benoit');
   });
 
-  it('renders neutral today aging for tasks submitted today', () => {
-    mockClientTasks([
-      {
-        id: 1,
-        displayName: 'Today',
-        accountNo: '100',
-        submittedOnDate: [
-          2026,
-          9,
-          10
-        ]
-      }
-    ]);
-
-    createComponent();
-
-    const indicator = fixture.nativeElement.querySelector('.aging-indicator');
-    expect(indicator.classList).toContain('aging-neutral');
-    expect(indicator.textContent).toContain('labels.text.Today');
-    expect(indicator.getAttribute('aria-label')).toContain('labels.text.Aging days');
-  });
-
-  it('renders yellow aging indicators for tasks submitted 1 to 5 days ago', () => {
-    mockClientTasks([
-      {
-        id: 1,
-        displayName: 'One Day',
-        accountNo: '100',
-        submittedOnDate: [
-          2026,
-          9,
-          9
-        ]
-      },
-      {
-        id: 2,
-        displayName: 'Five Days',
-        accountNo: '200',
-        submittedOnDate: [
-          2026,
-          9,
-          5
-        ]
-      }
-    ]);
-
-    createComponent();
-
-    const indicators = fixture.nativeElement.querySelectorAll('.aging-indicator');
-    expect(indicators).toHaveLength(2);
-    expect(indicators[0].textContent).toContain('1 labels.inputs.day');
-    expect(indicators[0].textContent).not.toContain('labels.inputs.Yellow');
-    expect(indicators[0].getAttribute('aria-label')).toContain('labels.text.Aging day');
-    expect(indicators[1].textContent).toContain('5 labels.inputs.days');
-    expect(indicators[1].textContent).not.toContain('labels.inputs.Yellow');
-    expect(indicators[1].getAttribute('aria-label')).toContain('labels.text.Aging days');
-    indicators.forEach((indicator: HTMLElement) => {
-      expect(indicator.classList).toContain('aging-yellow');
-    });
-  });
-
-  it('renders orange aging indicators for tasks submitted 6 to 10 days ago', () => {
-    mockClientTasks([
-      {
-        id: 1,
-        displayName: 'Six Days',
-        accountNo: '100',
-        submittedOnDate: [
-          2026,
-          9,
-          4
-        ]
-      },
-      {
-        id: 2,
-        displayName: 'Ten Days',
-        accountNo: '200',
-        submittedOnDate: [
-          2026,
-          8,
-          31
-        ]
-      }
-    ]);
-
-    createComponent();
-
-    const indicators = fixture.nativeElement.querySelectorAll('.aging-indicator');
-    expect(indicators).toHaveLength(2);
-    indicators.forEach((indicator: HTMLElement) => {
-      expect(indicator.classList).toContain('aging-orange');
-      expect(indicator.textContent).toContain('labels.inputs.days');
-      expect(indicator.textContent).not.toContain('labels.inputs.Orange');
-      expect(indicator.getAttribute('aria-label')).toContain('labels.text.Aging days');
-    });
-  });
-
-  it('renders red aging indicators for tasks submitted more than 10 days ago', () => {
-    mockClientTasks([
-      {
-        id: 1,
-        displayName: 'Eleven Days',
-        accountNo: '100',
-        submittedOnDate: [
-          2026,
-          8,
-          30
-        ]
-      }
-    ]);
-
-    createComponent();
-
-    const indicator = fixture.nativeElement.querySelector('.aging-indicator');
-    expect(indicator.classList).toContain('aging-red');
-    expect(indicator.textContent).toContain('11 labels.inputs.days');
-    expect(indicator.textContent).not.toContain('labels.inputs.Red');
-    expect(indicator.getAttribute('aria-label')).toContain('labels.text.Aging days');
-  });
-
-  it('parses Fineract YYYY-MM-DD strings without shifting the calendar date', () => {
-    mockClientTasks([
-      {
-        id: 1,
-        displayName: 'String Date',
-        accountNo: '100',
-        submittedOnDate: '2026-09-09'
-      }
-    ]);
-
-    createComponent();
-
-    const indicator = fixture.nativeElement.querySelector('.aging-indicator');
-    expect(indicator.classList).toContain('aging-yellow');
-    expect(indicator.getAttribute('aria-label')).toContain('labels.text.Aging day');
-  });
-
-  it('renders a neutral no-count indicator for future submitted dates', () => {
-    mockClientTasks([
-      {
-        id: 1,
-        displayName: 'Future Date',
-        accountNo: '100',
-        submittedOnDate: [
-          2026,
-          9,
-          11
-        ]
-      }
-    ]);
-
-    createComponent();
-
-    const indicator = fixture.nativeElement.querySelector('.aging-indicator');
-    expect(indicator.classList).toContain('aging-neutral');
-    expect(indicator.textContent).toContain('labels.inputs.Future submitted date');
-    expect(indicator.textContent).not.toContain('-1');
-    expect(indicator.getAttribute('aria-label')).toContain('labels.inputs.Future submitted date');
-    expect(indicator.getAttribute('aria-label')).not.toContain('-1');
-  });
-
-  it('calculates calendar-day aging across a DST boundary', () => {
+  it('excludes active savings accounts even when the source includes them', () => {
     tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
-    createComponent();
-
-    // Jest fixes the process timezone at startup, so setting process.env.TZ inside a test would not
-    // change Date. Aging must count local calendar days, not elapsed 24-hour blocks, so a 23- or 25-hour
-    // DST day and a two-minute span across midnight each count as one day in any timezone.
-    const aging = component as unknown as CalendarAgingTestComponent;
-    expect(aging.daysBetween(new Date(2026, 2, 8), new Date(2026, 2, 9))).toBe(1);
-    expect(aging.daysBetween(new Date(2026, 10, 1), new Date(2026, 10, 2))).toBe(1);
-    expect(aging.daysBetween(new Date(2026, 2, 8, 23, 59), new Date(2026, 2, 9, 0, 1))).toBe(1);
-    expect(aging.daysBetween(new Date(2026, 2, 9, 0, 1), new Date(2026, 2, 9, 23, 59))).toBe(0);
-    expect(aging.daysBetween(new Date(2026, 2, 1), new Date(2026, 3, 1))).toBe(31);
-  });
-
-  it('renders an unavailable aging indicator when submitted date is missing or null', () => {
-    tasksService.getGroupedClientsData.mockReturnValue(
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(
       of({
         pageItems: [
-          { id: 1, displayName: 'Missing Date', accountNo: '100', officeName: 'North', status: { value: 'Pending' } },
-          {
-            id: 2,
-            displayName: 'Null Date',
-            accountNo: '200',
-            officeName: 'South',
-            status: { value: 'Pending' },
-            timeline: { submittedOnDate: null }
-          }
+          { id: 11, clientId: 2, accountNo: 'S-11', status: { id: 300 } },
+          { id: 12, clientId: 2, accountNo: 'S-12', status: { id: 200 } }
         ]
       })
     );
-    tasksService.getAllLoansToBeApproved.mockReturnValue(of({ pageItems: [] }));
-    tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
-
     createComponent();
-
-    const indicators = fixture.nativeElement.querySelectorAll('.aging-indicator');
-    expect(indicators).toHaveLength(2);
-    indicators.forEach((indicator: HTMLElement) => {
-      expect(indicator.classList).toContain('aging-neutral');
-      expect(indicator.textContent).toContain('labels.inputs.Unavailable');
-      expect(indicator.getAttribute('aria-label')).toContain('labels.inputs.Submitted date unavailable');
-    });
+    expect(component.tasks.map((task) => task.reference)).toEqual(['S-12']);
+    expect(tasksService.getAllLoansToBeApproved).not.toHaveBeenCalled();
   });
 
   it('only requests task types the user has permission to read', () => {
@@ -476,30 +267,18 @@ describe('OnboardingTasksComponent', () => {
     expect(tasksService.getAllSavingsToBeApproved).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { permissions: ['READ_CLIENT'], opensTask: false },
-    { permissions: [
-        'READ_CLIENT',
-        'READ_ENROLLMENT_STATUS'
-      ], opensTask: true }
-  ])('links a pending client to Operations only with enrollment read access: $permissions', (scenario) => {
+  it('keeps the existing client route available without enrollment permission', () => {
     environment.productionModeEnableRBAC = true;
-    permissions = scenario.permissions;
+    permissions = ['READ_CLIENT'];
     tasksService.getGroupedClientsData.mockReturnValue(
-      of({
-        pageItems: [
+      of({ pageItems: [
           { id: 7, displayName: 'Amina Yusuf', accountNo: '000007', officeName: 'North', status: { id: 100 } }
-        ]
-      })
+        ] })
     );
-
     createComponent();
-
-    const actions = Array.from(fixture.nativeElement.querySelectorAll('td a')).map((link: HTMLElement) =>
-      link.textContent?.trim()
-    );
-    expect(actions.includes('operations.openTask')).toBe(scenario.opensTask);
-    expect(actions).toContain('labels.buttons.View');
+    const links = fixture.nativeElement.querySelectorAll('td a');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/clients/7/general');
   });
 
   it('shows an empty board without making requests when no task type is permitted', () => {
@@ -512,5 +291,47 @@ describe('OnboardingTasksComponent', () => {
     expect(tasksService.getGroupedClientsData).not.toHaveBeenCalled();
     expect(tasksService.getAllLoansToBeApproved).not.toHaveBeenCalled();
     expect(tasksService.getAllSavingsToBeApproved).not.toHaveBeenCalled();
+  });
+
+  it('renders pending clients immediately while savings are still loading', () => {
+    const savings$ = new Subject<any>();
+    tasksService.getGroupedClientsData.mockReturnValue(
+      of({
+        pageItems: [
+          { id: 7, displayName: 'Amina Yusuf', accountNo: '000007', officeName: 'North', status: { id: 100 } }
+        ]
+      })
+    );
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(savings$);
+
+    createComponent();
+
+    expect(component.loading).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Amina Yusuf');
+    expect(fixture.nativeElement.querySelector('mat-spinner')).toBeNull();
+  });
+
+  it('retains loaded pending clients and shows retry when savings fail to load', () => {
+    tasksService.getGroupedClientsData.mockReturnValue(
+      of({
+        pageItems: [
+          { id: 7, displayName: 'Amina Yusuf', accountNo: '000007', officeName: 'North', status: { id: 100 } }
+        ]
+      })
+    );
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(throwError(() => new Error('Network error')));
+
+    createComponent();
+
+    expect(component.loading).toBe(false);
+    expect(component.loadError).toBe(false);
+    expect(component.partialLoadError).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Amina Yusuf');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
+
+    component.searchControl.setValue('nonexistent');
+    fixture.detectChanges();
+    expect(component.filteredTasks).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
   });
 });

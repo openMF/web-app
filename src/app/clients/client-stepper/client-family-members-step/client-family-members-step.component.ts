@@ -7,8 +7,8 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, inject } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 /** Custom Components */
 import { TranslateService } from '@ngx-translate/core';
@@ -54,11 +54,19 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ClientFamilyMembersStepComponent {
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Cient Template */
   @Input() clientTemplate: any;
   /** Client Family Members */
   clientFamilyMembers: any[] = [];
+  /** The add or edit family member dialog while it is open. */
+  private memberDialogRef?: MatDialogRef<ClientFamilyMemberDialogComponent>;
+
+  constructor() {
+    // The dialog stays open on browser Back until the unsaved-changes guard decides; close it once the page is left.
+    inject(DestroyRef).onDestroy(() => this.memberDialogRef?.close());
+  }
 
   /**
    * Adds a family member.
@@ -69,11 +77,15 @@ export class ClientFamilyMembersStepComponent {
         context: this.translateService.instant('labels.buttons.Add'),
         options: this.clientTemplate.familyMemberOptions
       },
-      width: '50rem'
+      width: '50rem',
+      closeOnNavigation: false
     });
+    this.memberDialogRef = addFamilyMemberDialogRef;
     addFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
+      this.memberDialogRef = undefined;
       if (response?.member) {
         this.clientFamilyMembers.push(response.member);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -90,11 +102,15 @@ export class ClientFamilyMembersStepComponent {
         member: member,
         options: this.clientTemplate.familyMemberOptions
       },
-      width: '50rem'
+      width: '50rem',
+      closeOnNavigation: false
     });
+    this.memberDialogRef = addFamilyMemberDialogRef;
     addFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
+      this.memberDialogRef = undefined;
       if (response?.member) {
         this.clientFamilyMembers.splice(index, 1, response.member);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -109,8 +125,16 @@ export class ClientFamilyMembersStepComponent {
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         this.clientFamilyMembers.splice(index, 1);
+        this.changeDetectorRef.markForCheck();
       }
     });
+  }
+
+  /**
+   * True while the add or edit family member dialog is open with entered details.
+   */
+  hasMemberDraft(): boolean {
+    return !!this.memberDialogRef?.componentInstance?.familyMemberForm?.dirty;
   }
 
   /**

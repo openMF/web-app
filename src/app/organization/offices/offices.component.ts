@@ -8,6 +8,7 @@
 
 /** Angular Imports */
 import {
+  signal,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -19,6 +20,8 @@ import {
   inject,
   DestroyRef
 } from '@angular/core';
+import { merge } from 'rxjs';
+import { MatChipsModule } from '@angular/material/chips';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { MatButtonToggleGroup, MatButtonToggle } from '@angular/material/button-toggle';
@@ -51,6 +54,8 @@ import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
 /** Custom Services */
 import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
+import { PendingOfficeType, PendingOfficeTypeService } from './pending-office-type.service';
+import { OrganizationService } from '../organization.service';
 import { OfficeTreeService } from './office-tree-service.service';
 
 /** Custom Model */
@@ -83,6 +88,7 @@ export interface OfficeTreeRow {
   styleUrls: ['./offices.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    MatChipsModule,
     MatButtonToggleGroup,
     MatButtonToggle,
     FaIconComponent,
@@ -115,6 +121,54 @@ export interface OfficeTreeRow {
 export class OfficesComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  readonly pendingTypes = inject(PendingOfficeTypeService);
+  private readonly requestScope = this.pendingTypes.key;
+  private api = inject(OrganizationService);
+  requests = signal(this.pendingTypes.list());
+  requestError = signal('');
+
+  dismiss(item: PendingOfficeType) {
+    this.pendingTypes.remove(item, this.requestScope);
+    this.requests.set(this.pendingTypes.list());
+  }
+
+  resume(item: PendingOfficeType) {
+    this.requestError.set('');
+    const scope = this.requestScope;
+    if (!this.pendingTypes.current(item, scope)) return;
+    if (!item.commandId) {
+      this.router.navigate(
+        [
+          item.officeId,
+          'edit'
+        ],
+        { relativeTo: this.route, queryParams: { officeType: item.type } }
+      );
+      return;
+    }
+    if (!this.pendingTypes.canReadAudit) return;
+    this.api
+      .getOfficeCommand(item.commandId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (audit) => {
+          const id = this.pendingTypes.verify(item, scope, audit);
+          if (!id) {
+            this.requestError.set('branch.error');
+            return;
+          }
+          this.router.navigate(
+            [
+              id,
+              'edit'
+            ],
+            { relativeTo: this.route, queryParams: { officeTypeCommand: item.commandId } }
+          );
+        },
+        error: () => this.requestError.set('branch.error')
+      });
+  }
+
   private officeTreeService = inject(OfficeTreeService);
   private popoverService = inject(PopoverService);
   private changeDetectorRef = inject(ChangeDetectorRef);
@@ -123,6 +177,9 @@ export class OfficesComponent implements OnInit, AfterViewInit {
 
   /** Button toggle group form control for type of view. (list/tree) */
   viewGroup = new FormControl('treeView', { nonNullable: true });
+  lifecycleUnavailable = false;
+  statusFilter = new FormControl('');
+  typeFilter = new FormControl('');
   /** Search by office name or external id. */
   searchControl = new FormControl('', { nonNullable: true });
 
@@ -143,6 +200,8 @@ export class OfficesComponent implements OnInit, AfterViewInit {
   treeColumns: string[] = [
     'office',
     'externalId',
+    'status',
+    'officeType',
     'openingDate',
     'actions'
   ];
@@ -151,6 +210,8 @@ export class OfficesComponent implements OnInit, AfterViewInit {
     'name',
     'externalId',
     'parentName',
+    'status',
+    'officeType',
     'openingDate',
     'actions'
   ];
@@ -201,7 +262,9 @@ export class OfficesComponent implements OnInit, AfterViewInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((treeData: OfficeNode[]) => this.setTreeData(treeData));
 
-    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.applySearch());
+    merge(this.searchControl.valueChanges, this.statusFilter.valueChanges, this.typeFilter.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.applySearch());
   }
 
   /**
@@ -211,6 +274,12 @@ export class OfficesComponent implements OnInit, AfterViewInit {
   private setTreeData(treeData: OfficeNode[]) {
     this.treeData = treeData;
     this.officeNodes = this.flatten(treeData);
+    this.lifecycleUnavailable =
+      this.officeNodes.length > 0 && !this.officeNodes.some((office) => office.status || office.officeType);
+    if (this.lifecycleUnavailable) {
+      this.statusFilter.reset('', { emitEvent: false });
+      this.typeFilter.reset('', { emitEvent: false });
+    }
     this.expandedNodes = new Set(treeData);
     this.expandedBeforeSearch = undefined;
     this.closeOffice();
@@ -238,6 +307,11 @@ export class OfficesComponent implements OnInit, AfterViewInit {
    * @param {OfficeNode} office Office.
    */
   private matchesSearch(office: OfficeNode): boolean {
+    if (
+      (this.statusFilter.value && office.status !== this.statusFilter.value) ||
+      (this.typeFilter.value && office.officeType !== this.typeFilter.value)
+    )
+      return false;
     const search = this.searchText;
     return (
       !search || office.name.toLowerCase().includes(search) || (office.externalId || '').toLowerCase().includes(search)
@@ -261,7 +335,7 @@ export class OfficesComponent implements OnInit, AfterViewInit {
    */
   private applySearch() {
     const matching = this.officeNodes.filter((office) => this.matchesSearch(office));
-    if (this.searchText) {
+    if (this.searchText || this.statusFilter.value || this.typeFilter.value) {
       this.expandedBeforeSearch ??= this.expandedNodes;
       this.expandedNodes = new Set(matching.flatMap((office) => this.getAncestors(office)));
     } else if (this.expandedBeforeSearch) {

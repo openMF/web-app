@@ -10,7 +10,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { ClientsService } from '../../clients.service';
@@ -20,12 +20,19 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { DocumentPreviewService } from 'app/shared/services/document-preview.service';
 import { SpreadsheetPreviewService } from 'app/shared/services/spreadsheet-preview.service';
 import { SpreadsheetPreviewDialogComponent } from 'app/shared/documents/spreadsheet-preview-dialog/spreadsheet-preview-dialog.component';
+import { VideoPreviewDialogComponent } from 'app/shared/documents/video-preview-dialog/video-preview-dialog.component';
+import { captureVideoFrame } from 'app/shared/documents/video.utils';
 import { IdentitiesTabComponent } from './identities-tab.component';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 
 jest.mock('app/core/utils/file-download.utils', () => ({
   downloadBlob: jest.fn()
+}));
+
+jest.mock('app/shared/documents/video.utils', () => ({
+  ...(jest.requireActual('app/shared/documents/video.utils') as object),
+  captureVideoFrame: jest.fn()
 }));
 
 describe('IdentitiesTabComponent', () => {
@@ -42,6 +49,7 @@ describe('IdentitiesTabComponent', () => {
     clientsService = {
       addClientIdentifier: jest.fn(() => of({ resourceId: 'identifier-3' })),
       editClientIdentifier: jest.fn(() => of({})),
+      deleteClientIdentifier: jest.fn(() => of({ resourceId: 'identifier-1' })),
       uploadClientIdentifierDocument: jest.fn(() => of({ resourceId: 'doc-3' })),
       downloadClientIdentificationDocument: jest.fn(() => of(new Blob(['image'], { type: 'image/png' })))
     } as any;
@@ -310,6 +318,66 @@ describe('IdentitiesTabComponent', () => {
     });
   });
 
+  describe('video identifier documents', () => {
+    const video = { id: 'doc-30', parentEntityId: 'identifier-30', fileName: 'liveness.webm', size: 1024 };
+
+    beforeEach(() => {
+      documentPreviewService.getPreviewType.mockReturnValue('video' as never);
+      documentPreviewService.isGalleryPreviewable.mockReturnValue(false);
+      jest.mocked(captureVideoFrame).mockReset().mockResolvedValue('data:image/jpeg;base64,ZnJhbWU=');
+    });
+
+    it('shows a frame of the video on the card', async () => {
+      (component as any).setThumbnail(video);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(clientsService.downloadClientIdentificationDocument).toHaveBeenCalledWith('identifier-30', 'doc-30');
+      expect(captureVideoFrame).toHaveBeenCalledWith('blob:doc-30');
+      expect(component.previewThumbnails['doc-30']).toBe('data:image/jpeg;base64,ZnJhbWU=');
+    });
+
+    it.each([
+      200 * 1024 * 1024,
+      undefined
+    ])('does not download a video of %s bytes just for its card', (size) => {
+      (component as any).setThumbnail({ ...video, size });
+
+      expect(clientsService.downloadClientIdentificationDocument).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { leaves: false, downloads: 1 },
+      { leaves: true, downloads: 0 }
+    ])('starts $downloads downloads when an upload ends (tab left: $leaves)', ({ leaves, downloads }) => {
+      const upload = new Subject<any>();
+      const identity: any = { id: 'identifier-30', documentType: { id: 5, name: 'Passport' }, documents: [] };
+      const file = new File(['clip'], 'liveness.webm', { type: 'video/webm' });
+      clientsService.uploadClientIdentifierDocument.mockReturnValue(upload as any);
+      dialog.open.mockReturnValue({
+        afterClosed: () => of({ documentTypeId: 5, documentKey: 'A-1', description: '', fileName: 'Liveness', file })
+      });
+
+      component.editIdentifier(identity);
+      if (leaves) {
+        component.ngOnDestroy();
+      }
+      upload.next({ resourceId: 31 });
+
+      expect(identity.documents).toHaveLength(1);
+      expect(clientsService.downloadClientIdentificationDocument).toHaveBeenCalledTimes(downloads);
+    });
+
+    it('opens the player dialog rather than the lightbox', async () => {
+      await component.openDocumentPreview({ id: 'identifier-30', documents: [video] }, video);
+
+      expect(dialog.open).toHaveBeenCalledWith(
+        VideoPreviewDialogComponent,
+        expect.objectContaining({ data: expect.objectContaining({ name: 'liveness.webm' }) })
+      );
+      await expect((dialog.open.mock.calls[0][1] as any).data.url).resolves.toBe('blob:doc-30');
+    });
+  });
+
   it('keeps identifier edits and reports an error when replacement document upload fails', () => {
     const identity: any = {
       id: 'identifier-5',
@@ -346,6 +414,67 @@ describe('IdentitiesTabComponent', () => {
     expect(alertService.alert).toHaveBeenCalledWith({
       type: 'error',
       message: 'errors.documents.uploadFailed'
+    });
+  });
+
+  describe('when maker-checker holds the command', () => {
+    const held = { commandId: 9, resourceId: null as null, rollbackTransaction: true };
+    const file = new File(['scan'], 'scan.pdf', { type: 'application/pdf' });
+
+    it('does not add a row or upload the file for a held create', () => {
+      clientsService.addClientIdentifier.mockReturnValue(of(held) as any);
+      component.clientIdentities = [];
+      dialog.open.mockReturnValue({
+        afterClosed: () => of({ documentTypeId: 5, status: 'Active', documentKey: 'A-1', fileName: 'scan', file })
+      });
+
+      component.addIdentifier();
+
+      expect(clientsService.uploadClientIdentifierDocument).not.toHaveBeenCalled();
+      expect(component.clientIdentities).toEqual([]);
+      expect(alertService.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    });
+
+    it('keeps the row unchanged and does not upload the file for a held edit', () => {
+      clientsService.editClientIdentifier.mockReturnValue(of(held) as any);
+      const identity: any = {
+        id: 'identifier-10',
+        documentType: { id: 5, name: 'Passport' },
+        documentKey: 'OLD',
+        description: 'Old value',
+        status: 'clientIdentifierStatusType.active',
+        documents: []
+      };
+      dialog.open.mockReturnValue({
+        afterClosed: () =>
+          of({ documentTypeId: 5, documentKey: 'NEW', description: 'New value', fileName: 'scan', file })
+      });
+
+      component.editIdentifier(identity);
+
+      expect(clientsService.uploadClientIdentifierDocument).not.toHaveBeenCalled();
+      expect(identity).toMatchObject({ documentKey: 'OLD', description: 'Old value', documents: [] });
+    });
+
+    it('keeps the row for a held delete', () => {
+      clientsService.deleteClientIdentifier.mockReturnValue(of(held) as any);
+      const identity: any = { id: 'identifier-11' };
+      component.clientIdentities = [identity];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+      component.deleteIdentifier('client-99', 'identifier-11', 0);
+
+      expect(clientsService.deleteClientIdentifier).toHaveBeenCalledWith('client-99', 'identifier-11');
+      expect(component.clientIdentities).toEqual([identity]);
+    });
+
+    it('removes the row for a delete that ran', () => {
+      component.clientIdentities = [{ id: 'identifier-12' }];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+      component.deleteIdentifier('client-99', 'identifier-12', 0);
+
+      expect(component.clientIdentities).toEqual([]);
     });
   });
 });

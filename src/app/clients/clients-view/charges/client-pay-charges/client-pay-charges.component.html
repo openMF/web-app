@@ -12,11 +12,16 @@
       <div class="layout-column">
         <mat-form-field>
           <mat-label> {{ 'labels.inputs.Amount' | translate }} </mat-label>
-          <input matInput required autofocus formControlName="amount" />
+          <input matInput type="number" step="any" required autofocus formControlName="amount" />
           @if (transactionForm.controls.amount.hasError('required')) {
             <mat-error>
               {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
               <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          }
+          @if (transactionForm.controls.amount.hasError('positiveAmount')) {
+            <mat-error>
+              {{ 'errors.validation.msg.charge.amount.not.greater.than.zero' | translate }}
             </mat-error>
           }
         </mat-form-field>
@@ -40,13 +45,61 @@
             </mat-error>
           }
         </mat-form-field>
+
+        <mat-checkbox
+          *mifosxHasPermission="'WITHDRAWAL_SAVINGSACCOUNT'"
+          formControlName="payFromSavings"
+          data-testid="pay-from-savings"
+        >
+          {{ 'labels.inputs.Pay from savings' | translate }}
+        </mat-checkbox>
+
+        @if (transactionForm.controls.payFromSavings.value) {
+          @if (savingsAccountsLoadFailed) {
+            <div class="savings-message" role="alert">
+              <mat-error>{{ 'labels.text.Savings accounts could not be loaded' | translate }}</mat-error>
+              <button type="button" mat-button (click)="loadSavingsAccounts()">
+                {{ 'labels.buttons.Retry' | translate }}
+              </button>
+            </div>
+          } @else if (savingsAccounts === null) {
+            <p class="savings-message" role="status">{{ 'labels.text.Loading data' | translate }}</p>
+          } @else if (!savingsAccounts.length) {
+            <p class="savings-message" role="status">
+              {{ 'labels.text.No savings account can pay this charge' | translate }}
+            </p>
+          } @else {
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Savings Account' | translate }}</mat-label>
+              <mat-select formControlName="savingsAccountId" required>
+                @for (account of savingsAccounts; track account.id) {
+                  <mat-option [value]="account.id">
+                    {{ account.accountNo }} - {{ account.productName }} ({{
+                      'labels.inputs.Available Balance' | translate
+                    }}:
+                    {{
+                      account.availableBalance ?? account.accountBalance ?? 0
+                        | currency: account.currency.code : 'symbol-narrow'
+                    }})
+                  </mat-option>
+                }
+              </mat-select>
+              @if (transactionForm.controls.savingsAccountId.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Savings Account' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
+            </mat-form-field>
+          }
+        }
       </div>
 
       <div class="layout-row align-center gap-5px">
         <button type="button" mat-raised-button [routerLink]="['../../..', 'general']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!transactionForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!transactionForm.valid || isSubmitting">
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </div>

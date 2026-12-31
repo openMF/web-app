@@ -25,7 +25,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecurringDepositsService } from '../../recurring-deposits.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { depositClosureOptions } from 'app/deposits/deposit-owner';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Premature Close Recurring Deposits Account Component
@@ -50,6 +52,7 @@ export class PrematureCloseRecurringDepositAccountComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private changeDetector = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -122,7 +125,10 @@ export class PrematureCloseRecurringDepositAccountComponent implements OnInit {
       )
       .subscribe((response: any) => {
         this.savingsAccountsData = response.savingsAccounts || [];
-        this.onAccountClosureOptions = response.onAccountClosureOptions || [];
+        this.onAccountClosureOptions = depositClosureOptions(
+          response.onAccountClosureOptions || [],
+          !!this.route.parent.snapshot.params['groupId']
+        );
         form.get('maturityAmount').setValue(response.maturityAmount);
         this.changeDetector.markForCheck();
       });
@@ -200,7 +206,8 @@ export class PrematureCloseRecurringDepositAccountComponent implements OnInit {
         })
       )
       .subscribe({
-        next: () => {
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../../'], { relativeTo: this.route });
         },
         // ErrorHandlerInterceptor already alerts the user about the failed

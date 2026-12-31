@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DecimalPipe } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { AlertService } from 'app/core/alert/alert.service';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -24,6 +25,7 @@ describe('ViewChargeComponent', () => {
   let dialogStub: { open: jest.Mock };
   let loansServiceStub: { executeLoansAccountChargesCommand: jest.Mock };
   let translateServiceStub: { instant: jest.Mock };
+  let alertStub: { alert: jest.Mock };
   let loanProductServiceStub: { isWorkingCapital: boolean; loanAccountPath: string };
 
   const chargeData = {
@@ -47,6 +49,8 @@ describe('ViewChargeComponent', () => {
         afterClosed: () => of({ confirm: true })
       })
     };
+
+    alertStub = { alert: jest.fn() };
 
     loansServiceStub = {
       executeLoansAccountChargesCommand: jest.fn().mockReturnValue(of({}))
@@ -74,6 +78,7 @@ describe('ViewChargeComponent', () => {
         ViewChargeComponent,
         { provide: MatDialog, useValue: dialogStub },
         { provide: LoansService, useValue: loansServiceStub },
+        { provide: AlertService, useValue: alertStub },
         { provide: TranslateService, useValue: translateServiceStub },
         { provide: LoanProductService, useValue: loanProductServiceStub },
         { provide: SettingsService, useValue: { businessDate: new Date() } },
@@ -93,10 +98,59 @@ describe('ViewChargeComponent', () => {
     component = TestBed.inject(ViewChargeComponent);
   });
 
+  it.each([
+    { scenario: 'missing', fields: {} },
+    { scenario: 'null', fields: { amountOrPercentage: null } }
+  ])('requires an explicit installment amount when the fee is $scenario', ({ fields }) => {
+    Object.assign(TestBed.inject(Dates), { parseDate: () => new Date(2027, 0, 15) });
+    component.chargeData = {
+      ...chargeData,
+      chargeTimeType: { id: 8 },
+      chargeCalculationType: { code: 'chargeCalculationType.flat' },
+      amount: 50,
+      ...fields
+    };
+
+    component.editCharge();
+
+    expect(dialogStub.open.mock.calls[0][1].data.formfields[0]).toMatchObject({
+      label: 'labels.inputs.Installment Amount',
+      value: '',
+      required: true
+    });
+  });
+
   it('should initialize component and determine waive permission', () => {
     expect(component).toBeTruthy();
     expect(component.chargeData.id).toBe(3109);
     expect(component.allowWaive).toBe(true);
+  });
+
+  describe('Refund Charge', () => {
+    const paidCharge = { ...chargeData, amountPaid: 110, amountOutstanding: 0, paid: true };
+    const allowRefund = (charge: object, loan: object, isWorkingCapital = false): boolean => {
+      loanProductServiceStub.isWorkingCapital = isWorkingCapital;
+      TestBed.inject(ActivatedRoute).data = of({ loansAccountCharge: charge, loanDetailsData: loan });
+      return TestBed.runInInjectionContext(() => new ViewChargeComponent()).allowRefund;
+    };
+    const activeLoan = { id: 115, status: { value: 'Active', active: true } };
+
+    it('is offered for a paid charge until all of it was refunded', () => {
+      const refunded = {
+        type: { chargeRefund: true },
+        loanChargePaidByList: [{ chargeId: 3109, amount: -110 }]
+      };
+
+      expect(allowRefund(paidCharge, activeLoan)).toBe(true);
+      expect(allowRefund(chargeData, activeLoan)).toBe(false);
+      expect(allowRefund(paidCharge, { ...activeLoan, transactions: [refunded] })).toBe(false);
+    });
+
+    it('is offered on a closed loan, but not on a pending or working capital loan', () => {
+      expect(allowRefund(paidCharge, { id: 115, status: { value: 'Closed', closedObligationsMet: true } })).toBe(true);
+      expect(allowRefund(paidCharge, { id: 115, status: { value: 'Approved' } })).toBe(false);
+      expect(allowRefund(paidCharge, activeLoan, true)).toBe(false);
+    });
   });
 
   it('should not throw TypeError and should open confirmation dialog on waiveCharge', () => {
@@ -114,6 +168,110 @@ describe('ViewChargeComponent', () => {
 
     expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledWith('loans', 115, 'waive', {}, 3109);
     expect(reloadSpy).toHaveBeenCalled();
+  });
+
+  it('keeps the charge as it is and says so when maker-checker holds the waive', () => {
+    const reloadSpy = jest.spyOn(component as any, 'reload').mockImplementation();
+    loansServiceStub.executeLoansAccountChargesCommand.mockReturnValue(
+      of({ commandId: 42, rollbackTransaction: true })
+    );
+
+    component.waiveCharge();
+
+    expect(reloadSpy).not.toHaveBeenCalled();
+    expect(alertStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+  });
+});
+
+describe('ViewChargeComponent edit', () => {
+  /**
+   * Opens Edit on a loan charge, changes only the due date and confirms.
+   * @param charge Fields of the loan charge that matter for its amount.
+   * @returns The amount shown in the dialog and the data sent to the server.
+   */
+  function editDueDate(charge: Record<string, unknown>) {
+    let amountShown: unknown;
+    const editLoansAccountCharge = jest.fn((_path: string, _loanId: number, _data: unknown, _chargeId: number) =>
+      of({})
+    );
+    const open = jest.fn(
+      (_dialog: unknown, config: { data: { formfields: { controlName: string; value: unknown }[] } }) => {
+        amountShown = config.data.formfields.find((field) => field.controlName === 'amount').value;
+        return { afterClosed: () => of({ data: { value: { amount: amountShown, dueDate: new Date(2027, 0, 20) } } }) };
+      }
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        ViewChargeComponent,
+        { provide: MatDialog, useValue: { open } },
+        { provide: LoansService, useValue: { editLoansAccountCharge } },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: LoanProductService, useValue: { isWorkingCapital: false, loanAccountPath: 'loans' } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: Dates, useValue: { parseDate: () => new Date(2027, 0, 15), formatDate: () => '20 January 2027' } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountCharge: { id: 7, loanId: 115, chargeTimeType: { waived: false }, ...charge },
+              loanDetailsData: { id: 115 }
+            })
+          }
+        }
+      ]
+    });
+    const component = TestBed.inject(ViewChargeComponent);
+    jest.spyOn(component as any, 'reload').mockImplementation();
+
+    component.editCharge();
+
+    return { amountShown, sent: editLoansAccountCharge.mock.calls[0][2] };
+  }
+
+  it.each([
+    { amount: 50, amountOrPercentage: 10 },
+    { amount: 61.25, amountOrPercentage: 12.25 },
+    { amount: 0, amountOrPercentage: 0 }
+  ])(
+    'keeps the per-installment fee of $amountOrPercentage when only the date changes',
+    ({ amount, amountOrPercentage }) => {
+      const { amountShown, sent } = editDueDate({
+        amount,
+        amountOrPercentage,
+        chargeTimeType: { id: 8 },
+        chargeCalculationType: { code: 'chargeCalculationType.flat' }
+      });
+      expect(amountShown).toBe(amountOrPercentage);
+      expect(sent).toEqual({
+        amount: amountOrPercentage,
+        dueDate: '20 January 2027',
+        dateFormat: 'dd MMMM yyyy',
+        locale: 'en'
+      });
+    }
+  );
+
+  it('shows and sends the percentage of a percentage charge, not the calculated fee', () => {
+    const { amountShown, sent } = editDueDate({
+      amount: 150,
+      amountOrPercentage: 3,
+      chargeCalculationType: { id: 2, code: 'chargeCalculationType.percent.of.amount', value: '% Amount' }
+    });
+
+    expect(amountShown).toBe(3);
+    expect(sent).toEqual({ amount: 3, dueDate: '20 January 2027', dateFormat: 'dd MMMM yyyy', locale: 'en' });
+  });
+
+  it('shows and sends the amount of a flat charge', () => {
+    const { amountShown, sent } = editDueDate({
+      amount: 110,
+      amountOrPercentage: 110,
+      chargeCalculationType: { id: 1, code: 'chargeCalculationType.flat', value: 'Flat' }
+    });
+
+    expect(amountShown).toBe(110);
+    expect(sent).toEqual({ amount: 110, dueDate: '20 January 2027', dateFormat: 'dd MMMM yyyy', locale: 'en' });
   });
 });
 

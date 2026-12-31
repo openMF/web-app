@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecurringDepositsService } from '../../recurring-deposits.service';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Undo Approval Recurring Deposits Account Component
@@ -34,14 +35,12 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
   private recurringDepositsService = inject(RecurringDepositsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Undo Approval Recurring Deposits Account form. */
   undoApprovalRecurringDepositsAccountForm: UntypedFormGroup;
   /** Recurring Deposits Account Id */
   accountId: any;
-  /** Action to be Undo */
-  undoAction: string;
-  undoCommand: string;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -50,11 +49,6 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
    * @param {Router} router Router
    */
   constructor() {
-    this.undoCommand = 'undoapproval'; // Default command
-    this.undoAction = this.route.snapshot.params['name'];
-    if (this.undoAction === 'Undo Activation') {
-      this.undoCommand = 'undoactivate';
-    }
     this.accountId = this.route.parent.snapshot.params['recurringDepositAccountId'];
   }
 
@@ -82,18 +76,11 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
     const data = {
       ...this.undoApprovalRecurringDepositsAccountForm.value
     };
-    if (this.undoAction === 'Undo Activation') {
-      this.recurringDepositsService
-        .executeRecurringDepositsAccountCommand(this.accountId, this.undoCommand, data)
-        .subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-    } else {
-      this.recurringDepositsService
-        .executeRecurringDepositsAccountCommand(this.accountId, 'undoapproval', data)
-        .subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-    }
+    this.recurringDepositsService
+      .executeRecurringDepositsAccountCommand(this.accountId, 'undoapproval', data)
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
 }

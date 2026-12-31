@@ -71,6 +71,8 @@ export class FooterComponent implements OnInit, OnDestroy {
       const alertType = alertEvent.type;
       if (alertType === SettingsService.businessDateType + ' Set Config') {
         this.isBusinessDateEnabled = alertEvent.enabled ? true : false;
+        // SettingsService.businessDate reads this flag, so a change made in Global Configurations applies at once.
+        this.settingsService.setBusinessDateConfig(`${this.isBusinessDateEnabled}`);
         this.isBusinessDateDefined = false;
         if (this.isBusinessDateEnabled) {
           this.setBusinessDate();

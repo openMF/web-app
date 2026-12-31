@@ -14,6 +14,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { ApproveFixedDepositsAccountComponent } from './approve-fixed-deposits-account.component';
@@ -23,6 +24,7 @@ describe('ApproveFixedDepositsAccountComponent', () => {
   let fixture: ComponentFixture<ApproveFixedDepositsAccountComponent>;
   let fixedDepositsService: jest.Mocked<FixedDepositsService>;
   let router: jest.Mocked<Router>;
+  let pendingApproval: { handle: jest.Mock };
 
   const accountId = '123';
   const approvedOnDate = new Date(2026, 8, 1);
@@ -31,6 +33,7 @@ describe('ApproveFixedDepositsAccountComponent', () => {
     fixedDepositsService = {
       executeFixedDepositsAccountCommand: jest.fn(() => of({}))
     } as any;
+    pendingApproval = { handle: jest.fn(() => false) };
     router = {
       navigate: jest.fn(() => Promise.resolve(true))
     } as any;
@@ -46,6 +49,7 @@ describe('ApproveFixedDepositsAccountComponent', () => {
           useValue: { parent: { snapshot: { params: { fixedDepositAccountId: accountId } } } }
         },
         { provide: Router, useValue: router },
+        { provide: PendingApprovalService, useValue: pendingApproval },
         { provide: FixedDepositsService, useValue: fixedDepositsService },
         {
           provide: SettingsService,
@@ -93,6 +97,17 @@ describe('ApproveFixedDepositsAccountComponent', () => {
       dateFormat: 'dd MMMM yyyy',
       locale: 'en'
     });
+    expect(router.navigate).toHaveBeenCalledWith(['../../'], { relativeTo: TestBed.inject(ActivatedRoute) });
+  });
+
+  it('should report an approval that maker-checker held for a checker', () => {
+    const response = { commandId: 7, resourceId: 123, rollbackTransaction: true };
+    fixedDepositsService.executeFixedDepositsAccountCommand.mockReturnValue(of(response) as any);
+    component.approveFixedDepositsAccountForm.patchValue({ approvedOnDate });
+
+    component.submit();
+
+    expect(pendingApproval.handle).toHaveBeenCalledWith(response);
     expect(router.navigate).toHaveBeenCalledWith(['../../'], { relativeTo: TestBed.inject(ActivatedRoute) });
   });
 });

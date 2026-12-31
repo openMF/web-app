@@ -8,7 +8,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { Observable, of, from } from 'rxjs';
-import { map, concatMap, toArray } from 'rxjs/operators';
+import { map, concatMap, tap, toArray } from 'rxjs/operators';
 import { LoansService, LoanAccountPath } from '../loans.service';
 import { Dates } from 'app/core/utils/dates';
 
@@ -199,11 +199,18 @@ export class PenaltyManagementService {
   /**
    * Waive selected penalties for a loan
    * Uses the existing executeLoansAccountChargesCommand API with 'waive' command
+   * @param loanAccountPath The loan account path for the waive command
    * @param loanId The loan ID
    * @param penaltyIds Array of penalty/charge IDs to waive
+   * @param onWaived Called with each penalty ID once Fineract accepts its waive, also when a later waive fails
    * @returns Observable that completes when all penalties are waived
    */
-  waivePenalties(loanAccountPath: LoanAccountPath, loanId: string, penaltyIds: number[]): Observable<any[]> {
+  waivePenalties(
+    loanAccountPath: LoanAccountPath,
+    loanId: string,
+    penaltyIds: number[],
+    onWaived?: (penaltyId: number) => void
+  ): Observable<any[]> {
     if (!penaltyIds || penaltyIds.length === 0) {
       return of([]);
     }
@@ -213,7 +220,9 @@ export class PenaltyManagementService {
     // request must wait for the previous one to complete.
     return from(penaltyIds).pipe(
       concatMap((chargeId: number) =>
-        this.loanService.executeLoansAccountChargesCommand(loanAccountPath, loanId, 'waive', {}, chargeId)
+        this.loanService
+          .executeLoansAccountChargesCommand(loanAccountPath, loanId, 'waive', {}, chargeId)
+          .pipe(tap(() => onWaived?.(chargeId)))
       ),
       toArray()
     );

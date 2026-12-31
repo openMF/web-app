@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Accounting } from 'app/core/utils/accounting';
 import { SettingsService } from 'app/settings/settings.service';
@@ -30,15 +31,40 @@ import {
   CoreEditSavingProductComponent
 } from '../edit-saving-product/edit-saving-product.component';
 import { policy, capabilities } from './product-policy.fixtures';
+import { PolicyCharge, normalizedPolicy } from './product-policy.model';
+import { FeeChargeResult } from './monthly-fee-charge-dialog.component';
 
 const configuration = { savingsProductId: 42, revision: 7, status: 'DRAFT', operational: false, policy, capabilities };
+const charge = (id: number, overrides: Partial<PolicyCharge> = {}): PolicyCharge => ({
+  id,
+  name: 'Fee ' + id,
+  amount: '10.000000',
+  active: true,
+  penalty: false,
+  currency: { code: 'MXN', decimalPlaces: 2 },
+  chargeAppliesTo: { id: 2 },
+  chargeTimeType: { id: 2 },
+  chargeCalculationType: { id: 1 },
+  ...overrides
+});
 describe('Savings product editor orchestration', () => {
-  let editor: ProductEditorComponent, api: any, products: any, router: any, permissions: string[];
+  let editor: ProductEditorComponent, api: any, products: any, router: any, permissions: string[], dialog: any;
+  let closed: Subject<FeeChargeResult | undefined>;
+  const closeDialog = (result?: FeeChargeResult) => {
+    closed.next(result);
+    closed.complete();
+  };
   beforeEach(() => {
     permissions = ['ALL_FUNCTIONS'];
+    dialog = {
+      open: jest.fn(() => {
+        closed = new Subject();
+        return { afterClosed: () => closed };
+      })
+    };
     api = {
       template: jest.fn(() => of(capabilities)),
-      fees: jest.fn(() => of([])),
+      charges: jest.fn(() => of([])),
       configuration: jest.fn(() => of({ ...configuration, revision: null, status: 'UNCONFIGURED', policy: null })),
       save: jest.fn((_id, revision, savedPolicy) => {
         api.configuration.mockReturnValue(of({ ...configuration, revision: revision + 1, policy: savedPolicy }));
@@ -53,6 +79,7 @@ describe('Savings product editor orchestration', () => {
         { provide: ProductPolicyService, useValue: api },
         { provide: ProductsService, useValue: products },
         { provide: Router, useValue: router },
+        { provide: MatDialog, useValue: dialog },
         { provide: ActivatedRoute, useValue: {} },
         { provide: TranslateService, useValue: { instant: (s: string) => s } },
         { provide: SettingsService, useValue: { language: { code: 'en' } } },
@@ -220,6 +247,257 @@ describe('Savings product editor orchestration', () => {
     permissions = ['ALL_FUNCTIONS'];
     editor.workflow = { loaded: true, pending: true } as any;
     expect(editor.saveDisabled).toBe(true);
+  });
+  it('lists only eligible native charges with their exact configured amounts', () => {
+    api.charges.mockReturnValue(
+      of([
+        charge(77),
+        charge(78, { chargeAppliesTo: { id: 1 } }),
+        charge(79, { active: false }),
+        charge(80, { chargeCalculationType: { id: 2 } }),
+        charge(81, { penalty: true }),
+        charge(82, { currency: { code: 'USD', decimalPlaces: 2 } }),
+        charge(83, { chargeTimeType: { id: 7 } })
+      ])
+    );
+    editor.loadFees();
+    expect(editor.fees.map((fee) => fee.id)).toEqual([77]);
+    expect(editor.feeLabel(editor.fees[0])).toBe('Fee 77 · MXN 10.00');
+  });
+  it('explains an empty catalog and offers creation only to authorized editors of a writable policy', () => {
+    expect(editor.feesLoaded).toBe(true);
+    expect(editor.fees).toEqual([]);
+    expect(editor.canCreateFee).toBe(true);
+    permissions = [
+      'UPDATE_SAVINGS_PRODUCT_POLICY',
+      'READ_CHARGE'
+    ];
+    expect(editor.canCreateFee).toBe(false);
+    editor.createFee();
+    expect(dialog.open).not.toHaveBeenCalled();
+    permissions = ['ALL_FUNCTIONS'];
+    editor.workflow = { loaded: true, pending: true } as any;
+    expect(editor.canCreateFee).toBe(false);
+    editor.workflow = { loaded: true, pending: false } as any;
+    editor.policy.disable();
+    expect(editor.canCreateFee).toBe(false);
+  });
+  it('keeps the editor usable when only the fee catalog fails', () => {
+    api.charges.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+    editor.policy.markAsPristine();
+    editor.load();
+    expect(editor.loaded).toBe(true);
+    expect(editor.error).toBe('');
+    expect(editor.feeError?.key).toBe('SavingsEditor.FeesDenied');
+    api.charges.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    editor.loadFees();
+    expect(editor.feeError?.key).toBe('SavingsEditor.FeesFailed');
+  });
+  it('refreshes only the catalog after creation and selects the authoritative new fee', () => {
+    editor.policy.controls.feeApplicable.setValue(true);
+    editor.policy.markAsPristine();
+    const unrelated = editor.policy.getRawValue();
+    const core = editor.coreForms.map((form) => form.getRawValue());
+    api.charges.mockClear();
+    api.charges.mockReturnValue(of([charge(77)]));
+    editor.createFee();
+    closeDialog({ status: 'created', chargeId: 77 });
+    expect(api.charges).toHaveBeenCalledTimes(1);
+    expect(api.template).toHaveBeenCalledTimes(1);
+    expect(editor.policy.controls.feeChargeId.value).toBe(77);
+    expect(editor.policy.dirty).toBe(true);
+    expect(editor.policy.valid).toBe(true);
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreatedSelected', params: { name: 'Fee 77' } });
+    expect(editor.policy.getRawValue()).toEqual({ ...unrelated, feeChargeId: 77 });
+    expect(editor.coreForms.map((form) => form.getRawValue())).toEqual(core);
+    editor.save();
+    expect(api.save).toHaveBeenCalledWith(42, 0, { ...policy, feeApplicable: true, feeChargeId: 77 });
+    // The policy reference never becomes a native product charge.
+    expect(products.createSavingProduct.mock.calls[0][0].charges).toEqual([{ id: 5 }]);
+  });
+  it('reports maker-checker creation as pending without selecting or fabricating an ID', () => {
+    editor.policy.controls.feeApplicable.setValue(true);
+    api.charges.mockClear();
+    editor.createFee();
+    closeDialog({ status: 'pending', commandId: 9 });
+    expect(editor.policy.controls.feeChargeId.value).toBeNull();
+    expect(api.charges).not.toHaveBeenCalled();
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreationPending', params: { command: 9 } });
+  });
+  it('separates a created fee from a failed refresh and retries only the catalog', () => {
+    editor.policy.controls.feeApplicable.setValue(true);
+    const input = editor.policy.getRawValue();
+    api.charges.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    editor.createFee();
+    closeDialog({ status: 'created', chargeId: 77 });
+    expect(editor.feeError).toMatchObject({ key: 'SavingsEditor.FeeCreatedRefreshFailed', params: { id: 77 } });
+    expect(editor.policy.getRawValue()).toEqual(input);
+    editor.createFee();
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    api.charges.mockReturnValue(of([charge(77)]));
+    editor.refreshFees();
+    expect(editor.feeError).toBeNull();
+    expect(editor.policy.controls.feeChargeId.value).toBe(77);
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreatedSelected', params: { name: 'Fee 77' } });
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the configured fee when creation is cancelled, uncertain or yields an ineligible charge', () => {
+    api.charges.mockReturnValue(of([charge(76)]));
+    editor.loadFees();
+    editor.policy.patchValue({ feeApplicable: true, feeChargeId: 76 });
+    api.charges.mockClear();
+    editor.createFee();
+    closeDialog();
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreationCancelled' });
+    expect(api.charges).not.toHaveBeenCalled();
+    editor.createFee();
+    closeDialog({ status: 'uncertain', name: 'Lost fee' });
+    expect(editor.unresolvedFee).toBe('Lost fee');
+    expect(api.charges).toHaveBeenCalledTimes(1);
+    // An unknown outcome survives the dialog and refreshes: no new fee until it is resolved.
+    editor.refreshFees();
+    expect(api.charges).toHaveBeenCalledTimes(2);
+    expect(editor.unresolvedFee).toBe('Lost fee');
+    editor.createFee();
+    expect(dialog.open).toHaveBeenCalledTimes(2);
+    editor.confirmFeeNotCreated();
+    expect(editor.unresolvedFee).toBeNull();
+    expect(editor.policy.controls.feeChargeId.value).toBe(76);
+    api.charges.mockReturnValue(
+      of([
+        charge(76),
+        charge(90, { active: false })
+      ])
+    );
+    editor.createFee();
+    closeDialog({ status: 'created', chargeId: 90 });
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreatedNotSelected', params: { id: 90 } });
+    expect(editor.policy.controls.feeChargeId.value).toBe(76);
+  });
+  it('resolves an unknown outcome when the catalog shows the attempted fee, without selecting it', () => {
+    editor.policy.controls.feeApplicable.setValue(true);
+    api.charges.mockReturnValue(of([charge(76)]));
+    editor.createFee();
+    closeDialog({ status: 'uncertain', name: 'Fee 77' });
+    expect(editor.unresolvedFee).toBe('Fee 77');
+    api.charges.mockReturnValue(
+      of([
+        charge(76),
+        charge(77)
+      ])
+    );
+    editor.refreshFees();
+    expect(editor.unresolvedFee).toBeNull();
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreationFound', params: { name: 'Fee 77' } });
+    expect(editor.policy.controls.feeChargeId.value).toBeNull();
+  });
+  it('applies a created fee confirmed during a save only after the save resets the form', () => {
+    editor.template = { id: 42, currency: { code: 'MXN', decimalPlaces: 2 }, nominalAnnualInterestRate: 0 };
+    editor.workflow = { loaded: true, pending: false } as any;
+    const saved = { ...configuration, policy: { ...policy, feeApplicable: true, feeChargeId: 76 } };
+    api.configuration.mockReturnValue(of(saved));
+    api.charges.mockReturnValue(of([charge(76)]));
+    editor.policy.markAsPristine();
+    editor.load();
+    const saving = new Subject<{ revision: number }>();
+    api.save.mockReturnValue(saving);
+    editor.policy.markAsDirty();
+    editor.save();
+    expect(editor.busy).toBe(true);
+    api.charges.mockReturnValue(
+      of([
+        charge(76),
+        charge(77)
+      ])
+    );
+    editor.createFee();
+    closeDialog({ status: 'created', chargeId: 77 });
+    expect(editor.policy.controls.feeChargeId.value).toBe(76);
+    expect(editor.createdFeeId).toBe(77);
+    api.configuration.mockReturnValue(of({ ...saved, revision: 8 }));
+    saving.next({ revision: 8 });
+    saving.complete();
+    expect(editor.busy).toBe(false);
+    expect(editor.policy.controls.feeChargeId.value).toBe(77);
+    expect(editor.policy.dirty).toBe(true);
+    expect(editor.createdFeeId).toBeNull();
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreatedSelected', params: { name: 'Fee 77' } });
+  });
+  it('never dirties the form with a deferred selection when a new product leaves for its edit page', () => {
+    api.charges.mockReturnValue(of([charge(76)]));
+    editor.loadFees();
+    editor.policy.patchValue({ feeApplicable: true, feeChargeId: 76 });
+    const saving = new Subject<{ revision: number }>();
+    api.save.mockReturnValue(saving);
+    editor.save();
+    api.charges.mockReturnValue(
+      of([
+        charge(76),
+        charge(77)
+      ])
+    );
+    editor.createFee();
+    closeDialog({ status: 'created', chargeId: 77 });
+    api.configuration.mockReturnValue(
+      of({ ...configuration, revision: 1, policy: { ...policy, feeApplicable: true, feeChargeId: 76 } })
+    );
+    saving.next({ revision: 1 });
+    saving.complete();
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/products/saving-products',
+      42,
+      'edit'
+    ]);
+    expect(editor.policy.controls.feeChargeId.value).toBe(76);
+    expect(editor.policy.dirty).toBe(false);
+  });
+  it('never applies a created fee to a policy that became pending review', () => {
+    editor.policy.controls.feeApplicable.setValue(true);
+    api.charges.mockReturnValue(of([charge(77)]));
+    editor.createFee();
+    editor.workflow = { loaded: true, pending: true } as any;
+    closeDialog({ status: 'created', chargeId: 77 });
+    expect(editor.policy.controls.feeChargeId.value).toBeNull();
+    expect(editor.feeNotice).toEqual({ key: 'SavingsEditor.FeeCreatedNotSelected', params: { id: 77 } });
+  });
+  it('ignores stale catalog responses after a newer refresh', () => {
+    const first = new Subject<PolicyCharge[]>(),
+      second = new Subject<PolicyCharge[]>();
+    api.charges.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    editor.loadFees();
+    editor.loadFees();
+    second.next([charge(77)]);
+    second.complete();
+    first.next([charge(1)]);
+    expect(editor.fees.map((fee) => fee.id)).toEqual([77]);
+    expect(editor.feesLoading).toBe(false);
+  });
+  it('keeps a configured fee on edit and flags one that lost eligibility without replacing it', () => {
+    editor.template = { id: 42, currency: { code: 'MXN', decimalPlaces: 2 }, nominalAnnualInterestRate: 0 };
+    api.configuration.mockReturnValue(
+      of({ ...configuration, policy: { ...policy, feeApplicable: true, feeChargeId: 77 } })
+    );
+    api.charges.mockReturnValue(of([charge(77)]));
+    editor.policy.markAsPristine();
+    editor.load();
+    expect(editor.policy.controls.feeChargeId.value).toBe(77);
+    expect(editor.unavailableFee).toBeNull();
+    expect(editor.policy.valid).toBe(true);
+    api.charges.mockReturnValue(of([charge(77, { active: false, name: 'Retired fee' })]));
+    editor.loadFees();
+    expect(editor.policy.controls.feeChargeId.value).toBe(77);
+    expect(editor.unavailableFee).toEqual({ id: 77, name: 'Retired fee' });
+    expect(editor.policy.errors?.feeChargeId).toBe('SavingsEditor.FeeRequired');
+    editor.policy.markAsDirty();
+    expect(editor.saveDisabled).toBe(true);
+  });
+  it('clears only the fee reference when the fee is turned off', () => {
+    api.charges.mockReturnValue(of([charge(77)]));
+    editor.loadFees();
+    editor.policy.patchValue({ feeApplicable: true, feeChargeId: 77 });
+    editor.policy.controls.feeApplicable.setValue(false);
+    expect(editor.policy.controls.feeChargeId.value).toBeNull();
+    expect(normalizedPolicy(editor.policy)).toEqual({ ...policy, feeApplicable: false, feeChargeId: null });
   });
   it('changes only nominal rate and policy interest mode when explicitly selecting no interest', () => {
     const core = editor.currency.savingProductCurrencyForm.getRawValue();

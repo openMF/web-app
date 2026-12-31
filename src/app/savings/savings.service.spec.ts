@@ -12,6 +12,8 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from '@jest/globals';
 
+import { BYPASS_HTTP_CACHE, READ_ONLY_REQUEST } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { AcquisitionBoard } from './models/acquisition-board.model';
 import { SavingsService } from './savings.service';
 
@@ -36,6 +38,110 @@ describe('SavingsService SINPE enrollment methods', () => {
     httpMock.verify();
   });
 
+  it('reads the account with its charges and without its transactions', () => {
+    service.getSavingsAccountData('87').subscribe();
+
+    httpMock.expectOne('/savingsaccounts/87?associations=charges').flush({});
+  });
+
+  it('requests one page of transactions, newest first', () => {
+    service.searchSavingsTransactions(87, { pageIndex: 2, pageSize: 50 }).subscribe();
+
+    httpMock
+      .expectOne('/savingsaccounts/87/transactions/search?offset=2&limit=50&locale=en&dateFormat=yyyy-MM-dd')
+      .flush({ total: 0, content: [] });
+  });
+
+  it('requests one page of holds and releases, newest first, and leaves errors to the page', () => {
+    service.getOnHoldFunds(87, 2, 25).subscribe();
+
+    const request = httpMock.expectOne(
+      '/savingsaccounts/87/onholdtransactions?offset=50&limit=25&orderBy=tr.id&sortOrder=DESC'
+    );
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    request.flush({ totalFilteredRecords: 0, pageItems: [] });
+  });
+
+  it('sends the transaction filters, including amounts of zero', () => {
+    service
+      .searchSavingsTransactions(87, {
+        pageIndex: 0,
+        pageSize: 50,
+        sortOrder: 'asc',
+        fromDate: '2026-01-01',
+        toDate: '2026-01-31',
+        fromAmount: 0,
+        toAmount: 10.5,
+        types: [
+          1,
+          2
+        ],
+        entryType: 'debit'
+      })
+      .subscribe();
+
+    const { params } = httpMock.expectOne(
+      (request) => request.url === '/savingsaccounts/87/transactions/search'
+    ).request;
+    expect(
+      Object.fromEntries(
+        params.keys().map((key) => [
+          key,
+          params.get(key)
+        ])
+      )
+    ).toEqual({
+      offset: '0',
+      limit: '50',
+      locale: 'en',
+      dateFormat: 'yyyy-MM-dd',
+      orderBy: 'transactionDate,id',
+      sortOrder: 'ASC',
+      fromDate: '2026-01-01',
+      toDate: '2026-01-31',
+      fromAmount: '0',
+      toAmount: '10.5',
+      types: '1,2',
+      debit: 'true'
+    });
+  });
+
+  it('looks up the external ids of a page of transactions', async () => {
+    const result = firstValueFrom(
+      service.getSavingsTransactionExternalIds(
+        87,
+        [
+          5,
+          6
+        ]
+      )
+    );
+
+    const request = httpMock.expectOne('/savingsaccounts/87/transactions/query');
+    expect(request.request.context.get(READ_ONLY_REQUEST)).toBe(true);
+    // The list works without the external ids, so a failure must not alert the user.
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(request.request.body).toMatchObject({
+      request: { baseQuery: { columnFilters: [{ column: 'id', filters: [{ operator: 'IN', values: [
+                    '5',
+                    '6'
+                  ] }] }] } },
+      page: 0,
+      size: 2
+    });
+    request.flush({ content: [
+        { id: 5, external_id: 'EXT-5' },
+        { id: 6 }
+      ] });
+
+    expect(await result).toEqual(
+      new Map([[
+          5,
+          'EXT-5'
+        ]])
+    );
+  });
+
   it('gets the acquisition board with the client and savings account identifiers', async () => {
     const board: AcquisitionBoard = {
       clientId: 90,
@@ -49,9 +155,36 @@ describe('SavingsService SINPE enrollment methods', () => {
     const req = httpMock.expectOne(
       (request) => request.url === '/v2/onboarding/cases/90/accounts/87/acquisition-board' && request.method === 'GET'
     );
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush(board);
 
     expect(await resultPromise).toEqual(board);
+  });
+
+  it('reads the acquisition file index from its own endpoint without using the cache', async () => {
+    const index = { applicationId: 'SOL-1', status: 'COMPLETE', entries: [] as unknown[] };
+    const resultPromise = firstValueFrom(service.getAcquisitionFileIndex(90, 87));
+
+    const req = httpMock.expectOne(
+      (request) =>
+        request.url === '/v2/onboarding/cases/90/accounts/87/acquisition-board/file-index' && request.method === 'GET'
+    );
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush(index);
+
+    expect(await resultPromise).toEqual(index);
+  });
+
+  it('leaves acquisition failures to the tab, except an expired session', () => {
+    service.getAcquisitionBoard(90, 87).subscribe();
+    service.getAcquisitionFileIndex(90, 87).subscribe();
+
+    const requests = httpMock.match((request) => request.url.includes('/acquisition-board'));
+    expect(requests).toHaveLength(2);
+    for (const { request } of requests) {
+      expect(request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      expect(request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    }
   });
 
   it('requests SINPE enrollment OTP using the v2 endpoint', async () => {

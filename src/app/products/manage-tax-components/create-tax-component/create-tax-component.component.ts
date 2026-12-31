@@ -23,6 +23,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { GlAccountSelectorComponent } from '../../../shared/accounting/gl-account-selector/gl-account-selector.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Tax Component component.
@@ -38,6 +39,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateTaxComponentComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
   private route = inject(ActivatedRoute);
@@ -165,6 +167,9 @@ export class CreateTaxComponentComponent implements OnInit {
       locale
     };
     this.productsService.createTaxComponent(data).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',

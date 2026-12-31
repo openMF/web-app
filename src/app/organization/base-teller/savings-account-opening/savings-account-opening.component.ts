@@ -7,6 +7,8 @@
  */
 
 /** Angular Imports */
+import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
+
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -455,7 +457,10 @@ export class SavingsAccountOpeningComponent implements OnInit {
     return this.toMoneyAmount(value * quantity);
   }
 
+  readonly amlPostingAvailable = TELLER_AML_POSTING_AVAILABLE;
+
   submit(): void {
+    if (!this.amlPostingAvailable) return;
     this.errorMessage = '';
     if (!this.customerForm.valid || !this.productForm.valid || !this.accountForm.valid || !this.fundingForm.valid) {
       return;

@@ -38,7 +38,9 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 
@@ -81,9 +83,11 @@ export class TransactionsTabComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
   private fixedDepositsService = inject(FixedDepositsService);
+  private pendingApproval = inject(PendingApprovalService);
   dialog = inject(MatDialog);
 
-  clientId: string;
+  /** Address of the client or group that owns the account. */
+  ownerUrl: string;
   accountId: string;
   status: any;
   /** Transactions Data */
@@ -115,7 +119,7 @@ export class TransactionsTabComponent implements OnInit {
   constructor() {
     this.route.parent.data.subscribe((data: { fixedDepositsAccountData: any }) => {
       this.transactionsData = data.fixedDepositsAccountData.transactions;
-      this.clientId = this.route.parent.snapshot.params['clientId'];
+      this.ownerUrl = depositOwnerUrl(data.fixedDepositsAccountData);
       this.accountId = this.route.parent.snapshot.params['fixedDepositAccountId'];
       this.status = data.fixedDepositsAccountData.status.value;
     });
@@ -172,11 +176,11 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   hideAccruals() {
-    this.filterTransactions(this.hideReversedParam.value, !this.hideAccrualsParam.value);
+    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
   }
 
   hideReversed() {
-    this.filterTransactions(!this.hideReversedParam.value, this.hideAccrualsParam.value);
+    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
   }
 
   filterTransactions(hideReversed: boolean, hideAccrual: boolean): void {
@@ -221,8 +225,8 @@ export class TransactionsTabComponent implements OnInit {
         )
       }
     });
-    undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    undoTransactionAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {
@@ -233,7 +237,10 @@ export class TransactionsTabComponent implements OnInit {
         };
         this.fixedDepositsService
           .executeFixedDepositsAccountTransactionsCommand(this.accountId, 'undo', data, transactionData.id)
-          .subscribe(() => {
+          .subscribe((commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             this.reload();
           });
       }
@@ -243,11 +250,12 @@ export class TransactionsTabComponent implements OnInit {
   reload() {
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${this.clientId}/fixed-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${this.ownerUrl}/fixed-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 
-  isFirstTransaction(idx: number): boolean {
-    return idx + 1 === this.transactionsData.length;
+  /** The oldest transaction of the account, which can not be undone. */
+  isFirstTransaction(transaction: SavingsAccountTransaction): boolean {
+    return transaction.id === this.transactionsData[this.transactionsData.length - 1]?.id;
   }
 }

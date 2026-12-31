@@ -8,15 +8,18 @@
 
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { BehaviorSubject } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { TranslateModule } from '@ngx-translate/core';
 
 import {
   TransactionReversalComponent,
   TransactionReversalConfirmDialogComponent
 } from './transaction-reversal.component';
+import { TransactionReversalAuthorizationDialogComponent } from './transaction-reversal-authorization-dialog.component';
 import { ReversalCandidate, ReversalContext, ReversalDetail, ReversalPreview } from './transaction-reversal.service';
 
 describe('TransactionReversalComponent', () => {
@@ -63,8 +66,13 @@ describe('TransactionReversalComponent', () => {
   let http: HttpTestingController;
   let component: TransactionReversalComponent;
   let dialog: MatDialog;
+  let fixture: ComponentFixture<TransactionReversalComponent>;
+  let session: BehaviorSubject<boolean>;
+  let permissions: string[];
 
   beforeEach(async () => {
+    session = new BehaviorSubject(true);
+    permissions = [];
     await TestBed.configureTestingModule({
       imports: [
         TransactionReversalComponent,
@@ -73,12 +81,16 @@ describe('TransactionReversalComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations()
+        provideNoopAnimations(),
+        {
+          provide: AuthenticationService,
+          useValue: { isAuthenticated$: session, getCredentials: () => ({ userId: 42, permissions }) }
+        }
       ]
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     dialog = TestBed.inject(MatDialog);
-    const fixture = TestBed.createComponent(TransactionReversalComponent);
+    fixture = TestBed.createComponent(TransactionReversalComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     http.expectOne('/v2/base-teller/transaction-reversals/context').flush(context);
@@ -94,6 +106,7 @@ describe('TransactionReversalComponent', () => {
     expect(component.form.controls.transactionDate.value).toBe(context.businessDate);
     component.search();
     const first = http.expectOne((candidate) => candidate.url.endsWith('/transactions'));
+    expect(first.request.params.has('authorizationNumber')).toBe(false);
     expect(first.request.params.get('transactionDate')).toBe(context.businessDate);
     expect(first.request.params.get('offset')).toBe('0');
     first.flush({ items: [row], totalFilteredRecords: 26, offset: 0, limit: 25 });
@@ -110,6 +123,13 @@ describe('TransactionReversalComponent', () => {
     component.select(row);
     http.expectOne('/v2/base-teller/transaction-reversals/SOURCE%3A7').flush(detail);
     expect(component.canPreview()).toBe(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[type=password]').getAttribute('aria-describedby')).toContain(
+      'reversal-authorization-guidance'
+    );
+    expect(fixture.nativeElement.querySelector('#reversal-authorization-guidance').textContent).toContain(
+      'transactionReversal.authorizationGuidance'
+    );
     component.form.controls.authorizationNumber.setValue('supervisor-issued');
     expect(component.canPreview()).toBe(false);
     component.quantities.get('one')?.setValue(1);
@@ -261,16 +281,26 @@ describe('TransactionReversalComponent', () => {
     component.confirm();
     const firstSubmission = http.expectOne('/v2/base-teller/transaction-reversals');
     expect(firstSubmission.request.body.idempotencyKey).toBe(key);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const quantity: HTMLInputElement = fixture.nativeElement.querySelector('input[type="number"]');
+    expect(quantity.readOnly).toBe(true);
     firstSubmission.flush({}, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+    expect(quantity.readOnly).toBe(true);
 
+    expect(component.form.controls.authorizationNumber.value).toBe('');
+    expect(component.recovery).toEqual(expect.objectContaining({ idempotencyKey: key }));
+    expect(component.recovery).not.toHaveProperty('authorizationNumber');
     component.showPreview();
-    const retryPreview = http.expectOne('/v2/base-teller/transaction-reversals/preview');
-    expect(retryPreview.request.body.idempotencyKey).toBe(key);
-    retryPreview.flush(preview);
-    dialog.closeAll();
-    component.confirm();
+    http.expectNone('/v2/base-teller/transaction-reversals/preview');
+    component.retry();
+    http.expectNone('/v2/base-teller/transaction-reversals');
+    component.form.controls.authorizationNumber.setValue('supervisor-issued');
+    component.retry();
+    component.retry();
     const retrySubmission = http.expectOne('/v2/base-teller/transaction-reversals');
-    expect(retrySubmission.request.body.idempotencyKey).toBe(key);
+    expect(retrySubmission.request.body).toEqual(firstSubmission.request.body);
     retrySubmission.flush({
       id: 10,
       historyId: 'TRANSACTION_REVERSAL:10',
@@ -355,5 +385,51 @@ describe('TransactionReversalComponent', () => {
       );
     expect(component.error).toBe('transactionReversal.errors.insufficientCash');
     expect(component.detail?.eligibility.reversible).toBe(true);
+  });
+  it('keeps supervisor review independent of the cashier assignment and create capability', () => {
+    component.context = { ...context, canCreate: false, canAuthorize: true, cashiers: [] };
+    component.openAuthorization();
+    expect(dialog.openDialogs).toHaveLength(0);
+    permissions = [
+      'READ_BASE_TELLER_TRANSACTION_HISTORY',
+      'READ_USER'
+    ];
+    component.openAuthorization();
+    expect(dialog.openDialogs[0].componentInstance).toBeInstanceOf(TransactionReversalAuthorizationDialogComponent);
+    http.expectNone('/v2/base-teller/transaction-reversals/authorizations');
+    component.select(row);
+    http.expectNone('/v2/base-teller/transaction-reversals/SOURCE%3A7');
+    expect(component.canPreview()).toBe(false);
+  });
+
+  it('distinguishes a cashier-assignment error from an actual permission failure', () => {
+    component.search();
+    http
+      .expectOne((request) => request.url.endsWith('/transactions'))
+      .flush(
+        { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.transaction.reversal.cashier.required' }] },
+        { status: 403, statusText: 'Forbidden' }
+      );
+    expect(component.error).toBe('transactionReversal.errors.cashierRequired');
+    expect(component.canConfigureCashiers).toBe(false);
+    permissions = ['READ_TELLER'];
+    expect(component.canConfigureCashiers).toBe(true);
+    component.search();
+    http
+      .expectOne((request) => request.url.endsWith('/transactions'))
+      .flush({ userMessageGlobalisationCode: 'error.msg.not.authorized' }, { status: 403, statusText: 'Forbidden' });
+    expect(component.error).toBe('transactionReversal.errors.forbidden');
+  });
+
+  it('clears the cashier token on date change and logout', () => {
+    component.select(row);
+    http.expectOne('/v2/base-teller/transaction-reversals/SOURCE%3A7').flush(detail);
+    component.form.controls.authorizationNumber.setValue('issued-for-first-selection');
+    component.form.controls.transactionDate.setValue('2026-10-13');
+    expect(component.form.controls.authorizationNumber.value).toBe('');
+    expect(component.detail).toBeUndefined();
+    component.form.controls.authorizationNumber.setValue('issued-for-second-selection');
+    session.next(false);
+    expect(component.form.controls.authorizationNumber.value).toBe('');
   });
 });

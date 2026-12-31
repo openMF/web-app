@@ -127,6 +127,7 @@
                 <td>
                   @if (groupViewData.collectionMeetingCalendar?.nextTenRecurringDates?.length) {
                     {{ groupViewData.collectionMeetingCalendar.nextTenRecurringDates[0] | dateFormat }}
+                    {{ groupViewData.collectionMeetingCalendar.meetingTime | slice: 0 : 5 }}
                     @if (editMeeting) {
                       <button
                         mat-icon-button
@@ -148,8 +149,8 @@
                   <b>{{ 'labels.inputs.Meeting Frequency' | translate }}</b>
                 </td>
                 <td>
-                  @if (groupViewData.collectionMeetingCalendar?.frequency?.value) {
-                    {{ groupViewData.collectionMeetingCalendar.frequency.value | lowercase }}
+                  @if (groupViewData.collectionMeetingCalendar | meetingRule; as rule) {
+                    {{ rule }}
                   } @else {
                     {{ 'labels.inputs.N/A' | translate }}
                   }
@@ -215,6 +216,20 @@
         [routerLink]="['savings-accounts', 'create']"
       >
         {{ 'labels.buttons.Group Saving Application' | translate }}
+      </button>
+      <button
+        mat-menu-item
+        *mifosxHasPermission="'CREATE_FIXEDDEPOSITACCOUNT'"
+        [routerLink]="['fixed-deposits-accounts', 'create']"
+      >
+        {{ 'labels.buttons.New Fixed Deposits Account' | translate }}
+      </button>
+      <button
+        mat-menu-item
+        *mifosxHasPermission="'CREATE_RECURRINGDEPOSITACCOUNT'"
+        [routerLink]="['recurring-deposits-accounts', 'create-recurring-deposits-account']"
+      >
+        {{ 'labels.buttons.New Recurring Deposit Account' | translate }}
       </button>
       <button mat-menu-item *mifosxHasPermission="'CREATE_LOAN'" [routerLink]="['loans-accounts', 'create']">
         {{ 'labels.buttons.Group Loan Application' | translate }}

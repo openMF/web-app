@@ -1,0 +1,93 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metric {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.range-total {
+  color: var(--origination-muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.scale {
+  position: relative;
+  height: 48px;
+  margin: 16px 8px 8px;
+}
+
+.scale-track {
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 8px;
+}
+
+.scale-band {
+  position: absolute;
+  top: 0;
+  height: 8px;
+  border-inline: 1px solid var(--origination-surface);
+  background: var(--status-color);
+}
+
+/* The outline marks the possible range without relying on the band colours. */
+.scale-range {
+  position: absolute;
+  top: -4px;
+  box-sizing: border-box;
+  height: 16px;
+  min-width: 4px;
+  border: 2px solid var(--origination-ink);
+  border-radius: 8px;
+}
+
+.scale-mark {
+  position: absolute;
+  top: 24px;
+  color: var(--origination-muted);
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.depends-on {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+
+.scenarios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenarios li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--origination-border);
+}
+
+.scenarios .note {
+  display: block;
+  margin: 0;
+}

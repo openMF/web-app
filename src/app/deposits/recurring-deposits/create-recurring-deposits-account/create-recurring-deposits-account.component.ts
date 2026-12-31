@@ -20,11 +20,13 @@ import { RecurringDepositsAccountTermsStepComponent } from '../recurring-deposit
 import { RecurringDepositsAccountSettingsStepComponent } from '../recurring-deposits-account-stepper/recurring-deposits-account-settings-step/recurring-deposits-account-settings-step.component';
 import { RecurringDepositsAccountChargesStepComponent } from '../recurring-deposits-account-stepper/recurring-deposits-account-charges-step/recurring-deposits-account-charges-step.component';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerPayload } from 'app/deposits/deposit-owner';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RecurringDepositsAccountInterestRateChartStepComponent } from '../recurring-deposits-account-stepper/recurring-deposits-account-interest-rate-chart-step/recurring-deposits-account-interest-rate-chart-step.component';
 import { RecurringDepositsAccountPreviewStepComponent } from '../recurring-deposits-account-stepper/recurring-deposits-account-preview-step/recurring-deposits-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create new recurring deposit account
@@ -50,6 +52,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateRecurringDepositsAccountComponent {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dateUtils = inject(Dates);
@@ -111,6 +114,9 @@ export class CreateRecurringDepositsAccountComponent {
   get recurringDepositAccountFormValid() {
     return (
       this.recurringDepositAccountDetailsForm.valid &&
+      // The settings belong to the selected product only after its template is loaded
+      this.recurringDepositsAccountProductTemplate?.depositProductId ===
+        this.recurringDepositAccountDetailsForm.value.productId &&
       this.recurringDepositAccountTermsForm.valid &&
       this.recurringDepositAccountSettingsForm.valid &&
       (!this.recurringDepositAccountInterestRateChartForm || this.recurringDepositAccountInterestRateChartForm.valid)
@@ -148,7 +154,7 @@ export class CreateRecurringDepositsAccountComponent {
     const monthDayFormat = 'dd MMMM';
     const recurringDepositAccount = {
       ...this.recurringDepositAccount,
-      clientId: this.recurringDepositsAccountTemplate.clientId,
+      ...depositOwnerPayload(this.recurringDepositsAccountTemplate),
       charges: this.recurringDepositAccount.charges.map((charge: any) => ({
         chargeId: charge.id,
         amount: charge.amount,
@@ -156,9 +162,6 @@ export class CreateRecurringDepositsAccountComponent {
         feeOnMonthDay: this.dateUtils.formatMonthDay(charge.feeOnMonthDay, monthDayFormat, dateFormat),
         feeInterval: charge.feeInterval
       })),
-      isCalendarInherited: this.recurringDepositAccount.recurringDepositAccount
-        ? this.recurringDepositAccount.recurringDepositAccount
-        : false,
       submittedOnDate: this.dateUtils.formatDate(this.recurringDepositAccount.submittedOnDate, dateFormat),
       expectedFirstDepositOnDate: this.dateUtils.formatDate(
         this.recurringDepositAccount.expectedFirstDepositOnDate,
@@ -170,6 +173,9 @@ export class CreateRecurringDepositsAccountComponent {
     };
 
     this.recurringDepositsService.createRecurringDepositAccount(recurringDepositAccount).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',

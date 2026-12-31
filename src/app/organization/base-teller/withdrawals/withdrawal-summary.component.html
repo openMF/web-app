@@ -6,6 +6,14 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
 <div class="withdrawal-summary">
   <div class="amount-banner">
     <div>
@@ -56,6 +64,18 @@
       <div>
         <dt>{{ 'withdrawal.reference' | translate }}</dt>
         <dd>{{ record.reference }}</dd>
+      </div>
+    }
+    @if (record.savingsTransactionId) {
+      <div>
+        <dt>{{ 'withdrawal.savingsTransactionId' | translate }}</dt>
+        <dd>{{ record.savingsTransactionId }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'eod.cashier' | translate }}</dt>
+        <dd>
+          {{ record.cashier.cashierName }}<small>{{ record.cashier.officeName }}</small>
+        </dd>
       </div>
     }
     @if (record.completedAt) {

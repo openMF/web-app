@@ -97,6 +97,34 @@ describe('CreateGroupComponent', () => {
       expect(groupsService.getStaff).toHaveBeenCalledWith(1);
     });
 
+    it('should clear the staff and clients when the office changes', () => {
+      component.groupForm.controls['officeId'].setValue(1);
+      component.groupForm.controls['staffId'].setValue(5);
+      component.clientMembers = [{ id: 90, displayName: 'John' }];
+      component.clientsData = [{ id: 90, displayName: 'John' }];
+      component.clientChoice.setValue({ id: 90, displayName: 'John' }, { emitEvent: false });
+      groupsService.getStaff.mockReturnValueOnce(new Subject<any>());
+
+      component.groupForm.controls['officeId'].setValue(2);
+
+      expect(component.groupForm.controls['staffId'].value).toBe('');
+      expect(component.staffData).toBeUndefined();
+      expect(component.clientMembers).toEqual([]);
+      expect(component.clientsData).toEqual([]);
+      expect(component.clientChoice.value).toBe('');
+    });
+
+    it('should ignore a staff list that arrives late for the previous office', () => {
+      const first$ = new Subject<any>();
+      groupsService.getStaff.mockReturnValueOnce(first$);
+      component.groupForm.controls['officeId'].setValue(1);
+      component.groupForm.controls['officeId'].setValue(2);
+
+      first$.next({ staffOptions: [{ id: 5, displayName: 'Staff, Old' }] });
+
+      expect(component.staffData).toEqual([]);
+    });
+
     it('should cancel back to the groups list', () => {
       expect(component.cancelRoute).toEqual(['../']);
     });

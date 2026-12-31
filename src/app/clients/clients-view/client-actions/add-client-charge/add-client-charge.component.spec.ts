@@ -8,7 +8,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of, Subject, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { AddClientChargeComponent } from './add-client-charge.component';
 import { ClientsService } from 'app/clients/clients.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -51,10 +51,11 @@ describe('AddClientChargeComponent', () => {
     } as any;
 
     dates = {
-      formatDate: jest.fn(() => '20 March 2026')
+      // Only a date picked in the form can be formatted; text means it was formatted before.
+      formatDate: jest.fn((date: unknown) => (date instanceof Date ? '20 March 2026' : 'formatted twice'))
     } as any;
 
-    notifier = { notifyAndNavigate: jest.fn() } as any;
+    notifier = { notifyAndNavigate: jest.fn(), notify: jest.fn() } as any;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -98,7 +99,8 @@ describe('AddClientChargeComponent', () => {
 
     expect(notifier.notifyAndNavigate).toHaveBeenCalledWith(
       'clients.actions.addCharge.success',
-      TestBed.inject(ActivatedRoute)
+      TestBed.inject(ActivatedRoute),
+      expect.anything()
     );
   });
 
@@ -144,5 +146,123 @@ describe('AddClientChargeComponent', () => {
 
     expect(clientsService.getChargeAndTemplate).toHaveBeenCalledTimes(2);
     expect(component.clientChargeForm.controls.amount.value).toBe(100);
+  });
+
+  describe('Submit', () => {
+    const submitButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+
+    const amountInput = (): HTMLInputElement | null =>
+      fixture.nativeElement.querySelector('input[formControlName="amount"]');
+
+    /** Picks another charge, with its details still on their way (or failing). */
+    const pickOtherCharge = (details: Observable<any>) => {
+      clientsService.getChargeAndTemplate.mockReturnValueOnce(details);
+      component.clientChargeForm.controls.chargeId.setValue(2);
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      component.clientChargeForm.patchValue({ chargeId: 1 });
+      component.clientChargeForm.patchValue({ dueDate: new Date(2026, 2, 20) });
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    });
+
+    it('waits for the details of a newly picked charge before it can be submitted', () => {
+      const details = new Subject<any>();
+      pickOtherCharge(details);
+
+      // The first charge's amount is not sent with the second charge.
+      submitButton().click();
+      component.submit();
+      expect(clientsService.createClientCharge).not.toHaveBeenCalled();
+      expect(submitButton().disabled).toBe(true);
+      expect(amountInput()).toBeNull();
+
+      details.next({
+        chargeTimeType: { id: 2, value: 'Specified due date' },
+        chargeCalculationType: { id: 1 },
+        amount: 250,
+        feeInterval: null
+      });
+      fixture.detectChanges();
+      expect(amountInput().value).toBe('250');
+      submitButton().click();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(1);
+      expect(clientsService.createClientCharge).toHaveBeenCalledWith(
+        clientId,
+        expect.objectContaining({ chargeId: 2, amount: 250, dueDate: '20 March 2026' })
+      );
+    });
+
+    it('does not submit a newly picked charge whose details failed to load', () => {
+      pickOtherCharge(throwError(() => new Error('API error')));
+
+      submitButton().click();
+      component.submit();
+      expect(clientsService.createClientCharge).not.toHaveBeenCalled();
+      expect(submitButton().disabled).toBe(true);
+      expect(amountInput()).toBeNull();
+    });
+
+    it('adds the charge once when Submit is clicked again before Fineract answers', () => {
+      const added = new Subject<any>();
+      clientsService.createClientCharge.mockReturnValue(added as any);
+
+      submitButton().click();
+      submitButton().click();
+      fixture.detectChanges();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(1);
+      expect(submitButton().disabled).toBe(true);
+
+      added.next({});
+
+      expect(notifier.notifyAndNavigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the user submit the same charge again after Fineract refuses it', () => {
+      const refused = new Subject<any>();
+      clientsService.createClientCharge.mockReturnValueOnce(refused as any);
+
+      submitButton().click();
+      refused.error(new Error('Refused'));
+      fixture.detectChanges();
+      expect(submitButton().disabled).toBe(false);
+
+      submitButton().click();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(2);
+      const [
+        first,
+        second
+      ] = clientsService.createClientCharge.mock.calls.map(
+        ([
+          ,
+          charge
+        ]) => charge
+      );
+      expect(second).toEqual(first);
+      expect(second.dueDate).toBe('20 March 2026');
+      expect(notifier.notify).toHaveBeenCalledWith('clients.actions.addCharge.failure');
+    });
+
+    it('keeps Submit usable when the charge details have not loaded yet', () => {
+      const details = component.chargeDetails;
+      // The charge template request failed, so the details are missing and nothing can be sent yet.
+      component.chargeDetails = undefined;
+
+      component.submit();
+      expect(clientsService.createClientCharge).not.toHaveBeenCalled();
+      expect(component.isSubmitting).toBe(false);
+
+      component.chargeDetails = details;
+      submitButton().click();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(1);
+    });
   });
 });

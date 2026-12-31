@@ -1,0 +1,295 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+
+  --credit-policy-success: var(--mdc-theme-success, #2e7d32);
+  --credit-policy-warning: var(--mdc-theme-warning, #8a5300);
+  --credit-policy-error: var(--mat-sys-error, #b3261e);
+}
+
+:host-context(.dark-theme) {
+  --credit-policy-success: var(--mdc-theme-success, #81c784);
+  --credit-policy-warning: var(--mdc-theme-warning, #ffb74d);
+  --credit-policy-error: var(--mat-sys-error, #f2b8b5);
+}
+
+.credit-policy {
+  padding-block: 16px;
+}
+
+section,
+.native-product,
+.publication,
+.history {
+  margin-block: 16px;
+}
+
+h2,
+h3,
+h4 {
+  margin-block: 16px 8px;
+}
+
+p,
+li,
+dd {
+  overflow-wrap: anywhere;
+}
+
+.policy-grid,
+.status-grid,
+.grace-grid {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fractional tracks keep the grid fluid. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 8px 16px;
+  margin-block: 8px 16px;
+}
+
+.policy-grid mat-form-field,
+.grace-policy mat-form-field {
+  width: 100%;
+}
+
+.status-grid {
+  margin: 0 0 16px;
+
+  dt {
+    font-weight: 500;
+    color: var(--mat-sys-on-surface-variant, inherit);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.grace-policy {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--mat-sys-outline-variant, currentcolor);
+  border-radius: 8px;
+
+  legend {
+    padding-inline: 8px;
+    font-weight: 500;
+  }
+}
+
+.readonly-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 8px;
+
+  .readonly-label {
+    font-weight: 500;
+    color: var(--mat-sys-on-surface-variant, inherit);
+  }
+
+  small {
+    color: var(--mat-sys-on-surface-variant, inherit);
+  }
+}
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-block: 8px;
+}
+
+.described-option small {
+  display: block;
+  color: var(--mat-sys-on-surface-variant, inherit);
+}
+
+.section-note,
+.empty-state {
+  color: var(--mat-sys-on-surface-variant, inherit);
+}
+
+.field-issue,
+.issue-count {
+  color: var(--credit-policy-error);
+}
+
+.notice {
+  padding: 16px;
+  margin-block: 16px;
+  border-radius: 8px;
+  border-inline-start: 4px solid var(--mat-sys-outline, currentcolor);
+  background: var(--mat-sys-surface-container, transparent);
+  color: var(--mat-sys-on-surface, inherit);
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.notice--error {
+  border-inline-start-color: var(--credit-policy-error);
+}
+
+.notice--warning {
+  border-inline-start-color: var(--credit-policy-warning);
+}
+
+.notice--success {
+  border-inline-start-color: var(--credit-policy-success);
+}
+
+.notice--info {
+  border-inline-start-color: var(--mat-sys-primary, currentcolor);
+}
+
+.catalog-name + .catalog-name::before {
+  content: ', ';
+}
+
+.state-ok {
+  color: var(--credit-policy-success);
+}
+
+.state-warning {
+  color: var(--credit-policy-warning);
+}
+
+.state-blocked {
+  color: var(--credit-policy-error);
+}
+
+.status-chip,
+.field-chip {
+  display: inline-block;
+  padding: 0 8px;
+  margin-inline-end: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--mat-sys-outline-variant, currentcolor);
+  line-height: 24px;
+}
+
+.status-chip[data-status='EFFECTIVE'] {
+  color: var(--credit-policy-success);
+  border-color: currentcolor;
+}
+
+.status-chip[data-status='SCHEDULED'],
+.status-chip[data-status='DRAFT'] {
+  color: var(--credit-policy-warning);
+  border-color: currentcolor;
+}
+
+.blocker-list,
+.audit-list,
+.restrictions {
+  padding-inline-start: 16px;
+
+  li {
+    margin-block: 8px;
+  }
+}
+
+.blocker,
+.audit-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.blocker--configuration strong {
+  color: var(--credit-policy-error);
+}
+
+.blocker--execution strong {
+  color: var(--credit-policy-warning);
+}
+
+.blocker-section,
+.blocker-detail {
+  color: var(--mat-sys-on-surface-variant, inherit);
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-block: 16px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.policy-table {
+  width: 100%;
+
+  th,
+  td {
+    padding: 8px;
+    vertical-align: top;
+  }
+
+  td mat-form-field {
+    min-width: 10rem;
+    width: 100%;
+  }
+}
+
+.version-detail {
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant, currentcolor);
+  border-radius: 8px;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 48rem) {
+  .policy-table {
+    display: block;
+
+    tr.mat-mdc-header-row {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      height: auto;
+    }
+
+    tr {
+      padding-block: 8px;
+      border-block-end: 1px solid var(--mat-sys-outline-variant, currentcolor);
+    }
+
+    /* Form fields carry their own label; only read-only cells need the column heading. */
+    td:not(:has(mat-form-field))::before {
+      content: attr(data-label);
+      display: block;
+      font-weight: 500;
+    }
+  }
+
+  .editor-actions > button,
+  .editor-actions > a,
+  .editor-actions > mat-form-field {
+    width: 100%;
+  }
+}

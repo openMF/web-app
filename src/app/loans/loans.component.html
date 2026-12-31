@@ -17,6 +17,8 @@
           type="text"
           #searchInput
           placeholder="{{ 'labels.text.SearchByLoan' | translate }}"
+          [attr.aria-invalid]="searchTooLong ? 'true' : null"
+          [attr.aria-describedby]="searchTooShort || searchTooLong ? 'loan-search-hint' : null"
           (input)="onSearchInput(searchInput.value)"
         />
         @if (searchInput.value) {
@@ -32,7 +34,17 @@
         }
       </mat-form-field>
 
-      @if (hasResults) {
+      @if (searchTooShort || searchTooLong) {
+        <span id="loan-search-hint" class="search-hint" role="status">
+          @if (searchTooLong) {
+            {{ 'errors.validation.maxLength' | translate: { requiredLength: maxSearchLength } }}
+          } @else {
+            {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+          }
+        </span>
+      }
+
+      @if (hasResults && dataComplete) {
         <span class="count-badge">
           <strong>{{ totalRows | number }}</strong>
           {{ 'labels.menus.Loans' | translate | lowercase }}
@@ -41,6 +53,21 @@
 
       <div class="toolbar-spacer"></div>
 
+      <!-- ── Payoff calculator ───────────────────────────────────── -->
+      <a
+        class="cog-btn"
+        *mifosxHasPermission="'READ_LOAN'"
+        [routerLink]="['/loans', 'payoff-calculator']"
+        [attr.aria-label]="'labels.payoffCalculator.title' | translate"
+        [attr.title]="'labels.payoffCalculator.title' | translate"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+          <path d="M8 6h8"></path>
+          <path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"></path>
+        </svg>
+      </a>
+
       <!-- ── Export ──────────────────────────────────────────────── -->
       <button
         type="button"
@@ -48,11 +75,7 @@
         [disabled]="exporting || !canExport"
         (click)="exportToXlsx()"
         [attr.aria-label]="'labels.buttons.Export' | translate"
-        title="{{
-          isLoading || dtLoading.size > 0
-            ? ('labels.text.Loading data' | translate)
-            : ('labels.buttons.Export' | translate)
-        }}"
+        [attr.title]="'labels.buttons.Export' | translate"
       >
         @if (exporting) {
           <span class="spin"></span>
@@ -64,6 +87,10 @@
           </svg>
         }
       </button>
+
+      @if (exporting) {
+        <button mat-button type="button" (click)="cancelExport()">{{ 'labels.buttons.Cancel' | translate }}</button>
+      }
 
       <!-- ── Column configuration ───────────────────────────────── -->
       <div class="col-config">
@@ -134,6 +161,11 @@
               }
 
               <div class="col-group-title">{{ 'labels.text.Data Tables' | translate }}</div>
+              @if (datatableLimitReached) {
+                <div class="col-note" role="status">
+                  {{ 'recordListing.datatableLimit' | translate: { count: maxDatatables } }}
+                </div>
+              }
               @if (dtTablesLoading) {
                 <div class="col-note"><span class="spin"></span></div>
               } @else if (dtTablesError) {
@@ -142,20 +174,13 @@
                 <div class="col-note">{{ 'labels.text.No data tables' | translate }}</div>
               } @else {
                 @for (table of dtTables; track table.name) {
-                  <div class="col-table-name">
-                    {{ table.label }}
-                    @if (dtLoading.has(table.name)) {
-                      <span class="spin"></span>
-                    }
-                    @if (dtFailed.has(table.name)) {
-                      <span class="dt-error" title="{{ 'labels.text.Failed to load' | translate }}">!</span>
-                    }
-                  </div>
+                  <div class="col-table-name">{{ table.label }}</div>
                   @for (col of table.columns; track col.name) {
                     <label class="col-option">
                       <input
                         type="checkbox"
                         [checked]="isColumnVisible(dtColumnId(table.name, col.name))"
+                        [disabled]="!isColumnVisible(dtColumnId(table.name, col.name)) && !canUseDatatable(table.name)"
                         (change)="toggleColumn(dtColumnId(table.name, col.name))"
                       />
                       <span>{{ col.label }}</span>
@@ -169,12 +194,29 @@
       </div>
     </div>
 
-    @if (isLoading) {
+    @if (exporting) {
+      <p role="status">
+        {{ 'recordListing.exporting' | translate }} {{ exportedRows | number }} / {{ totalRows | number }}
+      </p>
+    } @else if (exportError) {
+      <p role="alert">{{ 'recordListing.exportFailed' | translate }}</p>
+    }
+
+    @if (loadError) {
+      <div role="alert">
+        @if (hasResults) {
+          {{ 'recordListing.incomplete' | translate }}
+        } @else {
+          {{ 'labels.text.Failed to load' | translate }}
+        }
+        <button mat-button type="button" (click)="retryLoans()">{{ 'labels.buttons.Retry' | translate }}</button>
+      </div>
+    } @else if (pageLoading && !hasResults) {
       <mifosx-page-loader [message]="'labels.inputs.Loading loans' | translate"></mifosx-page-loader>
     }
 
     <!-- ── List ───────────────────────────────────────────────── -->
-    <div [hidden]="!hasResults || isLoading" class="list">
+    <div [hidden]="!hasResults" class="list">
       <!--
       A second horizontal scrollbar synced with the real one below, so it's reachable
       right by the header instead of only after however many rows are on the page.
@@ -230,9 +272,10 @@
                   </div>
                 }
                 @case ('status') {
-                  <span class="status-pill" [ngClass]="loan._severity" [title]="loan.status?.value">
+                  @let statusKey = loan.status | statusLabel: 'loan';
+                  <span class="status-pill" [ngClass]="loan._severity" [title]="statusKey | translate">
                     <span class="dot"></span>
-                    <span class="label">{{ loan.status?.value }}</span>
+                    <span class="label">{{ statusKey | translate }}</span>
                   </span>
                 }
                 @case ('accountNo') {
@@ -261,8 +304,10 @@
         <span>
           {{ 'labels.text.Showing' | translate }}
           <strong>{{ rangeStart() | number }}–{{ rangeEnd() | number }}</strong>
-          {{ 'labels.text.of' | translate }}
-          <strong>{{ totalRows | number }}</strong>
+          @if (dataComplete) {
+            {{ 'labels.text.of' | translate }}
+            <strong>{{ totalRows | number }}</strong>
+          }
         </span>
         <div class="pager">
           <mat-form-field class="page-size-field" subscriptSizing="dynamic">
@@ -274,8 +319,10 @@
             </mat-select>
           </mat-form-field>
           <span class="page-info">
-            {{ 'labels.text.Page' | translate }} {{ currentPage + 1 }} {{ 'labels.text.of' | translate }}
-            {{ totalPages() }}
+            {{ 'labels.text.Page' | translate }} {{ currentPage + 1 }}
+            @if (dataComplete) {
+              {{ 'labels.text.of' | translate }} {{ totalPages() }}
+            }
           </span>
           <div class="page-nav">
             <button
@@ -296,7 +343,7 @@
             </button>
             <button
               class="page-btn"
-              [disabled]="currentPage >= totalPages() - 1"
+              [disabled]="pageLoading || !hasNextPage"
               (click)="goToPage(currentPage + 1)"
               [attr.aria-label]="'labels.buttons.Next page' | translate"
             >
@@ -304,8 +351,8 @@
             </button>
             <button
               class="page-btn"
-              [disabled]="currentPage >= totalPages() - 1"
-              (click)="goToPage(totalPages() - 1)"
+              [disabled]="pageLoading || !hasNextPage"
+              (click)="goToLastPage()"
               [attr.aria-label]="'labels.buttons.Last page' | translate"
             >
               »
@@ -316,7 +363,15 @@
     </div>
 
     <!-- ── Empty state ────────────────────────────────────────── -->
-    <div [hidden]="hasResults || isLoading" class="empty-state">
+    <div [hidden]="!awaitingQuery" class="query-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <h4>{{ 'labels.text.Search or set a filter to see loans' | translate }}</h4>
+    </div>
+
+    <div [hidden]="hasResults || pageLoading || loadError || !dataComplete || awaitingQuery" class="empty-state">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
@@ -393,15 +448,28 @@
 
           @switch (filter.type) {
             @case ('text') {
+              @let invalidText = invalidFilterText(filter);
+              @let textErrorId = 'loan-filter-text-error-' + filter.uid;
               <input
                 type="text"
                 class="filter-input"
                 #textInput
                 (input)="updateFilterText(filter, textInput.value)"
                 placeholder="{{ 'labels.text.Contains' | translate }}"
+                [attr.aria-invalid]="invalidText ? 'true' : null"
+                [attr.aria-describedby]="invalidText ? textErrorId : null"
               />
+              @if (invalidText) {
+                <div [id]="textErrorId" class="col-note error" role="status">
+                  {{ 'errors.validation.maxLength' | translate: { requiredLength: maxSearchLength } }}
+                </div>
+              }
             }
             @case ('number') {
+              @let invalidRange = invalidNumberRange(filter);
+              @let unsupportedBound =
+                unsupportedNumberBound(filter.numberMin) || unsupportedNumberBound(filter.numberMax);
+              @let rangeErrorId = 'loan-filter-range-error-' + filter.uid;
               <div class="range-row">
                 <input
                   type="number"
@@ -409,6 +477,8 @@
                   #minInput
                   (input)="updateFilterNumber(filter, 'min', minInput.value)"
                   placeholder="{{ 'labels.text.Min' | translate }}"
+                  [attr.aria-invalid]="invalidRange ? 'true' : null"
+                  [attr.aria-describedby]="invalidRange ? rangeErrorId : null"
                 />
                 <span class="range-sep">–</span>
                 <input
@@ -417,16 +487,31 @@
                   #maxInput
                   (input)="updateFilterNumber(filter, 'max', maxInput.value)"
                   placeholder="{{ 'labels.text.Max' | translate }}"
+                  [attr.aria-invalid]="invalidRange ? 'true' : null"
+                  [attr.aria-describedby]="invalidRange ? rangeErrorId : null"
                 />
               </div>
+              @if (invalidRange) {
+                <div [id]="rangeErrorId" class="col-note error" role="status">
+                  @if (unsupportedBound) {
+                    {{ 'recordListing.unsupportedNumberBound' | translate }}
+                  } @else {
+                    {{ 'recordListing.invalidNumberRange' | translate }}
+                  }
+                </div>
+              }
             }
             @case ('date') {
+              @let invalidDates = invalidDateRange(filter);
+              @let dateErrorId = 'loan-filter-date-error-' + filter.uid;
               <div class="range-row">
                 <input
                   type="date"
                   class="filter-input"
                   #dateFromInput
                   (change)="updateFilterDate(filter, 'from', dateFromInput.value)"
+                  [attr.aria-invalid]="invalidDates ? 'true' : null"
+                  [attr.aria-describedby]="invalidDates ? dateErrorId : null"
                 />
                 <span class="range-sep">–</span>
                 <input
@@ -434,8 +519,15 @@
                   class="filter-input"
                   #dateToInput
                   (change)="updateFilterDate(filter, 'to', dateToInput.value)"
+                  [attr.aria-invalid]="invalidDates ? 'true' : null"
+                  [attr.aria-describedby]="invalidDates ? dateErrorId : null"
                 />
               </div>
+              @if (invalidDates) {
+                <div [id]="dateErrorId" class="col-note error" role="status">
+                  {{ 'recordListing.invalidDateRange' | translate }}
+                </div>
+              }
             }
             @case ('boolean') {
               <mat-form-field class="filter-field-full" subscriptSizing="dynamic">
@@ -501,6 +593,11 @@
             }
 
             <div class="col-group-title">{{ 'labels.text.Data Tables' | translate }}</div>
+            @if (datatableLimitReached) {
+              <div class="col-note" role="status">
+                {{ 'recordListing.datatableLimit' | translate: { count: maxDatatables } }}
+              </div>
+            }
             @if (dtTablesLoading) {
               <div class="col-note"><span class="spin"></span></div>
             } @else if (dtTablesError) {
@@ -516,7 +613,7 @@
                     <button
                       type="button"
                       class="add-filter-option"
-                      [disabled]="isFilterActive(dtColumnId(table.name, col.name))"
+                      [disabled]="isFilterActive(dtColumnId(table.name, col.name)) || !canUseDatatable(table.name)"
                       (click)="addFilter(dtColumnId(table.name, col.name))"
                     >
                       {{ col.label }}

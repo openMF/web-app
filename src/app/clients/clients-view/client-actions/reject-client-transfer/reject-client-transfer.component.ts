@@ -91,8 +91,8 @@ export class RejectClientTransferComponent implements OnInit {
     const data = {
       ...rejectClientTransferFormData
     };
-    this.clientsService.executeClientCommand(this.clientId, 'rejectTransfer', data).subscribe(() => {
-      this.notifier.notifyAndNavigate('clients.actions.rejectTransfer.success', this.route);
+    this.clientsService.executeClientCommand(this.clientId, 'rejectTransfer', data).subscribe((response) => {
+      this.notifier.notifyAndNavigate('clients.actions.rejectTransfer.success', this.route, response);
     });
   }
 }

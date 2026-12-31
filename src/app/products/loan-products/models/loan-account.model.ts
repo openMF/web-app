@@ -9,6 +9,15 @@
 import { LoanTransactionType } from 'app/loans/models/loan-transaction-type.model';
 import { Currency } from 'app/shared/models/general.model';
 
+/** Account transfer a loan transaction is one side of, e.g. a repayment paid from a savings account. */
+export interface LoanTransactionTransfer {
+  id: number;
+  reversed?: boolean;
+  transferAmount?: number;
+  transferDate?: number[];
+  transferDescription?: string;
+}
+
 export interface LoanTransaction {
   id: number;
   loanId: number;
@@ -33,4 +42,6 @@ export interface LoanTransaction {
   loanChargePaidByList: any[];
   numberOfRepayments: number;
   transactionRelations: any[];
+  /** Present when the transaction is one side of an account transfer. */
+  transfer?: LoanTransactionTransfer | null;
 }

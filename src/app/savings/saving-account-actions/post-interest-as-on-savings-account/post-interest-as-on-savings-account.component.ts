@@ -7,7 +7,8 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -16,6 +17,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Post Interest Savings Account Component
@@ -36,6 +38,9 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -45,6 +50,8 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
   postInterestSavingsAccountForm: FormGroup;
   /** Savings Account Id */
   accountId: any;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -83,6 +90,12 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
    * if successful redirects to the saving account.
    */
   submit() {
+    if (this.postInterestSavingsAccountForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const postInterestSavingsAccountFormData = this.postInterestSavingsAccountForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -98,8 +111,19 @@ export class PostInterestAsOnSavingsAccountComponent implements OnInit {
     };
     this.savingsService
       .executeSavingsAccountTransactionsCommand(this.accountId, 'postInterestAsOn', data)
-      .subscribe(() => {
-        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
+          this.router.navigate(['../../transactions'], { relativeTo: this.route });
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
       });
   }
 }

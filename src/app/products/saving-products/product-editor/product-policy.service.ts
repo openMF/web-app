@@ -7,9 +7,9 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import { ProductsService } from 'app/products/products.service';
-import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { readMatrix, readFormula } from './interest-rate.model';
+import { HttpClient, HttpContext, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { readMatrix, readFormula, parseExactJson } from './interest-rate.model';
 import { Observable, map, of, switchMap } from 'rxjs';
 import {
   PolicyAudit,
@@ -19,7 +19,6 @@ import {
   PolicyReview,
   PolicyVersion,
   ProductPolicy,
-  eligibleFee,
   parsePolicyJson,
   serializePolicy
 } from './product-policy.model';
@@ -27,7 +26,6 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ProductPolicyService {
   private http = inject(HttpClient);
-  private products = inject(ProductsService);
   private root = '/savingsproducts/policy';
   private get<T>(path: string): Observable<T> {
     return this.http
@@ -97,8 +95,19 @@ export class ProductPolicyService {
   pending() {
     return this.get<PolicyVersion[]>('/pending');
   }
-  fees() {
-    return this.products.getCharges().pipe(map((charges: PolicyCharge[]) => charges.filter(eligibleFee)));
+  /**
+   * The native catalog, read as text so charge amounts keep their exact decimal value. It bypasses the HTTP cache:
+   * refreshes must see charges created moments earlier, and the text body must not replace JSON entries in the cache.
+   */
+  charges() {
+    const context = new HttpContext().set(BYPASS_HTTP_CACHE, true);
+    return this.http.get('/charges', { responseType: 'text', context }).pipe(
+      map((text) => {
+        const charges = parseExactJson<PolicyCharge[]>(text, ['amount']);
+        if (!Array.isArray(charges)) throw new Error('Invalid charge catalog response');
+        return charges;
+      })
+    );
   }
   save(id: number, revision: number, policy: ProductPolicy) {
     // A preflight never rebases stale input: the same expectedRevision is also checked atomically by BE-02.

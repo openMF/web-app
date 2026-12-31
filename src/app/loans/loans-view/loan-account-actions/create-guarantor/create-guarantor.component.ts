@@ -189,7 +189,8 @@ export class CreateGuarantorComponent extends LoanAccountActionsBaseComponent im
       .subscribe((value: any) => {
         // Once an option is picked the control holds the client object, not the search string.
         if (typeof value === 'string' && value.length >= 2) {
-          this.clientsService.getFilteredClients('displayName', 'ASC', true, value).subscribe((data: any) => {
+          // orphansOnly false: a client who is in a group can be a guarantor too.
+          this.clientsService.getFilteredClients('displayName', 'ASC', false, value).subscribe((data: any) => {
             this.clientsData = data.pageItems;
             this.cdr.markForCheck();
           });
@@ -268,8 +269,8 @@ export class CreateGuarantorComponent extends LoanAccountActionsBaseComponent im
       }
     });
 
-    this.loanService.createNewGuarantor(this.loanId, data).subscribe(() => {
-      this.gotoLoanView('guarantors');
+    this.loanService.createNewGuarantor(this.loanId, data).subscribe((response) => {
+      this.gotoLoanView('guarantors', response);
     });
   }
 }

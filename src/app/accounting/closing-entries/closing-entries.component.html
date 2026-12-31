@@ -6,68 +6,9 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateClosure>
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_GLCLOSURE'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Closure' | translate }}
-    </button>
-  </div>
-</div>
+<mifosx-list-page [config]="config" />
 
-<div #filter class="container layout-row">
-  <mat-form-field class="flex-fill">
-    <mat-label>{{ 'labels.inputs.Office Name' | translate }}</mat-label>
-    <input matInput [formControl]="officeName" [matAutocomplete]="officeNameAutocomplete" />
-  </mat-form-field>
-</div>
-
-<!-- Autocomplete data -->
-<mat-autocomplete autoActiveFirstOption #officeNameAutocomplete="matAutocomplete">
-  @for (office of filteredOfficeData | async; track office) {
-    <mat-option [value]="office.name">
-      {{ office.name }}
-    </mat-option>
-  }
-</mat-autocomplete>
-
-<div class="container">
-  <div #closuresTable class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="officeName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Office' | translate }}</th>
-        <td mat-cell *matCellDef="let glAccountClosure">{{ glAccountClosure.officeName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="closingDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Closure Date' | translate }}</th>
-        <td mat-cell *matCellDef="let glAccountClosure">{{ glAccountClosure.closingDate }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="comments">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Comments' | translate }}</th>
-        <td mat-cell *matCellDef="let glAccountClosure">{{ glAccountClosure.comments }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="createdByUsername">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Created By' | translate }}</th>
-        <td mat-cell *matCellDef="let glAccountClosure">{{ glAccountClosure.createdByUsername }}</td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: displayedColumns"
-        [routerLink]="['view', row.id]"
-        class="select-row"
-      ></tr>
-    </table>
-
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
-  </div>
-</div>
-
-<ng-template #templateButtonCreateClosure let-popover="popover">
+<ng-template #createStep let-popover="popover">
   <h2>{{ 'labels.heading.Create Closure' | translate }}</h2>
   <p class="mw300">{{ 'labels.text.Create new closure' | translate }}</p>
   <div class="layout-row align-end gap-2px responsive-column">
@@ -80,14 +21,14 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+      (click)="popover.close(); showPopover(filterStep, list().toolbar(), 'bottom')"
     >
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
 </ng-template>
 
-<ng-template #templateFilter let-popover="popover">
+<ng-template #filterStep let-popover="popover">
   <h4>{{ 'labels.heading.Search bar to filter closures by office.' | translate }}</h4>
   <div class="layout-row align-end gap-2px responsive-column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
@@ -96,21 +37,17 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateButtonCreateClosure, buttonCreateClosure, 'bottom', true)"
+      (click)="popover.close(); showPopover(createStep, list().createButton(), 'bottom')"
     >
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateClosuresTable, closuresTable, 'top', true)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(tableStep, list().table(), 'top')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
 </ng-template>
 
-<ng-template #templateClosuresTable let-popover="popover">
+<ng-template #tableStep let-popover="popover">
   <h4>
     {{ 'labels.heading.List of closures. To know more click' | translate }}:
     <a [href]="'closingEntries' | documentationLink" target="_blank" rel="noopener noreferrer">{{
@@ -124,7 +61,7 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateFilter, filter, 'bottom', true)"
+      (click)="popover.close(); showPopover(filterStep, list().toolbar(), 'bottom')"
     >
       {{ 'labels.buttons.Back' | translate }}
     </button>

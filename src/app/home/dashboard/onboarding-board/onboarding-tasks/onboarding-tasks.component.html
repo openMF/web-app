@@ -8,15 +8,22 @@
 
 <mat-card class="onboarding-board">
   <mat-card-content>
-    <div class="board-header">
-      <h2>{{ 'labels.heading.Onboarding Board' | translate }}</h2>
-      @if (!loading && !loadError && tasks.length > 0) {
-        <mat-form-field class="search-field">
-          <mat-label>{{ 'labels.text.Filter by name' | translate }}</mat-label>
-          <input matInput [formControl]="searchControl" />
-        </mat-form-field>
-      }
-    </div>
+    @if (!loading && !loadError && tasks.length > 0) {
+      <mat-form-field class="search-field">
+        <mat-label>{{ 'labels.text.Filter by name' | translate }}</mat-label>
+        <input matInput [formControl]="searchControl" />
+      </mat-form-field>
+    }
+
+    @if (partialLoadError) {
+      <div class="state" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ 'labels.text.Failed to load' | translate }}</p>
+        <button mat-stroked-button color="primary" (click)="loadTasks()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    }
 
     @if (loading) {
       <div class="state" role="status">
@@ -42,7 +49,12 @@
         <p>{{ 'labels.inputs.No records match the selected filter' | translate }}</p>
       </div>
     } @else {
-      <div class="table-container">
+      <div
+        class="table-container"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'onboardingPipeline.pendingAccounts' | translate"
+      >
         <table mat-table [dataSource]="filteredTasks">
           <ng-container matColumnDef="type">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Task' | translate }}</th>
@@ -66,49 +78,9 @@
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
             <td mat-cell *matCellDef="let task">{{ task.status }}</td>
           </ng-container>
-          <ng-container matColumnDef="aging">
-            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Aging' | translate }}</th>
-            <td mat-cell *matCellDef="let task">
-              @let agingLabel = task.aging.labelKey | translate;
-              @let agingDescription =
-                task.aging.daysElapsed === null
-                  ? (task.aging.descriptionKey | translate)
-                  : ((task.aging.daysElapsed === 1 ? 'labels.text.Aging day' : 'labels.text.Aging days')
-                    | translate
-                      : {
-                          label: agingLabel,
-                          count: task.aging.daysElapsed
-                        });
-              <span
-                class="aging-indicator"
-                [ngClass]="task.aging.cssClass"
-                [matTooltip]="agingDescription"
-                [attr.aria-label]="agingDescription"
-              >
-                <span class="aging-dot" aria-hidden="true"></span>
-                <span>
-                  @if (task.aging.daysElapsed === null || task.aging.daysElapsed === 0) {
-                    {{ agingLabel }}
-                  } @else {
-                    {{ task.aging.daysElapsed }}
-                    {{ (task.aging.daysElapsed === 1 ? 'labels.inputs.day' : 'labels.inputs.days') | translate }}
-                  }
-                </span>
-              </span>
-            </td>
-          </ng-container>
           <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Action' | translate }}</th>
             <td mat-cell *matCellDef="let task">
-              @if (task.operationsKey) {
-                <a
-                  mat-button
-                  color="primary"
-                  routerLink="/dashboard"
-                  [queryParams]="{ operationsTask: task.operationsKey }"
-                  >{{ 'operations.openTask' | translate }}</a
-                >
-              }
               @if (task.route; as route) {
                 <a mat-button color="primary" [routerLink]="route">{{ 'labels.buttons.View' | translate }}</a>
               } @else {

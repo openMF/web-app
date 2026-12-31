@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  Input,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -33,6 +42,8 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 export class WriteOffPageComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -42,6 +53,8 @@ export class WriteOffPageComponent extends LoanAccountActionsBaseComponent imple
   /** Write Off form. */
   writeOffForm: UntypedFormGroup;
   writeOffReasonOptions: any[] = [];
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   constructor() {
     super();
@@ -72,6 +85,12 @@ export class WriteOffPageComponent extends LoanAccountActionsBaseComponent imple
    * Submits write off form.
    */
   submit() {
+    if (this.writeOffForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const writeOffFormData = this.writeOffForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -88,8 +107,20 @@ export class WriteOffPageComponent extends LoanAccountActionsBaseComponent imple
       locale
     };
     delete data.amount;
-    this.loanService.submitLoanActionButton(this.loanId, data, 'writeoff').subscribe((response: any) => {
-      this.gotoLoanDefaultView();
-    });
+    this.loanService
+      .submitLoanActionButton(this.loanId, data, 'writeoff')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.gotoLoanDefaultView(response);
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

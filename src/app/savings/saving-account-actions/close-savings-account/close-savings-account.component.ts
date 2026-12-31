@@ -20,6 +20,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Close Savings Account Component
@@ -44,6 +45,7 @@ export class CloseSavingsAccountComponent implements OnInit {
   private router = inject(Router);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -158,7 +160,8 @@ export class CloseSavingsAccountComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.savingsService.executeSavingsAccountCommand(this.accountId, 'close', data).subscribe(() => {
+    this.savingsService.executeSavingsAccountCommand(this.accountId, 'close', data).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../transactions'], { relativeTo: this.route });
     });
   }

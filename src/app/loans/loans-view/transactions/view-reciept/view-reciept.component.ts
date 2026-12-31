@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -27,7 +27,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ViewRecieptComponent implements OnInit {
+export class ViewRecieptComponent implements OnInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private sanitizer = inject(DomSanitizer);
   private route = inject(ActivatedRoute);
@@ -36,6 +36,8 @@ export class ViewRecieptComponent implements OnInit {
   pentahoUrl: any;
   /** Transaction Reciept Data */
   transactionRecieptData: any;
+  /** Current object URL created for the PDF blob */
+  private blobUrl: string | null = null;
 
   /**
    * Fetches transaction reciept `resolve`
@@ -49,9 +51,30 @@ export class ViewRecieptComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (!this.transactionRecieptData || !this.transactionRecieptData.body) {
+      return;
+    }
+
     const contentType = this.transactionRecieptData.headers.get('Content-Type');
     const file = new Blob([this.transactionRecieptData.body], { type: contentType });
-    const filecontent = URL.createObjectURL(file);
-    this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
+
+    if (file.size === 0) {
+      return;
+    }
+
+    this.revokeBlobUrl();
+    this.blobUrl = URL.createObjectURL(file);
+    this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.blobUrl);
+  }
+
+  ngOnDestroy() {
+    this.revokeBlobUrl();
+  }
+
+  private revokeBlobUrl() {
+    if (this.blobUrl) {
+      URL.revokeObjectURL(this.blobUrl);
+      this.blobUrl = null;
+    }
   }
 }

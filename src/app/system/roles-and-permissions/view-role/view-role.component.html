@@ -6,200 +6,265 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="layout-row align-end gap-2px responsive-column container m-b-0">
-  <button
-    mat-raised-button
-    color="primary"
-    (click)="editRoles(); backupCheckValues()"
-    [disabled]="rolePermissionService.name === 'Super user'"
-  >
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
-    {{ 'labels.text.Edit Role' | translate }}
-  </button>
-
-  @if (!isRoleEnable(rolePermissionService.disabled)) {
-    <button
-      mat-raised-button
-      color="danger"
-      (click)="disableRolesConfirmation()"
-      [disabled]="rolePermissionService.name === 'Super user'"
-    >
-      <fa-icon icon="lock" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Disable' | translate }} {{ 'labels.inputs.Role' | translate }}
-    </button>
-  }
-
-  @if (isRoleEnable(rolePermissionService.disabled)) {
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="enableRolesConfirmation()"
-      [disabled]="rolePermissionService.name === 'Super user'"
-    >
-      <fa-icon icon="lock-open" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Enable' | translate }} {{ 'labels.inputs.Role' | translate }}
-    </button>
-  }
-
-  <button
-    mat-raised-button
-    color="warn"
-    (click)="deleteRole()"
-    [disabled]="rolePermissionService.name === 'Super user'"
-  >
-    <fa-icon icon="trash" class="m-r-10"></fa-icon>
-    {{ 'labels.buttons.Delete' | translate }} {{ 'labels.inputs.Role' | translate }}
-  </button>
-</div>
-
-<div class="container m-b-0">
-  <mat-card class="mat-elevation-z8 role-details-card">
-    <mat-card-content>
-      <div class="layout-row-wrap">
-        <div class="flex-40 flex-lt-md-50 header">
-          <b>{{ 'labels.inputs.Name' | translate }}:</b>
-        </div>
-
-        <div class="flex-60 flex-lt-md-50">
-          {{ rolePermissionService.name }}
-        </div>
-
-        <div class="flex-40 flex-lt-md-50 header">
-          <b>{{ 'labels.inputs.Role Description' | translate }}:</b>
-        </div>
-
-        <div class="flex-60 flex-lt-md-50">
-          <ng-container
-            *ngIf="
-              getTranslatedRoleDescription(rolePermissionService.description) ===
-              'labels.inputs.This role provides all application permissions'
-            "
-          >
-            {{ 'labels.inputs.This role provides all application permissions' | translate }}
-          </ng-container>
-          <ng-container
-            *ngIf="
-              getTranslatedRoleDescription(rolePermissionService.description) !==
-              'labels.inputs.This role provides all application permissions'
-            "
-          >
-            {{ getTranslatedRoleDescription(rolePermissionService.description) }}
-          </ng-container>
-        </div>
+<div class="container role">
+  <!-- Role details and actions -->
+  <div class="role-card role-summary mat-elevation-z2">
+    <div class="role-summary-main">
+      <div class="role-summary-title">
+        <fa-icon icon="user-shield" class="role-summary-icon"></fa-icon>
+        <h2 class="role-name">{{ role.name }}</h2>
+        <span class="role-status" [class.role-status-disabled]="role.disabled">
+          {{ (role.disabled ? 'labels.inputs.Disabled' : 'labels.inputs.Enabled') | translate }}
+        </span>
       </div>
-    </mat-card-content>
-  </mat-card>
-</div>
+      @if (description) {
+        <p class="role-description">{{ description }}</p>
+      }
+    </div>
 
-<div class="container m-b-24">
-  <mat-card>
-    <div class="permission-toolbar">
-      <div class="permission-toolbar-left">
-        <h3>
-          {{ 'labels.buttons.Permissions' | translate }}: <strong>{{ formatName(previousGrouping) }}</strong>
-          @if (isSearchActive) {
-            <span class="search-count">({{ groupingMatchCounts[previousGrouping] || 0 }})</span>
+    <div class="role-summary-actions">
+      <button mat-stroked-button type="button" [routerLink]="['edit']" [disabled]="isSuperUser">
+        <fa-icon icon="pen" class="m-r-8"></fa-icon>
+        {{ 'labels.buttons.Edit' | translate }}
+      </button>
+      @if (role.disabled) {
+        <button mat-stroked-button type="button" (click)="enableRolesConfirmation()" [disabled]="roleActionsDisabled">
+          <fa-icon icon="lock-open" class="m-r-8"></fa-icon>
+          {{ 'labels.buttons.Enable' | translate }}
+        </button>
+      } @else {
+        <button mat-stroked-button type="button" (click)="disableRolesConfirmation()" [disabled]="roleActionsDisabled">
+          <fa-icon icon="lock" class="m-r-8"></fa-icon>
+          {{ 'labels.buttons.Disable' | translate }}
+        </button>
+      }
+      <button mat-stroked-button color="warn" type="button" (click)="deleteRole()" [disabled]="roleActionsDisabled">
+        <fa-icon icon="trash" class="m-r-8"></fa-icon>
+        {{ 'labels.buttons.Delete' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Permissions of the role -->
+  <div class="role-card permissions mat-elevation-z2" [class.permissions-editing]="editing">
+    <div class="permissions-header">
+      <div class="permissions-heading">
+        <h3 class="permissions-title">{{ 'labels.buttons.Permissions' | translate }}</h3>
+        <span class="permissions-summary" aria-live="polite">
+          {{
+            'labels.text.Permissions granted of total'
+              | translate: { granted: (selected.size | number), total: (totalCount | number) }
+          }}
+        </span>
+      </div>
+
+      <div class="permissions-header-actions">
+        @if (editing) {
+          @if (changedCount) {
+            <span class="permissions-changes" aria-live="polite">
+              {{ 'labels.text.Unsaved permission changes' | translate: { count: changedCount } }}
+            </span>
           }
-        </h3>
-      </div>
-
-      <div class="permission-toolbar-right">
-        @if (!isDisabled && !isSearchActive) {
-          <button mat-raised-button color="primary" (click)="selectAll()">
-            {{ 'labels.buttons.Select All' | translate }}
+          <button mat-button type="button" (click)="cancelEditing()" [disabled]="saving">
+            {{ 'labels.buttons.Cancel' | translate }}
           </button>
-          <button mat-raised-button color="default" (click)="deselectAll()">
-            {{ 'labels.buttons.Deselect All' | translate }}
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="savePermissions()"
+            [disabled]="!changedCount || saving"
+          >
+            <fa-icon icon="save" class="m-r-8"></fa-icon>
+            {{ 'labels.buttons.Save' | translate }}
+          </button>
+        } @else if (!isSuperUser) {
+          <button mat-raised-button color="primary" type="button" (click)="startEditing()">
+            <fa-icon icon="edit" class="m-r-8"></fa-icon>
+            {{ 'labels.buttons.Edit Permissions' | translate }}
           </button>
         }
       </div>
     </div>
 
-    <div class="search-field-container">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>{{ 'labels.inputs.Search Permissions' | translate }}</mat-label>
+    <div class="permissions-progress" aria-hidden="true">
+      <span class="permissions-progress-bar" [style.width.%]="selectedPercent"></span>
+    </div>
+
+    @if (isSuperUser) {
+      <div class="permissions-note">
+        <fa-icon icon="info-circle"></fa-icon>
+        <span>{{ 'labels.text.Super user role cannot be edited' | translate }}</span>
+      </div>
+    } @else if (hasAllFunctions) {
+      <div class="permissions-note">
+        <fa-icon icon="info-circle"></fa-icon>
+        <span>{{ 'labels.text.Role has all functions' | translate }}</span>
+      </div>
+    }
+
+    <!-- Search, filter and bulk actions -->
+    <div class="permissions-toolbar">
+      <mat-form-field class="permissions-search" appearance="outline" subscriptSizing="dynamic">
+        <fa-icon matPrefix icon="search" class="permissions-search-icon"></fa-icon>
         <input
           matInput
-          [value]="searchText"
-          (input)="filterPermissions($any($event.target).value)"
-          autocomplete="off"
+          type="search"
+          [formControl]="searchControl"
+          [placeholder]="'labels.inputs.Search by permission name or code' | translate"
+          [attr.aria-label]="'labels.inputs.Search by permission name or code' | translate"
         />
-        <mat-icon matSuffix class="search-icon">search</mat-icon>
-        @if (searchText) {
-          <button matSuffix mat-icon-button (click)="clearSearch()">
-            <mat-icon>close</mat-icon>
-          </button>
-        }
       </mat-form-field>
+
+      <mat-button-toggle-group
+        class="permissions-filter"
+        [formControl]="statusFilter"
+        hideSingleSelectionIndicator
+        [attr.aria-label]="'labels.inputs.Status' | translate"
+      >
+        <mat-button-toggle value="all">{{ 'labels.inputs.All' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="selected">{{ 'labels.inputs.Granted' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="notSelected">{{ 'labels.inputs.Not granted' | translate }}</mat-button-toggle>
+        @if (editing) {
+          <mat-button-toggle value="changed">
+            {{ 'labels.inputs.Changed' | translate }}
+            @if (changedCount) {
+              <span class="permissions-filter-count">{{ changedCount }}</span>
+            }
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+
+      <div class="permissions-toolbar-actions">
+        @if (editing) {
+          <button
+            mat-button
+            color="primary"
+            type="button"
+            [disabled]="saving || !rows.length || allMatchingSelected"
+            (click)="selectAllMatching()"
+          >
+            {{ 'labels.buttons.Select All' | translate }}
+          </button>
+          <button mat-button type="button" [disabled]="saving || !someMatchingSelected" (click)="clearMatching()">
+            {{ 'labels.buttons.Clear' | translate }}
+          </button>
+          <span class="permissions-divider"></span>
+        }
+        <button mat-button type="button" (click)="expandAll()">
+          {{ 'labels.buttons.Expand All' | translate }}
+        </button>
+        <button mat-button type="button" (click)="collapseAll()">
+          {{ 'labels.buttons.Collapse All' | translate }}
+        </button>
+      </div>
     </div>
 
-    <div class="layout-row permissions-panel">
-      <div class="layout-column flex-30 grouping-list">
-        <mat-list>
-          @for (grouping of groupings; track grouping) {
-            <mat-list-item
-              [ngClass]="selectedItem === grouping ? 'active' : 'inactive'"
-              (click)="showPermissions(grouping)"
-            >
-              <span class="grouping-name">
-                {{ formatName(grouping) }}
-                @if (isSearchActive) {
-                  <span class="match-count-badge">{{ groupingMatchCounts[grouping] || 0 }}</span>
-                }
+    <!-- Permission tree -->
+    <div class="permissions-columns">
+      <span>{{ 'labels.inputs.Permission' | translate }}</span>
+      <span
+        class="permissions-column-heading"
+        [matTooltip]="'labels.text.Allowed permission hint' | translate"
+        matTooltipPosition="above"
+        tabindex="0"
+      >
+        {{ 'labels.inputs.Allowed' | translate }}
+      </span>
+      <span
+        class="permissions-column-heading"
+        [matTooltip]="'labels.text.Checker permission hint' | translate"
+        matTooltipPosition="above"
+        tabindex="0"
+      >
+        {{ 'labels.inputs.Checker' | translate }}
+      </span>
+    </div>
+
+    @if (rows.length) {
+      <cdk-virtual-scroll-viewport class="permissions-viewport" itemSize="48" minBufferPx="480" maxBufferPx="960">
+        <div
+          *cdkVirtualFor="let row of rows; trackBy: trackRow"
+          class="permissions-row"
+          [class.permissions-row-parent]="row.type !== 'permission'"
+          [class.permissions-row-changed]="row.changed"
+        >
+          @for (guide of row.guides; track guide) {
+            <span class="permissions-guide" [style.inset-inline-start.px]="32 + guide * 32"></span>
+          }
+
+          <div class="permissions-name" [style.padding-inline-start.px]="row.level * 32">
+            @if (row.expandable) {
+              <button
+                mat-icon-button
+                type="button"
+                class="permissions-toggle"
+                [attr.aria-expanded]="row.expanded"
+                [attr.aria-label]="
+                  ((row.expanded ? 'labels.buttons.Collapse' : 'labels.buttons.Expand') | translate) + ' ' + row.label
+                "
+                (click)="toggleRow(row)"
+              >
+                <fa-icon
+                  class="mat-icon-rtl-mirror"
+                  [icon]="row.expanded ? 'chevron-down' : 'chevron-right'"
+                  size="xs"
+                ></fa-icon>
+              </button>
+            } @else {
+              <span class="permissions-toggle-spacer"></span>
+            }
+
+            @if (row.type === 'group') {
+              <fa-icon [icon]="row.expanded ? 'folder-open' : 'folder'" class="permissions-icon"></fa-icon>
+            }
+            <span class="permissions-label" [title]="row.label">{{ row.label }}</span>
+            @if (row.code) {
+              <span class="permissions-code" [title]="row.code">{{ row.code }}</span>
+            }
+            @if (row.type !== 'permission') {
+              <span class="permissions-count" [class.permissions-count-full]="row.granted === row.total">
+                {{ row.granted }} / {{ row.total }}
               </span>
-            </mat-list-item>
-          }
-        </mat-list>
+            }
+            @if (row.changed && editing) {
+              <span class="permissions-changed-dot" [title]="'labels.inputs.Changed' | translate"></span>
+            }
+          </div>
+
+          <div class="permissions-cell">
+            @if (row.allow.codes.length) {
+              <mat-checkbox
+                [checked]="row.allow.checked"
+                [indeterminate]="row.allow.partlySelected"
+                [disabled]="!editing || saving"
+                [aria-label]="('labels.inputs.Allowed' | translate) + ': ' + row.label"
+                (change)="toggleColumn(row.allow)"
+              ></mat-checkbox>
+            } @else {
+              <span class="permissions-none" aria-hidden="true">–</span>
+            }
+          </div>
+          <div class="permissions-cell">
+            @if (row.checker.codes.length) {
+              <mat-checkbox
+                [checked]="row.checker.checked"
+                [indeterminate]="row.checker.partlySelected"
+                [disabled]="!editing || saving"
+                [aria-label]="('labels.inputs.Checker' | translate) + ': ' + row.label"
+                (change)="toggleColumn(row.checker)"
+              ></mat-checkbox>
+            } @else {
+              <span class="permissions-none" aria-hidden="true">–</span>
+            }
+          </div>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    } @else {
+      <div class="permissions-empty">
+        <fa-icon icon="search" size="2x"></fa-icon>
+        <p>{{ 'labels.text.No permissions found' | translate }}</p>
       </div>
-
-      <mat-divider [vertical]="true"></mat-divider>
-
-      <div class="flex-70 layout-column list-permission">
-        <form [formGroup]="formGroup" (submit)="submit()">
-          @if (!isSearchActive) {
-            @for (permission of permissions.permissions; track permission) {
-              <div class="display-permissions">
-                <div formArrayName="roster">
-                  <div [formGroupName]="permission.id">
-                    <mat-checkbox name="cp" id="{{ permission.code }}" formControlName="selected">
-                      {{ permissionName(permission.code) }}
-                    </mat-checkbox>
-                  </div>
-                </div>
-              </div>
-            }
-          } @else {
-            @if (filteredGroupPermissions.length === 0) {
-              <div class="no-results">
-                <mat-icon>search_off</mat-icon>
-                <p>{{ 'labels.text.No permissions found' | translate }}</p>
-              </div>
-            }
-            @for (permission of filteredGroupPermissions; track permission) {
-              <div class="display-permissions">
-                <div formArrayName="roster">
-                  <div [formGroupName]="permission.id">
-                    <mat-checkbox name="cp" id="search-{{ permission.code }}" formControlName="selected">
-                      {{ permissionName(permission.code) }}
-                    </mat-checkbox>
-                  </div>
-                </div>
-              </div>
-            }
-          }
-        </form>
-      </div>
-    </div>
-
-    @if (!isDisabled) {
-      <mat-card-actions class="submit-actions">
-        <button type="button" mat-raised-button (click)="cancel(); restoreCheckboxes()">
-          {{ 'labels.buttons.Cancel' | translate }}
-        </button>
-        <button mat-raised-button color="primary" (click)="submit()">
-          {{ 'labels.buttons.Submit' | translate }}
-        </button>
-      </mat-card-actions>
     }
-  </mat-card>
+  </div>
 </div>

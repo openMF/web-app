@@ -89,7 +89,7 @@
                       mat-stroked-button
                       color="primary"
                       type="button"
-                      [disabled]="!codeValues.at(i).valid || codeValues.at(i).pristine"
+                      [disabled]="isRowPending(i) || !codeValues.at(i).valid || codeValues.at(i).pristine"
                       (click)="updateCodeValue(i)"
                       *mifosxHasPermission="'UPDATE_CODEVALUE'"
                     >
@@ -98,7 +98,7 @@
                   </span>
                 }
                 @if (codeValueRowStatus[i] === 'edit') {
-                  <button mat-button type="button" (click)="disableRow(i)">
+                  <button mat-button type="button" [disabled]="isRowPending(i)" (click)="disableRow(i)">
                     {{ 'labels.buttons.Cancel' | translate }}
                   </button>
                 }
@@ -108,7 +108,7 @@
                     color="primary"
                     type="button"
                     title="{{ 'tooltips.Add' | translate }}"
-                    [disabled]="!codeValuesForm.get('codeValues').at(i).valid"
+                    [disabled]="isRowPending(i) || !codeValuesForm.get('codeValues').at(i).valid"
                     matTooltip="{{ 'tooltips.Add' | translate }}"
                     matTooltipPosition="above"
                     (click)="addCodeValue(i)"
@@ -124,6 +124,7 @@
                     mat-icon-button
                     matTooltip="{{ 'tooltips.Edit' | translate }}"
                     matTooltipPosition="above"
+                    [disabled]="isRowPending(i)"
                     (click)="enableRow(i)"
                   >
                     <fa-icon icon="edit" size="lg"></fa-icon>
@@ -137,6 +138,7 @@
                   matTooltip="{{ 'tooltips.Delete' | translate }}"
                   *mifosxHasPermission="'DELETE_CODEVALUE'"
                   matTooltipPosition="above"
+                  [disabled]="isRowPending(i)"
                   (click)="codeValueRowStatus[i] === 'new' ? removeNewCodeValue(i) : deleteCodeValue(i)"
                 >
                   <fa-icon icon="trash" size="lg"></fa-icon>

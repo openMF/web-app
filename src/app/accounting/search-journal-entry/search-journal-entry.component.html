@@ -34,9 +34,10 @@
     <div class="field">
       <label class="field-label">{{ 'labels.inputs.GL Account Name or Code' | translate }}</label>
       <mifosx-gl-account-selector
+        class="je-field"
+        [appearance]="'outline'"
         [inputFormControl]="glAccount"
         [glAccountList]="glAccountData"
-        [inputLabel]="'GL Account Name or Code'"
       >
       </mifosx-gl-account-selector>
     </div>

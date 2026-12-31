@@ -28,7 +28,11 @@
       </div>
       <div class="kpi-card savings">
         <span class="kpi-label">{{ 'labels.inputs.Available Savings' | translate }}</span>
-        <span class="kpi-value">{{ performanceHistory.totalSavings | formatNumber }}</span>
+        @for (total of performanceHistory.totalSavings; track total.currencyCode) {
+          <span class="kpi-value">{{ total.amount | formatNumber }} {{ total.currencyCode }}</span>
+        } @empty {
+          <span class="kpi-value">{{ 0 | formatNumber }}</span>
+        }
         <span class="kpi-sub">{{ performanceHistory.activeSavings }} {{ 'labels.inputs.Active' | translate }}</span>
       </div>
     </div>
@@ -181,10 +185,12 @@
                 <mifosx-account-number [accountNo]="loan.accountNo"></mifosx-account-number>
               </span>
               <div class="acc-status-row">
+                @let loanStatusKey = loan.status | statusLabel: 'loan';
                 <span class="status-pill" [ngClass]="loanSeverity(loan)">
                   <span class="dot"></span>
                   {{
-                    'labels.catalogs.' + (loan.inArrears ? 'In Arrears' : loan.status?.value || 'Unknown') | translate
+                    (loan.inArrears ? 'labels.catalogs.In Arrears' : loanStatusKey || 'labels.catalogs.Unknown')
+                      | translate
                   }}
                 </span>
                 <span class="product-type-chip loan">
@@ -244,6 +250,7 @@
                   matTooltip="{{ 'tooltips.Make Repayment' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Make Repayment']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-dollar"></i>
                 </button>
@@ -255,6 +262,7 @@
                   matTooltip="{{ 'tooltips.Approve' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Approve']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-check"></i>
                 </button>
@@ -268,6 +276,7 @@
                   matTooltip="{{ 'tooltips.Disburse' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Disburse']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-flag"></i>
                 </button>
@@ -313,7 +322,7 @@
               <div class="acc-status-row">
                 <span class="status-pill" [ngClass]="accountSeverity(saving)">
                   <span class="dot"></span>
-                  {{ 'labels.catalogs.' + (saving.status?.value || 'Unknown') | translate }}
+                  {{ (saving.status | statusLabel: 'savings') || 'labels.catalogs.Unknown' | translate }}
                 </span>
                 <span class="product-type-chip savings">{{ 'labels.heading.Saving Accounts' | translate }}</span>
               </div>
@@ -409,7 +418,7 @@
               <div class="acc-status-row">
                 <span class="status-pill" [ngClass]="accountSeverity(fixed)">
                   <span class="dot"></span>
-                  {{ 'labels.catalogs.' + (fixed.status?.value || 'Unknown') | translate }}
+                  {{ (fixed.status | statusLabel: 'savings') || 'labels.catalogs.Unknown' | translate }}
                 </span>
                 <span class="product-type-chip fixed-deposit">{{
                   'labels.heading.Fixed Deposit Accounts' | translate
@@ -481,7 +490,7 @@
               <div class="acc-status-row">
                 <span class="status-pill" [ngClass]="accountSeverity(recurring)">
                   <span class="dot"></span>
-                  {{ 'labels.catalogs.' + (recurring.status?.value || 'Unknown') | translate }}
+                  {{ (recurring.status | statusLabel: 'savings') || 'labels.catalogs.Unknown' | translate }}
                 </span>
                 <span class="product-type-chip recurring">{{
                   'labels.heading.Recurring Deposit Accounts' | translate

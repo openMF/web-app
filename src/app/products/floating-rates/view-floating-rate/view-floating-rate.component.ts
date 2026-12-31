@@ -103,8 +103,36 @@ export class ViewFloatingRateComponent implements OnInit {
    * Initializes the data source, paginator and sorter for floating rate periods table.
    */
   setFloatingRates() {
-    this.dataSource = new MatTableDataSource(this.floatingRateData.ratePeriods);
+    this.dataSource = new MatTableDataSource(this.floatingRateData?.ratePeriods ?? []);
+    this.dataSource.sortingDataAccessor = (floatingRate: any, property: string) => {
+      switch (property) {
+        case 'fromDate':
+          return this.getDateTimestamp(floatingRate.fromDate);
+        case 'interestRate':
+          return Number(floatingRate.interestRate ?? 0);
+        case 'isDifferential':
+          return floatingRate.isDifferentialToBaseLendingRate ? 1 : 0;
+        default:
+          return floatingRate[property];
+      }
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  private getDateTimestamp(dateValue: any): number {
+    if (!dateValue) {
+      return 0;
+    }
+    if (Array.isArray(dateValue)) {
+      const [
+        year,
+        month,
+        day
+      ] = dateValue;
+      return new Date(year, month - 1, day).getTime();
+    }
+    const timestamp = new Date(dateValue).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
   }
 }

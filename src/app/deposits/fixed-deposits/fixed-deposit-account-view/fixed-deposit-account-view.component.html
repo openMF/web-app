@@ -95,17 +95,21 @@
 
       <mat-menu #accountMenu="matMenu">
         @for (button of buttonConfig.singleButtons; track button) {
-          <button mat-menu-item (click)="doAction(button.name)">
+          <button mat-menu-item *mifosxHasPermission="button.taskPermissionName" (click)="doAction(button.name)">
             <i ngClass="{{ button.icon }}"></i> {{ button.name | translateKey: 'menus' }}
           </button>
         }
 
         @if (buttonConfig.options.length) {
-          <button mat-menu-item [matMenuTriggerFor]="More">{{ 'More' | translateKey: 'menus' }}</button>
+          <button mat-menu-item *mifosxHasPermission="buttonConfig.optionPermissions" [matMenuTriggerFor]="More">
+            {{ 'More' | translateKey: 'menus' }}
+          </button>
           <mat-menu #More="matMenu">
             @for (option of buttonConfig.options; track option) {
               <span>
-                <button mat-menu-item (click)="doAction(option.name)">{{ option.name | translateKey: 'menus' }}</button>
+                <button mat-menu-item *mifosxHasPermission="option.taskPermissionName" (click)="doAction(option.name)">
+                  {{ option.name | translateKey: 'menus' }}
+                </button>
               </span>
             }
           </mat-menu>
@@ -134,6 +138,22 @@
       >
         {{ 'labels.inputs.Interest Rate Chart' | translate }}
       </a>
+      @if (fixedDepositsAccountData.clientId) {
+        <ng-container *mifosxHasPermission="'READ_CLIENT'">
+          <ng-container *mifosxHasPermission="'READ_SAVINGSACCOUNT'">
+            <a
+              mat-tab-link
+              *mifosxHasPermission="'READ_ENROLLMENT_STATUS'"
+              [routerLink]="['./acquisition-status']"
+              routerLinkActive
+              #acquisitionStatus="routerLinkActive"
+              [active]="acquisitionStatus.isActive"
+            >
+              {{ 'acquisition.title' | translate }}
+            </a>
+          </ng-container>
+        </ng-container>
+      }
       @if (showTransactions) {
         <span>
           <a
@@ -167,6 +187,16 @@
           {{ 'labels.inputs.Standing Instructions' | translate }}
         </a>
       }
+      <a
+        mat-tab-link
+        *mifosxHasPermission="'READ_SAVINGNOTE'"
+        [routerLink]="['./notes']"
+        routerLinkActive
+        #notes="routerLinkActive"
+        [active]="notes.isActive"
+      >
+        {{ 'labels.inputs.Notes' | translate }}
+      </a>
       @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
         <a
           mat-tab-link

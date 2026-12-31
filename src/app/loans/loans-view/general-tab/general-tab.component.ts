@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { CurrencyPipe, NgClass } from '@angular/common';
@@ -35,9 +35,10 @@ import { WorkingCapitalRecoveryPanelComponent } from '../working-capital/loan-re
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class GeneralTabComponent extends LoanProductBaseComponent implements OnInit {
+export class GeneralTabComponent extends LoanProductBaseComponent {
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
+  private changeDetector = inject(ChangeDetectorRef);
 
   /** Currency Code */
   currencyCode: string | null = null;
@@ -54,17 +55,14 @@ export class GeneralTabComponent extends LoanProductBaseComponent implements OnI
     this.route.parent.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { loanDetailsData: any }) => {
       this.loanDetails = data.loanDetailsData;
       this.currencyCode = this.loanDetails.currency.code;
-      if (this.loanDetails.transactions) {
-        this.hasChargeBack = this.loanDetails.transactions.some(
+      this.status = this.loanDetails.status?.value;
+      this.hasChargeBack =
+        this.loanDetails.transactions?.some(
           (transaction: any) =>
             transaction.type.code === 'loanTransactionType.chargeback' && !transaction.manuallyReversed
-        );
-      }
+        ) ?? false;
+      this.changeDetector.markForCheck();
     });
-  }
-
-  ngOnInit() {
-    this.status = this.loanDetails.status?.value;
   }
 
   hasNumberOfRepayments(): boolean {

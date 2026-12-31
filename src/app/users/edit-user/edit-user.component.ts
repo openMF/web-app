@@ -7,15 +7,17 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { UsersService } from '../users.service';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit User Component.
@@ -31,11 +33,13 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditUserComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private usersService = inject(UsersService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** User Data */
   userData: any;
@@ -45,6 +49,8 @@ export class EditUserComponent implements OnInit {
   staffData: any;
   /** Roles Data */
   rolesData: any;
+  /** Pending staff request, cancelled when another office is picked */
+  private staffRequest?: Subscription;
   /** Edit User form. */
   editUserForm: FormGroup;
 
@@ -110,6 +116,22 @@ export class EditUserComponent implements OnInit {
         Validators.required
       ]
     });
+    // Create User allows a user without an email when the password is typed in, so only a user who has an email
+    // needs one here.
+    if (!this.userData.email) {
+      const email = this.editUserForm.get('email');
+      email.removeValidators(Validators.required);
+      email.updateValueAndValidity();
+    }
+  }
+
+  /**
+   * Clears the staff, which belongs to the previous office, and fetches the staff of the new one.
+   * @param officeId the selected office id
+   */
+  onOfficeSelected(officeId: number) {
+    this.editUserForm.get('staffId').setValue(null);
+    this.officeChanged(officeId);
   }
 
   /**
@@ -118,9 +140,14 @@ export class EditUserComponent implements OnInit {
    */
   officeChanged(officeId: number) {
     this.staffData = [];
-    this.usersService.getStaff(officeId).subscribe((staff: any) => {
-      this.staffData = staff;
-    });
+    this.staffRequest?.unsubscribe();
+    this.staffRequest = this.usersService
+      .getStaff(officeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((staff: any) => {
+        this.staffData = staff;
+        this.changeDetectorRef.markForCheck();
+      });
   }
 
   /**
@@ -128,8 +155,15 @@ export class EditUserComponent implements OnInit {
    * if successful redirects to the updated user.
    */
   submit() {
-    const editedUser = this.editUserForm.value;
+    const editedUser = { ...this.editUserForm.value };
+    // Fineract refuses a blank email on update.
+    if (!editedUser.email) {
+      delete editedUser.email;
+    }
     this.usersService.editUser(this.userData.id, editedUser).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../../',

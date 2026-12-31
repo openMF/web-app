@@ -29,24 +29,34 @@
   color: var(--ds-text-2);
 }
 
-.track-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 16px;
-
-  mat-form-field {
-    flex: 1 1 320px;
-    min-width: 0;
-  }
-}
-
 .reference {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 
-.renewal-count {
+// References and headers wrap so that every column fits on a laptop.
+td .reference {
+  display: block;
+  width: 168px;
+  white-space: normal;
+}
+
+.servicing-table {
+  th,
+  td {
+    padding-inline: 8px;
+  }
+
+  th {
+    white-space: normal;
+  }
+}
+
+.servicing-toolbar mat-form-field {
+  flex-basis: 168px;
+}
+
+.detail {
   display: block;
   margin-top: 4px;
   font-size: 12px;
@@ -63,13 +73,6 @@
 .field-issue {
   margin: 4px 0 0;
   color: var(--mat-sys-error, var(--ds-alert));
-  white-space: normal;
-}
-
-.evidence-note {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--ds-partial);
   white-space: normal;
 }
 

@@ -29,7 +29,7 @@
       @if (contextError) {
         <div class="message error" role="alert">
           <span>{{ contextError | translate }}</span>
-          @if (contextError !== 'cashInventory.errors.forbidden') {
+          @if (canRetryContext) {
             <button mat-button type="button" (click)="loadContext()">{{ 'cashInventory.retry' | translate }}</button>
           }
         </div>
@@ -94,7 +94,7 @@
         @if (inventoryError && !inventoryLoading) {
           <div class="message error" role="alert">
             <span>{{ inventoryError | translate }}</span>
-            @if (inventoryError !== 'cashInventory.errors.forbidden') {
+            @if (canRetryInventory) {
               <button mat-button type="button" (click)="retryInventory()">
                 {{ 'cashInventory.retry' | translate }}
               </button>
@@ -102,7 +102,7 @@
           </div>
         }
 
-        @if (!inventoryLoading && !inventoryError && rows.length) {
+        @if (hasLoadedInventory && !inventoryLoading && !inventoryError) {
           <div class="table-wrapper">
             <table mat-table [dataSource]="rows">
               <ng-container matColumnDef="userCode">
@@ -128,40 +128,40 @@
               <ng-container matColumnDef="initialBalance">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.initialBalance' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.initialBalance | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.initialBalance | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="accumulatedInflows">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.inflows' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.accumulatedInflows | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.accumulatedInflows | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="accumulatedOutflows">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.outflows' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.accumulatedOutflows | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.accumulatedOutflows | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="cutOffs">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.cutOffs' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.cutOffs | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.cutOffs | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="balance">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.balance' | translate }}</th>
                 <td mat-cell *matCellDef="let row" class="balance-cell">
-                  <strong>{{ row.balance | number: digitsInfo(row) }} {{ row.currencyCode }}</strong>
+                  <strong>{{ row.balance | number: digitsInfo(row) }}</strong>
                   @if (filterForm.controls.showLastCutOff.value && row.lastCutOffAt) {
                     <small>
                       {{ 'cashInventory.lastCutOff' | translate }}: {{ row.lastCutOffAt | date: 'short' }}
                       @if (row.lastCutOffAmount !== null) {
-                        · {{ row.lastCutOffAmount | number: digitsInfo(row) }} {{ row.currencyCode }}
+                        · {{ row.lastCutOffAmount | number: digitsInfo(row) }}
                       }
                     </small>
                   }
@@ -170,10 +170,19 @@
 
               <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+              <tr class="mat-mdc-row" *matNoDataRow>
+                <td class="mat-mdc-cell empty-cell" [attr.colspan]="displayedColumns.length">
+                  <div class="empty-state" role="status">
+                    <strong>{{ 'cashInventory.states.empty' | translate }}</strong>
+                    @if (resultFiltered) {
+                      <span>{{ 'cashInventory.states.emptyFiltered' | translate }}</span>
+                    }
+                    <span>{{ 'cashInventory.states.emptyScope' | translate }}</span>
+                  </div>
+                </td>
+              </tr>
             </table>
           </div>
-        } @else if (hasLoadedInventory && !inventoryLoading && !inventoryError) {
-          <div class="message empty-state">{{ 'cashInventory.states.empty' | translate }}</div>
         }
       }
     </mat-card-content>

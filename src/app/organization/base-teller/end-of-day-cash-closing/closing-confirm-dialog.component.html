@@ -8,21 +8,41 @@
 
 <h2 mat-dialog-title>{{ 'eod.confirm' | translate }}</h2>
 <mat-dialog-content>
-  <mifosx-closing-summary [record]="data.preview" />
+  <mifosx-closing-summary [record]="preview" />
   <p>{{ 'eod.recalculated' | translate }}</p>
-  @if (error) {
-    <p role="alert">{{ error | translate }}</p>
+  <section class="authorization" aria-labelledby="eod-authorization-title">
+    <h3 id="eod-authorization-title">{{ 'eod.authorizationTitle' | translate }}</h3>
+    <p>{{ 'eod.authorizationRequired' | translate }}</p>
+    @if (error) {
+      <p class="authorization-error" role="alert">
+        <strong>{{ error | translate }}</strong>
+        @if (error === 'eod.invalidAuthorization' && awaitingAuthorization) {
+          <span>{{ 'eod.authorizationRejected' | translate }}</span>
+        }
+      </p>
+    }
+    <form [formGroup]="form" autocomplete="off">
+      <mat-form-field>
+        <mat-label>{{ 'eod.primaryUsername' | translate }}</mat-label>
+        <input matInput formControlName="username" autocomplete="off" [readonly]="pending" />
+        @if (form.controls.username.hasError('selfAuthorization')) {
+          <mat-error>{{ 'web1232.closing.selfAuthorizationRejected' | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'eod.authorizationKey' | translate }}</mat-label>
+        <input matInput type="password" formControlName="credential" autocomplete="new-password" [readonly]="pending" />
+        <mat-hint>{{ 'eod.authorizationKeyHint' | translate }}</mat-hint>
+      </mat-form-field>
+    </form>
+    <p>{{ 'eod.authorizationEligibility' | translate }}</p>
+  </section>
+  @if (pending) {
+    <div role="status">
+      <span>{{ 'web1232.states.submitting' | translate }}</span>
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'web1232.states.submitting' | translate" />
+    </div>
   }
-  <form [formGroup]="form" autocomplete="off">
-    <mat-form-field
-      ><mat-label>{{ 'eod.primaryUsername' | translate }}</mat-label
-      ><input matInput formControlName="username" autocomplete="off" [readonly]="pending"
-    /></mat-form-field>
-    <mat-form-field
-      ><mat-label>{{ 'eod.authorizationKey' | translate }}</mat-label
-      ><input matInput type="password" formControlName="credential" autocomplete="new-password" [readonly]="pending"
-    /></mat-form-field>
-  </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button [mat-dialog-close]="null" [disabled]="pending">{{ 'eod.cancel' | translate }}</button>

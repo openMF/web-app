@@ -13,13 +13,15 @@ import { of } from 'rxjs';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { SpreadsheetPreviewService } from 'app/shared/services/spreadsheet-preview.service';
 import { DocumentPreviewService } from 'app/shared/services/document-preview.service';
+import { VideoPlayerComponent } from 'app/shared/documents/video-player/video-player.component';
 import { LoanDocumentMediaService } from './loan-document-media.service';
 import { PresentedLoanDocument } from './loan-document-presentation.utils';
 @Component({
   selector: 'mifosx-loan-document-preview-dialog',
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatDialogModule
+    MatDialogModule,
+    VideoPlayerComponent
   ],
   template: `<h2 mat-dialog-title>{{ data.document.title || ('loanDocuments.document' | translate) }}</h2>
     <mat-dialog-content>
@@ -34,6 +36,9 @@ import { PresentedLoanDocument } from './loan-document-presentation.utils';
       }
       @if (pdfUrl) {
         <iframe [src]="pdfUrl" [title]="'labels.buttons.Preview' | translate"></iframe>
+      }
+      @if (videoUrl) {
+        <mifosx-video-player [src]="videoUrl" [name]="data.document.title"></mifosx-video-player>
       }
       @if (sheets.length) {
         <p>{{ 'loanDocuments.sheetLimit' | translate }}</p>
@@ -91,6 +96,7 @@ export class LoanDocumentPreviewDialogComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private destroyed = false;
   imageUrl = '';
+  videoUrl = '';
   pdfUrl?: SafeResourceUrl;
   sheets: { name: string; rows: string[][] }[] = [];
   loading = true;
@@ -130,6 +136,7 @@ export class LoanDocumentPreviewDialogComponent implements OnInit, OnDestroy {
         }
         if (preview.type === 'pdf') this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(preview.url);
         else if (preview.type === 'image') this.imageUrl = preview.url;
+        else if (preview.type === 'video') this.videoUrl = preview.url;
         else throw new Error('unsupported');
       }
     } catch {

@@ -319,24 +319,24 @@ export class BreadcrumbComponent implements AfterViewInit {
 
   getTranslate(text: string): any {
     // Route data can provide a complete translation key (for example, feature-scoped keys).
-    // Resolve it before applying the legacy labels.text / labels.menus fallbacks.
+    // Resolve it before applying the legacy labels.* / tooltips.* fallbacks.
     let translation = this.translateService.instant(text);
     if (translation !== text) {
       return translation;
     }
 
-    // First try labels.text.* (for static breadcrumb labels)
-    let key: string = 'labels.text.' + text;
-    translation = this.translateService.instant(key);
-    if (translation !== key) {
-      return translation;
-    }
-
-    // Then try labels.menus.* (for action names like "View Guarantors")
-    key = 'labels.menus.' + text;
-    translation = this.translateService.instant(key);
-    if (translation !== key) {
-      return translation;
+    const prefixes = [
+      'labels.text.',
+      'labels.menus.',
+      'labels.buttons.',
+      'tooltips.'
+    ];
+    for (const prefix of prefixes) {
+      const key = prefix + text;
+      translation = this.translateService.instant(key);
+      if (translation !== key) {
+        return translation;
+      }
     }
 
     // If no translation found, return the original text

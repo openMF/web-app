@@ -1,0 +1,559 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="page">
+  <div class="toolbar">
+    <span class="secondary" role="status">
+      @if (updatedAt(); as time) {
+        {{ 'treasury.dashboard.updatedAt' | translate: { time: (time | datetimeFormat) } }}
+      }
+    </span>
+    <button mat-button type="button" [disabled]="status.loading()" (click)="refresh()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      {{ 'labels.buttons.Refresh' | translate }}
+    </button>
+  </div>
+  <div class="progress">
+    @if (status.loading() && !status.value() && headOffice() !== false) {
+      <mat-progress-bar
+        mode="indeterminate"
+        [attr.aria-label]="'treasury.dashboard.loading' | translate"
+      ></mat-progress-bar>
+    }
+  </div>
+
+  @if (headOffice() === false) {
+    <div class="message" role="note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'treasury.dashboard.branchOnly' | translate }}</span>
+    </div>
+    @if (branch.failure(); as failure) {
+      <div class="message error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ failure | translate }}</span>
+      </div>
+    }
+    <ul class="cards">
+      <li>
+        <h2><mat-icon aria-hidden="true">draw</mat-icon>{{ 'treasury.dashboard.branchCards.checker' | translate }}</h2>
+        <strong>{{ branch.value()?.checker ?? '—' }}</strong>
+        <p>{{ 'treasury.dashboard.branchCards.scope' | translate }}</p>
+        <a routerLink="/organization/treasury/authorizations">{{ 'treasury.dashboard.openInbox' | translate }}</a>
+      </li>
+      <li>
+        <h2>
+          <mat-icon aria-hidden="true">gavel</mat-icon>{{ 'treasury.dashboard.branchCards.exception' | translate }}
+        </h2>
+        <strong>{{ branch.value()?.exception ?? '—' }}</strong>
+        <p>{{ 'treasury.dashboard.branchCards.scope' | translate }}</p>
+        <a routerLink="/organization/treasury/authorizations" [queryParams]="{ status: 'PENDING_EXCEPTION' }">{{
+          'treasury.dashboard.openInbox' | translate
+        }}</a>
+      </li>
+    </ul>
+  } @else {
+    @if (status.failure(); as failure) {
+      <div class="message error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span
+          >{{ failure | translate }}
+          @if (status.value()) {
+            {{ 'treasury.errors.showingEarlier' | translate }}
+          }
+        </span>
+        <button mat-button type="button" (click)="refresh()">{{ 'labels.buttons.Retry' | translate }}</button>
+      </div>
+    }
+
+    <ul class="cards" [attr.aria-label]="'treasury.dashboard.figures' | translate">
+      @for (card of cards; track card.key) {
+        <li>
+          <h2>
+            <mat-icon aria-hidden="true">{{ card.icon }}</mat-icon
+            >{{ 'treasury.dashboard.cards.' + card.key + '.title' | translate }}
+          </h2>
+          <div class="figures">
+            @for (name of card.figures; track name) {
+              <div>
+                @if (status.value(); as data) {
+                  @if (data.figures[name] === null) {
+                    <strong class="unavailable">{{ 'treasury.dashboard.unavailable' | translate }}</strong>
+                  } @else {
+                    <strong>{{ data.figures[name] }}</strong>
+                  }
+                } @else {
+                  <strong>—</strong>
+                }
+                @if (card.figures.length > 1) {
+                  <span>{{ 'treasury.dashboard.figure.' + name | translate }}</span>
+                }
+              </div>
+            }
+          </div>
+          <p>{{ 'treasury.dashboard.cards.' + card.key + '.scope' | translate }}</p>
+          @if (status.value(); as data) {
+            @for (name of card.more; track name) {
+              <p>
+                {{ 'treasury.dashboard.figure.' + name | translate }}:
+                <b>{{ data.figures[name] ?? ('treasury.dashboard.unavailable' | translate) }}</b>
+              </p>
+            }
+          }
+          @if (card.key === 'pendingAuthorization') {
+            <a routerLink="/organization/treasury/authorizations">{{ 'treasury.dashboard.openInbox' | translate }}</a>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (status.value(); as data) {
+      <section aria-labelledby="treasury-integrations">
+        <div class="heading">
+          <h2 id="treasury-integrations">{{ 'treasury.dashboard.integrations' | translate }}</h2>
+        </div>
+        <div class="integrations">
+          <mat-card class="panel">
+            <h3>{{ 'treasury.dashboard.hostToHost' | translate }}</h3>
+            <mifosx-treasury-status [group]="hostToHost().group" [code]="hostToHost().code"></mifosx-treasury-status>
+            <p>{{ 'treasury.dashboard.integrationHelp.' + hostToHost().code | translate }}</p>
+            <dl>
+              <div>
+                <dt>{{ 'treasury.dashboard.environment' | translate }}</dt>
+                <dd>{{ data.integration.environment | treasuryLabel: 'environment' }}</dd>
+              </div>
+            </dl>
+            @if (hostToHost().code === 'UNAVAILABLE') {
+              <ul>
+                @for (problem of data.integration.problems; track problem) {
+                  <li>{{ problem | treasuryLabel: 'integrationProblem' }}</li>
+                }
+              </ul>
+            }
+          </mat-card>
+
+          <mat-card class="panel">
+            <h3>{{ 'treasury.dashboard.stp' | translate }}</h3>
+            <mifosx-treasury-status [group]="stp().group" [code]="stp().code"></mifosx-treasury-status>
+            <p>{{ 'treasury.dashboard.integrationHelp.' + stp().code | translate }}</p>
+            @if (data.stp; as orders) {
+              <dl>
+                <div>
+                  <dt>{{ 'treasury.dashboard.environment' | translate }}</dt>
+                  <dd>{{ orders.environment | treasuryLabel: 'environment' }}</dd>
+                </div>
+                @if (orders.enabled) {
+                  <div>
+                    <dt>{{ 'treasury.dashboard.ordersAwaitingAnswer' | translate }}</dt>
+                    <dd>{{ orders.ordersAwaitingAnswer }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'treasury.dashboard.unknownOrders' | translate }}</dt>
+                    <dd>{{ orders.unknownOrders }}</dd>
+                  </div>
+                }
+              </dl>
+              @if (stp().code === 'UNAVAILABLE') {
+                <ul>
+                  @for (problem of orders.problems; track problem) {
+                    <li>{{ problem | treasuryLabel: 'integrationProblem' }}</li>
+                  }
+                </ul>
+              }
+            }
+          </mat-card>
+
+          <mat-card class="panel">
+            <h3>{{ 'treasury.dashboard.agent' | translate }}</h3>
+            <mifosx-treasury-status [group]="agentStatus().group" [code]="agentStatus().code"></mifosx-treasury-status>
+            @if (data.integration.agentIntervalMinutes; as minutes) {
+              <p>{{ 'treasury.dashboard.agentInterval' | translate: { minutes } }}</p>
+            }
+            <dl>
+              <div>
+                <dt>{{ 'treasury.dashboard.lastAttempt' | translate }}</dt>
+                <dd>
+                  @if (agent()?.lastAttempt; as run) {
+                    {{ run.startedAt | datetimeFormat }} · {{ run.status | treasuryLabel: 'run' }}
+                  } @else {
+                    {{ 'treasury.dashboard.never' | translate }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'treasury.dashboard.lastSuccess' | translate }}</dt>
+                <dd>
+                  {{
+                    agent()?.lastSuccess
+                      ? (agent()?.lastSuccess?.completedAt | datetimeFormat)
+                      : ('treasury.dashboard.never' | translate)
+                  }}
+                </dd>
+              </div>
+              @if (agent()?.nextRunAt; as next) {
+                <div>
+                  <dt>{{ 'treasury.dashboard.nextRun' | translate }}</dt>
+                  <dd>{{ next | datetimeFormat }}</dd>
+                </div>
+              }
+            </dl>
+          </mat-card>
+
+          <mat-card class="panel">
+            <h3>{{ 'treasury.dashboard.daily' | translate }}</h3>
+            <mifosx-treasury-status
+              [group]="endOfDayStatus().group"
+              [code]="endOfDayStatus().code"
+            ></mifosx-treasury-status>
+            <p>
+              {{
+                (data.integration.dailyBatchEnabled
+                  ? 'treasury.dashboard.dailyEnabled'
+                  : 'treasury.dashboard.dailyDisabled'
+                ) | translate
+              }}
+            </p>
+            <dl>
+              <div>
+                <dt>{{ 'treasury.dashboard.cutoff' | translate }}</dt>
+                <dd>{{ data.integration.cutoffTime || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'treasury.dashboard.deadline' | translate }}</dt>
+                <dd>{{ data.integration.authorizationDeadline || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'treasury.dashboard.transmission' | translate }}</dt>
+                <dd>{{ data.integration.transmissionTime || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'treasury.dashboard.timezone' | translate }}</dt>
+                <dd>{{ data.integration.businessTimezone || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'treasury.dashboard.lastEndOfDay' | translate }}</dt>
+                <dd>
+                  @if (endOfDay()?.lastAttempt; as run) {
+                    {{ run.businessDate | dateFormat }} · {{ run.status | treasuryLabel: 'run' }}
+                  } @else {
+                    {{ 'treasury.dashboard.never' | translate }}
+                  }
+                </dd>
+              </div>
+            </dl>
+          </mat-card>
+        </div>
+
+        <mat-card class="panel">
+          <h3>{{ 'treasury.dashboard.runs' | translate }}</h3>
+          @if (runs.failure(); as failure) {
+            <div class="message error" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ failure | translate }}</span>
+            </div>
+          }
+          @if (runs.value(); as page) {
+            <ul class="runs">
+              @for (run of page.pageItems; track run.id) {
+                <li>
+                  <mifosx-treasury-status group="run" [code]="run.status"></mifosx-treasury-status>
+                  <strong>{{ run.job | treasuryLabel: 'job' }}</strong>
+                  <span>{{ run.businessDate | dateFormat }}</span>
+                  <span class="secondary">
+                    {{ run.startedAt | datetimeFormat }} ·
+                    {{ 'treasury.dashboard.batchesProcessed' | translate: { count: run.batchesProcessed } }}
+                    @if (run.errorCode) {
+                      · {{ run.errorCode }}
+                    }
+                  </span>
+                </li>
+              } @empty {
+                <li class="secondary">{{ 'treasury.dashboard.noRuns' | translate }}</li>
+              }
+            </ul>
+          }
+        </mat-card>
+      </section>
+    }
+
+    <section aria-labelledby="treasury-separation">
+      <div class="heading">
+        <div>
+          <h2 id="treasury-separation">{{ 'treasury.dashboard.separation' | translate }}</h2>
+          @if (day.value(); as summary) {
+            <p>
+              {{
+                'treasury.dashboard.separationDay'
+                  | translate: { date: (summary.businessDate | dateFormat), time: (summary.createdAt | datetimeFormat) }
+              }}
+            </p>
+          }
+        </div>
+        @if (day.value(); as summary) {
+          <mifosx-treasury-status group="day" [code]="summary.status"></mifosx-treasury-status>
+        }
+      </div>
+      @if (day.failure(); as failure) {
+        <div class="message error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ failure | translate }}</span>
+        </div>
+      }
+      @if (day.value()) {
+        <div class="separation">
+          @for (group of separation(); track group.code) {
+            <mat-card class="panel">
+              <h3>{{ group.code | treasuryLabel: (group.code === 'STP' ? 'channel' : 'classification') }}</h3>
+              <ul class="rows">
+                @for (row of group.rows; track $index) {
+                  <li>
+                    <div>
+                      <span>{{ row.nameGroup ? (row.name | treasuryLabel: row.nameGroup) : row.name }}</span>
+                      <strong>{{ row.amount | treasuryMoney: row.currencyCode }}</strong>
+                    </div>
+                    <span class="secondary">
+                      {{ 'treasury.fields.transactionCount' | translate: { count: row.transactions } }} ·
+                      @if (row.authorizationStatus) {
+                        {{ row.authorizationStatus | treasuryLabel: 'authorization' }} ·
+                        {{ row.processingStatus | treasuryLabel: 'processing' }}
+                      } @else {
+                        {{ 'treasury.dashboard.external' | translate }}
+                      }
+                    </span>
+                  </li>
+                } @empty {
+                  <li class="secondary">{{ 'treasury.dashboard.noMovements' | translate }}</li>
+                }
+              </ul>
+            </mat-card>
+          }
+        </div>
+      } @else if (day.value() === null) {
+        <p class="empty">{{ 'treasury.dashboard.noDay' | translate }}</p>
+      }
+    </section>
+
+    <section aria-labelledby="treasury-batches">
+      <div class="heading">
+        <div>
+          <h2 id="treasury-batches">{{ 'treasury.dashboard.batches' | translate }}</h2>
+          <p>{{ 'treasury.dashboard.batchesHelp' | translate }}</p>
+        </div>
+      </div>
+      <mat-card class="panel">
+        <form class="filters" [formGroup]="filters" (ngSubmit)="$event.preventDefault()">
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.dashboard.scope' | translate }}</mat-label>
+            <mat-select formControlName="scope">
+              <mat-option value="">{{ 'treasury.dashboard.scopeDaily' | translate }}</mat-option>
+              <mat-option value="ALL">{{ 'treasury.dashboard.scopeAll' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'treasury.fields.businessDate' | translate }}</mat-label>
+            <input matInput [matDatepicker]="businessDate" formControlName="businessDate" />
+            <mat-datepicker-toggle matSuffix [for]="businessDate"></mat-datepicker-toggle>
+            <mat-datepicker #businessDate></mat-datepicker>
+            <mat-error>{{ 'treasury.filters.dateInvalid' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.fields.authorizationStatus' | translate }}</mat-label>
+            <mat-select formControlName="authorizationStatus">
+              <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+              @for (code of authorizationStatuses; track code) {
+                <mat-option [value]="code">{{ code | treasuryLabel: 'authorization' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.fields.processingStatus' | translate }}</mat-label>
+            <mat-select formControlName="processingStatus">
+              <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+              @for (code of processingStatuses; track code) {
+                <mat-option [value]="code">{{ code | treasuryLabel: 'processing' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.fields.classification' | translate }}</mat-label>
+            <mat-select formControlName="classification">
+              <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+              @for (code of classifications; track code) {
+                <mat-option [value]="code">{{ code | treasuryLabel: 'classification' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.fields.channel' | translate }}</mat-label>
+            <mat-select formControlName="channel">
+              <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+              @for (code of channels; track code) {
+                <mat-option [value]="code">{{ code | treasuryLabel: 'channel' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (currencies(); as codes) {
+            <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+              <mat-label>{{ 'treasury.fields.currency' | translate }}</mat-label>
+              <mat-select formControlName="currencyCode">
+                <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+                @for (code of codes; track code) {
+                  <mat-option [value]="code">{{ code }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          <button mat-button type="button" class="clear" [disabled]="!filtered()" (click)="clear()">
+            {{ 'treasury.filters.clear' | translate }}
+          </button>
+        </form>
+
+        @if (batches.failure(); as failure) {
+          <div class="message error" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span
+              >{{ failure | translate }}
+              @if (batches.value()) {
+                {{ 'treasury.errors.showingEarlier' | translate }}
+              }
+            </span>
+            <button mat-button type="button" (click)="loadBatches()">{{ 'labels.buttons.Retry' | translate }}</button>
+          </div>
+        }
+        <div class="progress">
+          @if (batches.loading()) {
+            <mat-progress-bar
+              mode="indeterminate"
+              [attr.aria-label]="'treasury.dashboard.loadingBatches' | translate"
+            ></mat-progress-bar>
+          }
+        </div>
+        @if (batches.value(); as page) {
+          @if (page.pageItems.length) {
+            <div
+              class="table"
+              role="region"
+              tabindex="0"
+              [attr.aria-label]="'treasury.dashboard.batches' | translate"
+              [attr.aria-busy]="batches.loading()"
+            >
+              <table
+                mat-table
+                [dataSource]="page.pageItems"
+                matSort
+                matSortDisableClear
+                [matSortActive]="table.state().page.orderBy"
+                [matSortDirection]="table.state().page.sortOrder === 'ASC' ? 'asc' : 'desc'"
+                (matSortChange)="table.sort($event)"
+              >
+                <ng-container matColumnDef="reference">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'treasury.fields.batch' | translate }}</th>
+                  <td mat-cell *matCellDef="let batch" [attr.data-label]="'treasury.fields.batch' | translate">
+                    <a [routerLink]="['/organization/treasury/batches', batch.id]" queryParamsHandling="preserve">{{
+                      batch.reference
+                    }}</a>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="businessDate">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    {{ 'treasury.fields.businessDate' | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let batch" [attr.data-label]="'treasury.fields.businessDate' | translate">
+                    <span>{{ batch.businessDate | dateFormat }}</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="serviceCode">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'treasury.fields.service' | translate }}</th>
+                  <td mat-cell *matCellDef="let batch" [attr.data-label]="'treasury.fields.service' | translate">
+                    <span>{{ batch.serviceCode }}</span>
+                    <span class="secondary">{{ batch.channel | treasuryLabel: 'channel' }}</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="classification">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    {{ 'treasury.fields.classification' | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let batch" [attr.data-label]="'treasury.fields.classification' | translate">
+                    <span>{{ batch.classification | treasuryLabel: 'classification' }}</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="transactionCount">
+                  <th mat-header-cell *matHeaderCellDef class="number">
+                    {{ 'treasury.fields.transactions' | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let batch"
+                    class="number"
+                    [attr.data-label]="'treasury.fields.transactions' | translate"
+                  >
+                    <span>{{ batch.transactionCount }}</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="amount">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="number">
+                    {{ 'treasury.fields.amount' | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let batch"
+                    class="number"
+                    [attr.data-label]="'treasury.fields.amount' | translate"
+                  >
+                    <strong>{{ batch.totalAmount | treasuryMoney: batch.currencyCode }}</strong>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="authorizationStatus">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    {{ 'treasury.fields.authorizationStatus' | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let batch"
+                    [attr.data-label]="'treasury.fields.authorizationStatus' | translate"
+                  >
+                    <mifosx-treasury-status
+                      group="authorization"
+                      [code]="batch.authorizationStatus"
+                    ></mifosx-treasury-status>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="processingStatus">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    {{ 'treasury.fields.processingStatus' | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let batch"
+                    [attr.data-label]="'treasury.fields.processingStatus' | translate"
+                  >
+                    <mifosx-treasury-status group="processing" [code]="batch.processingStatus"></mifosx-treasury-status>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columns"></tr>
+                <tr mat-row *matRowDef="let row; columns: columns"></tr>
+              </table>
+            </div>
+          } @else if (!batches.loading()) {
+            <p class="empty" role="status">
+              {{ (filtered() ? 'treasury.dashboard.noMatches' : 'treasury.dashboard.noBatches') | translate }}
+            </p>
+          }
+          <mat-paginator
+            showFirstLastButtons
+            [length]="page.totalFilteredRecords"
+            [pageIndex]="table.state().page.offset / table.state().page.limit"
+            [pageSize]="table.state().page.limit"
+            [pageSizeOptions]="pageSizes"
+            [disabled]="batches.loading()"
+            (page)="table.paginate($event)"
+          ></mat-paginator>
+        }
+      </mat-card>
+    </section>
+  }
+</div>

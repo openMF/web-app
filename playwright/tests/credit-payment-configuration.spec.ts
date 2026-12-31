@@ -324,7 +324,7 @@ test('a permission failure is not presented as retryable', async ({ page }) => {
   expect(payments).toEqual([]);
 });
 
-test('the restored workflow previews, confirms and receipts a cash payment', async ({ page }) => {
+test('the restored workflow previews a cash payment and holds posting', async ({ page }) => {
   scenario.permissions = TELLER;
   await open(page);
   await reachPaymentDetails(page);
@@ -333,15 +333,10 @@ test('the restored workflow previews, confirms and receipts a cash payment', asy
   await page.getByRole('spinbutton', { name: 'Quantity' }).first().fill('1');
   await page.getByRole('button', { name: 'Preview Payment' }).click();
   await expect(page.locator('.authoritative-summary')).toContainText('15 USD');
-  await page.getByRole('button', { name: 'Confirm and Submit' }).click();
-
-  await expect(page.getByRole('heading', { name: 'Credit Payment Receipt' })).toBeVisible();
-  await expect(page.locator('.receipt')).toContainText('CP-SYN-91');
-  expect(payments.map((payment) => payment.path)).toEqual([
-    '/preview',
-    ''
-  ]);
-  expect(payments[1].body).toMatchObject({
+  await expect(page.getByRole('button', { name: 'Confirm and Submit' })).toBeDisabled();
+  await expect(page.getByTestId('teller-aml')).toContainText('Financial posting is on hold');
+  expect(payments.map((payment) => payment.path)).toEqual(['/preview']);
+  expect(payments[0].body).toMatchObject({
     clientId: 7,
     loanId: 8,
     paymentMethod: 'CASH',
@@ -353,7 +348,6 @@ test('the restored workflow previews, confirms and receipts a cash payment', asy
       { denominationId: 'SYN-USD-10', value: '10', quantity: 0 }
     ]
   });
-  expect(payments[1].body.idempotencyKey).toEqual(expect.any(String));
 });
 
 test('the restored workflow previews a check payment', async ({ page }) => {

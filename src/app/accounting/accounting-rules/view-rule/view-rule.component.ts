@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { AccountingService } from '../../accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
@@ -37,6 +38,7 @@ export class ViewRuleComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Accounting rule. */
   accountingRule: any;
@@ -62,8 +64,12 @@ export class ViewRuleComponent {
       data: { deleteContext: `accounting rule ${this.accountingRule.id}` }
     });
     deleteAccountingRuleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.accountingService.deleteAccountingRule(this.accountingRule.id).subscribe(() => {
+      if (response?.delete) {
+        this.accountingService.deleteAccountingRule(this.accountingRule.id).subscribe((result) => {
+          // A held delete leaves the accounting rule in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/accounting/accounting-rules']);
         });
       }

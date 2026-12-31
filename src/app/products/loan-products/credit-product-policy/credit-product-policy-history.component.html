@@ -1,0 +1,244 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="history" data-testid="credit-policy-history" aria-labelledby="credit-policy-history-title">
+  <h2 id="credit-policy-history-title">{{ 'creditProductPolicy.sections.history' | translate }}</h2>
+  <div class="editor-actions">
+    <button mat-button type="button" (click)="load()" [disabled]="loading">
+      {{ 'creditProductPolicy.actions.refreshHistory' | translate }}
+    </button>
+  </div>
+  @if (loading) {
+    <p role="status">{{ 'creditProductPolicy.states.loading' | translate }}</p>
+  }
+  @if (failure) {
+    <p class="notice notice--error" role="alert">{{ 'creditProductPolicy.failures.' + failure.kind | translate }}</p>
+  }
+
+  <h3>{{ 'creditProductPolicy.history.versions' | translate }}</h3>
+  @if (scheduled.length) {
+    <p class="notice notice--info" data-testid="credit-policy-scheduled">
+      {{ 'creditProductPolicy.history.scheduledNotice' | translate: { count: scheduled.length } }}
+    </p>
+  }
+  <div class="table-scroll">
+    <table mat-table [dataSource]="versions" class="policy-table" data-testid="credit-policy-versions">
+      <ng-container matColumnDef="version">
+        <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.history.version' | translate }}</th>
+        <td mat-cell *matCellDef="let row" [attr.data-label]="'creditProductPolicy.history.version' | translate">
+          {{ row.version }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="draftRevision">
+        <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.history.draftRevision' | translate }}</th>
+        <td mat-cell *matCellDef="let row" [attr.data-label]="'creditProductPolicy.history.draftRevision' | translate">
+          {{ row.draftRevision }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="effectiveRange">
+        <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.history.effectiveRange' | translate }}</th>
+        <td mat-cell *matCellDef="let row" [attr.data-label]="'creditProductPolicy.history.effectiveRange' | translate">
+          {{
+            (row.effectiveTo ? 'creditProductPolicy.labels.dateRange' : 'creditProductPolicy.labels.openRange')
+              | translate: { from: row.effectiveFrom, to: row.effectiveTo }
+          }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.history.status' | translate }}</th>
+        <td mat-cell *matCellDef="let row" [attr.data-label]="'creditProductPolicy.history.status' | translate">
+          <span class="status-chip" [attr.data-status]="row.status">{{
+            'creditProductPolicy.status.' + row.status | translate
+          }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="publishedAt">
+        <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.history.publishedAt' | translate }}</th>
+        <td mat-cell *matCellDef="let row" [attr.data-label]="'creditProductPolicy.history.publishedAt' | translate">
+          {{ row.publishedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="policyHash">
+        <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.history.policyHash' | translate }}</th>
+        <td mat-cell *matCellDef="let row" [attr.data-label]="'creditProductPolicy.history.policyHash' | translate">
+          <code [attr.title]="row.policyHash">{{ shortHash(row.policyHash) }}</code>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <span class="cdk-visually-hidden">{{ 'creditProductPolicy.labels.actions' | translate }}</span>
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-button type="button" color="primary" (click)="view(row)" [disabled]="loading">
+            {{ 'creditProductPolicy.actions.viewVersion' | translate: { version: row.version } }}
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="versionColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: versionColumns"
+        [attr.data-testid]="'credit-policy-version-' + row.version"
+      ></tr>
+    </table>
+  </div>
+  @if (loaded && !versions.length && !loading) {
+    <p class="empty-state">{{ 'creditProductPolicy.history.noVersions' | translate }}</p>
+  }
+
+  @if (selected && versionForm) {
+    <section
+      class="version-detail"
+      data-testid="credit-policy-version-detail"
+      aria-labelledby="credit-policy-version-title"
+    >
+      <h3 id="credit-policy-version-title">
+        {{ 'creditProductPolicy.history.versionTitle' | translate: { version: selected.version } }}
+        <span class="status-chip" [attr.data-status]="selected.status">{{
+          'creditProductPolicy.status.' + selected.status | translate
+        }}</span>
+      </h3>
+      <p class="notice notice--info">{{ 'creditProductPolicy.history.readOnlyVersion' | translate }}</p>
+      <dl class="status-grid">
+        <div>
+          <dt>{{ 'creditProductPolicy.history.effectiveRange' | translate }}</dt>
+          <dd>
+            {{
+              (selected.effectiveTo ? 'creditProductPolicy.labels.dateRange' : 'creditProductPolicy.labels.openRange')
+                | translate: { from: selected.effectiveFrom, to: selected.effectiveTo }
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.history.draftRevision' | translate }}</dt>
+          <dd>{{ selected.draftRevision }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.history.publishedAt' | translate }}</dt>
+          <dd>{{ selected.publishedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.history.publishedBy' | translate }}</dt>
+          <dd>{{ 'creditProductPolicy.labels.user' | translate: { id: selected.publishedBy } }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.history.businessDate' | translate }}</dt>
+          <dd>{{ selected.businessDate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.history.policyHash' | translate }}</dt>
+          <dd>
+            <code>{{ selected.policyHash }}</code>
+          </dd>
+        </div>
+      </dl>
+      <h4>{{ 'creditProductPolicy.history.changedFromPrevious' | translate }}</h4>
+      <p data-testid="credit-policy-version-changes">
+        @if (comparisonUnavailable) {
+          {{ 'creditProductPolicy.history.comparisonUnavailable' | translate }}
+        } @else if (changedFromPrevious === null) {
+          {{ 'creditProductPolicy.history.firstVersion' | translate }}
+        } @else if (!changedFromPrevious.length) {
+          {{ 'creditProductPolicy.history.noChanges' | translate }}
+        } @else {
+          @for (name of changedFromPrevious; track name) {
+            <span class="field-chip">{{ field(name) }}</span>
+          }
+        }
+      </p>
+      <mifosx-credit-product-policy-readiness
+        [heading]="'creditProductPolicy.readiness.atPublication' | translate"
+        [readiness]="selected.readinessAtPublication"
+        testId="credit-policy-version-readiness"
+      ></mifosx-credit-product-policy-readiness>
+      <mifosx-credit-product-policy-form
+        [form]="versionForm"
+        [template]="template"
+        [references]="references"
+        [nativeContext]="selected.nativeContext"
+        [readOnly]="true"
+        idPrefix="credit-policy-version"
+      ></mifosx-credit-product-policy-form>
+      <div class="editor-actions">
+        <button mat-stroked-button type="button" (click)="closeVersion()">
+          {{ 'creditProductPolicy.actions.closeVersion' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+
+  <h3>{{ 'creditProductPolicy.history.effectiveLookup' | translate }}</h3>
+  <form [formGroup]="lookupForm" class="editor-actions" (ngSubmit)="checkEffective()">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'creditProductPolicy.fields.asOf' | translate }}</mat-label>
+      <input matInput type="date" formControlName="asOf" />
+      <mat-hint>{{ 'creditProductPolicy.hints.asOf' | translate }}</mat-hint>
+    </mat-form-field>
+    <button mat-stroked-button type="submit" [disabled]="loading">
+      {{ 'creditProductPolicy.actions.checkEffective' | translate }}
+    </button>
+  </form>
+  @if (lookup) {
+    <p role="status" data-testid="credit-policy-effective-lookup">
+      @if (lookup.version) {
+        {{
+          'creditProductPolicy.history.effectiveResult'
+            | translate
+              : {
+                  version: lookup.version.version,
+                  from: lookup.version.effectiveFrom,
+                  date: lookup.asOf || ('creditProductPolicy.labels.businessDate' | translate)
+                }
+        }}
+      } @else {
+        {{
+          'creditProductPolicy.history.noEffective'
+            | translate: { date: lookup.asOf || ('creditProductPolicy.labels.businessDate' | translate) }
+        }}
+      }
+    </p>
+  }
+
+  <h3>{{ 'creditProductPolicy.history.audit' | translate }}</h3>
+  <ul class="audit-list" data-testid="credit-policy-audit">
+    @for (entry of audit; track $index) {
+      <li>
+        <strong>{{ operation(entry.operation) }}</strong>
+        <span>{{ entry.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</span>
+        <span>{{ 'creditProductPolicy.labels.user' | translate: { id: entry.actorId } }}</span>
+        <span>{{
+          'creditProductPolicy.history.revisionChange'
+            | translate: { previous: entry.previousRevision, revision: entry.revision }
+        }}</span>
+        @if (entry.publishedVersion) {
+          <span>{{
+            'creditProductPolicy.history.publishedVersion'
+              | translate: { version: entry.publishedVersion, date: entry.effectiveFrom }
+          }}</span>
+        }
+        @if (entry.changedFields.length) {
+          <span class="changed-fields">
+            {{ 'creditProductPolicy.history.changedFields' | translate }}:
+            @for (name of entry.changedFields; track name) {
+              <span class="field-chip">{{ field(name) }}</span>
+            }
+          </span>
+        }
+      </li>
+    } @empty {
+      @if (loaded) {
+        <li>{{ 'creditProductPolicy.history.noAudit' | translate }}</li>
+      }
+    }
+  </ul>
+  @if (loaded && !auditComplete) {
+    <button mat-button type="button" (click)="loadMore()" [disabled]="loading">
+      {{ 'creditProductPolicy.actions.loadMoreHistory' | translate }}
+    </button>
+  }
+</section>

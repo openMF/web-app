@@ -234,6 +234,12 @@
           >
         </div>
       }
+      @if (loanProduct.rates?.length) {
+        <div class="flex-fill layout-row">
+          <span class="flex-40">{{ 'labels.heading.Loan Rates' | translate }}:</span>
+          <mifosx-loan-rates-list class="flex-60" [rates]="loanProduct.rates"></mifosx-loan-rates-list>
+        </div>
+      }
       @if (loanProduct.isLinkedToFloatingInterestRates) {
         <div>
           <div class="flex-fill layout-row-wrap responsive-column">
@@ -418,6 +424,12 @@
         <span class="flex-60">{{ loanProduct.secondRepaymentDayOfMonth | semiMonthlyDay }}</span>
       </div>
     }
+    @if (monthEndDueDateLabel(loanProduct); as strategy) {
+      <div class="flex-fill layout-row">
+        <span class="flex-40">{{ 'labels.inputs.Due date in shorter months' | translate }}:</span>
+        <span class="flex-60">{{ strategy | translateKey: 'catalogs' }}</span>
+      </div>
+    }
     @if (loanProduct.fixedLength) {
       <div class="flex-fill layout-row">
         <span class="flex-40">{{ 'labels.inputs.Fixed Length' | translate }}:</span>
@@ -546,6 +558,14 @@
           <span class="flex-40">{{ 'labels.inputs.Supported Interest Refund Types' | translate }}:</span>
           <span class="flex-60">
             {{ mapHumanReadableValueStringEnumOptionDataList(supportedInterestRefundTypes) }}
+          </span>
+        </div>
+      }
+      @if (isAdvancedPaymentAllocation && supportedFeeRefundTypes?.length > 0) {
+        <div class="flex-fill layout-row">
+          <span class="flex-40">{{ 'labels.inputs.Supported Fee Refund Types' | translate }}:</span>
+          <span class="flex-60">
+            {{ mapHumanReadableValueStringEnumOptionDataList(supportedFeeRefundTypes) }}
           </span>
         </div>
       }
@@ -1156,6 +1176,16 @@
           </div>
         }
       </div>
+      @if (showChargeAmortization) {
+        <div class="flex-100 layout-row-wrap responsive-column">
+          <h3 class="mat-h3 flex-100">{{ 'labels.heading.Charge Amortization' | translate }}</h3>
+          <mat-divider [inset]="true"></mat-divider>
+          <div class="flex-100 layout-row">
+            <span class="flex-40">{{ 'labels.inputs.Enable charge amortization' | translate }}:</span>
+            <span class="flex-60">{{ loanProduct.enableChargeAmortization | yesNo }}</span>
+          </div>
+        </div>
+      }
     }
     <h3 class="mat-h3 flex-100">{{ 'labels.heading.Accounting' | translate }}</h3>
     <mat-divider [inset]="true"></mat-divider>
@@ -1190,6 +1220,15 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
+          @if (loanProductService.isLoanProduct && accountingMappings.deferredIncomeLiabilityAccount) {
+            <mifosx-gl-account-display
+              class="flex-100"
+              [accountTitle]="'Deferred income'"
+              [glAccount]="accountingMappings.deferredIncomeLiabilityAccount"
+              [withTitle]="'47%'"
+            >
+            </mifosx-gl-account-display>
+          }
         </div>
         <h4 class="mat-h4 flex-100">{{ 'labels.heading.Assets' | translate }}</h4>
         <div class="flex-100 layout-row-wrap responsive-column">
@@ -1200,15 +1239,17 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
-          @if (loanProduct.accountingRule.id === 3 || loanProduct.accountingRule.id === 4) {
+          @if (showReceivableAccounts) {
             <div class="flex-fill layout-row-wrap responsive-column">
-              <mifosx-gl-account-display
-                class="flex-100"
-                [accountTitle]="'Interest Receivable'"
-                [glAccount]="accountingMappings.receivableInterestAccount"
-                [withTitle]="'47%'"
-              >
-              </mifosx-gl-account-display>
+              @if (loanProductService.isLoanProduct) {
+                <mifosx-gl-account-display
+                  class="flex-100"
+                  [accountTitle]="'Interest Receivable'"
+                  [glAccount]="accountingMappings.receivableInterestAccount"
+                  [withTitle]="'47%'"
+                >
+                </mifosx-gl-account-display>
+              }
               <mifosx-gl-account-display
                 class="flex-100"
                 [accountTitle]="'Fees Receivable'"
@@ -1317,6 +1358,33 @@
           >
           </mifosx-gl-account-display>
         }
+        @if (accountingMappings.incomeFromGoodwillCreditInterestAccount) {
+          <mifosx-gl-account-display
+            class="flex-100"
+            [accountTitle]="'Income from Goodwill Credit Interest'"
+            [glAccount]="accountingMappings.incomeFromGoodwillCreditInterestAccount"
+            [withTitle]="'47%'"
+          >
+          </mifosx-gl-account-display>
+        }
+        @if (accountingMappings.incomeFromGoodwillCreditFeesAccount) {
+          <mifosx-gl-account-display
+            class="flex-100"
+            [accountTitle]="'Income from Goodwill Credit Fees'"
+            [glAccount]="accountingMappings.incomeFromGoodwillCreditFeesAccount"
+            [withTitle]="'47%'"
+          >
+          </mifosx-gl-account-display>
+        }
+        @if (accountingMappings.incomeFromGoodwillCreditPenaltyAccount) {
+          <mifosx-gl-account-display
+            class="flex-100"
+            [accountTitle]="'Income from Goodwill Credit Penalty'"
+            [glAccount]="accountingMappings.incomeFromGoodwillCreditPenaltyAccount"
+            [withTitle]="'47%'"
+          >
+          </mifosx-gl-account-display>
+        }
         <h4 class="mat-h4 flex-100">{{ 'labels.heading.Expenses' | translate }}</h4>
         <div class="flex-fill layout-row-wrap responsive-column">
           <mifosx-gl-account-display
@@ -1370,7 +1438,7 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
-          @if (accountingMappings.deferredIncomeLiabilityAccount) {
+          @if (loanProductService.isWorkingCapital && accountingMappings.deferredIncomeLiabilityAccount) {
             <mifosx-gl-account-display
               class="flex-100"
               [accountTitle]="'Deferred income'"

@@ -23,13 +23,13 @@
             {{ member.firstName }} {{ member.middleName ? member.middleName + ' ' + member.lastName : member.lastName }}
           </mat-panel-title>
           <mat-panel-description>
-            {{ member.relationship }}
+            {{ member.relationshipId | find: clientTemplate.familyMemberOptions.relationshipIdOptions : 'id' : 'name' }}
           </mat-panel-description>
         </mat-expansion-panel-header>
         <mat-divider></mat-divider>
         <div class="family-member-actions layout-row align-end">
-          <button mat-button color="primary">
-            <fa-icon icon="edit" (click)="editFamilyMember(member, i)"></fa-icon>
+          <button mat-button color="primary" (click)="editFamilyMember(member, i)">
+            <fa-icon icon="edit"></fa-icon>
           </button>
           <button mat-button color="warn" (click)="deleteFamilyMember(member.firstName, i)">
             <fa-icon icon="trash"></fa-icon>

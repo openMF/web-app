@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnChanges,
   Input,
@@ -56,6 +57,7 @@ export class BusinessRuleParametersComponent implements OnInit, OnChanges {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Run Report Parameters Data */
   @Input() paramData: any;
@@ -81,6 +83,7 @@ export class BusinessRuleParametersComponent implements OnInit, OnChanges {
   ngOnChanges() {
     if (this.paramData) {
       this.ReportForm = new FormGroup({});
+      this.parentParameters = [];
       this.reportName = this.paramData.reportName;
       this.paramData = this.paramData.response;
       this.createRunReportForm();
@@ -171,6 +174,7 @@ export class BusinessRuleParametersComponent implements OnInit, OnChanges {
         if (param.selectAll === 'Y') {
           param.selectOptions.push({ id: '-1', name: 'All' });
         }
+        this.cdr.markForCheck();
       });
   }
 

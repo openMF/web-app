@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import {
@@ -57,6 +57,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class CommitteeTabComponent {
   private route = inject(ActivatedRoute);
   private groupsService = inject(GroupsService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
 
   /** Group Status */
@@ -98,12 +99,27 @@ export class CommitteeTabComponent {
     const unAssignRoleDialogRef = this.dialog.open(UnassignRoleDialogComponent, {
       data: { id: clientId }
     });
-    unAssignRoleDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
-      if (response.confirm) {
-        const clientIndex = this.groupRolesData.findIndex((client: any) => client.clientId === clientId);
-        this.groupRolesData.splice(clientIndex, 1);
-        this.rolesTableRef.renderRows();
-        this.groupsService.unAssignRoleCommand(this.groupViewData.id, roleId).subscribe(() => {});
+    unAssignRoleDialogRef.afterClosed().subscribe((response: { confirm: any } | undefined) => {
+      if (response?.confirm) {
+        const groupId = this.groupViewData.id;
+        this.groupsService.unAssignRoleCommand(groupId, roleId).subscribe({
+          next: () => {
+            if (this.groupViewData.id !== groupId) {
+              return;
+            }
+            const clientIndex = this.groupRolesData.findIndex((client: any) => client.clientId === clientId);
+            if (clientIndex !== -1) {
+              this.groupRolesData.splice(clientIndex, 1);
+              this.rolesTableRef?.renderRows();
+              this.changeDetectorRef.markForCheck();
+            }
+          },
+          error: () => {
+            if (this.groupViewData.id === groupId) {
+              this.changeDetectorRef.markForCheck();
+            }
+          }
+        });
       }
     });
   }

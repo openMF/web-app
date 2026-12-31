@@ -12,6 +12,16 @@
 @if (actions['Undo Approval']) {
   <mifosx-undo-approval></mifosx-undo-approval>
 }
+<!-- One block per action, so moving between the two URLs recreates the page in the right mode. -->
+@if (actions['Modify Approved Amount']) {
+  <mifosx-modify-loan-amount modification="approvedAmount" [dataObject]="actionButtonData"></mifosx-modify-loan-amount>
+}
+@if (actions['Modify Available Disbursement Amount']) {
+  <mifosx-modify-loan-amount
+    modification="availableDisbursementAmount"
+    [dataObject]="actionButtonData"
+  ></mifosx-modify-loan-amount>
+}
 @if (actions['Assign Loan Officer']) {
   <mifosx-assign-loan-officer [dataObject]="actionButtonData"></mifosx-assign-loan-officer>
 }
@@ -48,6 +58,9 @@
 }
 @if (actions['Credit Balance Refund']) {
   <mifosx-loan-credit-balance-refund [dataObject]="actionButtonData"></mifosx-loan-credit-balance-refund>
+}
+@if (actions['Refund Advance Payment']) {
+  <mifosx-refund-advance-payment [dataObject]="actionButtonData"></mifosx-refund-advance-payment>
 }
 @if (actions['Waive Interest']) {
   <mifosx-waive-interest [dataObject]="actionButtonData"></mifosx-waive-interest>
@@ -115,8 +128,8 @@
     <mifosx-charge-off [dataObject]="actionButtonData"></mifosx-charge-off>
   }
 }
-@if (actions['Sell Loan'] || actions['Buy Back Loan']) {
-  <mifosx-asset-transfer-loan></mifosx-asset-transfer-loan>
+@if (actions['Sell Loan'] || actions['Sell to Intermediary'] || actions['Buy Back Loan']) {
+  <mifosx-asset-transfer-loan [dataObject]="actionButtonData"></mifosx-asset-transfer-loan>
 }
 @if (actions['Re-Age']) {
   <mifosx-loan-reaging [dataObject]="actionButtonData"></mifosx-loan-reaging>

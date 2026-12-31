@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OrganizationService } from 'app/organization/organization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -14,7 +15,9 @@ import { MatStepper } from '@angular/material/stepper';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight, faCheck, faPencilAlt, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, beforeEach, afterEach, jest } from '@jest/globals';
 
@@ -33,7 +36,14 @@ import {
 } from '../base-teller.service';
 import { DepositSubmissionStateService } from './deposit-submission-state.service';
 import { DepositReceiptExportService } from './deposit-receipt-export.service';
+import { TellerAmlService } from '../aml/teller-aml.service';
+import { cashCatalog, DepositCustomer, MultiDepositSession, SessionMutation } from './multi-deposit.models';
+import { READ_DENOMINATION_CATALOG } from '../denomination-catalog/denomination-catalog.guard';
+import type { BaseTellerMultiDepositService } from './base-teller-multi-deposit.service';
 import { SavingsAccountDepositComponent } from './savings-account-deposit.component';
+
+// Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
+jest.mock('../aml/teller-aml-posting', () => ({ TELLER_AML_POSTING_AVAILABLE: true }));
 
 describe('SavingsAccountDepositComponent', () => {
   let component: SavingsAccountDepositComponent;
@@ -62,6 +72,7 @@ describe('SavingsAccountDepositComponent', () => {
       })
     };
     baseTellerService = {
+      getDenominationCatalog: jest.fn(() => of([])),
       searchDepositCustomersAndAccounts: jest.fn(() => of([])),
       getDepositClient: jest.fn(() => of({ id: 10, displayName: 'Amina Doe', accountNo: 'CL-10' })),
       getDepositClientAccounts: jest.fn(() => of({ savingsAccounts: [activeSavingsAccount] })),
@@ -93,14 +104,19 @@ describe('SavingsAccountDepositComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeProfile: (officeId: number) => of({ officeId, status: 'ACTIVE' }) }
+        },
         { provide: BaseTellerService, useValue: baseTellerService },
+        { provide: TellerAmlService, useValue: { hasPermission: () => false } },
         { provide: SavingsService, useValue: savingsNotes },
         {
           provide: AuthenticationService,
           useValue: { getCredentials: jest.fn(() => ({ userId: 1, permissions: ['ALL_FUNCTIONS'] })) }
         },
         { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
-        { provide: Dates, useValue: { formatDate: jest.fn(() => '16 September 2026') } },
+        { provide: Dates, useValue: { formatDate: jest.fn(() => '16 September 2026'), getDate: () => '2026-09-16' } },
         provideRouter([]),
         provideNativeDateAdapter(),
         provideAnimationsAsync()
@@ -138,6 +154,162 @@ describe('SavingsAccountDepositComponent', () => {
     const stepper = fixture.debugElement.query(By.directive(MatStepper)).componentInstance as MatStepper;
     component.startNewDeposit(stepper, fixture.nativeElement.querySelector('input[formControlName="search"]'));
   }
+
+  describe('cash session mode', () => {
+    let session: MultiDepositSession | null;
+    let sessionStale: boolean;
+    let catalogPermission: boolean;
+    let pendingChange: boolean;
+    const search = jest.fn<(term: string) => ReturnType<BaseTellerMultiDepositService['search']>>();
+    const mutate = jest.fn<(mutation: SessionMutation) => Promise<null>>();
+    const resumeRequest = jest.fn<() => Promise<null>>();
+
+    beforeEach(() => {
+      session = null;
+      sessionStale = false;
+      catalogPermission = true;
+      pendingChange = false;
+      Object.defineProperty(component, 'multiDeposit', {
+        value: {
+          session: () => session,
+          busy: () => false,
+          stale: () => sessionStale,
+          pending: () => (pendingChange ? { mutation: { kind: 'change-delivery' } } : null),
+          hasPermission: (permission: string) => permission !== READ_DENOMINATION_CATALOG || catalogPermission,
+          canApply: () => true,
+          canSearch: true,
+          get canResumeRequest() {
+            return pendingChange && !sessionStale;
+          },
+          search,
+          mutate,
+          resumeRequest
+        }
+      });
+      component.customer = { id: 10, displayName: 'Amina Doe', active: true };
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    it('retries a one-character session search after an error', () => {
+      jest.useFakeTimers();
+      const results = [{ clientId: 10, displayName: 'Amina Doe' }] as DepositCustomer[];
+      search.mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of(results));
+      component.lookupForm.controls.search.setValue(' A ');
+      jest.advanceTimersByTime(300);
+      expect(component.errorMessage).toBe('offline');
+
+      component.retrySelection();
+      jest.advanceTimersByTime(300);
+      expect(search.mock.calls).toEqual([
+        ['A'],
+        ['A']
+      ]);
+      expect(component.searchResults).toEqual([expect.objectContaining({ clientId: 10 })]);
+    });
+
+    it('requires catalog read permission before requesting cash denominations', () => {
+      catalogPermission = false;
+      component.loadCashCatalog();
+      expect(baseTellerService.getDenominationCatalog).not.toHaveBeenCalled();
+      expect(component.canReadCashCatalog).toBe(false);
+
+      catalogPermission = true;
+      component.loadCashCatalog();
+      expect(baseTellerService.getDenominationCatalog).toHaveBeenCalledTimes(1);
+    });
+
+    it('consumes the confirmation before both initial change delivery and explicit replay', async () => {
+      session = { currencyCode: 'USD', decimalPlaces: 2, balance: { remaining: '250.00' } } as MultiDepositSession;
+      component.changeMode = true;
+      component.denominations.clear();
+      component.addDenomination('50');
+      component.denominations.at(0).controls.quantity.setValue(5);
+      component.sessionDenominations = cashCatalog(
+        [{ id: 1, identifier: 'N50', currencyCode: 'USD', value: '50', denominationType: 'BANKNOTE', active: true }],
+        'USD',
+        2
+      );
+      mutate.mockImplementation(async () => {
+        expect(component.changeConfirmed.value).toBe(false);
+        pendingChange = true;
+        sessionStale = true;
+        return null;
+      });
+      resumeRequest.mockImplementation(async () => {
+        expect(component.changeConfirmed.value).toBe(false);
+        sessionStale = true;
+        return null;
+      });
+
+      component.changeConfirmed.setValue(true);
+      await component.deliverChange();
+      expect(mutate).toHaveBeenCalledWith({
+        kind: 'change-delivery',
+        body: { amount: '250.00', denominations: [{ denominationId: 'N50', quantity: 5 }], confirmed: true }
+      });
+      sessionStale = false;
+      await component.resumeSessionRequest();
+      expect(resumeRequest).not.toHaveBeenCalled();
+      component.changeConfirmed.setValue(true);
+      await component.resumeSessionRequest();
+      sessionStale = false;
+      await component.resumeSessionRequest();
+      expect(resumeRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it('selects only backend-eligible accounts owned by the customer in the session currency', () => {
+      const eligible = { ...activeSavingsAccount, depositEligible: true };
+      expect(component.canSelectAccount(eligible)).toBe(true);
+      expect(component.canSelectAccount({ ...eligible, depositEligible: false })).toBe(false);
+      session = {
+        customer: { clientId: 10 },
+        currencyCode: 'USD'
+      } as MultiDepositSession;
+      expect(component.canSelectAccount({ ...eligible, clientId: 11 })).toBe(false);
+      expect(component.canSelectAccount({ ...eligible, currency: { code: 'MXN' } })).toBe(false);
+      expect(component.canSelectAccount(eligible)).toBe(true);
+    });
+
+    it('matches counted tender independently of the deposit and previews a shortfall exactly', () => {
+      component.selectedSavingsAccount = activeSavingsAccount;
+      component.depositForm.controls.transactionAmount.setValue('3250.00');
+      component.cashReceived.setValue('5000.00');
+      component.denominations.clear();
+      component.addDenomination('1000.00');
+      component.sessionDenominations = cashCatalog(
+        [
+          {
+            id: 1,
+            identifier: 'N1000',
+            currencyCode: 'USD',
+            value: '1000',
+            denominationType: 'BANKNOTE',
+            active: true
+          }
+        ],
+        'USD',
+        2
+      );
+      component.denominations.at(0).controls.quantity.setValue(5);
+      expect(component.cashDenominationsReconcile).toBe(true);
+      expect(component.projectedRemainingUnits).toBe(175000n);
+      component.denominations.at(0).controls.quantity.setValue(-1);
+      expect(component.cashDenominationsReconcile).toBe(false);
+      component.denominations.at(0).controls.quantity.setValue(5);
+      component.cashReceived.setValue('5000.001');
+      expect(component.cashDenominationsReconcile).toBe(false);
+
+      session = {
+        currencyCode: 'USD',
+        decimalPlaces: 2,
+        balance: { available: '1750.00' }
+      } as MultiDepositSession;
+      component.depositForm.controls.transactionAmount.setValue('2000.00');
+      expect(component.shortfallUnits).toBe(25000n);
+      expect(component.coveredUnits).toBe(175000n);
+    });
+  });
 
   it('displays and submits the default editable note', () => {
     makeFormsValid();
@@ -944,11 +1116,11 @@ describe('SavingsAccountDepositComponent', () => {
     it.each([
       [
         'Closed',
-        'Closed'
+        'labels.status.Closed'
       ],
       [
         { value: 'Frozen' },
-        'Frozen'
+        'labels.catalogs.Unknown'
       ],
       [
         { active: true },
@@ -956,7 +1128,7 @@ describe('SavingsAccountDepositComponent', () => {
       ],
       [
         undefined,
-        'depositSelection.ineligible'
+        'labels.catalogs.Unknown'
       ]
     ] as const)('displays the status representation %p accurately', (status, label) => {
       const account: DepositSavingsAccount = { ...activeSavingsAccount, status };
@@ -970,8 +1142,208 @@ describe('SavingsAccountDepositComponent', () => {
       );
       lookup();
       render();
-      expect(fixture.nativeElement.querySelector('.account-card .status-badge').textContent.trim()).toBe('Closed');
+      expect(fixture.nativeElement.querySelector('.account-card .status-badge').textContent.trim()).toBe(
+        'labels.status.Closed'
+      );
       expect(fixture.nativeElement.querySelector('input[type="radio"]').disabled).toBe(true);
+    });
+
+    describe('WEB-1556 status translations', () => {
+      const savingsType = { id: 100, code: 'depositAccountType.savingsDeposit', value: 'Savings' };
+      const pendingAccount: DepositSavingsAccount = {
+        ...activeSavingsAccount,
+        id: 78,
+        accountNo: 'SA-78',
+        status: {
+          id: 100,
+          code: 'savingsAccountStatusType.submitted.and.pending.approval',
+          value: 'Submitted and pending approval',
+          active: false
+        },
+        depositType: savingsType
+      };
+      const fineractActiveAccount: DepositSavingsAccount = {
+        ...activeSavingsAccount,
+        status: { id: 300, code: 'savingsAccountStatusType.active', value: 'Active', active: true },
+        depositType: savingsType
+      };
+      let translate: TranslateService;
+
+      function catalog(locale: string): Record<string, Record<string, Record<string, string>>> {
+        return JSON.parse(readFileSync(join(process.cwd(), 'src/assets/translations', `${locale}.json`), 'utf8'));
+      }
+      function texts(selector: string): string[] {
+        return Array.from(fixture.nativeElement.querySelectorAll(selector) as NodeListOf<HTMLElement>).map((element) =>
+          element.textContent.trim()
+        );
+      }
+      const customerBadge = () => texts('.customer-card .status-badge');
+      const accountBadges = () => texts('.account-card .status-badge');
+      const accountTypes = () => texts('.account-card .account-information .secondary-text');
+
+      beforeEach(() => {
+        translate = TestBed.inject(TranslateService);
+        for (const locale of [
+          'en-US',
+          'es-MX',
+          'de-DE',
+          'fr-FR'
+        ]) {
+          translate.setTranslation(locale, catalog(locale));
+        }
+        baseTellerService.getDepositClient.mockReturnValue(
+          of({
+            id: 10,
+            displayName: 'Amina Doe',
+            active: true,
+            status: { id: 300, code: 'clientStatusType.active', value: 'Active' }
+          })
+        );
+        baseTellerService.getDepositClientAccounts.mockReturnValue(
+          of({ savingsAccounts: [
+              pendingAccount,
+              fineractActiveAccount
+            ] })
+        );
+      });
+
+      it('shows the reported customer status, account statuses and account type in Mexican Spanish', () => {
+        translate.use('es-MX');
+        lookup();
+        render();
+
+        expect(customerBadge()).toEqual(['Activo']);
+        expect(accountBadges()).toEqual([
+          'Aprobación pendiente',
+          'Activo'
+        ]);
+        expect(accountTypes()).toEqual([
+          'Ahorros',
+          'Ahorros'
+        ]);
+        const selection = fixture.nativeElement.querySelector('.selection-section').parentElement.textContent;
+        expect(selection).not.toContain('Submitted and pending approval');
+        expect(selection).not.toContain('labels.');
+      });
+
+      it('updates the visible labels on a language change without reloading the customer or accounts', () => {
+        translate.use('es-MX');
+        lookup();
+        render();
+        const customerRequests = baseTellerService.getDepositClient.mock.calls.length;
+        const accountRequests = baseTellerService.getDepositClientAccounts.mock.calls.length;
+
+        for (const locale of [
+          'en-US',
+          'de-DE',
+          'fr-FR',
+          'es-MX'
+        ]) {
+          translate.use(locale);
+          render();
+          const labels = catalog(locale).labels;
+          expect(customerBadge()).toEqual([labels.status.Active]);
+          expect(accountBadges()).toEqual([
+            labels.status['Submitted and pending approval'],
+            labels.status.Active
+          ]);
+          expect(accountTypes()).toEqual([
+            labels.catalogs.Savings,
+            labels.catalogs.Savings
+          ]);
+        }
+        expect(baseTellerService.getDepositClient).toHaveBeenCalledTimes(customerRequests);
+        expect(baseTellerService.getDepositClientAccounts).toHaveBeenCalledTimes(accountRequests);
+      });
+
+      it('keeps pending accounts ineligible and active accounts eligible in every language', () => {
+        lookup();
+        for (const locale of [
+          'en-US',
+          'es-MX'
+        ]) {
+          translate.use(locale);
+          render();
+          const radios = fixture.nativeElement.querySelectorAll('input[type="radio"]');
+          expect(radios[0].disabled).toBe(true);
+          expect(radios[1].disabled).toBe(false);
+          expect(texts('.account-card.ineligible')).toHaveLength(1);
+        }
+        expect(component.isActiveSavingsAccount(pendingAccount)).toBe(false);
+        expect(component.isActiveSavingsAccount(fineractActiveAccount)).toBe(true);
+        component.selectAccount(pendingAccount);
+        expect(component.selectedSavingsAccount).toBeNull();
+        component.selectAccount(fineractActiveAccount);
+        expect(component.selectedSavingsAccount?.id).toBe(fineractActiveAccount.id);
+      });
+
+      it('shows an unrecognized account status as Unknown, not Active, and keeps it ineligible', () => {
+        const frozen: DepositSavingsAccount = {
+          ...activeSavingsAccount,
+          id: 79,
+          status: { id: 950, code: 'savingsAccountStatusType.frozen', value: 'Frozen', active: false }
+        };
+        baseTellerService.getDepositClientAccounts.mockReturnValue(of({ savingsAccounts: [frozen] }));
+        translate.use('es-MX');
+        lookup();
+        render();
+
+        expect(accountBadges()).toEqual(['Desconocido']);
+        expect(fixture.nativeElement.querySelector('input[type="radio"]').disabled).toBe(true);
+      });
+
+      it('translates fixed and recurring deposit types and omits an absent type', () => {
+        baseTellerService.getDepositClientAccounts.mockReturnValue(
+          of({
+            savingsAccounts: [
+              { ...fineractActiveAccount, id: 81, depositType: { id: 200, code: 'depositAccountType.fixedDeposit' } },
+              { ...fineractActiveAccount, id: 82, depositType: { id: 300 } },
+              { ...fineractActiveAccount, id: 83, depositType: undefined }
+            ]
+          })
+        );
+        translate.use('es-MX');
+        lookup();
+        render();
+
+        expect(accountTypes()).toEqual([
+          'Depósito a plazo fijo',
+          'Depósito recurrente'
+        ]);
+      });
+
+      it('labels the customer by lifecycle status before the active flag', () => {
+        const pending = { active: false, status: { id: 100, code: 'clientStatusType.pending', value: 'Pending' } };
+        expect(component.customerStatusLabel(pending)).toBe('labels.status.Pending');
+        expect(component.customerStatusLabel({ active: false, status: { code: 'clientStatusType.closed' } })).toBe(
+          'labels.status.Closed'
+        );
+        expect(component.customerStatusLabel({ active: false, status: { id: 304 } })).toBe(
+          'labels.status.Transfer on hold'
+        );
+        expect(component.customerStatusLabel({ active: true })).toBe('labels.status.Active');
+        expect(component.customerStatusLabel({ active: false })).toBe('labels.catalogs.Inactive');
+        expect(component.customerStatusLabel({ active: false, status: { value: 'Dormant' } })).toBe(
+          'labels.catalogs.Inactive'
+        );
+        expect(component.customerStatusLabel({ status: { value: 'Dormant' } })).toBe('labels.catalogs.Unknown');
+        expect(component.customerStatusLabel({})).toBeNull();
+      });
+
+      it('shows the currency Retry button in the user language instead of a raw key', () => {
+        lookup();
+        component.selectedSavingsAccount = { ...fineractActiveAccount, currency: undefined };
+        for (const locale of [
+          'en-US',
+          'es-MX',
+          'de-DE',
+          'fr-FR'
+        ]) {
+          translate.use(locale);
+          render();
+          expect(texts('[data-testid="retry-deposit-currency"]')).toEqual([catalog(locale).labels.buttons.Retry]);
+        }
+      });
     });
 
     it('distinguishes available balance, account balance, zero and absent amounts', () => {
@@ -1321,7 +1693,9 @@ describe('SavingsAccountDepositComponent', () => {
       );
       component.submit();
       render();
-      const alerts = fixture.nativeElement.querySelectorAll('[role="alert"]');
+      const alerts = fixture.nativeElement.querySelectorAll(
+        '.workflow-card > mat-card-content > .error-message[role="alert"]'
+      );
       expect(alerts).toHaveLength(1);
       expect(alerts[0].textContent.trim()).toBe('Synthetic deposit rejected');
     });
@@ -1424,6 +1798,18 @@ describe('SavingsAccountDepositComponent', () => {
       component.depositForm.controls.transactionAmount.setValue(valid);
       expect(component.depositForm.controls.transactionAmount.valid).toBe(true);
       expect(component.accountCurrencyCode()).toBe(code);
+    });
+
+    it('serializes a small valid AML amount as a plain decimal at the account precision', () => {
+      makeFormsValid();
+      component.selectedSavingsAccount = { ...activeSavingsAccount, currency: { code: 'USD', decimalPlaces: 8 } };
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      component.denominations.at(0).patchValue({ denomination: 1e-7, quantity: 1 });
+      component.depositForm.controls.transactionAmount.setValue(1e-7);
+
+      expect(component.canContinueDetails).toBe(true);
+      expect(component.amlTransaction?.amount).toBe('0.0000001');
     });
 
     it('creates MXN shortcuts in the existing form array with zero quantities and renders both groups', () => {

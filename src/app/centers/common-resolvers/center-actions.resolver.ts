@@ -38,6 +38,8 @@ export class CenterActionsResolver {
         return this.centersService.getCentersData(centerId, 'groupMembers,collectionMeetingCalendar');
       case 'Manage Groups':
         return this.centersService.getCentersData(centerId, 'groupMembers', 'true');
+      case 'Close':
+        return this.centersService.getCenterCommandTemplate('close');
       case 'Attach Meeting':
         return this.centersService.getCalendarTemplate(centerId);
       case 'Edit Meeting':

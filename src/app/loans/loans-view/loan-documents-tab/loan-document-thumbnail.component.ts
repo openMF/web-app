@@ -20,6 +20,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import type { PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
 import { LoanDocumentMediaService } from './loan-document-media.service';
 import { PresentedLoanDocument } from './loan-document-presentation.utils';
+import {
+  asPlayableVideo,
+  canThumbnailVideo,
+  captureVideoFrame,
+  playableVideoType
+} from 'app/shared/documents/video.utils';
 @Component({
   selector: 'mifosx-loan-document-thumbnail',
   imports: [
@@ -89,17 +95,28 @@ export class LoanDocumentThumbnailComponent implements OnChanges, OnDestroy {
     const doc = this.document;
     const loanId = this.loanId;
     try {
-      if (!this.current(revision) || ![
-          'PDF',
-          'PNG',
-          'JPG',
-          'JPEG',
-          'WEBP',
-          'GIF',
-          'BMP'
-        ].includes(doc.extension) || doc.size > 20 * 1024 * 1024) return;
+      const isVideo = !!playableVideoType(doc.type, doc.fileName);
+      if (!this.current(revision) || (isVideo ? !canThumbnailVideo(doc.size) : ![
+              'PDF',
+              'PNG',
+              'JPG',
+              'JPEG',
+              'WEBP',
+              'GIF',
+              'BMP'
+            ].includes(doc.extension)) || doc.size > 20 * 1024 * 1024) return;
       const blob = await this.media.read(loanId, doc);
       if (!this.current(revision) || blob.size > 20 * 1024 * 1024) return;
+      if (isVideo) {
+        const videoUrl = URL.createObjectURL(asPlayableVideo(blob, doc.fileName, doc.type));
+        try {
+          const frame = await captureVideoFrame(videoUrl);
+          if (this.current(revision)) this.url = frame;
+        } finally {
+          URL.revokeObjectURL(videoUrl);
+        }
+        return;
+      }
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d');
       if (!context) return;

@@ -23,12 +23,12 @@ describe('OrganizationComponent', () => {
     environment.productionMode = originalProductionMode;
   });
 
-  function createComponent(productionMode: boolean): OrganizationComponent {
+  function createComponent(productionMode: boolean, permissions: string[] = []): OrganizationComponent {
     TestBed.resetTestingModule();
     environment.productionMode = productionMode;
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         { provide: ActivatedRoute, useValue: {} },
         { provide: Router, useValue: {} },
         { provide: ConfigurationWizardService, useValue: {} },
@@ -64,6 +64,12 @@ describe('OrganizationComponent', () => {
       'READ_CASH_HOLDINGS',
       'READ_BASE_TELLER_TRANSACTION_HISTORY'
     ]);
+  });
+
+  it('shows Treasury Operations only to users who may read treasury', () => {
+    expect(createComponent(false).canReadTreasury).toBe(false);
+    expect(createComponent(false, ['APPROVE_TREASURY_BATCH']).canReadTreasury).toBe(false);
+    expect(createComponent(false, ['READ_TREASURY']).canReadTreasury).toBe(true);
   });
 
   it('shows the dedicated Base Teller entry for the WEB-1221 read permission', () => {

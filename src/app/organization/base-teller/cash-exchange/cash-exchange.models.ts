@@ -96,3 +96,42 @@ export function fromUnits(value: bigint, precision: number): string {
   const digits = value.toString().padStart(precision + 1, '0');
   return precision ? digits.slice(0, -precision) + '.' + digits.slice(-precision) : digits;
 }
+
+/**
+ * Display only: formats nonnegative minor units as currency. Intl receives the whole part as a BigInt and the fraction
+ * digits are written back unchanged, so no floating-point value is involved. With `trimZeroFraction`, whole
+ * denominations read like `$1,000` while coins keep their cents (`$0.50`).
+ */
+export function formatUnits(
+  value: bigint,
+  precision: number,
+  currencyCode: string,
+  locale: string,
+  trimZeroFraction = false
+): string {
+  const plain = fromUnits(value, precision);
+  const [
+    whole,
+    fraction = ''
+  ] = plain.split('.');
+  const digits = trimZeroFraction && /^0*$/.test(fraction) ? 0 : precision;
+  try {
+    const localDigit = new Intl.NumberFormat(locale, { useGrouping: false });
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: currencyCode,
+      currencyDisplay: 'narrowSymbol',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    })
+      .formatToParts(BigInt(whole))
+      .map((part) =>
+        part.type === 'fraction'
+          ? Array.from(fraction, (digit) => localDigit.format(Number(digit))).join('')
+          : part.value
+      )
+      .join('');
+  } catch {
+    return `${plain} ${currencyCode}`;
+  }
+}

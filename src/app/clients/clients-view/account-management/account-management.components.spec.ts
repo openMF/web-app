@@ -41,6 +41,7 @@ import { ResourceStateComponent } from './resource-state.component';
 import {
   Arrangement,
   Decision,
+  MainAccountCandidate,
   NativeSnapshot,
   Pocket,
   Receipt,
@@ -58,6 +59,21 @@ const mainRow = {
   policyVersion: 2,
   nativeStatus: 300,
   active: true
+};
+const candidate: MainAccountCandidate = {
+  savingsAccountId: 18,
+  accountNo: 'A18',
+  savingsProductId: 4,
+  productName: 'Synthetic savings',
+  currencyCode: 'USD',
+  status: 'ACTIVE',
+  accountBalance: '100.25',
+  availableBalance: '90.25',
+  linked: false,
+  linkable: true,
+  requiresAdoption: false,
+  linkBlockers: [],
+  fundingBlockers: []
 };
 const snapshot: NativeSnapshot = {
   clientId: 7,
@@ -205,6 +221,9 @@ describe('Account management component state transitions', () => {
         })
       ),
       audit: jest.fn(() => of([])),
+      candidates: jest.fn(() =>
+        of({ clientId: 7, linkingPermitted: true, balancesPermitted: true, accounts: [candidate] })
+      ),
       bind: jest.fn(() => of(mainRow))
     };
     sweeps = {
@@ -313,6 +332,22 @@ describe('Account management component state transitions', () => {
       const f = start(MainAccountComponent);
       expect(f.nativeElement.textContent).toContain('No Main account relationship');
       expect(main.native).not.toHaveBeenCalled();
+      expect(main.bind).not.toHaveBeenCalled();
+    });
+    it('links a listed account and shows the relationship and history the backend recorded', () => {
+      main.main.mockReturnValue(of({ clientId: 7, relationships: [] }));
+      const f = start(MainAccountComponent);
+      expect(f.nativeElement.textContent).toContain('A18');
+      main.main.mockReturnValue(of({ clientId: 7, relationships: [mainRow] }));
+      const button = Array.from(f.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
+        (entry) => entry.getAttribute('aria-label') === 'Link account A18 as Main Account'
+      );
+      button!.click();
+      f.detectChanges();
+      expect(main.bind).toHaveBeenCalledWith(7, 18, false);
+      expect(main.native).toHaveBeenCalledWith(7, 18);
+      expect(main.audit).toHaveBeenCalledTimes(2);
+      expect(f.nativeElement.textContent).not.toContain('No Main account relationship');
     });
     it('does not bind without permission, even if invoked directly', () => {
       denied.add('BIND_MAIN_SAVINGS_ACCOUNT');

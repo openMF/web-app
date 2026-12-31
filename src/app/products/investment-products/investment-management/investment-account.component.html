@@ -99,12 +99,22 @@
                   }
                   @case ('reinvestment') {
                     <mifosx-investment-renewal />
+                    <mifosx-investment-cancellation [nonRenewal]="true" />
                   }
                   @case ('maturity') {
                     <mifosx-investment-maturity />
                   }
                   @case ('transactions') {
                     <mifosx-investment-transactions />
+                  }
+                  @case ('cancellation') {
+                    <mifosx-investment-cancellation />
+                  }
+                  @case ('financial') {
+                    <mifosx-investment-financial-report />
+                  }
+                  @case ('reconciliation') {
+                    <mifosx-investment-reconciliation />
                   }
                   @case ('audit') {
                     <mifosx-investment-audit />

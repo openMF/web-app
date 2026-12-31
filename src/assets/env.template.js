@@ -36,6 +36,7 @@
   window['env']['defaultFormatDatetime'] = '$MIFOS_DEFAULT_FORMAT_DATETIME';
 
   window['env']['preloadClients'] = '$MIFOS_PRELOAD_CLIENTS';
+  window['env']['preloadLoans'] = '$MIFOS_PRELOAD_LOANS';
 
   // Char delimiter to Export CSV options: ',' ';' '|' ' '
   window['env']['defaultCharDelimiter'] = '$MIFOS_DEFAULT_CHAR_DELIMITER';
@@ -72,6 +73,9 @@
   // Time in milliseconds for Session idle timeout, default 300000 seconds
   window['env']['sessionIdleTimeout'] = '$MIFOS_SESSION_IDLE_TIMEOUT';
 
+  // Time in milliseconds before the idle timeout at which the user is warned, default 60000 (1 minute)
+  window['env']['sessionIdleWarning'] = '$MIFOS_SESSION_IDLE_WARNING';
+
   // OAuth Server Enabled
   window['env']['oauthServerEnabled'] = '$MIFOS_OAUTH_SERVER_ENABLED';
 
@@ -104,6 +108,8 @@
 
   // Enable or Disable HTTP Cache
   window['env']['httpCacheEnabled'] = '$MIFOS_HTTP_CACHE_ENABLED';
+  // Seconds a cached GET response stays fresh (default 300)
+  window['env']['httpCacheTtlSeconds'] = '$MIFOS_HTTP_CACHE_TTL_SECONDS';
 
   // Hide client data (mask names)
   window['env']['complianceHideClientData'] = '$MIFOS_COMPLIANCE_HIDE_CLIENT_DATA';
@@ -116,12 +122,7 @@
   window['env']['pluginBaseUrl'] = '$PLUGIN_BASE_URL';
 
   // Remittance Module Environment variables
-  window['env']['mifosRemittanceApiClientUrl'] = '$MIFOS_REMITTANCE_API_CLIENT_URL';
-  window['env']['mifosRemittanceApiProvider'] = '$MIFOS_REMITTANCE_API_PROVIDER';
-  window['env']['mifosRemittanceApiVersion'] = '$MIFOS_REMITTANCE_API_VERSION';
   window['env']['mifosRemittanceEnabled'] = '$MIFOS_REMITTANCE_ENABLED';
-  window['env']['mifosRemittanceApiClientHeader'] = '$MIFOS_REMITTANCE_API_CLIENT_HEADER';
-  window['env']['mifosRemittanceApiClientKey'] = '$MIFOS_REMITTANCE_API_CLIENT_KEY';
 
   // Mifos Copilot AI assistant
   // Set MIFOS_ENABLE_COPILOT=true to load the Copilot panel for this deployment (off by default)
@@ -129,6 +130,9 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave unset to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '$MIFOS_COPILOT_MCP_BASE_URL';
+  // Fineract datatable the gateway files each Copilot turn in, shown in Audit Trails.
+  // Must match the gateway's COPILOT_HISTORY_DATATABLE.
+  window['env']['copilotHistoryDatatable'] = '$MIFOS_COPILOT_HISTORY_DATATABLE';
 
   // Optional enrollment evidence consultation; requires the savings plugin (off by default).
   window['env']['enableEnrollmentPipeline'] = '$MIFOS_ENABLE_ENROLLMENT_PIPELINE';
@@ -143,18 +147,23 @@
   window['env']['productionModeEnableRBAC'] = '$MIFOS_PRODUCTION_MODE_ENABLE_RBAC';
 
   // External National ID System Integration
-  // API key is injected server-side via nginx proxy_set_header — not exposed to browser
+  // Lookups go through the Fineract backend, which holds the API URL and key
   window['env']['enableExternalNationalIdSystem'] = '$ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM';
-  window['env']['externalNationalIdSystemUrl'] = '$EXTERNAL_NATIONAL_ID_SYSTEM_URL';
-  window['env']['externalNationalIdSystemApiHeader'] = '$EXTERNAL_NATIONAL_ID_SYSTEM_API_HEADER';
-  window['env']['externalNationalIdSystemApiKey'] = '$EXTERNAL_NATIONAL_ID_SYSTEM_API_KEY';
   window['env']['externalNationalIdRegex'] = '$EXTERNAL_NATIONAL_ID_REGEX';
 
   // Email format validation regex (optional override; leave unset to use the built-in default)
   window['env']['externalEmailRegex'] = '$EXTERNAL_EMAIL_REGEX';
 
   // Client Address Location (latitude, longitude, and map)
+  window['env']['enableLegalFigures'] = '$MIFOS_ENABLE_LEGAL_FIGURES';
+  // WEB-1571 client economic activity tab, risk preview and file completeness (savings plugin)
+  window['env']['enableEconomicActivity'] = '$MIFOS_ENABLE_ECONOMIC_ACTIVITY';
   window['env']['enableClientAddressLocation'] = '$MIFOS_ENABLE_CLIENT_ADDRESS_LOCATION';
+
+  window['env']['enableNpaAccounting'] = '$MIFOS_ENABLE_NPA_ACCOUNTING';
+
+  // Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab
+  window['env']['enableMxIva'] = '$MIFOS_ENABLE_MX_IVA';
 
   // OIDC Plugin Environment variables
   window['env']['oidcServerEnabled'] = '$FINERACT_PLUGIN_OIDC_ENABLED';

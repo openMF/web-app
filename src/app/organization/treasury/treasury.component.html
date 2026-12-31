@@ -1,0 +1,30 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container treasury">
+  <p>{{ 'treasury.description' | translate }}</p>
+  <nav mat-tab-nav-bar [tabPanel]="panel" [mat-stretch-tabs]="false" [attr.aria-label]="'treasury.title' | translate">
+    @for (tab of tabs; track tab.link) {
+      @if (!tab.executive || canApproveExceptions) {
+        <a
+          mat-tab-link
+          [routerLink]="tab.link"
+          routerLinkActive
+          #active="routerLinkActive"
+          [routerLinkActiveOptions]="tab.match"
+          [active]="active.isActive"
+        >
+          {{ tab.label | translate }}
+        </a>
+      }
+    }
+  </nav>
+  <mat-tab-nav-panel #panel class="content">
+    <router-outlet></router-outlet>
+  </mat-tab-nav-panel>
+</div>

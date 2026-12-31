@@ -6,7 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { test as base, expect, Locator, Page } from '@playwright/test';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import type {
+  CreditOriginationDecision,
+  CreditOriginationScoreComponent,
+  CreditParametricScore
+} from '../../src/app/loans/models/credit-origination-board.model';
 
 const STAGES = [
   'ONBOARDING',
@@ -52,6 +57,7 @@ let stalled: Stalled[];
 let dashboardQueries: URL[];
 let boardRequests: string[];
 let writes: string[];
+let fileRequests: string[];
 let dashboardMode: 'ok' | 'unsupported' | 'failure' | 'empty';
 
 function synthetic(index: number): Stalled {
@@ -120,7 +126,36 @@ function dashboard(url: URL) {
   };
 }
 
-function board(id: number) {
+/** WEB-1696: a Fineract loan approval recorded while compliance has no KYC decision yet. */
+const APPROVED_AHEAD = 96;
+
+/** WEB-1696: a Twenty CRM application without a Mifos X loan, opened by its Application ID. */
+function prospectBoard(applicationId: string) {
+  const base = baseBoard(0);
+  return {
+    ...base,
+    creditApplicationId: null,
+    clientId: null,
+    loanId: null,
+    prospectId: null,
+    applicationId,
+    currentStage: 'FILE_INTEGRATION',
+    responsibleStaffId: null,
+    responsibleStaffName: null,
+    responsibleParty: 'Synthetic executive',
+    currentStageAging: null,
+    stages: base.stages.map((stage, index) => ({
+      ...stage,
+      status: index < 3 ? 'COMPLETED' : index === 3 ? 'CURRENT' : 'PENDING',
+      completedOn: index < 3 ? '2026-11-12T16:00:00Z' : null,
+      details: null,
+      pendingRequirements: null,
+      scoreComponents: null
+    }))
+  };
+}
+
+function baseBoard(id: number) {
   const components = [
     {
       code: 'SAT',
@@ -229,6 +264,156 @@ function board(id: number) {
   };
 }
 
+/** WEB-1839: a renewal whose only Credit Bureau query belongs to the previous loan. */
+const RENEWAL = 44;
+
+function renewalBoard() {
+  const base = baseBoard(RENEWAL);
+  const blocks = (points: number) => [{ component: 'CREDIT_BUREAU', points }];
+  return {
+    ...base,
+    applicationId: 'SYN-44',
+    application: {
+      type: 'RENEWAL',
+      submittedOn: '2026-11-11T16:00:00Z',
+      maskedIdHash: '3f9c…b521',
+      officeName: 'Synthetic Central',
+      productName: 'Synthetic Working Capital',
+      previousLoan: { loanId: 12, accountNo: '000000012' }
+    },
+    currentStageAging: { ...base.currentStageAging, trafficLight: 'ORANGE', daysSinceLastAction: 7 },
+    parametricScore: {
+      state: 'FILTERS_PENDING',
+      customerProfile: 'NATURAL_PERSON',
+      maxPoints: 100,
+      satisfiedFilters: 2,
+      requiredFilters: 2,
+      evaluatedBlocks: 3,
+      totalBlocks: 4,
+      provisionalPoints: 55,
+      pendingRequirements: ['UPDATED_BUREAU'],
+      projection: {
+        minimumPoints: 55,
+        maximumPoints: 95,
+        provisional: true,
+        possibleOutcomes: [
+          'PRE_APPROVED',
+          'HUMAN_REVIEW',
+          'REJECTED'
+        ],
+        pendingComponents: ['CREDIT_BUREAU'],
+        scenarios: [
+          { points: 95, outcome: 'PRE_APPROVED', blocks: blocks(40) },
+          { points: 85, outcome: 'PRE_APPROVED', blocks: blocks(30) },
+          { points: 65, outcome: 'HUMAN_REVIEW', blocks: blocks(10) },
+          { points: 55, outcome: 'REJECTED', blocks: blocks(0) }
+        ]
+      }
+    },
+    regulatory: {
+      updatedBureau: {
+        status: 'MISSING_CONSULTATION',
+        reason: 'CONSULTED_BEFORE_APPLICATION',
+        applicationSubmittedOn: '2026-11-11T16:00:00Z',
+        consultedOn: '2025-11-03T16:00:00Z',
+        responsibleOfficer: 'Synthetic Officer',
+        blocks: 'PROPOSAL'
+      },
+      c0441: { status: 'NOT_APPLICABLE', applicable: false, reason: 'CUSTOMER_PROFILE', effectiveFrom: '2028-01-01' },
+      microcredit: { status: 'UNKNOWN', reason: 'MICROCREDIT_CLASSIFICATION_UNKNOWN' },
+      retention: { status: 'NOT_STARTED', periodYears: 10 }
+    },
+    fileIndexSummary: {
+      status: 'MISSING_ITEMS',
+      indexedCount: 1,
+      requiredCount: 2,
+      missingCount: 1,
+      missingDocuments: ['BUREAU_CONSULTATION']
+    },
+    stages: base.stages.map((stage) =>
+      stage.code === 'PARAMETRIC_SCORE' ? { ...stage, pendingRequirements: ['UPDATED_BUREAU'] } : stage
+    )
+  };
+}
+
+const renewalFile = {
+  creditApplicationId: RENEWAL,
+  applicationId: 'SYN-44',
+  status: 'MISSING_ITEMS',
+  indexedCount: 1,
+  requiredCount: 2,
+  missingCount: 1,
+  entries: [
+    {
+      document: 'IDENTIFICATION',
+      stage: 'ONBOARDING',
+      system: 'DIDIT',
+      externalId: 'did_synthetic',
+      custodian: 'Compliance',
+      status: 'INDEXED'
+    },
+    { document: 'BUREAU_CONSULTATION', stage: 'PARAMETRIC_SCORE', system: 'CREDIT_BUREAU', status: 'MISSING' }
+  ],
+  accessLog: [
+    { accessedAt: '2026-11-26T10:00:00Z', user: 'Synthetic reviewer', role: 'Auditor', resource: 'FILE_INDEX' }
+  ]
+};
+
+const renewalHistory = {
+  creditApplicationId: RENEWAL,
+  applicationId: 'SYN-44',
+  truncated: true,
+  events: [
+    {
+      occurredOn: '2026-11-19T16:00:00Z',
+      type: 'CRM_SCORE_COMPONENT',
+      stage: 'PARAMETRIC_SCORE',
+      subject: 'SAT',
+      status: 'COMPLETED',
+      source: 'TWENTY_CRM'
+    },
+    {
+      occurredOn: '2026-11-12T16:00:00Z',
+      type: 'CRM_HUMAN_DECISION',
+      stage: 'ONBOARDING',
+      subject: 'ONBOARDING_APPROVAL',
+      status: 'Approved',
+      actorName: 'Synthetic reviewer',
+      reason: 'Synthetic reason'
+    },
+    { occurredOn: '2026-11-11T16:00:00Z', type: 'PROSPECT_REGISTERED', stage: 'ONBOARDING' }
+  ],
+  humanDecisions: []
+};
+
+function board(id: number) {
+  if (id === RENEWAL) return renewalBoard();
+  if (id === APPROVED_AHEAD) {
+    const original = baseBoard(87);
+    return {
+      ...original,
+      creditApplicationId: id,
+      loanId: id,
+      currentStage: 'COMPLIANCE',
+      currentStageAging: { ...original.currentStageAging, stage: 'COMPLIANCE' },
+      stages: original.stages.map((stage, index) => ({
+        ...stage,
+        status: index === 0 || stage.code === 'APPROVAL' ? 'COMPLETED' : index === 1 ? 'CURRENT' : 'PENDING',
+        completedOn: index === 0 ? stage.completedOn : stage.code === 'APPROVAL' ? '2026-11-20T10:00:00Z' : null,
+        details:
+          stage.code === 'APPROVAL'
+            ? { ...original.stages[0].details, source: 'm_loan', sourceStatus: 'APPROVED', loanStatus: 'APPROVED' }
+            : index === 0
+              ? stage.details
+              : null,
+        pendingRequirements: null,
+        scoreComponents: null
+      }))
+    };
+  }
+  return baseBoard(id);
+}
+
 function loan(id: number) {
   return {
     id,
@@ -275,6 +460,7 @@ test.beforeEach(async ({ page, mifosPermissions }) => {
   stalled = Array.from({ length: 23 }, (_, index) => synthetic(index + 1));
   dashboardQueries = [];
   boardRequests = [];
+  fileRequests = [];
   writes = [];
   dashboardMode = 'ok';
   await page.addInitScript((granted) => {
@@ -314,6 +500,17 @@ test.beforeEach(async ({ page, mifosPermissions }) => {
       if (dashboardMode === 'failure') return route.fulfill({ status: 503, json: { errors: [] } });
       return route.fulfill({ json: dashboard(url) });
     }
+    if (path.endsWith('/origination-board/file-index')) {
+      fileRequests.push(path);
+      return route.fulfill({ json: renewalFile });
+    }
+    if (path.endsWith(`/commercial-portfolio/applications/${RENEWAL}/history`))
+      return route.fulfill({ json: renewalHistory });
+    const prospectMatch = /\/v2\/credit-applications\/prospects\/([^/]+)\/origination-board$/.exec(path);
+    if (prospectMatch) {
+      boardRequests.push(`prospect:${decodeURIComponent(prospectMatch[1])}`);
+      return route.fulfill({ json: prospectBoard(decodeURIComponent(prospectMatch[1])) });
+    }
     const boardMatch = /\/v2\/credit-applications\/(\d+)\/origination-board$/.exec(path);
     if (boardMatch) {
       boardRequests.push(boardMatch[1]);
@@ -340,7 +537,8 @@ test.beforeEach(async ({ page, mifosPermissions }) => {
     else if (path.includes('/actuator/')) data = { status: 'UP' };
     else if (/\/clients\/\d+$/.test(path))
       data = { id: 90, displayName: 'Synthetic Client', officeId: 1, status: { id: 300, value: 'Active' } };
-    else if (/\/(clients|loans|savingsaccounts)$/.test(path)) data = { totalFilteredRecords: 0, pageItems: [] };
+    else if (/\/(clients|loans|notifications|savingsaccounts)$/.test(path))
+      data = { totalFilteredRecords: 0, pageItems: [] };
     return route.fulfill({ json: data });
   });
 });
@@ -367,6 +565,124 @@ async function openBoard(page: Page, id = 87) {
 const containedHorizontally = (locator: Locator) =>
   locator.evaluate((node) => node.scrollWidth <= node.clientWidth + 1);
 
+test.describe('board localization', () => {
+  test.use({ timezoneId: 'America/Mexico_City', viewport: { width: 1920, height: 1100 } });
+
+  test('localizes the open loan board when switching languages', async ({ page }) => {
+    const localizationEvidence = process.env.WEB1590_EVIDENCE;
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.includes('/fineract-provider/') && !path.endsWith('/notifications')) requests.push(request.url());
+    });
+    await page.route('**/credit-applications/88/origination-board', (route) => {
+      boardRequests.push('88');
+      const { responsibleStaffId: _staffId, responsibleStaffName: _staffName, ...response } = board(88);
+      return route.fulfill({
+        json: {
+          ...response,
+          currentStage: 'COMPLIANCE',
+          currentStageAging: {
+            ...response.currentStageAging,
+            stage: 'COMPLIANCE',
+            enteredOn: '2025-12-08T00:00:00Z',
+            businessDate: '2026-12-07',
+            daysInStage: 364
+          },
+          // Recorded at the same moment as the activation date below, but an event has a time.
+          humanDecisions: [
+            {
+              type: 'AML_DECISION',
+              stage: 'COMPLIANCE',
+              decision: 'Cleared',
+              responsibleUser: 'Synthetic reviewer',
+              decidedAt: '2025-12-08T00:00:00Z'
+            }
+          ],
+          stages: response.stages.map((stage) => ({
+            ...stage,
+            ...(stage.code === 'ONBOARDING' && {
+              completedOn: '2025-12-08T00:00:00Z',
+              details: { source: 'm_client.status_enum,m_client.activation_date', sourceStatus: 'ACTIVE' }
+            }),
+            status: [
+              'ONBOARDING',
+              'APPROVAL',
+              'DISBURSEMENT'
+            ].includes(stage.code) ? 'COMPLETED' : stage.code === 'COMPLIANCE' ? 'CURRENT' : 'PENDING'
+          }))
+        }
+      });
+    });
+    await openBoard(page, 88);
+    const panel = boardPanel(page);
+    const language = page.locator('mat-toolbar mifosx-language-selector mat-select');
+    const selectLanguage = async (name: RegExp) => {
+      await language.click();
+      await page.getByRole('option', { name }).click();
+    };
+    const assertTitle = async (title: string) => {
+      await expect(page).toHaveTitle(title);
+      await expect(page.locator('.breadcrumb-title')).toHaveText(title);
+      await expect(page.locator('.breadcrumb-current')).toHaveText(title);
+      await expect(panel.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    };
+
+    await assertTitle('Credit Origination Status');
+    const start = await page.evaluate(() => performance.timeOrigin);
+    const loanUrl = page.url();
+    const requestCount = requests.length;
+    const spanishResponse = page.waitForResponse('**/assets/translations/es-MX.json*');
+    await selectLanguage(/^Español(?: \(Spanish\))?$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-MX');
+    const catalog = await spanishResponse;
+    expect(catalog.ok()).toBe(true);
+    expect((await catalog.json()).creditOrigination.progress.title).toBe('Etapas completadas');
+    if (localizationEvidence) {
+      await mkdir(localizationEvidence, { recursive: true });
+      await writeFile(`${localizationEvidence}/${before ? 'before' : 'after'}-es-MX-served.json`, await catalog.body());
+      await expect(panel.locator('.progress-card')).toContainText('3 de 9 etapas completadas');
+      await page.screenshot({ path: `${localizationEvidence}/${before ? 'before' : 'after'}-spanish.png` });
+    }
+    if (before) return;
+
+    await assertTitle('Estado de originación del crédito');
+    await expect(panel.getByRole('button', { name: 'Actualizar' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Flujo de originación' })).toBeVisible();
+    await expect(panel.getByRole('progressbar', { name: 'Etapas completadas' })).toBeVisible();
+    await expect(panel.locator('.progress-card')).toContainText('3 de 9 etapas completadas');
+    await expect(panel.locator('.aging-card')).toContainText('364 días naturales');
+    // A date without a time keeps its day: 364 days before the business date is the 8th, in Mexico as well.
+    await expect(panel.locator('.aging-card')).toContainText('08 diciembre 2025');
+    await expect(panel.locator('.aging-card')).not.toContainText('18:00:00');
+    await expect(panel.locator('.timeline li').filter({ hasText: 'Synthetic reviewer' })).toContainText(
+      '07 diciembre 2025 18:00:00'
+    );
+    await expect(panel.locator('.staff-fact')).toContainText('El personal responsable no está disponible');
+    const selected = panel.locator('.stage-button').nth(0);
+    await selected.click();
+    await expect(panel.locator('.stage-detail h3')).toHaveText('Incorporación');
+
+    await selectLanguage(/^English/);
+    await assertTitle('Credit Origination Status');
+    await expect(panel.locator('.stage-detail h3')).toHaveText('Onboarding');
+    await expect(panel.locator('.aging-card')).toContainText('08 December 2025');
+    await selectLanguage(/^Español(?: \(Spanish\))?$/);
+    await assertTitle('Estado de originación del crédito');
+    await selectLanguage(/^Français/);
+    await assertTitle('Statut d’octroi du crédit');
+    await expect(panel.locator('.stage-detail h3')).toHaveText('Intégration');
+    await expect(panel.locator('.aging-card')).toContainText('364 jours calendaires');
+    await expect(panel.locator('.aging-card')).toContainText('08 décembre 2025');
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.locator('[aria-current="step"]')).toContainText('Conformité');
+    await expect(page).toHaveURL(loanUrl);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(start);
+    expect(boardRequests).toEqual(['88']);
+    expect(requests).toHaveLength(requestCount);
+  });
+});
+
 test.describe('verification', () => {
   test.skip(before, 'Baseline capture only');
 
@@ -380,7 +696,101 @@ test.describe('verification', () => {
     await expect(panel.locator('.progress-card')).toContainText('2 of 9 stages completed');
     await expect(panel.locator('.aging-card')).toContainText('15 calendar days');
     await expect(panel.locator('.aging-card')).toContainText('Stalled');
-    await expect(panel.locator('.staff-card')).toContainText('Synthetic Officer');
+    await expect(panel.locator('.staff-fact')).toContainText('Synthetic Officer');
+  });
+
+  test('renders v1.3 points, applicability and a recorded decision using the existing board request', async ({
+    page
+  }) => {
+    const score: CreditParametricScore = {
+      state: 'FINALIZED',
+      customerProfile: 'NATURAL_PERSON',
+      scoringProfile: 'NATURAL_PERSON',
+      accumulatedPoints: 100,
+      maxPoints: 100,
+      finalScore: 100,
+      outcome: 'PRE_APPROVED',
+      projectedOutcome: null,
+      pendingRequirements: [],
+      pauseReason: null
+    };
+    const components: CreditOriginationScoreComponent[] = [
+      { code: 'IDENTITY', displayName: 'Identity', required: true, status: 'COMPLETED', kind: 'FILTER' },
+      {
+        code: 'BANK_STATEMENTS',
+        displayName: 'Bank statements',
+        required: true,
+        status: 'COMPLETED',
+        kind: 'FILTER',
+        measuredValue: 3,
+        requiredValue: 3
+      },
+      {
+        code: 'LEGAL_DOCUMENTATION',
+        displayName: 'Legal documentation',
+        required: false,
+        status: 'UNAVAILABLE',
+        evaluation: 'NOT_APPLICABLE',
+        applicability: 'NOT_APPLICABLE',
+        kind: 'FILTER'
+      },
+      ...[
+        { code: 'CREDIT_BUREAU', maxPoints: 40 },
+        { code: 'PAYMENT_CAPACITY', maxPoints: 40 },
+        { code: 'SYNTAGE', maxPoints: 15 },
+        { code: 'SAT', maxPoints: 5 }
+      ].map(({ code, maxPoints }): CreditOriginationScoreComponent => ({
+        code,
+        displayName: code,
+        required: true,
+        status: 'COMPLETED',
+        evaluation: 'COMPLETED',
+        kind: 'BLOCK',
+        points: maxPoints,
+        maxPoints
+      })),
+      { code: 'RUG', displayName: 'RUG', required: false, status: 'PENDING', kind: 'OPTIONAL' }
+    ];
+    const decision: CreditOriginationDecision = {
+      type: 'CREDIT_BUREAU_AUTHORIZATION',
+      decision: 'Authorized',
+      responsibleUser: 'Synthetic reviewer',
+      decidedAt: '2026-11-10T11:00:00Z',
+      source: 'Twenty CRM'
+    };
+
+    await page.route('**/credit-applications/87/origination-board', (route) => {
+      const original = board(87);
+      return route.fulfill({
+        json: {
+          ...original,
+          applicationId: 'SYN-87',
+          parametricScore: score,
+          humanDecisions: [decision],
+          stages: original.stages.map((stage) =>
+            stage.code === 'PARAMETRIC_SCORE'
+              ? { ...stage, scoreComponents: components, pendingRequirements: [] }
+              : stage
+          )
+        }
+      });
+    });
+    await openBoard(page);
+    const panel = boardPanel(page);
+
+    await expect(panel).toContainText('SYN-87');
+    await expect(panel.locator('.score-result')).toContainText('100/100');
+    await expect(panel.locator('.score-result')).toContainText('Pre-approved');
+    await expect(panel.locator('.weighted-components .points')).toHaveText([
+      '40/40',
+      '40/40',
+      '15/15',
+      '5/5'
+    ]);
+    await expect(panel.locator('.score-status.co-status-not-applicable')).toHaveText('Not applicable');
+    await expect(panel.locator('.timeline li').filter({ hasText: 'Synthetic reviewer' })).toContainText(
+      'Human decision'
+    );
   });
 
   test('shows score components in reference order with required and missing evidence', async ({ page }) => {
@@ -388,24 +798,24 @@ test.describe('verification', () => {
     const items = boardPanel(page).locator('.score-item');
 
     await expect(items.locator('strong')).toHaveText([
-      'SAT – Tax Authority',
       'Credit Bureau',
+      'Syntage Score',
+      'SAT – Tax Authority',
       'RUG – Movable Collateral Registry',
-      'RPC – Public Commercial Registry',
-      'Syntage Score'
+      'RPC – Public Commercial Registry'
     ]);
     await expect(items.locator('.pill:not(.score-status)')).toHaveText([
       'Required',
       'Required',
+      'Required',
       'Optional',
-      'Optional',
-      'Required'
+      'Optional'
     ]);
     await expect(items.locator('.score-status')).toHaveText([
-      'Completed',
       'Failed',
-      'In progress',
       'No evidence',
+      'Completed',
+      'In progress',
       'No evidence'
     ]);
     await expect(boardPanel(page).locator('.score-item.missing')).toHaveCount(2);
@@ -413,7 +823,7 @@ test.describe('verification', () => {
       /Credit Bureau/,
       /Syntage Score/
     ]);
-    await expect(items.nth(1)).toContainText('Synthetic provider timeout');
+    await expect(items.nth(0)).toContainText('Synthetic provider timeout');
   });
 
   test('inspects another stage without moving the current stage and opens existing tabs', async ({ page }) => {
@@ -423,7 +833,7 @@ test.describe('verification', () => {
     await panel.locator('.stage-button').nth(0).focus();
     await page.keyboard.press('Enter');
     await expect(panel.locator('.stage-detail')).toContainText('Selected stage');
-    await expect(panel.locator('.stage-detail')).toContainText('m_prospect_registration');
+    await expect(panel.locator('.stage-detail')).toContainText('Prospect registration');
     await expect(panel.locator('.stage-detail')).toContainText(
       'The server does not publish requirements for this stage.'
     );
@@ -433,16 +843,141 @@ test.describe('verification', () => {
     await expect(page).toHaveURL(/#\/clients\/90\/loans-accounts\/87\/loan-documents\?productType=loan$/);
   });
 
+  test('explains the next action when an approval is recorded ahead of compliance', async ({ page }) => {
+    await openBoard(page, APPROVED_AHEAD);
+    const panel = boardPanel(page);
+    const card = panel.locator('.next-action-card');
+
+    // The recorded approval is kept; nothing is completed, downgraded or reordered.
+    const approval = panel.locator('.stage').nth(STAGES.indexOf('APPROVAL'));
+    await expect(approval).toHaveClass(/co-status-completed/);
+    await expect(approval).toHaveClass(/out-of-sequence/);
+    await expect(approval).toContainText('Recorded ahead');
+    await expect(panel.locator('.stage').nth(1).locator('[aria-current="step"]')).toHaveCount(1);
+    await expect(panel.locator('.stage.missing-prerequisite')).toHaveCount(3);
+
+    await expect(card.getByRole('heading', { name: 'Next required action' })).toBeVisible();
+    await expect(card).toContainText('Compliance has no recorded completion yet');
+    await expect(card).toContainText('Compliance, with system verification');
+    await expect(card).toContainText('Synthetic Officer');
+    await expect(card).toContainText('Following stage');
+    await expect(card).toContainText('cannot be confirmed here');
+    await expect(card).toContainText('Guidance from the origination specification (not a verified list)');
+    await expect(card).not.toContainText('No pending requirements');
+    await expect(card.locator('.sequence-warning li')).toHaveText([
+      'Compliance',
+      'Parametric Score',
+      'File Integration',
+      'Credit Analysis'
+    ]);
+    // No stage command exists; the only button besides stage selection and the timeline filter is refresh.
+    const commands = panel.locator('button:not(.stage-button):not(.mat-button-toggle-button)');
+    await expect(commands).toHaveCount(1);
+    await expect(commands).toContainText('Refresh');
+
+    await card.getByRole('link', { name: 'Client profile' }).click();
+    await expect(page).toHaveURL(/#\/clients\/90\/general$/);
+  });
+
+  test('opens a CRM application without a loan read-only by its Application ID', async ({ page }) => {
+    await page.goto('/#/dashboard/origination/prospects/CRM-42');
+    const panel = boardPanel(page);
+    await expect(panel.locator('.stage')).toHaveCount(9);
+    expect(boardRequests).toEqual(['prospect:CRM-42']);
+
+    await expect(panel.locator('.stage').nth(3).locator('[aria-current="step"]')).toHaveCount(1);
+    await expect(panel).toContainText('This application has no Mifos X loan yet.');
+    await expect(panel.locator('.next-action-card')).toContainText('Synthetic executive');
+    await expect(panel.locator('.next-action-card')).toContainText('is not available to you here');
+    await expect(panel.locator('.quick-actions a')).toHaveCount(0);
+  });
+
+  test('blocks a renewal without its own Bureau query and keeps the projection apart from a score', async ({
+    page
+  }) => {
+    await openBoard(page, RENEWAL);
+    const panel = boardPanel(page);
+
+    await expect(panel.locator('.application-facts')).toContainText('3f9c…b521');
+    await expect(panel.locator('.application-facts a')).toHaveAttribute(
+      'href',
+      '#/clients/90/loans-accounts/12/general'
+    );
+    const alert = panel.locator('[data-alert="bureau"]');
+    await expect(alert).toContainText('Missing consultation');
+    await expect(alert).toContainText('03 November 2025');
+    await expect(alert).toContainText('11 November 2026');
+    await expect(panel.locator('[data-alert="inactivity"]')).toContainText('7');
+    await expect(panel.locator('.score-result')).toContainText('55/100');
+    await expect(panel.locator('.score-result')).not.toContainText('Final score');
+    const projection = panel.locator('mifosx-credit-origination-projection');
+    await expect(projection).toContainText('55–95');
+    await expect(projection.locator('.scenarios li')).toHaveCount(4);
+    await expect(panel.locator('[data-rule="updated-bureau"]')).toContainText('Blocks Proposal');
+    await expect(panel.locator('[data-rule="microcredit"]')).toContainText('Not verified');
+  });
+
+  test('consults the audited file index once per opening and never while polling', async ({ page }) => {
+    await page.clock.install();
+    await openBoard(page, RENEWAL);
+    const card = boardPanel(page).locator('.file-index-card');
+    await expect(card).toContainText('1 of 2');
+    await expect(card).not.toContainText('did_synthetic');
+    const polled = boardRequests.length;
+    await page.clock.fastForward(30_000);
+    await expect.poll(() => boardRequests.length).toBe(polled + 1);
+    expect(fileRequests).toEqual([]);
+
+    await card.getByRole('button').click();
+    await expect(card).toContainText('did_synthetic');
+    await expect(card.locator('.access-log')).toContainText('Synthetic reviewer');
+    await page.clock.fastForward(30_000);
+    await expect.poll(() => boardRequests.length).toBe(polled + 2);
+    await expect(card).toContainText('did_synthetic');
+    expect(fileRequests).toEqual([
+      `/fineract-provider/api/v2/credit-applications/${RENEWAL}/origination-board/file-index`
+    ]);
+  });
+
+  test('filters the recorded history by stage and by human decisions', async ({ page }) => {
+    await openBoard(page, RENEWAL);
+    const timeline = boardPanel(page).locator('mifosx-credit-origination-timeline');
+
+    await expect(timeline.locator('.timeline li')).toHaveCount(3);
+    await expect(timeline).toContainText('Only the newest 500 recorded events are shown.');
+    await timeline.getByRole('radio', { name: /Human decisions/ }).click();
+    await expect(timeline.locator('.timeline li')).toHaveCount(1);
+    await expect(timeline.locator('.timeline li')).toContainText('Synthetic reason');
+    await timeline.getByRole('radio', { name: /Stage 3/ }).click();
+    await expect(timeline.locator('.timeline li')).toContainText(['SAT']);
+  });
+
+  test('opens the dashboard from the first entry of the side menu', async ({ page }) => {
+    await page.goto('/#/home');
+    await page.getByRole('dialog', { name: 'Warning' }).getByRole('button', { name: 'Close' }).click();
+    const entry = page.locator('mifosx-sidenav mat-nav-list mat-list-item').first();
+    await expect(entry).toContainText('Origination dashboard');
+    await entry.click();
+
+    await expect(page).toHaveURL(/#\/dashboard\/origination$/);
+    await expect(dashboardPanel(page).locator('.kpi-card')).toHaveCount(7);
+    await expect(dashboardPanel(page).getByRole('combobox', { name: 'Branch' })).toBeEnabled();
+    expect(dashboardQueries).toHaveLength(1);
+  });
+
   test('renders KPI cards, the undefined progress rate and nine stage bars', async ({ page }) => {
     await openDashboard(page);
     const panel = dashboardPanel(page);
 
     expect(dashboardQueries).toHaveLength(1);
-    expect(Object.fromEntries(dashboardQueries[0].searchParams)).toEqual({ offset: '0', limit: '10' });
+    expect(Object.fromEntries(dashboardQueries[0].searchParams)).toEqual({ offset: '0', limit: '11' });
     await expect(panel.locator('.kpi-value')).toHaveText([
       '28',
       '23',
       '3',
+      'Not available',
+      'Not available',
+      'Not available',
       'Not available'
     ]);
     await expect(panel.locator('.kpi-card').nth(0)).toContainText('31 applications');
@@ -466,7 +1001,7 @@ test.describe('verification', () => {
     await expect(panel.locator('.kpi-value').nth(1)).toHaveText('11');
     expect(Object.fromEntries(dashboardQueries.at(-1)!.searchParams)).toEqual({
       offset: '0',
-      limit: '10',
+      limit: '11',
       officeId: '2'
     });
     await expect(panel.locator('.scope-bar')).toContainText('Synthetic East');
@@ -478,7 +1013,21 @@ test.describe('verification', () => {
 
     await panel.getByRole('button', { name: 'Reset filters' }).click();
     await expect(panel.locator('.kpi-value').nth(1)).toHaveText('23');
-    expect(Object.fromEntries(dashboardQueries.at(-1)!.searchParams)).toEqual({ offset: '0', limit: '10' });
+    expect(Object.fromEntries(dashboardQueries.at(-1)!.searchParams)).toEqual({ offset: '0', limit: '11' });
+  });
+
+  test('polls the visible dashboard and stops after leaving it', async ({ page }) => {
+    await page.clock.install();
+    await openDashboard(page);
+    const requests = dashboardQueries.length;
+
+    await page.clock.fastForward(30_000);
+    await expect.poll(() => dashboardQueries.length).toBe(requests + 1);
+
+    await page.getByRole('tab', { name: 'Dashboard', exact: true }).click();
+    await expect(dashboardPanel(page)).toHaveCount(0);
+    await page.clock.fastForward(60_000);
+    expect(dashboardQueries).toHaveLength(requests + 1);
   });
 
   test('navigates from a stalled row to its credit application board', async ({ page }) => {
@@ -506,8 +1055,9 @@ test.describe('verification', () => {
 
     dashboardMode = 'empty';
     await panel.getByRole('button', { name: 'Retry' }).click();
-    await expect(panel).toContainText('No active credit applications match these filters.');
-    await expect(panel).toContainText('No applications are stalled for these filters.');
+    // Without filters an empty response describes the whole authorized population.
+    await expect(panel).toContainText('No active credit applications are recorded in your office hierarchy.');
+    await expect(panel).toContainText('No applications are past the red cutoff of 10 calendar days for these filters.');
   });
 });
 
@@ -561,7 +1111,7 @@ for (const width of [
       }
 
       await page.getByRole('tab', { name: 'Origination', exact: true }).click();
-      await expect(dashboardPanel(page).locator('.kpi-card')).toHaveCount(4);
+      await expect(dashboardPanel(page).locator('.kpi-card')).toHaveCount(7);
       await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}-theme\\b`));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(await containedHorizontally(dashboardPanel(page))).toBe(true);

@@ -37,6 +37,11 @@
             <button mat-stroked-button type="button" (click)="loadContext(true)" [disabled]="isLoading">
               {{ 'web1232.closing.checkStatus' | translate }}
             </button>
+            @if (canRetryClosing) {
+              <button mat-stroked-button type="button" (click)="retryPendingClosing()">
+                {{ 'web1232.closing.retrySameRequest' | translate }}
+              </button>
+            }
           </div>
         }
       }
@@ -44,7 +49,7 @@
       @if (errorMessage) {
         <div class="message error" role="alert">
           {{ errorMessage | translate }}
-          @if (hasRetryAction) {
+          @if (hasRetryAction && !closingUnresolved) {
             <button mat-button type="button" (click)="retry()" [disabled]="isSubmitting || isLoading || isConfirming">
               {{ 'web1232.actions.retry' | translate }}
             </button>
@@ -64,6 +69,9 @@
           <mat-form-field>
             <mat-label>{{ 'web1232.fields.businessDate' | translate }}</mat-label>
             <input matInput type="date" formControlName="businessDate" required />
+            @if (contextForm.controls.businessDate.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.businessDateRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field>
@@ -73,6 +81,9 @@
                 <mat-option [value]="teller.id">{{ teller.name || teller.id }}</mat-option>
               }
             </mat-select>
+            @if (contextForm.controls.tellerId.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.tellerRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field>
@@ -84,6 +95,9 @@
                 }}</mat-option>
               }
             </mat-select>
+            @if (contextForm.controls.cashierId.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.cashierRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field>
@@ -93,6 +107,9 @@
                 <mat-option [value]="currency.code">{{ currency.code }} - {{ currency.name }}</mat-option>
               }
             </mat-select>
+            @if (contextForm.controls.currencyCode.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.currencyRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <div class="form-action">
@@ -268,8 +285,15 @@
               @if (view === 'closing' && closingContext.status === 'COMPLETED') {
                 <div class="message warning">{{ 'web1232.states.alreadyCompleted' | translate }}</div>
               }
-              @if (view === 'closing' && !hasClosingPermission) {
-                <div class="message warning">{{ 'web1232.states.authorizationRequired' | translate }}</div>
+              @if (
+                view === 'closing' && registerStatus === 'OPEN' && (!hasClosingPermission || needsDifferentAuthorizer)
+              ) {
+                <div class="message warning">
+                  {{ 'web1232.closing.supervisorHandoff' | translate }}
+                  <button mat-stroked-button type="button" (click)="copyRegisterLink()">
+                    {{ 'web1232.closing.copyRegisterLink' | translate }}
+                  </button>
+                </div>
               }
               <button
                 mat-raised-button

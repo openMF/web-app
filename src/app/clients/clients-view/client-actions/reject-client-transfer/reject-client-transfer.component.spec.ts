@@ -94,7 +94,8 @@ describe('RejectClientTransferComponent', () => {
 
     expect(notifier.notifyAndNavigate).toHaveBeenCalledWith(
       'clients.actions.rejectTransfer.success',
-      TestBed.inject(ActivatedRoute)
+      TestBed.inject(ActivatedRoute),
+      expect.anything()
     );
   });
 

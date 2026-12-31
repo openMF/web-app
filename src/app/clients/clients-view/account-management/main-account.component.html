@@ -48,6 +48,7 @@
           </dl>
         } @empty {
           <p>{{ 'AccountManagement.NoMainRelationship' | translate }}</p>
+          <mifosx-main-account-candidates [clientId]="clientId" (linked)="relationshipChanged()" />
         }
       }
       <mifosx-account-resource-state [state]="native()" (retry)="loadMain()" />

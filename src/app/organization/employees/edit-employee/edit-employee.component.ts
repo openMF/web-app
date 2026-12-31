@@ -19,6 +19,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit Employee Component.
@@ -34,6 +35,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditEmployeeComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private organizationService = inject(OrganizationService);
   private destroyRef = inject(DestroyRef);
@@ -72,6 +74,11 @@ export class EditEmployeeComponent implements OnInit {
    * Creates the employee form.
    */
   createEditEmployeeForm() {
+    const mobileNoValidators = [Validators.pattern(/^(?=.{0,25}$)\+?[0-9. ()-]*$/)];
+    if (this.employeeData.mobileNo) {
+      // Fineract can't remove a saved number yet, so it can be changed but not left empty.
+      mobileNoValidators.push(Validators.required, Validators.pattern(/\S/));
+    }
     this.editEmployeeForm = this.formBuilder.group({
       officeId: [
         this.employeeData.officeId,
@@ -94,7 +101,7 @@ export class EditEmployeeComponent implements OnInit {
       isLoanOfficer: [this.employeeData.isLoanOfficer],
       mobileNo: [
         this.employeeData.mobileNo,
-        [Validators.pattern(/^(?=.{0,25}$)\+?[0-9. ()-]*$/)]
+        mobileNoValidators
       ],
       isActive: [this.employeeData.isActive],
       joiningDate: [
@@ -121,10 +128,17 @@ export class EditEmployeeComponent implements OnInit {
       dateFormat,
       locale
     };
+    // Fineract refuses an empty mobile number, or saves it for only one employee because it must be unique.
+    if (!data.mobileNo?.trim()) {
+      delete data.mobileNo;
+    }
     this.organizationService
       .updateEmployee(this.employeeData.id, data)
       .pipe(take(1))
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

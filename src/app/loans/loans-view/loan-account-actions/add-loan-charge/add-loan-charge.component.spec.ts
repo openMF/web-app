@@ -224,4 +224,41 @@ describe('AddLoanChargeComponent - rendered due date validation', () => {
 
     expect(dueDate().valid).toBe(true);
   });
+
+  it('rejects zero and negative charge amounts and shows the greater-than-zero error', () => {
+    selectCharge(2);
+    dueDate().setValue(new Date(2026, 1, 1));
+
+    const amountControl = component.loanChargeForm.controls['amount'];
+    for (const invalidAmount of [
+      -1,
+      0
+    ]) {
+      amountControl.setValue(invalidAmount);
+      amountControl.markAsTouched();
+      fixture.detectChanges();
+
+      expect(amountControl.hasError('greaterThanZero')).toBe(true);
+      expect(component.loanChargeForm.valid).toBe(false);
+      expect(fixture.nativeElement.textContent).toContain('errors.validation.mustBeGreaterThanZero');
+    }
+  });
+
+  it('accepts positive decimal charge amounts', () => {
+    selectCharge(2);
+    dueDate().setValue(new Date(2026, 1, 1));
+
+    const amountControl = component.loanChargeForm.controls['amount'];
+    amountControl.setValue(0.5);
+
+    expect(amountControl.valid).toBe(true);
+    expect(component.loanChargeForm.valid).toBe(true);
+  });
+
+  it('sets min="0" and step="any" on the amount input', () => {
+    const amountInput: HTMLInputElement = fixture.nativeElement.querySelector('input[formControlName="amount"]');
+
+    expect(amountInput.getAttribute('min')).toBe('0');
+    expect(amountInput.getAttribute('step')).toBe('any');
+  });
 });

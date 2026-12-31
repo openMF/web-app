@@ -1,0 +1,172 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="servicing-section" aria-labelledby="investment-tax">
+  <h2 id="investment-tax">{{ 'Investment.management.servicing.taxAssessment' | translate }}</h2>
+  @if (canReadTax) {
+    <p class="servicing-notice" role="note">{{ 'Investment.management.servicing.taxHint' | translate }}</p>
+    <form class="servicing-toolbar" [formGroup]="dates" (ngSubmit)="assessTax()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Investment.management.servicing.from' | translate }}</mat-label>
+        <input matInput type="date" formControlName="from" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Investment.management.servicing.through' | translate }}</mat-label>
+        <input matInput type="date" formControlName="through" required />
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="submit" [disabled]="dates.invalid || tax.result().loading">
+        {{ 'Investment.management.servicing.assessTax' | translate }}
+      </button>
+    </form>
+    @if (dates.hasError('dateOrder')) {
+      <p role="alert">{{ 'Investment.management.servicing.dateOrder' | translate }}</p>
+    }
+  }
+  @let taxState = tax.result();
+  <mifosx-servicing-evidence-state
+    [denied]="!canReadTax"
+    [loading]="taxState.loading"
+    [error]="taxState.error"
+    [permission]="permissions.tax"
+    [retryable]="false"
+  />
+  @if (taxState.value; as report) {
+    <h3>{{ report.periodFrom }} – {{ report.periodThrough }}</h3>
+    <dl class="servicing-facts">
+      <div>
+        <dt>{{ 'Investment.management.servicing.taxPolicy' | translate }}</dt>
+        <dd>
+          @if (report.taxPolicyId) {
+            {{ report.taxPolicyId }}
+            @if (report.taxPolicyVersion !== undefined) {
+              · {{ 'Investment.management.servicing.version' | translate: { version: report.taxPolicyVersion } }}
+            }
+          } @else {
+            {{ 'Investment.management.notAvailable' | translate }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.consolidatedBalance' | translate }}</dt>
+        <dd>{{ report.approvedConsolidatedBalance | servicingMoney: accountCurrency() }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.taxableBasis' | translate }}</dt>
+        <dd>{{ report.approvedTaxableBasis | servicingMoney: accountCurrency() }}</dd>
+      </div>
+      @for (amount of report.amounts; track amount.kind) {
+        <div>
+          <dt>{{ amount.kind | servicingCode: 'codes' }}</dt>
+          <dd>{{ amount.amount | servicingMoney: amount.currency }}</dd>
+          @if (amount.nativeReferences.length) {
+            <dd class="figure-note">
+              {{ 'Investment.management.servicing.nativeReference' | translate }}
+              {{ amount.nativeReferences.join(', ') }}
+            </dd>
+          }
+        </div>
+      }
+    </dl>
+    <h3>{{ 'Investment.management.servicing.observedBalances' | translate }}</h3>
+    @if (!report.sourcePopulationComplete) {
+      <p role="note">{{ 'Investment.management.servicing.partialEvidence' | translate }}</p>
+    }
+    @if (report.observedLedgerTotals.length) {
+      <ul>
+        @for (total of report.observedLedgerTotals; track total.currency) {
+          <li>
+            {{ total.observedLedgerBalance | servicingMoney: total.currency : total.currencyDigits }} ·
+            {{ 'Investment.management.servicing.sourceAccounts' | translate: { count: total.accountCount } }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>{{ 'Investment.management.notAvailable' | translate }}</p>
+    }
+    @if (report.accounts.length) {
+      <details>
+        <summary>{{ 'Investment.management.servicing.classifiedAccounts' | translate }}</summary>
+        <ul>
+          @for (account of report.accounts; track account.accountId) {
+            <li>
+              #{{ account.accountId }} · {{ account.classification | servicingCode: 'codes' }}
+              <mifosx-servicing-status [code]="account.eligible ? 'EVIDENCE_ELIGIBLE' : 'EVIDENCE_INELIGIBLE'" />
+              @if (account.reasons.length) {
+                <ul>
+                  @for (reason of account.reasons; track reason) {
+                    <li>{{ reason | servicingCode: 'blockers' }}</li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      </details>
+    }
+    <mifosx-servicing-blockers [blockers]="report.blockers" />
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="investment-accounting">
+  <h2 id="investment-accounting">{{ 'Investment.management.servicing.accountingReadiness' | translate }}</h2>
+  @let accountingState = accounting.result();
+  <mifosx-servicing-evidence-state
+    [denied]="accountingState.denied"
+    [loading]="accountingState.loading"
+    [error]="accountingState.error"
+    [permission]="permissions.accounting"
+    (retry)="loadAccounting()"
+  />
+  @if (accountingState.value; as report) {
+    <dl class="servicing-facts">
+      <div>
+        <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+        <dd>#{{ report.productId }} · {{ report.currency }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.depositMappings' | translate }}</dt>
+        <dd>
+          <mifosx-servicing-status [code]="report.fixedDepositMappingsValid ? 'MAPPINGS_VERIFIED' : 'UNVERIFIED'" />
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.clearingMapping' | translate }}</dt>
+        <dd><mifosx-servicing-status [code]="report.clearingAccountValid ? 'MAPPINGS_VERIFIED' : 'UNVERIFIED'" /></dd>
+      </div>
+    </dl>
+    @if (report.mappings.length) {
+      <div class="investment-scroll" tabindex="0" role="region" aria-labelledby="investment-accounting">
+        <table class="servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.servicing.mappingReference' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.servicing.glAccount' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (mapping of report.mappings; track mapping.mappingId) {
+              <tr>
+                <th scope="row">#{{ mapping.mappingId }}</th>
+                <td>{{ mapping.glAccountId ?? ('Investment.management.notAvailable' | translate) }}</td>
+                <td>
+                  <mifosx-servicing-status
+                    [code]="
+                      mapping.disabled ? 'MAPPING_DISABLED' : mapping.glAccountId ? 'MAPPING_PRESENT' : 'UNVERIFIED'
+                    "
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <mifosx-servicing-blockers [blockers]="report.blockers" />
+  }
+</section>

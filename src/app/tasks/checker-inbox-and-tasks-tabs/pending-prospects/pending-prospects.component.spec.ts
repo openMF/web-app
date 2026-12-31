@@ -16,7 +16,7 @@ import { of, Subject, throwError } from 'rxjs';
 
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
-import { PendingProspectsResponse, TasksService } from '../../tasks.service';
+import { InvalidPendingProspectsResponse, PendingProspectsResponse, TasksService } from '../../tasks.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
 import { PendingProspectsComponent } from './pending-prospects.component';
@@ -27,7 +27,9 @@ describe('PendingProspectsComponent', () => {
   let tasksService: jest.Mocked<TasksService>;
   let routerNavigate: jest.SpyInstance;
 
-  const page: PendingProspectsResponse = {
+  type ProspectPage = Required<PendingProspectsResponse>;
+
+  const page: ProspectPage = {
     totalFilteredRecords: 2,
     pageItems: [
       {
@@ -47,7 +49,7 @@ describe('PendingProspectsComponent', () => {
         prospectId: 2,
         displayName: 'Pre Client Prospect',
         registrationStatus: 'PENDING',
-        currentStage: null as any,
+        currentStage: null,
         pendingCreditCount: 3
       }
     ]
@@ -56,7 +58,7 @@ describe('PendingProspectsComponent', () => {
   function createComponent(pendingProspectsResponse = of(page)) {
     TestBed.resetTestingModule();
     tasksService = {
-      getPendingProspects: jest.fn(() => pendingProspectsResponse)
+      getPendingProspectsPage: jest.fn(() => pendingProspectsResponse)
     } as any;
 
     TestBed.configureTestingModule({
@@ -96,13 +98,13 @@ describe('PendingProspectsComponent', () => {
 
   beforeEach(() => {
     createComponent();
-    tasksService.getPendingProspects.mockClear();
+    tasksService.getPendingProspectsPage.mockClear();
   });
 
   it('loads pending prospects on init with default server paging and sorting', () => {
     createComponent();
 
-    expect(tasksService.getPendingProspects).toHaveBeenCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenCalledWith(
       expect.objectContaining({
         offset: 0,
         limit: 10,
@@ -110,8 +112,24 @@ describe('PendingProspectsComponent', () => {
         sortOrder: 'DESC'
       })
     );
-    expect(component.dataSource.data).toHaveLength(2);
+    expect(component.prospects).toHaveLength(2);
     expect(component.totalFilteredRecords).toBe(2);
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(rows[0].cells).toHaveLength(9);
+    expect(rows[0].cells[0].textContent).toContain('Acme Prospect');
+    expect(rows[0].cells[4].textContent).toContain('labels.inputs.KYC Level 1');
+    expect(rows[0].cells[6].textContent.trim()).toBe('0');
+    expect(rows[1].cells[0].textContent).toContain('Pre Client Prospect');
+    expect(rows[1].cells[0].querySelector('button')).toBeNull();
+    expect(rows[1].cells[3].textContent).toContain('pendingProspects.stageUnavailable');
+  });
+
+  it('submits All with blank dates without restrictive filters', () => {
+    component.applyFilters();
+    const query = tasksService.getPendingProspectsPage.mock.lastCall[0];
+    expect(query.registrationStatus).toBeUndefined();
+    expect(query.createdFrom).toBeUndefined();
+    expect(query.createdTo).toBeUndefined();
   });
 
   it('applies filters with ISO dates and resets pagination', () => {
@@ -125,7 +143,7 @@ describe('PendingProspectsComponent', () => {
     component.applyFilters();
 
     expect(component.pageIndex).toBe(0);
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
         createdFrom: '2026-01-01',
         createdTo: '2026-01-31',
@@ -144,17 +162,17 @@ describe('PendingProspectsComponent', () => {
     component.applyFilters();
 
     expect(component.filterError).toBe('labels.text.From Date cannot be after To Date');
-    expect(tasksService.getPendingProspects).not.toHaveBeenCalled();
+    expect(tasksService.getPendingProspectsPage).not.toHaveBeenCalled();
   });
 
   it('preserves filters when changing pages', () => {
     component.pendingProspectsForm.patchValue({ registrationStatus: 'PENDING' });
     component.applyFilters();
-    tasksService.getPendingProspects.mockClear();
+    tasksService.getPendingProspectsPage.mockClear();
 
     component.changePaging({ pageIndex: 2, pageSize: 25, length: 100 });
 
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
         registrationStatus: 'PENDING',
         offset: 50,
@@ -169,7 +187,7 @@ describe('PendingProspectsComponent', () => {
     component.sortData({ active: 'createdAt', direction: 'asc' });
 
     expect(component.pageIndex).toBe(0);
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
         orderBy: 'createdAt',
         sortOrder: 'ASC',
@@ -178,19 +196,37 @@ describe('PendingProspectsComponent', () => {
     );
   });
 
+  it('returns to the first page with the same filters if the selected page disappears', () => {
+    component.pendingProspectsForm.controls.registrationStatus.setValue('PENDING');
+    component.applyFilters();
+    tasksService.getPendingProspectsPage.mockClear();
+    tasksService.getPendingProspectsPage
+      .mockReturnValueOnce(of({ totalFilteredRecords: 2, pageItems: [] }))
+      .mockReturnValueOnce(of(page));
+
+    component.changePaging({ pageIndex: 1, pageSize: 25, length: 35 });
+
+    expect(tasksService.getPendingProspectsPage.mock.calls).toEqual([
+      [expect.objectContaining({ registrationStatus: 'PENDING', offset: 25, limit: 25 })],
+      [expect.objectContaining({ registrationStatus: 'PENDING', offset: 0, limit: 25 })]
+    ]);
+    expect(component.pageIndex).toBe(0);
+    expect(component.totalFilteredRecords).toBe(2);
+  });
+
   it('falls back to default sorting for unsupported sort fields', () => {
     component.sortData({ active: 'unsupported', direction: 'asc' });
 
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
         orderBy: 'lastUpdatedAt',
-        sortOrder: 'ASC'
+        sortOrder: 'DESC'
       })
     );
   });
 
   it('shows loading, empty, and error states', () => {
-    const pendingResponse = new Subject<PendingProspectsResponse>();
+    const pendingResponse = new Subject<ProspectPage>();
     createComponent(pendingResponse.asObservable());
 
     expect(component.loading).toBe(true);
@@ -199,24 +235,26 @@ describe('PendingProspectsComponent', () => {
     fixture.detectChanges();
 
     expect(component.loading).toBe(false);
-    expect(component.dataSource.data).toEqual([]);
+    expect(component.prospects).toEqual([]);
     expect(fixture.nativeElement.textContent).toContain('labels.text.No pending prospects found');
 
     createComponent(throwError(() => new Error('failed')));
     expect(component.loadError).toBe('labels.text.Unable to load pending prospects');
-    expect(component.dataSource.data).toEqual([]);
+    expect(component.prospects).toEqual([]);
   });
 
   it('renders UNKNOWN and null stages as Unknown and formats stage codes', () => {
     expect(component.stageLabel('UNKNOWN')).toBe('pendingProspects.stageUnavailable');
-    expect(component.stageLabel(null as any)).toBe('pendingProspects.stageUnavailable');
-    expect(component.stageLabel('COMMERCIAL_REGISTRATION')).toBe('Commercial Registration');
-    expect(component.stageLabel('KYC_LEVEL_1')).toBe('KYC Level 1');
+    expect(component.stageLabel(null)).toBe('pendingProspects.stageUnavailable');
+    expect(component.stageLabel('COMMERCIAL_REGISTRATION')).toBe('labels.inputs.Commercial Registration');
+    expect(component.stageLabel('KYC_LEVEL_1')).toBe('labels.inputs.KYC Level 1');
   });
 
   it('displays pending credit count exactly as returned with zero visible', () => {
     expect(component.pendingCreditCount({ pendingCreditCount: 0 })).toBe(0);
     expect(component.pendingCreditCount({ pendingCreditCount: 3 })).toBe(3);
+    expect(component.pendingCreditCount({ pendingCreditCount: null })).toBe('—');
+    expect(component.pendingCreditCount({})).toBe('—');
   });
 
   it('only navigates to a client when clientId exists', () => {
@@ -247,7 +285,7 @@ describe('PendingProspectsComponent', () => {
   ] as const)('supports a single %s boundary', (field) => {
     component.pendingProspectsForm.controls[field].setValue(new Date(2026, 8, 12));
     component.applyFilters();
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({ [field]: '2026-09-12' })
     );
   });
@@ -258,7 +296,7 @@ describe('PendingProspectsComponent', () => {
       createdTo: new Date(2026, 8, 12, 23, 59)
     });
     component.applyFilters();
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({ createdFrom: '2026-09-12', createdTo: '2026-09-12' })
     );
   });
@@ -267,18 +305,18 @@ describe('PendingProspectsComponent', () => {
     component.pendingProspectsForm.controls.createdFrom.setValue(new Date('invalid'));
     component.applyFilters();
     expect(component.filterError).toBe('pendingProspects.invalidDate');
-    expect(tasksService.getPendingProspects).not.toHaveBeenCalled();
+    expect(tasksService.getPendingProspectsPage).not.toHaveBeenCalled();
     component.pendingProspectsForm.reset();
     component.pendingProspectsForm.controls.createdFrom.setErrors({ matDatepickerParse: true });
     component.applyFilters();
-    expect(tasksService.getPendingProspects).not.toHaveBeenCalled();
+    expect(tasksService.getPendingProspectsPage).not.toHaveBeenCalled();
   });
 
   it('rejects a status outside the verified registration domain', () => {
     component.pendingProspectsForm.controls.registrationStatus.setValue('ACTIVE');
     component.applyFilters();
     expect(component.filterError).toBe('pendingProspects.invalidFilters');
-    expect(tasksService.getPendingProspects).not.toHaveBeenCalled();
+    expect(tasksService.getPendingProspectsPage).not.toHaveBeenCalled();
   });
 
   it('clears status and dates, resets paging and loads unfiltered results', () => {
@@ -289,7 +327,7 @@ describe('PendingProspectsComponent', () => {
     component.applyFilters();
     component.pageIndex = 2;
     component.clearFilters();
-    const query = tasksService.getPendingProspects.mock.calls.at(-1)[0];
+    const query = tasksService.getPendingProspectsPage.mock.calls.at(-1)[0];
     expect(query.registrationStatus).toBeUndefined();
     expect(query.createdFrom).toBeUndefined();
     expect(query.offset).toBe(0);
@@ -300,26 +338,27 @@ describe('PendingProspectsComponent', () => {
     component.applyFilters();
     component.pendingProspectsForm.controls.registrationStatus.setValue('REJECTED');
     component.changePaging({ pageIndex: 1, pageSize: 10, length: 30 });
-    expect(tasksService.getPendingProspects).toHaveBeenLastCalledWith(
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({ registrationStatus: 'PENDING', offset: 10 })
     );
   });
 
   it('cancels stale searches so older results cannot overwrite a newer query', () => {
-    const old = new Subject<PendingProspectsResponse>();
-    const newer = new Subject<PendingProspectsResponse>();
-    tasksService.getPendingProspects.mockReturnValueOnce(old).mockReturnValueOnce(newer);
+    const old = new Subject<ProspectPage>();
+    const newer = new Subject<ProspectPage>();
+    tasksService.getPendingProspectsPage.mockReturnValueOnce(old).mockReturnValueOnce(newer);
     component.applyFilters();
     component.pendingProspectsForm.controls.registrationStatus.setValue('IN_PROGRESS');
     component.applyFilters();
     newer.next(page);
+    expect(old.observed).toBe(false);
     old.next({ totalFilteredRecords: 1, pageItems: [{ displayName: 'Stale' }] });
-    expect(component.dataSource.data).toEqual(page.pageItems);
+    expect(component.prospects).toEqual(page.pageItems);
     expect(component.totalFilteredRecords).toBe(2);
   });
 
   it('keeps unknown-stage records and prospect records without a client or loan', () => {
-    expect(component.dataSource.data).toHaveLength(2);
+    expect(component.prospects).toHaveLength(2);
     expect(component.pendingStepLabel({ registrationStatus: 'PENDING' })).toBe('pendingProspects.stepUnavailable');
     expect(component.progress({ registrationStatus: 'COMPLETED' }).currentStage).toBeUndefined();
     expect(
@@ -341,6 +380,22 @@ describe('PendingProspectsComponent', () => {
 
   it.each([
     [
+      401,
+      'pendingProspects.permissionDenied'
+    ],
+    [
+      404,
+      'pendingProspects.endpointUnavailable'
+    ],
+    [
+      503,
+      'pendingProspects.endpointUnavailable'
+    ],
+    [
+      200,
+      'pendingProspects.invalidResponse'
+    ],
+    [
       403,
       'pendingProspects.permissionDenied'
     ],
@@ -350,10 +405,10 @@ describe('PendingProspectsComponent', () => {
     ],
     [
       0,
-      'labels.text.Unable to load pending prospects'
+      'pendingProspects.networkError'
     ]
   ])('distinguishes HTTP %s errors from empty results', (status, message) => {
-    tasksService.getPendingProspects.mockReturnValue(
+    tasksService.getPendingProspectsPage.mockReturnValue(
       throwError(() => ({ status, error: { developerMessage: 'SQL details' } }))
     );
     component.applyFilters();
@@ -365,14 +420,32 @@ describe('PendingProspectsComponent', () => {
 
   it('times out a search and leaves a recoverable error state', () => {
     jest.useFakeTimers();
-    const pending = new Subject<PendingProspectsResponse>();
-    tasksService.getPendingProspects.mockReturnValue(pending);
+    const pending = new Subject<ProspectPage>();
+    tasksService.getPendingProspectsPage.mockReturnValue(pending);
     component.applyFilters();
     expect(component.loading).toBe(true);
     jest.advanceTimersByTime(30001);
     expect(component.loading).toBe(false);
     expect(component.loadError).toBe('pendingProspects.timeout');
     jest.useRealTimers();
+  });
+
+  it('retries the last applied query from the inline error state', () => {
+    tasksService.getPendingProspectsPage
+      .mockReturnValueOnce(throwError(() => new InvalidPendingProspectsResponse()))
+      .mockReturnValueOnce(of(page));
+    component.pendingProspectsForm.controls.registrationStatus.setValue('PENDING');
+    component.applyFilters();
+    fixture.detectChanges();
+    expect(component.loadError).toBe('pendingProspects.invalidResponse');
+    expect(fixture.nativeElement.textContent).not.toContain('labels.text.No pending prospects found');
+
+    component.pendingProspectsForm.controls.registrationStatus.setValue('REJECTED');
+    fixture.nativeElement.querySelector('.load-error button').click();
+    expect(tasksService.getPendingProspectsPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ registrationStatus: 'PENDING' })
+    );
+    expect(component.prospects).toEqual(page.pageItems);
   });
 
   it('requires client read permission for record navigation', () => {

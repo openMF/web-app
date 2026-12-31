@@ -10,6 +10,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, Input, Output, EventEmitter, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
+import { EMPTY } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SharesService } from 'app/shares/shares.service';
@@ -103,11 +105,29 @@ export class SharesAccountDetailsStepComponent implements OnInit {
    */
   buildDependencies() {
     const clientId = this.sharesAccountTemplate.clientId;
-    this.sharesAccountDetailsForm.get('productId').valueChanges.subscribe((productId: string) => {
-      this.sharesService.getSharesAccountTemplate(clientId, productId).subscribe((response: any) => {
+    const productIdControl = this.sharesAccountDetailsForm.get('productId');
+    /** Product of the template the steps show now */
+    let loadedProductId: any = '';
+    // switchMap drops the answer for a product the user has already changed. The template
+    // carries the productId it was asked for, so the steps know which product it belongs to.
+    productIdControl.valueChanges
+      .pipe(
+        switchMap((productId: string) =>
+          this.sharesService.getSharesAccountTemplate(clientId, productId).pipe(
+            map((response: any) => ({ ...response, productId })),
+            catchError(() => {
+              // Go back to the product the steps show, so a submit never pairs one product with the
+              // data of another. Returning EMPTY keeps the subscription, so other products still load.
+              productIdControl.setValue(loadedProductId, { emitEvent: false });
+              return EMPTY;
+            })
+          )
+        )
+      )
+      .subscribe((response: any) => {
+        loadedProductId = response.productId;
         this.sharesAccountProductTemplate.emit(response);
       });
-    });
   }
 
   /**

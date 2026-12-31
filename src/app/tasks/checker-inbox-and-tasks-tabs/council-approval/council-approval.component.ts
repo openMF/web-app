@@ -217,7 +217,7 @@ export class CouncilApprovalComponent {
 
   bulkLoanApproval() {
     const dateFormat = this.settingsService.dateFormat;
-    const approvedOnDate = this.dateUtils.formatDate(new Date(), dateFormat);
+    const approvedOnDate = this.dateUtils.formatDate(this.settingsService.businessDate, dateFormat);
     const locale = this.settingsService.language.code;
     const formData = {
       dateFormat,

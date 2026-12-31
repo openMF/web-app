@@ -94,10 +94,22 @@
     >
       {{ 'labels.heading.Schedules' | translate }}
     </a>
-    @if (canReadAudit) {
+    @if (profile()?.officeType === 'MOBILE') {
       <a
         mat-tab-link
-        [routerLink]="['./change-history']"
+        [routerLink]="['./route-stops']"
+        routerLinkActive
+        #stops="routerLinkActive"
+        [active]="stops.isActive"
+        *mifosxHasPermission="'READ_OFFICE'"
+        >{{ 'branch.route' | translate }}</a
+      >
+    }
+    @if (canReadAudit || profile()) {
+      <a
+        mat-tab-link
+        *mifosxHasPermission="'READ_OFFICE'"
+        [routerLink]="[canReadAudit ? './change-history' : './status-history']"
         routerLinkActive
         #history="routerLinkActive"
         [active]="history.isActive"

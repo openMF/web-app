@@ -154,8 +154,8 @@
 
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-            <td mat-cell *matCellDef="let i = index" class="gap-15percent">
-              <button type="button" class="flex-8" color="warn" mat-icon-button (click)="deleteEvent(i)">
+            <td mat-cell *matCellDef="let event" class="gap-15percent">
+              <button type="button" class="flex-8" color="warn" mat-icon-button (click)="deleteEvent(event)">
                 <fa-icon icon="trash" size="lg"></fa-icon>
               </button>
             </td>

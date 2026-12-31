@@ -29,6 +29,8 @@ import { FloatingInterestRatesComponent } from './loans-view/floating-interest-r
 import { LoanTrancheDetailsComponent } from './loans-view/loan-tranche-details/loan-tranche-details.component';
 import { LoanCollateralTabComponent } from './loans-view/loan-collateral-tab/loan-collateral-tab.component';
 import { CreateLoansAccountComponent } from './create-loans-account/create-loans-account.component';
+import { keepBorrowerWhileSubmittingGuard } from './create-loans-account/keep-borrower-while-submitting.guard';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { LoanDocumentsTabComponent } from './loans-view/loan-documents-tab/loan-documents-tab.component';
 import { StandingInstructionsTabComponent } from 'app/loans/loans-view/standing-instructions-tab/standing-instructions-tab.component';
 import { EditLoansAccountComponent } from './edit-loans-account/edit-loans-account.component';
@@ -40,6 +42,7 @@ import { WorkingCapitalDiscountFeeAdjustmentTemplateResolver } from './common-re
 import { ViewRecieptComponent } from './loans-view/transactions/view-reciept/view-reciept.component';
 import { ExportTransactionsComponent } from './loans-view/transactions/export-transactions/export-transactions.component';
 import { GlimAccountComponent } from './glim-account/glim-account.component';
+import { stayWhileSubmittingGuard } from './glim-account/stay-while-submitting.guard';
 import { CreateGlimAccountComponent } from './glim-account/create-glim-account/create-glim-account.component';
 import { LoanBuyDownFeesTabComponent } from './loans-view/loan-buy-down-fees-tab/loan-buy-down-fees-tab.component';
 import { LoanAccountDashboardComponent } from './loans-view/loan-account-dashboard/loan-account-dashboard.component';
@@ -51,6 +54,7 @@ import {
 
 /** Custom Resolvers */
 import { LoanDetailsResolver } from './common-resolvers/loan-details.resolver';
+import { LoanSummaryResolver } from './common-resolvers/loan-summary.resolver';
 import { LoanNotesResolver } from './common-resolvers/loan-notes.resolver';
 import { LoanDatatableResolver } from './common-resolvers/loan-datatable.resolver';
 import { LoanActionButtonResolver } from './common-resolvers/loan-action-button.resolver';
@@ -62,7 +66,6 @@ import { LoansAccountTransactionResolver } from './common-resolvers/loans-accoun
 import { LoansTransactionRecieptResolver } from './common-resolvers/loans-transaction-reciept.resolver';
 import { LoansAccountTransactionTemplateResolver } from './common-resolvers/loans-account-transaction-template.resolver';
 import { SavingsAccountViewResolver } from 'app/savings/common-resolvers/savings-account-view.resolver';
-import { GroupAccountsResolver } from 'app/groups/common-resolvers/group-account.resolver';
 import { GLIMViewResolver } from './glim-account/glim-account-view.resolver';
 import { GSIMAccountsResolver } from 'app/groups/common-resolvers/gsim-account-resolver';
 import { GLIMLoanTemplateResolver } from './common-resolvers/glim-loan-template.resolver';
@@ -72,12 +75,16 @@ import { LoanDelinquencyTagsTabComponent } from './loans-view/loan-delinquency-t
 import { LoanReschedulesResolver } from './common-resolvers/loan-reschedules.resolver';
 import { RescheduleLoanTabComponent } from './loans-view/reschedule-loan-tab/reschedule-loan-tab.component';
 import { AdjustLoanChargeComponent } from './loans-view/loan-account-actions/adjust-loan-charge/adjust-loan-charge.component';
+import { RefundLoanChargeComponent } from './loans-view/loan-account-actions/refund-loan-charge/refund-loan-charge.component';
 import { ExternalAssetOwnerTabComponent } from './loans-view/external-asset-owner-tab/external-asset-owner-tab.component';
-import { ExternalAssetOwnerResolver } from './common-resolvers/external-asset-owner.resolver';
+import { ExternalAssetOwnerTransferStateResolver } from './common-resolvers/external-asset-owner-transfer-state.resolver';
 import { ExternalAssetOwnerActiveTransferResolver } from './common-resolvers/external-asset-owner-active-transfer.resolver';
 import { LoanCollateralsResolver } from './common-resolvers/loan-collaterals.resolver';
 import { LoanGuarantorsTabComponent } from './loans-view/loan-guarantors-tab/loan-guarantors-tab.component';
+import { BalanceOnDateTabComponent } from './loans-view/balance-on-date-tab/balance-on-date-tab.component';
+import { PostDatedChecksTabComponent } from './loans-view/post-dated-checks-tab/post-dated-checks-tab.component';
 import { LoanGuarantorsResolver } from './common-resolvers/loan-guarantors.resolver';
+import { LoanPostDatedChecksResolver } from './common-resolvers/loan-post-dated-checks.resolver';
 import { LoanDelinquencyDataResolver } from './common-resolvers/loan-delinquency-data.resolver';
 import { LoanDelinquencyActionsResolver } from './common-resolvers/loan-delinquency-actions.resolver';
 import { LoanTermVariationsTabComponent } from './loans-view/loan-term-variations-tab/loan-term-variations-tab.component';
@@ -113,6 +120,12 @@ const routes: Routes = [
         path: 'create',
         data: { title: 'Create Loans Account', breadcrumb: 'Create Loans Account' },
         component: CreateLoansAccountComponent,
+        canDeactivate: [
+          keepBorrowerWhileSubmittingGuard,
+          unsavedChangesGuard
+        ],
+        // From a group, the member's client id in the query string selects the borrower of a JLG loan.
+        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
         resolve: {
           loansAccountTemplate: LoansAccountTemplateResolver,
           loanProductsBasicDetails: LoanProductsResolver,
@@ -155,8 +168,8 @@ const routes: Routes = [
             component: CreditOriginationStatusComponent,
             canActivate: [creditOriginationStatusGuard],
             data: {
-              title: 'Credit Origination Status',
-              breadcrumb: 'Credit Origination Status',
+              title: 'creditOrigination.title',
+              breadcrumb: 'creditOrigination.title',
               routeParamBreadcrumb: false,
               permissions: [CREDIT_ORIGINATION_BOARD_PERMISSION]
             }
@@ -180,6 +193,15 @@ const routes: Routes = [
             data: { title: 'Repayment Schedule', breadcrumb: 'Repayment Schedule', routeParamBreadcrumb: false }
           },
           {
+            path: 'balance-on-date',
+            component: BalanceOnDateTabComponent,
+            data: {
+              title: 'labels.heading.Balance on Date',
+              breadcrumb: 'labels.heading.Balance on Date',
+              routeParamBreadcrumb: false
+            }
+          },
+          {
             path: 'balances',
             component: LoanBalancesTabComponent,
             data: { title: 'Balances', breadcrumb: 'Balances', routeParamBreadcrumb: false }
@@ -195,7 +217,11 @@ const routes: Routes = [
           {
             path: 'breach-schedule',
             component: LoanBreachScheduleTabComponent,
-            data: { title: 'Breach Schedule', breadcrumb: 'Breach Schedule', routeParamBreadcrumb: false },
+            data: {
+              title: 'labels.inputs.Breach Schedule',
+              breadcrumb: 'labels.inputs.Breach Schedule',
+              routeParamBreadcrumb: false
+            },
             resolve: {
               breachSchedule: LoanBreachScheduleResolver,
               loanBreachActions: LoanBreachActionsResolver
@@ -237,7 +263,11 @@ const routes: Routes = [
           },
           {
             path: 'deferred-income',
-            data: { title: 'Loans Deferred Income', breadcrumb: 'Deferred income', routeParamBreadcrumb: false },
+            data: {
+              title: 'Loans Deferred Income',
+              breadcrumb: 'labels.inputs.Deferred income',
+              routeParamBreadcrumb: false
+            },
             resolve: {
               loanDeferredIncomeData: LoanDeferredIncomeDataResolver
             },
@@ -250,7 +280,11 @@ const routes: Routes = [
           },
           {
             path: 'delinquencytags',
-            data: { title: 'Loans Delinquency Tags', breadcrumb: 'Delinquency Tags', routeParamBreadcrumb: false },
+            data: {
+              title: 'Loans Delinquency Tags',
+              breadcrumb: 'labels.inputs.Delinquency Tags',
+              routeParamBreadcrumb: false
+            },
             resolve: {
               loanDelinquencyTagsData: LoanDelinquencyTagsResolver,
               loanDelinquencyData: LoanDelinquencyDataResolver,
@@ -293,12 +327,24 @@ const routes: Routes = [
             path: 'guarantors',
             component: LoanGuarantorsTabComponent,
             data: {
-              title: 'Guarantors',
-              breadcrumb: 'Guarantors',
+              title: 'labels.heading.Guarantors',
+              breadcrumb: 'labels.heading.Guarantors',
               routeParamBreadcrumb: false
             },
             resolve: {
               loanGuarantors: LoanGuarantorsResolver
+            }
+          },
+          {
+            path: 'post-dated-checks',
+            component: PostDatedChecksTabComponent,
+            data: {
+              title: 'labels.heading.Post-Dated Checks',
+              breadcrumb: 'labels.heading.Post-Dated Checks',
+              routeParamBreadcrumb: false
+            },
+            resolve: {
+              loanPostDatedChecks: LoanPostDatedChecksResolver
             }
           },
           {
@@ -363,7 +409,7 @@ const routes: Routes = [
             data: { title: 'External Asset Owner', breadcrumb: 'External Asset Owner', routeParamBreadcrumb: false },
             resolve: {
               activeTransferData: ExternalAssetOwnerActiveTransferResolver,
-              loanTransfersData: ExternalAssetOwnerResolver
+              transferState: ExternalAssetOwnerTransferStateResolver
             }
           },
           {
@@ -381,7 +427,7 @@ const routes: Routes = [
           },
           {
             path: 'originators',
-            data: { title: 'Loan Originators', breadcrumb: 'Originators', routeParamBreadcrumb: false },
+            data: { title: 'Loan Originators', breadcrumb: 'labels.inputs.Originators', routeParamBreadcrumb: false },
             resolve: {
               loanOriginatorsData: LoanOriginatorsResolver
             },
@@ -406,7 +452,8 @@ const routes: Routes = [
         path: ':loanId/transactions/:id',
         data: { title: 'Loans Account Transactions', breadcrumb: 'Transactions', routeParamBreadcrumb: false },
         resolve: {
-          loanDetailsAssociationData: LoanDetailsResolver
+          // The transaction pages only read a few loan fields, not its history.
+          loanDetailsAssociationData: LoanSummaryResolver
         },
         children: [
           {
@@ -446,7 +493,7 @@ const routes: Routes = [
           {
             path: 'reciept',
             component: ViewRecieptComponent,
-            data: { breadcrumb: 'Reciept', routeParamBreadcrumb: false },
+            data: { breadcrumb: 'labels.inputs.Reciept', routeParamBreadcrumb: false },
             resolve: {
               loansTransactionReciept: LoansTransactionRecieptResolver
             }
@@ -483,8 +530,25 @@ const routes: Routes = [
           },
           {
             path: ':id/adjustment',
-            data: { routeParamBreadcrumb: 'id', breadcrumb: 'Adjustment' },
+            data: { routeParamBreadcrumb: false, breadcrumb: 'labels.buttons.Adjustment' },
             component: AdjustLoanChargeComponent,
+            resolve: {
+              loansAccountCharge: LoansAccountChargeResolver,
+              loanDetailsData: LoanDetailsResolver
+            }
+          },
+          {
+            path: ':id/refund',
+            data: {
+              routeParamBreadcrumb: false,
+              breadcrumb: 'labels.buttons.Refund Charge',
+              // Rebuild the form for another loan or charge, so a refund never goes to the previous one.
+              reuseByParam: [
+                'loanId',
+                'id'
+              ]
+            },
+            component: RefundLoanChargeComponent,
             resolve: {
               loansAccountCharge: LoansAccountChargeResolver,
               loanDetailsData: LoanDetailsResolver
@@ -496,7 +560,16 @@ const routes: Routes = [
         path: ':loanId/actions/:action',
         canActivate: [loanApprovalActionGuard],
         component: LoanAccountActionsComponent,
-        data: { title: 'Loan Account Actions', breadcrumb: 'action', routeParamBreadcrumb: 'action' },
+        data: {
+          title: 'Loan Account Actions',
+          breadcrumb: 'action',
+          routeParamBreadcrumb: 'action',
+          // Rebuild the page for another loan or action, so nothing entered for one is sent to the next.
+          reuseByParam: [
+            'loanId',
+            'action'
+          ]
+        },
         resolve: {
           actionButtonData: LoanActionButtonResolver
         }
@@ -532,11 +605,11 @@ const routes: Routes = [
       },
       {
         path: ':glimId',
-        data: { title: 'GSIM Account View', routeParamBreadcrumb: 'savingAccountId' },
+        data: { title: 'GLIM Account View', breadcrumb: 'GLIM Account View', routeParamBreadcrumb: false },
         component: GlimAccountComponent,
+        canDeactivate: [stayWhileSubmittingGuard],
         resolve: {
-          glimData: GLIMViewResolver,
-          groupsData: GroupAccountsResolver
+          glimData: GLIMViewResolver
         }
       }
     ]
@@ -548,6 +621,7 @@ const routes: Routes = [
   declarations: [],
   providers: [
     LoanDetailsResolver,
+    LoanSummaryResolver,
     LoanNotesResolver,
     LoanDatatableResolver,
     LoanDelinquencyTagsResolver,
@@ -560,11 +634,9 @@ const routes: Routes = [
     LoansAccountTransactionTemplateResolver,
     LoansTransactionRecieptResolver,
     SavingsAccountViewResolver,
-    GroupAccountsResolver,
     GLIMViewResolver,
     GSIMAccountsResolver,
     GLIMLoanTemplateResolver,
-    ExternalAssetOwnerResolver,
     LoanDelinquencyDataResolver,
     LoanTermVariationsResolver,
     LoanDeferredIncomeDataResolver,

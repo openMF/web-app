@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -21,6 +22,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { ClientsService } from 'app/clients/clients.service';
@@ -48,6 +52,7 @@ export class ClientScreenReportsComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private renderer = inject(Renderer2);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Client Screen Reportform. */
   clientScreenReportForm: FormGroup;
@@ -57,6 +62,8 @@ export class ClientScreenReportsComponent implements OnInit {
   clientId: any;
   /** HTML Template */
   template: any;
+  /** Report request that is still waiting for its answer */
+  private reportRequest?: Subscription;
 
   /** Screen report output reference */
   @ViewChild('screenReport', { static: true }) screenReportRef: ElementRef;
@@ -97,12 +104,15 @@ export class ClientScreenReportsComponent implements OnInit {
    */
   print() {
     const templateWindow = window.open('', 'Screen Report', 'height=400,width=600');
-    templateWindow.document.write('<html><head>');
-    templateWindow.document.write('</head><body>');
-    templateWindow.document.write(this.template);
-    templateWindow.document.write('</body></html>');
-    templateWindow.print();
-    templateWindow.close();
+    if (templateWindow) {
+      templateWindow.document.write('<html><head>');
+      templateWindow.document.write('</head><body>');
+      templateWindow.document.write(this.template ?? '');
+      templateWindow.document.write('</body></html>');
+      templateWindow.document.close();
+      templateWindow.print();
+      templateWindow.close();
+    }
   }
 
   /**
@@ -110,9 +120,15 @@ export class ClientScreenReportsComponent implements OnInit {
    */
   generate() {
     const templateId = this.clientScreenReportForm.get('templateId').value;
-    this.clientsService.retrieveClientReportTemplate(templateId, this.clientId).subscribe((response: any) => {
-      this.template = this.sanitizer.sanitize(SecurityContext.HTML, response);
-      this.renderer.setProperty(this.screenReportRef.nativeElement, 'innerHTML', this.template);
-    });
+    // Only the newest report counts, so a late answer for another report cannot replace it.
+    this.reportRequest?.unsubscribe();
+    this.reportRequest = this.clientsService
+      .retrieveClientReportTemplate(templateId, this.clientId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response: any) => {
+        this.template = this.sanitizer.sanitize(SecurityContext.HTML, response);
+        this.renderer.setProperty(this.screenReportRef.nativeElement, 'innerHTML', this.template);
+        this.changeDetectorRef.markForCheck();
+      });
   }
 }

@@ -25,6 +25,22 @@
     }
   }
 
+  .run-status {
+    font-weight: 500;
+  }
+
+  .run-status-success {
+    color: var(--ds-paid);
+  }
+
+  .run-status-partial {
+    color: var(--ds-partial);
+  }
+
+  .run-status-failed {
+    color: var(--ds-alert);
+  }
+
   .error-log {
     min-width: 26px;
     padding: 0 6px;

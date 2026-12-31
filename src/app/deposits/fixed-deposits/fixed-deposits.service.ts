@@ -60,6 +60,19 @@ export class FixedDepositsService {
   }
 
   /**
+   * Returns the transaction together with the template the edit form needs.
+   * @param {string} accountId Fixed Deposits Account Id
+   * @param {string} transactionId Transaction Id
+   * @returns {Observable<any>}
+   */
+  getFixedDepositsAccountTransactionTemplateById(accountId: string, transactionId: string): Observable<any> {
+    const httpParams = new HttpParams().set('template', 'true');
+    return this.http.get(`/fixeddepositaccounts/${accountId}/transactions/${transactionId}`, {
+      params: httpParams
+    });
+  }
+
+  /**
    * @param {string} accountId Fixed Deposits Account Id
    * @param {string} command Command
    * @param {any} data Data
@@ -73,7 +86,12 @@ export class FixedDepositsService {
     transactionId?: any
   ): Observable<any> {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/fixeddepositaccounts/${accountId}/transactions/${transactionId}`, data, {
+    if (transactionId !== undefined && transactionId !== null && transactionId !== '') {
+      return this.http.post(`/fixeddepositaccounts/${accountId}/transactions/${transactionId}`, data, {
+        params: httpParams
+      });
+    }
+    return this.http.post(`/fixeddepositaccounts/${accountId}/transactions`, data, {
       params: httpParams
     });
   }
@@ -96,11 +114,13 @@ export class FixedDepositsService {
   }
 
   /**
-   * @param clientId Client Id assosciated with fixed deposits account.
+   * @param entityId Id of the client or group that owns the fixed deposits account.
+   * @param productId Product Id
+   * @param isGroup Whether the owner is a group
    * @returns {Observable<any>} Fixed Deposits account template.
    */
-  getFixedDepositsAccountTemplate(clientId: string, productId?: string): Observable<any> {
-    let httpParams = new HttpParams().set('clientId', clientId);
+  getFixedDepositsAccountTemplate(entityId: string | number, productId?: string, isGroup = false): Observable<any> {
+    let httpParams = new HttpParams().set(isGroup ? 'groupId' : 'clientId', entityId);
     httpParams = productId ? httpParams.set('productId', productId) : httpParams;
     return this.http.get('/fixeddepositaccounts/template', { params: httpParams });
   }
@@ -110,7 +130,7 @@ export class FixedDepositsService {
    * @returns {Observable<any>}
    */
   getFixedDepositsAccountAndTemplate(accountId: any) {
-    const httpParams = new HttpParams().set('associations', 'charges,+linkedAccount').set('template', 'true');
+    const httpParams = new HttpParams().set('associations', 'charges,linkedAccount').set('template', 'true');
     return this.http.get(`/fixeddepositaccounts/${accountId}`, { params: httpParams });
   }
 

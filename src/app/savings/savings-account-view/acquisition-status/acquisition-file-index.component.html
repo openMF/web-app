@@ -1,0 +1,127 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="acquisition-file-index-title">
+  <mat-card-content>
+    <div class="panel-header">
+      <h3 id="acquisition-file-index-title">{{ 'acquisition.fileIndex.title' | translate }}</h3>
+      @let status = chip();
+      <span [class]="'status-chip tone-' + status.tone">
+        <mat-icon aria-hidden="true">{{ status.icon }}</mat-icon>
+        {{ status.label | translate: { count: counts()?.missingCount } }}
+      </span>
+    </div>
+    <p class="panel-note">{{ 'acquisition.fileIndex.description' | translate }}</p>
+
+    @if (counts(); as current) {
+      @if (current.requiredCount) {
+        <p class="counts">
+          {{
+            'acquisition.fileIndex.indexedCount'
+              | translate: { indexed: current.indexedCount, required: current.requiredCount }
+          }}
+        </p>
+      } @else if (current.requiredCount === 0) {
+        <p class="counts">{{ 'acquisition.fileIndex.noneRequired' | translate }}</p>
+      }
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="toggle"
+        aria-controls="acquisition-file-index-details"
+        [attr.aria-expanded]="open()"
+        (click)="toggled.emit(!open())"
+      >
+        <mat-icon aria-hidden="true">{{ open() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        {{ (open() ? 'acquisition.fileIndex.hide' : 'acquisition.fileIndex.view') | translate }}
+      </button>
+    }
+
+    <div id="acquisition-file-index-details">
+      @let details = view();
+      @switch (details.kind) {
+        @case ('loading') {
+          <div class="details-message" role="status">
+            <mat-spinner diameter="24" aria-hidden="true"></mat-spinner>
+            <span>{{ 'acquisition.fileIndex.loading' | translate }}</span>
+          </div>
+        }
+        @case ('error') {
+          <div class="details-message tone-red" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>{{ details.message | translate }}</span>
+          </div>
+        }
+        @case ('open') {
+          @if (entries(); as rows) {
+            <table mat-table role="table" aria-labelledby="acquisition-file-index-title" [dataSource]="rows">
+              <ng-container matColumnDef="document">
+                <th mat-header-cell *matHeaderCellDef>{{ 'acquisition.fileIndex.document' | translate }}</th>
+                <td mat-cell *matCellDef="let entry" class="document">{{ entry.documentLabel | translate }}</td>
+              </ng-container>
+              <ng-container matColumnDef="system">
+                <th mat-header-cell *matHeaderCellDef>{{ 'acquisition.fileIndex.system' | translate }}</th>
+                <td mat-cell *matCellDef="let entry" [attr.data-label]="'acquisition.fileIndex.system' | translate">
+                  {{ entry.systemLabel || 'acquisition.notAvailable' | translate }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="externalId">
+                <th mat-header-cell *matHeaderCellDef>{{ 'acquisition.fileIndex.externalId' | translate }}</th>
+                <td mat-cell *matCellDef="let entry" [attr.data-label]="'acquisition.fileIndex.externalId' | translate">
+                  {{ entry.externalId || ('acquisition.notAvailable' | translate) }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="custodian">
+                <th mat-header-cell *matHeaderCellDef>{{ 'acquisition.fileIndex.custodian' | translate }}</th>
+                <td mat-cell *matCellDef="let entry" [attr.data-label]="'acquisition.fileIndex.custodian' | translate">
+                  {{ entry.custodian || ('acquisition.notAvailable' | translate) }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ 'acquisition.fileIndex.status' | translate }}</th>
+                <td mat-cell *matCellDef="let entry" [attr.data-label]="'acquisition.fileIndex.status' | translate">
+                  <span [class]="'status-chip tone-' + entry.chip.tone">
+                    <mat-icon aria-hidden="true">{{ entry.chip.icon }}</mat-icon>
+                    {{ entry.chip.label | translate }}
+                  </span>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns"></tr>
+            </table>
+          } @else {
+            <p class="panel-note">{{ 'acquisition.fileIndex.unavailable' | translate }}</p>
+          }
+
+          @if (details.index.accessLog; as accessLog) {
+            <h4>{{ 'acquisition.accessLog.title' | translate }}</h4>
+            <p class="panel-note">{{ 'acquisition.accessLog.description' | translate }}</p>
+            <ul class="access-log" role="list">
+              @for (access of accessLog; track $index) {
+                <li>
+                  <mat-icon aria-hidden="true">visibility</mat-icon>
+                  <div>
+                    <span class="access-user">{{ access.user }}</span>
+                    @if (access.role) {
+                      · {{ access.role }}
+                    }
+                    <p class="panel-note">
+                      <time [attr.datetime]="access.accessedAt">{{ access.accessedAt | datetimeFormat }}</time>
+                      · {{ 'acquisition.fileIndex.title' | translate }}
+                    </p>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

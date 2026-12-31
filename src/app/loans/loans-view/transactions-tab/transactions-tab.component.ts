@@ -50,6 +50,7 @@ import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { AlertService } from 'app/core/alert/alert.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { NgClass } from '@angular/common';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
@@ -69,6 +70,8 @@ import {
   canAdjustWorkingCapitalTransaction,
   canAdjustWorkingCapitalTransactionByDelta,
   canReverseLoanTransaction,
+  canUndoLoanAccountTransfer,
+  isAccountTransferTransaction,
   loanAllowsReversal,
   WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION
 } from '../loan-transaction-adjust.helper';
@@ -78,6 +81,7 @@ import {
   REOPEN_LOAN_WARNING_KEY
 } from '../loan-transaction-reversal.helper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
 
 @Component({
   selector: 'mifosx-transactions-tab',
@@ -118,6 +122,8 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
+  private pendingApproval = inject(PendingApprovalService);
+  private accountTransfersService = inject(AccountTransfersService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
@@ -237,11 +243,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         element.date = rawDate ? this.dateUtils.parseDate(rawDate) : null;
       }
     });
-    this.dataSource = new MatTableDataSource(this.transactionsData);
-    if (this.loanProductService.isLoanProduct) {
-      this.dataSource.paginator = this.paginator;
-    }
-    this.dataSource.sort = this.sort;
+    this.onFilterChange();
   }
 
   /**
@@ -261,7 +263,11 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   }
 
   onFilterChange() {
-    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
+    const filtersAvailable = this.checkStatus();
+    this.filterTransactions(
+      filtersAvailable && this.hideReversedParam.value,
+      filtersAvailable && this.hideAccrualsParam.value
+    );
   }
 
   filterTransactions(hideReversed: boolean, hideAccrual: boolean): void {
@@ -285,6 +291,85 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
 
   removeItem(arr: any, item: any) {
     return arr.filter((f: any) => f !== item);
+  }
+
+  /**
+   * Opens the clicked row: the account transfer when the transaction is one side
+   * of a transfer, otherwise the transaction itself.
+   * @param transaction Transaction of the row
+   */
+  openTransaction(transaction: LoanTransaction): void {
+    if (this.isAccountTransfer(transaction)) {
+      this.viewAccountTransfer(transaction);
+      return;
+    }
+    this.showTransactions(transaction);
+  }
+
+  /** True when the transaction is one side of an account transfer. */
+  isAccountTransfer(transaction: LoanTransaction): boolean {
+    return isAccountTransferTransaction(transaction);
+  }
+
+  /**
+   * Opens the account transfer the transaction belongs to.
+   * @param transaction Transaction of the row
+   */
+  viewAccountTransfer(transaction: LoanTransaction): void {
+    this.router.navigate(
+      [
+        '../transfer-funds',
+        'account-transfers',
+        transaction.transfer.id
+      ],
+      { relativeTo: this.route }
+    );
+  }
+
+  /**
+   * True when the row offers Undo Account Transfer: the transaction belongs to a
+   * transfer that is still in effect and is not a disbursement to savings, which
+   * the backend refuses to undo.
+   * @param transaction Transaction of the row
+   */
+  allowUndoAccountTransfer(transaction: LoanTransaction): boolean {
+    return canUndoLoanAccountTransfer(transaction);
+  }
+
+  /**
+   * Undoes the whole account transfer the transaction belongs to, which reverses
+   * both the loan and the other account's side.
+   * @param transaction Transaction of the row
+   * @param $event Mouse Event
+   */
+  undoAccountTransfer(transaction: LoanTransaction, $event: MouseEvent): void {
+    $event.stopPropagation();
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        data: {
+          heading: this.translateService.instant('labels.heading.undo_account_transfer'),
+          dialogContext: this.translateService.instant('labels.dialogContext.undo_account_transfer')
+        }
+      })
+      .afterClosed()
+      .subscribe((response: { confirm?: boolean }) => {
+        if (!response?.confirm) {
+          return;
+        }
+        this.accountTransfersService
+          .undoAccountTransfer(transaction.transfer.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (commandResponse: unknown) => {
+              if (this.pendingApproval.handle(commandResponse)) {
+                return;
+              }
+              this.reload();
+            },
+            // ErrorHandlerInterceptor already alerts the user about the failed request.
+            error: () => {}
+          });
+      });
   }
 
   /**
@@ -337,6 +422,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
    * DISCOUNT_FEE_AMORTIZATION:45
    * DISCOUNT_FEE_ADJUSTMENT:46
    * DISCOUNT_FEE_AMORTIZATION_ADJUSTMENT:47
+   * FEE REFUND:49
+   * DEFERRED_CHARGE:50
+   * DEFERRED_CHARGE_AMORTIZATION:51
+   * DEFERRED_CHARGE_AMORTIZATION_ADJUSTMENT:52
    */
   showTransaction(transactionsData: LoanTransaction): boolean {
     return [
@@ -344,6 +433,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       2,
       4,
       9,
+      18,
       20,
       21,
       22,
@@ -366,13 +456,18 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       44,
       45,
       46,
-      47
+      47,
+      49,
+      50,
+      51,
+      52
     ].includes(transactionsData.type.id);
   }
 
   allowUndoTransaction(transaction: LoanTransaction): boolean {
     const alreadyReversed = transaction.manuallyReversed || transaction.reversed;
-    if (alreadyReversed || this.hasChargebackRelation(transaction)) {
+    // One side of an account transfer is undone with the whole transfer.
+    if (alreadyReversed || this.hasChargebackRelation(transaction) || this.isAccountTransfer(transaction)) {
       return false;
     }
     // Working Capital keeps its own reversal rules, matched by code as well
@@ -401,6 +496,9 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
    */
   allowAdjustTransaction(transaction: LoanTransaction): boolean {
     const alreadyReversed = transaction.manuallyReversed || transaction.reversed;
+    if (this.isAccountTransfer(transaction)) {
+      return false;
+    }
     return this.loanProductService.isWorkingCapital
       ? canAdjustWorkingCapitalTransaction(transaction.type, alreadyReversed)
       : !this.hasChargebackRelation(transaction) && canAdjustLoanTransaction(transaction.type, alreadyReversed);
@@ -463,6 +561,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   allowAdjustByDeltaTransaction(transaction: LoanTransaction): boolean {
     return (
       this.loanProductService.isWorkingCapital &&
+      !this.isAccountTransfer(transaction) &&
       canAdjustWorkingCapitalTransactionByDelta(transaction.type, transaction.manuallyReversed || transaction.reversed)
     );
   }
@@ -662,13 +761,19 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         if (this.loanProductService.isLoanProduct) {
           this.loansService
             .executeLoansAccountTransactionsCommand(loanId, command, payload, transactionId)
-            .subscribe((responseCmd: any) => {
+            .subscribe((commandResponse: unknown) => {
+              if (this.pendingApproval.handle(commandResponse)) {
+                return;
+              }
               transaction.manuallyReversed = true;
               this.reload();
             });
         } else {
           this.loansService.applyWorkingCapitalLoanActionCommand(loanId, payload, command, transactionId).subscribe({
-            next: () => {
+            next: (commandResponse: unknown) => {
+              if (this.pendingApproval.handle(commandResponse)) {
+                return;
+              }
               transaction.reversed = true;
               this.reload();
             },
@@ -717,7 +822,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         appendReversalFields(payload, response.data.value);
         this.loansService
           .executeLoansAccountTransactionsCommand(loanId, 'adjust', payload, transaction.id)
-          .subscribe(() => {
+          .subscribe((commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             transaction.manuallyReversed = true;
             this.reload();
           });
@@ -768,7 +876,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         const payload = buildWorkingCapitalUndoChargeOffPayload(result, this.settingsService.language.code);
         // The undo charge-off command targets the loan, not a single transaction.
         this.loansService.applyWorkingCapitalLoanActionCommand(loanId, payload, 'undoChargeOff').subscribe({
-          next: () => {
+          next: (commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             transaction.reversed = true;
             this.reload();
           },
@@ -791,9 +902,14 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         const undoCommand = actionName === 'Re-Age' ? 'undoReAge' : 'undoReAmortize';
-        this.loansService.executeLoansAccountTransactionsCommand(String(this.loanId), undoCommand, {}).subscribe(() => {
-          this.reload();
-        });
+        this.loansService
+          .executeLoansAccountTransactionsCommand(String(this.loanId), undoCommand, {})
+          .subscribe((commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
+            this.reload();
+          });
       }
     });
   }
@@ -851,22 +967,79 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   }
 
   canCreateInterestRefund(transaction: LoanTransaction): boolean {
-    const type = transaction?.type?.code?.toLowerCase() || '';
-    const isRefundType = type.includes('payoutrefund') || type.includes('merchantissuedrefund');
-    if (!isRefundType) return false;
-    if (transaction.manuallyReversed) return false;
-    if (
-      transaction.transactionRelations &&
-      transaction.transactionRelations.some((r) => r.relationType === 'INTEREST_REFUND')
-    )
-      return false;
-    return true;
+    return this.canCreateManualRefund(transaction, (t) => this.isInterestRefund(t.type));
+  }
+
+  canCreateFeeRefund(transaction: LoanTransaction): boolean {
+    // Fee refund is a Personal Loan feature only; Working Capital must stay unchanged.
+    return (
+      this.loanProductService.isLoanProduct && this.canCreateManualRefund(transaction, (t) => this.isFeeRefund(t.type))
+    );
   }
 
   openInterestRefundDialog(transaction: LoanTransaction) {
+    this.openManualRefundDialog(transaction, 'interest-refund', 'labels.buttons.Create Interest Refund');
+  }
+
+  openFeeRefundDialog(transaction: LoanTransaction) {
+    this.openManualRefundDialog(transaction, 'fee-refund', 'labels.buttons.Create Fee Refund');
+  }
+
+  private canCreateManualRefund(
+    transaction: LoanTransaction,
+    isLinkedRefund: (t: LoanTransaction) => boolean
+  ): boolean {
+    const type = transaction?.type?.code?.toLowerCase() || '';
+    const isRefundType = type.includes('payoutrefund') || type.includes('merchantissuedrefund');
+    if (!isRefundType) {
+      return false;
+    }
+    if (transaction.manuallyReversed || transaction.reversed) {
+      return false;
+    }
+    return !this.hasLinkedDerivedRefund(transaction, isLinkedRefund);
+  }
+
+  private hasLinkedDerivedRefund(
+    transaction: LoanTransaction,
+    isLinkedRefund: (t: LoanTransaction) => boolean
+  ): boolean {
+    return this.transactionsData.some(
+      (candidate) =>
+        isLinkedRefund(candidate) &&
+        !(candidate.manuallyReversed || candidate.reversed) &&
+        candidate.transactionRelations?.some(
+          (relation) =>
+            relation.relationType === 'RELATED' && Number(relation.toLoanTransaction) === Number(transaction.id)
+        )
+    );
+  }
+
+  private isInterestRefund(transactionType: LoanTransactionType): boolean {
+    return (
+      transactionType?.interestRefund ||
+      transactionType?.code === 'loanTransactionType.interestRefund' ||
+      transactionType?.id === 33
+    );
+  }
+
+  private isFeeRefund(transactionType: LoanTransactionType): boolean {
+    return (
+      transactionType?.feeRefund ||
+      transactionType?.code === 'loanTransactionType.feeRefund' ||
+      transactionType?.id === 49
+    );
+  }
+
+  private openManualRefundDialog(
+    transaction: LoanTransaction,
+    command: 'interest-refund' | 'fee-refund',
+    titleKey: string
+  ) {
     const loanId = this.loanId;
+    const title = this.translateService.instant(titleKey);
     this.loansService
-      .getLoanTransactionActionTemplate(String(loanId), 'interest-refund', String(transaction.id))
+      .getLoanTransactionActionTemplate(String(loanId), command, String(transaction.id))
       .subscribe((template: any) => {
         const paymentTypeField = new FormfieldBase({
           controlType: 'select',
@@ -910,9 +1083,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
           })
         ];
         const data = {
-          title: this.translateService.instant('labels.buttons.Create Interest Refund'),
-          layout: { addButtonText: this.translateService.instant('labels.buttons.Create Interest Refund') },
-          formfields: formfields
+          title,
+          layout: { addButtonText: titleKey },
+          formfields: formfields,
+          pristine: false
         };
         const dialogRef = this.dialog.open(FormDialogComponent, { data });
         dialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -925,13 +1099,11 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
               dateFormat: this.settingsService.dateFormat
             };
             this.loansService
-              .executeLoansAccountTransactionsCommand(
-                String(loanId),
-                'interest-refund',
-                payload,
-                String(transaction.id)
-              )
-              .subscribe(() => {
+              .executeLoansAccountTransactionsCommand(String(loanId), command, payload, String(transaction.id))
+              .subscribe((commandResponse: unknown) => {
+                if (this.pendingApproval.handle(commandResponse)) {
+                  return;
+                }
                 this.reload();
               });
           }
@@ -1024,7 +1196,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
                     payload,
                     transaction.id
                   )
-                  .subscribe(() => {
+                  .subscribe((commandResponse: unknown) => {
+                    if (this.pendingApproval.handle(commandResponse)) {
+                      return;
+                    }
                     this.reload();
                   });
               } else {
@@ -1100,7 +1275,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
                 };
                 this.loansService
                   .executeLoansAccountTransactionsCommand(accountId, 'buyDownFeeAdjustment', payload, transaction.id)
-                  .subscribe(() => {
+                  .subscribe((commandResponse: unknown) => {
+                    if (this.pendingApproval.handle(commandResponse)) {
+                      return;
+                    }
                     this.reload();
                   });
               } else {

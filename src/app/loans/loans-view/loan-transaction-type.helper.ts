@@ -42,6 +42,16 @@ export function isDiscountFeeAmortizationTransaction(transactionType: LoanTransa
   );
 }
 
+/** Fee income recognized by the amortization of a deferred charge. The deferred charge itself is not one. */
+export function isDeferredChargeAmortizationTransaction(transactionType: LoanTransactionType): boolean {
+  return (
+    transactionType.deferredChargeAmortization ||
+    transactionType.deferredChargeAmortizationAdjustment ||
+    transactionType.code === 'loanTransactionType.deferredChargeAmortization' ||
+    transactionType.code === 'loanTransactionType.deferredChargeAmortizationAdjustment'
+  );
+}
+
 /** Accrual itself plus the amortization types that are accrual-like activity. */
 export function isAccrualKindTransaction(transactionType: LoanTransactionType): boolean {
   return (
@@ -49,7 +59,8 @@ export function isAccrualKindTransaction(transactionType: LoanTransactionType): 
     transactionType.code === 'loanTransactionType.overdueCharge' ||
     isCapitalizedIncomeAmortizationTransaction(transactionType) ||
     isBuyDownFeeAmortizationTransaction(transactionType) ||
-    isDiscountFeeAmortizationTransaction(transactionType)
+    isDiscountFeeAmortizationTransaction(transactionType) ||
+    isDeferredChargeAmortizationTransaction(transactionType)
   );
 }
 

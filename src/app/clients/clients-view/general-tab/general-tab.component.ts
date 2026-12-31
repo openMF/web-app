@@ -31,6 +31,7 @@ import { AccountNumberComponent } from '../../../shared/account-number/account-n
 import { LongTextComponent } from '../../../shared/long-text/long-text.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../../pipes/status-label.pipe';
 import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
@@ -68,6 +69,7 @@ import { LoanProductService } from 'app/products/loan-products/services/loan-pro
     LongTextComponent,
     MatTooltip,
     StatusLookupPipe,
+    StatusLabelPipe,
     AccountsFilterPipe,
     DateFormatPipe,
     FormatNumberPipe,
@@ -236,13 +238,13 @@ export class GeneralTabComponent implements OnDestroy {
     activeLoans: number;
     lastLoanAmount: number;
     activeSavings: number;
-    totalSavings: number;
+    totalSavings: { currencyCode: string; amount: number }[];
   } = {
     loanCycle: 0,
     activeLoans: 0,
     lastLoanAmount: 0,
     activeSavings: 0,
-    totalSavings: 0
+    totalSavings: []
   };
   /** Collaterals Data */
   collaterals: any[] = [];
@@ -352,9 +354,15 @@ export class GeneralTabComponent implements OnDestroy {
   loanProgress(loan: any): number {
     const paid = Number(loan.amountPaid ?? 0);
     if (loan.productType === 'loan') {
-      const original = Number(loan.originalLoan ?? 0);
-      if (original <= 0) return 0;
-      return Math.min(Math.max((paid / original) * 100, 0), 100);
+      // amountPaid includes interest and fees, so it is measured against the amount paid plus the balance still due.
+      // A written-off loan has no balance left, so it is measured against its principal.
+      const total = loan.status?.closedWrittenOff
+        ? Number(loan.originalLoan ?? 0)
+        : paid + Number(loan.loanBalance ?? 0);
+      if (total <= 0) return 0;
+      const percent = Math.min(Math.max((paid / total) * 100, 0), 100);
+      // The label is rounded to whole numbers, so a loan with a balance left is kept under 100
+      return paid < total ? Math.min(percent, 99) : percent;
     } else if (loan.productType === 'working-capital') {
       const original = Number(loan.loanBalance ?? 0) + paid;
       if (original <= 0) return 0;
@@ -378,12 +386,18 @@ export class GeneralTabComponent implements OnDestroy {
       }
       return false;
     }).length;
-    // Loan Amount: most recent loan by submittedOnDate
-    if (allLoans.length > 0) {
-      const sortedLoans = [...allLoans].sort(
-        (a, b) => new Date(b.submittedOnDate).getTime() - new Date(a.submittedOnDate).getTime()
-      );
-      this.performanceHistory.lastLoanAmount = sortedLoans[0].principal || 0;
+    // Loan Amount: most recently submitted loan. The accounts API sends the amount as
+    // originalLoan and the date as timeline.submittedOnDate ([year, month, day]).
+    // originalLoan is the disbursed principal and is left out until the loan is disbursed,
+    // so loans without it are skipped.
+    const loansWithAmount = allLoans.filter((loan: any) => loan.originalLoan != null);
+    if (loansWithAmount.length > 0) {
+      const submitted = (loan: any) => {
+        const date = loan.timeline?.submittedOnDate;
+        return Array.isArray(date) ? new Date(date[0], date[1] - 1, date[2]).getTime() : 0;
+      };
+      const sortedLoans = [...loansWithAmount].sort((a, b) => submitted(b) - submitted(a) || b.id - a.id);
+      this.performanceHistory.lastLoanAmount = Number(sortedLoans[0].originalLoan);
     } else {
       this.performanceHistory.lastLoanAmount = 0;
     }
@@ -399,11 +413,20 @@ export class GeneralTabComponent implements OnDestroy {
       }
       return false;
     }).length;
-    // Available Savings: sum of balances net of holds; Fineract before 1.15 omits availableBalance
-    this.performanceHistory.totalSavings = allSavings.reduce(
-      (sum: number, s: any) => sum + (s.availableBalance ?? s.accountBalance ?? 0),
-      0
-    );
+    // Available Savings: balances net of holds, one total per currency, because a client can have
+    // savings in more than one currency. Fineract before 1.15 omits availableBalance. Fineract sends
+    // no balance for an empty account, so empty accounts are skipped.
+    const totals = new Map<string, number>();
+    for (const s of allSavings) {
+      const balance = s.availableBalance ?? s.accountBalance;
+      if (balance != null) {
+        totals.set(s.currency?.code, (totals.get(s.currency?.code) ?? 0) + balance);
+      }
+    }
+    this.performanceHistory.totalSavings = Array.from(totals.keys(), (currencyCode) => ({
+      currencyCode,
+      amount: totals.get(currencyCode)
+    }));
   }
 
   /**

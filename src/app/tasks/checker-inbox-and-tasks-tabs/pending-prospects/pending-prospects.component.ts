@@ -7,18 +7,10 @@
  */
 
 /** Angular Imports */
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  DestroyRef,
-  OnInit,
-  ViewChild,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
-import { Subscription, timeout } from 'rxjs';
+import { of, Subscription, switchMap, timeout, TimeoutError } from 'rxjs';
 import { _ as extract } from '@ngx-translate/core';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
@@ -30,7 +22,6 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
 import {
   MatTable,
-  MatTableDataSource,
   MatColumnDef,
   MatHeaderCellDef,
   MatHeaderCell,
@@ -46,8 +37,8 @@ import {
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
+  InvalidPendingProspectsResponse,
   PendingProspect,
-  PendingProspectsResponse,
   PendingProspectsSearchParams,
   TasksService
 } from '../../tasks.service';
@@ -80,6 +71,15 @@ const SORT_FIELDS = new Set([
   'createdAt',
   'lastUpdatedAt'
 ]);
+
+const STAGE_LABELS: Readonly<Record<string, string>> = {
+  COMMERCIAL_REGISTRATION: extract('labels.inputs.Commercial Registration'),
+  KYC_LEVEL_1: extract('labels.inputs.KYC Level 1'),
+  KYC_LEVEL_2: extract('labels.inputs.KYC Level 2'),
+  KYC_LEVEL_3: extract('labels.inputs.KYC Level 3'),
+  COMPLIANCE: extract('labels.inputs.Compliance'),
+  ACTIVATION: extract('labels.inputs.Activation')
+};
 
 @Component({
   selector: 'mifosx-pending-prospects',
@@ -115,15 +115,13 @@ export class PendingProspectsComponent implements OnInit {
   private changeDetectorRef = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-
   pendingProspectsForm = this.formBuilder.group({
     createdFrom: this.formBuilder.control<Date | null>(null),
     createdTo: this.formBuilder.control<Date | null>(null),
     registrationStatus: this.formBuilder.nonNullable.control('')
   });
 
-  dataSource = new MatTableDataSource<PendingProspect>([]);
+  prospects: PendingProspect[] = [];
   displayedColumns: string[] = [
     'displayName',
     'externalRef',
@@ -139,11 +137,12 @@ export class PendingProspectsComponent implements OnInit {
 
   pageSize = 10;
   pageIndex = 0;
-  totalFilteredRecords = 0;
+  totalFilteredRecords: number | null = null;
   orderBy = 'lastUpdatedAt';
   sortOrder = 'DESC';
   loading = false;
   loadError = '';
+  canRetry = false;
   filterError = '';
 
   ngOnInit(): void {
@@ -174,8 +173,9 @@ export class PendingProspectsComponent implements OnInit {
   }
 
   sortData(sort: Sort): void {
-    this.orderBy = sort.direction && SORT_FIELDS.has(sort.active) ? sort.active : 'lastUpdatedAt';
-    this.sortOrder = sort.direction === 'asc' ? 'ASC' : 'DESC';
+    const useSelectedSort = !!sort.direction && SORT_FIELDS.has(sort.active);
+    this.orderBy = useSelectedSort ? sort.active : 'lastUpdatedAt';
+    this.sortOrder = useSelectedSort && sort.direction === 'asc' ? 'ASC' : 'DESC';
     this.resetPage();
     this.loadPendingProspects();
   }
@@ -209,8 +209,8 @@ export class PendingProspectsComponent implements OnInit {
     return option?.labelKey || this.readableCode(status) || extract('pendingProspects.statusUnavailable');
   }
 
-  stageLabel(stage?: string): string {
-    return this.readableCode(stage) || extract('pendingProspects.stageUnavailable');
+  stageLabel(stage?: string | null): string {
+    return this.stageTranslation(stage) || extract('pendingProspects.stageUnavailable');
   }
 
   progress(prospect: PendingProspect) {
@@ -218,11 +218,10 @@ export class PendingProspectsComponent implements OnInit {
   }
 
   pendingStepLabel(prospect: PendingProspect): string {
-    const step = this.progress(prospect).pendingStep;
-    return step ? this.readableCode(step) : extract('pendingProspects.stepUnavailable');
+    return this.stageTranslation(this.progress(prospect).pendingStep) || extract('pendingProspects.stepUnavailable');
   }
 
-  registrationDate(prospect: PendingProspect): string | number[] | undefined {
+  registrationDate(prospect: PendingProspect): string | number[] | null | undefined {
     // Search is over UTC technical creation dates. Keep the displayed date in that same calendar.
     return typeof prospect.createdAt === 'string' ? prospect.createdAt.slice(0, 10) : prospect.createdAt;
   }
@@ -231,38 +230,71 @@ export class PendingProspectsComponent implements OnInit {
     return prospect.pendingCreditCount ?? '—';
   }
 
-  private loadPendingProspects(): void {
+  loadPendingProspects(): void {
     this.searchSubscription?.unsubscribe();
-    this.dataSource.data = [];
-    this.totalFilteredRecords = 0;
+    this.prospects = [];
+    this.totalFilteredRecords = null;
     this.loading = true;
     this.loadError = '';
+    this.canRetry = false;
 
+    const params = this.buildSearchParams();
     this.searchSubscription = this.tasksService
-      .getPendingProspects(this.buildSearchParams())
-      .pipe(timeout(30000), takeUntilDestroyed(this.destroyRef))
+      .getPendingProspectsPage(params)
+      .pipe(
+        switchMap((page) => {
+          if (params.offset === 0 || page.pageItems.length > 0) {
+            return of(page);
+          }
+          // The selected page disappeared. A first-page read cannot repeat this recovery.
+          this.resetPage();
+          return page.totalFilteredRecords === 0
+            ? of(page)
+            : this.tasksService.getPendingProspectsPage({ ...params, offset: 0 });
+        }),
+        timeout({ first: 30000 }),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe({
-        next: (data: PendingProspectsResponse) => {
-          this.dataSource.data = data?.pageItems || [];
-          this.totalFilteredRecords = data?.totalFilteredRecords || 0;
+        next: (page) => {
+          this.prospects = page.pageItems;
+          this.totalFilteredRecords = page.totalFilteredRecords;
           this.loading = false;
           this.changeDetectorRef.markForCheck();
         },
         error: (error) => {
-          this.dataSource.data = [];
-          this.totalFilteredRecords = 0;
           this.loading = false;
-          this.loadError =
-            error.status === 403
-              ? extract('pendingProspects.permissionDenied')
-              : error.status === 400
-                ? extract('pendingProspects.invalidFilters')
-                : error.name === 'TimeoutError'
-                  ? extract('pendingProspects.timeout')
-                  : 'labels.text.Unable to load pending prospects';
+          const status = error?.status;
+          this.canRetry = status !== 401 && status !== 403 && status !== 400;
+          this.loadError = this.loadErrorLabel(error, status);
           this.changeDetectorRef.markForCheck();
         }
       });
+  }
+
+  private loadErrorLabel(error: unknown, status?: number): string {
+    if (error instanceof TimeoutError || status === 408 || status === 504) {
+      return extract('pendingProspects.timeout');
+    }
+    if (error instanceof InvalidPendingProspectsResponse || (status >= 200 && status < 300)) {
+      return extract('pendingProspects.invalidResponse');
+    }
+    switch (status) {
+      case 401:
+      case 403:
+        return extract('pendingProspects.permissionDenied');
+      case 400:
+        return extract('pendingProspects.invalidFilters');
+      case 404:
+      case 405:
+      case 501:
+      case 503:
+        return extract('pendingProspects.endpointUnavailable');
+      case 0:
+        return extract('pendingProspects.networkError');
+      default:
+        return extract('labels.text.Unable to load pending prospects');
+    }
   }
 
   private buildFilters(): PendingProspectsSearchParams {
@@ -270,11 +302,11 @@ export class PendingProspectsComponent implements OnInit {
     return {
       createdFrom: this.formatApiDate(formValue.createdFrom),
       createdTo: this.formatApiDate(formValue.createdTo),
-      registrationStatus: formValue.registrationStatus
+      registrationStatus: formValue.registrationStatus || undefined
     };
   }
 
-  private buildSearchParams(): PendingProspectsSearchParams {
+  private buildSearchParams(): PendingProspectsSearchParams & { offset: number } {
     return {
       ...this.appliedFilters,
       offset: this.pageIndex * this.pageSize,
@@ -303,18 +335,20 @@ export class PendingProspectsComponent implements OnInit {
     return !this.filterError;
   }
 
-  private formatApiDate(date: Date | null): string {
+  private formatApiDate(date: Date | null): string | undefined {
     // Local calendar selection -> ASCII yyyy-MM-dd, without UTC conversion or localized digits.
     return date
-      ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-      : '';
+      ? `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+      : undefined;
   }
 
   private resetPage(): void {
     this.pageIndex = 0;
-    if (this.paginator) {
-      this.paginator.pageIndex = 0;
-    }
+  }
+
+  private stageTranslation(stage?: string | null): string {
+    const code = stage?.trim().toUpperCase();
+    return Object.hasOwn(STAGE_LABELS, code) ? STAGE_LABELS[code] : this.readableCode(stage);
   }
 
   private readableCode(value?: string | null): string {

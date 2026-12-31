@@ -16,18 +16,20 @@
   --origination-ink: var(--mat-app-text-color, #252b33);
   --origination-primary: var(--md-sys-color-primary, #1074b9);
   --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
-  --origination-muted: color-mix(in srgb, var(--origination-ink) 72%, var(--origination-surface));
+  --origination-muted: color-mix(in srgb, var(--origination-ink) 78%, var(--origination-surface));
   --origination-success: #2e7d32;
-  --origination-pending: #b26a00;
+  --origination-pending: #a06000;
   --origination-danger: #c62828;
+  --origination-yellow: #806000;
   --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
 }
 
 :host-context(.dark-theme) {
-  --origination-primary: var(--brand-primary-100, #5ba2ec);
+  --origination-primary: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 64%, #fff);
   --origination-success: #81c784;
   --origination-pending: #ffb74d;
-  --origination-danger: #ef9a9a;
+  --origination-danger: #f2a6a6;
+  --origination-yellow: #ffe082;
 }
 
 .credit-origination-status {
@@ -36,9 +38,12 @@
 }
 
 .board-header,
+.board-identity,
+.board-actions,
 .detail-header,
 .metric-row,
-.score-heading {
+.refresh-warning,
+.tracker-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -50,27 +55,90 @@ h2 {
   margin: 0;
 }
 
-h3 {
-  margin: 0 0 16px;
-  font-size: 1.125rem;
-  font-weight: 500;
-}
-
-h4 {
-  margin: 16px 0 8px;
-  font-weight: 500;
-}
-
-mat-card {
-  min-width: 0;
-  margin-top: 16px;
+/* Application header */
+.board-header {
+  padding: 16px 24px;
   border: 1px solid var(--origination-border);
   border-radius: 16px;
-  box-shadow: none;
+  background: var(--origination-surface);
 }
 
-mat-card-content {
-  padding: 16px 24px;
+.board-identity {
+  justify-content: flex-start;
+}
+
+.board-identity h2 {
+  flex-basis: 100%;
+}
+
+.customer-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.application-facts {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+  gap: 16px;
+  margin: 8px 0 0;
+}
+
+.application-facts div {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.application-facts dt {
+  color: var(--origination-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.application-facts dd {
+  font-weight: 500;
+  text-align: start;
+}
+
+.application-facts .note {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+
+.id-hash {
+  font-family: monospace;
+}
+
+/* Alerts */
+.alerts {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerts li {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--status-color) 8%, var(--origination-surface));
+}
+
+.alerts mat-icon {
+  flex: none;
+  color: var(--status-color);
+}
+
+.alerts p {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
 }
 
 .state-panel,
@@ -84,21 +152,31 @@ mat-card-content {
   text-align: center;
 }
 
-.note,
-.eyebrow {
-  margin: 8px 0 0;
-  color: var(--origination-muted);
-  font-size: 0.875rem;
-}
-
-.unavailable-note {
-  padding: 16px;
-  border: 1px dashed var(--origination-border);
-  border-radius: 8px;
-  color: var(--origination-muted);
-}
-
 /* Tracker */
+.tracker-header {
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.tracker-header h3,
+.tracker-position {
+  margin: 0;
+}
+
+.tracker-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--origination-border);
+}
+
+.stage-department {
+  color: var(--origination-muted);
+  font-size: 0.75rem;
+}
+
 .stage-flow {
   display: grid;
   grid-template-columns: repeat(9, minmax(96px, 1fr));
@@ -126,6 +204,13 @@ mat-card-content {
 
 .stage.co-status-completed:not(:last-child)::after {
   background: var(--origination-success);
+}
+
+/* Beyond the current stage nothing is verified in sequence, so completions there are never joined in green. */
+.stage.after-current:not(:last-child)::after {
+  height: 0;
+  border-top: 2px dashed var(--origination-border);
+  background: none;
 }
 
 .stage-button {
@@ -179,12 +264,22 @@ mat-card-content {
   color: var(--origination-primary);
 }
 
+/* The marker of the current stage shows the days without action, in the colour of their traffic light. */
+.stage-marker.co-status-yellow,
+.stage-marker.co-status-orange,
+.stage-marker.co-status-red {
+  border-color: var(--status-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-color) 24%, transparent);
+  color: var(--origination-ink);
+}
+
 .co-status-rejected .stage-marker,
 .co-status-blocked .stage-marker,
 .co-status-failed .stage-marker,
 .co-status-cancelled .stage-marker,
 .co-status-withdrawn .stage-marker,
-.co-status-written-off .stage-marker {
+.co-status-written-off .stage-marker,
+.co-status-lost .stage-marker {
   border-color: var(--origination-danger);
   color: var(--origination-danger);
 }
@@ -201,47 +296,32 @@ mat-card-content {
   font-weight: 500;
 }
 
-/* Status chips and pills share one semantic palette. */
-mat-chip,
-.pill {
-  --status-color: var(--origination-neutral);
-
-  border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
-  background: color-mix(in srgb, var(--status-color) 14%, var(--origination-surface));
-  color: var(--origination-ink);
+/* A completion recorded ahead of earlier stages keeps its check but loses the solid success ring. */
+.out-of-sequence .stage-marker {
+  border-style: dashed;
+  border-color: var(--origination-pending);
+  background: var(--origination-surface);
+  color: var(--origination-success);
 }
 
-.pill {
-  padding: 0 8px;
-  border-radius: 16px;
+.missing-prerequisite .stage-marker {
+  border-style: dashed;
+  border-color: var(--origination-pending);
+}
+
+.sequence-indicator {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
   font-size: 0.75rem;
-  line-height: 24px;
-  white-space: nowrap;
+  font-weight: 500;
 }
 
-.co-status-completed,
-.aging-on_time {
-  --status-color: var(--origination-success);
-}
-
-.co-status-current,
-.co-status-in-progress {
-  --status-color: var(--origination-primary);
-}
-
-.co-status-pending,
-.pill-required {
-  --status-color: var(--origination-pending);
-}
-
-.co-status-rejected,
-.co-status-blocked,
-.co-status-failed,
-.co-status-cancelled,
-.co-status-withdrawn,
-.co-status-written-off,
-.aging-stalled {
-  --status-color: var(--origination-danger);
+.sequence-indicator mat-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--origination-pending);
+  font-size: 16px;
 }
 
 /* A stage that has not been reached is neutral; amber is reserved for pending score evidence. */
@@ -251,53 +331,96 @@ mat-chip,
   --status-color: var(--origination-neutral);
 }
 
-/* Summary row */
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 16px;
+/* Next required action */
+.next-action-card {
+  border-left: 4px solid var(--origination-primary);
 }
 
-.metric {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 1.5rem;
+.next-action-summary {
+  margin: 0 0 8px;
   font-weight: 500;
 }
 
-dl {
+.next-action-facts {
+  margin-top: 0;
+}
+
+.next-action-facts .pill {
+  margin-inline-start: 8px;
+}
+
+.spec-guidance {
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-left: 4px solid var(--origination-border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--origination-primary) 6%, var(--origination-surface));
+}
+
+.spec-guidance .eyebrow {
+  display: block;
+  margin: 0;
+}
+
+.spec-guidance p {
   margin: 8px 0 0;
 }
 
-dl div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-  padding: 8px 0;
-  border-top: 1px solid var(--origination-border);
+.next-action-workflow {
+  margin-top: 16px;
 }
 
-dt {
-  font-weight: 500;
+.next-action-workflow mat-icon {
+  margin-right: 8px;
 }
 
-dd {
-  margin: 0;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.staff {
+.sequence-warning,
+.prerequisites {
   display: flex;
   gap: 8px;
-  align-items: center;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--origination-pending) 48%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--origination-pending) 10%, var(--origination-surface));
+}
+
+.prerequisites {
+  display: block;
+  border-color: var(--origination-border);
+  background: none;
+}
+
+.sequence-warning > mat-icon {
+  flex: none;
+  color: var(--origination-pending);
+}
+
+.sequence-warning p,
+.prerequisites p {
+  margin: 0;
+}
+
+.sequence-warning ul,
+.prerequisites ul {
+  margin: 8px 0;
+  padding-inline-start: 24px;
+}
+
+.caution {
+  margin: 8px 0 0;
+  font-weight: 500;
 }
 
 /* Detail row */
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   gap: 0 16px;
+}
+
+.detail-column {
+  min-width: 0;
 }
 
 .stage-detail {
@@ -305,34 +428,140 @@ dd {
 }
 
 .requirements,
-.score-list,
-.timeline {
+.next-action-requirements,
+.stage-decisions,
+.score-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.requirements li {
+.score-list {
+  --status-color: var(--origination-neutral);
+}
+
+.requirements li,
+.next-action-requirements li {
   display: flex;
   gap: 8px;
   align-items: center;
   padding: 8px 0;
 }
 
-.score-item {
+.next-action-requirements li {
+  align-items: flex-start;
+}
+
+.next-action-requirements .pill {
+  margin-inline-start: 8px;
+}
+
+.next-action-requirements .note,
+.stage-decisions .note {
+  margin: 0;
+}
+
+.stage-decisions li {
+  padding: 8px 0;
+  border-top: 1px solid var(--origination-border);
+}
+
+.stage-rules ul {
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.stage-rules li {
+  padding: 4px 0;
+  font-size: 0.875rem;
+}
+
+/* Score table: component, rule and evidence, status, points */
+.score-counters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.score-counters > div {
+  padding: 8px 16px 16px;
+  border: 1px solid var(--origination-border);
+  border-radius: 8px;
+}
+
+.score-counters .note {
+  margin: 0;
+}
+
+.score-columns,
+.component-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(96px, auto) 88px;
+  gap: 0 16px;
+}
+
+.score-columns {
+  margin-top: 16px;
+  color: var(--origination-muted);
+  font-size: 0.75rem;
+}
+
+.component-row {
+  grid-template-areas:
+    'name evidence status points'
+    'need evidence status points';
+  grid-template-rows: auto 1fr;
+  align-items: start;
   padding: 16px 0;
   border-top: 1px solid var(--origination-border);
 }
 
-.score-heading strong {
-  flex: 1;
+.component-row.missing {
+  padding-inline-start: 8px;
+  border-inline-start: 4px solid var(--origination-danger);
 }
 
-.score-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--status-color, var(--origination-neutral));
+.score-heading {
+  display: contents;
+}
+
+.score-heading strong {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.score-heading .pill {
+  grid-area: need;
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.score-heading .score-status {
+  grid-area: status;
+  margin: 0;
+  white-space: normal;
+}
+
+.score-heading .points {
+  grid-area: points;
+}
+
+.score-evidence {
+  grid-area: evidence;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.score-evidence p {
+  margin: 0 0 4px;
+}
+
+.points .note {
+  display: block;
+  margin: 0;
+  font-size: 0.75rem;
+  white-space: normal;
 }
 
 .missing-note {
@@ -351,34 +580,36 @@ dd {
   margin-right: 8px;
 }
 
-.timeline li {
-  display: flex;
-  gap: 16px;
-  padding: 8px 0;
-}
-
-.timeline-dot {
-  flex: 0 0 12px;
-  height: 12px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: var(--origination-primary);
-}
-
-.timeline .note {
-  display: block;
-  margin: 0;
-}
-
 @media (width <= 1279px) {
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 599px) {
+  .score-columns {
+    display: none;
+  }
+
+  .component-row {
+    grid-template:
+      'name points' auto
+      'need status' auto
+      'evidence evidence' auto / minmax(0, 1fr) auto;
+  }
+
+  .score-heading .score-status {
+    justify-self: end;
+    margin-top: 8px;
+  }
+
+  .score-evidence {
+    margin-top: 8px;
   }
 }
 
 @media (width <= 959px) {
-  .summary-grid,
-  .detail-grid {
+  .tracker-facts {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -395,6 +626,13 @@ dd {
     transform: translateX(-50%);
   }
 
+  .stage.after-current:not(:last-child)::after {
+    width: 0;
+    height: auto;
+    border-top: 0;
+    border-left: 2px dashed var(--origination-border);
+  }
+
   .stage-button {
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr);
@@ -404,6 +642,35 @@ dd {
   }
 
   .stage-marker {
-    grid-row: span 3;
+    grid-row: span 4;
   }
+}
+
+.points {
+  color: var(--origination-muted);
+  white-space: nowrap;
+}
+
+.score-result {
+  padding: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--origination-primary) 8%, var(--origination-surface));
+}
+
+.score-result mat-progress-bar {
+  margin-bottom: 8px;
+}
+
+.score-result .note {
+  margin-top: 0;
+}
+
+.stage-score {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--origination-border);
+}
+
+.actions-card {
+  align-self: start;
 }

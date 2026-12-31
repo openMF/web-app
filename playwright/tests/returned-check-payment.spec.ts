@@ -119,7 +119,7 @@ async function search(page: Page) {
   await response;
 }
 
-test('lists returned checks and settles an eligible savings return through to the receipt', async ({ page }) => {
+test('lists returned checks and holds the eligible savings settlement', async ({ page }) => {
   await search(page);
 
   expect(Object.fromEntries(searchQueries[0])).toEqual({
@@ -144,11 +144,9 @@ test('lists returned checks and settles an eligible savings return through to th
   await page.locator('input[formcontrolname="value"]').fill('50');
   await page.locator('input[formcontrolname="quantity"]').fill('3');
   await page.getByRole('button', { name: 'Next' }).nth(1).click();
-  await page.getByRole('button', { name: 'Finalize' }).click();
-
-  await expect(page.getByText('RCP-SYN-1')).toBeVisible();
-  expect(settlements).toHaveLength(1);
-  expect(settlements[0]).toMatchObject({ cashReceived: 150, currencyCode: 'USD', paymentTypeId: 3 });
+  await expect(page.getByRole('button', { name: 'Finalize' })).toBeDisabled();
+  await expect(page.getByText('Financial posting is on hold', { exact: false })).toBeVisible();
+  expect(settlements).toEqual([]);
 });
 
 test('separates empty results from failed or malformed searches and clears stale results', async ({ page }) => {

@@ -8,7 +8,7 @@
 
 @if (!transactionData.reversed) {
   <div class="container m-b-20 align-end gap-2percent">
-    <span *mifosxHasPermission="'ADJUSTTRANSACTION_SAVINGSACCOUNT'">
+    <span *mifosxHasPermission="'ADJUSTTRANSACTION_RECURRINGDEPOSITACCOUNT'">
       @if (!(transactionData.transactionType.value === 'Transfer' || transactionData.reversed === 'true')) {
         <button mat-raised-button color="primary" [routerLink]="'edit'">
           <fa-icon icon="edit" class="m-r-10"></fa-icon>{{ 'labels.buttons.Edit' | translate }}
@@ -18,7 +18,7 @@
     <button
       mat-raised-button
       color="warn"
-      *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+      *mifosxHasPermission="'UNDOTRANSACTION_RECURRINGDEPOSITACCOUNT'"
       (click)="undoTransaction()"
     >
       <fa-icon icon="undo" class="m-r-10"></fa-icon>{{ 'labels.buttons.Undo' | translate }}

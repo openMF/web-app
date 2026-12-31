@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -16,6 +16,7 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
 
 /** Custom Services */
 import { AccountingService } from '../../accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Location } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { GlAccountDisplayComponent } from '../../../shared/accounting/gl-account-display/gl-account-display.component';
@@ -43,6 +44,8 @@ export class ViewGlAccountComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private location = inject(Location);
+  private pendingApproval = inject(PendingApprovalService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** GL Account. */
   glAccount: any;
@@ -68,8 +71,11 @@ export class ViewGlAccountComponent {
       data: { deleteContext: `gl account ${this.glAccount.id}` }
     });
     deleteGlAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.accountingService.deleteGlAccount(this.glAccount.id).subscribe(() => {
+      if (response?.delete) {
+        this.accountingService.deleteGlAccount(this.glAccount.id).subscribe((deleteResponse: any) => {
+          if (this.pendingApproval.handle(deleteResponse)) {
+            return;
+          }
           this.router.navigate(['/accounting/chart-of-accounts']);
         });
       }
@@ -83,7 +89,12 @@ export class ViewGlAccountComponent {
     this.accountingService
       .updateGlAccount(this.glAccount.id, { disabled: !this.glAccount.disabled })
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response)) {
+          return;
+        }
         this.glAccount.disabled = response.changes.disabled;
+        // OnPush: the response arrives after the click, so the view has to be told to update.
+        this.cdr.markForCheck();
       });
   }
 

@@ -15,6 +15,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 import { EditClientComponent } from './edit-client.component';
 import { ClientsService } from '../clients.service';
@@ -53,6 +54,11 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     ],
     isStaff: false,
     active: true,
+    activationDate: [
+      2024,
+      1,
+      3
+    ],
     gender: { id: 21, name: 'Female' },
     clientType: { id: 31, name: 'Individual' },
     clientClassification: { id: 41, name: 'Standard' },
@@ -300,6 +306,10 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
             parseDate: jest.fn((value: any) => new Date(value)),
             parseDatetime: jest.fn((value: any) => new Date(value))
           }
+        },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) }
         },
         provideNativeDateAdapter(),
         provideAnimationsAsync()
@@ -575,7 +585,7 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     component.personalDataTableForms[newRowKey].patchValue({
       occupation: 'Teacher',
       average_monthly_income: '30000',
-      risk_level: 5
+      risk_level_cd_risk_level: 5
     });
     component.personalDataTableForms[newRowKey].markAsDirty();
 
@@ -591,6 +601,36 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
         locale: 'en'
       })
     );
+  });
+
+  it('leaves the columns the economic activity tab replaces out of the editable socioeconomic row', () => {
+    const enabled = environment.enableEconomicActivity;
+    environment.enableEconomicActivity = true;
+    try {
+      configureTestingModule(true);
+      const section = component.datatableSections('socioeconomic')[0];
+      expect(section.columns.map((column) => column.columnName)).toEqual(['average_monthly_income']);
+
+      const form = component.personalDataTableForms[component.datatableFormKey(section, section.records[0])];
+      form.patchValue({ average_monthly_income: '26000' });
+      form.markAsDirty();
+      component.submit();
+
+      expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+        '1',
+        '7',
+        'client_socioeconomic_information',
+        expect.not.objectContaining({ occupation: expect.anything() })
+      );
+      expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+        '1',
+        '7',
+        'client_socioeconomic_information',
+        expect.objectContaining({ average_monthly_income: 26000 })
+      );
+    } finally {
+      environment.enableEconomicActivity = enabled;
+    }
   });
 
   it('keeps the save button enabled for an invalid dirty DataTable row and marks it touched on submit', () => {
@@ -706,6 +746,36 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     );
   });
 
+  it('saves DataTable values with locale en when the app is in German', () => {
+    configureTestingModule(
+      true,
+      {},
+      {
+        client_socioeconomic_information: {
+          columnHeaders: [
+            { columnName: 'id' },
+            { columnName: 'average_monthly_income', columnDisplayType: 'Decimal', mandatory: false }
+          ],
+          data: []
+        }
+      }
+    );
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    const section = component.datatableSections('socioeconomic')[0];
+    const form = component.personalDataTableForms[component.datatableNewFormKey(section, 0)];
+
+    form.patchValue({ average_monthly_income: '1234.56' });
+    form.markAsDirty();
+
+    component.submit();
+
+    expect(systemService.addEntityDatatableEntry).toHaveBeenCalledWith(
+      '1',
+      'client_socioeconomic_information',
+      expect.objectContaining({ average_monthly_income: 1234.56, locale: 'en' })
+    );
+  });
+
   it('prefills DataTable lookups from display values and saves the selected lookup id', () => {
     configureTestingModule(
       true,
@@ -739,9 +809,9 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     const record = section.records[0];
     const form = component.personalDataTableForms[component.datatableFormKey(section, record)];
 
-    expect(form.value.risk_level).toBe(5);
+    expect(form.value.risk_level_cd_risk_level).toBe(5);
 
-    form.patchValue({ risk_level: 6 });
+    form.patchValue({ risk_level_cd_risk_level: 6 });
     form.markAsDirty();
     component.submit();
 
@@ -858,6 +928,30 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
       'client_pep_pld',
       expect.objectContaining({ is_pep: true, pep_details: 'Public office' })
     );
+  });
+
+  describe('WEB-1900 activation date', () => {
+    it.each([
+      'Active',
+      'Transfer in progress',
+      'Transfer on hold'
+    ])('keeps the activation date of a client with status %s', (status) => {
+      // During a transfer Fineract does not send the activation date in the timeline
+      const timeline = status === 'Active' ? {} : { activatedOnDate: undefined };
+      configureTestingModule(false, { status: { value: status }, timeline });
+
+      component.submit();
+
+      expect(component.editClientForm.value.activationDate).toEqual(new Date(2024, 0, 3));
+      expect(TestBed.inject(Dates).formatDate).toHaveBeenCalledWith(new Date(2024, 0, 3), 'dd MMMM yyyy');
+      expect(clientsService.updateClient).toHaveBeenCalled();
+    });
+
+    it('leaves the activation date empty for a client who is not activated yet', () => {
+      configureTestingModule(false, { activationDate: undefined, timeline: { activatedOnDate: undefined } });
+
+      expect(component.editClientForm.value.activationDate).toBeFalsy();
+    });
   });
 
   describe('WEB-1330 mobile country calling code', () => {

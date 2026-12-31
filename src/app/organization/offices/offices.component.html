@@ -7,6 +7,25 @@
 -->
 
 <div class="container offices">
+  @for (item of requests(); track item) {
+    <p>
+      @if (item.commandId) {
+        {{ 'labels.text.Request sent for approval' | translate: { commandId: item.commandId } }}
+      } @else {
+        {{ 'labels.inputs.Office' | translate }} #{{ item.officeId }}
+      }
+      {{ 'branch.type' | translate }}: {{ 'branch.' + item.type | translate }}
+      @if (!item.commandId || pendingTypes.canReadAudit) {
+        <button type="button" mat-button *mifosxHasPermission="'UPDATE_OFFICE'" (click)="resume(item)">
+          {{ 'labels.buttons.Edit' | translate }}
+        </button>
+      }
+      <button type="button" mat-button (click)="dismiss(item)">{{ 'labels.buttons.Close' | translate }}</button>
+    </p>
+  }
+  @if (requestError()) {
+    <p role="alert">{{ requestError() | translate }}</p>
+  }
   <!-- Page heading and main actions -->
   <div class="offices-header">
     <p class="offices-subtitle">{{ 'labels.text.Manage offices description' | translate }}</p>
@@ -52,6 +71,26 @@
           </mat-form-field>
         </div>
 
+        @if (lifecycleUnavailable) {
+          <span role="status">{{ 'branch.unavailable' | translate }}</span>
+        } @else {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'branch.status' | translate }}</mat-label>
+            <mat-select [formControl]="statusFilter">
+              <mat-option value="">{{ 'branch.all' | translate }}</mat-option>
+              <mat-option value="ACTIVE">{{ 'branch.ACTIVE' | translate }}</mat-option>
+              <mat-option value="DISABLED">{{ 'branch.DISABLED' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'branch.type' | translate }}</mat-label>
+            <mat-select [formControl]="typeFilter">
+              <mat-option value="">{{ 'branch.all' | translate }}</mat-option>
+              <mat-option value="FIXED">{{ 'branch.FIXED' | translate }}</mat-option>
+              <mat-option value="MOBILE">{{ 'branch.MOBILE' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
         <div #buttonTreeView>
           <mat-button-toggle-group [formControl]="viewGroup" hideSingleSelectionIndicator>
             <mat-button-toggle value="treeView">
@@ -130,6 +169,22 @@
             <td mat-cell *matCellDef="let row" class="offices-code">{{ row.node.externalId }}</td>
           </ng-container>
 
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'branch.status' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.node.status) {
+                <mat-chip>{{ 'branch.' + row.node.status | translate }}</mat-chip>
+              } @else {
+                &mdash;
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="officeType">
+            <th mat-header-cell *matHeaderCellDef>{{ 'branch.type' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.node.officeType ? ('branch.' + row.node.officeType | translate) : '\u2014' }}
+            </td>
+          </ng-container>
           <ng-container matColumnDef="openingDate">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Opened On' | translate }}</th>
             <td mat-cell *matCellDef="let row" class="offices-date">{{ row.node.openingDate | dateFormat }}</td>
@@ -187,6 +242,22 @@
             <td mat-cell *matCellDef="let node">{{ node.parentName }}</td>
           </ng-container>
 
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'branch.status' | translate }}</th>
+            <td mat-cell *matCellDef="let node">
+              @if (node.status) {
+                <mat-chip>{{ 'branch.' + node.status | translate }}</mat-chip>
+              } @else {
+                &mdash;
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="officeType">
+            <th mat-header-cell *matHeaderCellDef>{{ 'branch.type' | translate }}</th>
+            <td mat-cell *matCellDef="let node">
+              {{ node.officeType ? ('branch.' + node.officeType | translate) : '\u2014' }}
+            </td>
+          </ng-container>
           <ng-container matColumnDef="openingDate">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Opened On' | translate }}</th>
             <td mat-cell *matCellDef="let node" class="offices-date">{{ node.openingDate | dateFormat }}</td>

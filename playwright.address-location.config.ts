@@ -11,7 +11,10 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:4314';
 export default defineConfig({
   testDir: './playwright/tests/clients',
-  testMatch: 'address-location.spec.ts',
+  testMatch: [
+    'address-location.spec.ts',
+    'geographic-address.spec.ts'
+  ],
   timeout: 60000,
   workers: 1,
   retries: 0,
@@ -20,6 +23,8 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL,
+    channel: process.env.PLAYWRIGHT_CHANNEL,
+    video: process.env.WEB1570_RECORD ? 'on' : 'off',
     actionTimeout: 10000,
     storageState: { cookies: [], origins: [] },
     screenshot: 'only-on-failure',

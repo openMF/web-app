@@ -1,0 +1,140 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let r = review();
+<section class="deposit-review" aria-labelledby="deposit-review-heading" data-testid="deposit-review">
+  <header class="review-header">
+    <h3 id="deposit-review-heading" tabindex="-1">{{ 'depositReview.title' | translate }}</h3>
+    <strong class="review-amount" data-testid="review-amount"
+      >{{ r.amount }} <span>{{ r.currency }}</span></strong
+    >
+  </header>
+
+  <dl class="review-grid">
+    <div>
+      <dt>{{ 'depositReceipts.customer' | translate }}</dt>
+      <dd>{{ r.customer }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'depositReceipts.account' | translate }}</dt>
+      <dd>{{ r.account }} · {{ r.product }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'depositReceipts.method' | translate }}</dt>
+      <dd data-testid="review-method">
+        {{ (r.method === 'CHECK' ? 'labels.inputs.Check' : 'labels.inputs.Cash') | translate }} · {{ r.paymentType }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+      <dd>{{ r.currency }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'depositReceipts.businessDate' | translate }}</dt>
+      <dd>{{ r.businessDate }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'depositReview.sessionReference' | translate }}</dt>
+      <dd>{{ r.sessionReference || ('depositReview.noSession' | translate) }}</dd>
+    </div>
+  </dl>
+
+  @if (r.method === 'CHECK') {
+    <table class="review-table" data-testid="review-checks">
+      <caption>
+        {{
+          'depositReceipts.checks' | translate
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'depositChecks.fields.checkType' | translate }}</th>
+          <th scope="col">{{ 'depositChecks.fields.bank' | translate }}</th>
+          <th scope="col">{{ 'depositChecks.fields.checkNumber' | translate }}</th>
+          <th scope="col" class="numeric">{{ 'depositChecks.fields.amount' | translate }}</th>
+          <th scope="col">{{ 'depositChecks.fields.clearingStatus' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (check of r.checks; track $index) {
+          <tr>
+            <td>{{ check.checkType }}</td>
+            <td>{{ check.bank }}</td>
+            <td>{{ check.checkNumber }}</td>
+            <td class="numeric">{{ check.amount }}</td>
+            <td>{{ clearingLabels[check.clearingStatus] | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (r.cashCount.length) {
+    <table class="review-table" data-testid="review-cash-count">
+      <caption>
+        {{
+          'depositReview.cashCount' | translate
+        }}
+      </caption>
+      <tbody>
+        @for (line of r.cashCount; track $index) {
+          <tr>
+            <td>{{ line.label }}</td>
+            <td class="numeric">{{ line.total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <h4>{{ 'depositReview.accountImpact' | translate }}</h4>
+  <p
+    class="review-impact"
+    [class.review-impact-pending]="r.method === 'CHECK' && r.clearing !== 'CLEARED'"
+    data-testid="review-impact"
+  >
+    <mat-icon aria-hidden="true">{{ r.method === 'CHECK' && r.clearing !== 'CLEARED' ? 'schedule' : 'info' }}</mat-icon>
+    {{ impact(r) | translate: { amount: r.amount, currency: r.currency } }}
+  </p>
+  <dl class="review-grid">
+    <div>
+      <dt>{{ 'depositReview.currentBalance' | translate }}</dt>
+      <dd>{{ r.currentBalance }}</dd>
+    </div>
+  </dl>
+
+  <h4>{{ 'depositReview.cashier' | translate }}</h4>
+  <p class="review-note" data-testid="review-cashier">
+    {{ (r.method === 'CHECK' ? 'depositReview.cashierChecks' : 'depositReview.cashierCash') | translate }}
+  </p>
+  @if (r.cashReceived !== null) {
+    <dl class="review-grid">
+      <div>
+        <dt>{{ 'multiDeposit.inflows' | translate }}</dt>
+        <dd>{{ r.cashReceived }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'multiDeposit.outflows' | translate }}</dt>
+        <dd>{{ r.changeReturned }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'multiDeposit.available' | translate }}</dt>
+        <dd>{{ r.availableCash }}</dd>
+      </div>
+      @if (r.remainingAfter !== null) {
+        <div>
+          <dt>{{ 'depositReview.remainingAfter' | translate }}</dt>
+          <dd data-testid="review-remaining">{{ r.remainingAfter }}</dd>
+        </div>
+      }
+    </dl>
+  }
+
+  <p class="review-validation" role="status" data-testid="review-validation">
+    <mat-icon aria-hidden="true">verified</mat-icon>
+    {{ 'depositReview.verified' | translate: { time: r.verifiedAt } }}
+  </p>
+</section>

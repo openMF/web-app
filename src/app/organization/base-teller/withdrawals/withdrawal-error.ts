@@ -6,9 +6,50 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
 import { financialRestrictionError } from 'app/savings/shared/financial-restriction-error';
 import { _ as extract } from '@ngx-translate/core';
-export function withdrawalError(error: { status?: number; error?: unknown }): string {
+
+const withdrawalCodePrefix = 'error.msg.base.teller.withdrawal.';
+const withdrawalErrorKeys = new Map(
+  Object.entries({
+    'source.forbidden': extract('withdrawal.staffRequired'),
+    'source.assignment': extract('withdrawal.drawerRequired'),
+    'office.forbidden': extract('withdrawal.officeRequired'),
+    'not.found': extract('withdrawal.notFound'),
+    'reconciliation.required': extract('withdrawal.reconciliationRequired'),
+    'funds.insufficient': extract('withdrawal.insufficientFunds'),
+    'inventory.insufficient': extract('withdrawal.insufficientCash'),
+    'identification.invalid': extract('withdrawal.invalidIdentification'),
+    'check.unsupported': extract('withdrawal.checkUnavailable'),
+    'denomination.configuration': extract('withdrawal.invalidCash'),
+    'denomination.required': extract('withdrawal.invalidCash'),
+    'denomination.invalid': extract('withdrawal.invalidCash'),
+    'denomination.total': extract('withdrawal.invalidCash'),
+    'quantity.invalid': extract('withdrawal.invalidCash'),
+    'account.not.found': extract('withdrawal.ineligible'),
+    'account.owner': extract('withdrawal.ineligible'),
+    'account.ineligible': extract('withdrawal.ineligible'),
+    'customer.not.found': extract('withdrawal.ineligible'),
+    'idempotency.conflict': extract('withdrawal.keyConflict'),
+    'idempotency.invalid': extract('withdrawal.keyConflict'),
+    'amount.multiple': extract('withdrawal.invalidAmount'),
+    'amount.precision': extract('withdrawal.invalidAmount'),
+    'payment.type': extract('withdrawal.paymentRequired'),
+    'maker.checker.unsupported': extract('withdrawal.postingUnavailable'),
+    'posting.incomplete': extract('withdrawal.postingUnavailable'),
+    'posting.invalid': extract('withdrawal.postingUnavailable')
+  })
+);
+
+export function withdrawalError(error: { status?: number; error?: unknown }, action?: 'lookup' | 'print'): string {
   const restriction = financialRestrictionError(error);
   if (restriction) return restriction;
   let body = error.error;
@@ -23,20 +64,20 @@ export function withdrawalError(error: { status?: number; error?: unknown }): st
     { userMessageGlobalisationCode?: string; errors?: { userMessageGlobalisationCode?: string }[] } | undefined;
   const codes = [
     data?.userMessageGlobalisationCode,
-    ...(Array.isArray(data?.errors) ? data.errors.map((e) => e.userMessageGlobalisationCode) : [])
-  ].join(' ');
-  if (codes.includes('funds.insufficient')) return extract('withdrawal.insufficientFunds');
-  if (codes.includes('inventory.insufficient')) return extract('withdrawal.insufficientCash');
-  if (codes.includes('identification')) return extract('withdrawal.invalidIdentification');
-  if (codes.includes('check.unsupported')) return extract('withdrawal.checkUnavailable');
-  if (codes.includes('denomination') || codes.includes('quantity')) return extract('withdrawal.invalidCash');
-  if (codes.includes('account') || codes.includes('customer')) return extract('withdrawal.ineligible');
-  if (codes.includes('source.') || codes.includes('office.')) return extract('withdrawal.drawerRequired');
-  if (codes.includes('idempotency')) return extract('withdrawal.keyConflict');
-  if (codes.includes('amount')) return extract('withdrawal.invalidAmount');
-  if (codes.includes('payment.type')) return extract('withdrawal.paymentRequired');
-  if (codes.includes('maker.checker') || codes.includes('posting.')) return extract('withdrawal.postingUnavailable');
-  if (error.status === 401 || error.status === 403) return extract('withdrawal.forbidden');
+    ...(Array.isArray(data?.errors) ? data.errors.map((item) => item?.userMessageGlobalisationCode) : [])
+  ];
+  for (const code of codes) {
+    if (typeof code !== 'string' || !code.startsWith(withdrawalCodePrefix)) continue;
+    const mapped = withdrawalErrorKeys.get(code.slice(withdrawalCodePrefix.length));
+    if (mapped) return mapped;
+  }
+  if (error.status === 401) return extract('errors.error.auth.sessionExpired.message');
+  if (error.status === 403) {
+    return action === 'print' ? extract('transactionHistory.errors.receiptForbidden') : extract('withdrawal.forbidden');
+  }
+  if (error.status === 0) return extract('withdrawal.offline');
+  if (action === 'print') return extract('transactionHistory.errors.receiptLoad');
+  if (action === 'lookup') return extract('withdrawal.lookupUnavailable');
   if (error.status === 409) return extract('withdrawal.conflict');
   return extract('withdrawal.unavailable');
 }

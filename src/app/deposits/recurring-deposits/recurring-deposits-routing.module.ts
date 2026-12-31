@@ -34,6 +34,8 @@ import { RecurringDepositsAccountAndTemplateResolver } from './common-resolvers/
 import { RecurringDepositsAccountTransactionResolver } from './common-resolvers/recurring-deposit-account-transaction.resolver';
 import { RecurringDepositsAccountTransactionTemplateResolver } from './common-resolvers/recurring-deposit-account-transaction-template.resolver';
 import { GeneralTabComponent } from './recurring-deposits-account-view/general-tab/general-tab.component';
+import { NotesTabComponent } from './recurring-deposits-account-view/notes-tab/notes-tab.component';
+import { RecurringDepositNotesResolver } from './common-resolvers/recurring-deposit-notes.resolver';
 
 const routes: Routes = [
   {
@@ -75,7 +77,7 @@ const routes: Routes = [
                 component: InterestRateChartTabComponent,
                 data: {
                   title: 'Recurring Deposit Account Interest Rate Chart',
-                  breadcrumb: 'Interest Rate Chart',
+                  breadcrumb: 'labels.heading.Interest Rate Chart',
                   routeParamBreadcrumb: false
                 }
               },
@@ -100,6 +102,18 @@ const routes: Routes = [
                   title: 'Recurring Deposit Account Standing Instructions',
                   breadcrumb: 'Standing Instructions',
                   routeParamBreadcrumb: false
+                }
+              },
+              {
+                path: 'notes',
+                component: NotesTabComponent,
+                data: {
+                  title: 'Recurring Deposit Account Notes',
+                  breadcrumb: 'Notes',
+                  routeParamBreadcrumb: false
+                },
+                resolve: {
+                  recurringDepositAccountNotes: RecurringDepositNotesResolver
                 }
               },
               {
@@ -152,6 +166,7 @@ const routes: Routes = [
                   {
                     path: 'edit',
                     component: EditTransactionComponent,
+                    data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
                     resolve: {
                       recurringDepositsAccountTransactionTemplate: RecurringDepositsAccountTransactionTemplateResolver
                     }

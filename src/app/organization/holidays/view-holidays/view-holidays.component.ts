@@ -15,6 +15,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services. */
 import { OrganizationService } from 'app/organization/organization.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components. */
 import { ConfirmationDialogComponent } from '../../../shared/confirmation-dialog/confirmation-dialog.component';
@@ -45,6 +46,7 @@ export class ViewHolidaysComponent {
   private translateService = inject(TranslateService);
   private organizationService = inject(OrganizationService);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Holiday data. */
   holidayData: any;
@@ -71,7 +73,11 @@ export class ViewHolidaysComponent {
         this.organizationService
           .deleteHoliday(this.holidayData.id)
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((deleteResponse: any) => {
+            // A held delete leaves the holiday in place, so the page stays open.
+            if (this.pendingApproval.handle(deleteResponse)) {
+              return;
+            }
             this.router.navigate(['../'], { relativeTo: this.route });
           });
       }
@@ -96,7 +102,10 @@ export class ViewHolidaysComponent {
         this.organizationService
           .activateHoliday(this.holidayData.id)
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((activateResponse: any) => {
+            if (this.pendingApproval.handle(activateResponse)) {
+              return;
+            }
             this.router.navigate(['/organization/holidays']);
           });
       }

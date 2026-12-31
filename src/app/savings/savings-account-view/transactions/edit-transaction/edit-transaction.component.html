@@ -51,7 +51,7 @@
 
         <div class="flex-fill">
           <span class="expandcollapsebutton m-l-10 m-t-40 flex-75" (click)="addPaymentDetails()">
-            <mat-slide-toggle>
+            <mat-slide-toggle [checked]="showPaymentDetails">
               <div [className]="showPaymentDetails ? 'enabled' : 'disabled'">
                 <span class="m-l-10">{{ 'labels.inputs.Show Payment Details' | translate }}</span>
               </div>
@@ -59,35 +59,27 @@
           </span>
         </div>
 
-        @if (editTransactionForm.controls['accountNumber']) {
+        @if (showPaymentDetails) {
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Account Number' | translate }}</mat-label>
             <input formControlName="accountNumber" matInput />
           </mat-form-field>
-        }
 
-        @if (editTransactionForm.controls['checkNumber']) {
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Cheque' | translate }}</mat-label>
             <input formControlName="checkNumber" matInput />
           </mat-form-field>
-        }
 
-        @if (editTransactionForm.controls['routingCode']) {
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Routing Code' | translate }}</mat-label>
             <input formControlName="routingCode" matInput />
           </mat-form-field>
-        }
 
-        @if (editTransactionForm.controls['receiptNumber']) {
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Receipt Number' | translate }}</mat-label>
             <input formControlName="receiptNumber" matInput />
           </mat-form-field>
-        }
 
-        @if (editTransactionForm.controls['bankNumber']) {
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Bank' | translate }}</mat-label>
             <input formControlName="bankNumber" matInput />

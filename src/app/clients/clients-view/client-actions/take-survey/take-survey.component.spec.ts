@@ -95,6 +95,7 @@ describe('TakeSurveyComponent', () => {
     expect(notifier.notifyAndNavigate).toHaveBeenCalledWith(
       'clients.actions.takeSurvey.success',
       TestBed.inject(ActivatedRoute),
+      expect.anything(),
       ['../../general']
     );
   });

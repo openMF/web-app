@@ -22,6 +22,7 @@ import { FixedDepositsButtonsConfiguration } from './fixed-deposits-buttons.conf
 
 /** Custom Services */
 import { FixedDepositsService } from '../fixed-deposits.service';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { SavingsService } from 'app/savings/savings.service';
 import { Currency } from 'app/shared/models/general.model';
 import {
@@ -131,11 +132,13 @@ export class FixedDepositAccountViewComponent implements OnInit {
     if (this.fixedDepositsAccountData.taxGroup && status === 'Active') {
       if (this.fixedDepositsAccountData.withHoldTax) {
         this.buttonConfig.addOption({
-          name: 'Disable Withhold Tax'
+          name: 'Disable Withhold Tax',
+          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
         });
       } else {
         this.buttonConfig.addOption({
-          name: 'Enable Withhold Tax'
+          name: 'Enable Withhold Tax',
+          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
         });
       }
     }
@@ -146,10 +149,10 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
   reload() {
-    const clientId = this.fixedDepositsAccountData.clientId;
+    const ownerUrl = depositOwnerUrl(this.fixedDepositsAccountData);
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${clientId}/fixed-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${ownerUrl}/fixed-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 
@@ -164,7 +167,6 @@ export class FixedDepositAccountViewComponent implements OnInit {
       case 'Activate':
       case 'Close':
       case 'Undo Approval':
-      case 'Undo Activation':
       case 'Add Charge':
       case 'Withdrawn by Client':
       case 'Premature Close':
@@ -199,7 +201,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       data: { deleteContext: `fixed deposit account with id: ${this.fixedDepositsAccountData.id}` }
     });
     deleteFixedDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.fixedDepositsService.deleteFixedDepositsAccount(this.fixedDepositsAccountData.id).subscribe(() => {
           this.router.navigate(['../../'], { relativeTo: this.route });
         });
@@ -212,8 +214,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
    */
   private calculateInterest() {
     const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
-    calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    calculateInterestAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.fixedDepositsService
           .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'calculateInterest', {})
           .subscribe(() => {
@@ -228,8 +230,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
    */
   private postInterest() {
     const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
-    postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    postInterestAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.fixedDepositsService
           .executeFixedDepositsAccountCommand(this.fixedDepositsAccountData.id, 'postInterest', {})
           .subscribe(() => {
@@ -247,8 +249,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
     const deleteSavingsAccountDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
       data: { isEnable: true }
     });
-    deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    deleteSavingsAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: true
@@ -268,8 +270,8 @@ export class FixedDepositAccountViewComponent implements OnInit {
     const disableWithHoldTaxDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
       data: { isEnable: false }
     });
-    disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    disableWithHoldTaxDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountUpdateCommand(this.fixedDepositsAccountData.id, 'updateWithHoldTax', {
             withHoldTax: false

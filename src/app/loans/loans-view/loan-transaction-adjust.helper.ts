@@ -112,11 +112,12 @@ const WORKING_CAPITAL_DELTA_ADJUSTABLE_TRANSACTION_TYPE_IDS: ReadonlySet<number>
 export const WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION = 'ADJUSTBYDELTA_WORKINGCAPITALLOANTRANSACTION';
 
 /**
- * Interest refund is repayment like, so it clears gate 1, but the backend
- * rejects it before reaching that check: it can be neither reversed nor
- * adjusted directly.
+ * Interest refund and Fee refund are repayment like, so they clear gate 1, but
+ * the backend rejects them before reaching that check: they can be neither
+ * reversed nor adjusted directly.
  */
 const INTEREST_REFUND_TYPE_ID = 33;
+const FEE_REFUND_TYPE_ID = 49;
 
 /** Chargeback clears both gates, but the backend reverses it on progressive loans only. */
 const CHARGEBACK_TYPE_ID = 25;
@@ -136,11 +137,58 @@ export function isReverseOnlyLoanTransaction(transactionType: LoanTransactionTyp
   return REVERSE_ONLY_TRANSACTION_TYPE_IDS.has(transactionType.id);
 }
 
+/**
+ * True when the transaction is one side of an account transfer, e.g. a
+ * repayment paid from a savings account. The backend rejects undoing,
+ * adjusting or charging back such a transaction on its own
+ * (`error.msg.loan.transfer.transaction.update.not.allowed`): the whole
+ * transfer is undone instead, which reverses both sides.
+ * @param transaction Loan transaction as Fineract returns it
+ */
+export function isAccountTransferTransaction(
+  transaction: { transfer?: { id?: number | null } | null } | null | undefined
+): boolean {
+  return transaction?.transfer?.id != null;
+}
+
+/** Refund of money paid in advance on an active loan. Fineract has no way to reverse it. */
+const REFUND_FOR_ACTIVE_LOAN_TYPE_ID = 18;
+
+/**
+ * True when the account transfer a loan transaction belongs to can be undone.
+ * The transfer must still be in effect, and its loan side must not be a
+ * disbursement: the backend refuses to undo a loan disbursed to a savings
+ * account (`error.msg.account.transfer.undo.loan.disbursement.not.supported`).
+ * It also must not be a refund of an advance payment, a type the backend does
+ * not reverse (`error.msg.loan.transaction.update.not.allowed`).
+ * @param transaction Loan transaction as Fineract returns it
+ */
+export function canUndoLoanAccountTransfer(
+  transaction:
+    | {
+        transfer?: { id?: number | null; reversed?: boolean } | null;
+        type?: { id?: number; disbursement?: boolean; refundForActiveLoans?: boolean; code?: string } | null;
+        manuallyReversed?: boolean;
+        reversed?: boolean;
+      }
+    | null
+    | undefined
+): boolean {
+  return (
+    isAccountTransferTransaction(transaction) &&
+    !transaction.transfer.reversed &&
+    !(transaction.manuallyReversed || transaction.reversed) &&
+    !(transaction.type?.disbursement || transaction.type?.code === 'loanTransactionType.disbursement') &&
+    !(transaction.type?.refundForActiveLoans || transaction.type?.id === REFUND_FOR_ACTIVE_LOAN_TYPE_ID)
+  );
+}
+
 /** True when the transaction can be reversed through the adjust command. */
 export function canReverseLoanTransaction(transactionType: LoanTransactionType, alreadyReversed: boolean): boolean {
   return (
     !alreadyReversed &&
     transactionType.id !== INTEREST_REFUND_TYPE_ID &&
+    transactionType.id !== FEE_REFUND_TYPE_ID &&
     REVERSIBLE_TRANSACTION_TYPE_IDS.has(transactionType.id)
   );
 }

@@ -26,7 +26,8 @@ import { FormControl, FormGroupDirective, NgForm } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { forkJoin, of, switchMap, finalize } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { forkJoin, of, switchMap, finalize, Subscription } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Accounting } from 'app/core/utils/accounting';
 import { SettingsService } from 'app/settings/settings.service';
@@ -36,6 +37,7 @@ import { FinancialPolicySummaryComponent } from './financial-policy-summary.comp
 import { FinancialCapabilitiesComponent } from './financial-capabilities.component';
 import { MonthlyFeeDiagnosticsComponent } from './monthly-fee-diagnostics.component';
 import { InterestConfigurationComponent } from './interest-configuration.component';
+import { FeeChargeResult, MonthlyFeeChargeDialogComponent } from './monthly-fee-charge-dialog.component';
 import { InterestMode } from './product-policy.model';
 import { ProductPolicyService } from './product-policy.service';
 import { PolicyWorkflowComponent, policyPermission, policyError, serverErrors } from './policy-workflow.component';
@@ -45,6 +47,8 @@ import {
   PolicyConfiguration,
   PolicyCoreContext,
   createPolicyForm,
+  displayMoney,
+  eligibleFee,
   normalizedPolicy,
   policyValidator
 } from './product-policy.model';
@@ -105,11 +109,28 @@ export class ProductEditorComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
+  private dialog = inject(MatDialog);
   accountingRules = inject(Accounting).getAccountingRulesForSavings();
   policy = createPolicyForm(this.builder);
   capabilities: PolicyCapabilities | null = null;
   configuration: PolicyConfiguration | null = null;
+  /** Eligible fees; `catalog` keeps every native charge only to name a configured fee that lost eligibility. */
   fees: PolicyCharge[] = [];
+  catalog: PolicyCharge[] = [];
+  feesLoading = false;
+  feesLoaded = false;
+  feeError: { key: string; params?: Record<string, unknown>; details: string[] } | null = null;
+  feeNotice: { key: string; params?: Record<string, unknown> } | null = null;
+  /** A created charge waits here until an authoritative catalog read shows it is present and eligible. */
+  createdFeeId: number | null = null;
+  /** A catalog read confirmed `createdFeeId` while a load or save was running; it is applied once that settles. */
+  private feeSelectionDeferred = false;
+  /**
+   * Name of a fee whose creation outcome is unknown. Creating another fee waits until the catalog shows it or the
+   * user confirms it was not created.
+   */
+  unresolvedFee: string | null = null;
+  private feeRequest?: Subscription;
   busy = false;
   loaded = false;
   conflict = false;
@@ -135,6 +156,24 @@ export class ProductEditorComponent implements OnInit, AfterViewInit {
   }
   get canCreate() {
     return policyPermission(this.auth, 'CREATE_SAVINGSPRODUCT');
+  }
+  get canEditFee() {
+    return this.loaded && this.policy.enabled && !this.pending;
+  }
+  get canCreateFee() {
+    return (
+      this.canEditFee && policyPermission(this.auth, 'CREATE_CHARGE') && policyPermission(this.auth, 'READ_CHARGE')
+    );
+  }
+  /** A configured reference that the loaded catalog no longer offers; it is shown, never silently replaced. */
+  get unavailableFee(): { id: number; name?: string } | null {
+    const id = this.policy.controls.feeChargeId.value;
+    if (id == null || !this.feesLoaded || this.fees.some((fee) => fee.id === id)) return null;
+    return { id, name: this.catalog.find((charge) => charge.id === id)?.name };
+  }
+  feeLabel(fee: PolicyCharge) {
+    const amount = fee.amount == null ? '' : displayMoney(fee.amount, fee.currency.decimalPlaces);
+    return amount ? `${fee.name} · ${fee.currency.code} ${amount}` : fee.name;
   }
   get pending() {
     return this.workflow?.pending || false;
@@ -212,22 +251,22 @@ export class ProductEditorComponent implements OnInit, AfterViewInit {
     this.loaded = false;
     this.error = '';
     this.errorDetails = [];
+    this.loadFees();
     forkJoin({
       capabilities: this.api.template(),
-      fees: this.api.fees(),
       configuration: this.productId ? this.api.configuration(this.productId) : of(null)
     })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.busy = false;
+          if (this.feeSelectionDeferred) this.selectCreatedFee();
           this.cdr.markForCheck();
         })
       )
       .subscribe({
         next: (data) => {
           this.capabilities = data.capabilities;
-          this.fees = data.fees;
           this.configuration = data.configuration;
           if (this.configuration?.policy) this.policy.reset(this.configuration.policy);
           else this.policy.markAsPristine();
@@ -239,6 +278,96 @@ export class ProductEditorComponent implements OnInit, AfterViewInit {
         },
         error: (error) => this.failed(error)
       });
+  }
+  /** Refreshes only the native fee catalog: product and policy input are never reloaded or reset. */
+  loadFees() {
+    this.feeRequest?.unsubscribe();
+    this.feesLoading = true;
+    this.feeError = null;
+    this.feeRequest = this.api
+      .charges()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.feesLoading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (charges) => {
+          this.catalog = charges;
+          this.fees = charges.filter(eligibleFee);
+          this.feesLoaded = true;
+          this.selectCreatedFee();
+          if (this.unresolvedFee !== null && charges.some((charge) => charge.name === this.unresolvedFee)) {
+            this.feeNotice = { key: 'SavingsEditor.FeeCreationFound', params: { name: this.unresolvedFee } };
+            this.unresolvedFee = null;
+          }
+          this.policy.updateValueAndValidity({ emitEvent: false });
+        },
+        error: (error) => {
+          const denied = policyError(error) === 'SavingsEditor.Denied';
+          this.feeError = {
+            key:
+              this.createdFeeId != null
+                ? 'SavingsEditor.FeeCreatedRefreshFailed'
+                : denied
+                  ? 'SavingsEditor.FeesDenied'
+                  : 'SavingsEditor.FeesFailed',
+            params: { id: this.createdFeeId },
+            details: serverErrors(error)
+          };
+        }
+      });
+  }
+  /** A manual refresh replaces the previous outcome message with the refreshed catalog state. */
+  refreshFees() {
+    this.feeNotice = null;
+    this.loadFees();
+  }
+  /** The user's explicit resolution of an unknown outcome after checking the native charge catalog. */
+  confirmFeeNotCreated() {
+    this.unresolvedFee = null;
+  }
+  createFee() {
+    if (!this.canCreateFee || this.createdFeeId != null || this.unresolvedFee !== null) return;
+    this.feeNotice = null;
+    this.dialog
+      .open<MonthlyFeeChargeDialogComponent, void, FeeChargeResult>(MonthlyFeeChargeDialogComponent, {
+        width: '40rem',
+        maxWidth: '95vw'
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => this.feeCreated(result));
+  }
+  private feeCreated(result?: FeeChargeResult) {
+    if (!result) this.feeNotice = { key: 'SavingsEditor.FeeCreationCancelled' };
+    else if (result.status === 'pending')
+      this.feeNotice = { key: 'SavingsEditor.FeeCreationPending', params: { command: result.commandId ?? '—' } };
+    else {
+      if (result.status === 'created') this.createdFeeId = result.chargeId;
+      else this.unresolvedFee = result.name;
+      // Only the catalog is read again; an uncertain creation is never resubmitted.
+      this.loadFees();
+    }
+  }
+  private selectCreatedFee() {
+    const id = this.createdFeeId;
+    if (id == null) return;
+    // A running load or save resets the form when it completes, so the selection waits for it.
+    this.feeSelectionDeferred = this.busy;
+    if (this.busy) return;
+    this.createdFeeId = null;
+    const fee = this.fees.find((candidate) => candidate.id === id);
+    if (!fee || !this.canEditFee || !this.policy.controls.feeApplicable.value) {
+      this.feeNotice = { key: 'SavingsEditor.FeeCreatedNotSelected', params: { id } };
+      return;
+    }
+    this.policy.controls.feeChargeId.setValue(id);
+    this.policy.controls.feeChargeId.markAsTouched();
+    this.policy.markAsDirty();
+    this.feeNotice = { key: 'SavingsEditor.FeeCreatedSelected', params: { name: fee.name } };
   }
   get saveDisabled() {
     return (
@@ -310,6 +439,7 @@ export class ProductEditorComponent implements OnInit, AfterViewInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.busy = false;
+          if (this.feeSelectionDeferred) this.selectCreatedFee();
           this.cdr.markForCheck();
         })
       )
@@ -322,6 +452,8 @@ export class ProductEditorComponent implements OnInit, AfterViewInit {
           this.notice = 'SavingsEditor.DraftSaved';
           if (this.createdId) {
             this.busy = false;
+            // Leaving for the edit page, which reads the catalog again; never dirty the form on the way out.
+            this.feeSelectionDeferred = false;
             this.router.navigate([
               '/products/saving-products',
               this.createdId,

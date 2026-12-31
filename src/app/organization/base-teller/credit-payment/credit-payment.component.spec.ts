@@ -6,6 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OfficeDisabledService } from 'app/core/http/office-disabled.service';
+import { OrganizationService } from 'app/organization/organization.service';
+import { TellerAmlService } from '../aml/teller-aml.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -13,7 +16,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of, Subject, throwError } from 'rxjs';
+import { map, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -65,6 +68,9 @@ const notAuthorized = new HttpErrorResponse({
     ]
   }
 });
+
+// Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
+jest.mock('../aml/teller-aml-posting', () => ({ TELLER_AML_POSTING_AVAILABLE: true }));
 
 describe('CreditPaymentComponent', () => {
   let component: CreditPaymentComponent;
@@ -199,7 +205,12 @@ describe('CreditPaymentComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeProfile: (officeId: number) => of({ officeId, status: 'ACTIVE' }) }
+        },
         { provide: BaseTellerService, useValue: service },
+        { provide: TellerAmlService, useValue: { hasPermission: () => false } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         provideRouter([]),
         {
@@ -311,6 +322,22 @@ describe('CreditPaymentComponent', () => {
     );
   });
 
+  it('blocks a previously previewed payment if the branch closes before confirmation', () => {
+    selectLoan();
+    component.paymentForm.patchValue({ amount: '20', paymentTypeId: 5 });
+    component.denominations.at(0).controls.quantity.setValue(2);
+    component.requestPreview();
+    expect(component.preview).toBeTruthy();
+    jest
+      .spyOn(TestBed.inject(OrganizationService), 'getOfficeProfile')
+      .mockReturnValue(of({ officeId: 1, officeType: 'FIXED', status: 'DISABLED', statusReason: 'Maintenance' }));
+    TestBed.inject(OfficeDisabledService).report({ userMessageGlobalisationCode: 'error.msg.office.disabled' });
+    fixture.detectChanges();
+    component.submitPayment();
+    expect(text()).toContain('Maintenance');
+    expect(service.createCreditPayment).not.toHaveBeenCalled();
+  });
+
   it('prevents duplicate submission while the original request is pending', () => {
     const response = new Subject<CreditPaymentReceipt>();
     service.createCreditPayment.mockReturnValue(response);
@@ -337,6 +364,25 @@ describe('CreditPaymentComponent', () => {
     expect(service.createCreditPayment).toHaveBeenCalledTimes(1);
   });
 
+  it('only replays the unchanged uncertain payment at a disabled branch', () => {
+    selectLoan();
+    component.paymentForm.patchValue({ amount: '20', paymentTypeId: 5 });
+    component.denominations.at(0).controls.quantity.setValue(2);
+    component.requestPreview();
+    const blocked = jest.fn(() => true);
+    Object.assign(component, { branchStatus: () => ({ blocked }) });
+    component.submitPayment();
+    expect(service.createCreditPayment).not.toHaveBeenCalled();
+    blocked.mockReturnValue(false);
+    service.createCreditPayment.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+    component.submitPayment();
+    blocked.mockReturnValue(true);
+    expect(component.canReplayPayment()).toBe(true);
+    component.submitPayment();
+    expect(service.createCreditPayment.mock.calls[1][0]).toEqual(service.createCreditPayment.mock.calls[0][0]);
+    expect(component.canReplayPayment()).toBe(false);
+  });
+
   it('keeps the idempotency key for retries and rotates it after a new successful preview', () => {
     service.createCreditPayment.mockReturnValue(throwError(() => new Error('Submission failed')));
     selectLoan();
@@ -352,6 +398,10 @@ describe('CreditPaymentComponent', () => {
     expect(service.createCreditPayment.mock.calls[1][0].idempotencyKey).toBe(firstKey);
 
     component.paymentForm.controls.amount.setValue('10');
+    const originalPreview = service.previewCreditPayment.getMockImplementation()!;
+    service.previewCreditPayment.mockImplementationOnce((request) =>
+      originalPreview(request).pipe(map((preview) => ({ ...preview, paymentAmount: 10 })))
+    );
     component.requestPreview();
     component.submitPayment();
 
@@ -365,6 +415,21 @@ describe('CreditPaymentComponent', () => {
     expect(component.receipt.status).toBe('PENDING_COLLECTION');
     expect(component.receipt.loanTransactionId).toBeUndefined();
     expect(fixture.nativeElement.textContent).toContain('creditPayment.messages.pendingReceipt');
+  });
+
+  it('keeps authorized clearance and return available for pending checks after closure', () => {
+    component.receipt = pendingReceipt;
+    jest
+      .spyOn(TestBed.inject(OrganizationService), 'getOfficeProfile')
+      .mockReturnValue(of({ officeId: 1, officeType: 'FIXED', status: 'DISABLED' }));
+    TestBed.inject(OfficeDisabledService).report({ userMessageGlobalisationCode: 'error.msg.office.disabled' });
+    fixture.detectChanges();
+    component.clearCheck();
+    expect(service.clearCreditPaymentCheck).toHaveBeenCalledTimes(1);
+    component.receipt = pendingReceipt;
+    component.returnForm.controls.reason.setValue('NSF');
+    component.returnCheck();
+    expect(service.returnCreditPaymentCheck).toHaveBeenCalledWith(11, expect.objectContaining({ reason: 'NSF' }));
   });
 
   it('clears and returns only pending checks using the backend transitions', () => {

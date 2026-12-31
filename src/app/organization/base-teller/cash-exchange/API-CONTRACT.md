@@ -29,6 +29,20 @@ Inventory: `{ cashierId, currencyCode, decimalPlaces, denominations }`.
 
 Each inventory line: `{ denominationId, type, value, availableQuantity }`. Identifiers, values, precision and availability come from the backend. Unknown, unreconciled or closed drawer inventory fails closed. Availability is checked before incoming cash is added.
 
+An exchange belongs to **one drawer**, the selected `cashierId`. Received cash enters it and delivered cash leaves it, so its composition changes and its total does not. The counterparty (a customer or a colleague) is not recorded and no other drawer moves. Cash that must leave one drawer and enter another is a cash transfer between tellers.
+
+The inventory response separates these states:
+
+| Response                             | Meaning                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| 200 with `denominations: []`         | No active denomination is registered for the currency. The same for every drawer.    |
+| 200 with every `availableQuantity` 0 | Confirmed zero stock: nothing supplied on the business date, or all of it moved out. |
+| 403 `inventory.unknown`              | A movement has no denomination breakdown, for example a native teller allocation.    |
+| 403 `drawer.closed`                  | The drawer is reconciled for the currency and business date.                         |
+| 403 `multi.deposit.session.active`   | An open multi-deposit session holds customer cash in the drawer.                     |
+
+All reads bypass the optional HTTP cache (`MIFOS_HTTP_CACHE_ENABLED`), because other users change the catalog and the drawers.
+
 ## Preview and create
 
 Both accept only:
@@ -63,7 +77,7 @@ A unique key is generated before preview and reused for the confirmed create. Co
 
 JSON decimal tokens are preserved as strings before parsing to avoid floating-point rounding. BigInt minor-unit arithmetic calculates display totals without tolerance. Preview/create remain authoritative. Unsupported precision or unsafe inventory quantities disable the workflow.
 
-The real backend returns **HTTP 403 for domain-rule violations as well as authorization failures**. Error codes take precedence over status when identifying insufficient inventory, unequal amounts, invalid teller/currency and idempotency conflicts. Other server errors receive generic localized feedback. The global error interceptor delegates only this endpoint family to the component so raw Java/SQL details are not shown.
+The real backend returns **HTTP 403 for domain-rule violations as well as authorization failures**. Error codes take precedence over status when identifying insufficient inventory, unequal amounts, invalid teller/currency and idempotency conflicts. A rejected preview or create that proves the drawer or catalog changed also reloads the inventory and revalidates the entered quantities. Other server errors receive generic localized feedback. The global error interceptor delegates only this endpoint family to the component so raw Java/SQL details are not shown.
 
 Print/reprint fetches the authoritative receipt endpoint every time and renders its stored values using the existing `window.print()` and Mifos print stylesheet pattern. Success retains the create response independently of receipt or inventory-refresh failures. Inventory is always reloaded after success; it is never changed optimistically.
 

@@ -83,7 +83,7 @@ export class ViewUserComponent {
     });
 
     deleteUserDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.authService.deletUser(this.userData.id);
       }
     });

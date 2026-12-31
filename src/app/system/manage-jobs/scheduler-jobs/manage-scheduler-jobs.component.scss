@@ -6,58 +6,545 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
-  min-width: 84rem;
-  width: 84rem;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-table {
-  width: 100%;
+.jobs {
+  --jobs-accent: var(--brand-primary-500, #1074b9);
+  --jobs-info: var(--ds-blue-600, #1976d2);
+  --jobs-info-bg: var(--ds-blue-50, #e3f2fd);
 
-  .select-row:hover {
-    cursor: pointer;
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .jobs {
+  --jobs-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected status.
+:host-context(.dark-theme) .jobs-statuses .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.jobs-icon-start {
+  margin-inline-end: 8px;
+}
+
+.jobs-icon-start-sm {
+  margin-inline-end: 4px;
+}
+
+.jobs-icon-end {
+  margin-inline-start: 8px;
+}
+
+.jobs-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.jobs-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.jobs-capitalize {
+  text-transform: capitalize;
+}
+
+.jobs-hidden {
+  display: none;
+}
+
+// ===== Scheduler status =====
+.jobs-scheduler {
+  --jobs-scheduler-tone: var(--ds-text-3);
+  --jobs-scheduler-tone-bg: var(--ds-surface-alt);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--jobs-scheduler-tone);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.jobs-scheduler-active {
+  --jobs-scheduler-tone: var(--ds-paid);
+  --jobs-scheduler-tone-bg: var(--ds-paid-bg);
+}
+
+.jobs-scheduler-suspended {
+  --jobs-scheduler-tone: var(--ds-partial);
+  --jobs-scheduler-tone-bg: var(--ds-partial-bg);
+}
+
+.jobs-scheduler-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--jobs-scheduler-tone);
+  background-color: var(--jobs-scheduler-tone-bg);
+  font-size: 18px;
+}
+
+.jobs-scheduler-text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.jobs-scheduler-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.jobs-scheduler-description {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Badges =====
+.jobs-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jobs-badge {
+  --jobs-badge-tone: var(--ds-text-2);
+  --jobs-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--jobs-badge-tone);
+  background-color: var(--jobs-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.jobs-badge-success {
+  --jobs-badge-tone: var(--ds-paid);
+  --jobs-badge-bg: var(--ds-paid-bg);
+}
+
+.jobs-badge-warning {
+  --jobs-badge-tone: var(--ds-partial);
+  --jobs-badge-bg: var(--ds-partial-bg);
+}
+
+.jobs-badge-info {
+  --jobs-badge-tone: var(--jobs-info);
+  --jobs-badge-bg: var(--jobs-info-bg);
+}
+
+.jobs-badge-neutral {
+  --jobs-badge-tone: var(--ds-text-2);
+  --jobs-badge-bg: var(--ds-surface-alt);
+}
+
+// ===== Quick filter =====
+.jobs-statuses {
+  margin-bottom: 16px;
+
+  .mat-mdc-chip {
+    --mat-chip-container-height: 40px;
+    --mat-chip-container-shape-radius: 20px;
+    --mat-chip-elevated-container-color: var(--ds-surface);
+    --mat-chip-elevated-selected-container-color: var(--jobs-accent);
+    --mat-chip-label-text-color: var(--ds-text-1);
+    --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+    border: 1px solid var(--ds-border);
+    font-weight: 500;
+
+    &.mat-mdc-chip-selected {
+      border-color: var(--jobs-accent);
+    }
   }
 }
 
-.success {
-  color: #32cd32;
+.jobs-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background-color: var(--ds-text-3);
 }
 
-.fail {
-  color: #f44366;
+.jobs-dot-active {
+  background-color: var(--ds-paid);
 }
 
-.currently-running {
-  color: #32cd32;
+.jobs-dot-failed {
+  background-color: var(--ds-alert);
 }
 
-.not-currently-running {
-  color: #f44366;
+.jobs-dot-running {
+  background-color: var(--jobs-info);
 }
 
-.errorlog {
-  color: #ffa726;
+.jobs-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
-.job-error {
-  background-color: #f7dbb7;
+// ===== Layout =====
+.jobs-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
 }
 
-.suspend {
-  background: #32cd32;
-  color: #fff;
+.jobs-card,
+.jobs-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
 }
 
-.activate {
-  background: #f44366;
-  color: #fff;
+.jobs-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.space-top {
-  margin-top: 30px;
+// ===== Search and actions =====
+.jobs-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
 }
 
-.cdk-column-displayName,
-.mat-column-displayName {
-  flex: 0 0 5px !important;
+.jobs-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.jobs-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.jobs-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ds-text-2);
+  font-weight: 500;
+}
+
+.jobs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.jobs-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.jobs-table-wrapper {
+  overflow-x: auto;
+}
+
+.jobs-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.jobs-select-cell {
+  width: 48px;
+}
+
+.jobs-name {
+  display: block;
+  font-weight: 500;
+}
+
+.jobs-short-name {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--ds-text-2);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.jobs-run {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jobs-run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.jobs-run-success {
+  color: var(--ds-paid);
+}
+
+.jobs-run-failed {
+  color: var(--ds-alert);
+}
+
+.jobs-run-never {
+  color: var(--ds-text-3);
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.jobs-row {
+  --jobs-row-background: transparent;
+
+  background-color: var(--jobs-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --jobs-row-background: color-mix(in srgb, var(--jobs-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--jobs-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--jobs-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.jobs-row.jobs-row-failed {
+  --jobs-row-background: color-mix(in srgb, var(--ds-alert) 5%, transparent);
+}
+
+.jobs-row.jobs-row-selected {
+  --jobs-row-background: color-mix(in srgb, var(--jobs-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--jobs-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .jobs .jobs-table .jobs-row {
+  background-color: var(--jobs-row-background) !important;
+}
+
+// ===== Empty, loading and error messages =====
+.jobs-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.jobs-message-error {
+  color: var(--ds-alert);
+}
+
+// ===== Details panel =====
+.jobs-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.jobs-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.jobs-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.jobs-detail-heading {
+  display: flex;
+  align-items: center;
+  margin: 24px 0 8px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.jobs-detail-list {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  code {
+    padding: 0 4px;
+    border-radius: var(--ds-radius-sm, 4px);
+    background-color: var(--ds-surface-alt);
+    font-size: 13px;
+  }
+}
+
+.jobs-error {
+  margin-top: 24px;
+  padding: 0 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--ds-alert) 30%, transparent);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-alert-bg);
+
+  .jobs-detail-heading {
+    margin-top: 16px;
+    color: var(--ds-alert);
+  }
+}
+
+.jobs-error-headline {
+  margin: 0 0 8px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.jobs-error-causes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.jobs-error-type {
+  flex-basis: 100%;
+  color: var(--ds-text-2);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.jobs-error-count {
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--ds-alert);
+  background-color: var(--ds-surface);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.jobs-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .jobs-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .jobs-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .jobs {
+    padding: 16px 0;
+  }
+
+  .jobs-actions {
+    margin-inline-start: 0;
+  }
 }

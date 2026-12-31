@@ -19,7 +19,9 @@ const passwordFor = (user: string) =>
     ? process.env.E2E_CHECKER_PASSWORD || password
     : user === process.env.E2E_POLICY_READER
       ? process.env.E2E_READER_PASSWORD || password
-      : password;
+      : user === process.env.E2E_POLICY_EDITOR
+        ? process.env.E2E_EDITOR_PASSWORD || password
+        : password;
 const headers = (user = username) => ({
   Authorization: 'Basic ' + Buffer.from(`${user}:${passwordFor(user)}`).toString('base64'),
   'Fineract-Platform-TenantId': process.env.E2E_TENANT || 'default'
@@ -57,8 +59,11 @@ async function editorReady(page: Page) {
   await expect(
     page.locator('mifosx-product-editor mat-progress-bar[aria-label="Saving product configuration"]')
   ).toBeHidden();
+  // The metadata notice is hidden when the backend reports transaction controls; the overview always renders.
   await expect(
-    page.locator('mifosx-product-editor').getByText('Policy settings are configurable metadata.', { exact: false })
+    page.locator('mifosx-product-editor mat-expansion-panel-header').getByText('Financial policy overview', {
+      exact: true
+    })
   ).toBeVisible();
 }
 async function fillProduct(page: Page, fixed: boolean) {
@@ -425,7 +430,7 @@ test('real eligible fees, conditional-field clearing, backend validation, keyboa
   await select(page, 'purpose', 'Guaranteed');
   await page.locator('mat-checkbox[formControlName="liquidGuarantee"] input').check();
   await page.locator('mat-checkbox[formControlName="feeApplicable"] input').check();
-  await select(page, 'feeChargeId', feeName);
+  await select(page, 'feeChargeId', `${feeName} · MXN 10.00`);
   await page.getByRole('tab', { name: 'Basic Information', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
@@ -503,4 +508,426 @@ test('native create and edit preserve unsaved changes on Return Unified', async 
     await expect(page).not.toHaveURL(/core=1/);
     await editorReady(page);
   }
+});
+
+const feeArtifacts = 'artifacts/WEB-1510';
+const chargesPath = /\/api\/v1\/charges$/;
+const feeOption = (name: string, amount: string) => `${name} · MXN ${amount}`;
+async function createCharge(request: APIRequestContext, name: string, data: Record<string, unknown> = {}) {
+  const response = await request.post(root + '/charges', {
+    headers: headers(),
+    data: {
+      name,
+      currencyCode: 'MXN',
+      amount: '10',
+      chargeAppliesTo: 2,
+      chargeTimeType: 2,
+      chargeCalculationType: 1,
+      active: true,
+      penalty: false,
+      locale: 'en',
+      ...data
+    }
+  });
+  expect(response.status()).toBe(200);
+  return (await response.json()).resourceId as number;
+}
+async function enableFee(page: Page) {
+  await tab(page, 'Basic Information');
+  await page.locator('mat-checkbox[formControlName="feeApplicable"] input').check();
+  await expect(page.getByRole('button', { name: 'Refresh fees', exact: true })).toBeEnabled();
+}
+/** The visible product values other than the fee reference, to prove the fee workflow leaves them unchanged. */
+async function productValues(page: Page) {
+  return page.locator('mifosx-product-editor').evaluate((editor) =>
+    Array.from(editor.querySelectorAll('[formcontrolname]'))
+      .filter((element) => element.getAttribute('formcontrolname') !== 'feeChargeId')
+      .map((element) => {
+        const input = (
+          element.matches('input, textarea') ? element : element.querySelector('input')
+        ) as HTMLInputElement | null;
+        const value = input ? (input.type === 'checkbox' ? input.checked : input.value) : element.textContent?.trim();
+        return [
+          element.getAttribute('formcontrolname'),
+          value
+        ];
+      })
+  );
+}
+async function savedProductId(page: Page) {
+  await page.getByRole('button', { name: 'Save as Draft', exact: true }).click();
+  await expect(page).toHaveURL(/saving-products\/\d+\/edit/);
+  await editorReady(page);
+  return Number(page.url().match(/saving-products\/(\d+)/)![1]);
+}
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: `${feeArtifacts}/${name}.png`, fullPage: true, animations: 'disabled' });
+
+test.describe('WEB-1510 monthly average balance fee', () => {
+  test('WEB-1510 empty catalog, create and select a fee, save, reload, no account or accounting effects', async ({
+    page,
+    request
+  }) => {
+    test.setTimeout(240000);
+    await mkdir(feeArtifacts, { recursive: true });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const totals = async () => ({
+      journalEntries: (await (await api(request, '/journalentries?limit=1')).json()).totalFilteredRecords,
+      savingsAccounts: (await (await api(request, '/savingsaccounts?limit=1')).json()).totalFilteredRecords
+    });
+    const before = await totals();
+    // Scenario A: only the catalog read is emptied, because the shared tenant already has charges.
+    const emptyCatalog = (route: Parameters<Parameters<Page['route']>[1]>[0]) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+        : route.fallback();
+    await page.route(chargesPath, emptyCatalog);
+    await login(page);
+    await fillProduct(page, false);
+    await enableFee(page);
+    await expect(
+      page.getByText(
+        'No eligible monthly average balance fees are configured. Create an active, flat MXN savings fee with a specified due date to continue.',
+        { exact: true }
+      )
+    ).toBeVisible();
+    const create = page.getByRole('button', { name: 'Create fee', exact: true });
+    await expect(create).toBeEnabled();
+    await shot(page, 'a-empty-catalog');
+    const values = await productValues(page);
+    await page.unroute(chargesPath, emptyCatalog);
+
+    // Scenario B: real native creation, refresh, selection, save and reload.
+    await create.click();
+    const dialog = page.getByRole('dialog', { name: 'Create monthly average balance fee' });
+    await expect(dialog.getByLabel('Charge Name')).toBeFocused();
+    for (const fixed of [
+      'MXN',
+      'Specified due date',
+      'Flat'
+    ]) await expect(dialog).toContainText(fixed);
+    const feeName = `W1510 fee ${Date.now()}`;
+    await dialog.getByLabel('Charge Name').fill(feeName);
+    await dialog.getByLabel('Amount').fill('25.5');
+    await shot(page, 'b-create-dialog');
+    const created = page.waitForResponse((r) => r.request().method() === 'POST' && chargesPath.test(r.url()));
+    const refreshed = page.waitForResponse((r) => r.request().method() === 'GET' && chargesPath.test(r.url()));
+    await dialog.getByRole('button', { name: 'Create fee', exact: true }).click();
+    const creation = await created;
+    expect(creation.status()).toBe(200);
+    const chargeId = (await creation.json()).resourceId as number;
+    expect((await refreshed).status()).toBe(200);
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByText(`The fee “${feeName}” was created and selected. Save the draft to keep this configuration.`)
+    ).toBeVisible();
+    await expect(page.locator('mat-select[formControlName="feeChargeId"]')).toHaveText(feeOption(feeName, '25.50'));
+    expect(await productValues(page)).toEqual(values);
+    const native = await (await api(request, `/charges/${chargeId}`)).json();
+    expect(native).toMatchObject({
+      name: feeName,
+      amount: 25.5,
+      active: true,
+      penalty: false,
+      currency: { code: 'MXN' },
+      chargeAppliesTo: { id: 2 },
+      chargeTimeType: { id: 2 },
+      chargeCalculationType: { id: 1 }
+    });
+    await shot(page, 'b-created-and-selected');
+    await tab(page, 'Additional Rules');
+    await expect(page.locator('input[formControlName="accountDesignation"]')).toHaveValue('FE02 verified account');
+    const id = await savedProductId(page);
+    const config = await (await api(request, `/savingsproducts/policy/${id}`)).json();
+    expect(config.revision).toBe(1);
+    expect(config.policy).toMatchObject({
+      feeApplicable: true,
+      feeChargeId: chargeId,
+      accountDesignation: 'FE02 verified account'
+    });
+    const product = await (await api(request, `/savingsproducts/${id}`)).json();
+    expect((product.charges || []).map((charge: { id: number }) => charge.id)).not.toContain(chargeId);
+    await page.reload();
+    await editorReady(page);
+    await expect(page.locator('mat-select[formControlName="feeChargeId"]')).toHaveText(feeOption(feeName, '25.50'));
+    await shot(page, 'b-reloaded');
+    const after = await totals();
+    expect(after).toEqual(before);
+    expect(errors).toEqual([]);
+    await writeFile(
+      `${feeArtifacts}/create-select-live-evidence.json`,
+      JSON.stringify(
+        { productId: id, chargeId, policy: config.policy, productCharges: product.charges, before, after },
+        null,
+        2
+      )
+    );
+  });
+
+  test('WEB-1510 existing fee selection, charge permissions and backend fee validation', async ({ page, request }) => {
+    test.setTimeout(240000);
+    const editor = process.env.E2E_POLICY_EDITOR;
+    const reader = process.env.E2E_POLICY_READER;
+    expect(editor, 'Set E2E_POLICY_EDITOR to a disposable policy editor without CREATE_CHARGE').toBeTruthy();
+    expect(reader, 'Set E2E_POLICY_READER to an authorized read-only disposable identity').toBeTruthy();
+    await mkdir(feeArtifacts, { recursive: true });
+    const stamp = Date.now();
+    const feeName = `W1510 existing ${stamp}`;
+    const chargeId = await createCharge(request, feeName, { amount: '12.3' });
+    const inactiveName = `W1510 inactive ${stamp}`;
+    const inactiveId = await createCharge(request, inactiveName, { active: false });
+    const usdName = `W1510 usd ${stamp}`;
+    const usdId = await createCharge(request, usdName, { currencyCode: 'USD' });
+    const chargePosts: number[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && chargesPath.test(r.url())) chargePosts.push(1);
+    });
+
+    // Scenario C and D: a policy editor without CREATE_CHARGE selects an existing eligible fee.
+    await login(page, editor!);
+    await fillProduct(page, false);
+    await enableFee(page);
+    await expect(page.getByRole('button', { name: 'Create fee', exact: true })).toHaveCount(0);
+    await page.locator('mat-select[formControlName="feeChargeId"]').click();
+    await expect(page.getByRole('option', { name: feeOption(feeName, '12.30'), exact: true })).toBeVisible();
+    await expect(page.getByRole('option', { name: new RegExp(`${inactiveName}|${usdName}`) })).toHaveCount(0);
+    await page.getByRole('option', { name: feeOption(feeName, '12.30'), exact: true }).click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await shot(page, 'd-editor-without-create-charge');
+    const id = await savedProductId(page);
+    const config = await (await api(request, `/savingsproducts/policy/${id}`)).json();
+    expect(config.policy).toMatchObject({ feeApplicable: true, feeChargeId: chargeId });
+    await page.reload();
+    await editorReady(page);
+    await expect(page.locator('mat-select[formControlName="feeChargeId"]')).toHaveText(feeOption(feeName, '12.30'));
+    expect(chargePosts).toEqual([]);
+    const charge = {
+      name: `W1510 denied ${stamp}`,
+      currencyCode: 'MXN',
+      amount: '1',
+      chargeAppliesTo: 2,
+      chargeTimeType: 2,
+      chargeCalculationType: 1,
+      active: true,
+      penalty: false,
+      locale: 'en'
+    };
+    const editorCreate = await request.post(root + '/charges', { headers: headers(editor), data: charge });
+    expect(editorCreate.status()).toBe(403);
+    const readerCreate = await request.post(root + '/charges', { headers: headers(reader), data: charge });
+    expect(readerCreate.status()).toBe(403);
+
+    // Backend validation of fee references is unchanged.
+    const rejected: Record<string, number> = {};
+    for (const [
+      name,
+      feeChargeId
+    ] of Object.entries({ inactive: inactiveId, usd: usdId, missing: 999999999 })) {
+      const response = await request.put(root + `/savingsproducts/policy/${id}`, {
+        headers: headers(),
+        data: { expectedRevision: config.revision, policy: { ...config.policy, feeChargeId } }
+      });
+      rejected[name] = response.status();
+    }
+    expect(rejected).toEqual({ inactive: 400, usd: 400, missing: 400 });
+    expect((await (await api(request, `/savingsproducts/policy/${id}`)).json()).revision).toBe(config.revision);
+
+    // Scenario D: a reader sees the configured fee read-only and cannot create one.
+    await page.context().clearCookies();
+    await page.evaluate(() => {
+      localStorage.removeItem('mifosXCredentials');
+      sessionStorage.removeItem('mifosXCredentials');
+    });
+    await login(page, reader!);
+    await page.goto(`/#/products/saving-products/${id}/edit`);
+    await editorReady(page);
+    const select = page.locator('mat-select[formControlName="feeChargeId"]');
+    await expect(select).toHaveText(feeOption(feeName, '12.30'));
+    await expect(select).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('button', { name: 'Create fee', exact: true })).toHaveCount(0);
+    await select.scrollIntoViewIfNeeded();
+    await shot(page, 'd-reader-read-only');
+    await writeFile(
+      `${feeArtifacts}/permissions-live-evidence.json`,
+      JSON.stringify(
+        {
+          productId: id,
+          chargeId,
+          editorCreateStatus: editorCreate.status(),
+          readerCreateStatus: readerCreate.status(),
+          rejectedFeeReferences: rejected
+        },
+        null,
+        2
+      )
+    );
+  });
+
+  test('WEB-1510 error recovery, stale eligibility, keyboard, dark theme, mobile and es-MX', async ({
+    page,
+    request
+  }) => {
+    test.setTimeout(300000);
+    await mkdir(feeArtifacts, { recursive: true });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const stamp = Date.now();
+    const existing = `W1510 duplicate ${stamp}`;
+    await createCharge(request, existing, { amount: '5' });
+    const feeName = `W1510 recovery ${stamp}`;
+    const attempts: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && chargesPath.test(r.url())) attempts.push(JSON.parse(r.postData() || '{}').name);
+    });
+    await login(page);
+    await fillProduct(page, false);
+    await enableFee(page);
+    const values = await productValues(page);
+    const create = page.getByRole('button', { name: 'Create fee', exact: true });
+    const refresh = page.getByRole('button', { name: 'Refresh fees', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Create monthly average balance fee' });
+    const submit = dialog.getByRole('button', { name: 'Create fee', exact: true });
+    const feeSelect = page.locator('mat-select[formControlName="feeChargeId"]');
+
+    // Keyboard: open from the keyboard, focus starts in the form, Escape cancels and focus returns.
+    await create.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByLabel('Charge Name')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByLabel('Amount')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Fee creation was cancelled. The product configuration is unchanged.')).toBeVisible();
+    await expect(create).toBeFocused();
+
+    // Duplicate name rejected by the real backend; the dialog keeps the entered values.
+    await create.click();
+    await dialog.getByLabel('Charge Name').fill(existing);
+    await dialog.getByLabel('Amount').fill('7.25');
+    await submit.click();
+    await expect(dialog.getByRole('alert')).toContainText(
+      'A charge with this name already exists. Enter a different name.'
+    );
+    await expect(dialog.getByLabel('Amount')).toHaveValue('7.25');
+    await shot(page, 'e-duplicate-name');
+
+    // Failed creation with an unknown outcome (simulated lost response): never resubmitted.
+    const lostResponse = (route: Parameters<Parameters<Page['route']>[1]>[0]) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({
+            status: 503,
+            contentType: 'application/json',
+            body: JSON.stringify({ defaultUserMessage: 'Simulated gateway outage' })
+          })
+        : route.fallback();
+    await page.route(chargesPath, lostResponse);
+    await dialog.getByLabel('Charge Name').fill(feeName);
+    await submit.click();
+    await expect(dialog.getByRole('alert')).toContainText('The result of the fee creation is unknown.');
+    await expect(submit).toBeDisabled();
+    await shot(page, 'e-unknown-outcome');
+    await page.unroute(chargesPath, lostResponse);
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole('status').filter({ hasText: `The result of creating the fee “${feeName}” is unknown` })
+    ).toBeVisible();
+    // Creation stays paused across refreshes until the catalog shows the fee or the user confirms it was not created.
+    await expect(create).toBeDisabled();
+    await refresh.click();
+    await expect(refresh).toBeEnabled();
+    await expect(create).toBeDisabled();
+    await shot(page, 'e-unknown-outcome-paused');
+    expect(
+      (await (await api(request, '/charges')).json()).some((charge: { name: string }) => charge.name === feeName)
+    ).toBe(false);
+    await page.getByRole('button', { name: 'Confirm it was not created', exact: true }).click();
+    await expect(create).toBeEnabled();
+
+    // Successful creation followed by a failed refresh: retry the refresh, never the creation.
+    const failedRefresh = (route: Parameters<Parameters<Page['route']>[1]>[0]) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })
+        : route.fallback();
+    await page.route(chargesPath, failedRefresh);
+    await create.click();
+    await dialog.getByLabel('Charge Name').fill(feeName);
+    await dialog.getByLabel('Amount').fill('7.25');
+    const created = page.waitForResponse((r) => r.request().method() === 'POST' && chargesPath.test(r.url()));
+    await submit.click();
+    const chargeId = (await (await created).json()).resourceId as number;
+    await expect(
+      page
+        .getByRole('alert')
+        .filter({ hasText: `Fee ${chargeId} was created, but the fee list could not be refreshed.` })
+    ).toBeVisible();
+    await expect(create).toBeDisabled();
+    await shot(page, 'e-refresh-failed');
+    await page.unroute(chargesPath, failedRefresh);
+    await refresh.click();
+    await expect(feeSelect).toHaveText(feeOption(feeName, '7.25'));
+    expect(attempts.filter((name) => name === feeName)).toHaveLength(2);
+    expect(await productValues(page)).toEqual(values);
+
+    // Stale eligibility: the selected fee is deactivated in the native catalog before saving.
+    const deactivate = await request.put(root + `/charges/${chargeId}`, {
+      headers: headers(),
+      data: { active: false, locale: 'en' }
+    });
+    expect(deactivate.status()).toBe(200);
+    await refresh.click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: `The configured fee ${chargeId} · ${feeName} is unavailable` })
+    ).toBeVisible();
+    await expect(page.getByText('was created and selected', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Save as Draft', exact: true })).toBeDisabled();
+    await shot(page, 'e-stale-eligibility');
+    const reactivate = await request.put(root + `/charges/${chargeId}`, {
+      headers: headers(),
+      data: { active: true, locale: 'en' }
+    });
+    expect(reactivate.status()).toBe(200);
+    await refresh.click();
+    await expect(feeSelect).toHaveText(feeOption(feeName, '7.25'));
+    await expect(page.getByRole('alert').filter({ hasText: 'is unavailable' })).toHaveCount(0);
+    expect(await productValues(page)).toEqual(values);
+
+    // Scenario F: dark theme and a 390 px viewport, with the dialog open.
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await shot(page, 'f-dark-fee-section');
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, 'f-mobile-fee-section');
+    await page.setViewportSize({ width: 1366, height: 768 });
+    const id = await savedProductId(page);
+    const config = await (await api(request, `/savingsproducts/policy/${id}`)).json();
+    expect(config.policy).toMatchObject({ feeApplicable: true, feeChargeId: chargeId });
+    expect(attempts.filter((name) => name === feeName)).toHaveLength(2);
+    expect(errors).toEqual([]);
+
+    // Mexican Spanish.
+    await page.evaluate(() => localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'Español', code: 'es' })));
+    await page.reload();
+    await expect(feeSelect).toHaveText(feeOption(feeName, '7.25'));
+    await page.getByRole('button', { name: 'Crear comisión', exact: true }).click();
+    const spanish = page.getByRole('dialog', { name: 'Crear comisión por saldo promedio mensual' });
+    await expect(spanish).toContainText('Esto solo agrega un cargo de ahorro al catálogo nativo de cargos.');
+    await expect(spanish.locator('input[formControlName="name"]')).toBeFocused();
+    await shot(page, 'f-es-mx-dialog');
+    await page.keyboard.press('Escape');
+    await expect(spanish).toBeHidden();
+    await page.getByRole('button', { name: 'Cambiar a tema oscuro' }).click();
+    await page.getByRole('button', { name: 'Crear comisión', exact: true }).click();
+    await expect(spanish.locator('input[formControlName="name"]')).toBeFocused();
+    await shot(page, 'f-dark-dialog');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, 'f-mobile-dark-dialog');
+    await page.keyboard.press('Escape');
+    await expect(spanish).toBeHidden();
+    await writeFile(
+      `${feeArtifacts}/recovery-live-evidence.json`,
+      JSON.stringify({ productId: id, chargeId, creationAttempts: attempts, policy: config.policy }, null, 2)
+    );
+  });
 });

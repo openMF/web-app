@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   UntypedFormBuilder,
   UntypedFormControl,
@@ -24,6 +25,7 @@ import { InputAmountComponent } from '../../../../shared/input-amount/input-amou
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-fixed-deposits-cash-transaction',
@@ -44,6 +46,9 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
   private dateUtils = inject(Dates);
   private fixedDepositsService = inject(FixedDepositsService);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum Due Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -63,6 +68,8 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
   /** saving account's Id */
   accountId: string;
   currency: Currency;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * Retrieves the Saving Account transaction template data from `resolve`.
@@ -140,6 +147,12 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
    * Method to submit the transaction details.
    */
   submit() {
+    if (this.accountTransactionForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const savingAccountTransactionFormData = this.accountTransactionForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -156,8 +169,19 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.fixedDepositsService
       .executeFixedDepositsAccountTransactionsCommand(this.accountId, this.transactionCommand, data)
-      .subscribe((res) => {
-        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
+          this.router.navigate(['../../transactions'], { relativeTo: this.route });
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
       });
   }
 }

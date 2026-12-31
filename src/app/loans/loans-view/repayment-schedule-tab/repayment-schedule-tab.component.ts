@@ -104,6 +104,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
   @Input() currencyCode: string;
   /** Loan Repayment Schedule to be Edited */
   @Input() forEditing = false;
+  /** True when the row edit changes the principal of the installment, see EditRepaymentScheduleComponent.editPrincipal. */
+  @Input() editPrincipal = false;
   /** Loan Repayment Schedule Details Data */
   @Input() repaymentScheduleDetails: RepaymentSchedule | null = null;
   loanDetailsDataRepaymentSchedule: RepaymentSchedule | null = null;
@@ -114,6 +116,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
   repaymentSchedulePeriods: RepaymentSchedulePeriod[] = [];
 
   totalRepaymentExpected: number = 0;
+  /** Number of the last installment. Fineract does not let the officer change its amount or delete it. */
+  lastInstallment = 0;
 
   /** Stores if there is any waived amount */
   isWaived: boolean;
@@ -196,6 +200,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
       this.repaymentScheduleDetails.totalWaived ??= 0;
     }
     this.isWaived = (this.repaymentScheduleDetails.totalWaived ?? 0) > 0;
+    // The highest installment number, not the row count: the schedule from Validate has no disbursement row.
+    this.lastInstallment = Math.max(0, ...(this.repaymentScheduleDetails.periods ?? []).map((p) => p.period ?? 0));
     this.updateEditCache();
   }
 
@@ -307,6 +313,7 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
     // so keep the original values across repeated edits of the same row.
     editable.originalDueDate ??= this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat);
     editable.originalTotalDueForPeriod ??= period.totalDueForPeriod;
+    editable.originalPrincipalDue ??= period.principalDue;
     editable.originalDueDateValue ??= period.dueDate;
 
     // Fineract requires distinct, ascending due dates, so bound the picker between neighbors.
@@ -330,8 +337,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
       }),
       new InputBase({
         controlName: 'installmentAmount',
-        label: 'Installment Amount',
-        value: period.totalDueForPeriod,
+        label: this.editPrincipal ? 'Principal' : 'Installment Amount',
+        value: this.editPrincipal ? period.principalDue : period.totalDueForPeriod,
         type: 'number',
         required: true
       })
@@ -350,7 +357,9 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
           return;
         }
         const amount = Number(value.installmentAmount);
-        if (Number.isFinite(amount) && amount > 0) {
+        if (this.editPrincipal && Number.isFinite(amount) && amount >= 0) {
+          period.principalDue = amount;
+        } else if (!this.editPrincipal && Number.isFinite(amount) && amount > 0) {
           period.totalDueForPeriod = amount;
         }
         if (value.dueDate instanceof Date) {
@@ -363,13 +372,16 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
 
         const displayDueDate = this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat);
         const change: ScheduleChangeRecord = { dueDate: editable.originalDueDate };
-        if (period.totalDueForPeriod !== editable.originalTotalDueForPeriod) {
+        if (this.editPrincipal && period.principalDue !== editable.originalPrincipalDue) {
+          change.principal = period.principalDue;
+        } else if (!this.editPrincipal && period.totalDueForPeriod !== editable.originalTotalDueForPeriod) {
           change.installmentAmount = period.totalDueForPeriod;
         }
         if (displayDueDate !== editable.originalDueDate) {
           change.modifiedDueDate = displayDueDate;
         }
         editable.changed = change.installmentAmount !== undefined;
+        editable.principalChanged = change.principal !== undefined;
         editable.dueDateChanged = change.modifiedDueDate !== undefined;
         this.editPeriod.emit(change);
         // Dialog close happens outside this component's template events, so OnPush needs an explicit mark.
@@ -395,12 +407,15 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
     const editable = period as EditablePeriod;
     editable.originalDueDate ??= this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat);
     editable.originalTotalDueForPeriod ??= period.totalDueForPeriod;
+    editable.originalPrincipalDue ??= period.principalDue;
     editable.originalDueDateValue ??= period.dueDate;
 
     if (!editable.deleted) {
       period.totalDueForPeriod = editable.originalTotalDueForPeriod;
+      period.principalDue = editable.originalPrincipalDue;
       period.dueDate = editable.originalDueDateValue;
       editable.changed = false;
+      editable.principalChanged = false;
       editable.dueDateChanged = false;
     }
     editable.deleted = !editable.deleted;

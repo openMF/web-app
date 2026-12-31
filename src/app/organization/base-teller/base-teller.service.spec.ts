@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
 
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { BaseTellerService, CashAllocationContext } from './base-teller.service';
 import { CashierClosingRequest, CashOperationRequest } from './cash-management/cash-management.models';
 
@@ -121,31 +122,14 @@ describe('BaseTellerService', () => {
     expect((await returnPromise).status).toBe('RETURNED');
   });
 
-  it('uses the exact WEB-1254 status endpoints', async () => {
-    const allPromise = firstValueFrom(service.getCatalogUpdates());
-    const allRequest = httpMock.expectOne('/v2/base-teller/catalog-updates');
-    expect(allRequest.request.method).toBe('GET');
-    allRequest.flush([{ category: 'GENERAL', status: 'UPDATE_REQUIRED', needsUpdate: true }]);
-    expect((await allPromise)[0].category).toBe('GENERAL');
-
-    const onePromise = firstValueFrom(service.getCatalogUpdate('ACCOUNTING'));
-    const oneRequest = httpMock.expectOne('/v2/base-teller/catalog-updates/ACCOUNTING');
-    expect(oneRequest.request.method).toBe('GET');
-    oneRequest.flush({ category: 'ACCOUNTING', status: 'CURRENT', needsUpdate: false });
-    expect((await onePromise).status).toBe('CURRENT');
-  });
-
-  it.each([
-    'GENERAL',
-    'ACCOUNTING',
-    'USERS'
-  ] as const)('posts a bodyless WEB-1254 synchronization for %s', async (category) => {
-    const resultPromise = firstValueFrom(service.synchronizeCatalog(category));
-    const request = httpMock.expectOne(`/v2/base-teller/catalog-updates/${category}/sync`);
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBeNull();
-    request.flush({ category, status: 'CURRENT', needsUpdate: false });
-    expect((await resultPromise).category).toBe(category);
+  it('no longer offers the retired WEB-1254 catalog synchronization calls (WEB-1567)', () => {
+    for (const method of [
+      'getCatalogUpdates',
+      'getCatalogUpdate',
+      'synchronizeCatalog'
+    ]) {
+      expect(method in service).toBe(false);
+    }
   });
 
   it('searches customers and savings accounts through the platform search endpoint', async () => {
@@ -491,6 +475,8 @@ describe('BaseTellerService', () => {
     expect(contextRequest.request.params.get('officeId')).toBe('1');
     expect(contextRequest.request.params.get('currencyCode')).toBe('CRC');
     expect(contextRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    // Balances change with every posting: a cached context would show a vault that was already opened as empty.
+    expect(contextRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     contextRequest.flush({ businessDate: '2026-09-26', currencies: [], cashiers: [] });
     expect((await contextPromise).businessDate).toBe('2026-09-26');
 
@@ -508,6 +494,7 @@ describe('BaseTellerService', () => {
     expect(previewRequest.request.method).toBe('POST');
     expect(previewRequest.request.body).toEqual(payload);
     expect(previewRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(previewRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(false);
     previewRequest.flush({ authoritativeTotal: '100.00' });
     expect((await previewPromise).authoritativeTotal).toBe('100.00');
 
@@ -523,6 +510,7 @@ describe('BaseTellerService', () => {
     const retrieveRequest = httpMock.expectOne('/v2/base-teller/cash-allocations/77');
     expect(retrieveRequest.request.method).toBe('GET');
     expect(retrieveRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(retrieveRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     retrieveRequest.flush({ id: 77, reference: 'CA-77' });
     expect((await retrievePromise).reference).toBe('CA-77');
 
@@ -530,8 +518,73 @@ describe('BaseTellerService', () => {
     const reprintRequest = httpMock.expectOne('/v2/base-teller/cash-allocations/77/receipt');
     expect(reprintRequest.request.method).toBe('GET');
     expect(reprintRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    // Every reprint is authorized and audited by the backend, so it is never answered from a cache.
+    expect(reprintRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     reprintRequest.flush({ id: 77, reference: 'CA-77' });
     expect((await reprintPromise).reference).toBe('CA-77');
+  });
+
+  it('asks for, follows and decides cash allocation signature requests (WEB-1739)', async () => {
+    const payload = {
+      idempotencyKey: 'stable-key',
+      operationType: 'SAFE_VAULT_OPENING' as const,
+      officeId: 1,
+      businessDate: '2026-09-26',
+      currencyCode: 'CRC',
+      amount: '100.00',
+      denominations: [{ denominationId: 'note-100', quantity: 1 }],
+      signatureRequestId: 9
+    };
+    const path = '/v2/base-teller/cash-allocations/signature-requests';
+
+    const asked = firstValueFrom(service.requestCashAllocationSignature(payload, 8));
+    const ask = httpMock.expectOne(path);
+    expect(ask.request.method).toBe('POST');
+    const { signatureRequestId, ...unsigned } = payload;
+    expect(signatureRequestId).toBe(9);
+    expect(ask.request.body).toEqual({ ...unsigned, signerUserId: 8 });
+    expect(ask.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    ask.flush({ id: 31, status: 'PENDING' });
+    expect((await asked).id).toBe(31);
+
+    const supply = firstValueFrom(service.requestCashAllocationSignature(payload, null));
+    const supplyRequest = httpMock.expectOne(path);
+    expect(supplyRequest.request.body).toEqual(unsigned);
+    supplyRequest.flush({ id: 32, status: 'PENDING' });
+    await supply;
+
+    const mine = firstValueFrom(service.getCashAllocationSignatureRequests());
+    const list = httpMock.expectOne(path);
+    expect(list.request.method).toBe('GET');
+    expect(list.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    list.flush([]);
+    expect(await mine).toEqual([]);
+
+    const one = firstValueFrom(service.getCashAllocationSignatureRequest(31));
+    const read = httpMock.expectOne(`${path}/31`);
+    expect(read.request.method).toBe('GET');
+    expect(read.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    read.flush({ id: 31, status: 'APPROVED' });
+    expect((await one).status).toBe('APPROVED');
+
+    const approved = firstValueFrom(service.approveCashAllocationSignatureRequest(31));
+    const approve = httpMock.expectOne(`${path}/31/approve`);
+    expect(approve.request.method).toBe('POST');
+    approve.flush({ id: 31, status: 'APPROVED' });
+    await approved;
+
+    const rejected = firstValueFrom(service.rejectCashAllocationSignatureRequest(31));
+    const reject = httpMock.expectOne(`${path}/31/reject`);
+    expect(reject.request.method).toBe('POST');
+    reject.flush({ id: 31, status: 'REJECTED' });
+    await rejected;
+
+    const cancelled = firstValueFrom(service.cancelCashAllocationSignatureRequest(31));
+    const cancel = httpMock.expectOne(`${path}/31`);
+    expect(cancel.request.method).toBe('DELETE');
+    expect(cancel.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    cancel.flush({ id: 31, status: 'CANCELLED' });
+    expect((await cancelled).status).toBe('CANCELLED');
   });
 
   it('loads the complete cash allocation catalog using only the supplied authenticated office', async () => {
@@ -613,5 +666,40 @@ describe('BaseTellerService', () => {
     const currenciesPromise = firstValueFrom(service.getServicePaymentCurrencies());
     httpMock.expectOne('/currencies').flush({ selectedCurrencyOptions: [{ code: 'USD', decimalPlaces: 2 }] });
     expect((await currenciesPromise).selectedCurrencyOptions?.[0].decimalPlaces).toBe(2);
+  });
+
+  it('lists, registers and activates catalog denominations through the WEB-1511 contract', async () => {
+    const listPromise = firstValueFrom(service.getDenominationCatalog());
+    const list = httpMock.expectOne('/v2/base-teller/denominations');
+    expect(list.request.method).toBe('GET');
+    expect(list.request.params.keys()).toEqual([]);
+    expect(list.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(list.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    list.flush([]);
+    expect(await listPromise).toEqual([]);
+
+    const payload = {
+      identifier: 'SYN-B100',
+      currencyCode: 'SYN',
+      value: '100.50',
+      denominationType: 'BANKNOTE' as const,
+      active: false
+    };
+    const registrationPromise = firstValueFrom(service.registerDenomination(payload));
+    const registration = httpMock.expectOne('/v2/base-teller/denominations');
+    expect(registration.request.method).toBe('POST');
+    // The decimal stays a string end to end, so no digit is lost before the backend validates it.
+    expect(registration.request.body).toEqual(payload);
+    expect(registration.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    registration.flush({ ...payload, id: 41, value: 100.5 });
+    expect((await registrationPromise).id).toBe(41);
+
+    const activationPromise = firstValueFrom(service.activateDenomination(41));
+    const activation = httpMock.expectOne('/v2/base-teller/denominations/41/activate');
+    expect(activation.request.method).toBe('POST');
+    expect(activation.request.body).toBeNull();
+    expect(activation.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    activation.flush({ ...payload, id: 41, active: true });
+    expect((await activationPromise).active).toBe(true);
   });
 });

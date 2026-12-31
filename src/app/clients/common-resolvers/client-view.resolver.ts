@@ -11,10 +11,12 @@ import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 /** Custom Services */
 import { ClientsService } from '../clients.service';
+import { SettingsService } from 'app/settings/settings.service';
+import { tagApiTarget } from '../clients-view/legal-figures/legal-figures-scope';
 
 /**
  * Clients data resolver.
@@ -22,6 +24,7 @@ import { ClientsService } from '../clients.service';
 @Injectable()
 export class ClientViewResolver {
   private clientsService = inject(ClientsService);
+  private settings = inject(SettingsService);
 
   /**
    * Returns the Clients data.
@@ -29,6 +32,8 @@ export class ClientViewResolver {
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     const clientId = route.paramMap.get('clientId');
-    return this.clientsService.getClientData(clientId);
+    // Captured when the read starts: settings may switch tenant before the response arrives.
+    const target = { serverUrl: this.settings.serverUrl, tenantIdentifier: this.settings.tenantIdentifier };
+    return this.clientsService.getClientData(clientId).pipe(map((data) => tagApiTarget(data, target)));
   }
 }

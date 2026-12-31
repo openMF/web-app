@@ -11,6 +11,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   Input,
   OnChanges,
@@ -18,7 +19,7 @@ import {
   inject
 } from '@angular/core';
 // import { FormControl } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import {
   MatTableDataSource,
   MatTable,
@@ -54,8 +55,10 @@ import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
 import { LoanCharge } from 'app/loans/models/loan-charge.model';
-import { isDownPaymentCharge } from 'app/products/charges/models/charge.model';
+import { ChargeAppliesToCode, isDownPaymentCharge } from 'app/products/charges/models/charge.model';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
+
+const INSTALLMENT_FEE_TIME_TYPE_ID = 8;
 
 /**
  * Recurring Deposit Account Charges Step
@@ -148,6 +151,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
   ];
   /** Component is pristine if there has been no changes by user interaction */
   pristine = true;
+  /** The edit charge dialog while it is open. */
+  private chargeDialogRef?: MatDialogRef<FormDialogComponent>;
   /** Check if value of collateral added  is more than principal amount */
   isCollateralSufficient = false;
   /** Total value of all collateral added to a loan */
@@ -162,6 +167,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    */
   constructor() {
     this.loanId = this.route.snapshot.params['loanId'];
+    // The dialog stays open on browser Back until the unsaved-changes guard decides; close it once the page is left.
+    inject(DestroyRef).onDestroy(() => this.chargeDialogRef?.close());
   }
 
   ngOnInit() {
@@ -170,7 +177,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         this.loansAccountTemplate.charges
           .filter((loanCharge: LoanCharge) => this.downPaymentChargesAllowed || !isDownPaymentCharge(loanCharge))
           .map((loanCharge: LoanCharge) => {
-            const amount = this.isPercentageCharge(loanCharge) ? loanCharge.percentage : loanCharge.amount;
+            const amount = this.savedChargeAmount(loanCharge);
             return {
               ...loanCharge,
               amount,
@@ -224,7 +231,11 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
 
   private seedCharges() {
     const isModification = this.loanId != null;
+    // On Modify, fill the table from the product only when the officer picks another product, so an application
+    // saved without charges does not get the product's charges back.
+    const isOtherProduct = this.loansAccountProductTemplate.product?.id !== this.loansAccountTemplate?.loanProductId;
     if (
+      (!isModification || isOtherProduct) &&
       this.loansAccountProductTemplate.charges &&
       this.loansAccountProductTemplate.charges.length > 0 &&
       this.chargesDataSource.length === 0
@@ -237,7 +248,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     } else if (isModification && this.loansAccountTemplate && this.loansAccountTemplate.charges) {
       this.chargesDataSource =
         this.loansAccountTemplate.charges.map((loanCharge: LoanCharge) => {
-          const amount = this.isPercentageCharge(loanCharge) ? loanCharge.percentage : loanCharge.amount;
+          const amount = this.savedChargeAmount(loanCharge);
           return {
             ...loanCharge,
             amount,
@@ -260,10 +271,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    * Add a charge
    */
   addCharge(charge: any) {
-    const newCharge = {
-      ...charge.value,
-      chargeId: charge.value.id || charge.value.chargeId
-    };
+    const { id, ...chargeOption } = charge.value;
+    const newCharge = { ...chargeOption, chargeId: id };
     this.chargesDataSource = this.chargesDataSource.concat([newCharge]);
     charge.value = '';
     this.pristine = false;
@@ -292,7 +301,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
@@ -327,7 +336,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
@@ -369,7 +378,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
@@ -409,26 +418,9 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    * Returns Loans Account Charges and Collateral Form
    */
   get loansAccountCharges() {
-    const uniqueCharges = this.getUniqueCharges(this.chargesDataSource);
     return {
-      charges: uniqueCharges.map((charge: any) => ({
-        ...charge,
-        chargeId: charge.chargeId ?? charge.id
-      }))
+      charges: this.chargesDataSource
     };
-  }
-  private getUniqueCharges<T extends { id?: number | string; chargeId?: number | string }>(charges: T[]): T[] {
-    const uniqueChargesMap = new Map<number | string, T>();
-
-    for (const charge of charges ?? []) {
-      const chargeId = charge.chargeId ?? charge.id;
-      if (chargeId == null) {
-        continue;
-      }
-      uniqueChargesMap.set(chargeId, { ...charge, chargeId });
-    }
-
-    return Array.from(uniqueChargesMap.values());
   }
 
   get selectedClientMembers() {
@@ -449,7 +441,40 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       len === 0 ? false : this.activeClientMembers.filter((item: any) => item.selected).length === len;
   }
 
+  private savedChargeAmount(charge: LoanCharge): number {
+    if (this.isPercentageCharge(charge)) {
+      return charge.percentage;
+    }
+    // Fineract returns the total in amount but expects the fee for one installment on update.
+    if (
+      charge.chargeTimeType?.id === INSTALLMENT_FEE_TIME_TYPE_ID &&
+      charge.chargeCalculationType.code === ChargeAppliesToCode.ChargeCalculationTypeFlat
+    ) {
+      return charge.amountOrPercentage ?? charge.amount;
+    }
+    return charge.amount;
+  }
+
   private isPercentageCharge(loanCharge: LoanCharge): boolean {
     return loanCharge.chargeCalculationType.code.includes('.percent.');
+  }
+
+  /**
+   * True while an edit charge dialog is open with a changed value that is not confirmed yet.
+   */
+  hasChargeDraft(): boolean {
+    return !!this.chargeDialogRef?.componentInstance?.form?.dirty;
+  }
+
+  /** Opens an edit charge dialog and keeps track of it while it is open. */
+  private openChargeDialog(data: any): MatDialogRef<FormDialogComponent> {
+    const dialogRef = this.dialog.open(FormDialogComponent, { data, closeOnNavigation: false });
+    this.chargeDialogRef = dialogRef;
+    dialogRef.afterClosed().subscribe(() => {
+      if (this.chargeDialogRef === dialogRef) {
+        this.chargeDialogRef = undefined;
+      }
+    });
+    return dialogRef;
   }
 }

@@ -38,11 +38,12 @@ import {
   MatRowDef,
   MatRow
 } from '@angular/material/table';
+import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 /** rxjs Imports */
-import { EMPTY, of, Subject, Subscription } from 'rxjs';
-import { catchError, finalize, map, distinctUntilChanged, takeUntil, take } from 'rxjs/operators';
+import { EMPTY, from, of, Subject, Subscription } from 'rxjs';
+import { catchError, finalize, map, mergeMap, distinctUntilChanged, takeUntil, take } from 'rxjs/operators';
 
 /** Custom Components */
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -53,10 +54,17 @@ import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.componen
 /** Custom Services */
 import { TranslateService, _ as extract } from '@ngx-translate/core';
 import { OrganizationService } from 'app/organization/organization.service';
+import {
+  CatalogService,
+  ServiceCatalogService,
+  ServiceRequirement,
+  isKnownRequirementType
+} from 'app/organization/service-management/service-catalog.service';
 
 /** Custom Models */
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
 
 /** Custom Imports */
 import { OfficeDetailsSummary } from '../office-details-summary';
@@ -81,7 +89,15 @@ interface OfficeServiceData {
   serviceName?: string;
   serviceExternalId?: string;
   workingHours?: string;
+  /** Missing or `null` for a service that was typed in by hand. */
+  catalogServiceId?: number | null;
+  /** Whether this branch offers the service. Servers without a catalog do not send it. */
+  active?: boolean;
+  /** Whether the linked catalog service is active for the whole institution. */
+  catalogActive?: boolean | null;
 }
+
+const REQUIREMENT_REQUESTS_AT_ONCE = 4;
 
 @Component({
   selector: 'mifosx-office-services-tab',
@@ -101,6 +117,7 @@ interface OfficeServiceData {
     MatRowDef,
     MatRow,
     MatProgressSpinner,
+    MatSlideToggle,
     MatMenuModule
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -112,6 +129,7 @@ export class ServicesTabComponent implements OnInit {
   private summary = inject(OfficeDetailsSummary, { optional: true });
   private route = inject(ActivatedRoute);
   private organizationService = inject(OrganizationService);
+  private catalog = inject(ServiceCatalogService);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private changeDetectorRef = inject(ChangeDetectorRef);
@@ -119,6 +137,16 @@ export class ServicesTabComponent implements OnInit {
 
   private readonly officeChanged = new Subject<void>();
   private loadRequest?: Subscription;
+  private catalogRequest?: Subscription;
+  private requirementsRequest?: Subscription;
+
+  /** `unavailable` means the server has no catalog, so services are still typed in by hand. */
+  catalogState: 'loading' | 'ready' | 'unavailable' | 'forbidden' | 'error' = 'loading';
+  private catalogServices: CatalogService[] = [];
+  /** Requirements by catalog service ID; `null` when they could not be read. */
+  requirements: Record<number, ServiceRequirement[] | null> = {};
+  readonly expandedServices = new Set<string>();
+  readonly isKnownRequirementType = isKnownRequirementType;
 
   officeId: string;
   officeServices: OfficeServiceData[] = [];
@@ -157,7 +185,24 @@ export class ServicesTabComponent implements OnInit {
   private activeDialog?: MatDialogRef<any>;
 
   get canAddService(): boolean {
-    return this.canManage('CREATE_OFFICE');
+    return (
+      this.canManage('CREATE_OFFICE') &&
+      (this.catalogState === 'unavailable' || (this.catalogState === 'ready' && this.assignableServices.length > 0))
+    );
+  }
+
+  get canUpdateService(): boolean {
+    return this.canManage('UPDATE_OFFICE');
+  }
+
+  /** Active catalog services this branch does not have yet. */
+  get assignableServices(): CatalogService[] {
+    const assigned = new Set(this.officeServices.map((service) => service.catalogServiceId));
+    return this.catalogServices.filter((service) => service.active && !assigned.has(service.id));
+  }
+
+  isUnlinked(service: OfficeServiceData): boolean {
+    return this.catalogState !== 'unavailable' && service.catalogServiceId == null;
   }
   saveError = false;
   axisStart = 6 * 3600;
@@ -340,6 +385,7 @@ export class ServicesTabComponent implements OnInit {
         this.activeDialog = undefined;
         this.officeId = officeId;
         this.officeServices = [];
+        this.expandedServices.clear();
         this.isSaving = false;
         this.dialogOpen = false;
         this.saveError = false;
@@ -349,6 +395,63 @@ export class ServicesTabComponent implements OnInit {
         this.loadOfficeServices();
         if (!this.readOnly) this.loadOfficeSchedules();
       });
+    if (!this.readOnly) this.loadCatalog();
+  }
+
+  loadCatalog() {
+    this.catalogRequest?.unsubscribe();
+    // Only the server can tell a missing permission (403) from a server without a catalog (404).
+    this.catalogState = 'loading';
+    this.catalogRequest = this.catalog
+      .getServices()
+      .pipe(
+        finalize(() => this.changeDetectorRef.markForCheck()),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (services) => {
+          this.catalogServices = services;
+          this.catalogState = 'ready';
+          this.loadRequirements();
+        },
+        error: (error) => {
+          this.catalogState = error?.status === 404 ? 'unavailable' : error?.status === 403 ? 'forbidden' : 'error';
+        }
+      });
+  }
+
+  /** Reads the requirements of the linked services. Earlier ones stay on screen until the new ones arrive. */
+  private loadRequirements() {
+    if (this.catalogState !== 'ready') {
+      return;
+    }
+    this.requirementsRequest?.unsubscribe();
+    const linkedIds = new Set(
+      this.officeServices.map((service) => service.catalogServiceId).filter((id) => id != null)
+    );
+    this.requirementsRequest = from(linkedIds)
+      .pipe(
+        mergeMap(
+          (id) =>
+            this.catalog.getRequirements(id).pipe(
+              catchError(() => of(null)),
+              map((requirements) => ({ id, requirements }))
+            ),
+          REQUIREMENT_REQUESTS_AT_ONCE
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ id, requirements }) => {
+        this.requirements[id] = requirements;
+        this.changeDetectorRef.markForCheck();
+      });
+  }
+
+  toggleRequirements(service: OfficeServiceData) {
+    const id = this.getOfficeServiceId(service);
+    if (!this.expandedServices.delete(id)) {
+      this.expandedServices.add(id);
+    }
   }
 
   loadOfficeServices() {
@@ -396,11 +499,12 @@ export class ServicesTabComponent implements OnInit {
         if (!this.hasError && !this.isPluginUnavailable && Array.isArray(services)) {
           this.summary?.serviceCount.set(this.officeServices.length);
         }
+        this.loadRequirements();
       });
   }
 
   addService() {
-    if (!this.canManage('CREATE_OFFICE')) {
+    if (!this.canAddService) {
       return;
     }
 
@@ -409,7 +513,10 @@ export class ServicesTabComponent implements OnInit {
         this.translateService.instant('labels.buttons.Add') +
         ' ' +
         this.translateService.instant('labels.heading.Services'),
-      formfields: this.getServiceFormFields(),
+      formfields: this.catalogState === 'ready' ? [
+              this.catalogField(),
+              ...this.detailFields()
+            ] : this.getServiceFormFields(),
       layout: { addButtonText: this.translateService.instant('labels.buttons.Submit') }
     };
     this.dialogOpen = true;
@@ -451,7 +558,7 @@ export class ServicesTabComponent implements OnInit {
         this.translateService.instant('labels.buttons.Edit') +
         ' ' +
         this.translateService.instant('labels.heading.Services'),
-      formfields: this.getServiceFormFields(service),
+      formfields: service.catalogServiceId == null ? this.getServiceFormFields(service) : this.detailFields(service),
       layout: { addButtonText: this.translateService.instant('labels.buttons.Edit') }
     };
     this.dialogOpen = true;
@@ -480,6 +587,55 @@ export class ServicesTabComponent implements OnInit {
           );
         }
       });
+  }
+
+  /** Gives a service that was typed in by hand the name and requirements of a catalog service. */
+  linkService(service: OfficeServiceData) {
+    const officeServiceId = this.getOfficeServiceId(service);
+    if (!this.canUpdateService || !officeServiceId || !this.assignableServices.length) {
+      return;
+    }
+    this.dialogOpen = true;
+    const linkDialogRef = this.dialog.open(FormDialogComponent, {
+      data: {
+        title: `${this.translateService.instant('branchServices.linkToCatalog')}: ${service.serviceName ?? ''}`,
+        warning: this.translateService.instant('branchServices.linkHint'),
+        formfields: [this.catalogField()],
+        layout: { addButtonText: 'Submit' }
+      }
+    });
+    this.activeDialog = linkDialogRef;
+    linkDialogRef
+      .afterClosed()
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.dialogOpen = false;
+          this.activeDialog = undefined;
+          this.changeDetectorRef.markForCheck();
+        }),
+        takeUntil(this.officeChanged),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response: any) => {
+        if (response?.data) {
+          const { catalogServiceId } = response.data.value;
+          this.saveService(
+            this.organizationService.updateOfficeService(this.officeId, officeServiceId, { catalogServiceId })
+          );
+        }
+      });
+  }
+
+  setActive(service: OfficeServiceData, change: MatSlideToggleChange) {
+    // The switch shows what is saved, so it only moves once the reloaded service says so.
+    const active = change.checked;
+    change.source.checked = service.active;
+    const officeServiceId = this.getOfficeServiceId(service);
+    if (!this.canUpdateService || !officeServiceId) {
+      return;
+    }
+    this.saveService(this.organizationService.updateOfficeService(this.officeId, officeServiceId, { active }));
   }
 
   deleteService(service: OfficeServiceData) {
@@ -576,8 +732,18 @@ export class ServicesTabComponent implements OnInit {
       });
   }
 
-  private getServiceFormFields(service?: OfficeServiceData) {
-    const formfields: FormfieldBase[] = [
+  private catalogField(): FormfieldBase {
+    return new SelectBase({
+      controlName: 'catalogServiceId',
+      label: this.translateService.instant('branchServices.catalogService'),
+      options: { label: 'name', value: 'id', data: this.assignableServices },
+      required: true,
+      order: 1
+    });
+  }
+
+  private getServiceFormFields(service?: OfficeServiceData): FormfieldBase[] {
+    return [
       new InputBase({
         controlName: 'serviceName',
         label: this.translateService.instant('labels.inputs.Service Name'),
@@ -586,6 +752,12 @@ export class ServicesTabComponent implements OnInit {
         required: true,
         order: 1
       }),
+      ...this.detailFields(service)
+    ];
+  }
+
+  private detailFields(service?: OfficeServiceData): FormfieldBase[] {
+    return [
       new InputBase({
         controlName: 'serviceExternalId',
         label: this.translateService.instant('labels.inputs.External Id'),
@@ -601,12 +773,13 @@ export class ServicesTabComponent implements OnInit {
         order: 3
       })
     ];
-    return formfields;
   }
 
   private normalizeServiceData(serviceData: any) {
     return {
-      serviceName: serviceData.serviceName ?? '',
+      // A linked service takes its name from the catalog; sending one would replace it at this branch.
+      ...('serviceName' in serviceData ? { serviceName: serviceData.serviceName ?? '' } : {}),
+      ...('catalogServiceId' in serviceData ? { catalogServiceId: serviceData.catalogServiceId } : {}),
       serviceExternalId: serviceData.serviceExternalId ?? '',
       workingHours: serviceData.workingHours ?? ''
     };

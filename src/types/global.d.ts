@@ -13,23 +13,26 @@ interface Window {
     oauthAppId?: string;
     defaultLanguage?: string;
     supportedLanguages?: string;
-    preloadClients?: boolean;
+    preloadClients?: boolean | string;
+    preloadLoans?: boolean | string;
     defaultCharDelimiter?: string;
     displayBackEndInfo?: string;
     reportIssueUrl?: string;
     displayTenantSelector?: string;
+    /** Production mode - when true, shows minimal hero with only branding at bottom */
+    productionMode?: string | boolean;
+    enableGlobalDashboard?: string | boolean;
     waitTimeForNotifications?: number;
     waitTimeForCOBCatchUp?: number;
-    sessionIdleTimeout?: number;
+    sessionIdleTimeout?: number | string;
+    sessionIdleWarning?: number | string;
     mifosInterbankTransfersApiUrl?: string;
     mifosInterbankTransfersApiProvider?: string;
     mifosInterbankTransfersApiVersion?: string;
-    mifosInterbankTransfersEnabled?: boolean;
-    mifosRemittanceApiUrl?: string;
-    mifosRemittanceApiProvider?: string;
-    mifosRemittanceApiVersion?: string;
-    mifosRemittanceEnabled?: boolean;
-    mifosRemittanceApiKey?: string;
+    mifosInterbankTransfersEnabled?: string | boolean;
     minPasswordLength?: number;
+    enableExternalNationalIdSystem?: string | boolean;
+    externalNationalIdRegex?: string;
+    mifosRemittanceEnabled?: string | boolean;
   };
 }

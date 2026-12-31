@@ -105,17 +105,6 @@ export class SharesAccountViewComponent implements OnInit {
   setConditionalButtons() {
     const status = this.sharesAccountData.status.value;
     this.buttonConfig = new SharesButtonsConfiguration(status);
-    if (this.sharesAccountData.charges) {
-      const charges: any[] = this.sharesAccountData.charges;
-      charges.forEach((charge: any) => {
-        if (charge.name === 'Annual fee - INR') {
-          this.buttonConfig.addOption({
-            name: 'Apply Annual Fees',
-            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-          });
-        }
-      });
-    }
     if (status === 'Active') {
       const purchasedShares: any[] = this.sharesAccountData.purchasedShares;
       let sharesPendingForApproval = false;

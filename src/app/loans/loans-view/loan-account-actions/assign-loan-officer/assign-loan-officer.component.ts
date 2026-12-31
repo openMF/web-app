@@ -61,7 +61,7 @@ export class AssignLoanOfficerComponent extends LoanAccountActionsBaseComponent 
         Validators.required
       ],
       assignmentDate: [
-        new Date(),
+        this.settingsService.businessDate,
         Validators.required
       ]
     });
@@ -82,7 +82,7 @@ export class AssignLoanOfficerComponent extends LoanAccountActionsBaseComponent 
     };
     data.fromLoanOfficerId = this.dataObject.loanOfficerId || '';
     this.loanService.loanActionButtons(this.loanId, 'assignLoanOfficer', data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

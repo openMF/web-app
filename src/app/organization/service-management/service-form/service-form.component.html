@@ -1,0 +1,109 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container service-form">
+  <mat-card>
+    @switch (state()) {
+      @case ('loading') {
+        <mat-card-content class="message" role="status">
+          <mat-spinner diameter="40"></mat-spinner>
+          {{ 'serviceManagement.states.loadingService' | translate }}
+        </mat-card-content>
+      }
+      @case ('notFound') {
+        <mat-card-content>
+          <div class="message error" role="alert">
+            {{ 'serviceManagement.errors.notFound' | translate }}
+            <a mat-button routerLink="/organization/service-management">{{ 'labels.buttons.Back' | translate }}</a>
+          </div>
+        </mat-card-content>
+      }
+      @case ('error') {
+        <mat-card-content>
+          <div class="message error" role="alert">
+            {{ 'serviceManagement.errors.loadService' | translate }}
+            <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+          </div>
+        </mat-card-content>
+      }
+      @case ('ready') {
+        <form [formGroup]="form" (ngSubmit)="save()" [attr.inert]="saving() ? '' : null">
+          <mat-card-content>
+            <h2>{{ 'serviceManagement.' + (isEdit ? 'editTitle' : 'createTitle') | translate }}</h2>
+            <div class="fields">
+              <mat-form-field>
+                <mat-label>{{ 'serviceManagement.fields.code' | translate }}</mat-label>
+                <input matInput required maxlength="100" formControlName="code" />
+                <mat-hint>{{ 'serviceManagement.hints.code' | translate }}</mat-hint>
+                @if (form.controls.code.hasError('duplicate')) {
+                  <mat-error>{{ 'serviceManagement.errors.duplicate' | translate }}</mat-error>
+                } @else if (form.controls.code.hasError('immutable')) {
+                  <mat-error>{{ 'serviceManagement.hints.code' | translate }}</mat-error>
+                } @else {
+                  <mat-error>{{ 'serviceManagement.errors.required' | translate }}</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{ 'serviceManagement.fields.name' | translate }}</mat-label>
+                <input matInput required maxlength="255" formControlName="name" />
+                <mat-error>{{ 'serviceManagement.errors.required' | translate }}</mat-error>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{ 'serviceManagement.fields.category' | translate }}</mat-label>
+                <mat-select formControlName="categoryCvId">
+                  <mat-option [value]="null">{{ 'serviceManagement.fields.noCategory' | translate }}</mat-option>
+                  @for (category of categoryOptions(); track category.id) {
+                    <mat-option [value]="category.id">{{ category.name }}</mat-option>
+                  }
+                </mat-select>
+                @if (categories() === null) {
+                  <mat-hint>{{ 'serviceManagement.hints.categoriesUnavailable' | translate }}</mat-hint>
+                } @else if (!categories().length) {
+                  <mat-hint>{{ 'serviceManagement.hints.noCategories' | translate: { code: categoryCode } }}</mat-hint>
+                }
+              </mat-form-field>
+              <mat-form-field class="wide">
+                <mat-label>{{ 'serviceManagement.fields.description' | translate }}</mat-label>
+                <textarea matInput rows="2" formControlName="description"></textarea>
+              </mat-form-field>
+              <mat-form-field class="wide">
+                <mat-label>{{ 'serviceManagement.fields.customerInstructions' | translate }}</mat-label>
+                <textarea matInput rows="3" formControlName="customerInstructions"></textarea>
+                <mat-hint>{{ 'serviceManagement.hints.customerInstructions' | translate }}</mat-hint>
+              </mat-form-field>
+              <mat-checkbox class="wide" formControlName="active">
+                {{ 'serviceManagement.status.active' | translate }}
+              </mat-checkbox>
+            </div>
+
+            <mifosx-requirements-editor
+              [requirements]="requirements"
+              [documentTypes]="documentTypes()"
+              [canAdd]="canAddRequirement"
+              [canRemoveSaved]="canRemoveSavedRequirement"
+            ></mifosx-requirements-editor>
+
+            @if (notice(); as message) {
+              <div class="message error" role="alert">
+                {{ message.key | translate: message.params }} {{ message.detail }}
+              </div>
+            }
+          </mat-card-content>
+          <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+            <button type="button" mat-raised-button routerLink="/organization/service-management" [disabled]="saving()">
+              {{ 'labels.buttons.Cancel' | translate }}
+            </button>
+            <button type="submit" mat-raised-button color="primary" [disabled]="saving() || outcomeUnknown()">
+              {{ 'labels.buttons.Save' | translate }}
+            </button>
+          </mat-card-actions>
+        </form>
+      }
+    }
+  </mat-card>
+</div>

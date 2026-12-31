@@ -14,7 +14,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faDownload, faEye, faFile, faPlus, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 import { ClientsService } from 'app/clients/clients.service';
@@ -27,10 +27,17 @@ import { SettingsService } from 'app/settings/settings.service';
 import { DocumentPreviewService } from 'app/shared/services/document-preview.service';
 import { SpreadsheetPreviewService } from 'app/shared/services/spreadsheet-preview.service';
 import { SpreadsheetPreviewDialogComponent } from 'app/shared/documents/spreadsheet-preview-dialog/spreadsheet-preview-dialog.component';
+import { VideoPreviewDialogComponent } from 'app/shared/documents/video-preview-dialog/video-preview-dialog.component';
+import { captureVideoFrame } from 'app/shared/documents/video.utils';
 import { EntityDocumentsTabComponent } from './entity-documents-tab.component';
 
 jest.mock('app/core/utils/file-download.utils', () => ({
   downloadBlob: jest.fn()
+}));
+
+jest.mock('app/shared/documents/video.utils', () => ({
+  ...(jest.requireActual('app/shared/documents/video.utils') as object),
+  captureVideoFrame: jest.fn()
 }));
 
 /** Let a chain of awaited promises settle — whenStable() does not drain the parse's own chain. */
@@ -413,6 +420,89 @@ describe('EntityDocumentsTabComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.actions button[color="primary"]')).toBeTruthy();
+    });
+  });
+
+  describe('video documents', () => {
+    const frame = 'data:image/jpeg;base64,ZnJhbWU=';
+    const video = { id: 70, name: 'Liveness', fileName: 'liveness.webm', size: 1024 };
+
+    beforeEach(() => {
+      documentPreviewService.getPreviewType.mockReturnValue('video' as never);
+      documentPreviewService.isGalleryPreviewable.mockReturnValue(false);
+      documentPreviewService.resolvePreviewUrl.mockResolvedValue({ url: 'blob:liveness', type: 'video' } as never);
+      jest.mocked(captureVideoFrame).mockReset().mockResolvedValue(frame);
+    });
+
+    const render = async () => {
+      fixture.detectChanges();
+      await flushMicrotasks();
+      fixture.detectChanges();
+    };
+
+    it('shows a frame of the video on the card', async () => {
+      component.entityDocuments = [video];
+
+      await render();
+
+      expect(captureVideoFrame).toHaveBeenCalledWith('blob:liveness');
+      expect(fixture.nativeElement.querySelector('.thumb img').getAttribute('src')).toBe(frame);
+      expect(fixture.nativeElement.querySelector('.placeholder')).toBeNull();
+    });
+
+    it('keeps the icon, still clickable, when no frame can be taken', async () => {
+      jest.mocked(captureVideoFrame).mockRejectedValue(new Error('unknown codec'));
+      component.entityDocuments = [video];
+
+      await render();
+
+      expect(fixture.nativeElement.querySelector('.placeholder')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('.placeholder .hint')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.thumb').getAttribute('role')).toBe('button');
+    });
+
+    it.each([
+      200 * 1024 * 1024,
+      undefined
+    ])('does not download a video of %s bytes just for its card', async (size) => {
+      component.entityDocuments = [{ ...video, size }];
+
+      await render();
+
+      expect(documentPreviewService.resolvePreviewUrl).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { leaves: false, downloads: 1 },
+      { leaves: true, downloads: 0 }
+    ])('starts $downloads downloads when an upload ends (tab left: $leaves)', ({ leaves, downloads }) => {
+      const upload = new Subject<any>();
+      component.entityDocuments = [];
+      component.callbackUpload = () => upload;
+      const file = new File(['clip'], 'liveness.webm', { type: 'video/webm' });
+      dialog.open.mockReturnValue({ afterClosed: () => of({ fileName: 'Liveness', description: '', file }) } as any);
+      fixture.detectChanges();
+
+      component.uploadDocument();
+      if (leaves) {
+        fixture.destroy();
+      }
+      upload.next({ resourceId: 71 });
+
+      expect(component.entityDocuments).toHaveLength(1);
+      expect(documentPreviewService.resolvePreviewUrl).toHaveBeenCalledTimes(downloads);
+    });
+
+    it('opens the player dialog instead of the lightbox carousel', async () => {
+      component.entityDocuments = [video];
+
+      await component.openPreview(video);
+
+      expect(dialog.open).toHaveBeenCalledWith(
+        VideoPreviewDialogComponent,
+        expect.objectContaining({ data: expect.objectContaining({ name: 'liveness.webm' }) })
+      );
+      await expect((dialog.open.mock.calls[0][1] as any).data.url).resolves.toBe('blob:liveness');
     });
   });
 

@@ -1,0 +1,138 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  --aging-tone: #b71c1c;
+
+  display: block;
+  min-width: 0;
+}
+
+:host-context(.dark-theme) {
+  --aging-tone: #ff8a80;
+}
+
+.aging-track {
+  position: relative;
+  height: 64px;
+}
+
+.aging-grid,
+.aging-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.aging-grid {
+  width: 1px;
+  background-color: var(--ds-border);
+}
+
+.aging-marker {
+  z-index: 1;
+  width: 2px;
+  margin-inline-start: -1px;
+  background-color: var(--ds-text-1);
+  pointer-events: none;
+}
+
+.aging-segments {
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// The padding keeps a gap of 2px between neighbours.
+.aging-segment {
+  position: absolute;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 4px;
+  padding-inline: 1px;
+}
+
+// One hue that gets stronger with the days. The names below carry the identity.
+.aging-bar {
+  flex: none;
+  height: 16px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background-color: color-mix(
+    in srgb,
+    var(--aging-tone) calc(30% + var(--aging-severity, 0%) * 0.7),
+    var(--ds-surface)
+  );
+}
+
+// A range without an end runs off the timeline.
+.aging-open .aging-bar {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  mask-image: linear-gradient(to right, #000 60%, transparent);
+}
+
+:host-context([dir='rtl']) .aging-open .aging-bar {
+  mask-image: linear-gradient(to left, #000 60%, transparent);
+}
+
+.aging-gap .aging-bar {
+  box-sizing: border-box;
+  border: 1px dashed var(--ds-text-2);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--ds-text-2) 32%, transparent) 4px 5px
+  );
+}
+
+.aging-name,
+.aging-days {
+  overflow: hidden;
+  padding-inline: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aging-name {
+  color: var(--ds-text-1);
+  font-weight: 500;
+}
+
+.aging-days {
+  color: var(--ds-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.aging-gap .aging-name {
+  color: var(--ds-text-2);
+  font-style: italic;
+}
+
+.aging-axis {
+  position: relative;
+  height: 16px;
+}
+
+.aging-tick {
+  position: absolute;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  transform: translateX(-50%);
+}
+
+:host-context([dir='rtl']) .aging-tick {
+  transform: translateX(50%);
+}

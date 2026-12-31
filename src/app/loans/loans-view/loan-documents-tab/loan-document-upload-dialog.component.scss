@@ -42,6 +42,10 @@
   gap: 8px 16px;
 }
 
+mat-dialog-actions .mat-primary:not(:disabled) {
+  color: rgb(from var(--mat-button-filled-label-text-color) r g b / 100%);
+}
+
 @media (width <= 600px) {
   .metadata-fields {
     grid-template-columns: minmax(0, 1fr);

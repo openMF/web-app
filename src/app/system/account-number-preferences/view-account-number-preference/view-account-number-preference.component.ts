@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { SystemService } from '../../system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { TranslateService } from '@ngx-translate/core';
@@ -39,6 +40,7 @@ export class ViewAccountNumberPreferenceComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Account Number Preference Data */
   accountNumberPreferenceData: any;
@@ -70,10 +72,16 @@ export class ViewAccountNumberPreferenceComponent {
       }
     });
     deleteAccountNumberPreferenceDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.systemService.deleteAccountNumberPreference(this.accountNumberPreferenceData.id).subscribe(() => {
-          this.router.navigate(['/system/account-number-preferences']);
-        });
+      if (response?.delete) {
+        this.systemService
+          .deleteAccountNumberPreference(this.accountNumberPreferenceData.id)
+          .subscribe((deleteResponse: any) => {
+            // A held delete leaves the preference in place, so the page stays open.
+            if (this.pendingApproval.handle(deleteResponse)) {
+              return;
+            }
+            this.router.navigate(['/system/account-number-preferences']);
+          });
       }
     });
   }

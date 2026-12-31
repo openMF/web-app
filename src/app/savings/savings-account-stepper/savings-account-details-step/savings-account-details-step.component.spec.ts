@@ -8,6 +8,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { Subject } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -35,5 +36,52 @@ describe('SavingsAccountDetailsStepComponent', () => {
     expect(component.savingsAccountDetailsForm.value.submittedOnDate).toBe(businessDate);
     expect(component.maxDate).toBe(businessDate);
     expect(component.savingsAccountDetailsForm.controls.submittedOnDate.valid).toBe(true);
+  });
+
+  describe('when the product changes', () => {
+    let replies: Record<number, Subject<any>>;
+    let loadedProducts: number[];
+    let selectProduct: (productId: number) => void;
+
+    beforeEach(() => {
+      replies = { 1: new Subject(), 2: new Subject() };
+      loadedProducts = [];
+      TestBed.configureTestingModule({
+        providers: [
+          FormBuilder,
+          {
+            provide: SavingsService,
+            useValue: { getSavingsAccountTemplate: (_entityId: string, productId: number) => replies[productId] }
+          },
+          { provide: SettingsService, useValue: { businessDate } },
+          { provide: Dates, useValue: {} }
+        ]
+      });
+      const component = TestBed.runInInjectionContext(() => new SavingsAccountDetailsStepComponent());
+      component.savingsAccountTemplate = { clientId: 2, productOptions: [] };
+      component.savingsAccountProductTemplate.subscribe((template: any) =>
+        loadedProducts.push(template.savingsProductId)
+      );
+      component.ngOnInit();
+      selectProduct = (productId) => component.savingsAccountDetailsForm.controls.productId.setValue(productId);
+    });
+
+    it('ignores the late reply of a product that is no longer selected', () => {
+      selectProduct(2);
+      selectProduct(1);
+      replies[1].next({ savingsProductId: 1 });
+      replies[2].next({ savingsProductId: 2 });
+
+      expect(loadedProducts).toEqual([1]);
+    });
+
+    it('still loads the next product after one fails to load', () => {
+      selectProduct(1);
+      replies[1].error(new Error('Server error'));
+      selectProduct(2);
+      replies[2].next({ savingsProductId: 2 });
+
+      expect(loadedProducts).toEqual([2]);
+    });
   });
 });

@@ -110,7 +110,7 @@ export class CreditFilterDialogComponent {
       case 'amount':
         return { minAmount: value.minAmount, maxAmount: value.maxAmount, currencyCode: value.currencyCode };
       case 'location':
-        return { stateProvinceId: value.stateProvinceId, municipality: value.municipality };
+        return { stateProvinceId: value.stateProvinceId, municipality: value.municipality?.trim() ?? null };
     }
   }
 }

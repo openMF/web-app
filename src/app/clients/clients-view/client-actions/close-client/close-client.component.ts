@@ -103,8 +103,8 @@ export class CloseClientComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.clientsService.executeClientCommand(this.clientId, 'close', data).subscribe(() => {
-      this.notifier.notifyAndNavigate('clients.actions.close.success', this.route);
+    this.clientsService.executeClientCommand(this.clientId, 'close', data).subscribe((response) => {
+      this.notifier.notifyAndNavigate('clients.actions.close.success', this.route, response);
     });
   }
 }

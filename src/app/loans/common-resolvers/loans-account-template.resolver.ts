@@ -28,8 +28,13 @@ export class LoansAccountTemplateResolver {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const entityId = route.parent.parent.paramMap.get('clientId') || route.parent.parent.paramMap.get('groupId');
-    const isGroup = route.parent.parent.paramMap.get('groupId') ? true : false;
-    return this.loansService.getLoansAccountTemplateResource(entityId, isGroup);
+    const clientId = route.parent.parent.paramMap.get('clientId');
+    const groupId = route.parent.parent.paramMap.get('groupId');
+    // From a group, a member's client id in the query string asks for a JLG loan to that member.
+    const memberId = groupId ? route.queryParamMap.get('clientId') : null;
+    if (memberId) {
+      return this.loansService.getJlgLoansAccountTemplateResource(groupId, memberId);
+    }
+    return this.loansService.getLoansAccountTemplateResource(clientId || groupId, !clientId);
   }
 }

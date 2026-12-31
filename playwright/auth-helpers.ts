@@ -107,6 +107,10 @@ export async function authenticateRole(role: AuthRole, page: Page, browser: Brow
   );
   console.log(`[auth:${role.id}] seeded ${BEHAVIOR.serverStorageKey} = ${fineractUrl}`);
 
+  // Leave the sign-in's activity time out of the saved state, so each test's idle timeout counts
+  // from its own page load rather than from this setup.
+  await page.evaluate((storageKey) => localStorage.removeItem(storageKey), BEHAVIOR.lastActivityStorageKey);
+
   await page.context().storageState({ path: role.storageStateFile });
   console.log(`[auth:${role.id}] storageState saved to ${role.storageStateFile}`);
 

@@ -8,8 +8,10 @@
 
 <div class="layout-column">
   @if (required) {
-    <mat-form-field class="flex-100">
-      <mat-label>{{ 'labels.inputs.' + inputLabel | translate }}</mat-label>
+    <mat-form-field class="flex-100" [appearance]="appearance">
+      @if (inputLabel) {
+        <mat-label>{{ 'labels.inputs.' + inputLabel | translate }}</mat-label>
+      }
       <mat-select required [formControl]="inputFormControl">
         <mat-option>
           <ngx-mat-select-search
@@ -45,8 +47,10 @@
   }
 
   @if (!required) {
-    <mat-form-field class="flex-100">
-      <mat-label>{{ 'labels.inputs.' + inputLabel | translate }}</mat-label>
+    <mat-form-field class="flex-100" [appearance]="appearance">
+      @if (inputLabel) {
+        <mat-label>{{ 'labels.inputs.' + inputLabel | translate }}</mat-label>
+      }
       <mat-select [formControl]="inputFormControl">
         <mat-option>
           <ngx-mat-select-search

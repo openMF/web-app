@@ -6,43 +6,354 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.display-permissions {
-  padding-top: 15px;
+.tasks-page {
+  --tasks-accent: var(--brand-primary-500, #1074b9);
+  --tasks-changed: var(--mat-sys-tertiary, #b26a00);
+
+  padding-bottom: 24px;
 }
 
-span {
-  font-size: 1rem;
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .tasks-page {
+  --tasks-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --tasks-changed: #ffb74d;
 }
 
-mat-list-item {
-  cursor: pointer;
+.tasks {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  overflow: hidden;
 }
 
-.mat-list-base .mat-list-item .mat-list-item-content {
-  cursor: pointer;
+// ===== Heading =====
+.tasks-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px 8px;
 }
 
-.active {
-  background-color: #f2f2f2;
+.tasks-heading {
+  display: flex;
+  flex-direction: column;
 }
 
-.grouping-name {
-  padding: 0 10px;
+.tasks-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
 }
 
-.list-permission {
-  padding-left: 20px;
+.tasks-summary {
+  color: var(--ds-text-2);
+  font-size: 12px;
 }
 
-.permission-selected {
-  margin-top: 10px;
-  height: 40px;
+.tasks-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.inactive {
-  transition: all 0.2s ease-in-out;
+.tasks-changes {
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--tasks-changed) 16%, transparent);
+  color: var(--tasks-changed);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
 }
 
-.inactive:hover {
-  transform: scale(1.1);
+.tasks-progress {
+  height: 4px;
+  margin: 0 24px 16px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  overflow: hidden;
+}
+
+.tasks-progress-bar {
+  display: block;
+  height: 100%;
+  background-color: var(--tasks-accent);
+  transition: width 150ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.tasks-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 24px 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--tasks-accent) 8%, transparent);
+  color: var(--ds-text-2);
+
+  fa-icon {
+    color: var(--tasks-accent);
+  }
+
+  span {
+    flex: 1 1 240px;
+  }
+}
+
+.tasks-note-warning {
+  background-color: var(--ds-alert-bg);
+
+  fa-icon {
+    color: var(--ds-alert);
+  }
+}
+
+// ===== Search, filter and bulk actions =====
+.tasks-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-button-toggle-height: 40px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--ds-border);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.tasks-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+  margin: 0;
+}
+
+.tasks-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.tasks-filter-count {
+  margin-inline-start: 8px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--tasks-changed) 16%, transparent);
+  color: var(--tasks-changed);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.tasks-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-inline-start: auto;
+}
+
+.tasks-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--ds-border);
+}
+
+// ===== Tree =====
+// The name takes the remaining width; Needs approval keeps a fixed column.
+.tasks-columns,
+.tasks-row {
+  display: flex;
+  align-items: center;
+  padding: 0 24px 0 16px;
+}
+
+.tasks-columns > :first-child,
+.tasks-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tasks-columns > :not(:first-child),
+.tasks-cell {
+  flex: none;
+  width: 128px;
+  text-align: center;
+}
+
+.tasks-columns {
+  min-height: 40px;
+  border-bottom: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+
+  span:first-child {
+    padding-inline-start: 40px;
+  }
+}
+
+.tasks-column-heading {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.tasks-viewport {
+  height: clamp(320px, 60vh, 640px);
+}
+
+.tasks-row {
+  --tasks-row-background: transparent;
+
+  position: relative;
+  height: 48px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--tasks-row-background);
+  transition: background-color 150ms ease;
+
+  &:hover {
+    --tasks-row-background: color-mix(in srgb, var(--tasks-accent) 6%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.tasks-editing .tasks-row.tasks-row-changed {
+  box-shadow: inset 4px 0 0 var(--tasks-changed);
+}
+
+// A guide line runs down from each open group, so it is clear which tasks are under it.
+.tasks-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--tasks-accent);
+}
+
+.tasks-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tasks-toggle {
+  --mat-icon-button-state-layer-size: 32px;
+  --mdc-icon-button-state-layer-size: 32px;
+
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-text-2);
+}
+
+.tasks-toggle-spacer {
+  flex: none;
+  width: 32px;
+}
+
+.tasks-icon {
+  flex: none;
+  color: var(--tasks-accent);
+}
+
+.tasks-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasks-row-parent .tasks-label {
+  font-weight: 500;
+}
+
+.tasks-code {
+  overflow: hidden;
+  color: var(--ds-text-3);
+  font-family: var(--ds-font-mono, monospace);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasks-count {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.tasks-count-any {
+  background-color: color-mix(in srgb, var(--tasks-accent) 14%, transparent);
+  color: var(--tasks-accent);
+}
+
+.tasks-changed-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--tasks-changed);
+}
+
+.tasks-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.tasks-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (width <= 599px) {
+  .tasks-header,
+  .tasks-toolbar {
+    padding-inline: 16px;
+  }
+
+  .tasks-note {
+    margin-inline: 16px;
+  }
+
+  .tasks-columns,
+  .tasks-row {
+    padding-inline-end: 8px;
+  }
+
+  .tasks-columns > :not(:first-child),
+  .tasks-cell {
+    width: 96px;
+  }
+
+  .tasks-code {
+    display: none;
+  }
 }

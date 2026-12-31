@@ -6,13 +6,21 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { finalize } from 'rxjs/operators';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
 import { ExternalAssetOwnerService } from 'app/loans/services/external-asset-owner.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
 import { rangeValidator } from 'app/shared/validators/percentage.validator';
+import {
+  ASSET_TRANSFER_PERMISSIONS,
+  AssetTransferCommand,
+  AssetTransferState,
+  BUY_BACK_LOAN_ACTION,
+  SELL_LOAN_ACTION
+} from 'app/loans/models/external-asset-owner.model';
 
 @Component({
   selector: 'mifosx-asset-transfer-loan',
@@ -27,11 +35,11 @@ export class AssetTransferLoanComponent extends LoanAccountActionsBaseComponent 
   private formBuilder = inject(UntypedFormBuilder);
   private externalAssetOwnerService = inject(ExternalAssetOwnerService);
   private dateUtils = inject(Dates);
+  private changeDetector = inject(ChangeDetectorRef);
 
-  BUYBACK_COMMAND = 'buyback';
-  SALE_COMMAND = 'sale';
-
-  command: string;
+  /** Command to send, or null when Fineract does not accept this action for the loan now. */
+  command: AssetTransferCommand | null = null;
+  isSubmitting = false;
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
@@ -39,24 +47,68 @@ export class AssetTransferLoanComponent extends LoanAccountActionsBaseComponent 
   /** Sell Loan Form */
   saleLoanForm!: UntypedFormGroup;
 
-  constructor() {
-    super();
-    const actionName = this.route.snapshot.params['action'];
-    this.command = actionName === 'Sell Loan' ? this.SALE_COMMAND : this.BUYBACK_COMMAND;
-  }
-
   /**
    * Creates the Sell Loan form
    * and initialize with the required values
    */
   ngOnInit() {
+    this.command = this.commandOf(this.route.snapshot.params['action'], this.dataObject);
     this.minDate = this.settingsService.businessDate;
     this.maxDate = this.settingsService.maxAllowedDate;
     this.createSaleLoanForm();
   }
 
   isBuyBack(): boolean {
-    return this.command === this.BUYBACK_COMMAND;
+    return this.command === 'buyback';
+  }
+
+  isIntermediarySale(): boolean {
+    return this.command === 'intermediarySale';
+  }
+
+  /** Permission Fineract checks for the command. */
+  get permission(): string {
+    return this.command ? ASSET_TRANSFER_PERMISSIONS[this.command] : '';
+  }
+
+  /** Explains what the sale does when the loan is sold through an intermediary. */
+  get saleHint(): string | null {
+    if (this.isIntermediarySale()) {
+      return 'assetOwner.hints.intermediarySale';
+    }
+    return this.command === 'sale' && this.transferState?.delayedSettlement ? 'assetOwner.hints.investorSale' : null;
+  }
+
+  /** Explains why the action can not be done now. */
+  get unavailableHint(): string {
+    if (this.transferState?.transfersIncomplete) {
+      return 'assetOwner.hints.transfersIncomplete';
+    }
+    return this.transferState?.delayedSettlement === null
+      ? 'assetOwner.hints.settlementUnknown'
+      : 'assetOwner.hints.notAvailable';
+  }
+
+  private get transferState(): AssetTransferState | undefined {
+    return this.dataObject;
+  }
+
+  /**
+   * The menu always offers Sell Loan. For a loan that settles through an intermediary the first
+   * sale has to go to the intermediary, so Sell Loan opens that sale instead of a refused one.
+   */
+  private commandOf(action: string, state?: AssetTransferState): AssetTransferCommand | null {
+    const accepted = state?.commands ?? [];
+    let candidates: AssetTransferCommand[] = ['intermediarySale'];
+    if (action === BUY_BACK_LOAN_ACTION) {
+      candidates = ['buyback'];
+    } else if (action === SELL_LOAN_ACTION) {
+      candidates = [
+        'sale',
+        'intermediarySale'
+      ];
+    }
+    return candidates.find((candidate) => accepted.includes(candidate)) ?? null;
   }
 
   /**
@@ -89,6 +141,10 @@ export class AssetTransferLoanComponent extends LoanAccountActionsBaseComponent 
   }
 
   submit() {
+    if (!this.command || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
     const saleLoanFormData = this.saleLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -103,8 +159,14 @@ export class AssetTransferLoanComponent extends LoanAccountActionsBaseComponent 
     };
     this.externalAssetOwnerService
       .executeExternalAssetOwnerLoanCommand(this.loanId, data, this.command)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+          this.changeDetector.markForCheck();
+        })
+      )
       .subscribe((response: any) => {
-        this.gotoLoanView('external-asset-owner');
+        this.gotoLoanView('external-asset-owner', response);
       });
   }
 }

@@ -77,7 +77,8 @@
 }
 
 .alert {
-  background-color: #e8f4fd;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--ds-surface));
+  color: var(--ds-text-1);
   padding: 8px 16px;
   font-size: 0.875rem;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
@@ -88,7 +89,18 @@
   margin: 16px 0;
 
   &.error {
-    background-color: #fdecea;
+    background-color: var(--ds-alert-bg);
+
+    .alert-check {
+      color: var(--ds-alert);
+    }
+  }
+
+  &.load-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
 
   .message {
@@ -100,7 +112,7 @@
   }
 
   .alert-check {
-    color: #359ff4;
+    color: var(--md-sys-color-primary);
     width: 1.4rem;
     height: 1.4rem;
     font-size: 1.4rem;

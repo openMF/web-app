@@ -1,0 +1,353 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section
+  class="receipt-panel"
+  [attr.aria-labelledby]="'receipt-heading-' + identifier"
+  [attr.aria-busy]="state() === 'loading'"
+  data-testid="receipt-panel"
+>
+  @switch (state()) {
+    @case ('loading') {
+      <div class="receipt-panel-state" role="status">
+        <mat-spinner diameter="24"></mat-spinner><span>{{ 'depositReceipt.loading' | translate }}</span>
+      </div>
+    }
+    @case ('ready') {
+      <div class="receipt-brand"><img src="assets/images/MifosX_logo.png" alt="Mifos X" /><strong>Mifos X</strong></div>
+      <header class="receipt-panel-header">
+        <div>
+          <h3 [id]="'receipt-heading-' + identifier">
+            {{ (session() ? 'depositReceipts.sessionTitle' : 'depositReceipts.depositTitle') | translate }}
+          </h3>
+          <p class="receipt-number" data-testid="receipt-number">{{ identifier }}</p>
+        </div>
+        <strong class="receipt-amount"
+          >{{ headlineAmount }} <span>{{ currency }}</span></strong
+        >
+      </header>
+      @if (reprinted()) {
+        <p class="receipt-copy" data-testid="receipt-reprint">
+          <strong>{{ 'depositReceipts.copy' | translate }}</strong> · {{ 'depositReceipts.reprintNotice' | translate }}
+        </p>
+      }
+      @if (pendingCollection) {
+        <p class="receipt-notice receipt-notice-pending" role="status" data-testid="receipt-pending">
+          <mat-icon aria-hidden="true">schedule</mat-icon>{{ 'depositChecks.collectionNotice' | translate }}
+        </p>
+      }
+
+      @if (deposit(); as receipt) {
+        <p class="receipt-outcome" [attr.data-outcome]="outcome" data-testid="receipt-outcome">
+          {{ depositStatusLabels[receipt.status] | translate }} · {{ receiptOutcomeLabels[outcome!] | translate }}
+        </p>
+        @if (outcome === 'unconfirmed') {
+          <p class="receipt-notice receipt-notice-warning" role="status">
+            {{ 'depositReceipts.unconfirmedNotice' | translate }}
+          </p>
+        }
+        @if (receipt.failureMessage) {
+          <p class="receipt-notice receipt-notice-error" role="status">{{ receipt.failureMessage }}</p>
+        }
+        <dl class="receipt-grid">
+          <div>
+            <dt>{{ 'depositReceipts.customer' | translate }}</dt>
+            <dd>{{ receipt.customerName || receipt.clientId }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.account' | translate }}</dt>
+            <dd>
+              {{ receipt.savingsAccountNo || receipt.savingsAccountId }} · {{ receipt.savingsProductName || '—' }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.method' | translate }}</dt>
+            <dd>{{ (receipt.fundingType === 'CHECK' ? 'labels.inputs.Check' : 'labels.inputs.Cash') | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.amount' | translate }}</dt>
+            <dd>{{ money(receipt.amount) }} {{ receipt.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.resultingBalance' | translate }}</dt>
+            <dd>
+              {{ creditedBalance ?? ('depositReceipts.balanceNotCredited' | translate) }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.nativeReference' | translate }}</dt>
+            <dd>{{ receipt.savingsTransactionId || ('depositReceipts.noNative' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.operator' | translate }}</dt>
+            <dd>{{ receipt.operatorName || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.teller' | translate }}</dt>
+            <dd>{{ receipt.officeName || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.recordedAt' | translate }}</dt>
+            <dd>{{ instant(receipt.createdOnUtc) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.completedAt' | translate }}</dt>
+            <dd>{{ instant(receipt.completedOnUtc) }}</dd>
+          </div>
+        </dl>
+        @if (receipt.checks?.length) {
+          <table class="receipt-table" data-testid="receipt-checks">
+            <caption>
+              {{
+                'depositReceipts.checks' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'depositChecks.fields.checkType' | translate }}</th>
+                <th scope="col">{{ 'depositChecks.fields.bank' | translate }}</th>
+                <th scope="col">{{ 'depositChecks.fields.checkNumber' | translate }}</th>
+                <th scope="col" class="numeric">{{ 'depositChecks.fields.amount' | translate }}</th>
+                <th scope="col">{{ 'depositChecks.fields.clearingStatus' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (check of receipt.checks; track $index) {
+                <tr>
+                  <td>{{ check.checkType }}</td>
+                  <td>{{ check.bank }}</td>
+                  <td>{{ check.checkNumber }}</td>
+                  <td class="numeric">{{ money(check.amount) }}</td>
+                  <td>
+                    {{ clearingLabels[check.clearingStatus] | translate }}
+                    @if (check.clearingAuthorizedByUsername) {
+                      <small>{{
+                        'depositReceipts.authorizedBy' | translate: { user: check.clearingAuthorizedByUsername }
+                      }}</small>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (receipt.denominations?.length) {
+          <table class="receipt-table">
+            <caption>
+              {{
+                'depositReceipts.denominations' | translate
+              }}
+            </caption>
+            <tbody>
+              @for (line of receipt.denominations; track line.denominationId) {
+                <tr>
+                  <td>{{ line.quantity }} × {{ money(line.value) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+
+      @if (session(); as receipt) {
+        <p class="receipt-outcome" [attr.data-status]="receipt.receiptStatus" data-testid="receipt-outcome">
+          {{ sessionStatusLabels[receipt.receiptStatus] | translate }}
+          @if (receipt.partial) {
+            · {{ 'depositReceipts.partial' | translate }}
+          }
+        </p>
+        <dl class="receipt-grid">
+          <div>
+            <dt>{{ 'depositReceipts.customer' | translate }}</dt>
+            <dd>{{ receipt.customer.displayName }} · {{ receipt.customer.accountNo }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.teller' | translate }}</dt>
+            <dd>
+              {{ receipt.cashier.cashierName }} · {{ receipt.cashier.tellerName }} · {{ receipt.operatorUsername }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.businessDate' | translate }}</dt>
+            <dd>{{ receipt.businessDate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.completedAt' | translate }}</dt>
+            <dd>{{ instant(receipt.completedOnUtc) }}</dd>
+          </div>
+        </dl>
+        <h4>{{ 'depositReceipts.cashSection' | translate }}</h4>
+        <dl class="receipt-grid" data-testid="receipt-cash">
+          <div>
+            <dt>{{ 'depositReceipts.initialCash' | translate }}</dt>
+            <dd>{{ money(receipt.summary.initialTender) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.additionalCash' | translate }}</dt>
+            <dd>{{ money(receipt.summary.additionalTender) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.cashReceived' | translate }}</dt>
+            <dd>{{ money(receipt.summary.totalCashReceived) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.cashDeposits' | translate }}</dt>
+            <dd>{{ money(receipt.summary.cashDeposits) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.changeReturned' | translate }}</dt>
+            <dd>{{ money(receipt.summary.changeReturned) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'depositReceipts.remainingCash' | translate }}</dt>
+            <dd>{{ money(receipt.summary.remainingCash) }}</dd>
+          </div>
+        </dl>
+        <h4>{{ 'depositReceipts.checkSection' | translate }}</h4>
+        <dl class="receipt-grid" data-testid="receipt-check-totals">
+          <div>
+            <dt>{{ 'depositReceipts.postedChecks' | translate }}</dt>
+            <dd>{{ money(receipt.summary.postedCheckDeposits) }}</dd>
+          </div>
+          <div class="receipt-pending-figure">
+            <dt>{{ 'depositReceipts.pendingChecks' | translate }}</dt>
+            <dd>{{ money(receipt.summary.pendingCheckDeposits) }}</dd>
+          </div>
+          <div class="receipt-total-figure">
+            <dt>{{ 'depositReceipts.postedTotal' | translate }}</dt>
+            <dd data-testid="receipt-posted-total">{{ postedTotal }}</dd>
+          </div>
+        </dl>
+        <p class="receipt-footnote">{{ 'depositReceipts.postedTotalHint' | translate }}</p>
+        @for (group of [sessionLines, pendingLines]; track $index; let pending = $index) {
+          @if (group.length) {
+            <table class="receipt-table" [attr.data-testid]="pending ? 'receipt-pending-lines' : 'receipt-lines'">
+              <caption>
+                {{
+                  (pending ? 'depositReceipts.pendingLines' : 'depositReceipts.depositLines') | translate
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'depositReceipts.account' | translate }}</th>
+                  <th scope="col">{{ 'depositReceipts.method' | translate }}</th>
+                  <th scope="col" class="numeric">{{ 'depositReceipts.amount' | translate }}</th>
+                  <th scope="col">{{ 'depositReceipts.status' | translate }}</th>
+                  <th scope="col">{{ 'depositReceipts.receiptNumber' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of group; track line.operationId) {
+                  <tr>
+                    <td>{{ line.deposit?.savingsAccountNo || '—' }}</td>
+                    <td>
+                      @if (line.deposit) {
+                        {{
+                          (line.deposit.fundingType === 'CHECK' ? 'labels.inputs.Check' : 'labels.inputs.Cash')
+                            | translate
+                        }}
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="numeric">{{ line.deposit ? money(line.deposit.amount) : '—' }}</td>
+                    <td>{{ lineLabel(line.lineStatus) | translate }}</td>
+                    <td>{{ line.deposit?.receiptNumber || line.operationId }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+        @if (receipt.change; as change) {
+          <table class="receipt-table">
+            <caption>
+              {{
+                'depositReceipts.changeReturned' | translate
+              }}
+              ·
+              {{
+                change.confirmedByUsername
+              }}
+            </caption>
+            <tbody>
+              @for (line of change.denominations; track line.denominationId) {
+                <tr>
+                  <td>{{ line.quantity }} × {{ money(line.value) }}</td>
+                  <td class="numeric">{{ money(line.lineTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        <h4>{{ 'depositReceipts.reconciliation' | translate }}</h4>
+        <dl class="receipt-grid" data-testid="receipt-reconciliation">
+          <div>
+            <dt>{{ 'depositReceipts.reconciliation' | translate }}</dt>
+            <dd>
+              {{
+                (receipt.reconciliationStatus === 'RECONCILED'
+                  ? 'depositReceipts.reconciled'
+                  : 'depositReceipts.reconciliationRequired'
+                ) | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'multiDeposit.inflows' | translate }}</dt>
+            <dd>{{ money(receipt.summary.physicalInflows) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'multiDeposit.outflows' | translate }}</dt>
+            <dd>{{ money(receipt.summary.physicalOutflows) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'multiDeposit.nativeCash' | translate }}</dt>
+            <dd>{{ money(receipt.summary.nativeCashierInflows) }}</dd>
+          </div>
+        </dl>
+        @for (blocker of receipt.blockers; track $index) {
+          <p class="receipt-notice receipt-notice-error" role="status">{{ blocker.message }}</p>
+        }
+      }
+
+      <div class="receipt-panel-actions">
+        <button mat-flat-button type="button" color="primary" (click)="print()" [disabled]="exporting()">
+          <mat-icon>print</mat-icon>{{ 'labels.buttons.Print Receipt' | translate }}
+        </button>
+        <button mat-stroked-button type="button" color="primary" (click)="download()" [disabled]="exporting()">
+          @if (exporting()) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            <mat-icon>download</mat-icon>
+          }
+          {{ 'depositReceipt.downloadPdf' | translate }}
+        </button>
+        <button mat-stroked-button type="button" (click)="reprint()" [disabled]="exporting()" data-testid="reprint">
+          <mat-icon>replay</mat-icon>{{ 'depositReceipts.reprint' | translate }}
+        </button>
+      </div>
+      @if (exportFailed()) {
+        <p class="receipt-notice receipt-notice-error receipt-panel-state" role="alert">
+          {{ 'depositReceipt.pdfFailed' | translate }}
+        </p>
+      }
+      <p class="receipt-footnote receipt-panel-state">{{ 'depositReceipts.printerNotice' | translate }}</p>
+    }
+    @default {
+      <div class="receipt-panel-state receipt-notice receipt-notice-error" role="alert">
+        <span>{{ stateMessages[$any(state())] | translate }}</span>
+        @if (state() !== 'denied') {
+          <button mat-button type="button" color="primary" (click)="load()">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        }
+      </div>
+    }
+  }
+</section>

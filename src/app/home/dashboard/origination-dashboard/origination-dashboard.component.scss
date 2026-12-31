@@ -16,23 +16,27 @@
   --origination-ink: var(--mat-app-text-color, #252b33);
   --origination-primary: var(--md-sys-color-primary, #1074b9);
   --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
-  --origination-muted: color-mix(in srgb, var(--origination-ink) 72%, var(--origination-surface));
+  --origination-muted: color-mix(in srgb, var(--origination-ink) 78%, var(--origination-surface));
   --origination-success: #2e7d32;
-  --origination-pending: #b26a00;
+  --origination-pending: #a06000;
   --origination-danger: #c62828;
   --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
 }
 
 :host-context(.dark-theme) {
-  --origination-primary: var(--brand-primary-100, #5ba2ec);
+  --origination-primary: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 64%, #fff);
   --origination-success: #81c784;
   --origination-pending: #ffb74d;
-  --origination-danger: #ef9a9a;
+  --origination-danger: #f2a6a6;
 }
 
 .origination-dashboard {
   padding: 24px 0;
   color: var(--origination-ink);
+}
+
+.standalone-page {
+  padding-inline: 16px;
 }
 
 h2 {
@@ -118,14 +122,20 @@ mat-card-content {
 }
 
 .scope-note mat-icon,
+/* The theme's primary is too faint for a label on a dark card or on a focused button. */
+:host .mat-mdc-outlined-button.mat-primary {
+  --mat-button-outlined-label-text-color: color-mix(in srgb, var(--origination-primary) 88%, var(--origination-ink));
+}
+
 .scope-bar mat-icon {
   color: var(--origination-primary);
 }
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  margin-bottom: 16px;
 }
 
 .kpi-card {
@@ -173,12 +183,13 @@ mat-card-content {
 
 .detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   gap: 16px;
 }
 
 .legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 16px;
   font-size: 0.875rem;
@@ -220,13 +231,19 @@ mat-card-content {
   font-weight: 500;
 }
 
+/* The red table is a work queue, not the population: say so under its heading. */
+.table-scope {
+  display: block;
+  margin-top: 8px;
+}
+
 .counts {
   font-size: 0.875rem;
   font-weight: 400;
 }
 
 .bar-track {
-  position: relative;
+  display: flex;
   height: 16px;
   margin: 8px 0 4px;
   border-radius: 8px;
@@ -235,17 +252,32 @@ mat-card-content {
 }
 
 .bar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 8px;
+  flex-shrink: 0;
 }
 
-.prospects {
+.normal {
   background: var(--origination-primary);
 }
 
+.orange {
+  background: var(--origination-pending);
+}
+
+/* Older servers report one stalled count with orange and red combined, so it must not read as orange. */
 .stalled {
+  background: repeating-linear-gradient(135deg, var(--origination-pending) 0 4px, var(--origination-danger) 4px 8px);
+}
+
+.red {
   background: var(--origination-danger);
+}
+
+.unknown {
+  background: var(--origination-neutral);
+}
+
+.red-aging {
+  color: var(--origination-danger);
 }
 
 .events-only {
@@ -273,7 +305,7 @@ mat-card-content {
 
 table {
   width: 100%;
-  min-width: 720px;
+  min-width: 600px;
 }
 
 .days {
@@ -305,6 +337,12 @@ table {
   --status-color: var(--origination-danger);
 }
 
+@media (width >= 1600px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (width <= 1279px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -331,4 +369,21 @@ table {
   mat-card-content {
     padding: 16px;
   }
+}
+
+.score-counts {
+  display: grid;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.score-counts div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.score-counts dd {
+  margin: 0;
+  font-weight: 600;
 }

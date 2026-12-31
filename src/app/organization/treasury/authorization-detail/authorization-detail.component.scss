@@ -1,0 +1,192 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../shared/treasury';
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel {
+  @include treasury.panel;
+
+  gap: 16px;
+}
+
+header {
+  @include treasury.heading;
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+.amount {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  @include treasury.message;
+}
+
+.progress {
+  height: 4px;
+}
+
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0;
+
+  dt {
+    margin-bottom: 4px;
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.facts {
+  @include treasury.facts;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.reasons {
+  margin: 0;
+}
+
+.hash {
+  font-family: monospace;
+  font-size: 0.8125rem;
+}
+
+.note,
+.lead {
+  margin: 0;
+}
+
+.secondary {
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+.decisions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.approve:not(:disabled) {
+  color: var(--ds-action-on-fill);
+  background: var(--ds-action-approve);
+}
+
+.reject:not(:disabled) {
+  color: var(--ds-action-on-fill);
+  background: var(--ds-action-reject);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, calc((100% - 16px) * 2 / 3)) minmax(0, calc((100% - 16px) / 3));
+  gap: 16px;
+
+  @media (width <= 960px) {
+    grid-template-columns: minmax(0, 100%);
+  }
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
+
+  strong {
+    margin-inline-start: auto;
+  }
+}
+
+.signatures,
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding-inline-start: 24px;
+
+  li > span,
+  li > strong,
+  li > q {
+    display: block;
+  }
+}
+
+.history li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+q {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-style: italic;
+}
+
+.limits {
+  @include treasury.table(800px);
+}
+
+.lines {
+  @include treasury.table(880px);
+}
+
+.empty {
+  @include treasury.empty;
+}
+
+mat-paginator {
+  background: transparent;
+}

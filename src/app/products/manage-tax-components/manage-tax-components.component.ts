@@ -7,110 +7,98 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-/** rxjs Imports */
-import { of } from 'rxjs';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { DateFormatPipe } from '../../pipes/date-format.pipe';
-import { FormatNumberPipe } from '../../pipes/format-number.pipe';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat, dateTime } from 'app/shared/list-page/list-page-format';
+import { ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { ProductsService } from '../products.service';
+
+interface GlAccount {
+  glCode: string;
+  name: string;
+}
+
+/** A tax component, as Fineract returns it. The debit side is optional. */
+interface TaxComponent extends ListItem {
+  name: string;
+  percentage: number;
+  startDate: number[];
+  debitAccountType?: { value: string };
+  debitAccount?: GlAccount;
+  creditAccountType?: { value: string };
+  creditAccount?: GlAccount;
+}
 
 /**
  * Manage Tax Components component.
  */
 @Component({
   selector: 'mifosx-manage-tax-components',
-  templateUrl: './manage-tax-components.component.html',
-  styleUrls: ['./manage-tax-components.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-    DateFormatPipe,
-    FormatNumberPipe
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ManageTaxComponentsComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class ManageTaxComponentsComponent {
+  private productsService = inject(ProductsService);
+  private format = inject(ListPageFormat);
 
-  /** Tax Components data. */
-  taxComponentData: any;
-  /** Columns to be displayed in tax component table. */
-  displayedColumns: string[] = [
-    'name',
-    'percentage',
-    'startDate',
-    'glAccount'
-  ];
-  /** Data source for tax component table. */
-  dataSource: MatTableDataSource<any>;
+  readonly config: ListPageConfig<TaxComponent> = {
+    title: 'labels.heading.Manage Tax Components',
+    icon: 'percent',
+    load: () => this.productsService.getTaxComponents(),
+    create: { label: 'labels.buttons.Create Tax Component', permission: 'CREATE_TAXCOMPONENT' },
+    editPermission: 'UPDATE_TAXCOMPONENT',
+    columns: [
+      { id: 'name', label: 'labels.inputs.Name', value: (taxComponent) => taxComponent.name },
+      {
+        id: 'percentage',
+        label: 'labels.inputs.Percentage',
+        value: (taxComponent) => this.format.percent(taxComponent.percentage),
+        sortBy: (taxComponent) => Number(taxComponent.percentage)
+      },
+      {
+        id: 'startDate',
+        label: 'labels.inputs.Start Date',
+        value: (taxComponent) => this.format.date(taxComponent.startDate),
+        sortBy: (taxComponent) => dateTime(taxComponent.startDate)
+      },
+      {
+        id: 'glAccount',
+        label: 'labels.inputs.Account',
+        value: (taxComponent) => this.account(taxComponent.creditAccount),
+        hideWithDetails: true
+      }
+    ],
+    details: (taxComponent) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Percentage', value: this.format.percent(taxComponent.percentage) },
+          { label: 'labels.inputs.Start Date', value: this.format.date(taxComponent.startDate) }
+        ]
+      },
+      {
+        title: 'labels.heading.Accounting',
+        items: [
+          { label: 'labels.inputs.Debit Account Type', value: this.accountType(taxComponent.debitAccountType) },
+          { label: 'labels.inputs.Debit Account', value: this.account(taxComponent.debitAccount) },
+          { label: 'labels.inputs.Credit Account Type', value: this.accountType(taxComponent.creditAccountType) },
+          { label: 'labels.inputs.Credit Account', value: this.account(taxComponent.creditAccount) }
+        ]
+      }
+    ]
+  };
 
-  /** Paginator for tax component table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for tax component table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the tax component data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { taxComponents: any }) => {
-      this.taxComponentData = data.taxComponents;
-    });
+  private account(account?: GlAccount): string {
+    return account ? `(${account.glCode}) ${account.name}` : '';
   }
 
-  /**
-   * Filters data in tax component table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the tax component table.
-   */
-  ngOnInit() {
-    this.setTaxComponents();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for tax component table.
-   */
-  setTaxComponents() {
-    this.dataSource = new MatTableDataSource(this.taxComponentData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  /** Name of an account type, which Fineract returns as "accountType.liability". */
+  private accountType(type?: { value: string }): string {
+    const name = type?.value?.split('.')[1];
+    return name ? this.format.translate(`labels.inputs.accounting.${name.toUpperCase()}`) : '';
   }
 }

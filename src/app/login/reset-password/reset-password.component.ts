@@ -54,6 +54,8 @@ export class ResetPasswordComponent implements OnInit {
   passwordInputType: string;
   /** True if loading. */
   loading = false;
+  /** Minimum password length shown in the password rules message. */
+  minPasswordLength = this.passwordsUtility.minPasswordLength;
 
   /**
    * Creates reset password form.
@@ -63,6 +65,13 @@ export class ResetPasswordComponent implements OnInit {
   ngOnInit() {
     this.createResetPasswordForm();
     this.passwordInputType = 'password';
+  }
+
+  /**
+   * Toggles the visibility of the password input field.
+   */
+  togglePasswordVisibility() {
+    this.passwordInputType = this.passwordInputType === 'password' ? 'text' : 'password';
   }
 
   /**

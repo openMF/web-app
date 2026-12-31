@@ -6,71 +6,219 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="layout-row align-end gap-2px responsive-column container m-b-20">
-  <div #buttonEdit class="in-block">
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="editTask(); backupCheckValues()"
-      *mifosxHasPermission="'UPDATE_PERMISSION'"
-    >
-      <fa-icon icon="edit" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Edit' | translate }}
-    </button>
-  </div>
-</div>
-
-<div class="container">
-  <mat-card>
-    <ng-container>
-      <div class="layout-row">
-        <div #mcTable class="layout-column flex-30">
-          <mat-list>
-            @for (grouping of groupings; track grouping) {
-              <mat-list-item
-                [ngClass]="selectedItem === grouping ? 'active' : 'inactive'"
-                (click)="showPermissions(grouping)"
-              >
-                <span class="grouping-name">
-                  {{ formatName(grouping) }}
-                </span>
-              </mat-list-item>
-            }
-          </mat-list>
-        </div>
-
-        <mat-divider [vertical]="true"></mat-divider>
-        <div class="list-permission layout-column flex-70">
-          <form [formGroup]="formGroup" (submit)="submit()">
-            <div formArrayName="roster">
-              @for (permission of permissions.permissions; track permission; let i = $index) {
-                <div class="display-permissions">
-                  <div [formGroupName]="i">
-                    <mat-checkbox name="cp" id="{{ permission.code }}" formControlName="selected">
-                      {{ permissionName(permission.code) }}
-                    </mat-checkbox>
-                  </div>
-                </div>
-              }
-            </div>
-          </form>
-        </div>
+<div class="container tasks-page">
+  <div class="tasks mat-elevation-z2" [class.tasks-editing]="editing">
+    <div class="tasks-header">
+      <div class="tasks-heading">
+        <h3 class="tasks-title">{{ 'labels.heading.Configure Maker Checker Tasks' | translate }}</h3>
+        <span class="tasks-summary" aria-live="polite">
+          {{
+            'labels.text.Maker checker tasks need approval of total'
+              | translate: { selected: (selected.size | number), total: (totalCount | number) }
+          }}
+        </span>
       </div>
-    </ng-container>
 
-    @if (!isDisabled) {
-      <div class="layout-row layout-align-center gap-5px layout-xs-column">
-        <mat-card-actions>
-          <button type="button" mat-raised-button (click)="cancel(); restoreCheckboxes()">
+      <div #buttonEdit class="tasks-header-actions">
+        @if (editing) {
+          @if (changedCount) {
+            <span class="tasks-changes" aria-live="polite">
+              {{ 'labels.text.Unsaved task changes' | translate: { count: changedCount } }}
+            </span>
+          }
+          <button mat-button type="button" (click)="cancelEditing()" [disabled]="saving">
             {{ 'labels.buttons.Cancel' | translate }}
           </button>
-          <button mat-raised-button color="primary" (click)="submit()" *mifosxHasPermission="'UPDATE_PERMISSION'">
-            {{ 'labels.buttons.Submit' | translate }}
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="saveTasks()"
+            [disabled]="!changedCount || saving"
+          >
+            <fa-icon icon="save" class="m-r-8"></fa-icon>
+            {{ 'labels.buttons.Save' | translate }}
           </button>
-        </mat-card-actions>
+        } @else {
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="startEditing()"
+            *mifosxHasPermission="'UPDATE_PERMISSION'"
+          >
+            <fa-icon icon="edit" class="m-r-8"></fa-icon>
+            {{ 'labels.buttons.Edit Tasks' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="tasks-progress" aria-hidden="true">
+      <span class="tasks-progress-bar" [style.width.%]="selectedPercent"></span>
+    </div>
+
+    @if (makerCheckerEnabled === false) {
+      <div class="tasks-note tasks-note-warning" role="status">
+        <fa-icon icon="exclamation-triangle"></fa-icon>
+        <span>{{ 'labels.text.Maker checker is turned off' | translate }}</span>
+        <button mat-button color="primary" type="button" [routerLink]="['/system', 'configurations']">
+          {{ 'labels.inputs.Global Configurations' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="tasks-note">
+        <fa-icon icon="info-circle"></fa-icon>
+        <span>{{ 'labels.text.Maker-Checker principle requires every tasks' | translate }}</span>
       </div>
     }
-  </mat-card>
+
+    <!-- Search, filter and bulk actions -->
+    <div class="tasks-toolbar">
+      <mat-form-field class="tasks-search" appearance="outline" subscriptSizing="dynamic">
+        <fa-icon matPrefix icon="search" class="tasks-search-icon"></fa-icon>
+        <input
+          matInput
+          type="search"
+          [formControl]="searchControl"
+          [placeholder]="'labels.inputs.Search by task name or code' | translate"
+          [attr.aria-label]="'labels.inputs.Search by task name or code' | translate"
+        />
+      </mat-form-field>
+
+      <mat-button-toggle-group
+        class="tasks-filter"
+        [formControl]="statusFilter"
+        hideSingleSelectionIndicator
+        [attr.aria-label]="'labels.inputs.Status' | translate"
+      >
+        <mat-button-toggle value="all">{{ 'labels.inputs.All' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="selected">{{ 'labels.inputs.Needs approval' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="notSelected">{{ 'labels.inputs.No approval needed' | translate }}</mat-button-toggle>
+        @if (editing) {
+          <mat-button-toggle value="changed">
+            {{ 'labels.inputs.Changed tasks' | translate }}
+            @if (changedCount) {
+              <span class="tasks-filter-count">{{ changedCount }}</span>
+            }
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+
+      <div class="tasks-toolbar-actions">
+        @if (editing) {
+          <button
+            mat-button
+            color="primary"
+            type="button"
+            [disabled]="!rows.length || allMatchingSelected || saving"
+            (click)="selectAllMatching()"
+          >
+            {{ 'labels.buttons.Select All' | translate }}
+          </button>
+          <button mat-button type="button" [disabled]="!someMatchingSelected || saving" (click)="clearMatching()">
+            {{ 'labels.buttons.Clear' | translate }}
+          </button>
+          <span class="tasks-divider"></span>
+        }
+        <button mat-button type="button" (click)="expandAll()">
+          {{ 'labels.buttons.Expand All' | translate }}
+        </button>
+        <button mat-button type="button" (click)="collapseAll()">
+          {{ 'labels.buttons.Collapse All' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Task tree -->
+    <div #mcTable>
+      <div class="tasks-columns">
+        <span>{{ 'labels.inputs.Task' | translate }}</span>
+        <span
+          class="tasks-column-heading"
+          [matTooltip]="'labels.text.Needs approval hint' | translate"
+          matTooltipPosition="above"
+          tabindex="0"
+        >
+          {{ 'labels.inputs.Needs approval' | translate }}
+        </span>
+      </div>
+
+      @if (rows.length) {
+        <cdk-virtual-scroll-viewport class="tasks-viewport" itemSize="48" minBufferPx="480" maxBufferPx="960">
+          <div
+            *cdkVirtualFor="let row of rows; trackBy: trackRow"
+            class="tasks-row"
+            [class.tasks-row-parent]="row.type !== 'task'"
+            [class.tasks-row-changed]="row.changed"
+          >
+            @for (guide of row.guides; track guide) {
+              <span class="tasks-guide" [style.inset-inline-start.px]="32 + guide * 32"></span>
+            }
+
+            <div class="tasks-name" [style.padding-inline-start.px]="row.level * 32">
+              @if (row.expandable) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="tasks-toggle"
+                  [attr.aria-expanded]="row.expanded"
+                  [attr.aria-label]="
+                    ((row.expanded ? 'labels.buttons.Collapse' : 'labels.buttons.Expand') | translate) + ' ' + row.label
+                  "
+                  (click)="toggleRow(row)"
+                >
+                  <fa-icon
+                    class="mat-icon-rtl-mirror"
+                    [icon]="row.expanded ? 'chevron-down' : 'chevron-right'"
+                    size="xs"
+                  ></fa-icon>
+                </button>
+              } @else {
+                <span class="tasks-toggle-spacer"></span>
+              }
+
+              @if (row.type === 'group') {
+                <fa-icon [icon]="row.expanded ? 'folder-open' : 'folder'" class="tasks-icon"></fa-icon>
+              }
+              <span class="tasks-label" [title]="row.label">{{ row.label }}</span>
+              @if (row.code) {
+                <span class="tasks-code" [title]="row.code">{{ row.code }}</span>
+              }
+              @if (row.type !== 'task') {
+                <span class="tasks-count" [class.tasks-count-any]="row.enabled > 0">
+                  {{ row.enabled }} / {{ row.total }}
+                </span>
+              }
+              @if (row.changed && editing) {
+                <span class="tasks-changed-dot" [title]="'labels.inputs.Changed tasks' | translate"></span>
+              }
+            </div>
+
+            <div class="tasks-cell">
+              <mat-checkbox
+                [checked]="row.checked"
+                [indeterminate]="row.partlySelected"
+                [disabled]="!editing || saving"
+                [aria-label]="
+                  ('labels.inputs.Needs approval' | translate) +
+                  ': ' +
+                  row.label +
+                  (row.code ? ' (' + row.code + ')' : '')
+                "
+                (change)="toggleTasks(row)"
+              ></mat-checkbox>
+            </div>
+          </div>
+        </cdk-virtual-scroll-viewport>
+      } @else {
+        <div class="tasks-empty">
+          <fa-icon icon="search" size="2x"></fa-icon>
+          <p>{{ 'labels.text.No tasks found' | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
 </div>
 
 <ng-template #templateButtonEdit let-popover="popover">

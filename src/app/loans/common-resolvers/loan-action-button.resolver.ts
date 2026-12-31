@@ -11,14 +11,28 @@ import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { LoansService } from '../loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { ProductsService } from 'app/products/products.service';
+import {
+  MODIFY_APPROVED_AMOUNT_ACTION,
+  MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION,
+  LoanApprovedAmountHistory
+} from '../models/loan-approved-amount.model';
+import { ClientsService } from 'app/clients/clients.service';
+import { AdvanceRefundData, REFUND_ADVANCE_PAYMENT_ACTION } from '../models/loan-advance-refund.model';
+import {
+  BUY_BACK_LOAN_ACTION,
+  SELL_LOAN_ACTION,
+  SELL_TO_INTERMEDIARY_ACTION
+} from '../models/external-asset-owner.model';
+import { ExternalAssetOwnerService } from '../services/external-asset-owner.service';
+import { ModifyLoanAmountData } from '../loans-view/loan-account-actions/modify-loan-amount/modify-loan-amount.component';
 
 /**
  * Loans notes data resolver.
@@ -29,6 +43,8 @@ export class LoanActionButtonResolver {
   private organizationService = inject(OrganizationService);
   private loanProductService = inject(LoanProductService);
   private productService = inject(ProductsService);
+  private clientsService = inject(ClientsService);
+  private externalAssetOwnerService = inject(ExternalAssetOwnerService);
 
   /**
    * Returns the Loans Notes Data.
@@ -37,6 +53,8 @@ export class LoanActionButtonResolver {
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     const loanId = route.paramMap.get('loanId') || route.parent.paramMap.get('loanId');
     const loanActionButton = route.paramMap.get('action');
+    // A reload or a direct link starts on this page, so the product type has to come from the URL.
+    this.loanProductService.initialize(route.queryParamMap.get('productType'));
     if (loanActionButton === 'Assign Loan Officer' || loanActionButton === 'Change Loan Officer') {
       return this.loansService.getLoanTemplate(loanId);
     } else if (loanActionButton === 'Make Repayment') {
@@ -118,6 +136,12 @@ export class LoanActionButtonResolver {
     } else if (loanActionButton === 'Add Interest Pause') {
       // Loaded here, not from the navigation state, so the page also works after a reload.
       return this.loansService.getLoanAccountDetails(loanId);
+    } else if (
+      loanActionButton === SELL_LOAN_ACTION ||
+      loanActionButton === SELL_TO_INTERMEDIARY_ACTION ||
+      loanActionButton === BUY_BACK_LOAN_ACTION
+    ) {
+      return this.externalAssetOwnerService.retrieveTransferState(loanId);
     } else if (loanActionButton === 'Attach Loan Originator') {
       return this.organizationService.getLoanOriginators();
     } else if (loanActionButton === 'Discount Fee') {
@@ -126,8 +150,61 @@ export class LoanActionButtonResolver {
       return this.productService.getWorkingCapitalBreachTemplate();
     } else if (loanActionButton === 'Update Breach') {
       return this.productService.getWorkingCapitalBreachTemplate();
+    } else if (
+      loanActionButton === MODIFY_APPROVED_AMOUNT_ACTION ||
+      loanActionButton === MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION
+    ) {
+      return this.getModifyLoanAmountData(loanId);
+    } else if (loanActionButton === REFUND_ADVANCE_PAYMENT_ACTION) {
+      // The refund exists only on /loans, and a loan of the other type can share the id.
+      return this.loanProductService.isWorkingCapital
+        ? of<AdvanceRefundData>({ loan: null, savingsAccounts: [] })
+        : this.getAdvanceRefundData(loanId);
     } else {
       return undefined;
     }
+  }
+
+  /**
+   * Loads the loan with its transactions and the savings accounts of its client. A group loan has
+   * no client, and an account list that cannot be read is `null`, so the page can still refund cash.
+   * @param loanId Loan Id.
+   */
+  private getAdvanceRefundData(loanId: string): Observable<AdvanceRefundData> {
+    return this.loansService.getLoanAccountAssociationDetails(loanId).pipe(
+      switchMap((loan: any) =>
+        (loan?.clientId != null
+          ? this.clientsService.getClientAccountData(String(loan.clientId)).pipe(
+              map((accounts: any) => accounts?.savingsAccounts ?? []),
+              catchError(() => of(null))
+            )
+          : of([])
+        ).pipe(map((savingsAccounts) => ({ loan, savingsAccounts })))
+      )
+    );
+  }
+
+  /**
+   * Loads the loan with its tranches, the over-applied settings of its product and the history of
+   * its approved amount. The product and the history are optional: without the product the applied
+   * amount is the upper limit and `productUnavailable` is set, so the page can say the limits could
+   * not be loaded; without the history the page says it could not be loaded.
+   * @param loanId Loan Id.
+   */
+  private getModifyLoanAmountData(loanId: string): Observable<ModifyLoanAmountData> {
+    return this.loansService.getLoanAccountAssociationDetails(loanId).pipe(
+      switchMap((loan: any) =>
+        forkJoin({
+          product: loan?.loanProductId
+            ? this.productService
+                .getLoanProduct('loanproducts', String(loan.loanProductId))
+                .pipe(catchError(() => of(null)))
+            : of(null),
+          history: this.loansService
+            .getLoanApprovedAmountHistory(loanId)
+            .pipe(catchError(() => of(null as LoanApprovedAmountHistory[] | null)))
+        }).pipe(map(({ product, history }) => ({ loan, product, productUnavailable: product == null, history })))
+      )
+    );
   }
 }

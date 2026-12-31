@@ -67,7 +67,7 @@ export class UndoDisbursalComponent extends LoanAccountActionsBaseComponent impl
     }
 
     request$.subscribe({
-      next: () => this.gotoLoanDefaultView(),
+      next: (response) => this.gotoLoanDefaultView(response),
       error: () => {
         this.note.setErrors({ submitFailed: true });
       }

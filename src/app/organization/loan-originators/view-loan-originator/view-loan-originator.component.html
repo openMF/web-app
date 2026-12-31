@@ -38,7 +38,7 @@
         </div>
 
         <div class="flex-50">
-          {{ loanOriginatorData.status }}
+          {{ loanOriginatorData.status ? ('tooltips.' + loanOriginatorData.status | translate) : '' }}
         </div>
 
         <div class="flex-50 mat-body-strong">

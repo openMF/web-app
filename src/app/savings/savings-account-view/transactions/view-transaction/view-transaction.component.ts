@@ -24,6 +24,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { StatusLookupPipe } from 'app/pipes/status-lookup.pipe';
+import { StatusLabelPipe } from 'app/pipes/status-label.pipe';
 import { SavingsButtonsConfiguration } from '../../savings-buttons.config';
 
 interface TransactionDatatable {
@@ -57,7 +58,8 @@ interface TransactionDatatable {
     MatTabNavPanel,
     RouterOutlet,
     CurrencyPipe,
-    StatusLookupPipe
+    StatusLookupPipe,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -13,9 +13,14 @@ import { UntypedFormGroup, ValidatorFn, ValidationErrors } from '@angular/forms'
 export const oneOfTheFieldsIsRequiredValidator: ValidatorFn = (
   accountingRuleForm: UntypedFormGroup
 ): ValidationErrors | null => {
-  const accountToDebit = accountingRuleForm.controls.accountToDebit.value;
-  const debitTags = accountingRuleForm.controls.debitTags.value;
-  const accountToCredit = accountingRuleForm.controls.accountToCredit.value;
-  const creditTags = accountingRuleForm.controls.creditTags.value;
-  return (accountToDebit || debitTags) && (accountToCredit || creditTags) ? null : { error: true };
+  const hasSelection = (value: unknown): boolean => (Array.isArray(value) ? value.length > 0 : Boolean(value));
+
+  const accountToDebit = accountingRuleForm.controls.accountToDebit?.value;
+  const debitTags = accountingRuleForm.controls.debitTags?.value;
+  const accountToCredit = accountingRuleForm.controls.accountToCredit?.value;
+  const creditTags = accountingRuleForm.controls.creditTags?.value;
+  return (hasSelection(accountToDebit) || hasSelection(debitTags)) &&
+    (hasSelection(accountToCredit) || hasSelection(creditTags))
+    ? null
+    : { error: true };
 };

@@ -15,7 +15,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { EditEmployeeComponent } from './edit-employee.component';
 
-describe('EditEmployeeComponent - mobile number validation', () => {
+describe('EditEmployeeComponent - mobile number', () => {
   function createComponent(mobileNo: string = '1234567890'): EditEmployeeComponent {
     const employee = {
       id: 1,
@@ -137,13 +137,71 @@ describe('EditEmployeeComponent - mobile number validation', () => {
       expect(component.editEmployeeForm.controls.mobileNo.hasError('pattern')).toBe(false);
     });
 
-    it('accepts an empty mobile number (optional field)', () => {
-      const component = createComponent();
+    it('accepts an empty mobile number when none was saved (optional field)', () => {
+      const component = createComponent('');
 
       component.editEmployeeForm.patchValue({ mobileNo: '' });
 
       expect(component.editEmployeeForm.controls.mobileNo.valid).toBe(true);
       expect(component.editEmployeeForm.controls.mobileNo.hasError('pattern')).toBe(false);
+    });
+  });
+
+  describe('when a number was saved', () => {
+    it('does not accept an empty mobile number', () => {
+      const component = createComponent('1234567890');
+
+      component.editEmployeeForm.patchValue({ mobileNo: '' });
+
+      expect(component.editEmployeeForm.controls.mobileNo.hasError('required')).toBe(true);
+      expect(component.editEmployeeForm.valid).toBe(false);
+    });
+
+    it('does not accept only spaces', () => {
+      const component = createComponent('1234567890');
+
+      component.editEmployeeForm.patchValue({ mobileNo: '   ' });
+
+      expect(component.editEmployeeForm.controls.mobileNo.hasError('pattern')).toBe(true);
+      expect(component.editEmployeeForm.valid).toBe(false);
+    });
+  });
+
+  describe('submit', () => {
+    /**
+     * Submits the form.
+     * @returns The employee data sent to the server.
+     */
+    function submitForm(component: EditEmployeeComponent): any {
+      component.submit();
+      return (TestBed.inject(OrganizationService).updateEmployee as jest.Mock).mock.calls[0][1];
+    }
+
+    it.each([
+      '',
+      '   '
+    ])('leaves out "%s" when no number was saved', (mobileNo) => {
+      const component = createComponent('');
+
+      component.editEmployeeForm.patchValue({ mobileNo });
+
+      expect(submitForm(component)).not.toHaveProperty('mobileNo');
+    });
+
+    it('sends a number that is filled in', () => {
+      const component = createComponent('');
+
+      component.editEmployeeForm.patchValue({ mobileNo: '+1234567890' });
+
+      expect(submitForm(component).mobileNo).toBe('+1234567890');
+    });
+
+    it('sends the new number when a saved one is changed', () => {
+      const component = createComponent('1234567890');
+
+      component.editEmployeeForm.patchValue({ mobileNo: '+1234567890' });
+
+      expect(submitForm(component).mobileNo).toBe('+1234567890');
     });
   });
 });

@@ -8,12 +8,12 @@
 
 <div class="container m-b-20 layout-row layout-lt-md-column align-end gap-2percent">
   <span *mifosxHasPermission="'CREATE_GLACCOUNT'">
-    @if (glAccount.usage.value === 'HEADER') {
+    @if (glAccount?.usage?.value === 'HEADER') {
       <button
         mat-raised-button
         color="primary"
         [routerLink]="['/accounting/chart-of-accounts/gl-accounts/create']"
-        [queryParams]="{ parent: glAccount.id, accountType: glAccount.type.id }"
+        [queryParams]="{ parent: glAccount.id, accountType: glAccount?.type?.id }"
       >
         <fa-icon icon="plus" class="m-r-10"></fa-icon>
         {{ 'labels.buttons.Subledger Account' | translate }}
@@ -81,10 +81,10 @@
           </div>
         }
 
-        @if (glAccount.tagId.id) {
+        @if (glAccount?.tagId?.id) {
           <div class="content-row">
             <div class="label">{{ 'labels.inputs.Tag' | translate }}</div>
-            <div class="value">{{ glAccount.tagId.name }}</div>
+            <div class="value">{{ glAccount.tagId?.name }}</div>
           </div>
         }
 

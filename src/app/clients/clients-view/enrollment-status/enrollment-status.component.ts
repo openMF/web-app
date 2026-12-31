@@ -6,23 +6,182 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { DOCUMENT, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { ActivatedRoute } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DateFormatPipe } from '@pipes/date-format.pipe';
+import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
+import {
+  catchError,
+  distinctUntilChanged,
+  exhaustMap,
+  fromEvent,
+  interval,
+  map,
+  of,
+  startWith,
+  switchMap,
+  timeout
+} from 'rxjs';
 
-import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import type {
+  EnrollmentCrmState,
+  EnrollmentDashboard,
+  EnrollmentDashboardAging,
+  EnrollmentDashboardStage,
+  EnrollmentDashboardStageName,
+  EnrollmentDecision
+} from 'app/tasks/enrollment-dashboard.models';
+import { TasksService } from 'app/tasks/tasks.service';
 
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { Aging, EnrollmentCase, EnrollmentStage, TasksService } from 'app/tasks/tasks.service';
+const REFRESH_INTERVAL_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 25_000;
 
-type EnrollmentStageGroupId = 'registration' | 'kyc' | 'compliance' | 'activation';
+function extract(key: string): string {
+  return key;
+}
 
-interface EnrollmentStageGroup {
-  id: EnrollmentStageGroupId;
+const STAGES: {
+  name: EnrollmentDashboardStageName;
+  id: string;
   label: string;
-  stages: EnrollmentStage[];
+  secondary?: string;
+}[] = [
+  {
+    name: 'COMMERCIAL_REGISTRATION',
+    id: 'registration',
+    label: extract('enrollmentStatus.stages.registration'),
+    secondary: extract('enrollmentStatus.stages.onboarding')
+  },
+  { name: 'BIOMETRICS_KYC', id: 'kyc', label: extract('enrollmentStatus.stages.kyc') },
+  {
+    name: 'COMPLIANCE',
+    id: 'compliance',
+    label: extract('enrollmentStatus.stages.compliance'),
+    secondary: extract('enrollmentStatus.stages.documentValidation')
+  },
+  { name: 'ACTIVATION', id: 'activation', label: extract('enrollmentStatus.stages.activation') }
+];
+
+const NOT_AVAILABLE = extract('enrollmentStatus.notAvailable');
+const UNAVAILABLE = extract('enrollmentStatus.messages.unavailable');
+
+const CRM_STATUS_LABELS: Record<EnrollmentCrmState, string> = {
+  NEW: extract('enrollmentStatus.crmStatuses.NEW'),
+  DATA_COLLECTED: extract('enrollmentStatus.crmStatuses.DATA_COLLECTED'),
+  IDENTIFICATION_AND_TAX_DOCUMENTS: extract('enrollmentStatus.crmStatuses.IDENTIFICATION_AND_TAX_DOCUMENTS'),
+  UNDER_VERIFICATION: extract('enrollmentStatus.crmStatuses.UNDER_VERIFICATION'),
+  ACTION_REQUIRED: extract('enrollmentStatus.crmStatuses.ACTION_REQUIRED'),
+  VERIFIED: extract('enrollmentStatus.crmStatuses.VERIFIED'),
+  HUMAN_REVIEW: extract('enrollmentStatus.crmStatuses.HUMAN_REVIEW'),
+  COMPLIANCE_REVIEW: extract('enrollmentStatus.crmStatuses.COMPLIANCE_REVIEW'),
+  WON: extract('enrollmentStatus.crmStatuses.WON'),
+  LOST: extract('enrollmentStatus.crmStatuses.LOST'),
+  UNKNOWN: NOT_AVAILABLE
+};
+
+const KYC_LEVEL_LABELS: Record<NonNullable<EnrollmentDashboardStage['kycLevel']>, string> = {
+  1: extract('enrollmentStatus.stages.kycLevel1'),
+  2: extract('enrollmentStatus.stages.kycLevel2'),
+  3: extract('enrollmentStatus.stages.kycLevel3')
+};
+
+const AGING_INDICATORS: Record<
+  EnrollmentDashboardAging['trafficLight'],
+  { color: string; label: string; icon: string } | null
+> = {
+  NONE: null,
+  UNKNOWN: null,
+  YELLOW: { color: 'yellow', label: extract('enrollmentStatus.statuses.PENDING'), icon: 'schedule' },
+  ORANGE: { color: 'orange', label: extract('enrollmentStatus.traffic.needsAttention'), icon: 'warning_amber' },
+  RED: { color: 'red', label: extract('enrollmentStatus.traffic.overdue'), icon: 'error_outline' }
+};
+
+const SOURCE_NOTICES: Record<EnrollmentDashboard['sourceStatus'], string | null> = {
+  AVAILABLE: null,
+  MISSING: extract('enrollmentStatus.messages.missing'),
+  STALE: extract('enrollmentStatus.messages.stale'),
+  UNAVAILABLE
+};
+
+interface DashboardView {
+  kind: 'dashboard';
+  notice: string | null;
+  observedAt: string | null;
+  activeClientId: number | null;
+  stages: ReturnType<typeof stageView>[];
+  decisions: EnrollmentDecision[] | null;
+}
+
+type EnrollmentView =
+  DashboardView | { kind: 'loading' } | { kind: 'empty' | 'unavailable' | 'error'; message: string };
+
+const LOADING_VIEW = { kind: 'loading' } as const;
+
+function stageView(definition: (typeof STAGES)[number], dashboard: EnrollmentDashboard | null, active: boolean) {
+  const data = dashboard?.stages?.find((stage) => stage.name === definition.name);
+  const current = dashboard?.currentStage === definition.name;
+  const crmState = current ? dashboard.crmState : null;
+  const complete = definition.name === 'ACTIVATION' ? active : data?.status === 'COMPLETED';
+  const inProgress = data?.status === 'IN_PROGRESS';
+  const actionRequired = crmState === 'ACTION_REQUIRED';
+  const aging = data?.aging?.source === 'TWENTY_CRM_TIMELINE' && data.aging.days != null ? data.aging : null;
+  const indicator = !complete && inProgress && aging ? AGING_INDICATORS[aging.trafficLight] : null;
+
+  return {
+    ...definition,
+    data,
+    current,
+    actionRequired,
+    activationPending: crmState === 'WON' && !active,
+    kycLevelLabel: data?.kycLevel ? KYC_LEVEL_LABELS[data.kycLevel] : null,
+    days: aging?.days ?? null,
+    indicator,
+    statusLabel:
+      (crmState && CRM_STATUS_LABELS[crmState]) ||
+      (complete
+        ? extract('enrollmentStatus.statuses.COMPLETED')
+        : inProgress
+          ? extract('enrollmentStatus.statuses.IN_PROGRESS')
+          : NOT_AVAILABLE),
+    markerColor: complete
+      ? 'completed'
+      : indicator?.color || (actionRequired ? 'orange' : inProgress ? 'current' : 'unknown'),
+    markerIcon:
+      (complete && 'check') ||
+      indicator?.icon ||
+      (actionRequired ? 'warning_amber' : inProgress ? 'schedule' : 'remove')
+  };
+}
+
+function dashboardView(dashboard: EnrollmentDashboard | null | undefined, clientId: string): DashboardView {
+  const available = dashboard?.sourceStatus === 'AVAILABLE' ? dashboard : null;
+  const active =
+    available?.crmState === 'WON' &&
+    available.status === 'COMPLETED' &&
+    available.mifosClientActive === true &&
+    available.mifosClientId != null &&
+    String(available.mifosClientId) === clientId;
+
+  return {
+    kind: 'dashboard',
+    notice: available
+      ? available.status === 'LOST'
+        ? CRM_STATUS_LABELS.LOST
+        : !available.crmState || available.crmState === 'UNKNOWN'
+          ? UNAVAILABLE
+          : null
+      : ((dashboard && SOURCE_NOTICES[dashboard.sourceStatus]) ?? UNAVAILABLE),
+    observedAt: dashboard?.sourceStatus === 'STALE' ? dashboard.sourceObservedAt : null,
+    activeClientId: active ? available.mifosClientId : null,
+    stages: STAGES.map((stage) => stageView(stage, available, active)),
+    decisions: available?.humanDecisions ?? null
+  };
 }
 
 @Component({
@@ -30,325 +189,82 @@ interface EnrollmentStageGroup {
   templateUrl: './enrollment-status.component.html',
   styleUrls: ['./enrollment-status.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS,
+    DecimalPipe,
+    DateFormatPipe,
+    DatetimeFormatPipe,
+    MatCard,
+    MatCardContent,
     MatIcon,
-    MatProgressSpinner
+    MatProgressSpinner,
+    TranslatePipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EnrollmentStatusComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private tasksService = inject(TasksService);
-  private changeDetectorRef = inject(ChangeDetectorRef);
-  private destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly tasksService = inject(TasksService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
-  clientId = '';
-  enrollmentCase: EnrollmentCase | null = null;
-  loading = true;
-  loadError = '';
-
-  readonly groupDefinitions: Pick<EnrollmentStageGroup, 'id' | 'label'>[] = [
-    { id: 'registration', label: 'enrollmentStatus.stages.registration' },
-    { id: 'kyc', label: 'enrollmentStatus.stages.kyc' },
-    { id: 'compliance', label: 'enrollmentStatus.stages.compliance' },
-    { id: 'activation', label: 'enrollmentStatus.stages.activation' }
-  ];
-
-  private readonly knownStatuses = new Set([
-    'ACTIVE',
-    'APPROVED',
-    'BLOCKED',
-    'CLOSED',
-    'COMPLETED',
-    'CURRENT',
-    'FAILED',
-    'IN_PROGRESS',
-    'NOT_STARTED',
-    'PENDING',
-    'REJECTED',
-    'SUBMITTED',
-    'UNKNOWN',
-    'WITHDRAWN'
-  ]);
+  readonly view = signal<EnrollmentView>(LOADING_VIEW);
+  readonly decisionLabels: Record<EnrollmentDecision['type'], string> = {
+    HUMAN_REVIEW: extract('enrollmentStatus.decisions.humanReview'),
+    CREDIT_BUREAU_AUTHORIZATION: extract('enrollmentStatus.decisions.creditBureau'),
+    AML_DECISION: extract('enrollmentStatus.decisions.aml'),
+    ONBOARDING_APPROVAL: extract('enrollmentStatus.decisions.onboardingApproval')
+  };
 
   ngOnInit(): void {
-    const clientRoute = this.route.parent ?? this.route;
-    clientRoute.paramMap
+    const visible$ = fromEvent(this.document, 'visibilitychange').pipe(
+      startWith(null),
+      map(() => this.document.visibilityState === 'visible'),
+      distinctUntilChanged()
+    );
+
+    (this.route.parent ?? this.route).paramMap
       .pipe(
-        map((params) => params.get('clientId') ?? ''),
+        map((params) => params.get('clientId')),
         distinctUntilChanged(),
-        tap((clientId) => {
-          this.clientId = clientId;
-          this.loading = true;
-          this.loadError = '';
-          this.enrollmentCase = null;
-          this.changeDetectorRef.markForCheck();
-        }),
         switchMap((clientId) => {
           if (!clientId) {
-            return of({ enrollmentCase: null, loadError: 'enrollmentStatus.errors.clientNotFound' });
+            return of<EnrollmentView>({ kind: 'error', message: extract('enrollmentStatus.errors.clientNotFound') });
           }
-          return this.tasksService.getEnrollmentCases({ view: 'enrollment', clientId, offset: 0, limit: 1 }).pipe(
-            map((response) => ({
-              enrollmentCase: response?.pageItems?.find((item) => `${item.clientId}` === `${clientId}`) ?? null,
-              loadError: ''
-            })),
-            catchError((error) =>
-              of({
-                enrollmentCase: null,
-                loadError: this.errorLabel(error?.status)
-              })
+          return visible$.pipe(
+            switchMap((visible) =>
+              visible
+                ? interval(REFRESH_INTERVAL_MS).pipe(
+                    startWith(0),
+                    exhaustMap(() => this.loadDashboard(clientId)),
+                    startWith(LOADING_VIEW)
+                  )
+                : of(LOADING_VIEW)
             )
           );
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(({ enrollmentCase, loadError }) => {
-        this.enrollmentCase = enrollmentCase;
-        this.loadError = loadError;
-        this.loading = false;
-        this.changeDetectorRef.markForCheck();
-      });
+      .subscribe((view) => this.view.set(view));
   }
 
-  stageGroups(enrollmentCase: EnrollmentCase): EnrollmentStageGroup[] {
-    return this.groupDefinitions.map((group) => ({
-      ...group,
-      stages: (enrollmentCase.enrollmentStages ?? []).filter((stage) => this.stageGroup(stage) === group.id)
-    }));
-  }
-
-  statusValue(status: EnrollmentStage['status'] | EnrollmentCase['clientLifecycleStatus']): string {
-    const value =
-      typeof status === 'object' && status !== null ? status.value || status.code || status.id || '' : status || '';
-    return (
-      `${value}`
-        .split('.')
-        .pop()
-        ?.toUpperCase()
-        .replace(/[\s-]+/g, '_') ?? ''
+  private loadDashboard(clientId: string) {
+    return this.tasksService.getEnrollmentCases({ view: 'enrollment', clientId, offset: 0, limit: 1 }).pipe(
+      timeout({ first: REQUEST_TIMEOUT_MS }),
+      map((response): EnrollmentView => {
+        const enrollmentCase = response?.pageItems?.find((item) => String(item.clientId) === clientId);
+        return enrollmentCase
+          ? dashboardView(enrollmentCase.enrollmentDashboard, clientId)
+          : { kind: 'empty', message: extract('enrollmentStatus.empty') };
+      }),
+      catchError((error) => {
+        if (error?.status === 404) return of<EnrollmentView>({ kind: 'unavailable', message: UNAVAILABLE });
+        return of<EnrollmentView>({
+          kind: 'error',
+          message:
+            error?.status === 403
+              ? extract('enrollmentStatus.errors.forbidden')
+              : extract('enrollmentStatus.errors.generic')
+        });
+      })
     );
-  }
-
-  statusLabel(status: EnrollmentStage['status'] | EnrollmentCase['clientLifecycleStatus']): string {
-    const value = this.statusValue(status);
-    if ([
-        'COMPLETED',
-        'APPROVED',
-        'ACTIVE'
-      ].includes(value)) return 'enrollmentStatus.statuses.COMPLETED';
-    if ([
-        'CURRENT',
-        'IN_PROGRESS',
-        'SUBMITTED'
-      ].includes(value)) return 'enrollmentStatus.statuses.IN_PROGRESS';
-    if ([
-        'PENDING',
-        'NOT_STARTED'
-      ].includes(value)) return 'enrollmentStatus.statuses.PENDING';
-    if (value === 'UNKNOWN') return 'enrollmentStatus.notAvailable';
-    return this.knownStatuses.has(value) ? `enrollmentStatus.statuses.${value}` : 'enrollmentStatus.notAvailable';
-  }
-
-  groupStatus(group: EnrollmentStageGroup): string {
-    const statuses = group.stages.map((stage) => this.statusValue(stage.status)).filter(Boolean);
-    if (statuses.length === 0) return 'UNKNOWN';
-    const firstMatchingStatus = (candidates: string[]) => candidates.find((candidate) => statuses.includes(candidate));
-
-    const blocked = firstMatchingStatus([
-      'BLOCKED',
-      'FAILED',
-      'REJECTED'
-    ]);
-    if (blocked) return blocked;
-
-    const current = firstMatchingStatus([
-      'CURRENT',
-      'IN_PROGRESS',
-      'SUBMITTED'
-    ]);
-    if (current) return current;
-
-    if (
-      statuses.every((status) => [
-          'COMPLETED',
-          'APPROVED',
-          'ACTIVE'
-        ].includes(status))
-    ) {
-      return 'COMPLETED';
-    }
-
-    const pending = firstMatchingStatus([
-      'PENDING',
-      'NOT_STARTED'
-    ]);
-    if (pending) return pending;
-
-    return (
-      firstMatchingStatus([
-        'WITHDRAWN',
-        'CLOSED'
-      ]) ?? 'UNKNOWN'
-    );
-  }
-
-  groupStatusLabel(group: EnrollmentStageGroup): string {
-    const light = this.trafficLight(this.groupAging(group));
-    if (light === 'Orange') return 'enrollmentStatus.traffic.needsAttention';
-    if (light === 'Red') return 'enrollmentStatus.traffic.overdue';
-    return this.statusLabel(this.groupStatus(group));
-  }
-
-  groupVisualClass(group: EnrollmentStageGroup): string {
-    const status = this.groupStatus(group);
-    if ([
-        'COMPLETED',
-        'APPROVED',
-        'ACTIVE'
-      ].includes(status)) return 'stage-completed';
-    if ([
-        'BLOCKED',
-        'FAILED',
-        'REJECTED',
-        'WITHDRAWN',
-        'CLOSED'
-      ].includes(status)) return 'stage-blocked';
-
-    const light = this.trafficLight(this.groupAging(group));
-    if (light) return `stage-${light.toLowerCase()}`;
-    if ([
-        'CURRENT',
-        'IN_PROGRESS',
-        'SUBMITTED'
-      ].includes(status)) return 'stage-current';
-    return 'stage-pending';
-  }
-
-  groupIcon(group: EnrollmentStageGroup): string {
-    const status = this.groupStatus(group);
-    if ([
-        'COMPLETED',
-        'APPROVED',
-        'ACTIVE'
-      ].includes(status)) return 'check';
-    if ([
-        'BLOCKED',
-        'FAILED',
-        'REJECTED',
-        'WITHDRAWN',
-        'CLOSED'
-      ].includes(status)) return 'priority_high';
-    if ([
-        'CURRENT',
-        'IN_PROGRESS',
-        'SUBMITTED'
-      ].includes(status) || this.groupAging(group)) return 'schedule';
-    return 'radio_button_unchecked';
-  }
-
-  groupAging(group: EnrollmentStageGroup): Aging | null {
-    const status = this.groupStatus(group);
-    if ([
-        'COMPLETED',
-        'APPROVED',
-        'ACTIVE',
-        'BLOCKED',
-        'FAILED',
-        'REJECTED',
-        'WITHDRAWN',
-        'CLOSED'
-      ].includes(status)) return null;
-
-    const stagesWithAging = group.stages.filter(
-      (stage) => stage.aging?.days !== undefined && stage.aging?.days !== null
-    );
-    if ([
-        'CURRENT',
-        'IN_PROGRESS',
-        'SUBMITTED'
-      ].includes(status)) {
-      return (
-        stagesWithAging.find((stage) => this.isCurrentStatus(stage.status))?.aging ?? stagesWithAging[0]?.aging ?? null
-      );
-    }
-    return stagesWithAging.find((stage) => !!stage.aging?.trafficLight)?.aging ?? null;
-  }
-
-  groupStartedAt(group: EnrollmentStageGroup): EnrollmentStage['startedAt'] | null {
-    return group.stages.find((stage) => !!stage.startedAt)?.startedAt ?? null;
-  }
-
-  groupCompletedAt(group: EnrollmentStageGroup): EnrollmentStage['completedAt'] | null {
-    return [...group.stages].reverse().find((stage) => !!stage.completedAt)?.completedAt ?? null;
-  }
-
-  kycLevel(group: EnrollmentStageGroup): string {
-    if (group.id !== 'kyc') return '';
-    const determinedStages = group.stages.filter((stage) => [
-        'COMPLETED',
-        'APPROVED',
-        'ACTIVE',
-        'CURRENT',
-        'IN_PROGRESS',
-        'SUBMITTED'
-      ].includes(this.statusValue(stage.status)));
-    const levels = determinedStages
-      .map((stage) => this.kycLevelNumber(stage.name))
-      .filter((level): level is number => level !== null);
-    return levels.length > 0 ? `enrollmentStatus.stages.kycLevel${Math.max(...levels)}` : '';
-  }
-
-  showActiveCustomer(group: EnrollmentStageGroup): boolean {
-    return group.id === 'activation' && [
-        'COMPLETED',
-        'APPROVED',
-        'ACTIVE'
-      ].includes(this.groupStatus(group));
-  }
-
-  private stageGroup(stage: EnrollmentStage): EnrollmentStageGroupId | null {
-    const name = this.normalizeStageName(stage.name);
-    if (name.includes('kyc') || name.includes('biometric')) return 'kyc';
-    if (name.includes('compliance') || name.includes('document validation')) return 'compliance';
-    if (name.includes('activation') || name.includes('active customer')) return 'activation';
-    if (name.includes('registration') || name.includes('onboard')) return 'registration';
-    return null;
-  }
-
-  private trafficLight(aging?: Aging | null): 'Yellow' | 'Orange' | 'Red' | null {
-    const backendLight = `${aging?.trafficLight ?? ''}`.toLowerCase();
-    if (backendLight.includes('yellow')) return 'Yellow';
-    if (backendLight.includes('orange')) return 'Orange';
-    if (backendLight.includes('red')) return 'Red';
-
-    const days = aging?.days;
-    if (days === undefined || days === null || days < 1) return null;
-    if (days <= 5) return 'Yellow';
-    if (days <= 10) return 'Orange';
-    return 'Red';
-  }
-
-  private isCurrentStatus(status: EnrollmentStage['status']): boolean {
-    return [
-      'CURRENT',
-      'IN_PROGRESS',
-      'SUBMITTED'
-    ].includes(this.statusValue(status));
-  }
-
-  private kycLevelNumber(name?: string): number | null {
-    const match = this.normalizeStageName(name).match(/(?:level|kyc)\s*(1|2|3)\b/);
-    return match ? Number(match[1]) : null;
-  }
-
-  private normalizeStageName(name?: string): string {
-    return `${name ?? ''}`.toLowerCase().replace(/[_-]/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-
-  private errorLabel(status?: number): string {
-    if (status === 403) return 'enrollmentStatus.errors.forbidden';
-    if (status === 404) return 'enrollmentStatus.empty';
-    return 'enrollmentStatus.errors.generic';
   }
 }

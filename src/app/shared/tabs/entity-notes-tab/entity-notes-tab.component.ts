@@ -91,7 +91,7 @@ export class EntityNotesTabComponent implements OnInit {
       }
     });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data && response.data.value.note !== noteContent) {
+      if (response?.data && response.data.value.note !== noteContent) {
         this.callbackEdit(noteId, response.data.value, index);
       }
     });
@@ -103,7 +103,7 @@ export class EntityNotesTabComponent implements OnInit {
       data: { deleteContext: `${noteLabel}: ${this.entityNotes[index].note}` }
     });
     deleteNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.callbackDelete(noteId, index);
       }
     });

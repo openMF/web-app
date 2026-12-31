@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
+
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -327,7 +329,10 @@ export class ReturnedCheckPaymentComponent implements OnInit {
     return this.fromMoneyUnits(this.toMoneyUnits(control.get('value')?.value) * quantity);
   }
 
+  readonly amlPostingAvailable = TELLER_AML_POSTING_AVAILABLE;
+
   finalizePayment(): void {
+    if (!this.amlPostingAvailable) return;
     this.errorMessage = '';
     if (
       this.isSubmitting ||

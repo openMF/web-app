@@ -1,334 +1,221 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
-import { TasksService } from 'app/tasks/tasks.service';
-import { LoansService } from 'app/loans/loans.service';
-import { SystemService } from 'app/system/system.service';
+import { of } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { OperationsDataService } from './operations-data.service';
-import { Queue, QueuePage } from './operations-task.model';
+import { Loaded, OperationsDataService } from './operations-data.service';
+import { pageFixture, summaryFixture, taskFixture } from './financial-panel.fixtures';
+import { TasksQuery } from './operations-task.model';
 
-describe('OperationsDataService contracts', () => {
+describe('OperationsDataService financial panel contract', () => {
   let service: OperationsDataService;
+  let http: HttpTestingController;
   let permissions: string[];
-  let response: any;
-  let tenant: string;
-  let businessDate: Date;
-  const tasks = { getPendingProspects: jest.fn(), getEnrollmentCases: jest.fn(), getCreditApplications: jest.fn() };
-  const loans = { getLoanAccountDetails: jest.fn() };
-  const audit = { getAuditTrails: jest.fn() };
-  const read = (queue: Queue, index = 0): QueuePage => {
-    let result: QueuePage;
-    service.load(queue, index).subscribe((page) => (result = page));
-    return result;
+  const organization = { getStaff: jest.fn() };
+  const query: TasksQuery = {
+    section: 'PROSPECTS',
+    q: ' SOL-1 ',
+    stage: 'ACTION_REQUIRED',
+    aging: 'RED',
+    responsibleStaffId: 7,
+    sortOrder: 'DESC',
+    offset: 0,
+    limit: 10
   };
+  const last = <T>(source: { subscribe: (next: (value: T) => void) => unknown }): T => {
+    let value: T;
+    source.subscribe((next) => (value = next));
+    return value!;
+  };
+
   beforeEach(() => {
-    permissions = ['ALL_FUNCTIONS'];
-    tenant = 'synthetic';
-    businessDate = new Date(2026, 10, 27);
-    response = {
-      pageItems: [
-        { loanId: 11, clientId: 2, clientName: 'Synthetic Client', status: { id: 100 }, submittedOnDate: '2026-11-08' }
-      ],
-      totalFilteredRecords: 997
-    };
-    Object.values(tasks).forEach((mock) => mock.mockImplementation(() => of(response)));
-    loans.getLoanAccountDetails.mockReturnValue(of(null));
-    audit.getAuditTrails.mockReturnValue(of({ pageItems: [] }));
+    permissions = [
+      'READ_FINANCIAL_PANEL',
+      'READ_CLIENT',
+      'READ_LOAN',
+      'READ_STAFF'
+    ];
+    organization.getStaff.mockReset().mockReturnValue(
+      of([
+        { id: 7, displayName: 'Officer, Ana' },
+        { id: 8, displayName: '  ' },
+        { id: -1, displayName: 'Invalid' }
+      ])
+    );
     TestBed.configureTestingModule({
       providers: [
-        OperationsDataService,
-        { provide: TasksService, useValue: tasks },
-        { provide: SystemService, useValue: audit },
-        { provide: LoansService, useValue: loans },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: OrganizationService, useValue: organization },
         {
           provide: AuthenticationService,
-          useValue: { getCredentials: () => ({ userId: 1, staffId: 7, officeId: 1, permissions }) }
+          useValue: { getCredentials: () => ({ permissions, staffId: 7, officeId: 1, userId: 3 }) }
         },
         {
           provide: SettingsService,
-          useValue: {
-            get tenantIdentifier() {
-              return tenant;
-            },
-            serverHost: 'synthetic-host',
-            get businessDate() {
-              return businessDate;
-            }
-          }
+          useValue: { serverHost: 'host', tenantIdentifier: 'default', businessDate: new Date(2026, 0, 20) }
         }
       ]
     });
     service = TestBed.inject(OperationsDataService);
+    http = TestBed.inject(HttpTestingController);
   });
-  it('uses the authoritative approval total, not page size or requested amounts', () => {
-    const page = read('approval');
-    expect(page.total).toBe(997);
-    expect(page.tasks).toHaveLength(1);
-    expect(page.tasks[0].daysWaiting).toBe(19);
-    expect(tasks.getCreditApplications).toHaveBeenCalledWith(
-      {
-        status: 100,
-        offset: 0,
-        limit: 25,
-        orderBy: 'submittedOnDate',
-        sortOrder: 'ASC'
-      },
-      true
-    );
+
+  afterEach(() => http.verify());
+
+  it('reads the summary with locally handled, uncached errors', () => {
+    let result: Loaded<unknown> | undefined;
+    service.summary().subscribe((value) => (result = value));
+    const request = http.expectOne('/v2/financial-panel/summary');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(request.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    request.flush(summaryFixture);
+    expect(result?.state).toBe('ready');
   });
-  it('uses bounded server paging for disbursements', () => {
-    response.pageItems[0].status.id = 200;
-    expect(read('disbursement', 2).state).toBe('ready');
-    expect(tasks.getCreditApplications).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 200, offset: 50, limit: 25 }),
-      true
-    );
-  });
-  it('cannot derive global pending prospects from a partial page including terminal records', () => {
-    response = {
-      pageItems: [
-        { prospectId: 11, registrationStatus: 'PENDING' },
-        { prospectId: 12, registrationStatus: 'COMPLETED' }
-      ],
-      totalFilteredRecords: 100
-    };
-    const page = read('registrations');
-    expect(page.tasks).toHaveLength(1);
-    expect(page.total).toBe(100);
-    expect(page.count).toBe(2);
-  });
-  it('ignores monetary inputs across currencies rather than manufacturing portfolio, PAR or collections', () => {
-    response.pageItems = [
-      { ...response.pageItems[0], amount: 0.10000001, currencyCode: 'USD' },
-      { ...response.pageItems[0], loanId: 12, amount: '9007199254740993.12', currencyCode: 'MXN' }
-    ];
-    const page = read('approval');
-    expect(page.tasks).toHaveLength(2);
-    expect(page).not.toHaveProperty('portfolio');
-    expect(page).not.toHaveProperty('par30');
-    expect(page.tasks[0]).not.toHaveProperty('amount');
-  });
-  it('does not fabricate an age when the business date is missing', () => {
-    businessDate = new Date(NaN);
-    expect(read('approval').tasks[0].daysWaiting).toBeNull();
-  });
-  it('requires both client and enrollment read permissions', () => {
-    permissions = ['READ_CLIENT'];
-    expect(read('enrollment').state).toBe('denied');
-    expect(tasks.getEnrollmentCases).not.toHaveBeenCalled();
-  });
-  it.each([
-    'registrations',
-    'approval',
-    'disbursement',
-    'enrollment'
-  ] as Queue[])('performs no queue request without permission for %s', (queue) => {
-    permissions = [];
-    expect(read(queue).state).toBe('denied');
-    expect(Object.values(tasks).every((mock) => !mock.mock.calls.length)).toBe(true);
-  });
-  it.each([
-    null,
-    {},
-    { pageItems: [] },
-    { pageItems: [], totalFilteredRecords: 2 },
-    { pageItems: [{ loanId: 1, status: { id: 300 } }], totalFilteredRecords: 1 },
-    { pageItems: [{ loanId: -1 }], totalFilteredRecords: 1 },
-    { pageItems: [null], totalFilteredRecords: 1 },
-    { pageItems: [{ loanId: 1, status: 100 }], totalFilteredRecords: 1 },
-    { pageItems: [{ loanId: 1, clientName: 7, status: { id: 100 } }], totalFilteredRecords: 1 }
-  ])('rejects malformed or contradictory responses %s', (value) => {
-    response = value;
-    expect(read('approval').state).toBe('error');
-    expect(read('approval').total).toBeNull();
-  });
-  it('rejects duplicate source identities', () => {
-    response.pageItems.push(response.pageItems[0]);
-    expect(read('approval').state).toBe('error');
-  });
-  it('preserves an empty valid page as ready and real zero', () => {
-    response = { pageItems: [], totalFilteredRecords: 0 };
-    expect(read('approval')).toEqual({ queue: 'approval', state: 'ready', tasks: [], total: 0, count: 0 });
-  });
-  it('isolates source failures without a false zero total', () => {
-    tasks.getCreditApplications.mockReturnValue(throwError(() => ({ status: 503 })));
-    const page = read('approval');
-    expect(page.state).toBe('error');
-    expect(page.total).toBeNull();
-  });
-  it('scopes cache identity to the current tenant and permissions', () => {
-    const before = service.scope();
-    tenant = 'different';
-    expect(service.scope()).not.toBe(before);
-    const next = service.scope();
-    permissions = [];
-    expect(service.scope()).not.toBe(next);
-  });
-  it('keeps identity stable across business date changes while refreshing scope', () => {
-    const identity = service.identity();
-    const scope = service.scope();
-    businessDate = new Date(2026, 10, 28);
-    expect(service.identity()).toBe(identity);
-    expect(service.scope()).not.toBe(scope);
-    tenant = 'different';
-    expect(service.identity()).not.toBe(identity);
-  });
-  it('does not fetch audit activity with audit permission alone', () => {
-    permissions = ['READ_AUDIT'];
-    let result: unknown;
-    service.audits().subscribe((value) => (result = value));
-    expect(result).toBeNull();
-    expect(audit.getAuditTrails).not.toHaveBeenCalled();
-  });
-  it('fetches only the bounded loan audit feed and exact selected resource', () => {
-    const event = {
-      id: 1,
-      entityName: 'LOAN',
-      resourceId: 11,
-      madeOnDate: 1795700000000,
-      maker: 'Synthetic auditor',
-      actionName: 'CREATE',
-      processingResult: 'Processed'
-    };
-    audit.getAuditTrails.mockReturnValue(of({ pageItems: [event] }));
-    let events: unknown;
-    service.audits('11').subscribe((result) => (events = result));
-    expect(events).toEqual([event]);
-    expect(audit.getAuditTrails).toHaveBeenCalledWith(
-      [
-        { type: 'entityName', value: 'LOAN' },
-        { type: 'resourceId', value: '11' }
-      ],
-      'madeOnDate',
-      'DESC',
-      0,
-      10
-    );
-  });
-  it('rejects resource mismatch and never turns snapshots into history', () => {
-    audit.getAuditTrails.mockReturnValue(
-      of({ pageItems: [{ id: 1, entityName: 'LOAN', resourceId: 12, madeOnDate: 1795700000000 }] })
-    );
-    let events: unknown;
-    service.audits('11').subscribe((result) => (events = result));
-    expect(events).toBeNull();
-  });
-  it('drops other entity types without discarding the loan events returned with them', () => {
-    audit.getAuditTrails.mockReturnValue(
-      of({
-        pageItems: [
-          { id: 1, entityName: 'CLIENT', resourceId: 11, madeOnDate: 1795700000000 },
-          null,
-          { id: 2, entityName: 'LOAN', resourceId: 11, madeOnDate: 1795700000000 }
-        ]
-      })
-    );
-    let events: any;
-    service.audits('11').subscribe((result) => (events = result));
-    expect(events.map((event: { id: number }) => event.id)).toEqual([2]);
-  });
-  it('converts Fineract date-time arrays to local epoch milliseconds', () => {
-    audit.getAuditTrails.mockReturnValue(
-      of({
-        pageItems: [
-          { id: 1, entityName: 'LOAN', resourceId: 11, madeOnDate: [
-              2026,
-              11,
-              27,
-              9,
-              30,
-              15
-            ] },
-          { id: 2, entityName: 'LOAN', resourceId: 11, madeOnDate: '2026-11-27T09:30:15Z' }
-        ]
-      })
-    );
-    let events: any;
-    service.audits('11').subscribe((result) => (events = result));
-    expect(events.map((event: { madeOnDate: number | string }) => event.madeOnDate)).toEqual([
-      new Date(2026, 10, 27, 9, 30, 15).getTime(),
-      '2026-11-27T09:30:15Z'
+
+  it('sends every task filter to the server and keeps the default inactivity order', () => {
+    let result: Loaded<unknown> | undefined;
+    service.list(query).subscribe((value) => (result = value));
+    const request = http.expectOne((req) => req.url === '/v2/financial-panel/tasks');
+    expect(request.request.params.keys().sort()).toEqual([
+      'aging',
+      'limit',
+      'offset',
+      'orderBy',
+      'q',
+      'responsibleStaffId',
+      'section',
+      'sortOrder',
+      'stage'
     ]);
+    expect(request.request.params.get('q')).toBe('SOL-1');
+    expect(request.request.params.get('orderBy')).toBe('daysSinceLastAction');
+    request.flush(pageFixture([taskFixture()]));
+    expect(result?.state).toBe('ready');
   });
-  it('rejects an invalid date-time array', () => {
-    audit.getAuditTrails.mockReturnValue(
-      of({ pageItems: [{ id: 1, entityName: 'LOAN', resourceId: 11, madeOnDate: [
-              2026,
-              13,
-              40
-            ] }] })
-    );
-    let events: unknown;
-    service.audits('11').subscribe((result) => (events = result));
-    expect(events).toBeNull();
+
+  it('makes no request without the financial panel permission', () => {
+    permissions = ['READ_PROSPECT'];
+    expect(last(service.summary())).toEqual({ state: 'forbidden' });
+    expect(last(service.list(query))).toEqual({ state: 'forbidden' });
+    expect(last(service.history('LOAN-1'))).toEqual({ state: 'forbidden' });
+    http.expectNone(() => true);
   });
-  it('resolves an exact pending loan task outside the loaded page without scanning loans', () => {
-    loans.getLoanAccountDetails.mockReturnValue(
-      of({
-        id: 99,
-        clientId: 2,
-        clientName: 'Synthetic Exact Loan',
-        status: { id: 100 },
-        timeline: { submittedOnDate: '2026-11-01' }
-      })
-    );
-    let task: any;
-    service.lookupTask('loan:99:approval').subscribe((value) => (task = value));
-    expect(task.key).toBe('loan:99:approval');
-    expect(task.daysWaiting).toBe(26);
-    expect(loans.getLoanAccountDetails).toHaveBeenCalledWith('99');
-    expect(tasks.getCreditApplications).not.toHaveBeenCalled();
-  });
+
   it.each([
-    { id: 98, status: { id: 100 } },
-    { id: 99, status: { id: 300 } }
-  ])('rejects a mismatched or completed exact loan %s', (row) => {
-    loans.getLoanAccountDetails.mockReturnValue(of(row));
-    let task: unknown;
-    service.lookupTask('loan:99:approval').subscribe((value) => (task = value));
-    expect(task).toBeNull();
+    [
+      403,
+      {},
+      'forbidden'
+    ],
+    [
+      404,
+      {},
+      'unavailable'
+    ],
+    [
+      503,
+      {},
+      'unavailable'
+    ],
+    [
+      500,
+      {},
+      'error'
+    ],
+    [
+      400,
+      { errors: [{ userMessageGlobalisationCode: 'validation.msg.financialPanel.scope.too.large' }] },
+      'tooLarge'
+    ]
+  ])('maps a %s report failure to %s', (status, body, state) => {
+    let result: Loaded<unknown> | undefined;
+    service
+      .report({ fromDate: '2026-01-01', toDate: '2026-01-20', section: null })
+      .subscribe((value) => (result = value));
+    const request = http.expectOne((req) => req.url === '/v2/financial-panel/time-and-motion-report');
+    expect(request.request.params.get('fromDate')).toBe('2026-01-01');
+    expect(request.request.params.has('section')).toBe(false);
+    request.flush(body, { status, statusText: 'failure' });
+    expect(result).toEqual({ state });
   });
-  it('resolves client activation by the verified enrollment client filter', () => {
-    response = {
-      pageItems: [
-        {
-          clientId: 99,
-          clientName: 'Synthetic Activation',
-          enrollmentStages: [{ name: 'ACTIVATION', status: 'PENDING' }]
-        }
-      ],
-      totalFilteredRecords: 1
-    };
-    let task: any;
-    service.lookupTask('enrollment:99:ACTIVATION').subscribe((value) => (task = value));
-    expect(task.key).toBe('enrollment:99:ACTIVATION');
-    expect(task.source).toBe('onboarding');
-    expect(tasks.getEnrollmentCases).toHaveBeenCalledWith(
-      { view: 'enrollment', clientId: '99', offset: 0, limit: 25 },
-      true
+
+  it('treats a malformed body as an error instead of empty data', () => {
+    let result: Loaded<unknown> | undefined;
+    service.list(query).subscribe((value) => (result = value));
+    http.expectOne((req) => req.url === '/v2/financial-panel/tasks').flush({ pageItems: [], totalFilteredRecords: 5 });
+    expect(result).toEqual({ state: 'error' });
+  });
+
+  it('looks up a task key with one exact search and never substitutes another task', () => {
+    let result: Loaded<unknown> | undefined;
+    service.lookup('LOAN-5').subscribe((value) => (result = value));
+    const request = http.expectOne((req) => req.url === '/v2/financial-panel/tasks');
+    expect(request.request.params.get('q')).toBe('LOAN-5');
+    expect(request.request.params.has('section')).toBe(false);
+    request.flush(pageFixture([taskFixture({ taskKey: 'LOAN-55' })], { section: null, limit: 50 }));
+    expect(result).toEqual({ state: 'ready', data: null });
+  });
+
+  it('finds a CRM opportunity written back with a loan by its application ID', () => {
+    let result: Loaded<{ taskKey: string } | null> | undefined;
+    service.lookup('CRM-SOL-W').subscribe((value) => (result = value as typeof result));
+    const request = http.expectOne((req) => req.url === '/v2/financial-panel/tasks');
+    expect(request.request.params.get('q')).toBe('SOL-W');
+    request.flush(
+      pageFixture([taskFixture({ taskKey: 'LOAN-110', applicationId: 'SOL-W' })], { section: null, limit: 50 })
     );
+    expect(result?.state === 'ready' && result.data?.taskKey).toBe('LOAN-110');
   });
-  it('resolves client activation without a client name or with an enum stage status', () => {
-    response = {
-      pageItems: [{ clientId: 99, enrollmentStages: [{ name: 'ACTIVATION', status: { id: 1, code: 'PENDING' } }] }],
-      totalFilteredRecords: 1
-    };
-    let task: any;
-    service.lookupTask('enrollment:99:ACTIVATION').subscribe((value) => (task = value));
-    expect(task?.key).toBe('enrollment:99:ACTIVATION');
-    expect(task.customerName).toBeUndefined();
+
+  it('encodes the task key in the history path', () => {
+    service.history('CRM-SOL 1').subscribe();
+    http
+      .expectOne('/v2/financial-panel/tasks/CRM-SOL%201/history')
+      .flush({ taskKey: 'CRM-SOL 1', transitions: [], complete: true });
   });
-  it('does not use an unsupported prospect lookup or issue unauthorized detail reads', () => {
-    service.lookupTask('prospect:99').subscribe((value) => expect(value).toBeNull());
-    permissions = [];
-    service.lookupTask('loan:99:approval').subscribe((value) => expect(value).toBeNull());
-    service.lookupTask('enrollment:99:ACTIVATION').subscribe((value) => expect(value).toBeNull());
-    expect(loans.getLoanAccountDetails).not.toHaveBeenCalled();
-    expect(tasks.getEnrollmentCases).not.toHaveBeenCalled();
+
+  it('offers valid staff of the user office only when staff may be read', () => {
+    expect(last(service.staff())).toEqual([{ id: 7, name: 'Officer, Ana' }]);
+    expect(organization.getStaff).toHaveBeenCalledWith(1);
+    permissions = ['READ_FINANCIAL_PANEL'];
+    expect(last(service.staff())).toEqual([]);
+    expect(organization.getStaff).toHaveBeenCalledTimes(1);
   });
-  it('accepts an empty page past the server total for removed-page recovery', () => {
-    response = { pageItems: [], totalFilteredRecords: 25 };
-    expect(read('approval', 2).state).toBe('ready');
+
+  it('opens the customer file only with client (and loan) read permission', () => {
+    const prospect = { section: 'PROSPECTS', clientId: 70, loanId: null } as never;
+    const loan = { section: 'COLLECTIONS', clientId: 30, loanId: 300 } as never;
+    expect(service.fileRoute(prospect)).toEqual([
+      '/clients',
+      70,
+      'general'
+    ]);
+    expect(service.fileRoute(loan)).toEqual([
+      '/clients',
+      30,
+      'loans-accounts',
+      300
+    ]);
+    permissions = [
+      'READ_FINANCIAL_PANEL',
+      'READ_CLIENT'
+    ];
+    expect(service.fileRoute(loan)).toBeNull();
+    permissions = ['READ_FINANCIAL_PANEL'];
+    expect(service.fileRoute(prospect)).toBeNull();
+    expect(service.fileRoute({ section: 'PROSPECTS', clientId: null } as never)).toBeNull();
+  });
+
+  it('accepts ALL_FUNCTIONS_READ for read permissions only', () => {
+    permissions = ['ALL_FUNCTIONS_READ'];
+    expect(service.canRead()).toBe(true);
+    expect(service.hasPermission('APPROVE_LOAN')).toBe(false);
   });
 });

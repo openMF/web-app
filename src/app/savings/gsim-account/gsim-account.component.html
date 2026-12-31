@@ -6,147 +6,198 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="tab-container mat-typography">
-  <div class="content-container">
-    <h2>{{ 'labels.heading.GSIM Account Overview' | translate }}</h2>
+@if (account(); as gsim) {
+  <mat-card class="gsim-card">
+    <mat-card-content>
+      <h2>{{ 'labels.heading.GSIM Account Overview' | translate }}</h2>
 
-    <!-- Group Summary Card -->
-    @if (savingAccountData) {
-      <mat-card class="m-b-20">
-        <mat-card-content>
-          <h3>{{ 'labels.heading.Group Summary' | translate }}</h3>
-          <div class="layout-row-wrap">
-            <div class="flex-50 m-b-10">
-              <strong>{{ 'labels.inputs.Group' | translate }}:</strong>
-              {{ groupsData?.groupName || ('labels.inputs.N/A' | translate) }}
-            </div>
-            <div class="flex-50 m-b-10">
-              <strong>{{ 'labels.inputs.Account Number' | translate }}:</strong>
-              {{ savingAccountData.accountNo }}
-            </div>
-            <div class="flex-50 m-b-10">
-              <strong>{{ 'labels.inputs.Product' | translate }}:</strong>
-              {{ savingAccountData.savingsProductName }}
-            </div>
-            <div class="flex-50 m-b-10">
-              <strong>{{ 'labels.inputs.Status' | translate }}:</strong>
-              <span [ngClass]="savingAccountData.status.code | statusLookup">
-                {{ savingAccountData.status.value }}
-              </span>
-            </div>
-            @if (savingAccountData.summary) {
-              <div class="flex-50 m-b-10">
-                <strong>{{ 'labels.inputs.Total Balance' | translate }}:</strong>
-                {{ savingAccountData.summary.accountBalance | number: '1.2-2' }}
-              </div>
-            }
+      <dl class="summary">
+        <div>
+          <dt>{{ 'labels.inputs.Group' | translate }}</dt>
+          <dd>{{ gsim.groupName || ('labels.inputs.N/A' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Account Number' | translate }}</dt>
+          <dd>{{ gsim.accountNo }}</dd>
+        </div>
+        @if (gsim.productName) {
+          <div>
+            <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+            <dd>{{ gsim.productName }}</dd>
           </div>
-        </mat-card-content>
-      </mat-card>
-    }
+        }
+        @if (!gsim.incomplete) {
+          <div>
+            <dt>{{ 'labels.inputs.Total Balance' | translate }}</dt>
+            <dd>{{ gsim.currency?.code }} {{ totalBalance() | formatNumber }}</dd>
+          </div>
+        }
+      </dl>
 
-    <h3>{{ 'labels.heading.Member Accounts' | translate }}</h3>
+      @if (isLoading()) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      } @else if (staleReason(); as reason) {
+        <div class="notice" role="alert">
+          <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ reason | translate }}</span>
+          <button type="button" mat-stroked-button (click)="reload()">
+            {{ 'labels.buttons.Refresh' | translate }}
+          </button>
+        </div>
+      } @else if (awaitingApproval()) {
+        <div class="notice" role="status">
+          <i class="fa fa-clock" aria-hidden="true"></i>
+          <span>{{ 'labels.text.Sent for approval' | translate }}</span>
+        </div>
+      } @else if (notChanged().length) {
+        <div class="notice" role="alert">
+          <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+          <span>
+            {{ 'labels.text.GSIM members not changed' | translate }}
+            @for (member of notChanged(); track member.savingsId; let last = $last) {
+              <strong>{{ member.clientName }}</strong>
+              @if (!last) {
+                ,
+              }
+            }
+          </span>
+        </div>
+      } @else if (hasMixedStatuses()) {
+        <div class="notice" role="status">
+          <i class="fa fa-info-circle" aria-hidden="true"></i>
+          <span>{{ 'labels.text.GSIM members have different statuses' | translate }}</span>
+        </div>
+      }
 
-    <table mat-table [dataSource]="dataSource">
-      <ng-container matColumnDef="clientDetails">
-        <th mat-header-cell *matHeaderCellDef>
-          {{ 'labels.inputs.Client' | translate }} {{ 'labels.inputs.Details' | translate }}
-        </th>
-        <td mat-cell *matCellDef="let element">
-          {{ element.displayName }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="savingsAccount">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Saving Account' | translate }}</th>
-        <td mat-cell *matCellDef="let element">
-          <i class="fa fa-stop" [ngClass]="element.status.code | statusLookup" [matTooltip]="element.status.value"></i>
-          {{ element.accountNo }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="products">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.menus.Products' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="balance">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Balance' | translate }}</th>
-        <td mat-cell *matCellDef="let element"></td>
-      </ng-container>
-
-      <ng-container matColumnDef="Actions">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-        <td mat-cell *matCellDef="let element">
-          @if (element.status.active) {
+      @if (canAct()) {
+        <div class="group-actions">
+          @for (action of actions(); track action.command) {
             <button
-              class="account-action-button"
+              type="button"
               mat-raised-button
               color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['/groups', groupId, 'savings-accounts', element.id, 'actions', 'Deposit']"
+              *mifosxHasPermission="action.permission"
+              (click)="activeCommand.set(action.command)"
             >
-              <i class="fa fa-arrow-up" matTooltip="{{ 'tooltips.Deposit' | translate }}"></i>
+              {{ action.label | translate }}
             </button>
           }
-          @if (element.status.active) {
-            <button
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['/groups', groupId, 'savings-accounts', element.id, 'actions', 'Withdrawal']"
-            >
-              <i class="fa fa-arrow-down" matTooltip="{{ 'tooltips.Withdraw' | translate }}"></i>
-            </button>
-          }
-          @if (element.status.submittedAndPendingApproval) {
-            <button
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['/groups', groupId, 'savings-accounts', element.id, 'actions', 'Approve']"
-            >
-              <i class="fa fa-check" matTooltip="{{ 'tooltips.Approve' | translate }}"></i>
-            </button>
-          }
-          @if (element.status.approved && !element.status.active) {
-            <button
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['/groups', groupId, 'savings-accounts', element.id, 'actions', 'Activate']"
-            >
-              <i class="fa fa-check-circle" matTooltip="{{ 'tooltips.Activate' | translate }}"></i>
-            </button>
-          }
-          @if (element.status.approved && !element.status.active) {
-            <button
-              class="account-action-button"
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['/groups', groupId, 'savings-accounts', element.id, 'actions', 'Undo Approval']"
-            >
-              <i class="fa fa-undo" matTooltip="{{ 'tooltips.Undo Approval' | translate }}"></i>
-            </button>
-          }
-        </td>
-      </ng-container>
+        </div>
+      }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr
-        mat-row
-        (click)="onRowClick(row)"
-        (keydown.enter)="onRowClick(row)"
-        tabindex="0"
-        class="select-row"
-        *matRowDef="let row; columns: displayedColumns"
-      ></tr>
-    </table>
+      @if (activeCommand(); as command) {
+        <mifosx-gsim-account-action
+          [account]="gsim"
+          [command]="command"
+          (completed)="onActionCompleted($event)"
+          (cancelled)="activeCommand.set(null)"
+        ></mifosx-gsim-account-action>
+      }
 
-    <mat-paginator [pageSizeOptions]="[10, 20, 25]" showFirstLastButtons></mat-paginator>
-  </div>
-</div>
+      <h3>{{ 'labels.heading.Member Accounts' | translate }}</h3>
+      <div class="members">
+        <table mat-table [dataSource]="gsim.members">
+          <ng-container matColumnDef="clientName">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Client Name' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.clientName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="savingsAccount">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Saving Account' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.accountNo }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="balance">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Balance' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.balance | formatNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let member">
+              <i class="fa fa-stop" aria-hidden="true" [ngClass]="member.status.code | statusLookup"></i>
+              {{ member.status | statusLabel: 'savings' | translate }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
+            <td mat-cell *matCellDef="let member">
+              @if (canAct() && member.status.active) {
+                <button
+                  type="button"
+                  class="account-action-button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'DEPOSIT_SAVINGSACCOUNT'"
+                  [matTooltip]="'tooltips.Deposit' | translate"
+                  [attr.aria-label]="'tooltips.Deposit' | translate"
+                  (click)="openMemberAction($event, member, 'Deposit')"
+                >
+                  <i class="fa fa-arrow-up" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="account-action-button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'WITHDRAWAL_SAVINGSACCOUNT'"
+                  [matTooltip]="'tooltips.Withdraw' | translate"
+                  [attr.aria-label]="'tooltips.Withdraw' | translate"
+                  (click)="openMemberAction($event, member, 'Withdrawal')"
+                >
+                  <i class="fa fa-arrow-down" aria-hidden="true"></i>
+                </button>
+              }
+              @if (canAct() && member.status.submittedAndPendingApproval) {
+                <button
+                  type="button"
+                  class="account-action-button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'APPROVE_SAVINGSACCOUNT'"
+                  [matTooltip]="'tooltips.Approve' | translate"
+                  [attr.aria-label]="'tooltips.Approve' | translate"
+                  (click)="openMemberAction($event, member, 'Approve')"
+                >
+                  <i class="fa fa-check" aria-hidden="true"></i>
+                </button>
+              }
+              @if (canAct() && isApprovedOnly(member)) {
+                <button
+                  type="button"
+                  class="account-action-button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'ACTIVATE_SAVINGSACCOUNT'"
+                  [matTooltip]="'tooltips.Activate' | translate"
+                  [attr.aria-label]="'tooltips.Activate' | translate"
+                  (click)="openMemberAction($event, member, 'Activate')"
+                >
+                  <i class="fa fa-check-circle" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="account-action-button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'APPROVALUNDO_SAVINGSACCOUNT'"
+                  [matTooltip]="'tooltips.Undo Approval' | translate"
+                  [attr.aria-label]="'tooltips.Undo Approval' | translate"
+                  (click)="openMemberAction($event, member, 'Undo Approval')"
+                >
+                  <i class="fa fa-undo" aria-hidden="true"></i>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            class="select-row"
+            tabindex="0"
+            (click)="onRowClick(row)"
+            (keydown.enter)="onRowClick(row)"
+            *matRowDef="let row; columns: displayedColumns"
+          ></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

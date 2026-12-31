@@ -306,20 +306,6 @@
   width: 100%;
 }
 
-:host ::ng-deep mifosx-gl-account-selector .mat-mdc-text-field-wrapper {
-  background: var(--je-surface);
-}
-
-:host ::ng-deep mifosx-gl-account-selector .mat-mdc-form-field-infix {
-  min-height: 44px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-
-:host ::ng-deep mifosx-gl-account-selector .mat-mdc-form-field-subscript-wrapper {
-  display: none;
-}
-
 :host ::ng-deep mifosx-gl-account-selector mat-label {
   display: none;
 }

@@ -17,6 +17,7 @@
 import { _ as extract } from '@ngx-translate/core';
 import moment from 'moment';
 import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
+import { environment } from '../../../environments/environment';
 export {
   auditId,
   auditTimestamp,
@@ -138,8 +139,33 @@ const SAFE_KEYS = new Set([
   'repaymentEvery',
   'interestRatePerPeriod'
 ]);
+/**
+ * Columns of the datatable the Copilot gateway files each turn in. A supervisor reviewing an
+ * officer's conversations needs to read them, so they are shown, but only on that datatable's
+ * own entries: the same names on any other entity stay redacted.
+ */
+const COPILOT_TURN_KEYS = new Set([
+  'conversation_id',
+  'user_id',
+  'prompt',
+  'reasoning',
+  'response',
+  'model',
+  'provider',
+  'client_id'
+]);
+/** What was said, shown as written: an answer can begin with "[" and runs over many lines. */
+const COPILOT_TEXT_KEYS = new Set([
+  'prompt',
+  'reasoning',
+  'response'
+]);
 export interface SafeCommand {
-  fields: { key: string; value: string }[];
+  /**
+   * {@code value} is always JSON. {@code text} is the same value as written, for the Copilot turn
+   * columns that hold what was said, so it can be shown with its line breaks.
+   */
+  fields: { key: string; value: string; text?: string }[];
   json: string;
   valid: boolean;
 }
@@ -152,7 +178,15 @@ class NumberLexeme {
 }
 type SafeValue = string | boolean | null | NumberLexeme | SafeValue[] | { [key: string]: SafeValue };
 
-export function safeCommand(command: unknown): SafeCommand {
+/**
+ * @param entityName the audit entry's entity, which decides whether the Copilot turn columns may
+ *   be shown. Omitted, only the standard safe keys are.
+ */
+export function safeCommand(command: unknown, entityName?: string): SafeCommand {
+  const copilotTurn = !!entityName && entityName === environment.copilotHistoryDatatable;
+  const shown = (key: string) => SAFE_KEYS.has(key) || (copilotTurn && COPILOT_TURN_KEYS.has(key));
+  const asWritten = (key: string, value: unknown): value is string =>
+    copilotTurn && COPILOT_TEXT_KEYS.has(key) && typeof value === 'string';
   const invalid: SafeCommand = { fields: [], json: '', valid: false };
   if (typeof command !== 'string' || command.length > 65536) return invalid;
   try {
@@ -193,7 +227,7 @@ export function safeCommand(command: unknown): SafeCommand {
               item
             ]) => [
               key,
-              SAFE_KEYS.has(key) ? clean(item, depth + 1) : '[Redacted]'
+              depth === 0 && asWritten(key, item) ? item : shown(key) ? clean(item, depth + 1) : '[Redacted]'
             ]
           )
         );
@@ -225,8 +259,13 @@ export function safeCommand(command: unknown): SafeCommand {
     const redacted = clean(parsed, 0) as { [key: string]: SafeValue };
     return {
       fields: Object.keys(parsed)
-        .filter((key) => SAFE_KEYS.has(key))
-        .map((key) => ({ key, value: serialize(redacted[key]) })),
+        .filter(shown)
+        .map((key) => {
+          const value = redacted[key];
+          return asWritten(key, value)
+            ? { key, value: serialize(value), text: value }
+            : { key, value: serialize(value) };
+        }),
       json: serialize(redacted),
       valid: true
     };
@@ -362,6 +401,14 @@ export const AUDIT_TRANSLATION_KEYS = [
   extract('labels.auditTrail.fields.numberOfRepayments'),
   extract('labels.auditTrail.fields.repaymentEvery'),
   extract('labels.auditTrail.fields.interestRatePerPeriod'),
+  extract('labels.auditTrail.fields.conversation_id'),
+  extract('labels.auditTrail.fields.user_id'),
+  extract('labels.auditTrail.fields.prompt'),
+  extract('labels.auditTrail.fields.reasoning'),
+  extract('labels.auditTrail.fields.response'),
+  extract('labels.auditTrail.fields.model'),
+  extract('labels.auditTrail.fields.provider'),
+  extract('labels.auditTrail.fields.client_id'),
   extract('labels.auditTrail.statuses.Processed'),
   extract('labels.auditTrail.statuses.Pending'),
   extract('labels.auditTrail.statuses.Rejected'),

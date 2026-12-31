@@ -16,6 +16,7 @@ import {
   policyValidator,
   normalizedPolicy,
   eligibleFee,
+  displayMoney,
   PolicyCapabilities,
   ProductPolicy
 } from './product-policy.model';
@@ -178,5 +179,42 @@ describe('backend aligned policy validation', () => {
     expect(eligibleFee({ ...fee, currency: { code: 'USD' } })).toBe(false);
     expect(eligibleFee({ ...fee, penalty: true })).toBe(false);
     expect(eligibleFee({ ...fee, chargeTimeType: { id: 1 } })).toBe(false);
+    // Loan, client and share charges, percentage calculation and recurring monthly fees stay excluded.
+    for (const appliesTo of [
+      1,
+      3,
+      4
+    ]) expect(eligibleFee({ ...fee, chargeAppliesTo: { id: appliesTo } })).toBe(false);
+    expect(eligibleFee({ ...fee, chargeCalculationType: { id: 2 } })).toBe(false);
+    expect(eligibleFee({ ...fee, chargeTimeType: { id: 7 } })).toBe(false);
+  });
+  it.each([
+    [
+      '10.000000',
+      2,
+      '10.00'
+    ],
+    [
+      '10.125000',
+      2,
+      '10.125'
+    ],
+    [
+      '1234567890123.456789',
+      2,
+      '1234567890123.456789'
+    ],
+    [
+      '007',
+      0,
+      '7'
+    ],
+    [
+      '-1',
+      2,
+      ''
+    ]
+  ])('displays native amount %s exactly without rounding', (value, digits, expected) => {
+    expect(displayMoney(value, digits)).toBe(expected);
   });
 });

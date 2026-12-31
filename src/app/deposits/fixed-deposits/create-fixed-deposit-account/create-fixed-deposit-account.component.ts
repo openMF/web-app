@@ -20,11 +20,13 @@ import { FixedDepositAccountTermsStepComponent } from '../fixed-deposit-account-
 import { FixedDepositAccountSettingsStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-settings-step/fixed-deposit-account-settings-step.component';
 import { FixedDepositAccountChargesStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-charges-step/fixed-deposit-account-charges-step.component';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerPayload } from 'app/deposits/deposit-owner';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-interest-rate-chart-step/fixed-deposit-account-interest-rate-chart-step.component';
 import { FixedDepositAccountPreviewStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-preview-step/fixed-deposit-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Fixed Deposit Account Component
@@ -50,6 +52,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateFixedDepositAccountComponent {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dateUtils = inject(Dates);
@@ -133,6 +136,9 @@ export class CreateFixedDepositAccountComponent {
   get fixedDepositAccountFormValid() {
     return (
       this.fixedDepositAccountDetailsForm.valid &&
+      // The settings belong to the selected product only after its template is loaded
+      this.fixedDepositsAccountProductTemplate?.depositProductId ===
+        this.fixedDepositAccountDetailsForm.value.productId &&
       this.fixedDepositAccountTermsForm.valid &&
       this.fixedDepositAccountSettingsForm.valid &&
       (!this.fixedDepositAccountInterestRateChartForm || this.fixedDepositAccountInterestRateChartForm.valid)
@@ -161,7 +167,7 @@ export class CreateFixedDepositAccountComponent {
     const monthDayFormat = 'dd MMMM';
     const fixedDepositAccount = {
       ...this.fixedDepositAccount,
-      clientId: this.fixedDepositsAccountTemplate.clientId,
+      ...depositOwnerPayload(this.fixedDepositsAccountTemplate),
       ...(this.fixedDepositsAccountProductTemplate.accountChart?.id && {
         chartId: this.fixedDepositsAccountProductTemplate.accountChart.id
       }),
@@ -178,6 +184,9 @@ export class CreateFixedDepositAccountComponent {
       locale
     };
     this.fixedDepositsService.createFixedDepositAccount(fixedDepositAccount).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',

@@ -1,0 +1,114 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.credit-step {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 16px;
+  min-width: 0;
+}
+
+.fields,
+.metrics,
+.fee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), auto));
+  gap: 16px;
+  margin-block: 8px;
+}
+
+.fee-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), auto));
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.metrics {
+  dt {
+    color: var(--mat-sys-on-surface-variant, inherit);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .emphasis dd {
+    color: var(--brand-primary-500, inherit);
+    font-weight: 700;
+  }
+}
+
+mat-card-content {
+  padding-block: 16px;
+}
+
+h3,
+h4,
+p {
+  margin-block: 0 8px;
+}
+
+.notice {
+  border-inline-start: 4px solid var(--mat-sys-outline, currentcolor);
+  padding: 8px 16px;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  border-inline-start-color: var(--mat-sys-error, currentcolor);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.assessment-list {
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), auto));
+    gap: 8px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--mat-sys-outline-variant, currentcolor);
+    overflow-wrap: anywhere;
+  }
+}
+
+.amortization-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), auto));
+  gap: 16px;
+  margin-block-end: 16px;
+}
+
+.amortization-option {
+  border: 1px solid var(--mat-sys-outline-variant, currentcolor);
+  border-radius: 8px;
+  padding: 8px;
+
+  &.selected {
+    border-color: var(--brand-primary-500, currentcolor);
+  }
+
+  p {
+    padding-inline: 16px;
+  }
+}
+
+.fee-grid .metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), auto));
+}

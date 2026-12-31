@@ -19,6 +19,11 @@
           </mat-radio-button>
         }
       </mat-radio-group>
+      @if (loanProductAccountingForm.controls.accountingRule.hasError('chargeAmortizationNotSupported')) {
+        <mat-error class="flex-98" role="alert">
+          {{ 'labels.text.Charge amortization is not supported with cash based accounting' | translate }}
+        </mat-error>
+      }
 
       <mat-divider class="flex-98"></mat-divider>
 
@@ -40,6 +45,16 @@
             [inputLabel]="'Fund source'"
           >
           </mifosx-gl-account-selector>
+          @if (isAccountingAccrualBased && usesDeferredIncomeAccount) {
+            <mifosx-gl-account-selector
+              class="flex-48"
+              [inputFormControl]="loanProductAccountingForm.controls.deferredIncomeLiabilityAccountId"
+              [glAccountList]="assetAndLiabilityAccountData"
+              [required]="true"
+              [inputLabel]="'Deferred income'"
+            >
+            </mifosx-gl-account-selector>
+          }
           <h4 class="mat-h4 flex-98">{{ 'labels.heading.Assets' | translate }}</h4>
           <mifosx-gl-account-selector
             class="flex-48"
@@ -169,7 +184,7 @@
             [inputLabel]="'Income from Goodwill Credit Penalty'"
           >
           </mifosx-gl-account-selector>
-          @if (deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization) {
+          @if (isAccountingAccrualBased && deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization) {
             <mifosx-gl-account-selector
               class="flex-48"
               [inputFormControl]="loanProductAccountingForm.controls.incomeFromCapitalizationAccountId"
@@ -179,7 +194,7 @@
             >
             </mifosx-gl-account-selector>
           }
-          @if (deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee) {
+          @if (isAccountingAccrualBased && deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee) {
             <mifosx-gl-account-selector
               class="flex-48"
               [inputFormControl]="loanProductAccountingForm.controls.incomeFromBuyDownAccountId"
@@ -224,6 +239,7 @@
           >
           </mifosx-gl-account-selector>
           @if (
+            isAccountingAccrualBased &&
             deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee &&
             deferredIncomeRecognition?.buyDownFee?.merchantBuyDownFee
           ) {
@@ -246,19 +262,6 @@
             [inputLabel]="'Over payment liability'"
           >
           </mifosx-gl-account-selector>
-          @if (
-            deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization ||
-            deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee
-          ) {
-            <mifosx-gl-account-selector
-              class="flex-48"
-              [inputFormControl]="loanProductAccountingForm.controls.deferredIncomeLiabilityAccountId"
-              [glAccountList]="liabilityAccountData"
-              [required]="true"
-              [inputLabel]="'Deferred income'"
-            >
-            </mifosx-gl-account-selector>
-          }
           <mat-divider fxFlex="flex-98"></mat-divider>
           <mat-checkbox class="flex-73" formControlName="advancedAccountingRules">{{
             'labels.heading.Advanced Accounting Rules' | translate

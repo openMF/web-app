@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, OnInit, Input, Output, EventEmitter
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { isGroupDeposit } from 'app/deposits/deposit-owner';
 
 /** Custom Services */
 import { RecurringDepositsService } from '../../recurring-deposits.service';
@@ -18,6 +19,10 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** rxjs Imports */
+import { EMPTY } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 /**
  * Recurring Deposits Account Details Step
@@ -111,24 +116,33 @@ export class RecurringDepositsAccountDetailsStepComponent implements OnInit {
    * Fetches recurring deposits account product template on productId value changes
    */
   buildDependencies() {
-    const clientId = this.recurringDepositsAccountTemplate.clientId;
-    this.recurringDepositAccountDetailsForm.get('productId').valueChanges.subscribe((productId: string) => {
-      this.recurringDepositsService
-        .getRecurringDepositsAccountTemplate(clientId, productId)
-        .subscribe((response: any) => {
-          this.recurringDepositsAccountProductTemplate.emit(response);
-          this.fieldOfficerData = response.fieldOfficerOptions;
-          this.isProductSelected = true;
-          if (!this.isFieldOfficerPatched && this.recurringDepositsAccountTemplate.fieldOfficerId) {
-            this.recurringDepositAccountDetailsForm
-              .get('fieldOfficerId')
-              .patchValue(this.recurringDepositsAccountTemplate.fieldOfficerId);
-            this.isFieldOfficerPatched = true;
-          } else {
-            this.recurringDepositAccountDetailsForm.get('fieldOfficerId').patchValue('');
-          }
-        });
-    });
+    const isGroup = isGroupDeposit(this.recurringDepositsAccountTemplate);
+    const entityId = isGroup
+      ? this.recurringDepositsAccountTemplate.groupId
+      : this.recurringDepositsAccountTemplate.clientId;
+    // A new selection drops the pending request, so a late reply can't bring back the old product
+    this.recurringDepositAccountDetailsForm
+      .get('productId')
+      .valueChanges.pipe(
+        switchMap((productId: string) =>
+          this.recurringDepositsService
+            .getRecurringDepositsAccountTemplate(entityId, productId, isGroup)
+            .pipe(catchError(() => EMPTY))
+        )
+      )
+      .subscribe((response: any) => {
+        this.recurringDepositsAccountProductTemplate.emit(response);
+        this.fieldOfficerData = response.fieldOfficerOptions;
+        this.isProductSelected = true;
+        if (!this.isFieldOfficerPatched && this.recurringDepositsAccountTemplate.fieldOfficerId) {
+          this.recurringDepositAccountDetailsForm
+            .get('fieldOfficerId')
+            .patchValue(this.recurringDepositsAccountTemplate.fieldOfficerId);
+          this.isFieldOfficerPatched = true;
+        } else {
+          this.recurringDepositAccountDetailsForm.get('fieldOfficerId').patchValue('');
+        }
+      });
   }
 
   /**

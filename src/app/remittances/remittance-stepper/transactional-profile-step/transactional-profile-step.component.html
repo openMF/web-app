@@ -17,7 +17,7 @@
 
   <!-- Entity Type Toggle -->
   <div class="entity-type-toggle">
-    <mat-button-toggle-group [(ngModel)]="entityType" aria-label="Entity type">
+    <mat-button-toggle-group [(ngModel)]="entityType" [attr.aria-label]="'labels.inputs.Entity Type' | translate">
       <mat-button-toggle value="individual">
         <mat-icon>person</mat-icon>
         {{ 'labels.inputs.Individual' | translate }}
@@ -84,28 +84,50 @@
         <mat-label>{{ 'labels.inputs.# Remittance' | translate }}</mat-label>
         <input
           matInput
+          required
           formControlName="remittanceNumber"
           placeholder="{{ 'labels.placeholders.# Remittance' | translate }}"
         />
+        @if (profileForm.get('remittanceNumber')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.# Remittance' | translate }} {{ 'labels.commons.is required' | translate }}
+          </mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>{{ 'labels.inputs.Avg Amount/Transaction' | translate }}</mat-label>
-        <input matInput type="number" formControlName="averageAmount" placeholder="0.00" />
+        <input matInput type="number" required formControlName="averageAmount" placeholder="0.00" />
+        @if (profileForm.get('averageAmount')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Avg Amount/Transaction' | translate }} {{ 'labels.commons.is required' | translate }}
+          </mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>{{ 'labels.inputs.# Senders' | translate }}</mat-label>
-        <input matInput type="number" formControlName="senderCount" placeholder="0" min="0" />
+        <input matInput type="number" required formControlName="senderCount" placeholder="0" min="0" />
+        @if (profileForm.get('senderCount')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.# Senders' | translate }} {{ 'labels.commons.is required' | translate }}
+          </mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>{{ 'labels.inputs.Sender Registry' | translate }}</mat-label>
         <input
           matInput
+          required
           formControlName="senderRegistry"
           placeholder="{{ 'labels.placeholders.Sender name' | translate }}"
         />
+        @if (profileForm.get('senderRegistry')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Sender Registry' | translate }} {{ 'labels.commons.is required' | translate }}
+          </mat-error>
+        }
       </mat-form-field>
 
       <button

@@ -15,7 +15,12 @@ import { DocumentPreviewService } from 'app/shared/services/document-preview.ser
 import { LoanDocumentMediaService } from './loan-document-media.service';
 import { LoanDocumentThumbnailComponent } from './loan-document-thumbnail.component';
 import { presentDocument } from './loan-document-presentation.utils';
+import { captureVideoFrame } from 'app/shared/documents/video.utils';
 
+jest.mock('app/shared/documents/video.utils', () => ({
+  ...jest.requireActual('app/shared/documents/video.utils'),
+  captureVideoFrame: jest.fn()
+}));
 jest.mock('pdfjs-dist', () => ({ getDocument: jest.fn(), GlobalWorkerOptions: { workerSrc: '' } }));
 
 describe('retained loan document thumbnails', () => {
@@ -112,6 +117,29 @@ describe('retained loan document thumbnails', () => {
     ]);
     expect(fixture.componentInstance.loading).toBe(false);
     expect(fixture.componentInstance.url).toBeTruthy();
+  });
+  it('shows a frame of a video attachment and frees the download', async () => {
+    jest.mocked(captureVideoFrame).mockResolvedValue('data:image/jpeg;base64,ZnJhbWU=');
+    media.invalidate();
+    fixture.componentRef.setInput('document', presentDocument({ id: 9, fileName: 'visit.webm', size: 1024 }));
+    fixture.detectChanges();
+    secondRead.next(new Blob(['webm'], { type: 'application/octet-stream' }));
+    secondRead.complete();
+    await settle();
+    expect(captureVideoFrame).toHaveBeenCalledWith('blob:synthetic');
+    expect(jest.mocked(URL.createObjectURL).mock.calls[0][0]).toMatchObject({ type: 'video/webm' });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:synthetic');
+    expect(fixture.componentInstance.url).toBe('data:image/jpeg;base64,ZnJhbWU=');
+    expect(fixture.componentInstance.loading).toBe(false);
+  });
+  it('does not download a video of unknown size just for its thumbnail', async () => {
+    media.invalidate();
+    loans.downloadLoanDocument.mockClear();
+    fixture.componentRef.setInput('document', presentDocument({ id: 9, fileName: 'visit.webm' }));
+    fixture.detectChanges();
+    await settle();
+    expect(loans.downloadLoanDocument).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.loading).toBe(false);
   });
   it('resolves packed CMaps from the deployed asset base when rendering a PDF', async () => {
     fixture.destroy();

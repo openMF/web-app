@@ -12,9 +12,22 @@ import { TestBed } from '@angular/core/testing';
 
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
-import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE, CacheInterceptor } from 'app/core/http/cache.interceptor';
+import { HttpCacheService } from 'app/core/http/http-cache.service';
+import { environment } from 'environments/environment';
+import {
+  ErrorHandlerInterceptor,
+  HANDLE_HTTP_ERROR_LOCALLY,
+  HANDLE_SESSION_EXPIRY
+} from 'app/core/http/error-handler.interceptor';
 import { CheckerInboxCountService } from './checker-inbox-count.service';
-import { TasksService } from './tasks.service';
+import {
+  InvalidMakerCheckerResponse,
+  InvalidPendingProspectsResponse,
+  makerCheckerReadFailure,
+  PendingProspectsResponse,
+  TasksService
+} from './tasks.service';
 import { serializeMakerCheckerDate } from './checker-inbox-and-tasks-tabs/checker-inbox/maker-checker-date-serializer';
 
 describe('TasksService maker-checker search', () => {
@@ -166,21 +179,25 @@ describe('TasksService maker-checker search', () => {
 
   it('lets callers with inline error states skip the global error alert', () => {
     service.getCreditApplications({ limit: 1 }).subscribe();
-    service.getCreditApplications({ limit: 1 }, true).subscribe();
+    service.getCreditApplications({ limit: 1 }, false).subscribe();
     service.getEnrollmentCases({ view: 'enrollment' }).subscribe();
     service.getEnrollmentCases({ view: 'enrollment' }, false).subscribe();
     const credit = httpMock.match((req) => req.url === '/v2/credit-applications');
     const enrollment = httpMock.match((req) => req.url === '/v2/onboarding/cases');
     expect(credit.map((req) => req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY))).toEqual([
-      false,
-      true
+      true,
+      false
     ]);
     expect(enrollment.map((req) => req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY))).toEqual([
       true,
       false
     ]);
     credit.forEach((req) => req.flush('{"totalFilteredRecords":0,"pageItems":[]}'));
-    enrollment.forEach((req) => req.flush({ totalFilteredRecords: 0, pageItems: [] }));
+    enrollment.forEach((req) => {
+      expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(false);
+      expect(req.request.headers.has('Cache-Control')).toBe(false);
+      req.flush({ totalFilteredRecords: 0, pageItems: [] });
+    });
   });
 
   it('requests credit applications with only populated server-side parameters', () => {
@@ -204,6 +221,7 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.params.get('productId')).toBe('7');
     expect(request.request.params.get('minAmount')).toBe('1000');
     expect(request.request.params.get('currencyCode')).toBe('USD');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     expect(request.request.params.get('offset')).toBe('20');
     expect(request.request.params.get('limit')).toBe('10');
     expect(request.request.params.get('orderBy')).toBe('submittedOnDate');
@@ -221,6 +239,28 @@ describe('TasksService maker-checker search', () => {
     expect(result.pageItems[0].loanId).toBe(42);
   });
 
+  it('reads maker-checker lists, pending rechecks and details past the HTTP cache', () => {
+    service.getMakerCheckerData().subscribe();
+    service.getMakerCheckerData({ actionName: 'UPDATE', makerId: '' }).subscribe();
+    service.getPendingCheckerRecord({ id: 23, actionName: 'UPDATE', entityName: 'CLIENT', resourceId: 1 }).subscribe();
+    service.getCheckerInboxDetail(23).subscribe();
+
+    const lists = httpMock.match((req) => req.url === '/makercheckers');
+    expect(lists.map((req) => req.request.context.get(BYPASS_HTTP_CACHE))).toEqual([
+      true,
+      true,
+      true
+    ]);
+    // Empty filters are never sent, so an unrestricted search is the plain list.
+    expect(lists[0].request.params.keys()).toEqual([]);
+    expect(lists[1].request.params.keys()).toEqual(['actionName']);
+    expect(lists[2].request.params.get('resourceId')).toBe('1');
+    lists.forEach((req) => req.flush([]));
+    const detail = httpMock.expectOne('/audits/23');
+    expect(detail.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    detail.flush({ id: 23 });
+  });
+
   it('converts the epoch-seconds madeOnDate served by /makercheckers to milliseconds', () => {
     let records: any[];
     service.getMakerCheckerData().subscribe((response: any[]) => (records = response));
@@ -234,6 +274,38 @@ describe('TasksService maker-checker search', () => {
 
     expect(records[0].madeOnDate).toBe(1789064261493);
     expect(records[1].madeOnDate).toBeUndefined();
+  });
+
+  it('rejects a /makercheckers response that is not a list with a distinguishable error', () => {
+    let failure: unknown;
+    service.getMakerCheckerData().subscribe({ error: (error: unknown) => (failure = error) });
+
+    httpMock.expectOne((req) => req.url === '/makercheckers').flush({ unexpected: true });
+
+    expect(failure).toBeInstanceOf(InvalidMakerCheckerResponse);
+    expect(makerCheckerReadFailure(failure)).toBe('invalid');
+  });
+
+  it('classifies a denied maker-checker read as forbidden and any other failure as a load error', () => {
+    const outcomes: unknown[] = [];
+    for (const status of [
+      403,
+      500,
+      0
+    ]) {
+      service.getMakerCheckerData().subscribe({ error: (error: unknown) => outcomes.push(error) });
+      httpMock
+        .expectOne((req) => req.url === '/makercheckers')
+        .flush(null, { status, statusText: status ? 'Error' : 'Unknown Error' });
+    }
+
+    expect(outcomes.map(makerCheckerReadFailure)).toEqual([
+      'forbidden',
+      'load',
+      'load'
+    ]);
+    expect(makerCheckerReadFailure(new Error('timeout'))).toBe('load');
+    expect(makerCheckerReadFailure(undefined)).toBe('load');
   });
 
   it('converts the epoch-seconds madeOnDate served by /audits/{id} to milliseconds', () => {
@@ -275,6 +347,8 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
     expect(request.request.params.get('view')).toBe('enrollment');
     expect(request.request.params.get('clientId')).toBe('123');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    expect(request.request.headers.get('Cache-Control')).toBe('no-cache, no-store');
     expect(request.request.params.get('offset')).toBe('20');
     expect(request.request.params.get('limit')).toBe('10');
     request.flush({ totalFilteredRecords: 0, pageItems: [] });
@@ -282,7 +356,7 @@ describe('TasksService maker-checker search', () => {
 
   it('requests pending prospects with only populated server-side parameters', () => {
     service
-      .getPendingProspects({
+      .getPendingProspectsPage({
         q: 'acme',
         registrationStatus: 'IN_PROGRESS',
         createdFrom: '2026-01-01',
@@ -303,12 +377,16 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.params.get('limit')).toBe('10');
     expect(request.request.params.get('orderBy')).toBe('lastUpdatedAt');
     expect(request.request.params.get('sortOrder')).toBe('DESC');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(request.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(request.request.headers.get('Cache-Control')).toBe('no-cache, no-store');
     request.flush({ totalFilteredRecords: 0, pageItems: [] });
   });
 
   it('uses the verified prospect search and office-scope parameters', () => {
     service
-      .getPendingProspects({
+      .getPendingProspectsPage({
         q: 'Synthetic folio',
         officeId: 42,
         offset: 0,
@@ -327,7 +405,7 @@ describe('TasksService maker-checker search', () => {
 
   it('omits empty pending prospect filters', () => {
     service
-      .getPendingProspects({
+      .getPendingProspectsPage({
         q: '',
         registrationStatus: null as any,
         createdFrom: undefined,
@@ -345,6 +423,45 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.params.get('offset')).toBe('0');
     expect(request.request.params.get('limit')).toBe('10');
     request.flush({ totalFilteredRecords: 0, pageItems: [] });
+  });
+
+  it('reads fresh results after a valid empty page for the same search', () => {
+    const emit = jest.fn();
+    const first: PendingProspectsResponse = { totalFilteredRecords: 0, pageItems: [] };
+    const second: PendingProspectsResponse = {
+      totalFilteredRecords: 1,
+      pageItems: [{ prospectId: 7, clientId: null, pendingCreditCount: 0 }]
+    };
+    service.getPendingProspectsPage({}).subscribe(emit);
+    httpMock.expectOne('/v2/prospects').flush(first);
+    service.getPendingProspectsPage({}).subscribe(emit);
+    httpMock.expectOne('/v2/prospects').flush(second);
+    expect(emit.mock.calls).toEqual([
+      [first],
+      [second]
+    ]);
+  });
+
+  it.each([
+    null,
+    '<html>Unavailable</html>',
+    { pageItems: [] },
+    { totalFilteredRecords: 0 },
+    { totalFilteredRecords: '0', pageItems: [] },
+    { totalFilteredRecords: -1, pageItems: [] },
+    { totalFilteredRecords: 1, pageItems: [] },
+    { totalFilteredRecords: 0, pageItems: [{ prospectId: 7 }] },
+    { totalFilteredRecords: 1, pageItems: [null] },
+    { totalFilteredRecords: 1, pageItems: [{ displayName: 'Missing ID' }] },
+    { totalFilteredRecords: 1, pageItems: [{ prospectId: 7, currentStage: 4 }] }
+  ])('rejects an invalid successful prospect response (%j)', (body) => {
+    const next = jest.fn();
+    const error = jest.fn();
+    service.getPendingProspectsPage({}).subscribe({ next, error });
+    const request = httpMock.expectOne('/v2/prospects');
+    request.flush(body, { status: 200, statusText: 'OK' });
+    expect(next).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(expect.any(InvalidPendingProspectsResponse));
   });
 });
 
@@ -380,5 +497,170 @@ describe('TasksService enrollment errors with the application interceptor', () =
     request.flush({ defaultUserMessage: 'Resource not found' }, { status, statusText: 'Synthetic error' });
     expect(errorStatus).toBe(status);
     expect(alert).not.toHaveBeenCalled();
+  });
+});
+
+describe('TasksService maker-checker reads with the HTTP cache enabled', () => {
+  let service: TasksService;
+  let httpMock: HttpTestingController;
+  let previousCacheSetting: boolean;
+
+  beforeEach(() => {
+    previousCacheSetting = environment.httpCacheEnabled;
+    environment.httpCacheEnabled = true;
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: CheckerInboxCountService,
+          useValue: { scope: () => 'test', update: jest.fn(), begin: jest.fn(() => 1) }
+        },
+        TasksService,
+        HttpCacheService,
+        { provide: HTTP_INTERCEPTORS, useClass: CacheInterceptor, multi: true },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+      ]
+    });
+    service = TestBed.inject(TasksService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    TestBed.inject(HttpCacheService).cleanCache();
+    environment.httpCacheEnabled = previousCacheSetting;
+  });
+
+  it('never lets an earlier empty inbox hide a request another user submitted since', () => {
+    // The search template is cacheable, which shows the cache is active in this test.
+    service.getMakerCheckerTemplate().subscribe();
+    httpMock.expectOne('/makercheckers/searchtemplate').flush({ actionNames: ['UPDATE'] });
+    service.getMakerCheckerTemplate().subscribe();
+    httpMock.expectNone('/makercheckers/searchtemplate');
+
+    let first: unknown[];
+    service.getMakerCheckerData().subscribe((rows) => (first = rows));
+    httpMock.expectOne('/makercheckers').flush([]);
+    expect(first).toEqual([]);
+
+    let refreshed: { id: number }[];
+    service.getMakerCheckerData().subscribe((rows) => (refreshed = rows));
+    httpMock
+      .expectOne('/makercheckers')
+      .flush([{ id: 41, actionName: 'UPDATE', entityName: 'CLIENT', processingResult: 'awaiting.approval' }]);
+    expect(refreshed.map((row) => row.id)).toEqual([41]);
+
+    service.getCheckerInboxDetail(41).subscribe();
+    httpMock.expectOne('/audits/41').flush({ id: 41 });
+    service.getCheckerInboxDetail(41).subscribe();
+    httpMock.expectOne('/audits/41').flush({ id: 41 });
+  });
+});
+
+describe('TasksService pending loan and savings task queues', () => {
+  let httpMock: HttpTestingController;
+  let service: TasksService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        TasksService,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
+    service = TestBed.inject(TasksService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('queries /loans by numeric status 200 without sqlSearch for getAllLoansToBeApproved', () => {
+    let result: any;
+    service.getAllLoansToBeApproved().subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne((request) => request.url === '/loans');
+    expect(req.request.params.has('sqlSearch')).toBe(false);
+    expect(req.request.params.get('status')).toBe('200');
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('1000');
+    expect(req.request.params.get('orderBy')).toBe('id');
+    expect(req.request.params.get('sortOrder')).toBe('ASC');
+
+    req.flush({ totalFilteredRecords: 1, pageItems: [{ id: 20, status: { id: 200, waitingForDisbursal: true } }] });
+
+    expect(result.pageItems.map((loan: any) => loan.id)).toEqual([20]);
+    expect(result.totalFilteredRecords).toBe(1);
+  });
+
+  it('paginates /loans with status=200, deduplicates shifted rows, and isolates repeated subscriptions', () => {
+    const queue$ = service.getAllLoansToBeDisbursed();
+    let firstResult: any;
+    queue$.subscribe((res) => (firstResult = res));
+
+    const firstReq = httpMock.expectOne((req) => req.url === '/loans' && req.params.get('offset') === '0');
+    expect(firstReq.request.params.has('sqlSearch')).toBe(false);
+    expect(firstReq.request.params.get('status')).toBe('200');
+    expect(firstReq.request.params.get('orderBy')).toBe('id');
+    expect(firstReq.request.params.get('sortOrder')).toBe('ASC');
+    firstReq.flush({
+      totalFilteredRecords: 2,
+      pageItems: [{ id: 101, status: { id: 200, waitingForDisbursal: true } }]
+    });
+
+    const secondReq = httpMock.expectOne((req) => req.url === '/loans' && req.params.get('offset') === '1');
+    expect(secondReq.request.params.get('status')).toBe('200');
+    secondReq.flush({
+      totalFilteredRecords: 2,
+      pageItems: [
+        { id: 101, status: { id: 200, waitingForDisbursal: true } },
+        { id: 1002, status: { id: 200, waitingForDisbursal: true } }
+      ]
+    });
+
+    expect(firstResult.pageItems.map((loan: any) => loan.id)).toEqual([
+      101,
+      1002
+    ]);
+
+    let secondResult: any;
+    queue$.subscribe((res) => (secondResult = res));
+    httpMock
+      .expectOne((req) => req.url === '/loans' && req.params.get('offset') === '0')
+      .flush({ totalFilteredRecords: 1, pageItems: [{ id: 202, status: { id: 200, waitingForDisbursal: true } }] });
+
+    expect(secondResult.pageItems.map((loan: any) => loan.id)).toEqual([202]);
+    expect(firstResult.pageItems.map((loan: any) => loan.id)).toEqual([
+      101,
+      1002
+    ]);
+  });
+
+  it('fetches /savingsaccounts without sqlSearch and filters out active and closed accounts', () => {
+    let result: any;
+    service.getAllSavingsToBeApproved().subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne((request) => request.url === '/savingsaccounts');
+    expect(req.request.params.has('sqlSearch')).toBe(false);
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('1000');
+    expect(req.request.params.get('orderBy')).toBe('id');
+    expect(req.request.params.get('sortOrder')).toBe('DESC');
+
+    req.flush({
+      totalFilteredRecords: 4,
+      pageItems: [
+        { id: 1, status: { id: 100, value: 'Submitted and pending approval' } },
+        { id: 2, status: { id: 200, value: 'Approved' } },
+        { id: 3, status: { id: 300, value: 'Active' } },
+        { id: 4, status: { id: 600, value: 'Closed' } }
+      ]
+    });
+
+    expect(result.pageItems.map((account: any) => account.id)).toEqual([
+      1,
+      2
+    ]);
+    expect(result.totalFilteredRecords).toBe(2);
   });
 });

@@ -9,6 +9,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 
 import { ReversalRequest, TransactionReversalService } from './transaction-reversal.service';
 
@@ -89,5 +90,14 @@ describe('TransactionReversalService', () => {
     expect(reversal.request.method).toBe('POST');
     expect(reversal.request.body).toEqual(body);
     reversal.flush({ id: 1, originalHistoryId: body.historyId, status: 'COMPLETED' });
+  });
+  it('issues authorization for the reviewed history and app user IDs', async () => {
+    const approved = { id: 9, authorizationNumber: 'synthetic-test-number', expiresAt: '2026-10-14T12:15:00Z' };
+    const result = firstValueFrom(service.issueAuthorization({ historyId: 'SAVINGS_DEPOSIT:7', cashierUserId: 42 }));
+    const request = http.expectOne('/v2/base-teller/transaction-reversals/authorizations');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ historyId: 'SAVINGS_DEPOSIT:7', cashierUserId: 42 });
+    request.flush(approved);
+    await expect(result).resolves.toEqual(approved);
   });
 });

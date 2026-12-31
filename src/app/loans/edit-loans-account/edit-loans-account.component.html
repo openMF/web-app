@@ -70,17 +70,19 @@
         </mifosx-loans-account-charges-step>
       </mat-step>
 
-      <mat-step>
-        <ng-template matStepLabel>{{ 'labels.inputs.REPAYMENT SCHEDULE' | translate }}</ng-template>
+      @if (productTemplateLoaded) {
+        <mat-step>
+          <ng-template matStepLabel>{{ 'labels.inputs.REPAYMENT SCHEDULE' | translate }}</ng-template>
 
-        <mifosx-loans-account-schedule-step
-          [loansAccountTemplate]="loansAccountAndTemplate"
-          [loansAccountProductTemplate]="loansAccountProductTemplate"
-          [loansAccount]="loansAccount"
-          [currencyCode]="currencyCode"
-        >
-        </mifosx-loans-account-schedule-step>
-      </mat-step>
+          <mifosx-loans-account-schedule-step
+            [loansAccountTemplate]="loansAccountAndTemplate"
+            [loansAccountProductTemplate]="loansAccountProductTemplate"
+            [loansAccount]="loansAccount"
+            [currencyCode]="currencyCode"
+          >
+          </mifosx-loans-account-schedule-step>
+        </mat-step>
+      }
     }
 
     @if (loansAccountFormValidAndNotPristine) {
@@ -90,6 +92,7 @@
           [loansAccountTemplate]="loansAccountAndTemplate"
           [loansAccountProductTemplate]="loansAccountProductTemplate"
           [loansAccount]="loansAccount"
+          [loanRates]="loansAccountTermsStep.selectedRates"
           [loanProductsBasicDetails]="loanProductsBasicDetails"
           (submitEvent)="submit()"
         >

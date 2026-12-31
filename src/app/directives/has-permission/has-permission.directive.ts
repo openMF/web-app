@@ -46,7 +46,10 @@ export class HasPermissionDirective {
    */
   @Input()
   set mifosxHasPermission(permission: string | string[]) {
-    if (typeof permission !== 'string' && !Array.isArray(permission)) {
+    if (
+      typeof permission !== 'string' &&
+      (!Array.isArray(permission) || permission.some((p) => typeof p !== 'string'))
+    ) {
       throw new Error('hasPermission value must be a string or an array of strings');
     }
     /** Clear the template beforehand to prevent overlap OnChanges. */

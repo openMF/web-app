@@ -20,12 +20,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTableDataSource } from '@angular/material/table';
 
 /** rxjs Imports */
-import { Subject, Subscription, from, of } from 'rxjs';
-import { debounceTime, distinctUntilChanged, mergeMap, map, catchError } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
 
 /** Custom Services */
 import { environment } from '../../environments/environment';
-import { ClientsService } from './clients.service';
+import { ClientSearchStatus, ClientsService } from './clients.service';
 import { AccountNumberComponent } from '../shared/account-number/account-number.component';
 import { ExternalIdentifierComponent } from '../shared/external-identifier/external-identifier.component';
 import { LegalFormId } from './models/legal-form.enum';
@@ -33,18 +33,31 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
 import { nameInitials } from 'app/core/utils/name-initials';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
+import { validateListingPage } from 'app/core/utils/listing-page';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { SettingsService } from 'app/settings/settings.service';
+import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
 
 export const DEBOUNCE_MS = 500;
-
-/** Chunk size used to page through the full search result set when a status filter is active. */
-const FILTER_PAGE_SIZE = 100;
-/** How many pages of the full result set are fetched concurrently. */
-const MAX_PARALLEL_REQUESTS = 6;
 
 type Severity = 'active' | 'pending' | 'closed' | 'rejected' | 'neutral';
 
 /** Status buckets offered by the list's status filter, aligned with the row severity classes. */
 export type StatusFilterKey = 'active' | 'pending' | 'closed' | 'rejected';
+
+const CLIENT_SEARCH_STATUSES: Record<StatusFilterKey, ClientSearchStatus[]> = {
+  active: ['ACTIVE'],
+  pending: [
+    'PENDING',
+    'TRANSFER_IN_PROGRESS',
+    'TRANSFER_ON_HOLD'
+  ],
+  closed: [
+    'CLOSED',
+    'WITHDRAWN'
+  ],
+  rejected: ['REJECTED']
+};
 
 @Component({
   selector: 'mifosx-clients',
@@ -63,10 +76,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private clientService = inject(ClientsService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
+  private authentication = inject(AuthenticationService);
+  private settings = inject(SettingsService);
 
   private searchInput$ = new Subject<string>();
   private clientsRequestSub: Subscription | null = null;
   private isComposing = false;
+  private searchPending = false;
 
   readonly LegalFormId = LegalFormId;
 
@@ -157,6 +173,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   totalRows = 0;
   isLoading = false;
+  loadError = false;
 
   pageSize = 50;
   pageSizeOptions = [
@@ -166,6 +183,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
   ];
   currentPage = 0;
   filterText = '';
+  /** True when the search box has text, but too little to start a search. */
+  searchTooShort = false;
+  readonly minSearchLength = MIN_SEARCH_LENGTH;
 
   sortAttribute = '';
   sortDirection = '';
@@ -181,23 +201,30 @@ export class ClientsComponent implements OnInit, OnDestroy {
   /** Status buckets currently selected; empty means no status filter. */
   selectedStatuses: StatusFilterKey[] = [];
 
-  /** Complete result set for the current search while a status filter is active. */
-  private allRows: any[] = [];
+  /**
+   * The list display before the search text changed. A cancelled search shows it again.
+   * Null when the list must load again, for example because a request was in progress.
+   */
+  private displayBeforeSearch: { exists: boolean; notExists: boolean } | null = null;
+  private scope = '';
 
-  /** True when the last full-set load completed with every page (no failed or short pages). */
-  private allRowsComplete = false;
+  /**
+   * When MIFOS_PRELOAD_CLIENTS is false, the list does not load the clients when the page opens.
+   * It loads only after the user types a search text or selects a status.
+   */
+  private get waitsForQuery(): boolean {
+    return !environment.preloadClients && !this.filterText && this.selectedStatuses.length === 0;
+  }
 
-  /** The search/sort key the cached allRows was loaded with. */
-  private allRowsQuery: { filterText: string; sortAttribute: string; sortDirection: string } | null = null;
+  /** True when the page waits for a search or a status. The template then shows a hint in place of the list. */
+  get awaitingQuery(): boolean {
+    return this.waitsForQuery && !this.isLoading && !this.loadError && !this.searchPending;
+  }
 
   ngOnInit() {
     this.searchInput$
-      .pipe(debounceTime(DEBOUNCE_MS), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => {
-        if (value !== this.filterText) {
-          this.search(value);
-        }
-      });
+      .pipe(debounceTime(DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.search(value));
 
     if (environment.preloadClients) {
       this.getClients();
@@ -210,6 +237,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   onSearchInput(value: string) {
     if (this.isComposing) return;
+    this.searchTooShort = isSearchTooShort(value);
+    if (searchQuery(value) !== this.filterText) {
+      if (!this.searchPending) {
+        this.displayBeforeSearch = this.isLoading
+          ? null
+          : { exists: this.existsClientsToFilter, notExists: this.notExistsClientsToFilter };
+      }
+      this.searchPending = true;
+      this.clientsRequestSub?.unsubscribe();
+      this.existsClientsToFilter = false;
+      this.notExistsClientsToFilter = false;
+      this.isLoading = true;
+    } else if (this.searchPending) {
+      this.cancelPendingSearch();
+    }
     this.searchInput$.next(value);
   }
 
@@ -219,22 +261,48 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   onCompositionEnd(value: string): void {
     this.isComposing = false;
-    this.searchInput$.next(value);
+    this.onSearchInput(value);
   }
 
   clearSearch(searchInput: HTMLInputElement) {
     searchInput.value = '';
+    this.searchTooShort = false;
+    this.searchInput$.next('');
     this.search('');
   }
 
   search(value: string) {
-    this.invalidateAllRows();
-    this.filterText = value;
-    if (this.currentPage !== 0) {
-      this.resetPaginator();
+    const query = searchQuery(value);
+    if (query === this.filterText) {
+      if (this.searchPending) {
+        this.cancelPendingSearch();
+        return;
+      }
+      // After a failed load, the same search text loads again. A text that is too short does not.
+      if (!this.loadError || isSearchTooShort(value)) return;
+    }
+    this.searchPending = false;
+    this.displayBeforeSearch = null;
+    this.filterText = query;
+    this.resetPaginator();
+  }
+
+  /**
+   * The search text is back to the current search: show the list as it was, without a new request.
+   * If the tenant or the user changed meanwhile, the list loads again.
+   */
+  private cancelPendingSearch() {
+    this.searchPending = false;
+    const display = this.displayBeforeSearch;
+    this.displayBeforeSearch = null;
+    if (display === null || this.scope !== this.listingScope()) {
+      this.getClients();
       return;
     }
-    this.getClients();
+    this.existsClientsToFilter = display.exists;
+    this.notExistsClientsToFilter = display.notExists;
+    this.isLoading = false;
+    this.cdr.markForCheck();
   }
 
   /**
@@ -242,7 +310,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
    * Called from the new list-header click handlers.
    */
   setSort(attribute: string) {
-    this.invalidateAllRows();
     if (this.sortAttribute === attribute) {
       // Cycle: asc → desc → none
       if (this.sortDirection === 'asc') {
@@ -265,27 +332,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
     const clamped = Math.min(Math.max(page, 0), max);
     if (clamped === this.currentPage) return;
     this.currentPage = clamped;
-    this.updateView();
+    this.getClients();
   }
 
   onPageSizeChange(size: number) {
+    if (size === this.pageSize) return;
     this.pageSize = size;
     this.currentPage = 0;
-    this.updateView();
+    this.getClients();
   }
 
-  /**
-   * Updates the selected status buckets. Reuses the cached full result set when
-   * the search text and sort order are unchanged, otherwise refetches from the
-   * server.
-   */
   onStatusFilterChange(selected: StatusFilterKey[]) {
-    this.selectedStatuses = selected;
-    this.currentPage = 0;
-    if (this.selectedStatuses.length > 0 && this.hasCurrentCompleteRows()) {
-      this.applyStatusFilter();
+    if (
+      selected.length === this.selectedStatuses.length &&
+      selected.every((key) => this.selectedStatuses.includes(key))
+    ) {
       return;
     }
+    this.selectedStatuses = selected;
+    this.currentPage = 0;
     this.getClients();
   }
 
@@ -296,197 +361,100 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Repaints the current page without refetching when a status filter is
-   * active (the full result set is already loaded), and refetches the page
-   * from the server otherwise.
-   */
-  private updateView() {
-    if (this.selectedStatuses.length > 0) {
-      this.applyStatusFilter();
-    } else {
-      this.getClients();
-    }
+  retryClients() {
+    this.getClients();
+  }
+
+  private listingScope(): string {
+    const credentials = this.authentication.getCredentials();
+    return JSON.stringify([
+      this.settings.server,
+      this.settings.tenantIdentifier,
+      credentials?.userId,
+      credentials?.username,
+      credentials?.officeId
+    ]);
   }
 
   private getClients() {
     this.clientsRequestSub?.unsubscribe();
-    this.isLoading = true;
-    this.cdr.markForCheck();
-    if (this.selectedStatuses.length > 0) {
-      this.loadAllClients();
-    } else {
-      this.loadClientsPage();
+    this.displayBeforeSearch = null;
+    if (this.searchPending) return;
+    const scope = this.listingScope();
+    if (scope !== this.scope) {
+      this.scope = scope;
+      this.currentPage = 0;
     }
-  }
+    if (this.waitsForQuery) {
+      this.loadError = false;
+      this.isLoading = false;
+      this.existsClientsToFilter = false;
+      this.notExistsClientsToFilter = false;
+      this.totalRows = 0;
+      this.dataSource.data = [];
+      this.cdr.markForCheck();
+      return;
+    }
+    this.loadError = false;
+    this.isLoading = true;
+    this.existsClientsToFilter = false;
+    this.notExistsClientsToFilter = false;
+    this.totalRows = 0;
+    this.dataSource.data = [];
+    this.cdr.markForCheck();
 
-  /**
-   * Loads the current server-side page, used when no status filter is active.
-   */
-  private loadClientsPage() {
-    this.clientsRequestSub = this.clientService
-      .searchByText(this.filterText, this.currentPage, this.pageSize, this.sortAttribute, this.sortDirection)
-      .subscribe(
-        (data: any) => {
-          this.dataSource.data = data.content;
-          this.totalRows = data.totalElements;
-          this.existsClientsToFilter = data.numberOfElements > 0;
-          this.notExistsClientsToFilter = !this.existsClientsToFilter;
-          this.isLoading = false;
-          this.cdr.markForCheck();
-        },
-        (error) => {
-          console.error('Failed to load clients:', error);
-          this.isLoading = false;
-          this.cdr.markForCheck();
-        }
-      );
-  }
-
-  /**
-   * Fetches every client matching the current search text and sort order, so
-   * the status filter runs over the complete result set instead of a single
-   * page. Pages are fetched in concurrency-limited chunks, mirroring the loans
-   * list loader. Results stay consistent across pagination because filtering
-   * always happens after the whole set has arrived.
-   */
-  private loadAllClients() {
-    this.allRows = [];
-    this.allRowsComplete = false;
-    this.allRowsQuery = null;
-    this.clientsRequestSub = this.clientService
-      .searchByText(this.filterText, 0, FILTER_PAGE_SIZE, this.sortAttribute, this.sortDirection)
-      .subscribe({
-        next: (firstPage: any) => {
-          const chunks = new Map<number, any[]>([[
-              0,
-              firstPage?.content ?? []
-            ]]);
-          const total = firstPage?.totalElements ?? firstPage?.content?.length ?? 0;
-          const lastPage = Math.max(0, Math.ceil(total / FILTER_PAGE_SIZE) - 1);
-
-          if (lastPage === 0) {
-            this.allRows = chunks.get(0) ?? [];
-            this.isLoading = false;
-            this.setAllRowsState(total);
-            this.applyStatusFilter();
+    const request = this.fetchClients(this.currentPage, this.pageSize);
+    const subscription = new Subscription();
+    this.clientsRequestSub = subscription;
+    subscription.add(
+      request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: ({ rows, total }) => {
+          if (scope !== this.listingScope()) {
+            this.getClients();
             return;
           }
-
-          const pages: number[] = [];
-          for (let page = 1; page <= lastPage; page++) {
-            pages.push(page);
+          if (rows.length === 0 && this.currentPage > 0) {
+            this.currentPage = Math.max(0, Math.ceil(total / this.pageSize) - 1);
+            this.getClients();
+          } else {
+            this.showRows(rows, total);
           }
-          this.clientsRequestSub = from(pages)
-            .pipe(
-              mergeMap(
-                (page) =>
-                  this.clientService
-                    .searchByText(this.filterText, page, FILTER_PAGE_SIZE, this.sortAttribute, this.sortDirection)
-                    .pipe(
-                      map((data: any) => ({ page, rows: data?.content ?? [] })),
-                      // A failed page must not abort the merged stream; skip it and keep the rest loading.
-                      catchError((error) => {
-                        console.error(`Failed to load clients on page ${page}:`, error);
-                        return of(null);
-                      })
-                    ),
-                MAX_PARALLEL_REQUESTS
-              )
-            )
-            .subscribe({
-              next: (result) => {
-                if (result) {
-                  chunks.set(result.page, result.rows);
-                }
-              },
-              complete: () => {
-                this.allRows = Array.from(chunks.keys())
-                  .sort((a, b) => a - b)
-                  .flatMap((page) => chunks.get(page) ?? []);
-                this.isLoading = false;
-                this.setAllRowsState(total);
-                this.applyStatusFilter();
-              }
-            });
         },
-        error: (error) => {
-          console.error('Failed to load clients:', error);
+        error: () => {
           this.isLoading = false;
+          this.loadError = true;
           this.cdr.markForCheck();
         }
-      });
-  }
-
-  /**
-   * Filters the complete result set down to the selected status buckets and
-   * re-paginates the result client-side.
-   */
-  private applyStatusFilter() {
-    const filtered = this.allRows.filter((row) => {
-      const sev = this.severity(row);
-      return sev !== 'neutral' && this.selectedStatuses.includes(sev);
-    });
-    const maxPage = Math.max(0, Math.ceil(filtered.length / this.pageSize) - 1);
-    if (this.currentPage > maxPage) {
-      this.currentPage = maxPage;
-    }
-    this.totalRows = filtered.length;
-    this.existsClientsToFilter = filtered.length > 0;
-    this.notExistsClientsToFilter = !this.existsClientsToFilter;
-    this.dataSource.data = filtered.slice(this.currentPage * this.pageSize, (this.currentPage + 1) * this.pageSize);
-    this.cdr.markForCheck();
-  }
-
-  /**
-   * Records whether the assembled full-set load covers every server page and
-   * the query key it was loaded with. An incomplete load is never cached, so a
-   * later status change refetches instead of silently filtering partial data.
-   */
-  private setAllRowsState(total: number) {
-    this.allRowsComplete = this.allRows.length >= total;
-    if (this.allRowsComplete) {
-      this.allRowsQuery = {
-        filterText: this.filterText,
-        sortAttribute: this.sortAttribute,
-        sortDirection: this.sortDirection
-      };
-    } else {
-      this.allRowsQuery = null;
-      this.warnIncompleteLoad(total);
-    }
-  }
-
-  /**
-   * Whether the cached full-set load is complete and still matches the current
-   * search text and sort order, so it can be reused without another fetch.
-   */
-  private hasCurrentCompleteRows(): boolean {
-    return (
-      this.allRowsComplete &&
-      this.allRowsQuery !== null &&
-      this.allRowsQuery.filterText === this.filterText &&
-      this.allRowsQuery.sortAttribute === this.sortAttribute &&
-      this.allRowsQuery.sortDirection === this.sortDirection
+      })
     );
   }
 
-  /**
-   * Drops the cached full-set load after a search or sort change so the next
-   * status change refetches from the server.
-   */
-  private invalidateAllRows() {
-    this.allRows = [];
-    this.allRowsComplete = false;
-    this.allRowsQuery = null;
+  private fetchClients(page: number, size: number) {
+    const statuses = this.selectedStatuses.flatMap((bucket) => CLIENT_SEARCH_STATUSES[bucket]);
+    return this.clientService
+      .searchByText(this.filterText, page, size, this.sortAttribute, this.sortDirection, statuses)
+      .pipe(
+        map((result: any) => {
+          const total = result?.totalElements;
+          const rows = validateListingPage(result?.content, total, page * size, size);
+          if (
+            statuses.length &&
+            rows.some((row) => !this.selectedStatuses.includes(this.severity(row) as StatusFilterKey))
+          ) {
+            throw new Error('Client status filter was not applied');
+          }
+          return { rows, total: total as number };
+        })
+      );
   }
 
-  /**
-   * Reports a partial full-set load so a failed page is never silently
-   * dropped from the filtered result, mirroring the loans list loader.
-   */
-  private warnIncompleteLoad(total: number) {
-    console.warn(`Clients list: loaded ${this.allRows.length} of ${total} clients (failed or short pages).`);
+  private showRows(rows: any[], total: number) {
+    this.totalRows = total;
+    this.dataSource.data = rows;
+    this.existsClientsToFilter = rows.length > 0;
+    this.notExistsClientsToFilter = rows.length === 0;
+    this.isLoading = false;
+    this.cdr.markForCheck();
   }
 
   private resetPaginator() {

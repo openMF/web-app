@@ -64,7 +64,7 @@
           [ngClass]="savingsTransactionColor(transaction)"
           (click)="showTransactions(transaction)"
         >
-          {{ transaction.transactionType.value }}
+          {{ transaction.transactionType.value | translateKey: 'catalogs' }}
         </td>
       </ng-container>
 
@@ -77,7 +77,7 @@
           [ngClass]="savingsTransactionColor(transaction)"
           (click)="showTransactions(transaction)"
         >
-          {{ isDebit(transaction.transactionType) ? transaction.amount : 'N/A' }}
+          {{ isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : 'N/A' }}
         </td>
       </ng-container>
 
@@ -90,7 +90,7 @@
           [ngClass]="savingsTransactionColor(transaction)"
           (click)="showTransactions(transaction)"
         >
-          {{ !isDebit(transaction.transactionType) ? transaction.amount : 'N/A' }}
+          {{ !isDebit(transaction.transactionType) ? (transaction.amount | formatNumber) : 'N/A' }}
         </td>
       </ng-container>
 
@@ -121,7 +121,7 @@
             <button
               mat-menu-item
               (click)="routeEdit($event)"
-              [routerLink]="['/', 'journal-entry', 'view', 'S' + transaction.id]"
+              [routerLink]="['/', 'accounting', 'journal-entry', 'view', 'S' + transaction.id]"
             >
               <mat-icon><fa-icon icon="table-cells" size="sm"></fa-icon></mat-icon>
               <span>{{ 'tooltips.View Journal Entries' | translate }}</span>

@@ -6,112 +6,370 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateReport class="in-block">
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_REPORT'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Report' | translate }}
-    </button>
-  </div>
-  <div class="in-block">
-    <button mat-raised-button color="primary" (click)="uploadReportDesign()" *mifosxHasPermission="'CREATE_REPORT'">
-      <fa-icon icon="upload" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Upload Report Design' | translate }}
-    </button>
-  </div>
-</div>
+<div class="reports">
+  <!-- Summary and actions -->
+  <section class="reports-summary">
+    <span class="reports-summary-icon" aria-hidden="true">
+      <fa-icon icon="chart-bar"></fa-icon>
+    </span>
+    <div class="reports-summary-text">
+      <h2 class="reports-summary-title">{{ 'labels.heading.Manage Reports' | translate }}</h2>
+      <p class="reports-summary-description">
+        {{
+          'labels.text.Reports summary' | translate: { total: totalCount(), core: coreCount(), custom: customCount() }
+        }}
+      </p>
+    </div>
+    <div class="reports-summary-actions">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="refresh()"
+        [disabled]="loading()"
+        [matTooltip]="'labels.buttons.Refresh' | translate"
+        [attr.aria-label]="'labels.buttons.Refresh' | translate"
+      >
+        <fa-icon icon="sync" [class.fa-spin]="loading()"></fa-icon>
+      </button>
+      <button mat-stroked-button type="button" (click)="uploadReportDesign()" *mifosxHasPermission="'CREATE_REPORT'">
+        <fa-icon icon="upload" class="reports-icon-start"></fa-icon>
+        {{ 'labels.buttons.Upload Report Design' | translate }}
+      </button>
+      <span #buttonCreateReport class="reports-create">
+        <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_REPORT'">
+          <fa-icon icon="plus" class="reports-icon-start"></fa-icon>
+          {{ 'labels.buttons.Create Report' | translate }}
+        </button>
+      </span>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <!-- Categories, also a filter -->
+  <mat-chip-listbox
+    class="reports-chips reports-categories"
+    [formControl]="categoryControl"
+    [attr.aria-label]="'labels.inputs.Report Category' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    <mat-chip-option [value]="ALL">
+      {{ 'labels.text.All' | translate }}
+      <span class="reports-chip-count">{{ categoryCounts()[ALL] }}</span>
+    </mat-chip-option>
+    @for (category of categories(); track category) {
+      <mat-chip-option [value]="category">
+        <fa-icon [icon]="categoryIcon(category)" class="reports-icon-start"></fa-icon>
+        {{ categoryLabel(category) }}
+        <span class="reports-chip-count">{{ categoryCounts()[category] }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-  <div #reportsTable class="mat-elevation-z8 table-container">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="reportName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Name' | translate }}</th>
-        <td mat-cell *matCellDef="let report">{{ report.reportName }}</td>
-      </ng-container>
+  <div class="reports-body">
+    <div #reportsTable class="reports-card mat-elevation-z2">
+      <!-- Search, type and core/custom -->
+      <div class="reports-toolbar">
+        <div #filter class="reports-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="reports-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.inputs.Search reports' | translate"
+              [attr.aria-label]="'labels.inputs.Search reports' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-      <ng-container matColumnDef="reportType">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Type' | translate }}</th>
-        <td mat-cell *matCellDef="let report">{{ report.reportType | translateKey: 'text' }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="reportSubType">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Sub Type' | translate }}</th>
-        <td mat-cell *matCellDef="let report">{{ report.reportSubType | translateKey: 'text' }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="reportCategory">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Category' | translate }}</th>
-        <td mat-cell *matCellDef="let report">
-          {{
-            report.reportCategory &&
-            report.reportCategory.trim() &&
-            report.reportCategory.trim().toUpperCase() !== '(NULL)'
-              ? (report.reportCategory.trim() | translateKey: 'catalogs')
-              : ''
-          }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="coreReport">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Core Report' | translate }}</th>
-        <td mat-cell *matCellDef="let report">
-          @if (report.coreReport) {
-            <fa-icon
-              icon="check-circle"
-              size="lg"
-              class="true"
-              [matTooltip]="'tooltips.Yes' | translate"
-              matTooltipPosition="right"
-            ></fa-icon>
+        <div class="reports-filters">
+          @if (types().length > 1) {
+            <mat-chip-listbox
+              class="reports-chips reports-small-chips"
+              [formControl]="typeControl"
+              [attr.aria-label]="'labels.inputs.Report Type' | translate"
+              hideSingleSelectionIndicator
+              required
+            >
+              <mat-chip-option [value]="ALL">
+                {{ 'labels.catalogs.All types' | translate }}
+                <span class="reports-chip-count">{{ typeCounts()[ALL] }}</span>
+              </mat-chip-option>
+              @for (type of types(); track type) {
+                <mat-chip-option [value]="type">
+                  <fa-icon [icon]="typeIcon(type)" class="reports-icon-start"></fa-icon>
+                  {{ typeLabel(type) }}
+                  <span class="reports-chip-count">{{ typeCounts()[type] }}</span>
+                </mat-chip-option>
+              }
+            </mat-chip-listbox>
           }
-          @if (!report.coreReport) {
-            <fa-icon
-              icon="times-circle"
-              size="lg"
-              class="false"
-              [matTooltip]="'tooltips.No' | translate"
-              matTooltipPosition="right"
-            ></fa-icon>
-          }
-        </td>
-      </ng-container>
 
-      <ng-container matColumnDef="userReport">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.User Report' | translate }}</th>
-        <td mat-cell *matCellDef="let report">
-          @if (report.useReport) {
-            <fa-icon
-              icon="check-circle"
-              size="lg"
-              class="true"
-              [matTooltip]="'tooltips.Yes' | translate"
-              matTooltipPosition="right"
-            ></fa-icon>
-          }
-          @if (!report.useReport) {
-            <fa-icon
-              icon="times-circle"
-              size="lg"
-              class="false"
-              [matTooltip]="'tooltips.No' | translate"
-              matTooltipPosition="right"
-            ></fa-icon>
-          }
-        </td>
-      </ng-container>
+          <mat-chip-listbox
+            class="reports-chips reports-small-chips"
+            [formControl]="originControl"
+            [attr.aria-label]="'labels.inputs.Core Report' | translate"
+            hideSingleSelectionIndicator
+            required
+          >
+            @for (origin of originFilters; track origin) {
+              <mat-chip-option [value]="origin">
+                @if (origin !== 'ALL') {
+                  <span class="reports-dot" [class.reports-dot-core]="origin === 'CORE'"></span>
+                }
+                {{ originFilterLabels[origin] | translate }}
+                <span class="reports-chip-count">{{ originCounts()[origin] }}</span>
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+        </div>
+      </div>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="reports-progress"></mat-progress-bar>
+      }
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+      @if (loadFailed()) {
+        <div class="reports-message reports-message-error" role="alert">
+          <fa-icon icon="exclamation-triangle" size="2x"></fa-icon>
+          <p>{{ 'labels.text.Reports could not be loaded' | translate }}</p>
+          <button mat-stroked-button type="button" (click)="refresh()">
+            <fa-icon icon="sync" class="reports-icon-start"></fa-icon>
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      }
+
+      <div class="reports-table-wrapper" [class.reports-hidden]="loadFailed()">
+        <table mat-table class="reports-table" [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="reportName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Name' | translate }}</th>
+            <td mat-cell *matCellDef="let report" class="reports-name-cell">
+              <span class="reports-name">{{ report.reportName }}</span>
+              @if (report.summary) {
+                <span class="reports-description" [matTooltip]="report.summary" matTooltipShowDelay="500">
+                  {{ report.summary }}
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="reportType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Type' | translate }}</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="reports-meta">
+                <fa-icon [icon]="typeIcon(report.reportType)"></fa-icon>
+                {{ typeLabel(report.reportType) }}
+              </span>
+              @if (report.reportSubType) {
+                <span class="reports-subtype">{{ typeLabel(report.reportSubType) }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="reportCategory">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Report Category' | translate }}</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="reports-meta" [class.reports-secondary]="report.category === UNCATEGORIZED">
+                <fa-icon [icon]="categoryIcon(report.category)"></fa-icon>
+                {{ categoryLabel(report.category) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="coreReport">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Core Report' | translate }}</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="reports-badge" [class]="report.coreReport ? 'reports-badge-core' : 'reports-badge-neutral'">
+                {{ (report.coreReport ? 'labels.catalogs.Core' : 'labels.catalogs.Custom') | translate }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="userReport">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.User Report' | translate }}</th>
+            <td mat-cell *matCellDef="let report">
+              @if (report.useReport) {
+                <span class="reports-flag reports-flag-on">
+                  <fa-icon icon="check"></fa-icon>
+                  {{ 'labels.commons.Yes' | translate }}
+                </span>
+              } @else {
+                <span class="reports-flag">{{ 'labels.commons.No' | translate }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="reports-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let report" class="reports-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                [routerLink]="['/reports', 'run', report.reportName]"
+                [queryParams]="{ type: report.reportType, id: report.id }"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Run Report' | translate"
+                [attr.aria-label]="('labels.buttons.Run Report' | translate) + ' ' + report.reportName"
+              >
+                <fa-icon icon="play"></fa-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_REPORT'"
+                [routerLink]="[report.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + report.reportName"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let report; columns: displayedColumns"
+            class="reports-row"
+            [class.reports-row-selected]="report.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="report.id === selectedId()"
+            (click)="toggleDetails(report)"
+            (keydown.enter)="toggleDetails(report)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              @if (reports() !== null) {
+                <div class="reports-message">
+                  <fa-icon icon="search" size="2x"></fa-icon>
+                  <p>
+                    {{
+                      (hasFilters ? 'labels.text.No reports match the filters' : 'labels.text.No reports found')
+                        | translate
+                    }}
+                  </p>
+                  @if (hasFilters) {
+                    <button mat-stroked-button type="button" (click)="clearFilters()">
+                      {{ 'labels.buttons.Clear filters' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [pageSizeOptions]="[25, 50, 100]"
+        showFirstLastButtons
+        [class.reports-hidden]="loadFailed()"
+      ></mat-paginator>
+    </div>
+
+    <!-- Details of the selected report -->
+    @if (selectedReport(); as report) {
+      <aside class="reports-detail mat-elevation-z2" [attr.aria-label]="report.reportName">
+        <header class="reports-detail-header">
+          <h3 class="reports-detail-title">{{ report.reportName }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="reports-badges">
+          <span class="reports-badge" [class]="report.coreReport ? 'reports-badge-core' : 'reports-badge-neutral'">
+            {{ (report.coreReport ? 'labels.catalogs.Core' : 'labels.catalogs.Custom') | translate }}
+          </span>
+          <span class="reports-badge reports-badge-neutral">
+            <fa-icon [icon]="typeIcon(report.reportType)" class="reports-icon-start-sm"></fa-icon>
+            {{ typeLabel(report.reportType) }}
+          </span>
+          <span class="reports-badge reports-badge-neutral">
+            <fa-icon [icon]="categoryIcon(report.category)" class="reports-icon-start-sm"></fa-icon>
+            {{ categoryLabel(report.category) }}
+          </span>
+        </div>
+
+        <h4 class="reports-detail-heading">{{ 'labels.inputs.Description' | translate }}</h4>
+        @if (report.description?.trim()) {
+          <p class="reports-detail-text">{{ report.description }}</p>
+        } @else {
+          <p class="reports-secondary">{{ 'labels.text.No description' | translate }}</p>
+        }
+
+        <h4 class="reports-detail-heading">{{ 'labels.heading.Details' | translate }}</h4>
+        <dl class="reports-detail-list">
+          <dt>{{ 'labels.inputs.Report Type' | translate }}</dt>
+          <dd>{{ typeLabel(report.reportType) }}</dd>
+          @if (report.reportSubType) {
+            <dt>{{ 'labels.inputs.Report Sub Type' | translate }}</dt>
+            <dd>{{ typeLabel(report.reportSubType) }}</dd>
+          }
+          <dt>{{ 'labels.inputs.Report Category' | translate }}</dt>
+          <dd>{{ categoryLabel(report.category) }}</dd>
+          <dt>{{ 'labels.inputs.Core Report' | translate }}</dt>
+          <dd>{{ (report.coreReport ? 'labels.commons.Yes' : 'labels.commons.No') | translate }}</dd>
+          <dt>{{ 'labels.inputs.User Report' | translate }}</dt>
+          <dd>{{ (report.useReport ? 'labels.commons.Yes' : 'labels.commons.No') | translate }}</dd>
+        </dl>
+
+        <h4 class="reports-detail-heading">
+          {{ 'labels.inputs.Report Parameters' | translate }}
+          <span class="reports-chip-count">{{ report.reportParameters?.length ?? 0 }}</span>
+        </h4>
+        @if (report.reportParameters?.length) {
+          <ul class="reports-parameters">
+            @for (parameter of report.reportParameters; track $index) {
+              <li>
+                <code class="reports-code">{{ parameter.parameterName }}</code>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="reports-secondary">{{ 'labels.text.Report has no parameters' | translate }}</p>
+        }
+
+        <div class="reports-detail-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            [routerLink]="['/reports', 'run', report.reportName]"
+            [queryParams]="{ type: report.reportType, id: report.id }"
+          >
+            <fa-icon icon="play" class="reports-icon-start"></fa-icon>
+            {{ 'labels.buttons.Run Report' | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [routerLink]="[report.id, 'edit']"
+            *mifosxHasPermission="'UPDATE_REPORT'"
+          >
+            <fa-icon icon="edit" class="reports-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+          <button mat-stroked-button type="button" [routerLink]="[report.id]">
+            <fa-icon icon="eye" class="reports-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

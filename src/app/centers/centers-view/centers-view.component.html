@@ -105,6 +105,7 @@
                 <td>
                   @if (centerViewData.collectionMeetingCalendar?.nextTenRecurringDates?.length) {
                     {{ centerViewData.collectionMeetingCalendar.nextTenRecurringDates[0] | dateFormat }}
+                    {{ centerViewData.collectionMeetingCalendar.meetingTime | slice: 0 : 5 }}
                     @if (editMeeting) {
                       <button
                         mat-icon-button
@@ -127,8 +128,8 @@
                   <b>{{ 'labels.inputs.Meeting Frequency' | translate }}</b>
                 </td>
                 <td>
-                  @if (centerViewData.collectionMeetingCalendar?.frequency?.value) {
-                    {{ centerViewData.collectionMeetingCalendar.frequency.value | lowercase }}
+                  @if (centerViewData.collectionMeetingCalendar | meetingRule; as rule) {
+                    {{ rule }}
                   } @else {
                     {{ 'labels.inputs.N/A' | translate }}
                   }

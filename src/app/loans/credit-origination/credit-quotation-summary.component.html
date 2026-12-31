@@ -1,0 +1,559 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="credit-step">
+  @if (state.failure(); as failure) {
+    <div class="notice error" role="alert">
+      <p>{{ 'creditOriginationWizard.failure.' + failure.kind | translate }}</p>
+      @for (detail of failure.details; track $index) {
+        <p>{{ detail.message }}</p>
+      }
+      <button type="button" mat-stroked-button (click)="state.reload()">
+        {{ 'creditOriginationWizard.recalculate' | translate }}
+      </button>
+    </div>
+  } @else if (state.cost(); as cost) {
+    @let quote = cost.amortization;
+    @let financing = quote.financing;
+    @let terms = quote.terms;
+    @let analysis = state.analysis();
+    @let assessment = state.assessment();
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditReview.customerProduct' | translate }}</h3>
+        <dl class="metrics">
+          <div>
+            <dt>{{ 'labels.inputs.Client' | translate }}</dt>
+            <dd>{{ customerName() }} ({{ quote.clientId }})</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+            <dd>{{ state.product()?.name }} ({{ quote.loanProductId }})</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditReview.creditLine' | translate }}</dt>
+            <dd>
+              @if (state.assessmentForm.controls.creditLine.value; as line) {
+                {{ 'creditProductPolicy.options.CreditLine.' + line | translate }}
+              } @else {
+                {{ 'creditReview.unavailable' | translate }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+            <dd>{{ quote.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditReview.policyVersion' | translate }}</dt>
+            <dd>{{ quote.policy.productCode }} · {{ quote.policy.version }}</dd>
+          </div>
+          <div class="quotation-reference">
+            <dt>{{ 'creditReview.quotationReference' | translate }}</dt>
+            <dd>{{ cost.previewHash }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditReview.financing' | translate }}</h3>
+        <dl class="metrics">
+          @for (key of financingFields; track key) {
+            <div [class.emphasis]="key === 'netCustomerProceeds'">
+              <dt>{{ 'creditOriginationWizard.amounts.' + key | translate }}</dt>
+              <dd>{{ financing.amounts[key] | creditMoney: quote.currencyCode : quote.currencyDigits }}</dd>
+            </div>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditReview.repaymentConditions' | translate }}</h3>
+        <dl class="metrics">
+          <div>
+            <dt>{{ 'creditOriginationWizard.amortizationType' | translate }}</dt>
+            <dd>{{ 'creditProductPolicy.options.AmortizationType.' + terms.amortizationType | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.defaultAnnualRate' | translate }}</dt>
+            <dd><ng-container *ngTemplateOutlet="percent; context: { $implicit: terms.annualInterestRate }" /></dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.defaultNumberOfRepayments' | translate }}</dt>
+            <dd>{{ terms.numberOfRepayments | number }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.repaymentFrequency' | translate }}</dt>
+            <dd>
+              {{ terms.repaymentEvery | number }}
+              {{ 'creditProductPolicy.options.RepaymentFrequency.' + terms.repaymentFrequency | translate }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.principalGracePeriods' | translate }}</dt>
+            <dd>
+              {{ terms.principalGracePeriods | number }} ·
+              {{ 'creditProductPolicy.options.GraceMode.' + terms.graceMode | translate }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.deferredInterestTreatment' | translate }}</dt>
+            <dd>
+              {{
+                'creditProductPolicy.options.DeferredInterestTreatment.' + terms.deferredInterestTreatment | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditReview.expectedDisbursement' | translate }}</dt>
+            <dd>{{ terms.expectedDisbursementDate | dateFormat }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditReview.maturityDate' | translate }}</dt>
+            <dd>{{ terms.maturityDate | dateFormat }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditOriginationWizard.charges' | translate }}</h3>
+        <dl class="metrics">
+          <div>
+            <dt>{{ 'creditOriginationWizard.amounts.financedCharges' | translate }}</dt>
+            <dd>{{ financing.amounts.financedCharges | creditMoney: quote.currencyCode : quote.currencyDigits }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditOriginationWizard.initialNonFinancedFees' | translate }}</dt>
+            <dd>{{ cost.initialNonFinancedFees | creditMoney: quote.currencyCode : quote.currencyDigits }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditReview.totalRecurringCharges' | translate }}</dt>
+            <dd>
+              {{ analysis?.summary.totalRecurringCharges | creditMoney: quote.currencyCode : quote.currencyDigits }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditOriginationWizard.totalVat' | translate }}</dt>
+            <dd>{{ cost.vat.totalTax | creditMoney: quote.currencyCode : quote.currencyDigits }}</dd>
+          </div>
+        </dl>
+        @if (financing.feeAssessments.length) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ 'creditOriginationWizard.assessments' | translate }}</mat-panel-title>
+            </mat-expansion-panel-header>
+            <ul class="assessment-list">
+              @for (fee of financing.feeAssessments; track $index) {
+                <li>
+                  <span
+                    >{{ 'creditProductPolicy.options.FeeCategory.' + fee.category | translate }} · {{ fee.code }}</span
+                  >
+                  <span>{{ 'creditOriginationWizard.collection.' + fee.collection | translate }}</span>
+                  <span>{{ (fee.collectionDate | dateFormat) || ('creditReview.unavailable' | translate) }}</span>
+                  <span
+                    >{{ 'creditReview.feeAmount' | translate }}
+                    {{ fee.feeAmount | creditMoney: quote.currencyCode : quote.currencyDigits }}</span
+                  >
+                  <span
+                    >{{ 'creditReview.feeVat' | translate }}
+                    {{ fee.feeVat | creditMoney: quote.currencyCode : quote.currencyDigits }}</span
+                  >
+                  <span
+                    >{{ 'creditReview.totals' | translate }}
+                    {{ fee.total | creditMoney: quote.currencyCode : quote.currencyDigits }}</span
+                  >
+                </li>
+              }
+            </ul>
+          </mat-expansion-panel>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditReview.financialIndicators' | translate }}</h3>
+        @if (state.loadingAnalysis()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'creditOriginationWizard.calculating' | translate"
+          />
+        } @else if (state.analysisFailure(); as failure) {
+          <ng-container *ngTemplateOutlet="requestFailure; context: { $implicit: failure }" />
+          @if (state.canAnalyze && failure.kind !== 'permission') {
+            <button type="button" mat-stroked-button (click)="state.loadAnalysis()">
+              {{ 'creditOriginationWizard.recalculate' | translate }}
+            </button>
+          }
+        }
+        <dl class="metrics">
+          <ng-container *ngTemplateOutlet="rate; context: { $implicit: analysis?.cat, label: 'creditReview.cat' }" />
+          <ng-container *ngTemplateOutlet="rate; context: { $implicit: analysis?.tir, label: 'creditReview.tir' }" />
+          <div>
+            <dt>{{ 'creditReview.totalPayment' | translate }}</dt>
+            <dd>{{ quote.schedule?.totals.payments | creditMoney: quote.currencyCode : quote.currencyDigits }}</dd>
+          </div>
+          @if (analysis) {
+            <div>
+              <dt>{{ 'creditReview.methodology' | translate }}</dt>
+              <dd>{{ analysis.methodologyVersion }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditReview.cashFlowCompleteness' | translate }}</dt>
+              <dd>
+                {{
+                  (analysis.cashFlowComplete ? 'creditReview.complete' : 'creditOriginationWizard.incomplete')
+                    | translate
+                }}
+              </dd>
+            </div>
+          }
+          @for (key of analysisFields; track key) {
+            <div>
+              <dt>{{ 'creditReview.' + key | translate }}</dt>
+              <dd>{{ analysis?.summary?.[key] | creditMoney: quote.currencyCode : quote.currencyDigits }}</dd>
+            </div>
+          }
+        </dl>
+        @if (analysis?.cashFlows?.length) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title id="credit-cash-flow">{{ 'creditReview.cashFlow' | translate }}</mat-panel-title>
+            </mat-expansion-panel-header>
+            <ng-template matExpansionPanelContent>
+              <p>{{ 'creditReview.cashFlowSign' | translate }}</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-labelledby="credit-cash-flow">
+                <table mat-table [dataSource]="cashFlowRows()" aria-labelledby="credit-cash-flow">
+                  <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef scope="col">{{ 'creditReview.date' | translate }}</th>
+                    <td mat-cell *matCellDef="let row">{{ row.date | dateFormat }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="category">
+                    <th mat-header-cell *matHeaderCellDef scope="col">{{ 'creditReview.category' | translate }}</th>
+                    <td mat-cell *matCellDef="let row">
+                      @if (row.line; as line) {
+                        {{ 'creditReview.flowKind.' + line.kind | translate }}
+                        @if (line.feeCode) {
+                          · {{ line.feeCode }}
+                        }
+                        @if (line.coverageYear) {
+                          · {{ 'creditReview.coverageYear' | translate }} {{ line.coverageYear }}
+                        }
+                        @if (!line.includedInCashFlow) {
+                          <small class="grace-label">{{ 'creditReview.referenceOnly' | translate }}</small>
+                        }
+                      } @else {
+                        <strong>{{ 'creditReview.datedNet' | translate }}</strong>
+                      }
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="money">
+                      {{ 'creditReview.amount' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="money">
+                      {{ row.amount | creditMoney: quote.currencyCode : quote.currencyDigits }}
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="cashFlowColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: cashFlowColumns" [class.grace-row]="!row.line"></tr>
+                </table>
+              </div>
+            </ng-template>
+          </mat-expansion-panel>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditReview.collateral' | translate }}</h3>
+        @if (state.loadingAssessment()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'creditOriginationWizard.calculating' | translate"
+          />
+        }
+        @if (state.assessmentFailure(); as failure) {
+          <ng-container *ngTemplateOutlet="requestFailure; context: { $implicit: failure }" />
+        }
+        @if (state.canAssess && state.assessmentFailure()?.kind !== 'permission') {
+          <div [formGroup]="state.assessmentForm" class="fields">
+            <mat-form-field>
+              <mat-label>{{ 'creditReview.creditLine' | translate }}</mat-label>
+              <mat-select formControlName="creditLine">
+                @for (line of state.policy()?.applicability; track line) {
+                  <mat-option [value]="line">{{
+                    'creditProductPolicy.options.CreditLine.' + line | translate
+                  }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (
+              state.assessmentAvailable() && (state.policy()?.collateral?.maximumLoanToValuePercentage ?? null) !== null
+            ) {
+              <mat-form-field>
+                <mat-label>{{ 'creditReview.valuationReference' | translate }}</mat-label>
+                <input matInput formControlName="valuationReference" maxlength="80" />
+                <mat-error>{{ 'creditReview.invalidReference' | translate }}</mat-error>
+              </mat-form-field>
+            }
+          </div>
+          <button
+            type="button"
+            mat-stroked-button
+            (click)="assess()"
+            [disabled]="state.loadingAssessment() || state.assessmentForm.invalid || !state.calendarReviewed()"
+          >
+            {{ 'creditReview.checkReadiness' | translate }}
+          </button>
+        }
+
+        @if (assessment) {
+          <dl class="metrics readiness-checks">
+            <div>
+              <dt>{{ 'creditReview.appraisedValue' | translate }}</dt>
+              <dd>
+                {{ assessment.ltv.valuation?.appraisedValue | creditMoney: quote.currencyCode : quote.currencyDigits }}
+              </dd>
+            </div>
+            @for (key of ['maximumLtvPercentage', 'proposedLtvPercentage']; track key) {
+              <div>
+                <dt>{{ 'creditReview.' + key | translate }}</dt>
+                <dd><ng-container *ngTemplateOutlet="percent; context: { $implicit: assessment.ltv[key] }" /></dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'creditReview.maximumPermissibleExposure' | translate }}</dt>
+              <dd>
+                {{ assessment.ltv.maximumPermissibleExposure | creditMoney: quote.currencyCode : quote.currencyDigits }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditReview.maximumPermissiblePrincipal' | translate }}</dt>
+              <dd>
+                {{
+                  assessment.financingLimits.maximumPermissiblePrincipal
+                    | creditMoney: quote.currencyCode : quote.currencyDigits
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOriginationWizard.amounts.requiredLiquidCollateral' | translate }}</dt>
+              <dd>
+                {{
+                  assessment.liquidCollateral.requiredAmount | creditMoney: quote.currencyCode : quote.currencyDigits
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOriginationWizard.amounts.verifiedLiquidCollateral' | translate }}</dt>
+              <dd>
+                {{
+                  assessment.liquidCollateral.verifiedAvailableAmount
+                    | creditMoney: quote.currencyCode : quote.currencyDigits
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOriginationWizard.amounts.liquidCollateralShortfall' | translate }}</dt>
+              <dd>
+                {{ assessment.liquidCollateral.shortfall | creditMoney: quote.currencyCode : quote.currencyDigits }}
+              </dd>
+            </div>
+            <ng-container
+              *ngTemplateOutlet="
+                check;
+                context: { label: 'creditReview.customerEligible', value: assessment.customer.eligible }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                check;
+                context: { label: 'creditReview.productEligible', value: assessment.productEligible }
+              "
+            />
+          </dl>
+        } @else if (!state.loadingAssessment()) {
+          <p role="status">{{ 'creditReview.assessmentUnavailable' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h3>{{ 'creditReview.readiness' | translate }}</h3>
+        <p class="notice" role="status">{{ 'creditOriginationWizard.quotationOnly' | translate }}</p>
+        <dl class="metrics">
+          <ng-container
+            *ngTemplateOutlet="check; context: { label: 'creditReview.quotationComplete', value: cost.complete }"
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              check;
+              context: {
+                label: 'creditReview.configurationReady',
+                value: state.context()?.readiness.configurationReady
+              }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              check;
+              context: { label: 'creditReview.financialReady', value: analysis?.financialReady }
+            "
+          />
+          @let native = assessment?.nativeComparison || quote.nativeComparison;
+          <div>
+            <dt>{{ 'creditReview.nativeComparison' | translate }}</dt>
+            <dd>{{ 'creditReview.nativeStatus.' + (native.fullComparison?.status || native.status) | translate }}</dd>
+          </div>
+          <ng-container
+            *ngTemplateOutlet="
+              check;
+              context: {
+                label: 'creditOriginationWizard.accounting',
+                value: (assessment?.accounting || cost.accounting).executionVerified
+              }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="check; context: { label: 'creditReview.ltvReady', value: assessment?.ltv.ready }"
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              check;
+              context: { label: 'creditReview.liquidReady', value: assessment?.liquidCollateral.ready }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              check;
+              context: { label: 'creditReview.readyForOrigination', value: assessment?.readyForOrigination }
+            "
+          />
+          @if (assessment) {
+            <div>
+              <dt>{{ 'creditReview.simulatorParity' | translate }}</dt>
+              <dd>{{ 'creditReview.' + assessment.simulatorParity | translate }}</dd>
+            </div>
+          }
+          @for (entry of assessment?.capabilities || quote.capabilities; track entry.capability) {
+            <ng-container
+              *ngTemplateOutlet="
+                check;
+                context: { label: 'creditReview.capability.' + entry.capability, value: entry.satisfied }
+              "
+            />
+          }
+        </dl>
+        @let differences = native.fullComparison?.differences || native.differences;
+        @if (differences?.length) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ 'creditReview.nativeDifferences' | translate }}</mat-panel-title>
+            </mat-expansion-panel-header>
+            <ul>
+              @for (difference of differences; track $index) {
+                <li>
+                  {{ 'creditReview.period' | translate }} {{ difference.period }} · {{ difference.field }} ·
+                  {{ difference.quoted ?? ('creditReview.unavailable' | translate) }} /
+                  {{ difference.nativeValue ?? ('creditReview.unavailable' | translate) }}
+                </li>
+              }
+            </ul>
+          </mat-expansion-panel>
+        }
+        @if (assessment?.servicing?.length) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ 'creditReview.servicing' | translate }}</mat-panel-title>
+            </mat-expansion-panel-header>
+            <ul>
+              @for (check of assessment.servicing; track check.operation) {
+                <li>
+                  {{ check.operation }} · {{ 'creditReview.' + check.evidenceStatus | translate }} · {{ check.reason }}
+                </li>
+              }
+            </ul>
+          </mat-expansion-panel>
+        }
+        @let blockers = assessment?.blockers || analysis?.blockers || cost.blockers;
+        @if (blockers.length) {
+          <div class="notice">
+            <h4>{{ 'creditOriginationWizard.blockers' | translate }}</h4>
+            <ul>
+              @for (blocker of blockers; track $index) {
+                <li>{{ blocker.detail || blockerLabel(blocker.code) }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <div class="actions">
+    <button type="button" mat-stroked-button matStepperPrevious>{{ 'labels.buttons.Back' | translate }}</button>
+  </div>
+</section>
+
+<ng-template #percent let-value>
+  @if (value !== null && value !== undefined) {
+    {{ value | creditMoney: undefined : value.split('.')[1]?.length || 0 }}%
+  } @else {
+    {{ 'creditReview.unavailable' | translate }}
+  }
+</ng-template>
+
+<ng-template #rate let-rate let-label="label">
+  <div>
+    <dt>{{ label | translate }}</dt>
+    <dd>
+      <ng-container *ngTemplateOutlet="percent; context: { $implicit: rateValue(rate) }" />
+      @if (rate) {
+        <span class="grace-label">{{ 'creditReview.rateStatus.' + rate.status | translate }}</span>
+        @if (rate.method) {
+          <span class="grace-label">{{ rate.method }} {{ rate.methodVersion }}</span>
+        }
+      }
+    </dd>
+  </div>
+</ng-template>
+
+<ng-template #check let-label="label" let-value="value">
+  <div>
+    <dt>{{ label | translate }}</dt>
+    <dd>
+      {{
+        (value === null || value === undefined
+          ? 'creditReview.unavailable'
+          : value
+            ? 'creditProductPolicy.labels.yes'
+            : 'creditProductPolicy.labels.no'
+        ) | translate
+      }}
+    </dd>
+  </div>
+</ng-template>
+
+<ng-template #requestFailure let-failure>
+  <div class="notice error" role="alert">
+    <p>{{ 'creditOriginationWizard.failure.' + failure.kind | translate }}</p>
+    @for (detail of failure.details; track $index) {
+      <p>{{ detail.message }}</p>
+    }
+  </div>
+</ng-template>

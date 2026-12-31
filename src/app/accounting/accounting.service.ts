@@ -13,7 +13,17 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
+import { expand, map, reduce } from 'rxjs/operators';
+
+/** The most journal entry lines that Fineract returns in one response. */
+const JOURNAL_ENTRY_PAGE_SIZE = 100;
+
+/** A page of the lines of a journal entry. */
+interface JournalEntryPage {
+  pageItems: any[];
+  totalFilteredRecords: number;
+}
 
 /**
  * Accounting service.
@@ -64,8 +74,9 @@ export class AccountingService {
    */
   createJournalEntry(journalEntry: any, idempotencyKey?: string): Observable<any> {
     let headers = new HttpHeaders();
-    if (idempotencyKey) {
-      headers = headers.set('Idempotency-Key', idempotencyKey);
+    const trimmedKey = typeof idempotencyKey === 'string' ? idempotencyKey.trim() : '';
+    if (trimmedKey) {
+      headers = headers.set('Idempotency-Key', trimmedKey);
     }
     return this.http.post('/journalentries', journalEntry, { headers });
   }
@@ -79,12 +90,48 @@ export class AccountingService {
   }
 
   /**
+   * Reads every line of a journal entry. Fineract returns 10 lines when no limit is sent and at most 100
+   * at a time, so all pages are read. If one of them fails, the whole read fails, as a part of the lines
+   * would show wrong totals.
    * @param transactionId Transaction ID of journal entries.
-   * @returns {Observable<any>} Journal Entries.
+   * @returns {Observable<JournalEntryPage>} All lines of the journal entry, as one page.
    */
-  getJournalEntry(transactionId: string): Observable<any> {
-    const httpParams = new HttpParams().set('transactionId', transactionId).set('transactionDetails', 'true');
-    return this.http.get(`/journalentries`, { params: httpParams });
+  getJournalEntry(transactionId: string): Observable<JournalEntryPage> {
+    return this.getJournalEntryPage(transactionId, 0).pipe(
+      map((page) => ({ page, read: page.pageItems.length })),
+      expand(({ page, read }) =>
+        // An empty page ends the entry even when the total says that there is more.
+        page.pageItems.length && read < page.totalFilteredRecords
+          ? this.getJournalEntryPage(transactionId, read).pipe(
+              map((next) => ({ page: next, read: read + next.pageItems.length }))
+            )
+          : EMPTY
+      ),
+      reduce(
+        (entry, { page }) => ({
+          pageItems: [
+            ...entry.pageItems,
+            ...page.pageItems
+          ],
+          totalFilteredRecords: page.totalFilteredRecords
+        }),
+        { pageItems: [], totalFilteredRecords: 0 } as JournalEntryPage
+      )
+    );
+  }
+
+  private getJournalEntryPage(transactionId: string, offset: number): Observable<JournalEntryPage> {
+    const httpParams = new HttpParams()
+      .set('transactionId', transactionId)
+      .set('transactionDetails', 'true')
+      .set('offset', offset)
+      .set('limit', JOURNAL_ENTRY_PAGE_SIZE);
+    return this.http.get<Partial<JournalEntryPage>>(`/journalentries`, { params: httpParams }).pipe(
+      map((page) => ({
+        pageItems: page?.pageItems ?? [],
+        totalFilteredRecords: page?.totalFilteredRecords ?? 0
+      }))
+    );
   }
 
   /**
@@ -95,18 +142,34 @@ export class AccountingService {
    * @param {number} limit Number of entries within the page.
    * @returns {Observable<any>} Journal Entries.
    */
-  getJournalEntries(filterBy: any, orderBy: string, sortOrder: string, offset: number, limit: number): Observable<any> {
-    let httpParams = new HttpParams()
-      .set('offset', offset.toString())
-      .set('limit', limit.toString())
-      .set('sortOrder', sortOrder)
-      .set('orderBy', orderBy);
+  getJournalEntries(
+    filterBy: any,
+    orderBy?: string,
+    sortOrder?: string,
+    offset: number = 0,
+    limit: number = 10
+  ): Observable<any> {
+    const safeOffset = typeof offset === 'number' && Number.isFinite(offset) && offset >= 0 ? offset : 0;
+    const safeLimit = typeof limit === 'number' && Number.isFinite(limit) && limit >= 0 ? limit : 10;
+    let httpParams = new HttpParams().set('offset', safeOffset.toString()).set('limit', safeLimit.toString());
+
+    const trimmedSortOrder = typeof sortOrder === 'string' ? sortOrder.trim() : '';
+    if (trimmedSortOrder) {
+      httpParams = httpParams.set('sortOrder', trimmedSortOrder);
+    }
+    const trimmedOrderBy = typeof orderBy === 'string' ? orderBy.trim() : '';
+    if (trimmedOrderBy) {
+      httpParams = httpParams.set('orderBy', trimmedOrderBy);
+    }
+
     // filterBy: officeId, glAccountId, manualEntriesOnly, fromDate, toDate, transactionId
-    filterBy.forEach(function (filter: any) {
-      if (filter.value) {
-        httpParams = httpParams.set(filter.type, filter.value);
-      }
-    });
+    if (Array.isArray(filterBy)) {
+      filterBy.forEach((filter: any) => {
+        if (filter?.type && filter.value !== null && filter.value !== undefined && filter.value !== '') {
+          httpParams = httpParams.set(filter.type, String(filter.value));
+        }
+      });
+    }
     return this.http.get('/journalentries', { params: httpParams });
   }
 
@@ -115,12 +178,10 @@ export class AccountingService {
    * @param {string} comments Any comments.
    * @returns {Observable<any>}
    */
-  revertTransaction(transactionId: string, comments: string): Observable<any> {
+  revertTransaction(transactionId: string, comments?: string): Observable<any> {
     const httpParams = new HttpParams().set('command', 'reverse');
-    let data = {};
-    if (comments) {
-      data = { comments: comments };
-    }
+    const trimmedComments = typeof comments === 'string' ? comments.trim() : '';
+    const data = trimmedComments ? { comments: trimmedComments } : {};
     return this.http.post(`/journalentries/${transactionId}`, data, { params: httpParams });
   }
 

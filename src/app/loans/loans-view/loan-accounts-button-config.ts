@@ -18,7 +18,8 @@ import { OptionData } from 'app/shared/models/option-data.model';
 export interface LoansAccountButton {
   name: string;
   icon?: string;
-  taskPermissionName?: string;
+  /** Permission of the action, or a list when any one of them is enough. */
+  taskPermissionName?: string | string[];
   disabled?: boolean;
   disabledTooltip?: string;
 }
@@ -147,22 +148,22 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Goodwill Credit',
             icon: 'coins',
-            taskPermissionName: 'CREATE_GOODWILL_TRANSACTION'
+            taskPermissionName: 'GOODWILLCREDIT_LOAN'
           },
           {
             name: 'Interest Payment Waiver',
             icon: 'coins',
-            taskPermissionName: 'CREATE_INTERESTPAYMENTWAIVER_TRANSACTION'
+            taskPermissionName: 'INTERESTPAYMENTWAIVER_LOAN'
           },
           {
             name: 'Payout Refund',
             icon: 'coins',
-            taskPermissionName: 'CREATE_PAYOUT_REFUND'
+            taskPermissionName: 'PAYOUTREFUND_LOAN'
           },
           {
             name: 'Merchant Issued Refund',
             icon: 'coins',
-            taskPermissionName: 'CREATE_MERCHANT_ISSUED_REFUND'
+            taskPermissionName: 'MERCHANTISSUEDREFUND_LOAN'
           }
         ];
         break;
@@ -244,7 +245,7 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Goodwill Credit',
             icon: 'coins',
-            taskPermissionName: 'CREATE_GOODWILL_TRANSACTION'
+            taskPermissionName: 'GOODWILLCREDIT_WORKINGCAPITALLOAN'
           },
           {
             name: 'Payout Refund',
@@ -268,7 +269,7 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Goodwill Credit',
             icon: 'coins',
-            taskPermissionName: 'CREATE_GOODWILL_TRANSACTION'
+            taskPermissionName: 'GOODWILLCREDIT_WORKINGCAPITALLOAN'
           },
           {
             name: 'Payout Refund',
@@ -346,7 +347,10 @@ export class LoansAccountButtonConfiguration {
           },
           {
             name: 'Sell Loan',
-            taskPermissionName: 'SALE_LOAN'
+            taskPermissionName: [
+              'SALE_LOAN',
+              'INTERMEDIARYSALE_LOAN'
+            ]
           }
         ];
         if (!this.isContractTermination(substatus)) {
@@ -358,19 +362,19 @@ export class LoansAccountButtonConfiguration {
         this.optionPaymentArray = [
           {
             name: 'Goodwill Credit',
-            taskPermissionName: 'CREATE_GOODWILL_TRANSACTION'
+            taskPermissionName: 'GOODWILLCREDIT_LOAN'
           },
           {
             name: 'Interest Payment Waiver',
-            taskPermissionName: 'CREATE_INTERESTPAYMENTWAIVER_TRANSACTION'
+            taskPermissionName: 'INTERESTPAYMENTWAIVER_LOAN'
           },
           {
             name: 'Payout Refund',
-            taskPermissionName: 'CREATE_PAYOUT_REFUND'
+            taskPermissionName: 'PAYOUTREFUND_LOAN'
           },
           {
             name: 'Merchant Issued Refund',
-            taskPermissionName: 'CREATE_MERCHANT_ISSUED_REFUND'
+            taskPermissionName: 'MERCHANTISSUEDREFUND_LOAN'
           }
         ];
         break;
@@ -453,7 +457,7 @@ export class LoansAccountButtonConfiguration {
         this.optionArray = [
           {
             name: 'Goodwill Credit',
-            taskPermissionName: 'CREATE_GOODWILL_TRANSACTION'
+            taskPermissionName: 'GOODWILLCREDIT_WORKINGCAPITALLOAN'
           },
           {
             name: 'Write Off',

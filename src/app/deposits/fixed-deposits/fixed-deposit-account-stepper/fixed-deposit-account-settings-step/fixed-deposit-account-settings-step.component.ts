@@ -15,6 +15,7 @@ import {
   Validators,
   ReactiveFormsModule
 } from '@angular/forms';
+import { depositClosureOptions, isGroupDeposit } from 'app/deposits/deposit-owner';
 import { SettingsService } from 'app/settings/settings.service';
 import { OptionData } from 'app/shared/models/option-data.model';
 import { MatDivider } from '@angular/material/divider';
@@ -79,25 +80,31 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
 
   ngOnChanges() {
     if (this.fixedDepositsAccountProductTemplate) {
+      // A saved account keeps its own values. A new account, or one moved to another product, uses the product's.
+      const isSameProduct =
+        this.fixedDepositsAccountTemplate?.id &&
+        this.fixedDepositsAccountTemplate.depositProductId ===
+          this.fixedDepositsAccountProductTemplate.depositProductId;
+      const settings = isSameProduct ? this.fixedDepositsAccountTemplate : this.fixedDepositsAccountProductTemplate;
       this.fixedDepositAccountSettingsForm.patchValue({
-        minDepositTerm: this.fixedDepositsAccountProductTemplate.minDepositTerm,
-        minDepositTermTypeId: this.fixedDepositsAccountProductTemplate.minDepositTermType
-          ? this.fixedDepositsAccountProductTemplate.minDepositTermType.id
+        minDepositTerm: settings.minDepositTerm,
+        minDepositTermTypeId: settings.minDepositTermType ? settings.minDepositTermType.id : '',
+        inMultiplesOfDepositTerm: settings.inMultiplesOfDepositTerm,
+        inMultiplesOfDepositTermTypeId: settings.inMultiplesOfDepositTermType
+          ? settings.inMultiplesOfDepositTermType.id
           : '',
-        inMultiplesOfDepositTerm: this.fixedDepositsAccountProductTemplate.inMultiplesOfDepositTerm,
-        inMultiplesOfDepositTermTypeId: this.fixedDepositsAccountProductTemplate.inMultiplesOfDepositTermType
-          ? this.fixedDepositsAccountProductTemplate.inMultiplesOfDepositTermType.id
+        maxDepositTerm: settings.maxDepositTerm,
+        maxDepositTermTypeId: settings.maxDepositTermType ? settings.maxDepositTermType.id : '',
+        preClosurePenalApplicable: settings.preClosurePenalApplicable,
+        preClosurePenalInterest: settings.preClosurePenalInterest,
+        preClosurePenalInterestOnTypeId: settings.preClosurePenalInterestOnType
+          ? settings.preClosurePenalInterestOnType.id
           : '',
-        maxDepositTerm: this.fixedDepositsAccountProductTemplate.maxDepositTerm,
-        maxDepositTermTypeId: this.fixedDepositsAccountProductTemplate.maxDepositTermType
-          ? this.fixedDepositsAccountProductTemplate.maxDepositTermType.id
-          : '',
-        preClosurePenalApplicable: this.fixedDepositsAccountProductTemplate.preClosurePenalApplicable,
-        preClosurePenalInterest: this.fixedDepositsAccountProductTemplate.preClosurePenalInterest,
-        preClosurePenalInterestOnTypeId: this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType
-          ? this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType.id
-          : '',
-        maturityInstructionId: this.fixedDepositsAccountProductTemplate.maturityInstructionId
+        // On Modify Application the account has its own maturity instruction (onAccountClosure). Without it the
+        // field is empty, and Fineract removes the instruction and the savings account when the form is saved.
+        maturityInstructionId:
+          this.fixedDepositsAccountTemplate?.onAccountClosure?.id ??
+          this.fixedDepositsAccountProductTemplate.maturityInstructionId
       });
       if (this.fixedDepositsAccountProductTemplate.withHoldTax) {
         this.fixedDepositAccountSettingsForm.addControl('withHoldTax', new UntypedFormControl(false));
@@ -117,9 +124,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
             this.fixedDepositAccountSettingsForm.removeControl('taxGroupId');
           }
         });
-        this.fixedDepositAccountSettingsForm
-          .get('withHoldTax')!
-          .patchValue(this.fixedDepositsAccountTemplate.withHoldTax);
+        // A new account takes the tax from the product, a saved account keeps its own value
+        const withHoldTax = this.fixedDepositsAccountTemplate.id
+          ? this.fixedDepositsAccountTemplate.withHoldTax
+          : this.fixedDepositsAccountProductTemplate.withHoldTax;
+        this.fixedDepositAccountSettingsForm.get('withHoldTax')!.patchValue(withHoldTax);
       } else {
         this.fixedDepositAccountSettingsForm.removeControl('withHoldTax');
       }
@@ -161,6 +170,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
     });
   }
 
+  /** A group deposit can't be linked to a savings account, so the transfers to savings are not offered. */
+  get isGroupAccount(): boolean {
+    return isGroupDeposit(this.fixedDepositsAccountTemplate);
+  }
+
   /**
    * Subscribes to value changes and sets new form controls accordingly.
    */
@@ -181,17 +195,17 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
       }
     });
     this.fixedDepositAccountSettingsForm.get('maturityInstructionId')!.valueChanges.subscribe((value: number) => {
-      if (value > 100) {
+      if (value > 100 && !this.isGroupAccount) {
+        // Set the saved account only when the field appears, so an account the user picked stays when the
+        // instruction changes between 200, 300 and 400.
         this.fixedDepositAccountSettingsForm.addControl(
           'transferToSavingsId',
-          new UntypedFormControl('', Validators.required)
+          new UntypedFormControl(this.fixedDepositsAccountTemplate?.transferToSavingsId ?? '')
         );
-        this.fixedDepositAccountSettingsForm
-          .get('transferToSavingsId')!
-          .patchValue(
-            this.fixedDepositsAccountTemplate.transferToSavingsId &&
-              this.fixedDepositsAccountTemplate.transferToSavingsId.id
-          );
+        // Fineract needs the savings account only for Transfer to Savings (200).
+        const transferToSavingsId = this.fixedDepositAccountSettingsForm.get('transferToSavingsId')!;
+        transferToSavingsId.setValidators(value === 200 ? Validators.required : null);
+        transferToSavingsId.updateValueAndValidity();
       } else {
         this.fixedDepositAccountSettingsForm.removeControl('transferToSavingsId');
       }
@@ -207,7 +221,10 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
     this.savingsAccountsData = this.fixedDepositsAccountProductTemplate.savingsAccounts;
     this.preClosurePenalInterestOnTypeData =
       this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnTypeOptions;
-    this.maturityInstructionOptions = this.fixedDepositsAccountProductTemplate.maturityInstructionOptions;
+    this.maturityInstructionOptions = depositClosureOptions(
+      this.fixedDepositsAccountProductTemplate.maturityInstructionOptions,
+      this.isGroupAccount
+    );
   }
 
   /**
@@ -219,6 +236,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
       if (fixedDepositAccountSettings[key] === '' || key === 'taxGroupId') {
         delete fixedDepositAccountSettings[key];
       }
+    }
+    // Fineract removes the linked account of a saved account only when it is sent as null.
+    const transferInterest = this.fixedDepositAccountSettingsForm.get('transferInterestToSavings')!;
+    if (this.fixedDepositsAccountTemplate?.id && transferInterest.dirty && !transferInterest.value) {
+      fixedDepositAccountSettings.linkAccountId = null;
     }
     return fixedDepositAccountSettings;
   }

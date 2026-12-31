@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges } from '@angular/core';
 import { DagreNodesOnlyLayout, Edge, Layout, Node, GraphModule } from '@swimlane/ngx-graph';
 import * as shape from 'd3-shape';
 import { Subject } from 'rxjs';
@@ -28,7 +28,7 @@ export class JobStep {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WorkflowDiagramComponent implements OnInit {
+export class WorkflowDiagramComponent implements OnChanges {
   @Input() jobStepsData: JobStep[] = [];
 
   diagramSize: [
@@ -56,7 +56,10 @@ export class WorkflowDiagramComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit(): void {
+  /** Builds the diagram again when the steps change. The graph only updates for new arrays. */
+  ngOnChanges(): void {
+    this.nodes = [];
+    this.links = [];
     let nodeCounter = 0;
     for (const jobStep of this.jobStepsData) {
       const currentNode = `node_${jobStep.order}`;

@@ -27,6 +27,7 @@ import {
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Dialogs */
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
@@ -39,6 +40,7 @@ import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
@@ -77,6 +79,7 @@ export class ChargesTabComponent implements OnInit {
   private router = inject(Router);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Fixed Deposits Account Data */
   fixedDepositsAccountData: any;
@@ -168,7 +171,7 @@ export class ChargesTabComponent implements OnInit {
     };
     const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -179,9 +182,7 @@ export class ChargesTabComponent implements OnInit {
         };
         this.savingsService
           .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'paycharge', dataObject, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -193,12 +194,10 @@ export class ChargesTabComponent implements OnInit {
   waiveCharge(chargeId: any) {
     const waiveChargeDialogRef = this.dialog.open(WaiveChargeDialogComponent, { data: { id: chargeId } });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'waive', {}, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -210,12 +209,10 @@ export class ChargesTabComponent implements OnInit {
   inactivateCharge(chargeId: any) {
     const inactivateChargeDialogRef = this.dialog.open(InactivateChargeDialogComponent, { data: { id: chargeId } });
     inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.fixedDepositsAccountData.id, 'inactivate', {}, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -241,7 +238,7 @@ export class ChargesTabComponent implements OnInit {
     };
     const editChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
     editChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -251,9 +248,7 @@ export class ChargesTabComponent implements OnInit {
         };
         this.savingsService
           .editSavingsAccountCharge(this.fixedDepositsAccountData.id, dataObject, charge.id)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -267,10 +262,10 @@ export class ChargesTabComponent implements OnInit {
       data: { deleteContext: `charge id:${chargeId}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.savingsService.deleteSavingsAccountCharge(this.fixedDepositsAccountData.id, chargeId).subscribe(() => {
-          this.reload();
-        });
+      if (response?.delete) {
+        this.savingsService
+          .deleteSavingsAccountCharge(this.fixedDepositsAccountData.id, chargeId)
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -299,11 +294,15 @@ export class ChargesTabComponent implements OnInit {
    * Refetches data fot the component
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
-  private reload() {
-    const clientId = this.fixedDepositsAccountData.clientId;
+  private reload(result: unknown) {
+    // A held command has not changed the charge yet, so there is nothing to reload.
+    if (this.pendingApproval.handle(result)) {
+      return;
+    }
+    const ownerUrl = depositOwnerUrl(this.fixedDepositsAccountData);
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${clientId}/fixed-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${ownerUrl}/fixed-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 }

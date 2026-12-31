@@ -20,6 +20,7 @@ interface FormfieldBaseOptions {
   label?: string;
   value?: any;
   required?: boolean;
+  readonly?: boolean;
   order?: number;
 }
 

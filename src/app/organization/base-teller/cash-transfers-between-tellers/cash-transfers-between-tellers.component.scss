@@ -214,8 +214,24 @@
     }
   }
 
+  .error-panel {
+    padding: 16px;
+    margin-bottom: 24px;
+    border-radius: 8px;
+    background: var(--ds-alert-bg);
+
+    p {
+      margin: 0 0 8px;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
   .error {
-    color: var(--mat-sys-error);
+    color: var(--ds-alert);
+    font-weight: 600;
   }
 
   .mobile-label,

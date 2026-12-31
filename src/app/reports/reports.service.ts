@@ -19,6 +19,20 @@ import { ReportParameter } from './common-models/report-parameter.model';
 import { SelectOption } from './common-models/select-option.model';
 import { ChartData } from './common-models/chart-data.model';
 
+/** Environment Configuration */
+import { environment } from '../../environments/environment';
+
+/**
+ * Maps legacy UI language tags whose region segment repeats the language code
+ * (or uses an incorrect country code) to valid ISO locales accepted by Fineract BIRT reports.
+ */
+const BIRT_LOCALE_OVERRIDES: Readonly<Record<string, string>> = {
+  cs_cs: 'cs_CZ',
+  ko_ko: 'ko_KR',
+  ne_ne: 'ne_NP',
+  sw_sw: 'sw_KE'
+};
+
 /**
  * Reports service.
  */
@@ -43,7 +57,7 @@ export class ReportsService {
     const httpParams = new HttpParams().set('R_reportListing', `${reportName}`).set('parameterType', 'true');
     return this.http
       .get(`/runreports/FullParameterList`, { params: httpParams })
-      .pipe(map((response: any) => response.data.map((entry: any) => new ReportParameter(entry.row))));
+      .pipe(map((response: unknown) => this.extractRows(response).map((row) => new ReportParameter(row))));
   }
 
   /**
@@ -54,7 +68,7 @@ export class ReportsService {
     const httpParams = new HttpParams().set('parameterType', 'true');
     return this.http
       .get(`/runreports/${inputString}`, { params: httpParams })
-      .pipe(map((response: any) => response.data.map((entry: any) => new SelectOption(entry.row))));
+      .pipe(map((response: unknown) => this.extractRows(response).map((row) => new SelectOption(row))));
   }
 
   /**
@@ -62,10 +76,7 @@ export class ReportsService {
    * @returns {Observable<any>}
    */
   getPentahoParams(reportId: number): Observable<any> {
-    const httpParams = new HttpParams().set('fields', 'reportParameters');
-    return this.http
-      .get(`/reports/${reportId}`, { params: httpParams })
-      .pipe(map((response: any) => response.reportParameters));
+    return this.getReportParametersById(reportId);
   }
 
   /**
@@ -74,14 +85,8 @@ export class ReportsService {
    * @param {object} formData Form Data.
    * @returns {Observable<any>}
    */
-  getRunReportData(reportName: string, formData: object): Observable<any> {
-    let httpParams = new HttpParams();
-    for (const [
-      key,
-      value
-    ] of Object.entries(formData)) {
-      httpParams = httpParams.set(key, value);
-    }
+  getRunReportData(reportName: string, formData: object | null | undefined): Observable<any> {
+    const httpParams = this.appendFormParams(new HttpParams(), formData);
     return this.http.get(`/runreports/${reportName}`, { params: httpParams });
   }
 
@@ -91,17 +96,11 @@ export class ReportsService {
    * @param {object} formData Form Data.
    * @returns {Observable<ChartData>}
    */
-  getChartRunReportData(reportName: string, formData: object): Observable<ChartData> {
-    let httpParams = new HttpParams();
-    for (const [
-      key,
-      value
-    ] of Object.entries(formData)) {
-      httpParams = httpParams.set(key, value);
-    }
+  getChartRunReportData(reportName: string, formData: object | null | undefined): Observable<ChartData> {
+    const httpParams = this.appendFormParams(new HttpParams(), formData);
     return this.http
       .get(`/runreports/${reportName}`, { params: httpParams })
-      .pipe(map((response: any) => new ChartData(response)));
+      .pipe(map((response: unknown) => new ChartData(response)));
   }
 
   /**
@@ -112,21 +111,12 @@ export class ReportsService {
    */
   getPentahoRunReportData(
     reportName: string,
-    formData: object,
+    formData: object | null | undefined,
     tenantIdentifier: string,
     locale: string,
     dateFormat: string
   ): Observable<any> {
-    let httpParams = new HttpParams()
-      .set('tenantIdentifier', tenantIdentifier)
-      .set('locale', locale)
-      .set('dateFormat', dateFormat);
-    for (const [
-      key,
-      value
-    ] of Object.entries(formData)) {
-      httpParams = httpParams.set(key, value);
-    }
+    const httpParams = this.buildBinaryReportParams(formData, tenantIdentifier, locale, dateFormat);
     return this.http.get(`/runreports/${reportName}`, {
       responseType: 'arraybuffer',
       observe: 'response',
@@ -139,10 +129,7 @@ export class ReportsService {
    * @returns {Observable<any>}
    */
   getBirtParams(reportId: number): Observable<any> {
-    const httpParams = new HttpParams().set('fields', 'reportParameters');
-    return this.http
-      .get(`/reports/${reportId}`, { params: httpParams })
-      .pipe(map((response: any) => response.reportParameters));
+    return this.getReportParametersById(reportId);
   }
 
   /**
@@ -153,27 +140,76 @@ export class ReportsService {
    */
   getBirtRunReportData(
     reportName: string,
-    formData: object,
+    formData: object | null | undefined,
     tenantIdentifier: string,
     locale: string,
     dateFormat: string
   ): Observable<any> {
-    let httpParams = new HttpParams()
-      .set('tenantIdentifier', tenantIdentifier)
-      .set('locale', locale)
-      .set('dateFormat', dateFormat);
-    for (const [
-      key,
-      value
-    ] of Object.entries(formData)) {
-      httpParams = httpParams.set(key, value);
-    }
+    let httpParams = this.buildBinaryReportParams(formData, tenantIdentifier, locale, dateFormat);
     // Fineract expects underscore-separated locales for BIRT, even when the UI uses language tags.
-    httpParams = httpParams.set('locale', (httpParams.get('locale') ?? locale).replace(/-/g, '_'));
+    const effectiveLocale = httpParams.get('locale') ?? locale;
+    if (effectiveLocale) {
+      httpParams = httpParams.set('locale', this.formatBirtLocale(effectiveLocale));
+    }
     return this.http.get(`/runreports/${reportName}`, {
       responseType: 'arraybuffer',
       observe: 'response',
       params: httpParams
     });
+  }
+
+  private formatBirtLocale(locale: string): string {
+    const normalized = locale.trim().replace(/-/g, '_');
+    return BIRT_LOCALE_OVERRIDES[normalized.toLowerCase()] ?? normalized;
+  }
+
+  private extractRows(response: unknown): unknown[][] {
+    const data = (response as { data?: Array<{ row?: unknown[] }> } | null | undefined)?.data;
+    if (!Array.isArray(data)) {
+      return [];
+    }
+    return data.map((entry) => entry?.row).filter((row): row is unknown[] => Array.isArray(row));
+  }
+
+  private getReportParametersById(reportId: number): Observable<unknown[]> {
+    const httpParams = new HttpParams().set('fields', 'reportParameters');
+    return this.http.get(`/reports/${reportId}`, { params: httpParams }).pipe(
+      map((response: unknown) => {
+        const params = (response as { reportParameters?: unknown } | null | undefined)?.reportParameters;
+        return Array.isArray(params) ? params : [];
+      })
+    );
+  }
+
+  private appendFormParams(httpParams: HttpParams, formData: object | null | undefined): HttpParams {
+    if (!formData || typeof formData !== 'object') {
+      return httpParams;
+    }
+    for (const [
+      key,
+      value
+    ] of Object.entries(formData)) {
+      if (value !== null && value !== undefined) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    }
+    return httpParams;
+  }
+
+  private buildBinaryReportParams(
+    formData: object | null | undefined,
+    tenantIdentifier: string,
+    locale: string,
+    dateFormat: string
+  ): HttpParams {
+    const resolvedTenant = tenantIdentifier || environment.fineractPlatformTenantId || 'default';
+    let httpParams = new HttpParams().set('tenantIdentifier', resolvedTenant);
+    if (locale !== null && locale !== undefined) {
+      httpParams = httpParams.set('locale', String(locale));
+    }
+    if (dateFormat !== null && dateFormat !== undefined) {
+      httpParams = httpParams.set('dateFormat', String(dateFormat));
+    }
+    return this.appendFormParams(httpParams, formData);
   }
 }

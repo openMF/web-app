@@ -58,6 +58,11 @@
     min-width: 0;
     max-width: 192px;
   }
+
+  /* Room for the whole "Type of person" label beside the detail panel. */
+  .person-type-filter {
+    flex-basis: 144px;
+  }
 }
 
 :host ::ng-deep .filter-toolbar .mat-mdc-form-field-infix {
@@ -89,6 +94,23 @@
   strong {
     margin-inline-end: 8px;
   }
+}
+
+.decision-hint {
+  flex: 1 1 240px;
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--ds-radius);
+  background: var(--ds-partial-bg);
+  color: var(--ds-text-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.75;
 }
 
 mat-checkbox {
@@ -213,6 +235,32 @@ tr.own-request {
   }
 }
 
+.resource-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+
+/* Descriptive metadata, not a status: neutral in both themes. */
+.person-type {
+  padding: 0 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  color: var(--ds-text-2);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .action-badge {
   display: inline-block;
   padding: 0 8px;
@@ -251,6 +299,12 @@ tr.own-request {
   padding: 48px 24px;
   text-align: center;
   color: var(--ds-text-2);
+
+  .empty-hint {
+    max-width: 560px;
+    margin: 8px auto 0;
+    font-size: 0.875rem;
+  }
 }
 
 .inbox-footer {
@@ -325,6 +379,10 @@ tr.own-request {
     margin: 8px 0 0;
     color: var(--ds-text-1);
   }
+}
+
+.person-type-list {
+  margin-block-end: 16px;
 }
 
 pre {

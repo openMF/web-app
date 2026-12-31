@@ -115,11 +115,13 @@ export class UpdateDiscountComponent extends LoanAccountActionsBaseComponent imp
     };
 
     this.loanService.applyWorkingCapitalLoanActionCommand(this.loanId, payload, 'discountFee').subscribe({
-      next: () => {
-        this.alertService.alert({
-          type: 'Success',
-          message: this.translateService.instant('labels.messages.workingCapitalDiscountUpdated')
-        });
+      next: (response) => {
+        if (!this.pendingApproval.handle(response)) {
+          this.alertService.alert({
+            type: 'Success',
+            message: this.translateService.instant('labels.messages.workingCapitalDiscountUpdated')
+          });
+        }
         this.gotoLoanDefaultView();
       },
       error: (error: HttpErrorResponse) => {

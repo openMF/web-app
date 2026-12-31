@@ -9,10 +9,11 @@
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject, throwError } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { Dates } from 'app/core/utils/dates';
+import { AlertService } from 'app/core/alert/alert.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { LoansService } from 'app/loans/loans.service';
 import { PenaltyManagementService } from 'app/loans/services/penalty-management.service';
@@ -32,6 +33,7 @@ describe('LoanRescheduleComponent', () => {
 
   let loansServiceStub: any;
   let penaltyServiceStub: any;
+  let alertServiceStub: any;
 
   function createComponent(): LoanRescheduleComponent {
     TestBed.resetTestingModule();
@@ -49,6 +51,8 @@ describe('LoanRescheduleComponent', () => {
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: LoansService, useValue: loansServiceStub },
         { provide: PenaltyManagementService, useValue: penaltyServiceStub },
+        { provide: AlertService, useValue: alertServiceStub },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
         {
           provide: LoanProductService,
           useValue: {
@@ -89,6 +93,7 @@ describe('LoanRescheduleComponent', () => {
     penaltyServiceStub = {
       loadPenalties: jest.fn(() => of([]))
     };
+    alertServiceStub = { alert: jest.fn() };
   });
 
   it('initializes the reschedule form and loads reasons', () => {
@@ -96,6 +101,195 @@ describe('LoanRescheduleComponent', () => {
     expect(component.rescheduleLoanForm).toBeDefined();
     expect(component.codes).toEqual(template.rescheduleReasons);
     expect(component.rescheduleLoanForm.valid).toBe(false);
+  });
+
+  it('submits the request on the business date, so it can be approved or rejected on that date', () => {
+    const component = createComponent();
+    expect(component.rescheduleLoanForm.value.submittedOnDate).toBe(businessDate);
+    expect(component.maxDate).toBe(businessDate);
+  });
+
+  describe('options that were filled and then unchecked', () => {
+    beforeEach(() => {
+      loansServiceStub.submitRescheduleData = jest.fn(() => of({}));
+    });
+
+    function fillEveryOption(component: LoanRescheduleComponent) {
+      component.rescheduleLoanForm.patchValue({
+        rescheduleFromDate: new Date(2026, 0, 5),
+        rescheduleReasonId: 1,
+        adjustedDueDate: new Date(2026, 0, 20),
+        graceOnPrincipal: '2',
+        graceOnInterest: '3',
+        extraTerms: '4',
+        newInterestRate: '20'
+      });
+      for (const option of [
+        component.changeRepaymentDate,
+        component.introduceGracePeriods,
+        component.extendRepaymentPeriod,
+        component.adjustinterestrates
+      ]) {
+        option.setValue(true);
+      }
+    }
+
+    function sentRequest() {
+      expect(loansServiceStub.submitRescheduleData).toHaveBeenCalledTimes(1);
+      return loansServiceStub.submitRescheduleData.mock.calls[0][0];
+    }
+
+    it('does not send a new interest rate, grace or extra terms after their boxes are unchecked', () => {
+      const component = createComponent();
+      fillEveryOption(component);
+      component.introduceGracePeriods.setValue(false);
+      component.extendRepaymentPeriod.setValue(false);
+      component.adjustinterestrates.setValue(false);
+
+      component.submit();
+
+      expect(sentRequest()).toEqual(
+        expect.objectContaining({
+          adjustedDueDate: '20 January 2026',
+          graceOnPrincipal: '',
+          graceOnInterest: '',
+          extraTerms: '',
+          newInterestRate: ''
+        })
+      );
+    });
+
+    it('does not send a new repayment date after Change Repayment Date is unchecked', () => {
+      const component = createComponent();
+      fillEveryOption(component);
+      component.changeRepaymentDate.setValue(false);
+
+      component.submit();
+
+      expect(sentRequest()).toEqual(
+        expect.objectContaining({
+          adjustedDueDate: '',
+          graceOnPrincipal: '2',
+          graceOnInterest: '3',
+          extraTerms: '4',
+          newInterestRate: '20'
+        })
+      );
+    });
+  });
+
+  describe('waiving penalties with the reschedule', () => {
+    const notWaived = 'labels.text.Reschedule sent but penalties not waived';
+
+    function submitWithPenalties() {
+      const component = createComponent();
+      component.waivePenalties.setValue(true);
+      component.selectedPenalties = [
+        7,
+        8
+      ];
+      component.submit();
+      expect(loansServiceStub.submitRescheduleData).toHaveBeenCalledTimes(1);
+      return component;
+    }
+
+    function alertMessages() {
+      return alertServiceStub.alert.mock.calls.map(([alert]: any[]) => alert.message);
+    }
+
+    beforeEach(() => {
+      loansServiceStub.submitRescheduleData = jest.fn(() => of({ resourceId: 3 }));
+      penaltyServiceStub.waivePenalties = jest.fn(() =>
+        of([
+          { resourceId: 7 },
+          { resourceId: 8 }
+        ])
+      );
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('waives the selected penalties only after the reschedule request is accepted', () => {
+      submitWithPenalties();
+
+      expect(penaltyServiceStub.waivePenalties).toHaveBeenCalledWith(
+        'loans',
+        '1',
+        [
+          7,
+          8
+        ]
+      );
+      expect(loansServiceStub.submitRescheduleData.mock.invocationCallOrder[0]).toBeLessThan(
+        penaltyServiceStub.waivePenalties.mock.invocationCallOrder[0]
+      );
+      expect(alertMessages()).toEqual([]);
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('waives what was selected at submit even if the boxes change while the request is pending', () => {
+      const pending = new Subject<any>();
+      loansServiceStub.submitRescheduleData = jest.fn(() => pending);
+      const component = submitWithPenalties();
+
+      component.waivePenalties.setValue(false);
+      pending.next({ resourceId: 3 });
+
+      expect(penaltyServiceStub.waivePenalties).toHaveBeenCalledWith(
+        'loans',
+        '1',
+        [
+          7,
+          8
+        ]
+      );
+    });
+
+    it('does not waive penalties when the reschedule request fails', () => {
+      jest.useFakeTimers();
+      loansServiceStub.submitRescheduleData = jest.fn(() => throwError(() => new Error('refused')));
+
+      submitWithPenalties();
+
+      expect(penaltyServiceStub.waivePenalties).not.toHaveBeenCalled();
+      expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+      // rxjs rethrows the unhandled request error on a timer
+      expect(() => jest.runAllTimers()).toThrow('refused');
+    });
+
+    it('does not waive penalties when maker-checker holds the reschedule request, and says so', () => {
+      loansServiceStub.submitRescheduleData = jest.fn(() => of({ commandId: 19, rollbackTransaction: true }));
+
+      submitWithPenalties();
+
+      expect(penaltyServiceStub.waivePenalties).not.toHaveBeenCalled();
+      expect(alertMessages()).toEqual([notWaived]);
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('says so and returns to the loan when a waive fails', () => {
+      penaltyServiceStub.waivePenalties = jest.fn(() => throwError(() => new Error('refused')));
+
+      submitWithPenalties();
+
+      expect(alertMessages()).toEqual([notWaived]);
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports a waive that maker-checker holds as sent for approval', () => {
+      penaltyServiceStub.waivePenalties = jest.fn(() =>
+        of([
+          { resourceId: 7 },
+          { commandId: 20, rollbackTransaction: true }
+        ])
+      );
+
+      submitWithPenalties();
+
+      expect(alertMessages()).toEqual(['labels.text.Request sent for approval']);
+    });
   });
 
   describe('Submit button permission guard (WEB-1478)', () => {

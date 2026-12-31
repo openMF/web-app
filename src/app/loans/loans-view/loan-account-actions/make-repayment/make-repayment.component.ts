@@ -69,6 +69,10 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
   penalties: any[] = [];
   /** Selected penalty IDs */
   selectedPenalties: number[] = [];
+  /** Penalties whose waive Fineract already accepted, so pressing Submit again does not send them twice */
+  private waivedPenalties: number[] = [];
+  /** How many of waivedPenalties the last reloaded template already knows about */
+  private reloadedWaiveCount = 0;
   /** Select all penalties checkbox */
   selectAllPenalties = false;
   /** Minimum Date allowed. */
@@ -175,12 +179,15 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     if (this.loanProductService.isWorkingCapital && this.command === 'repayment') {
       return 'REPAYMENT_WORKINGCAPITALLOAN';
     }
+    if (this.loanProductService.isWorkingCapital && this.command === 'goodwillCredit') {
+      return 'GOODWILLCREDIT_WORKINGCAPITALLOAN';
+    }
     const map: Record<string, string> = {
       repayment: 'REPAYMENT_LOAN',
-      goodwillCredit: 'CREATE_GOODWILL_TRANSACTION',
-      interestPaymentWaiver: 'CREATE_INTERESTPAYMENTWAIVER_TRANSACTION',
-      payoutRefund: 'CREATE_PAYOUT_REFUND',
-      merchantIssuedRefund: 'CREATE_MERCHANT_ISSUED_REFUND',
+      goodwillCredit: 'GOODWILLCREDIT_LOAN',
+      interestPaymentWaiver: 'INTERESTPAYMENTWAIVER_LOAN',
+      payoutRefund: 'PAYOUTREFUND_LOAN',
+      merchantIssuedRefund: 'MERCHANTISSUEDREFUND_LOAN',
       buyDownFee: 'BUYDOWNFEE_LOAN',
       capitalizedIncome: 'CAPITALIZEDINCOME_LOAN'
     };
@@ -212,7 +219,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
       externalId: null,
       paymentTypeId: null,
       note: '',
-      skipInterestRefund: [false]
+      skipInterestRefund: [false],
+      skipFeeRefund: [false]
     });
 
     this.repaymentLoanForm.addControl('transactionAmount', new FormControl(0, []));
@@ -279,6 +287,15 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
   }
 
   showInterestRefundCheckbox(): boolean {
+    return this.isMerchantIssuedOrPayoutRefund();
+  }
+
+  showFeeRefundCheckbox(): boolean {
+    // Fee refund is a Progressive Loan (advanced allocation) feature only; WC must stay unchanged.
+    return this.loanProductService.isLoanProduct && this.isMerchantIssuedOrPayoutRefund();
+  }
+
+  private isMerchantIssuedOrPayoutRefund(): boolean {
     const code = this.dataObject?.type?.code?.toLowerCase() || '';
     return code.includes('merchantissuedrefund') || code.includes('payoutrefund');
   }
@@ -369,6 +386,7 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     const baseAmount = this.originalAmount;
 
     if (!this.waivePenalties || this.selectedPenalties.length === 0) {
+      this.updateTransactionAmountValidators(false);
       this.repaymentLoanForm?.patchValue(
         {
           transactionAmount: baseAmount
@@ -386,6 +404,12 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
         totalWaived += penalty.amountOutstanding || penalty.amount || 0;
       }
     });
+    // Fineract's amount is the first installment with something due, and penaltyChargesPortion is the penalty in it.
+    // A penalty of a later installment is not in the amount, so the page never takes off more than penaltyChargesPortion.
+    const penaltyInAmount = Number(this.dataObject?.penaltyChargesPortion ?? NaN);
+    if (!Number.isNaN(penaltyInAmount)) {
+      totalWaived = Math.min(totalWaived, penaltyInAmount);
+    }
 
     // Calculate new transaction amount
     const decimalPlaces = this.currency?.decimalPlaces ?? 2;
@@ -425,6 +449,11 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     }
     this.isSubmitting = true;
     this.cdr.markForCheck();
+    if (this.waivedPenalties.length !== this.reloadedWaiveCount) {
+      // The reload after the last waive failed, so the amount can be old. Load it again and send nothing yet.
+      this.reloadAfterWaive();
+      return;
+    }
 
     const repaymentLoanFormData: any = this.repaymentLoanForm?.value;
     const locale = this.settingsService.language.code;
@@ -443,6 +472,10 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
       payload.interestRefundCalculation = false;
     }
     delete payload.skipInterestRefund;
+    if (repaymentLoanFormData.skipFeeRefund) {
+      payload.feeRefundCalculation = false;
+    }
+    delete payload.skipFeeRefund;
 
     if (this.loanProductService.isWorkingCapital) {
       if (payload['classificationId'] == null) {
@@ -473,9 +506,14 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
 
     if (this.loanProductService.isLoanProduct && this.isRepayment()) {
       // Waive penalties first if selected, then submit repayment
-      if (this.waivePenalties && this.selectedPenalties.length > 0) {
+      const penaltiesToWaive = this.waivePenalties
+        ? this.selectedPenalties.filter((penaltyId: number) => !this.waivedPenalties.includes(penaltyId))
+        : [];
+      if (penaltiesToWaive.length > 0) {
         this.penaltyManagementService
-          .waivePenalties(this.loanProductService.loanAccountPath, this.loanId, this.selectedPenalties)
+          .waivePenalties(this.loanProductService.loanAccountPath, this.loanId, penaltiesToWaive, (penaltyId: number) =>
+            this.waivedPenalties.push(penaltyId)
+          )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -486,7 +524,7 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
                 type: 'Warning',
                 message: this.translate.instant('Failed to waive penalties. Please try again.')
               });
-              this.isSubmitting = false;
+              this.reloadAfterWaive();
               this.cdr.markForCheck();
             }
           });
@@ -498,17 +536,55 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     }
   }
 
+  /**
+   * Fineract waived a penalty, but the repayment or another waive did not go through. The amount Fineract expects has
+   * changed, and only Fineract knows by how much: a penalty of a later installment was never in the amount. So the
+   * template is loaded again, the waived penalties leave the list and the amount is worked out again. Submit stays off
+   * until then, so an old amount cannot be sent. With no new waive the template is still current and nothing reloads.
+   */
+  private reloadAfterWaive() {
+    if (this.waivedPenalties.length === this.reloadedWaiveCount) {
+      this.isSubmitting = false;
+      return;
+    }
+    this.loanService
+      .getLoanActionTemplate(this.loanId, 'repayment')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (template: any) => {
+          this.reloadedWaiveCount = this.waivedPenalties.length;
+          this.dataObject = { ...this.dataObject, ...template };
+          this.originalAmount = Number(template?.amount) || 0;
+          this.penalties = this.penalties.filter((penalty: any) => !this.waivedPenalties.includes(penalty.id));
+          this.selectedPenalties = this.selectedPenalties.filter(
+            (penaltyId: number) => !this.waivedPenalties.includes(penaltyId)
+          );
+          this.selectAllPenalties =
+            this.penalties.length > 0 &&
+            this.penalties.every((penalty: any) => this.selectedPenalties.includes(penalty.id));
+          this.recalculateTransactionAmount();
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          // The values from page load stay. The next Submit tries the reload again before it sends anything.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
   private submitCommandAction(payload: any) {
     if (this.loanProductService.isLoanProduct) {
       this.loanService
         .submitLoanActionButton(this.loanId, payload, this.command)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: () => {
-            this.gotoLoanView('transactions');
+          next: (response) => {
+            this.gotoLoanView('transactions', response);
           },
           error: () => {
-            this.isSubmitting = false;
+            this.reloadAfterWaive();
             this.cdr.markForCheck();
           }
         });
@@ -517,8 +593,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
         .applyWorkingCapitalLoanActionCommand(this.loanId, payload, this.command)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: () => {
-            this.gotoLoanView('transactions');
+          next: (response) => {
+            this.gotoLoanView('transactions', response);
           },
           error: () => {
             this.isSubmitting = false;

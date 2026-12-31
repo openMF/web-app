@@ -127,12 +127,28 @@
 
         <div class="flex-fill">
           <span class="flex-40">{{ 'labels.inputs.Recurrence Frequency' | translate }}:</span>
-          <span class="flex-60">{{ standingInstructionsData.recurrenceFrequency.value }}</span>
+          <span class="flex-60">{{ standingInstructionsData.recurrenceFrequency?.value }}</span>
         </div>
 
         <div class="flex-fill">
           <span class="flex-40">{{ 'labels.inputs.On Month Day' | translate }}:</span>
           <span class="flex-60">{{ recurrenceOnMonthDay | dateFormat: 'DD MMMM' }}</span>
+        </div>
+
+        <div class="flex-fill flex-100">
+          <span class="flex-40">{{ 'labels.inputs.Allow partial transfer' | translate }}:</span>
+          <span class="flex-60">{{ !!standingInstructionsData.allowPartialTransfer | yesNo }}</span>
+        </div>
+
+        <div class="flex-fill flex-100">
+          <span class="flex-40">{{ 'labels.inputs.Last Run Date' | translate }}:</span>
+          <span class="flex-60">
+            @if (standingInstructionsData.lastRunDate) {
+              {{ standingInstructionsData.lastRunDate | dateFormat }}
+            } @else {
+              {{ 'labels.catalogs.No successful run yet' | translate }}
+            }
+          </span>
         </div>
       </div>
     </mat-card-content>

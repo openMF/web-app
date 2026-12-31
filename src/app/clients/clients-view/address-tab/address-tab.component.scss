@@ -33,3 +33,107 @@
     }
   }
 }
+
+.address-workspace {
+  --address-border: var(--mat-sys-outline-variant, var(--ds-border, light-dark(#dce1e8, #526171)));
+  --address-muted: var(--mat-sys-on-surface-variant, var(--ds-text-secondary, light-dark(#465365, #bec8d6)));
+  --address-primary: var(--mat-sys-primary, var(--mat-app-primary, light-dark(#1265a8, #a4cfff)));
+
+  display: grid;
+  gap: 16px;
+
+  header h3,
+  header p,
+  .card-body h4,
+  .card-body p {
+    margin: 0;
+  }
+
+  header p,
+  dt {
+    color: var(--address-muted);
+  }
+
+  .address-card {
+    border-color: var(--address-border);
+    overflow-wrap: anywhere;
+  }
+
+  .card-header,
+  .card-body,
+  .card-active {
+    padding: 8px 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: color-mix(in srgb, var(--address-primary) 5%, transparent);
+  }
+
+  .address-type {
+    color: var(--address-primary);
+    background: color-mix(in srgb, var(--address-primary) 10%, transparent);
+    border-radius: 4px;
+    font-weight: 600;
+    padding: 4px 8px;
+  }
+
+  .verified {
+    color: var(--ds-success, light-dark(#17683a, #8bdfab));
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .verified mat-icon {
+    font-size: 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .edit {
+    margin-inline-start: auto;
+  }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 33%);
+    gap: 16px;
+    padding-block: 16px;
+
+    dl {
+      margin: 16px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  .add-address {
+    justify-content: flex-start;
+    white-space: normal;
+    height: auto;
+    min-height: 48px;
+    border-style: dashed;
+    text-align: start;
+  }
+
+  @media (width <= 640px) {
+    .card-body {
+      grid-template-columns: minmax(0, 100%);
+    }
+  }
+}
+
+:host-context(.dark-theme) .address-workspace {
+  color-scheme: dark;
+
+  --address-primary: var(--mat-sys-primary, var(--brand-primary-100, #a4cfff));
+}

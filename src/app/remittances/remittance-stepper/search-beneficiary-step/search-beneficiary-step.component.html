@@ -35,11 +35,16 @@
 
       <mat-form-field appearance="outline">
         <mat-label>{{ 'labels.inputs.Document Type' | translate }}</mat-label>
-        <mat-select formControlName="documentType">
+        <mat-select formControlName="documentType" required>
           @for (doc of documentTypes; track doc.value) {
             <mat-option [value]="doc.value">{{ doc.label | translate }}</mat-option>
           }
         </mat-select>
+        @if (beneficiaryForm.get('documentType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Document Type' | translate }} {{ 'labels.commons.is required' | translate }}
+          </mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">

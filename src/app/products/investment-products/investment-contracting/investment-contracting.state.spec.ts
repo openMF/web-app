@@ -19,6 +19,7 @@ import {
   BeneficiaryInput,
   ContractReadiness,
   ContractTemplate,
+  Investment,
   InvestmentApplication
 } from './investment-contracting.models';
 import { InvestmentContractingState } from './investment-contracting.state';
@@ -98,6 +99,26 @@ const contractTemplate: ContractTemplate = {
   signatureVerificationSupported: false,
   blockers: ['CONTRACT_TEMPLATE_UNAVAILABLE']
 };
+const investment: Investment = {
+  applicationId: id,
+  clientId: 7,
+  productId: 41,
+  productName: 'Synthetic note',
+  investmentType: 'PROMISSORY_NOTE',
+  lifecycle: 'DRAFT',
+  applicationStatus: 'DRAFT',
+  fundingStatus: 'NOT_STARTED',
+  revision: 1,
+  currencyCode: 'USD',
+  currencyDigits: 2,
+  principal: '10000.01',
+  termDays: 90,
+  requestedStartDate: '2026-11-19',
+  mainAccountId: 18,
+  mainAccountNo: '000000018',
+  createdAtUtc: '2026-11-19T15:00:00Z',
+  updatedAtUtc: '2026-11-19T15:00:00Z'
+};
 const beneficiary: BeneficiaryInput = {
   fullName: 'Synthetic Beneficiary',
   identityType: 'Test ID',
@@ -136,8 +157,15 @@ describe('Investment contracting state and BE-04/BE-05 transport', () => {
     request.flush(serializeInvestmentJson(body));
     return request;
   }
-  function details(revision = 1, beneficiaries = allocation, current = contract): void {
-    reply(path + '/readiness', { ...readiness, applicationRevision: revision });
+  function details(
+    revision = 1,
+    beneficiaries = allocation,
+    current = contract,
+    checks: Partial<ApplicationReadiness> = {},
+    opened: Partial<Investment> = {}
+  ): void {
+    reply(path + '/investment', { ...investment, revision, ...opened });
+    reply(path + '/readiness', { ...readiness, applicationRevision: revision, ...checks });
     reply(path + '/beneficiaries', beneficiaries);
     reply(path + '/contracts', { ...current, applicationRevision: revision });
     reply(path + '/contracts/template', contractTemplate);
@@ -220,7 +248,7 @@ describe('Investment contracting state and BE-04/BE-05 transport', () => {
   ])('restores interrupted detail reads when an update returns HTTP %s', (status) => {
     open(true, false);
     const interrupted = http.match((request) => request.method === 'GET');
-    expect(interrupted).toHaveLength(4);
+    expect(interrupted).toHaveLength(5);
 
     state.save(input, jest.fn());
     expect(interrupted.every((request) => request.cancelled)).toBe(true);
@@ -434,6 +462,7 @@ describe('Investment contracting state and BE-04/BE-05 transport', () => {
     state.open(id, () => {});
     reply(root + '/template', template);
     reply(path, application);
+    reply(path + '/investment', investment);
     reply(path + '/readiness', readiness);
     state.prepareContract();
     state.saveBeneficiary(beneficiary, undefined, jest.fn());
@@ -454,5 +483,225 @@ describe('Investment contracting state and BE-04/BE-05 transport', () => {
     http.expectOne(root).flush('{}', { status: 403, statusText: 'Forbidden' });
     expect(state.error()).toBe('Investment.forbidden');
     expect(state.issue()).toBeNull();
+  });
+
+  describe('submission, authorization and return', () => {
+    const revisionBody = '{"expectedRevision":1';
+    const ready: Partial<ApplicationReadiness> = { readyForSubmission: true, readyForApproval: true };
+    const pending: InvestmentApplication = { ...application, applicationStatus: 'PENDING_AUTHORIZATION' };
+    const active: InvestmentApplication = {
+      ...application,
+      applicationStatus: 'ACTIVE',
+      fundingStatus: 'FUNDED',
+      nativeFixedDepositAccountId: 91
+    };
+    const document = {
+      documentId: 5,
+      name: 'signed.pdf',
+      linkedBy: 3,
+      linkedAtUtc: '2026-11-19T15:00:00Z'
+    };
+
+    function openAs(current: InvestmentApplication, checks: Partial<ApplicationReadiness> = ready): void {
+      state = TestBed.inject(InvestmentContractingState);
+      state.reset(7);
+      state.open(id, () => {});
+      reply(root + '/template', template);
+      reply(path, current);
+      details(1, allocation, contract, checks, { applicationStatus: current.applicationStatus });
+    }
+    function refuse(action: string, status: number, body: object): void {
+      http
+        .expectOne({ url: path + '/' + action, method: 'POST' })
+        .flush(JSON.stringify(body), { status, statusText: 'Refused' });
+    }
+
+    it('submits the reviewed revision once and reports success after reading the application back', () => {
+      openAs(application);
+      state.submit();
+      state.submit();
+      const write = http.expectOne({ url: path + '/submit', method: 'POST' });
+      expect(write.request.body).toBe(revisionBody + '}');
+      write.flush(serializeInvestmentJson({ ...investment, applicationStatus: 'PENDING_AUTHORIZATION' }));
+      expect(state.message()).toBe('');
+      expect(state.editable()).toBe(true);
+      reply(path, pending);
+      expect(state.message()).toBe('Investment.contracting.submitted');
+      expect(state.editable()).toBe(false);
+      details(1, allocation, contract, {}, { applicationStatus: 'PENDING_AUTHORIZATION' });
+    });
+
+    it('sends nothing while the backend still reports blockers', () => {
+      openAs(application, { readyForSubmission: false, submissionBlockers: ['BENEFICIARIES_REQUIRED'] });
+      state.submit();
+      state.approve({});
+      http.expectNone({ method: 'POST' });
+    });
+
+    it('does not confirm a submission that the backend did not record', () => {
+      openAs(application);
+      state.submit();
+      reply(path + '/submit', investment, 'POST');
+      reply(path, application);
+      expect(state.message()).toBe('');
+      expect(state.issue()).toBe('submission');
+      expect(state.error()).toBe('Investment.contracting.uncertain');
+    });
+
+    it('shows which prerequisites refused the authorization and reads the state again', () => {
+      openAs(pending);
+      state.approve({ contractSignatureConfirmed: true, note: 'Checked' });
+      const write = http.expectOne({ url: path + '/approve', method: 'POST' });
+      expect(write.request.body).toBe(revisionBody + ',"contractSignatureConfirmed":true,"note":"Checked"}');
+      write.flush('{"code":"APPROVAL_BLOCKED","blockers":["INSUFFICIENT_AVAILABLE_FUNDS"]}', {
+        status: 409,
+        statusText: 'Conflict'
+      });
+      expect(state.refusal()).toEqual(['INSUFFICIENT_AVAILABLE_FUNDS']);
+      expect(state.error()).toBe('Investment.contracting.refused.authorization');
+      expect(state.issue()).toBeNull();
+      expect(state.application()).toEqual(pending);
+      details(1, allocation, contract, { readyForApproval: false }, { applicationStatus: 'PENDING_AUTHORIZATION' });
+    });
+
+    it('drops an earlier refusal only once the latest status was read completely', () => {
+      openAs(pending);
+      state.approve({});
+      refuse('approve', 409, { code: 'APPROVAL_BLOCKED', blockers: ['INSUFFICIENT_AVAILABLE_FUNDS'] });
+      details(1, allocation, contract, { readyForApproval: false }, { applicationStatus: 'PENDING_AUTHORIZATION' });
+
+      state.checkLatest();
+      http.expectOne({ url: path, method: 'GET' }).flush('{}', { status: 503, statusText: 'Unavailable' });
+      expect(state.refusal()).toEqual(['INSUFFICIENT_AVAILABLE_FUNDS']);
+
+      state.checkLatest();
+      reply(path, pending);
+      details(1, allocation, contract, ready, { applicationStatus: 'PENDING_AUTHORIZATION' });
+      expect(state.refusal()).toEqual([]);
+      expect(state.error()).toBe('');
+    });
+
+    it.each([
+      { action: 'submit', section: 'submission', from: application, run: () => state.submit() },
+      { action: 'approve', section: 'authorization', from: pending, run: () => state.approve({}) },
+      { action: 'return', section: 'return', from: pending, run: () => state.sendBack('Wrong amount') }
+    ])('keeps $action unconfirmed when only reading it back was refused', ({ action, section, from, run }) => {
+      for (const status of [
+        400,
+        401,
+        403,
+        404
+      ]) {
+        openAs(from);
+        run();
+        reply(path + '/' + action, investment, 'POST');
+        http.expectOne({ url: path, method: 'GET' }).flush('{}', { status, statusText: 'Refused' });
+        expect(state.issue()).toBe(section);
+        expect(state.error()).toBe('Investment.contracting.uncertain');
+        expect(state.message()).toBe('');
+        run();
+        http.expectNone({ method: 'POST' });
+      }
+    });
+
+    it.each([
+      {
+        name: 'a lost race for the balance',
+        body: {
+          userMessageGlobalisationCode: 'validation.msg.domain.rule.violation',
+          errors: [
+            {
+              userMessageGlobalisationCode: 'error.msg.savingsaccount.transaction.insufficient.account.balance'
+            }
+          ]
+        },
+        message: 'Investment.contracting.blockers.INSUFFICIENT_AVAILABLE_FUNDS'
+      },
+      {
+        name: 'a missing native permission',
+        body: { userMessageGlobalisationCode: 'error.msg.not.authorized' },
+        message: 'Investment.contracting.openingForbidden'
+      }
+    ])('explains $name', ({ body, message }) => {
+      openAs(pending);
+      state.approve({});
+      refuse('approve', 403, body);
+      expect(state.error()).toBe(message);
+      expect(state.issue()).toBeNull();
+    });
+
+    it('never repeats an authorization whose outcome is unknown and shows the opened investment instead', () => {
+      openAs(pending);
+      state.approve({});
+      refuse('approve', 502, {});
+      expect(state.issue()).toBe('authorization');
+      expect(state.error()).toBe('Investment.contracting.uncertain');
+      state.approve({});
+      http.expectNone({ url: path + '/approve', method: 'POST' });
+
+      state.reconcile();
+      reply(path, active);
+      details(1, allocation, contract, {}, { applicationStatus: 'ACTIVE', nativeAccountId: 91 });
+      expect(state.issue()).toBeNull();
+      expect(state.application()).toEqual(active);
+      expect(state.latestApplication()).toBeNull();
+      expect(state.investment()?.nativeAccountId).toBe(91);
+      expect(state.message()).toBe('Investment.contracting.reconciled');
+    });
+
+    it('returns only a submitted application and makes it editable again', () => {
+      openAs(application);
+      state.sendBack('Wrong amount');
+      http.expectNone({ method: 'POST' });
+
+      openAs(pending);
+      state.sendBack('Wrong amount');
+      const write = reply(path + '/return', investment, 'POST');
+      expect(write.request.body).toBe(revisionBody + ',"reason":"Wrong amount"}');
+      reply(path, application);
+      expect(state.editable()).toBe(true);
+      expect(state.message()).toBe('Investment.contracting.returned');
+      details();
+    });
+
+    it('locks terms, beneficiaries and the contract of a submitted application', () => {
+      openAs(pending);
+      state.save(input, jest.fn());
+      state.saveBeneficiary(beneficiary, undefined, jest.fn());
+      state.prepareContract();
+      state.validate();
+      state.contract.set({ ...contract, contractStatus: 'PREPARATION_DRAFT', contractVersion: 1 });
+      state.linkDocument(5);
+      http.expectNone((request) => request.method !== 'GET');
+    });
+
+    it('links the signed document to the prepared contract version and verifies the answer', () => {
+      openAs(application);
+      state.linkDocument(5);
+      http.expectNone({ method: 'POST' });
+      const prepared: ContractReadiness = { ...contract, contractStatus: 'PREPARATION_DRAFT', contractVersion: 2 };
+      state.contract.set(prepared);
+      state.linkDocument(5);
+      const write = reply(path + '/contracts/2/document', { ...prepared, signedDocument: document }, 'POST');
+      expect(write.request.body).toBe('{"documentId":5}');
+      expect(state.message()).toBe('Investment.contracting.documentLinked');
+      details(1, allocation, { ...prepared, signedDocument: document });
+      expect(state.contract()?.signedDocument).toEqual(document);
+    });
+
+    it('needs the matching permission for every transition', () => {
+      permissions = new Set(['READ_INVESTMENT_APPLICATION']);
+      state = TestBed.inject(InvestmentContractingState);
+      state.reset(7);
+      state.open(id, () => {});
+      reply(root + '/template', template);
+      reply(path, pending);
+      reply(path + '/investment', investment);
+      reply(path + '/readiness', { ...readiness, ...ready });
+      state.submit();
+      state.approve({});
+      state.sendBack('Reason');
+      http.expectNone({ method: 'POST' });
+    });
   });
 });

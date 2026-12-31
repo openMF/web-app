@@ -11,6 +11,11 @@ import { ActivatedRoute, RouterLinkActive, RouterLink, RouterOutlet } from '@ang
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from '../common/loan-product-base.component';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import {
+  CREDIT_POLICY_PERMISSIONS,
+  creditPolicyPermission
+} from '../credit-product-policy/credit-product-policy.model';
 
 @Component({
   selector: 'mifosx-view-loan-product',
@@ -28,8 +33,17 @@ import { LoanProductBaseComponent } from '../common/loan-product-base.component'
 })
 export class ViewLoanProductComponent extends LoanProductBaseComponent {
   private route = inject(ActivatedRoute);
+  private authenticationService = inject(AuthenticationService);
 
   loanProductDatatables: any = [];
+
+  /** Unified credit configuration applies to term loan products only; the plugin authorizes every request. */
+  get canReadCreditPolicy(): boolean {
+    return (
+      this.loanProductService.isLoanProduct &&
+      creditPolicyPermission(this.authenticationService.getCredentials()?.permissions, CREDIT_POLICY_PERMISSIONS.read)
+    );
+  }
 
   constructor() {
     super();

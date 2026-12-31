@@ -5,165 +5,229 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
-
-<div class="container">
-  <div class="gap-2percent m-b-20">
-    <mat-card class="layout-column gap-2percent flex-50">
-      <h3>
-        <strong
-          >{{ 'labels.heading.' + bulkImport.name | translate }} {{ 'labels.heading.Template' | translate }}</strong
-        >
-      </h3>
-
-      <form [formGroup]="bulkImportForm">
-        <mat-card-content>
-          @if (bulkImport.formFields >= 1) {
-            <div>
-              <mat-form-field class="flex-fill">
-                <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
-                <mat-select formControlName="officeId">
-                  @for (office of officeData; track office) {
-                    <mat-option [value]="office.id">
-                      {{ office.name }}
-                    </mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            </div>
-          }
-
-          @if (bulkImport.formFields >= 2) {
-            <div>
-              <mat-form-field class="flex-fill">
-                <mat-label>{{ 'labels.inputs.Staff' | translate }}</mat-label>
-                <mat-select formControlName="staffId">
-                  @for (staff of staffData; track staff) {
-                    <mat-option [value]="staff.id">
-                      {{ staff.displayName }}
-                    </mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            </div>
-          }
-
-          @if (bulkImport.formFields === 3) {
-            <div>
-              <mat-form-field class="flex-fill">
-                <mat-label>{{ 'labels.inputs.Legal Form' | translate }}</mat-label>
-                <mat-select required formControlName="legalForm">
-                  <mat-option value="Entity">{{ 'labels.inputs.Entity' | translate }}</mat-option>
-                  <mat-option value="Person">{{ 'labels.inputs.Person' | translate }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-          }
-        </mat-card-content>
+<div class="import">
+  <ol class="steps">
+    <!-- Template -->
+    <li class="step">
+      <h2 class="step-title">
+        <span class="step-number" aria-hidden="true">1</span>
+        {{ 'labels.heading.Template' | translate }}
+      </h2>
+      <form class="step-body" [formGroup]="templateForm">
+        <p class="step-hint">{{ 'bulkImport.templateHint' | translate }}</p>
+        @if (hasLegalForm) {
+          <mat-button-toggle-group
+            formControlName="legalForm"
+            class="step-toggle"
+            hideSingleSelectionIndicator
+            [attr.aria-label]="'labels.inputs.Legal Form' | translate"
+          >
+            <mat-button-toggle value="Person">{{ 'labels.inputs.Person' | translate }}</mat-button-toggle>
+            <mat-button-toggle value="Entity">{{ 'labels.inputs.Entity' | translate }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        }
+        @if (bulkImport.formFields >= 1) {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
+            <mat-select formControlName="officeId">
+              <mat-option value="">{{ 'labels.text.All' | translate }}</mat-option>
+              @for (office of officeData(); track office.id) {
+                <mat-option [value]="office.id">{{ office.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @if (bulkImport.formFields >= 2 && staffData().length) {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.inputs.Staff' | translate }}</mat-label>
+            <mat-select formControlName="staffId">
+              <mat-option value="">{{ 'labels.text.All' | translate }}</mat-option>
+              @for (staff of staffData(); track staff.id) {
+                <mat-option [value]="staff.id">{{ staff.displayName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
       </form>
-
-      <div class="flex-13">
+      <div class="step-action">
         <button
-          mat-raised-button
+          mat-stroked-button
           color="primary"
+          type="button"
+          [disabled]="!canDownload()"
           (click)="downloadTemplate()"
           *mifosxHasPermission="bulkImport.permission"
         >
-          <i class="fa fa-download"></i>&nbsp;&nbsp;{{ 'labels.buttons.Download' | translate }}
+          <fa-icon icon="download" class="import-icon-start"></fa-icon>
+          {{ 'labels.buttons.Download' | translate }}
         </button>
+        @if (downloading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading' | translate"
+          ></mat-progress-bar>
+        }
       </div>
-    </mat-card>
+    </li>
 
-    <mat-card class="layout-column gap-2percent flex-50">
-      <h3>
-        <strong>{{ 'labels.heading.' + bulkImport.name | translate }}</strong>
-      </h3>
-
-      <h4>{{ 'labels.heading.Select Excel File' | translate }}</h4>
-
-      <mifosx-file-upload flex="75%" (change)="onFileSelect($event)" acceptFilter=".xls,.xlsx"></mifosx-file-upload>
-
-      @if (bulkImport.name === 'Clients') {
-        <mat-hint>{{ 'labels.text.Please retain the value Entity/Person in the filename.' | translate }}</mat-hint>
-      }
-
-      <div class="flex-spacer"></div>
-
-      <div class="flex-13">
-        <button mat-raised-button color="primary" [disabled]="!template" (click)="uploadTemplate()">
-          <i class="fa fa-upload"></i>&nbsp;&nbsp;{{ 'labels.buttons.Upload' | translate }}
-        </button>
-      </div>
-    </mat-card>
-  </div>
-
-  <mat-card>
-    <div>
-      <h3 class="documents">
-        <strong>{{ 'labels.heading.Documents' | translate }}</strong>
-      </h3>
-    </div>
-
-    <div class="m-b-10 layout-align-end">
-      <button mat-raised-button color="primary" (click)="refreshDocuments()">
-        <i class="fa fa-repeat"></i>&nbsp;&nbsp;{{ 'labels.buttons.Refresh' | translate }}
-      </button>
-    </div>
-
-    <div class="imports-table mat-elevation-z1">
-      <table #importsTable mat-table [dataSource]="dataSource" matSort>
-        <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.name' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.name }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="importTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Import Time' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.importTime | dateFormat }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="endTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.End Time' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.endTime | dateFormat }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="completed">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Completed' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.completed }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="totalRecords">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Total Records' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.totalRecords }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="successCount">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Success Count' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.successCount }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="failureCount">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Failure Count' | translate }}</th>
-          <td mat-cell *matCellDef="let import">{{ import.failureCount }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="download">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Download' | translate }}</th>
-          <td mat-cell *matCellDef="let import">
+    <!-- File -->
+    <li class="step">
+      <h2 class="step-title">
+        <span class="step-number" aria-hidden="true">2</span>
+        {{ 'labels.heading.Select Excel File' | translate }}
+      </h2>
+      <div class="step-body">
+        @if (file(); as chosen) {
+          <div class="file">
+            <fa-icon icon="file-excel" class="file-icon" aria-hidden="true"></fa-icon>
+            <span class="file-name">{{ chosen.name }}</span>
             <button
-              mat-icon-button
-              (click)="downloadDocument(import.name, import.importId)"
-              *mifosxHasPermission="'READ_DOCUMENT'"
+              mat-button
+              type="button"
+              [disabled]="uploading()"
+              [attr.aria-label]="('labels.buttons.Remove' | translate) + ' ' + chosen.name"
+              (click)="removeFile()"
             >
-              <fa-icon icon="cloud-download-alt"></fa-icon>
+              {{ 'labels.buttons.Remove' | translate }}
             </button>
-          </td>
-        </ng-container>
+          </div>
+          <div aria-live="polite">
+            @if (check(); as result) {
+              <p class="file-result" [class.file-result-warning]="result.problem" [class.file-blocked]="result.blocked">
+                <fa-icon
+                  [icon]="result.blocked ? 'times-circle' : result.problem ? 'exclamation-triangle' : 'check-circle'"
+                  aria-hidden="true"
+                ></fa-icon>
+                <span>
+                  @switch (result.problem) {
+                    @case ('NO_ROWS') {
+                      {{ 'bulkImport.noRows' | translate }}
+                    }
+                    @case ('OTHER_TEMPLATE') {
+                      {{
+                        'bulkImport.otherTemplate'
+                          | translate: { template: 'labels.heading.' + result.matches[0].name | translate }
+                      }}
+                    }
+                    @case ('UNKNOWN_TEMPLATE') {
+                      {{ 'bulkImport.unknownFile' | translate }}
+                    }
+                    @case ('UNREADABLE') {
+                      {{ 'bulkImport.unreadable' | translate }}
+                    }
+                    @default {
+                      {{ 'bulkImport.ready' | translate: { count: result.rowCount } }}
+                    }
+                  }
+                </span>
+              </p>
+              @if (result.problem === 'OTHER_TEMPLATE') {
+                @for (match of result.matches; track match.name) {
+                  <button mat-stroked-button type="button" (click)="openOtherImport(match)">
+                    {{ 'labels.buttons.Open' | translate }}: {{ 'labels.heading.' + match.name | translate }}
+                  </button>
+                }
+              }
+            } @else {
+              <mat-progress-bar
+                mode="indeterminate"
+                [attr.aria-label]="'labels.text.Loading' | translate"
+              ></mat-progress-bar>
+            }
+          </div>
+        } @else {
+          <mifosx-import-drop-zone class="step-drop" (fileSelected)="onFile($event)"></mifosx-import-drop-zone>
+        }
+      </div>
+    </li>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
-      </table>
-    </div>
+    <!-- Upload -->
+    <li class="step">
+      <h2 class="step-title">
+        <span class="step-number" aria-hidden="true">3</span>
+        {{ 'labels.heading.Upload' | translate }}
+      </h2>
+      <div class="step-body" aria-live="polite">
+        @if (uploaded(); as result) {
+          <p class="upload-status" [class]="'status-' + result.status">
+            <fa-icon [icon]="statusIcons[result.status]" aria-hidden="true"></fa-icon>
+            {{ statusLabels[result.status] | translate }}
+          </p>
+          <p class="upload-file">{{ result.run.name }}</p>
+          <mifosx-import-rows-bar
+            [counts]="result.counts"
+            [legend]="true"
+            [running]="result.status === 'IN_PROGRESS'"
+          ></mifosx-import-rows-bar>
+        } @else {
+          <p class="step-hint">{{ 'bulkImport.uploadHint' | translate }}</p>
+          @if (hasLegalForm && check() && !detectedLegalForm()) {
+            <mat-button-toggle-group
+              [formControl]="uploadLegalForm"
+              class="step-toggle"
+              hideSingleSelectionIndicator
+              [attr.aria-label]="'labels.inputs.Legal Form' | translate"
+            >
+              <mat-button-toggle value="Person">{{ 'labels.inputs.Person' | translate }}</mat-button-toggle>
+              <mat-button-toggle value="Entity">{{ 'labels.inputs.Entity' | translate }}</mat-button-toggle>
+            </mat-button-toggle-group>
+          }
+        }
+      </div>
+      <div class="step-action">
+        <button mat-raised-button color="primary" type="button" [disabled]="!canUpload()" (click)="uploadTemplate()">
+          <fa-icon icon="upload" class="import-icon-start"></fa-icon>
+          {{ 'labels.buttons.Upload' | translate }}
+        </button>
+        @if (uploading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading' | translate"
+          ></mat-progress-bar>
+        }
+      </div>
+    </li>
+  </ol>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
-  </mat-card>
+  <!-- The first rows of the chosen file -->
+  @if (check(); as result) {
+    @if (result.rows.length) {
+      <section class="preview">
+        <h2 class="preview-title">
+          {{ 'labels.heading.Preview' | translate }}
+          <span class="preview-count">{{ result.rows.length }} / {{ result.rowCount }}</span>
+        </h2>
+        <div class="preview-scroll" tabindex="0">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                @for (column of result.columns; track $index) {
+                  <th scope="col">{{ column }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of result.rows; track row.number) {
+                <tr>
+                  <th scope="row">{{ row.number }}</th>
+                  @for (cell of row.cells; track $index) {
+                    <td>{{ cell.day ? (cell.day | dateFormat) : cell.text }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+
+  <mifosx-import-history
+    [runs]="runs()"
+    [loading]="loadingRuns()"
+    [failed]="runsFailed()"
+    [openRun]="uploaded()?.run?.importId ?? openRun"
+    (refresh)="refreshRuns()"
+  ></mifosx-import-history>
 </div>

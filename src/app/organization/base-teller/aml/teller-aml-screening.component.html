@@ -1,0 +1,123 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let current = result();
+@let details = transaction;
+<mat-card appearance="outlined" class="screening" data-testid="teller-aml">
+  <mat-card-header>
+    <mat-card-title
+      ><mat-icon aria-hidden="true">verified_user</mat-icon>{{ 'tellerAml.title' | translate }}</mat-card-title
+    >
+  </mat-card-header>
+  <mat-card-content>
+    @switch (current.state) {
+      @case ('idle') {
+        <p role="status">{{ 'tellerAml.idle' | translate }}</p>
+      }
+      @case ('loading') {
+        <div class="status neutral" role="status">
+          <mat-spinner diameter="24" aria-hidden="true"></mat-spinner>{{ 'tellerAml.loading' | translate }}
+        </div>
+      }
+      @case ('permission') {
+        <p class="status danger" role="alert">{{ 'tellerAml.permission' | translate }}</p>
+      }
+      @case ('unavailable') {
+        <p class="status neutral" role="alert">{{ 'tellerAml.UNAVAILABLE' | translate }}</p>
+      }
+      @case ('expired') {
+        <p class="status neutral" role="alert">{{ 'tellerAml.expired' | translate }}</p>
+      }
+      @case ('result') {
+        @let screening = current.screening;
+        <section
+          class="status"
+          [class.safe]="screening.decision === 'ALLOW'"
+          [class.warning]="screening.decision === 'ALERT'"
+          [class.danger]="screening.decision === 'BLOCK'"
+          [class.neutral]="screening.decision === 'UNAVAILABLE' || screening.decision === 'REVIEW_REQUIRED'"
+          [attr.role]="screening.decision === 'BLOCK' ? 'alert' : 'status'"
+          [attr.data-aml-decision]="screening.decision"
+        >
+          <mat-icon aria-hidden="true">{{ decisionIcons[screening.decision] }}</mat-icon>
+          <div>
+            <h3>{{ decisionLabels[screening.decision] | translate }}</h3>
+            <p>{{ reasonKey(screening.reason) | translate }}</p>
+          </div>
+        </section>
+      }
+    }
+    @if (details && (current.state === 'result' || current.state === 'expired')) {
+      @let screening = current.screening;
+      <dl class="details">
+        <div>
+          <dt>{{ 'labels.inputs.Client' | translate }}</dt>
+          <dd>{{ customer || details.clientId }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'tellerAml.account' | translate }}</dt>
+          <dd>{{ account || details.accountId }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Amount' | translate }}</dt>
+          <dd>{{ details.currency }} {{ details.amount }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'tellerAml.method' | translate }}</dt>
+          <dd>{{ methodLabels[details.method] | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'tellerAml.reference' | translate }}</dt>
+          <dd>{{ screening.correlationId }}</dd>
+        </div>
+        @if (screening.screenedAt) {
+          <div>
+            <dt>{{ 'tellerAml.screenedAt' | translate }}</dt>
+            <dd>{{ screening.screenedAt | date: 'medium' }}</dd>
+          </div>
+        }
+        @if (screening.decision === 'BLOCK' || screening.decision === 'ALERT') {
+          <div>
+            <dt>{{ 'tellerAml.classification' | translate }}</dt>
+            <dd>{{ 'tellerAml.statusNotProvided' | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'tellerAml.notification' | translate }}</dt>
+            <dd>{{ 'tellerAml.statusNotProvided' | translate }}</dd>
+          </div>
+        }
+      </dl>
+      @if (current.state === 'result' && screening.escalationRequired && screening.decision !== 'BLOCK') {
+        <section class="status neutral" aria-live="polite">
+          <mat-icon aria-hidden="true">description</mat-icon>
+          <div>
+            <h3>{{ 'tellerAml.escalationRequired' | translate }}</h3>
+            <p>{{ 'tellerAml.escalationReason' | translate }}</p>
+            <button type="button" mat-stroked-button (click)="openForm(screening)">
+              {{ 'tellerAml.viewForm' | translate }}
+            </button>
+          </div>
+        </section>
+      }
+      @if (screening.decision === 'BLOCK') {
+        <button type="button" mat-stroked-button (click)="closed.emit()">
+          {{ 'labels.buttons.Close' | translate }}
+        </button>
+      }
+    }
+    @if (
+      current.state === 'unavailable' ||
+      current.state === 'expired' ||
+      (current.state === 'result' &&
+        (current.screening.decision === 'UNAVAILABLE' || current.screening.decision === 'REVIEW_REQUIRED'))
+    ) {
+      <button type="button" mat-stroked-button (click)="retry()">{{ 'tellerAml.rescreen' | translate }}</button>
+    }
+    <p class="hold"><mat-icon aria-hidden="true">lock_outline</mat-icon>{{ 'tellerAml.postingHeld' | translate }}</p>
+  </mat-card-content>
+</mat-card>

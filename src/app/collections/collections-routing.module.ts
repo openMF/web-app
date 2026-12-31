@@ -16,6 +16,7 @@ import { Route } from '../core/route/route.service';
 import { IndividualCollectionSheetComponent } from './individual-collection-sheet/individual-collection-sheet.component';
 import { OfficesResolver } from 'app/organization/offices/common-resolvers/offices.resolver';
 import { CollectionSheetComponent } from './collection-sheet/collection-sheet.component';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 const routes: Routes = [
   Route.withShell([
@@ -42,6 +43,7 @@ const routes: Routes = [
             routeParamBreadcrumb: false
           },
           component: CollectionSheetComponent,
+          canDeactivate: [unsavedChangesGuard],
           resolve: {
             officesData: OfficesResolver
           }

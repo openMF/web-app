@@ -122,9 +122,21 @@ test.describe('Backend info status bar', () => {
     await expect(panel(page).locator('.row-fineract')).toContainText('1.17.0');
     await expect(panel(page).locator('.pre-release-notice')).toContainText('pre-release build');
     await expect(panel(page).getByRole('link', { name: 'Report issue' })).toHaveCount(0);
-    const panelBox = (await panel(page).boundingBox())!;
-    const barBox = (await statusBar(page).boundingBox())!;
-    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(barBox.y);
+    await expect
+      .poll(
+        async () => {
+          const [
+            panelBox,
+            barBox
+          ] = await Promise.all([
+            panel(page).boundingBox(),
+            statusBar(page).boundingBox()
+          ]);
+          return panelBox && barBox ? panelBox.y + panelBox.height - barBox.y : Number.POSITIVE_INFINITY;
+        },
+        { message: 'The system information panel settles above the status bar after its entrance animation' }
+      )
+      .toBeLessThanOrEqual(0);
   });
 
   test('closes the panel on Escape, its close button, Details and a click elsewhere', async ({ page }) => {

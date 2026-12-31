@@ -122,6 +122,9 @@ export class RecurringDepositProductCurrencyStepComponent implements OnInit {
 
     if (formValue.inMultiplesOf !== '' && formValue.inMultiplesOf !== null && formValue.inMultiplesOf !== undefined) {
       result.inMultiplesOf = formValue.inMultiplesOf;
+    } else if (this.recurringDepositProductsTemplate.id) {
+      // Fineract keeps the old value of a saved product when the field is not sent.
+      result.inMultiplesOf = null;
     }
 
     return result;

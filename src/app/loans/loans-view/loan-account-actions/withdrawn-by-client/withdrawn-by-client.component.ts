@@ -59,7 +59,7 @@ export class WithdrawnByClientComponent extends LoanAccountActionsBaseComponent 
   createWithdrawnByClientLoanForm() {
     this.withdrawnByClientLoanForm = this.formBuilder.group({
       withdrawnOnDate: [
-        new Date(),
+        this.settingsService.businessDate,
         Validators.required
       ],
       note: ''
@@ -81,7 +81,7 @@ export class WithdrawnByClientComponent extends LoanAccountActionsBaseComponent 
       locale
     };
     this.loanService.loanActionButtons(this.loanId, 'withdrawnByApplicant', data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

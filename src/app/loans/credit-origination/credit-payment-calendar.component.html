@@ -1,0 +1,166 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="credit-step">
+  @if (state.calculating()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'creditOriginationWizard.calculating' | translate" />
+  } @else if (state.failure(); as failure) {
+    <p class="notice error" role="alert">{{ 'creditOriginationWizard.failure.' + failure.kind | translate }}</p>
+  } @else if (state.cost(); as cost) {
+    @if (state.schedule(); as preview) {
+      @if (preview.schedule; as schedule) {
+        @if (state.calendar(); as rows) {
+          @if (rows.length) {
+            <h3 id="quotation-calendar-title">
+              {{ 'creditProductPolicy.options.AmortizationType.' + schedule.terms.amortizationType | translate }}
+            </h3>
+            <dl class="metrics">
+              <div>
+                <dt>{{ 'creditProductPolicy.fields.graceMode' | translate }}</dt>
+                <dd>{{ 'creditProductPolicy.options.GraceMode.' + schedule.terms.graceMode | translate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'creditProductPolicy.fields.deferredInterestTreatment' | translate }}</dt>
+                <dd>
+                  {{
+                    'creditProductPolicy.options.DeferredInterestTreatment.' + schedule.terms.deferredInterestTreatment
+                      | translate
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  {{
+                    (schedule.terms.amortizationType === 'PF'
+                      ? 'creditOriginationWizard.fixedInstallment'
+                      : 'creditOriginationWizard.principalInstallment'
+                    ) | translate
+                  }}
+                </dt>
+                <dd>
+                  {{
+                    (schedule.terms.amortizationType === 'PF'
+                      ? schedule.fixedInstallment
+                      : schedule.principalInstallment
+                    ) | creditMoney: preview.currencyCode : preview.currencyDigits
+                  }}
+                </dd>
+              </div>
+            </dl>
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="quotation-calendar-title">
+              <table mat-table [dataSource]="rows" aria-labelledby="quotation-calendar-title">
+                <ng-container matColumnDef="period" sticky>
+                  <th mat-header-cell *matHeaderCellDef scope="col">{{ 'creditReview.period' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [attr.role]="'rowheader'">
+                    {{ row.period.period }}
+                    @if (row.period.grace) {
+                      <span class="grace-label">
+                        {{ 'creditProductPolicy.options.GraceMode.' + schedule.terms.graceMode | translate }}
+                      </span>
+                    }
+                  </td>
+                  <td mat-footer-cell *matFooterCellDef [attr.role]="'rowheader'">
+                    {{ 'creditReview.totals' | translate }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="dueDate">
+                  <th mat-header-cell *matHeaderCellDef scope="col">{{ 'creditReview.dueDate' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.period.dueDate | dateFormat }}</td>
+                  <td mat-footer-cell *matFooterCellDef></td>
+                </ng-container>
+                @for (column of amounts; track column.key) {
+                  <ng-container [matColumnDef]="column.key">
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="money">
+                      {{
+                        (column.key === 'totalPayment'
+                          ? 'labels.inputs.Installment Amount'
+                          : 'creditReview.' + column.key
+                        ) | translate
+                      }}
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="money">
+                      {{ row.period[column.key] | creditMoney: preview.currencyCode : preview.currencyDigits }}
+                    </td>
+                    <td mat-footer-cell *matFooterCellDef class="money">
+                      @if (column.total) {
+                        {{ schedule.totals[column.total] | creditMoney: preview.currencyCode : preview.currencyDigits }}
+                      }
+                    </td>
+                  </ng-container>
+                }
+                @for (column of ['feeAmount', 'feeVat']; track column) {
+                  <ng-container [matColumnDef]="column">
+                    <th mat-header-cell *matHeaderCellDef scope="col" class="money">
+                      {{ 'creditReview.' + column | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row" class="money">
+                      {{ row.payment[column] | creditMoney: preview.currencyCode : preview.currencyDigits }}
+                    </td>
+                    <td mat-footer-cell *matFooterCellDef class="money">
+                      {{ 'creditReview.unavailable' | translate }}
+                    </td>
+                  </ng-container>
+                }
+                <tr mat-header-row *matHeaderRowDef="columns"></tr>
+                <tr mat-row *matRowDef="let row; columns: columns" [class.grace-row]="row.period.grace"></tr>
+                <tr mat-footer-row *matFooterRowDef="columns"></tr>
+              </table>
+            </div>
+            <dl class="metrics">
+              @for (key of ['financedPrincipal', 'amortizedPrincipal']; track key) {
+                <div>
+                  <dt>{{ 'creditReview.' + key | translate }}</dt>
+                  <dd>{{ schedule[key] | creditMoney: preview.currencyCode : preview.currencyDigits }}</dd>
+                </div>
+              }
+              <div>
+                <dt>{{ 'creditOriginationWizard.installmentFees' | translate }}</dt>
+                <dd>{{ schedule.totals.otherCharges | creditMoney: preview.currencyCode : preview.currencyDigits }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'creditOriginationWizard.totalVat' | translate }}</dt>
+                <dd>{{ cost.vat.totalTax | creditMoney: preview.currencyCode : preview.currencyDigits }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <p role="status">{{ 'creditReview.emptySchedule' | translate }}</p>
+          }
+        } @else {
+          <p class="notice error" role="alert">{{ 'creditReview.scheduleMismatch' | translate }}</p>
+        }
+      }
+    }
+    @if (cost.blockers.length) {
+      <ul class="notice">
+        @for (blocker of cost.blockers; track $index) {
+          <li>{{ blocker.detail || blockerLabel(blocker.code) }}</li>
+        }
+      </ul>
+    }
+  } @else {
+    <p role="status">{{ 'creditReview.emptySchedule' | translate }}</p>
+  }
+
+  <div class="actions">
+    <button type="button" mat-stroked-button matStepperPrevious>{{ 'labels.buttons.Back' | translate }}</button>
+    @if (state.failure() || (!state.calendar()?.length && !state.calculating())) {
+      <button type="button" mat-stroked-button (click)="retry()">
+        {{ 'creditOriginationWizard.recalculate' | translate }}
+      </button>
+    }
+    <button
+      type="button"
+      mat-flat-button
+      color="primary"
+      (click)="next()"
+      [disabled]="!state.chargesReviewed() || !state.calendar()?.length || state.calculating() || !!state.failure()"
+    >
+      {{ 'creditReview.summary' | translate }}
+    </button>
+  </div>
+</section>

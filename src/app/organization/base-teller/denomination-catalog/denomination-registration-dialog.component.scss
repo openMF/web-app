@@ -1,0 +1,49 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.denomination-registration {
+  .field-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 16px;
+
+    > mat-form-field {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+  }
+
+  .hint {
+    color: var(--ds-text-2);
+    font-size: 12px;
+    margin: 8px 0 0;
+  }
+
+  .message {
+    border-radius: var(--ds-radius);
+    margin: 16px 0 0;
+    padding: 16px;
+  }
+
+  .error-message {
+    background: var(--ds-alert-bg);
+    color: var(--ds-alert);
+  }
+
+  .warning-message {
+    background: var(--ds-partial-bg);
+    color: var(--ds-partial);
+  }
+}
+
+mat-dialog-actions button mat-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}

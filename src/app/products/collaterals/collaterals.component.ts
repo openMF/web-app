@@ -7,101 +7,80 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, ViewChild, OnInit, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { ProductsService } from '../products.service';
+
+/** A collateral product, as Fineract returns it. */
+interface Collateral extends ListItem {
+  name: string;
+  quality: string;
+  basePrice: number;
+  pctToBase: number;
+  unitType: string;
+  currency: string;
+}
+
+/**
+ * Collaterals component.
+ */
 @Component({
   selector: 'mifosx-collaterals',
-  templateUrl: './collaterals.component.html',
-  styleUrls: ['./collaterals.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CollateralsComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class CollateralsComponent {
+  private productsService = inject(ProductsService);
+  private format = inject(ListPageFormat);
 
-  /** Collateral Data */
-  collateralData: any;
-  /** Columns to be displayed in the Collaterals Table */
-  displayedColumns: string[] = [
-    'name',
-    'quality',
-    'basePrice',
-    'basePercentage',
-    'unitType'
-  ];
-  /** DataSource for the Collateral Table */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for the Collateral Table */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for Collateral Table */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the Collaterals data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { collaterals: any }) => {
-      this.collateralData = data.collaterals;
-    });
-  }
-
-  /**
-   * Filters data in collateral table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the collateral table.
-   */
-  ngOnInit() {
-    this.setCollaterals();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for collateral table.
-   */
-  setCollaterals() {
-    this.dataSource = new MatTableDataSource(this.collateralData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
+  readonly config: ListPageConfig<Collateral> = {
+    title: 'labels.text.Collaterals',
+    icon: 'shield-alt',
+    load: () => this.productsService.getCollaterals(),
+    create: { label: 'labels.text.Create Collateral', permission: 'CREATE_COLLATERAL_PRODUCT' },
+    editPermission: 'UPDATE_COLLATERAL_PRODUCT',
+    columns: [
+      { id: 'name', label: 'labels.inputs.Name', value: (collateral) => collateral.name },
+      { id: 'quality', label: 'labels.inputs.Type/Quality', value: (collateral) => collateral.quality },
+      {
+        id: 'basePrice',
+        label: 'labels.inputs.Base Price',
+        value: (collateral) => this.format.amount(collateral.basePrice, collateral.currency),
+        sortBy: (collateral) => Number(collateral.basePrice)
+      },
+      {
+        id: 'basePercentage',
+        label: 'labels.inputs.Base Percentage',
+        value: (collateral) => this.format.percent(collateral.pctToBase),
+        sortBy: (collateral) => Number(collateral.pctToBase)
+      },
+      {
+        id: 'unitType',
+        label: 'labels.inputs.Unit Type',
+        value: (collateral) => collateral.unitType,
+        hideWithDetails: true
+      }
+    ],
+    filters: [
+      { id: 'currency', label: 'labels.inputs.Currency', kind: 'select', value: (collateral) => collateral.currency }
+    ],
+    details: (collateral) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Type/Quality', value: collateral.quality },
+          { label: 'labels.inputs.Base Price', value: this.format.amount(collateral.basePrice) },
+          { label: 'labels.inputs.Currency', value: collateral.currency },
+          { label: 'labels.inputs.Base Percentage', value: this.format.percent(collateral.pctToBase) },
+          { label: 'labels.inputs.Unit Type', value: collateral.unitType }
+        ]
+      }
+    ]
+  };
 }

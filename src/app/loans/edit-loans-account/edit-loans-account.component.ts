@@ -9,6 +9,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { ClientsService } from 'app/clients/clients.service';
 import { LoansService } from '../loans.service';
 import { LoansAccountDetailsStepComponent } from '../loans-account-stepper/loans-account-details-step/loans-account-details-step.component';
 import { LoansAccountTermsStepComponent } from '../loans-account-stepper/loans-account-terms-step/loans-account-terms-step.component';
@@ -53,6 +54,7 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private loansService = inject(LoansService);
+  private clientService = inject(ClientsService);
   private settingsService = inject(SettingsService);
 
   @ViewChild(LoansAccountDetailsStepComponent, { static: true })
@@ -122,12 +124,11 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
         breachStartTypeOptions: templateData.breachStartTypeOptions
       };
     }
-    if (this.loansAccountProductTemplate.loanProductId) {
-      this.loansService
-        .getLoansCollateralTemplateResource(this.loansAccountProductTemplate.loanProductId)
-        .subscribe((response: any) => {
-          this.collateralOptions = response.loanCollateralOptions;
-        });
+    const clientId = this.loansAccountAndTemplate?.clientId;
+    if (this.loanProductService.isLoanProduct && clientId) {
+      this.clientService.getCollateralTemplate(clientId).subscribe((response: any) => {
+        this.collateralOptions = response;
+      });
     }
   }
 
@@ -152,10 +153,19 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
     return this.loansAccountTermsStep.loansAccountTermsForm;
   }
 
+  /**
+   * Whether the terms belong to the selected product. After the user picks another product, the form
+   * still has the terms and rates of the previous one until the new template arrives.
+   */
+  get productTemplateLoaded(): boolean {
+    return this.loansAccountProductTemplate?.product?.id === this.loansAccountDetailsStep.productSelected?.id;
+  }
+
   /** Checks wheter all the forms in different steps are valid and not pristine */
   get loansAccountFormValidAndNotPristine() {
     if (this.loanProductService.isLoanProduct) {
       return (
+        this.productTemplateLoaded &&
         this.loansAccountDetailsForm.valid &&
         this.loansAccountTermsForm.valid &&
         (!this.loansAccountDetailsForm.pristine ||
@@ -207,35 +217,24 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const loanType = 'individual';
-    const uniqueCharges = new Map<number | string, any>();
-    (this.loansAccount.charges ?? []).forEach((charge: any) => {
-      const chargeId = charge.chargeId;
-      if (chargeId == null) {
-        return;
-      } // Skip malformed entries
-      uniqueCharges.set(chargeId, charge);
-    });
 
     const loansAccountData = {
       ...this.loansAccount,
       clientId: this.loansAccountAndTemplate.clientId,
-      charges: Array.from(uniqueCharges.values()).map((charge: any) => {
-        const result: any = {
-          chargeId: charge.chargeId,
-          amount: charge.amount,
-          dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat)
-        };
-        if (charge.id && charge.id !== charge.chargeId) {
-          result.id = charge.id;
-        }
-        return result;
-      }),
+      charges: (this.loansAccount.charges ?? []).map((charge: any) => ({
+        id: charge.id,
+        chargeId: charge.chargeId,
+        amount: charge.amount,
+        dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat)
+      })),
       collateral: this.loansAccount.collateral.map((collateralEle: any) => ({
-        type: collateralEle.type,
-        value: collateralEle.value,
-        description: collateralEle.description
+        ...(collateralEle.id && { id: collateralEle.id }),
+        clientCollateralId: collateralEle.type.collateralId,
+        quantity: collateralEle.value
       })),
       disbursementData: this.loansAccount.disbursementData.map((item: any) => ({
+        id: item.id,
+        loanChargeId: item.loanChargeId,
         expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
         principal: item.principal
       })),
@@ -274,6 +273,9 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
     // so "1500.75" would be saved as 150075 in es, de or pt.
     loansAccountData.principal = Number(loansAccountData.principalAmount);
     delete loansAccountData.principalAmount;
+    if (!loansAccountData.multiDisburseLoan) {
+      delete loansAccountData.disbursementData;
+    }
     delete loansAccountData.multiDisburseLoan;
 
     this.loansService

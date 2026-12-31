@@ -45,6 +45,9 @@
               } @else {
                 <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
               }
+              @if (section() === 'application') {
+                <th scope="col">{{ 'Investment.contracting.note' | translate }}</th>
+              }
               @if (canReadDetail()) {
                 <th scope="col">{{ 'Investment.contracting.actions' | translate }}</th>
               }
@@ -68,6 +71,9 @@
                   <td>{{ row.allocation }}%</td>
                 } @else {
                   <td>{{ 'Investment.contracting.status.' + row.status | translate }}</td>
+                }
+                @if (section() === 'application') {
+                  <td>{{ row.note }}</td>
                 }
                 @if (canReadDetail()) {
                   <td>

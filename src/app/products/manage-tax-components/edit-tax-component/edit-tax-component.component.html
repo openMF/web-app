@@ -25,10 +25,19 @@
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Percentage' | translate }}</mat-label>
             <input matInput required formControlName="percentage" />
-            @if (taxComponentForm.controls.name.hasError('required')) {
+            @if (taxComponentForm.controls.percentage.hasError('required')) {
               <mat-error>
                 {{ 'labels.inputs.Percentage' | translate }} {{ 'labels.commons.is' | translate }}
                 <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+            @if (
+              taxComponentForm.controls.percentage.hasError('pattern') ||
+              taxComponentForm.controls.percentage.hasError('max')
+            ) {
+              <mat-error>
+                {{ 'labels.inputs.Percentage' | translate }} <strong>{{ 'labels.commons.should' | translate }}</strong>
+                {{ 'labels.commons.be larger than 0 and at most 100' | translate }}
               </mat-error>
             }
           </mat-form-field>

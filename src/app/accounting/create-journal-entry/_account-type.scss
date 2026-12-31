@@ -1,0 +1,31 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/// Colours what has a `data-type` attribute by the account type, through `--account-tone`.
+/// The text colour in the mix changes with the theme, so one colour per type is readable on both.
+@mixin account-type-tones {
+  @each $type,
+    $color in ('ASSET': #1976d2, 'LIABILITY': #8e4fd8, 'EQUITY': #00897b, 'INCOME': #2e9a34, 'EXPENSE': #e06500)
+  {
+    [data-type='#{$type}'] {
+      --account-tone: color-mix(in srgb, #{$color} 60%, var(--ds-text-1));
+    }
+  }
+}
+
+@mixin account-type-badge {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--account-tone, var(--ds-text-2));
+  background-color: color-mix(in srgb, var(--account-tone, var(--ds-text-2)) 12%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+}

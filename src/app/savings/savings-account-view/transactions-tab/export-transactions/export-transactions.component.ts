@@ -7,11 +7,14 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
@@ -41,6 +44,7 @@ export class ExportTransactionsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -52,6 +56,10 @@ export class ExportTransactionsComponent implements OnInit {
   hideOutput = true;
   /** trusted resource url for pentaho output */
   pentahoUrl: any;
+  /** Report request that is still waiting for its answer */
+  private reportRequest?: Subscription;
+  /** Blob url of the report on the page, kept so it can be released */
+  private reportUrl?: string;
   /** Savings Account Id */
   savingsAccountId: any;
 
@@ -65,6 +73,7 @@ export class ExportTransactionsComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service
    */
   constructor() {
+    this.destroyRef.onDestroy(() => this.releaseReport());
     this.route.parent.parent.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { savingsAccountData: any }) => {
@@ -106,7 +115,9 @@ export class ExportTransactionsComponent implements OnInit {
       R_endDate: this.dateUtils.formatDate(this.transactionsReportForm.value.toDate, this.settingsService.dateFormat),
       R_savingsAccountId: this.savingsAccountId
     };
-    this.reportsService
+    // Only the newest report counts, so a late answer for older dates cannot replace it.
+    this.reportRequest?.unsubscribe();
+    this.reportRequest = this.reportsService
       .getPentahoRunReportData(
         'Client Saving Transactions',
         data,
@@ -114,12 +125,25 @@ export class ExportTransactionsComponent implements OnInit {
         this.settingsService.language.code,
         this.settingsService.dateFormat
       )
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res: any) => {
         const contentType = res.headers.get('Content-Type');
         const file = new Blob([res.body], { type: contentType });
-        const filecontent = URL.createObjectURL(file);
-        this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
+        this.releaseReport();
+        this.reportUrl = URL.createObjectURL(file);
+        this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.reportUrl);
         this.hideOutput = false;
+        this.changeDetectorRef.markForCheck();
       });
+  }
+
+  /**
+   * Releases the report on the page, because the browser keeps a blob in memory until its url is revoked.
+   */
+  private releaseReport() {
+    if (this.reportUrl) {
+      URL.revokeObjectURL(this.reportUrl);
+      this.reportUrl = undefined;
+    }
   }
 }

@@ -1,0 +1,46 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.removal {
+  border-color: color-mix(in srgb, var(--fig-critical), var(--fig-border) 60%);
+  background: color-mix(in srgb, var(--fig-critical) 5%, transparent);
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: var(--fig-critical);
+
+    mat-icon {
+      flex: 0 0 auto;
+    }
+  }
+
+  .impact {
+    margin-block: 8px;
+  }
+
+  form {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.danger:not(:disabled) {
+  --mat-button-filled-container-color: var(--fig-critical);
+  --mat-button-filled-label-text-color: light-dark(white, #380804);
+}

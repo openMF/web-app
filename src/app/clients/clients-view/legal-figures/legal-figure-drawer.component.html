@@ -1,0 +1,772 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="editor-header">
+  <div>
+    <h2 mat-dialog-title id="legal-figure-editor-title">
+      {{ (data.figureId ? 'labels.legalFigures.editFigure' : 'labels.legalFigures.addFigure') | translate }}
+    </h2>
+    <p class="muted">
+      {{ data.companyName }} · {{ 'labels.legalFigures.companyClient' | translate: { id: data.companyId } }}
+    </p>
+  </div>
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="'labels.buttons.Close' | translate"
+    [disabled]="busy()"
+    (click)="close()"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="editor-body">
+  @if (loading() || busy()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+  }
+  @if (loadError(); as issue) {
+    <p role="alert">{{ issue | translate }}</p>
+    <button mat-button type="button" (click)="reloadDetail()">{{ 'labels.buttons.Retry' | translate }}</button>
+  } @else if (!loading()) {
+    @if (writeError(); as issue) {
+      <p class="signal" data-tone="critical" role="alert"><mat-icon>error_outline</mat-icon>{{ issue | translate }}</p>
+    }
+    @if (stale()) {
+      <button mat-stroked-button type="button" (click)="reloadDetail()">
+        {{ 'labels.legalFigures.reloadLatest' | translate }}
+      </button>
+    }
+    <!-- Independent of stale(): retrying only the template keeps the draft and the loaded record. -->
+    @if (data.templateError(); as issue) {
+      <p class="signal" data-tone="critical" role="alert"><mat-icon>error_outline</mat-icon>{{ issue | translate }}</p>
+      <button mat-stroked-button type="button" (click)="data.refreshTemplate()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    }
+    @if (uncertain()) {
+      <p class="signal" data-tone="warning" role="alert">
+        <mat-icon>warning_amber</mat-icon>{{ 'errors.legalFigures.uncertainWrite' | translate }}
+      </p>
+    }
+    @if (retainedSummary(); as request) {
+      <section class="retained-request" aria-labelledby="figure-retained-request">
+        <h3 id="figure-retained-request">{{ 'labels.legalFigures.retainedRequest' | translate }}</h3>
+        <dl>
+          <dt>{{ 'labels.legalFigures.identity' | translate }}</dt>
+          <dd>{{ request.name }} · {{ personTypeLabel(request.personType) | translate }}</dd>
+          <dt>{{ 'labels.legalFigures.rfc' | translate }}</dt>
+          <dd>{{ request.rfc }}</dd>
+          <dt>{{ 'labels.inputs.Roles' | translate }}</dt>
+          <dd>
+            @for (role of request.roles; track role) {
+              {{ roleLabel(role) | translate }}{{ $last ? '' : ', ' }}
+            }
+          </dd>
+          @if (request.shares !== null) {
+            <dt>{{ 'labels.legalFigures.shareholding' | translate }}</dt>
+            <dd>{{ request.shares | number }}</dd>
+          }
+        </dl>
+      </section>
+    }
+    @if (existingId()) {
+      <button mat-stroked-button type="button" (click)="reviewExisting()">
+        {{ 'labels.legalFigures.openExisting' | translate }}
+      </button>
+    }
+
+    @let state = visibility();
+    @let identity = fields.identity.controls;
+    @let shares = fields.shareholding.controls;
+    @let power = fields.power.controls;
+    @let position = fields.position.controls;
+    @let identification = fields.identification.controls;
+
+    <form
+      id="legal-figure-editor-form"
+      [formGroup]="form"
+      [attr.inert]="busy() || uncertain() ? '' : null"
+      (ngSubmit)="save()"
+    >
+      <section aria-labelledby="figure-edit-identity">
+        <ng-container
+          *ngTemplateOutlet="
+            sectionTitle;
+            context: { key: 'identity', label: 'labels.legalFigures.identity', id: 'figure-edit-identity' }
+          "
+        />
+        <mat-button-toggle-group
+          #personType
+          class="person-type"
+          [value]="identity.personType.value"
+          [attr.aria-label]="'labels.legalFigures.identity' | translate"
+          (change)="changeType($event.value); personType.value = identity.personType.value"
+        >
+          @for (type of template()?.personTypes; track type.code) {
+            <mat-button-toggle [value]="type.code">{{ personTypeLabel(type.code) | translate }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+
+        @if (linked(); as client) {
+          <div class="notice linked">
+            <mat-icon>link</mat-icon>
+            <span
+              >{{ 'labels.legalFigures.linkedClient' | translate }} · {{ client.displayName }} ·
+              {{ client.accountNo }}</span
+            >
+            <button mat-button type="button" (click)="unlink()">{{ 'labels.legalFigures.unlink' | translate }}</button>
+          </div>
+        } @else if (searchEnabled()) {
+          <mat-form-field appearance="outline" class="wide">
+            <mat-icon matPrefix>search</mat-icon>
+            <mat-label>{{ 'labels.legalFigures.searchClients' | translate }}</mat-label>
+            <input matInput [formControl]="search" [matAutocomplete]="matches" maxlength="100" autocomplete="off" />
+            <mat-autocomplete
+              #matches="matAutocomplete"
+              [displayWith]="displayClient"
+              (optionSelected)="selectClient($event.option.value)"
+            >
+              @for (match of searchResults().result?.items ?? []; track match.clientId) {
+                <mat-option [value]="match">
+                  {{ match.displayName }} · {{ match.accountNo }} · {{ personTypeLabel(match.personType) | translate }}
+                  @if (match.officeName) {
+                    · {{ match.officeName }}
+                  }
+                </mat-option>
+              } @empty {
+                @if (searchResults().result) {
+                  <mat-option disabled>{{ 'labels.legalFigures.noClients' | translate }}</mat-option>
+                }
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+          @if (searchResults().result?.truncated) {
+            <p role="status">{{ 'labels.legalFigures.refineSearch' | translate }}</p>
+          }
+          @if (searchResults().error || issue(); as message) {
+            <p role="alert">{{ message | translate }}</p>
+          }
+          @if (linking()) {
+            <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+          }
+        } @else if (!linked() && !template()?.capabilities?.clientSearch) {
+          <p class="signal" role="status">
+            <mat-icon>info</mat-icon>{{ 'errors.legalFigures.linkUnavailable' | translate }}
+          </p>
+        }
+
+        <div class="form-grid">
+          @if (state.natural) {
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.firstName,
+                  label: 'labels.inputs.First Name',
+                  path: 'identity.firstName',
+                  max: 60
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.lastName,
+                  label: 'labels.legalFigures.firstSurname',
+                  path: 'identity.lastName',
+                  max: 60
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.secondLastName,
+                  label: 'labels.legalFigures.secondSurname',
+                  path: 'identity.secondLastName',
+                  max: 60
+                }
+              "
+            />
+          } @else {
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.legalName,
+                  label: 'labels.legalFigures.legalName',
+                  path: 'identity.legalName',
+                  max: 150
+                }
+              "
+            />
+          }
+          <ng-container
+            *ngTemplateOutlet="
+              field;
+              context: {
+                control: identity.rfc,
+                label: 'labels.legalFigures.rfc',
+                path: 'identity.rfc',
+                max: state.natural ? 13 : 12
+              }
+            "
+          />
+          @if (state.natural) {
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: { control: identity.curp, label: 'labels.legalFigures.curp', path: 'identity.curp', max: 18 }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                select;
+                context: {
+                  control: identity.genderId,
+                  label: 'labels.inputs.Gender',
+                  path: 'identity.genderId',
+                  options: template()?.genderOptions,
+                  optional: true
+                }
+              "
+            />
+          }
+          <ng-container
+            *ngTemplateOutlet="
+              select;
+              context: {
+                control: identity.nationalityId,
+                label: 'labels.inputs.Nationality',
+                path: 'identity.nationalityId',
+                options: template()?.nationalityOptions
+              }
+            "
+          />
+          @if (!state.natural) {
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.constitutionDate,
+                  label: 'labels.legalFigures.constitution',
+                  path: 'identity.constitutionDate',
+                  type: 'date',
+                  latest: template()?.businessDate
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.email,
+                  label: 'labels.inputs.Email',
+                  path: 'identity.email',
+                  type: 'email',
+                  max: 254
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.phone,
+                  label: 'labels.inputs.Phone',
+                  path: 'identity.phone',
+                  type: 'tel',
+                  max: 20
+                }
+              "
+            />
+          }
+        </div>
+        @if (initialsMismatch) {
+          <p class="signal" data-tone="warning" role="status">
+            <mat-icon>warning_amber</mat-icon>{{ 'labels.legalFigures.initialsMismatch' | translate }}
+          </p>
+        }
+        @if (!state.natural) {
+          <h4>{{ 'labels.inputs.Address' | translate }}</h4>
+          <div class="form-grid">
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.address.controls.street,
+                  label: 'labels.inputs.Street',
+                  path: 'identity.address.street',
+                  max: 100
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.address.controls.exteriorNumber,
+                  label: 'labels.legalFigures.exteriorNumber',
+                  path: 'identity.address.exteriorNumber',
+                  max: 30
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identity.address.controls.interiorNumber,
+                  label: 'labels.legalFigures.interiorNumber',
+                  path: 'identity.address.interiorNumber',
+                  max: 30
+                }
+              "
+            />
+          </div>
+          <mifosx-legal-figure-geo
+            mode="settlement"
+            [selected]="identity.address.controls.settlementId.value"
+            [stored]="settlement()"
+            (selection)="setPlace(identity.address.controls.settlementId, 'identity.address.settlementId', $event)"
+          />
+          @if (fieldErrors()['identity.address.settlementId']; as issue) {
+            <p class="signal" data-tone="critical" role="alert">{{ issue | translate }}</p>
+          }
+        }
+      </section>
+
+      <section aria-labelledby="figure-edit-roles">
+        <ng-container
+          *ngTemplateOutlet="
+            sectionTitle;
+            context: { key: 'roles', label: 'labels.inputs.Roles', id: 'figure-edit-roles' }
+          "
+        />
+        <div class="role-grid">
+          @for (role of template()?.roles; track role.code) {
+            @let permitted = allowedRoles().includes(role.code);
+            @let selected = state.roles.includes(role.code);
+            <mat-checkbox
+              color="primary"
+              class="role-card"
+              [class.selected]="selected"
+              [checked]="selected"
+              [disabled]="!permitted"
+              (change)="toggleRole(role.code, $event.checked)"
+            >
+              <strong>{{ roleLabel(role.code) | translate }}</strong>
+              <small>{{ (!permitted ? 'labels.legalFigures.naturalOnly' : roleCaption(role.code)) | translate }}</small>
+            </mat-checkbox>
+          }
+        </div>
+      </section>
+
+      @if (state.sections.shareholding) {
+        <section aria-labelledby="figure-edit-shareholding">
+          <ng-container
+            *ngTemplateOutlet="
+              sectionTitle;
+              context: {
+                key: 'shareholding',
+                label: 'labels.legalFigures.shareholding',
+                id: 'figure-edit-shareholding'
+              }
+            "
+          />
+          @if (maximumShares() === null) {
+            <p class="signal" data-tone="warning" role="status">
+              <mat-icon>warning_amber</mat-icon>{{ 'errors.legalFigures.capitalMissing' | translate }}
+            </p>
+          }
+          @if (
+            blockedSection('shareholding') &&
+            (maximumShares() !== null || !template()?.capabilities?.shareholdingCatalogAvailable)
+          ) {
+            <p class="signal" data-tone="warning" role="status">
+              <mat-icon>warning_amber</mat-icon>{{ 'errors.legalFigures.economicUnavailable' | translate }}
+            </p>
+          }
+          <div class="form-grid">
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: shares.shares,
+                  label: 'labels.legalFigures.shares',
+                  path: 'shareholding.shares',
+                  type: 'number'
+                }
+              "
+            />
+            <dl>
+              <dt>{{ 'labels.inputs.Total Shares' | translate }}</dt>
+              <dd>{{ template()?.capital?.totalShares ?? '—' }}</dd>
+            </dl>
+            <dl>
+              <dt>{{ 'labels.legalFigures.ownership' | translate }}</dt>
+              <dd>{{ ownership() === null ? '—' : (ownership() | percent: '1.2-2') }}</dd>
+            </dl>
+            <dl>
+              <dt>{{ 'labels.legalFigures.available' | translate }}</dt>
+              <dd>
+                {{ remainingShares() === null ? '—' : (remainingShares() | number) }}
+                @if (remainingPercentage() !== null) {
+                  · {{ remainingPercentage() | percent: '1.0-2' }}
+                }
+              </dd>
+            </dl>
+          </div>
+          <div class="form-grid">
+            <dl>
+              <dt>{{ 'labels.legalFigures.activity' | translate }}</dt>
+              <dd>{{ shares.industryClassId.value ?? '—' }}</dd>
+            </dl>
+            @if (state.natural) {
+              <dl>
+                <dt>{{ 'labels.inputs.Occupation' | translate }}</dt>
+                <dd>{{ shares.occupationId.value ?? '—' }}</dd>
+              </dl>
+            }
+          </div>
+          @if (qualifies() && !state.sections.control && allowedRoles().includes('BENEFICIAL_OWNER')) {
+            <button mat-stroked-button color="primary" type="button" (click)="toggleRole('BENEFICIAL_OWNER', true)">
+              {{ 'labels.legalFigures.recommendOwner' | translate }}
+            </button>
+          }
+        </section>
+      }
+
+      @if (state.sections.control) {
+        <section aria-labelledby="figure-edit-control">
+          <ng-container
+            *ngTemplateOutlet="
+              sectionTitle;
+              context: { key: 'control', label: 'labels.legalFigures.control', id: 'figure-edit-control' }
+            "
+          />
+          @for (criterion of template()?.controlCriteria; track criterion.code) {
+            <mat-checkbox
+              color="primary"
+              class="criterion"
+              [disabled]="criterion.derived"
+              [checked]="criterion.derived ? qualifies() : fields.control.value.includes(criterion.code)"
+              (change)="toggleCriterion(criterion.code, $event.checked)"
+            >
+              {{
+                criterion.derived
+                  ? ('labels.legalFigures.capitalCriterion'
+                    | translate: { percent: template()?.beneficialOwnerCapitalThresholdPercentage })
+                  : (criterionLabel(criterion.code) | translate)
+              }}
+            </mat-checkbox>
+          }
+          @if (fields.control.invalid) {
+            <p class="muted">{{ 'errors.legalFigures.criterionRequired' | translate }}</p>
+          }
+        </section>
+      }
+
+      @if (state.sections.power) {
+        <section aria-labelledby="figure-edit-power">
+          <ng-container
+            *ngTemplateOutlet="
+              sectionTitle;
+              context: { key: 'power', label: 'labels.legalFigures.powerOfAttorney', id: 'figure-edit-power' }
+            "
+          />
+          <mifosx-figure-roles [roles]="powerRoles()" />
+          <div class="form-grid">
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: power.deedNumber,
+                  label: 'labels.legalFigures.deed',
+                  path: 'power.deedNumber',
+                  max: 10
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: { control: power.volume, label: 'labels.legalFigures.volume', path: 'power.volume', max: 10 }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: power.registrationDate,
+                  label: 'labels.legalFigures.registeredOn',
+                  path: 'power.registrationDate',
+                  type: 'date',
+                  latest: template()?.businessDate
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: power.mercantileFolio,
+                  label: 'labels.legalFigures.mercantileFolio',
+                  path: 'power.mercantileFolio',
+                  max: 30
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: power.notaryName,
+                  label: 'labels.legalFigures.notary',
+                  path: 'power.notaryName',
+                  max: 120
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: power.notaryNumber,
+                  label: 'labels.legalFigures.notaryNumber',
+                  path: 'power.notaryNumber',
+                  type: 'number'
+                }
+              "
+            />
+          </div>
+          <mifosx-legal-figure-geo
+            mode="city"
+            [selected]="power.cityId.value"
+            [stored]="notaryCity()"
+            (selection)="setPlace(power.cityId, 'power.cityId', $event)"
+          />
+          @if (fieldErrors()['power.cityId']; as issue) {
+            <p class="signal" data-tone="critical" role="alert">{{ issue | translate }}</p>
+          }
+          @if (detail()?.powerOfAttorney?.status === 'REVOKED') {
+            <p class="signal" data-tone="warning">
+              <mat-icon>warning_amber</mat-icon> {{ 'labels.legalFigures.powerRevoked' | translate }} ·
+              {{ detail()?.powerOfAttorney?.revokedOn }}
+            </p>
+          }
+        </section>
+      }
+
+      @if (state.sections.position) {
+        <section aria-labelledby="figure-edit-position">
+          <ng-container
+            *ngTemplateOutlet="
+              sectionTitle;
+              context: { key: 'position', label: 'labels.legalFigures.position', id: 'figure-edit-position' }
+            "
+          />
+          <div class="form-grid">
+            @if (state.board) {
+              <ng-container
+                *ngTemplateOutlet="
+                  select;
+                  context: {
+                    control: position.boardPositionId,
+                    label: 'labels.legalFigures.boardPosition',
+                    path: 'position.boardPositionId',
+                    options: template()?.boardPositionOptions
+                  }
+                "
+              />
+            }
+            @if (state.executive) {
+              <ng-container
+                *ngTemplateOutlet="
+                  select;
+                  context: {
+                    control: position.executivePositionId,
+                    label: 'labels.legalFigures.executivePosition',
+                    path: 'position.executivePositionId',
+                    options: template()?.executivePositionOptions
+                  }
+                "
+              />
+            }
+            @if (state.other) {
+              <ng-container
+                *ngTemplateOutlet="
+                  field;
+                  context: {
+                    control: position.executivePositionOther,
+                    label: 'labels.legalFigures.other',
+                    path: 'position.executivePositionOther',
+                    max: 120
+                  }
+                "
+              />
+            }
+          </div>
+        </section>
+      }
+
+      @if (state.sections.identification) {
+        <section aria-labelledby="figure-edit-identification">
+          <ng-container
+            *ngTemplateOutlet="
+              sectionTitle;
+              context: {
+                key: 'identification',
+                label: 'labels.inputs.Identification',
+                id: 'figure-edit-identification'
+              }
+            "
+          />
+          <div class="form-grid">
+            <ng-container
+              *ngTemplateOutlet="
+                select;
+                context: {
+                  control: identification.idTypeId,
+                  label: 'labels.legalFigures.idType',
+                  path: 'identification.idTypeId',
+                  options: template()?.identificationTypeOptions
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                field;
+                context: {
+                  control: identification.folio,
+                  label: 'labels.legalFigures.folio',
+                  path: 'identification.folio',
+                  max: 30
+                }
+              "
+            />
+            @if (state.expiry) {
+              <ng-container
+                *ngTemplateOutlet="
+                  field;
+                  context: {
+                    control: identification.expiryDate,
+                    label: 'labels.legalFigures.expiresOn',
+                    path: 'identification.expiryDate',
+                    type: 'date',
+                    earliest: template()?.businessDate
+                  }
+                "
+              />
+            }
+          </div>
+          @if (expiryWarning() !== null) {
+            <p class="signal" data-tone="warning" role="status">
+              <mat-icon>warning_amber</mat-icon>
+              {{ 'labels.legalFigures.expiryWarning' | translate: { days: expiryWarning() } }}
+            </p>
+          }
+        </section>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<footer class="editor-footer">
+  <p class="muted" aria-live="polite">
+    {{
+      'labels.legalFigures.completion'
+        | translate: { roles: visibility().roles.length, complete: completed(), total: visibleSections().length }
+    }}
+  </p>
+  <div class="actions">
+    <button mat-button type="button" [disabled]="busy()" (click)="close()">
+      {{ 'labels.buttons.Cancel' | translate }}
+    </button>
+    <button mat-flat-button color="primary" type="button" [disabled]="!canSave()" (click)="save()">
+      {{ (uncertain() ? 'labels.legalFigures.retryWrite' : 'labels.legalFigures.saveFigure') | translate }}
+    </button>
+  </div>
+</footer>
+
+<ng-template #sectionTitle let-key="key" let-label="label" let-id="id">
+  <h3 [id]="id">
+    <span class="section-number">{{ sectionNumber(key) }}</span
+    >{{ label | translate }}
+  </h3>
+</ng-template>
+
+<ng-template
+  #field
+  let-control="control"
+  let-label="label"
+  let-path="path"
+  let-max="max"
+  let-type="type"
+  let-earliest="earliest"
+  let-latest="latest"
+>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ label | translate }}</mat-label>
+    @if (type === 'number') {
+      <input matInput type="number" min="1" step="1" [formControl]="control" (input)="clearField(path)" />
+    } @else {
+      <input
+        matInput
+        [type]="type || 'text'"
+        [formControl]="control"
+        [readonly]="locked(path)"
+        [attr.maxlength]="max || null"
+        [attr.min]="earliest || null"
+        [attr.max]="latest || null"
+        autocomplete="off"
+        (input)="clearField(path)"
+      />
+    }
+    @if (control.invalid) {
+      <mat-error>{{ fieldMessage(control, path) | translate: { available: maximumShares() } }}</mat-error>
+    }
+    @if (fieldErrors()[path]; as issue) {
+      <mat-hint class="server-error" role="alert">{{ issue | translate }}</mat-hint>
+    }
+  </mat-form-field>
+</ng-template>
+
+<ng-template
+  #select
+  let-control="control"
+  let-label="label"
+  let-path="path"
+  let-options="options"
+  let-optional="optional"
+>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ label | translate }}</mat-label>
+    @if (locked(path)) {
+      <input matInput readonly [value]="optionLabel(options, control.value)" />
+    } @else {
+      <mat-select [formControl]="control" (selectionChange)="clearField(path)">
+        @if (optional) {
+          <mat-option [value]="null">{{ 'labels.legalFigures.noValue' | translate }}</mat-option>
+        }
+        @for (option of options; track option.id) {
+          <mat-option [value]="option.id">{{ option.description || option.code || option.id }}</mat-option>
+        }
+      </mat-select>
+    }
+    @if (control.invalid) {
+      <mat-error>{{ fieldMessage(control, path) | translate }}</mat-error>
+    }
+    @if (fieldErrors()[path]; as issue) {
+      <mat-hint class="server-error" role="alert">{{ issue | translate }}</mat-hint>
+    }
+  </mat-form-field>
+</ng-template>

@@ -78,6 +78,7 @@
         <mifosx-loan-product-interest-refund-step
           [loanProductsTemplate]="loanProductAndTemplate"
           (supportedInterestRefundTypes)="setSupportedInterestRefundTypes($event)"
+          (supportedFeeRefundTypes)="setSupportedFeeRefundTypes($event)"
         >
         </mifosx-loan-product-interest-refund-step>
         <mifosx-stepper-buttons></mifosx-stepper-buttons>
@@ -162,7 +163,7 @@
         [loanProductsTemplate]="loanProductAndTemplate"
         [accountingRuleData]="accountingRuleData"
         [loanProductFormValid]="loanProductFormValidAndNotPristine"
-        [deferredIncomeRecognition]="deferredIncomeRecognition"
+        [deferredIncomeRecognition]="accountingDeferredIncomeRecognition"
       >
       </mifosx-loan-product-accounting-step>
     </mat-step>

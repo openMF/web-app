@@ -14,6 +14,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 /** Custom Services */
 import { GroupsService } from 'app/groups/groups.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Groups Assign Staff Component
@@ -32,6 +33,7 @@ export class GroupAssignStaffComponent implements OnInit {
   private groupsService = inject(GroupsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Group Assign Staff form. */
   groupAssignStaffForm: UntypedFormGroup;
@@ -76,7 +78,8 @@ export class GroupAssignStaffComponent implements OnInit {
   submit() {
     this.groupsService
       .executeGroupCommand(this.groupData.id, 'assignStaff', this.groupAssignStaffForm.value)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

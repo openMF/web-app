@@ -90,7 +90,7 @@ describe('LoansAccountButtonConfiguration - Working Capital', () => {
     expect(permissionOf('Make Repayment')).toBe('REPAYMENT_WORKINGCAPITALLOAN');
     expect(permissionOf('Add Loan Charge')).toBe('CREATE_WORKINGCAPITALLOANCHARGE');
     expect(permissionOf('Payout Refund')).toBe('PAYOUTREFUND_WORKINGCAPITALLOAN');
-    expect(permissionOf('Goodwill Credit')).toBe('CREATE_GOODWILL_TRANSACTION');
+    expect(permissionOf('Goodwill Credit')).toBe('GOODWILLCREDIT_WORKINGCAPITALLOAN');
   });
 
   it('leaves the term loan menu untouched, with its own refund actions and permissions', () => {
@@ -104,7 +104,13 @@ describe('LoansAccountButtonConfiguration - Working Capital', () => {
     ]);
     // The term loan uses its own permission for the refund, not the Working Capital one.
     expect(termLoan.singleButtons.find((button) => button.name === 'Payout Refund')?.taskPermissionName).toBe(
-      'CREATE_PAYOUT_REFUND'
+      'PAYOUTREFUND_LOAN'
     );
+    expect(termLoan.singleButtons.map((button) => button.taskPermissionName)).toEqual([
+      'GOODWILLCREDIT_LOAN',
+      'INTERESTPAYMENTWAIVER_LOAN',
+      'PAYOUTREFUND_LOAN',
+      'MERCHANTISSUEDREFUND_LOAN'
+    ]);
   });
 });

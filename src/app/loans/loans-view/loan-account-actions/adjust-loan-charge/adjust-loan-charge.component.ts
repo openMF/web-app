@@ -132,6 +132,9 @@ export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent i
     const locale = this.settingsService.language.code;
     const data = {
       ...adjustLoanChargeFormData,
+      // The amount input gives the typed text. Fineract reads text with the user's locale, so in German
+      // "2.5" was adjusted as 25. A number is read as it is.
+      amount: Number(adjustLoanChargeFormData.amount),
       locale
     };
     const command = 'adjustment';
@@ -152,7 +155,7 @@ export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent i
       )
       .subscribe({
         next: (response: any) => {
-          this.gotoLoanChargesView();
+          this.gotoLoanChargesView(response);
         },
         error: () => {
           // ErrorHandlerInterceptor already alerts the user about the failed request. Handle the
@@ -162,7 +165,7 @@ export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent i
       });
   }
 
-  gotoLoanChargesView(): void {
-    this.gotoLoanView('charges');
+  gotoLoanChargesView(response?: unknown): void {
+    this.gotoLoanView('charges', response);
   }
 }

@@ -14,7 +14,7 @@ const portfolio = (client = 7) => `/#/clients/${client}/investments`;
 const account = (id = noteId, tab = '', client = 7) =>
   `/#/clients/${client}/investments/${id}${tab ? '?tab=' + tab : ''}`;
 const shots = 'test-results/investment-management/';
-const referenceKey = 'mifosXInvestmentReferences:default:2:7';
+const root = '/v1/investment-applications';
 
 async function capture(page: Page, file: string, fullPage = false) {
   await page.locator('mat-sidenav-content').evaluate((scrollable) => scrollable.scrollTo(0, 0));
@@ -28,101 +28,117 @@ async function tab(page: Page, name: string) {
   return page.getByRole('tabpanel', { name, exact: true });
 }
 
-async function seed(page: Page, ids: string[]) {
-  await page.addInitScript(({ key, ids }) => localStorage.setItem(key, JSON.stringify(ids)), {
-    key: referenceKey,
-    ids
-  });
-}
-
-async function language(page: Page, code: string, name: string) {
-  await page.addInitScript(({ code, name }) => localStorage.setItem('mifosXLanguage', JSON.stringify({ name, code })), {
-    code,
-    name
-  });
+async function choose(page: Page, filter: string, option: string) {
+  await page.getByRole('combobox', { name: filter, exact: true }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
 }
 
 test.describe('Investment portfolio and account servicing — mocked BE-06/07/08 contracts', () => {
   test.use({ viewport: { width: 1440, height: 1040 } });
 
-  test('tracks only investments verified for the customer, then searches and filters them', async ({ page }) => {
+  test('lists the investments of the customer without any stored reference and filters them', async ({ page }) => {
     await investmentSession(page);
     const backend = await managementBackend(page);
     await page.goto('/#/clients/7/general');
     await page.getByRole('button', { name: 'Client actions' }).click();
     await page.getByRole('menuitem', { name: 'Investment Portfolio' }).click();
     await expect(page.getByRole('heading', { name: 'Investment Portfolio', level: 1 })).toBeVisible();
-    await expect(page.getByText(/The backend provides no customer investment listing/)).toBeVisible();
-    await expect(page.getByText(/Track an application reference or prepare a new investment/)).toBeVisible();
+    await expect(page.getByText(/Shows every investment application of this customer/)).toBeVisible();
+    await expect(page.getByLabel('Investment application reference')).toHaveCount(0);
 
-    const reference = page.getByLabel('Investment application reference');
-    const track = page.getByRole('button', { name: 'Track Investment' });
-    await reference.fill('not-a-reference');
-    await track.click();
-    await expect(page.getByText('Enter a valid application ID.')).toBeVisible();
-
-    await reference.fill(foreignId);
-    await track.click();
-    await expect(
-      page.getByRole('alert').filter({ hasText: 'could not be verified for the selected customer' })
-    ).toBeVisible();
-    expect(backend.reads.filter((path) => path.includes(foreignId + '/'))).toEqual([]);
-
-    await reference.fill(noteId);
-    await track.click();
-    await expect(page.getByText('added to the portfolio')).toBeVisible();
-    await reference.fill(cedeId.toUpperCase());
-    await track.click();
+    // The investment of another customer and the native deposit outside the workflow are not listed.
     await expect(page.getByRole('row')).toHaveCount(3);
-    expect(JSON.parse((await page.evaluate((key) => localStorage.getItem(key), referenceKey))!)).toEqual([
-      cedeId,
-      noteId
-    ]);
-
-    // One native fixed deposit (#60) is not linked to a verified application and is never classified as one.
-    await expect(page.getByText(/^\s*1 native fixed deposit accounts for this customer are not linked/)).toBeVisible();
+    await expect(page.getByText(foreignId)).toHaveCount(0);
+    await expect(page.getByText('Synthetic legacy deposit')).toHaveCount(0);
     const note = page.getByRole('row').filter({ hasText: noteId });
-    await expect(note.getByText('10,000.015 USD')).toBeVisible();
-    await expect(note.getByText('7.125 %')).toBeVisible();
-    await expect(note.getByText('2027-02-17')).toBeVisible();
-    await expect(note.getByText('Active', { exact: true })).toBeVisible();
+    for (const fact of [
+      '10,000.015 USD',
+      '7.125 %',
+      '2027-02-17',
+      'Active',
+      '000000018'
+    ]) await expect(note.getByText(fact, { exact: true })).toBeVisible();
+    await expect(note.getByText('Account 000000055')).toBeVisible();
     const cedeRow = page.getByRole('row').filter({ hasText: cedeId });
-    await expect(cedeRow.getByText('Not linked', { exact: true })).toBeVisible();
-    await expect(cedeRow.getByText('Not verified', { exact: true })).toBeVisible();
+    await expect(cedeRow.getByText('Draft', { exact: true })).toBeVisible();
+    await expect(cedeRow.getByRole('link', { name: `Open investment ${cedeId}` })).toHaveText(/Resume Draft/);
+    await expect(cedeRow.getByRole('link', { name: `Open investment ${cedeId}` })).toHaveAttribute(
+      'href',
+      new RegExp(`/clients/7/investment-contracting/${cedeId}$`)
+    );
     await capture(page, '01-portfolio-desktop.png');
 
-    await page.getByLabel('Search investments').fill('2500.50');
+    await page.getByLabel('Search investments').fill('CEDE');
     await expect(page.getByRole('row')).toHaveCount(2);
+    await expect(cedeRow).toBeVisible();
     await page.getByLabel('Search investments').fill('');
-    await page.getByRole('combobox', { name: 'Type' }).click();
-    await page.getByRole('option', { name: /Promissory Note/ }).click();
+    await expect(page.getByRole('row')).toHaveCount(3);
+    await choose(page, 'Investment Type', 'Promissory Note (Pagaré)');
     await expect(page.getByRole('row')).toHaveCount(2);
-    await expect(page.getByRole('row').filter({ hasText: noteId })).toBeVisible();
-    await page.getByRole('combobox', { name: 'Type' }).click();
-    await page.getByRole('option', { name: 'All', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Status' }).click();
-    await page.getByRole('option', { name: 'Not linked', exact: true }).click();
+    await expect(note).toBeVisible();
+    await choose(page, 'Investment Type', 'All');
+    await choose(page, 'Status', 'Draft');
+    await expect(cedeRow).toBeVisible();
     await expect(page.getByRole('row')).toHaveCount(2);
-    await expect(page.getByRole('row').filter({ hasText: cedeId })).toBeVisible();
-    await page.getByRole('combobox', { name: 'Status' }).click();
-    await page.getByRole('option', { name: 'All', exact: true }).click();
-    await page.getByRole('columnheader', { name: 'Principal' }).click();
+    await choose(page, 'Product', 'Synthetic Investment');
+    await expect(page.getByText('No investments match the current search and filters.')).toBeVisible();
+    await choose(page, 'Status', 'All');
+    await expect(note).toBeVisible();
+    await choose(page, 'Product', 'All');
+    await page.getByLabel('Maturity from').fill('2027-03-01');
+    await expect(page.getByText('No investments match the current search and filters.')).toBeVisible();
+    await page.getByLabel('Maturity through').fill('2027-02-01');
+    await expect(page.getByText('The maturity range must end on or after its start.')).toBeVisible();
+    await page.getByLabel('Maturity from').fill('');
+    await page.getByLabel('Maturity through').fill('');
+    await expect(page.getByRole('row')).toHaveCount(3);
+    await page.getByRole('columnheader', { name: 'Product' }).click();
     await expect(page.getByRole('row').nth(1)).toContainText(cedeId);
     await capture(page, '02-portfolio-filtered.png');
+    for (const query of [
+      'search=CEDE',
+      'investmentType=PROMISSORY_NOTE',
+      'status=DRAFT',
+      'productId=41',
+      'maturityFrom=2027-03-01',
+      'orderBy=productName&sortOrder=ASC'
+    ]) expect(backend.reads.some((path) => path.startsWith(root + '?') && path.includes(query))).toBe(true);
 
-    // Stored references are re-verified on every visit.
-    const noteReads = () => backend.reads.filter((path) => path === `/v1/investment-applications/${noteId}`).length;
-    const before = noteReads();
+    // Nothing depends on this browser: the list is the same after its storage was cleared.
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain(noteId);
     await page.reload();
     await expect(page.getByRole('row')).toHaveCount(3);
-    await expect.poll(noteReads).toBe(before + 1);
-
-    await page.getByRole('button', { name: `Remove investment ${cedeId} from the portfolio` }).click();
-    await expect(page.getByRole('row')).toHaveCount(2);
     await page.getByRole('link', { name: `Open investment ${noteId}` }).click();
     await expect(page).toHaveURL(new RegExp(`/clients/7/investments/${noteId}`));
     await expect(page.getByRole('heading', { name: /Investment Account/, level: 1 })).toBeVisible();
     expect(backend.writes).toEqual([]);
+  });
+
+  test('pages through the backend and separates an empty portfolio from a failed one', async ({ page }) => {
+    await investmentSession(page);
+    const backend = await managementBackend(page);
+    const [note] = backend.investments;
+    backend.investments = Array.from({ length: 12 }, (_, index) => ({
+      ...note,
+      applicationId: noteId.slice(0, -2) + String(index + 10),
+      createdAtUtc: `2026-11-${index + 10}T15:00:00Z`
+    }));
+    await page.goto(portfolio());
+    await expect(page.getByRole('row')).toHaveCount(11);
+    await expect(page.getByText('1 – 10 of 12')).toBeVisible();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page.getByRole('row')).toHaveCount(3);
+    expect(backend.reads.some((path) => path.includes('offset=10&limit=10'))).toBe(true);
+
+    backend.failures.set(root, 503);
+    await page.getByRole('button', { name: 'Refresh' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: /Backend unavailable/ })).toBeVisible();
+    await expect(page.getByText('This customer has no investments yet.')).toHaveCount(0);
+    backend.failures.clear();
+    backend.investments = [];
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByText('This customer has no investments yet.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Prepare New Investment' })).toBeVisible();
   });
 
   test('keeps application, funding and native statuses separate across the account tabs', async ({ page }) => {
@@ -132,7 +148,7 @@ test.describe('Investment portfolio and account servicing — mocked BE-06/07/08
     await expect(page.getByLabel('Investment statuses')).toContainText('Draft');
     await expect(page.getByLabel('Investment statuses')).toContainText('Not started');
     await expect(page.getByLabel('Investment statuses')).toContainText('Active');
-    await expect(page.getByText(/Servicing is read-only/)).toBeVisible();
+    await expect(page.getByText(/are executed only by native Fineract/)).toBeVisible();
 
     const overview = page.getByRole('tabpanel', { name: 'Overview' });
     await expect(overview.getByText('10,000.015 USD').first()).toBeVisible();
@@ -297,9 +313,7 @@ test.describe('Investment portfolio and account servicing — mocked BE-06/07/08
   });
 
   test('renders servicing labels and backend blockers in Spanish', async ({ page }) => {
-    await investmentSession(page);
-    await language(page, 'es', 'Español');
-    await seed(page, [noteId]);
+    await investmentSession(page, undefined, undefined, { name: 'Español', code: 'es' });
     await managementBackend(page);
     await page.goto(portfolio());
     await expect(page.getByRole('heading', { name: 'Portafolio de inversiones', level: 1 })).toBeVisible();
@@ -335,19 +349,15 @@ test.describe('Investment servicing layout', () => {
     test(`fits ${width}px without horizontal page overflow`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await investmentSession(page);
-      await seed(page, [
-        noteId,
-        cedeId
-      ]);
       await managementBackend(page);
       await page.goto(portfolio());
       await expect(page.getByText('10,000.015 USD')).toBeVisible();
       if (width < 960) {
         await expect(page.locator('.servicing-cards li')).toHaveCount(2);
         await expect(page.locator('table.servicing-table')).toHaveCount(0);
-        // Cards keep sorting through their own controls (2,500.50 before 10,000.015 ascending).
+        // Cards keep sorting through their own controls.
         await page.getByRole('combobox', { name: 'Sort by' }).click();
-        await page.getByRole('option', { name: 'Principal', exact: true }).click();
+        await page.getByRole('option', { name: 'Product', exact: true }).click();
         await expect(page.locator('.servicing-cards li').first()).toContainText(cedeId);
         await page.getByRole('combobox', { name: 'Sort order' }).click();
         await page.getByRole('option', { name: 'Descending', exact: true }).click();

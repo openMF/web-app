@@ -15,6 +15,7 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
+  ChangeDetectorRef,
   inject
 } from '@angular/core';
 import {
@@ -26,6 +27,9 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
+
 /** Custom Services */
 import { AccountingService } from '../accounting.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -35,6 +39,7 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 /** Custom Validators */
 import { onlyOneOfTheFieldsIsRequiredValidator } from './only-one-of-the-fields-is-required.validator';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { TranslateService } from '@ngx-translate/core';
 import { CurrencyPipe } from '@angular/common';
 import { GlAccountDisplayComponent } from '../../shared/accounting/gl-account-display/gl-account-display.component';
@@ -55,6 +60,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private settingsService = inject(SettingsService);
@@ -64,6 +70,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
   private translateService = inject(TranslateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Minimum opening balances date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -73,6 +80,8 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   openingBalancesForm: UntypedFormGroup;
   /** Opening balances data. */
   openingBalancesData: any;
+  /** The running request for the opening balances. */
+  private retrieval?: Subscription;
   /** Office data. */
   officeData: any;
   /** Currency data. */
@@ -82,6 +91,8 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   debitsSum = 0;
   /** Sum total of credits. */
   creditsSum = 0;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
 
   /* Reference of search form */
   @ViewChild('searchFormRef') searchFormRef: ElementRef<any>;
@@ -166,11 +177,21 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
    * Retrieves gl accounts on the basis of specified office.
    */
   retrieveOpeningBalances() {
-    this.accountingService
+    if (this.openingBalancesForm.controls.officeId.invalid) {
+      this.openingBalancesForm.controls.officeId.markAsTouched();
+      return;
+    }
+    // Until the answer is here there is nothing to submit, so the amounts of the last office can't go to the new one.
+    this.retrieval?.unsubscribe();
+    const entry = this.formBuilder.array([]);
+    this.openingBalancesForm.setControl('glAccountEntries', entry);
+    this.openingBalancesData = null;
+    this.debitsSum = 0;
+    this.creditsSum = 0;
+
+    this.retrieval = this.accountingService
       .retrieveOpeningBalances(this.openingBalancesForm.value.officeId)
       .subscribe((openingBalancesData: any) => {
-        const entry = this.openingBalancesForm.get('glAccountEntries') as UntypedFormArray;
-
         openingBalancesData.glAccounts = openingBalancesData.assetAccountOpeningBalances.concat(
           openingBalancesData.liabityAccountOpeningBalances,
           openingBalancesData.equityAccountOpeningBalances,
@@ -192,6 +213,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
             this.creditsSum += value.value.credit;
           });
         });
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -200,8 +222,9 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
    * if successful redirects to view created transaction.
    */
   submit() {
-    if (this.amountsAreOK()) {
-      const openingBalances = this.openingBalancesForm.value;
+    if (this.amountsAreOK() && !this.isSubmitting) {
+      this.isSubmitting = true;
+      const openingBalances = { ...this.openingBalancesForm.value };
       openingBalances.locale = this.settingsService.language.code;
       openingBalances.dateFormat = this.settingsService.dateFormat;
       if (openingBalances.transactionDate instanceof Date) {
@@ -221,11 +244,21 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
         }
       });
       delete openingBalances.glAccountEntries;
-      this.accountingService.defineOpeningBalances(openingBalances).subscribe((response: any) => {
-        this.router.navigate([
-          '/accounting/journal-entries/transactions/view',
-          response.transactionId
-        ]);
+      this.accountingService.defineOpeningBalances(openingBalances).subscribe({
+        next: (response: any) => {
+          // Held opening balances have no transaction to open yet, so go to the journal entries instead.
+          if (this.pendingApproval.handle(response, ['/accounting/journal-entries'])) {
+            return;
+          }
+          this.router.navigate([
+            '/accounting/journal-entries/transactions/view',
+            response.transactionId
+          ]);
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.changeDetectorRef.markForCheck();
+        }
       });
     }
   }

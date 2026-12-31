@@ -66,6 +66,15 @@ describe('InvestmentFundingContextComponent', () => {
     expect(element.textContent).not.toContain('Available to Invest');
   });
 
+  it('shows the product, and the full number only where the account will be debited', () => {
+    const element = render(available({ accountBalance: '9000.50' }));
+    expect(element.querySelector('.funding-facts')!.textContent).toContain('Main');
+    fixture.componentRef.setInput('showAccountNumber', true);
+    fixture.detectChanges();
+    expect(element.textContent).toContain('000000018');
+    expect(element.textContent).not.toContain('••••');
+  });
+
   it('labels a plain account balance without implying availability', () => {
     const element = render(available({ accountBalance: '9000.50' }));
     expect(element.textContent).not.toContain('Available Balance (net of holds)');

@@ -118,6 +118,12 @@ export class LoanReagingComponent extends LoanAccountActionsBaseComponent implem
     if (reagingLoanFormData.reAgeInterestHandling && typeof reagingLoanFormData.reAgeInterestHandling === 'object') {
       reagingLoanFormData.reAgeInterestHandling = reagingLoanFormData.reAgeInterestHandling.id;
     }
+    // The amount input gives the typed text. Fineract reads text with the user's locale, so in German
+    // "250.75" was read as 25075. A number is read as it is.
+    const transactionAmount = reagingLoanFormData.transactionAmount;
+    if (typeof transactionAmount === 'string' && transactionAmount.trim() !== '') {
+      reagingLoanFormData.transactionAmount = Number(transactionAmount);
+    }
     return {
       ...reagingLoanFormData,
       dateFormat,
@@ -170,7 +176,7 @@ export class LoanReagingComponent extends LoanAccountActionsBaseComponent implem
     }
     this.loanService.submitLoanActionButton(this.loanId, data, 'reAge').subscribe({
       next: (response: any) => {
-        this.gotoLoanView('transactions');
+        this.gotoLoanView('transactions', response);
       },
       error: (error) => {
         console.error('Error submitting re-age:', error);

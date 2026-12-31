@@ -1,0 +1,126 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../account-type' as *;
+
+:host {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+// ===== Scale =====
+.scale {
+  --scale-color: var(--ds-partial);
+
+  display: grid;
+  gap: 16px;
+}
+
+.scale-balanced {
+  --scale-color: var(--ds-paid);
+}
+
+.scale-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.scale-track {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--ds-border);
+}
+
+.scale-bar {
+  height: 100%;
+  border-radius: 4px;
+  background-color: var(--scale-color);
+  transition: width 0.2s ease;
+}
+
+// ===== T-accounts =====
+.ledger {
+  @include account-type-tones;
+
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 24px 0 0;
+  list-style: none;
+}
+
+.t-account {
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+}
+
+.t-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  // The bar on top of the T.
+  border-bottom: 2px solid var(--account-tone, var(--ds-text-2));
+}
+
+.t-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.t-code {
+  flex: none;
+  color: var(--ds-text-2);
+}
+
+.t-body {
+  display: grid;
+  grid-template-columns: 50% 50%;
+}
+
+.t-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 16px;
+  text-align: end;
+  overflow-wrap: anywhere;
+
+  // The stem of the T.
+  &:first-child {
+    border-inline-end: 2px solid var(--account-tone, var(--ds-text-2));
+  }
+}
+
+.t-label {
+  color: var(--ds-text-2);
+  font-size: 12px;
+  text-align: start;
+}
+
+.t-net {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  color: var(--account-tone, var(--ds-text-1));
+  background-color: color-mix(in srgb, var(--account-tone, var(--ds-text-2)) 8%, transparent);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale-bar {
+    transition: none;
+  }
+}

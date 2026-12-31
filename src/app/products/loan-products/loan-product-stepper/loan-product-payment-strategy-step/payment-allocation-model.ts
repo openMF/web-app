@@ -73,9 +73,15 @@ export interface BuyDownFee {
   merchantBuyDownFee?: boolean;
 }
 
+export interface ChargeAmortizationSetting {
+  enableChargeAmortization: boolean;
+}
+
 export interface DeferredIncomeRecognition {
   capitalizedIncome?: CapitalizedIncome;
   buyDownFee?: BuyDownFee;
+  /** Undefined when the server does not support charge amortization. */
+  chargeAmortization?: ChargeAmortizationSetting;
 }
 
 export class PaymentAllocationTransactionTypes {

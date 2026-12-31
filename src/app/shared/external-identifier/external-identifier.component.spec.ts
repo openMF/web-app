@@ -66,6 +66,28 @@ describe('ExternalIdentifierComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should treat empty or whitespace-only externalId as emptyValue', () => {
+    const emptyFixture = TestBed.createComponent(ExternalIdentifierComponent);
+    emptyFixture.componentInstance.externalId = '   ';
+    emptyFixture.detectChanges();
+
+    expect(emptyFixture.componentInstance.emptyValue).toBe(true);
+  });
+
+  it('should update emptyValue when externalId input changes after initial render', () => {
+    const dynamicFixture = TestBed.createComponent(ExternalIdentifierComponent);
+    dynamicFixture.componentRef.setInput('externalId', '');
+    dynamicFixture.detectChanges();
+
+    expect(dynamicFixture.componentInstance.emptyValue).toBe(true);
+
+    dynamicFixture.componentRef.setInput('externalId', 'EXT-99999');
+    dynamicFixture.detectChanges();
+
+    expect(dynamicFixture.componentInstance.emptyValue).toBe(false);
+    expect(dynamicFixture.nativeElement.textContent).toContain('EXT-99999');
+  });
+
   describe('copyValue', () => {
     it('should display a success notification when copy succeeds (returns true)', () => {
       clipboard.copy.mockReturnValue(true);

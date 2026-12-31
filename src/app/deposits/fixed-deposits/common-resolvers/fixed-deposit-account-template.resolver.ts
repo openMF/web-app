@@ -29,7 +29,12 @@ export class FixedDepositsAccountTemplateResolver {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const clientId = route.parent.parent.paramMap.get('clientId');
-    return this.fixedDepositsService.getFixedDepositsAccountTemplate(clientId);
+    const ownerParams = route.parent.parent.paramMap;
+    const groupId = ownerParams.get('groupId');
+    return this.fixedDepositsService.getFixedDepositsAccountTemplate(
+      groupId || ownerParams.get('clientId'),
+      undefined,
+      !!groupId
+    );
   }
 }

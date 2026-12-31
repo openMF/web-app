@@ -1,0 +1,95 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Shared by the panels of the acquisition tab, which inherit the --acquisition-* tokens from it. */
+:host {
+  display: block;
+}
+
+mat-card-content {
+  padding: 24px;
+}
+
+h3 {
+  margin: 0;
+  color: var(--acquisition-text);
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-note {
+  margin: 8px 0 0;
+  color: var(--acquisition-muted);
+}
+
+/* The label keeps the body text colour, so it passes AA on any tone; the tone colours the icon and border. */
+.status-chip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--tone-color);
+  border-radius: 8px;
+  color: var(--acquisition-text);
+  background: color-mix(in srgb, var(--tone-color) 12%, transparent);
+  font-weight: 600;
+
+  mat-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--tone-color);
+    font-size: 16px;
+  }
+}
+
+.source-chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--acquisition-text);
+  background: color-mix(in srgb, var(--acquisition-primary) 12%, transparent);
+  font-size: 0.8125rem;
+}
+
+.tone-completed {
+  --tone-color: var(--acquisition-completed);
+}
+
+.tone-current {
+  --tone-color: var(--acquisition-primary);
+}
+
+.tone-pending {
+  --tone-color: var(--acquisition-pending);
+}
+
+.tone-yellow {
+  --tone-color: var(--acquisition-yellow);
+}
+
+.tone-orange {
+  --tone-color: var(--acquisition-orange);
+}
+
+.tone-red,
+.tone-blocked {
+  --tone-color: var(--acquisition-blocked);
+}
+
+@media (width <= 600px) {
+  mat-card-content {
+    padding: 16px;
+  }
+}

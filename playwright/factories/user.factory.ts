@@ -29,6 +29,7 @@
  * Playwright infrastructure.
  */
 
+import { randomInt } from 'crypto';
 import type { ApiSetupManager } from '../utils/api-setup-manager';
 import type { CleanupGuard } from '../utils/cleanup-guard';
 import { generateE2EName } from '../utils/naming';
@@ -53,15 +54,17 @@ export const FINERACT_PASSWORD_REGEX = /^(?!.*(.)\1)(?!.*\s)(?=.*\d)(?=.*[a-z])(
 /**
  * Build a 14-character password that always satisfies
  * {@link FINERACT_PASSWORD_REGEX}, using a 4-character entropy tail
- * derived from `Math.random()` to keep parallel-worker collisions
+ * drawn from a cryptographically secure RNG to keep parallel-worker collisions
  * unlikely. The structure is fixed so the regex is satisfied by
  * construction; only the trailing entropy varies between calls.
  *
- * @param random Injectable RNG returning a value in `[0, 1)`.
- *               Defaults to `Math.random`. Unit specs inject a
- *               deterministic source to assert exact output.
+ * @param random Optional injectable RNG returning a value in `[0, 1)`.
+ *               When omitted, indices come from Node's unbiased CSPRNG
+ *               `crypto.randomInt`. Unit specs inject a deterministic
+ *               source to assert exact output.
  */
-export function generateE2EPassword(random: () => number = Math.random): string {
+export function generateE2EPassword(random?: () => number): string {
+  const pickIndex = (max: number): number => (random ? Math.floor(random() * max) : randomInt(max));
   // Fixed 10-char head: covers lower (`aB`), upper (`E2`), digit
   // (`3`), special (`!`), and avoids any consecutive-equal pair.
   // Char-by-char: a B 7 r J ! 2 q P # — pairwise distinct.
@@ -77,7 +80,7 @@ export function generateE2EPassword(random: () => number = Math.random): string 
   let tail = '';
   let prev = head[head.length - 1];
   for (let i = 0; i < 4; i++) {
-    const raw = Math.floor(random() * alphabet.length);
+    const raw = pickIndex(alphabet.length);
     const idx = Math.min(Math.max(raw, 0), alphabet.length - 1);
     let ch = alphabet[idx];
     if (ch === prev) {

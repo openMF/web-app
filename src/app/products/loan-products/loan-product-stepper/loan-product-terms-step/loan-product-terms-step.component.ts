@@ -47,6 +47,7 @@ import {
 } from '@angular/material/table';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FindPipe } from '../../../../pipes/find.pipe';
+import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductService } from '../../services/loan-product.service';
 import { LoanProductBaseComponent } from '../../common/loan-product-base.component';
@@ -57,6 +58,7 @@ import {
   inactivePricingFields,
   resolvePaymentAmountCalculationStrategy
 } from 'app/loans/models/working-capital/working-capital-loan-account.model';
+import { LoanRate, ratesByIds, selectableRates } from 'app/shared/loan/loan-rates/loan-rate';
 import { StringEnumOptionData } from 'app/shared/models/option-data.model';
 import {
   annualEirValidators,
@@ -69,6 +71,11 @@ import {
   isSemiMonthly,
   secondRepaymentDayOptions
 } from 'app/shared/loan/semi-monthly/semi-monthly';
+import {
+  applyMonthEndDueDateStrategyToPayload,
+  initialMonthEndDueDateStrategy,
+  usesMonthEndDueDateStrategy
+} from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
 
 @Component({
@@ -95,6 +102,7 @@ import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi
     MatStepperPrevious,
     MatStepperNext,
     FindPipe,
+    FormatNumberPipe,
     SemiMonthlyDayPipe,
     SemiMonthlyDueDaysPipe
   ],
@@ -116,10 +124,14 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
 
   valueConditionTypeData: any;
   floatingRateData: any;
+  /** Rates the product can offer on its loans. */
+  rateOptions: LoanRate[] = [];
   interestRateFrequencyTypeData: any;
   overAppliedCalculationTypeData: any;
   repaymentFrequencyTypeData: any;
   repaymentStartDateTypeOptions: any;
+  /** Where a due date goes in a month without its day; empty when the server does not offer the setting. */
+  monthEndDueDateStrategyOptions: StringEnumOptionData[] = [];
   /** Semi-monthly first-day options (1–27). */
   readonly firstRepaymentDayOptions = firstRepaymentDayOptions();
 
@@ -146,11 +158,13 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
   ngOnInit() {
     this.valueConditionTypeData = this.loanProductsTemplate.valueConditionTypeOptions;
     this.floatingRateData = this.loanProductsTemplate.floatingRateOptions;
+    this.rateOptions = selectableRates(this.loanProductsTemplate.rateOptions, this.loanProductsTemplate.rates);
     this.interestRateFrequencyTypeData = this.loanProductsTemplate.interestRateFrequencyTypeOptions;
     this.repaymentFrequencyTypeData = this.loanProductService.isLoanProduct
       ? this.loanProductsTemplate.repaymentFrequencyTypeOptions
       : this.loanProductsTemplate.periodFrequencyTypeOptions;
     this.repaymentStartDateTypeOptions = this.loanProductsTemplate.repaymentStartDateTypeOptions;
+    this.monthEndDueDateStrategyOptions = this.loanProductsTemplate.monthEndDueDateStrategyOptions ?? [];
     this.overAppliedCalculationTypeData = [
       { id: 'percentage', value: 'Percentage' },
       { id: 'flat', value: 'Fixed Amount' }
@@ -168,6 +182,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
         minInterestRatePerPeriod: this.loanProductsTemplate.minInterestRatePerPeriod,
         interestRatePerPeriod: this.loanProductsTemplate.interestRatePerPeriod,
         maxInterestRatePerPeriod: this.loanProductsTemplate.maxInterestRatePerPeriod,
+        rates: (this.loanProductsTemplate.rates ?? []).map((rate: LoanRate) => rate.id),
         floatingRatesId: this.loanProductsTemplate.floatingRateId,
         interestRateDifferential: this.loanProductsTemplate.interestRateDifferential,
         isFloatingInterestRateCalculationAllowed: this.loanProductsTemplate.isFloatingInterestRateCalculationAllowed,
@@ -190,6 +205,10 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
         secondRepaymentDayOfMonth: isSemiMonthly(this.loanProductsTemplate.repaymentFrequencyType)
           ? (this.loanProductsTemplate.secondRepaymentDayOfMonth ?? null)
           : null,
+        monthEndDueDateStrategy: initialMonthEndDueDateStrategy(
+          this.loanProductsTemplate.monthEndDueDateStrategy,
+          this.monthEndDueDateStrategyOptions
+        ),
         repaymentStartDateType: this.loanProductsTemplate.repaymentStartDateType?.id || 1
       });
 
@@ -421,6 +440,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
           '',
           Validators.required
         ],
+        rates: [[] as number[]],
         repaymentEvery: [
           '',
           [
@@ -436,6 +456,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
         // `setConditionalControls` as the frequency changes.
         firstRepaymentDayOfMonth: [null],
         secondRepaymentDayOfMonth: [null],
+        monthEndDueDateStrategy: [null],
         minimumDaysBetweenDisbursalAndFirstRepayment: [
           '',
           []
@@ -739,7 +760,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
       data: { deleteContext: `this` }
     });
     deleteVariationsForBorrowerCycleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         variationsForBorrowerCycleFormArray.removeAt(index);
         this.setLoanProductTermsFormDirty();
       }
@@ -851,10 +872,19 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
     return isSemiMonthly(this.loanProductTermsForm.get('repaymentFrequencyType')?.value);
   }
 
+  /** Offered for monthly products, when the server has the setting. */
+  get canChooseMonthEndDueDate(): boolean {
+    return (
+      this.monthEndDueDateStrategyOptions.length > 0 &&
+      usesMonthEndDueDateStrategy(this.loanProductTermsForm.getRawValue())
+    );
+  }
+
   get loanProductTerms() {
     const formValue = this.loanProductTermsForm.getRawValue();
     // The backend rejects the days on any frequency other than semi-monthly, and takes them only as a pair.
     applyRepaymentDaysToPayload(formValue, formValue.repaymentFrequencyType);
+    applyMonthEndDueDateStrategyToPayload(formValue);
     // Normalize decimal separators: convert comma to dot for backend compatibility
     const normalizeDecimal = (value: any) => {
       if (typeof value === 'string' && value.includes(',')) {
@@ -876,12 +906,24 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
       return terms;
     }
 
+    if (!this.loanProductsTemplate.isRatesEnabled) {
+      // The rates are left out while the feature is off, so the server keeps the saved ones.
+      delete formValue.rates;
+    } else {
+      formValue.rates = this.ratesAllowed ? ratesByIds(this.rateOptions, formValue.rates) : [];
+    }
+
     return {
       ...formValue,
       minInterestRatePerPeriod: normalizeDecimal(formValue.minInterestRatePerPeriod),
       interestRatePerPeriod: normalizeDecimal(formValue.interestRatePerPeriod),
       maxInterestRatePerPeriod: normalizeDecimal(formValue.maxInterestRatePerPeriod)
     };
+  }
+
+  /** A floating or zero interest rate is not made up of rates. */
+  get ratesAllowed(): boolean {
+    return !this.isZeroInterest() && !this.loanProductTermsForm.value.isLinkedToFloatingInterestRates;
   }
 
   isZeroInterest(): boolean {

@@ -26,14 +26,11 @@ import { MatPrefix } from '@angular/material/form-field';
 import { CdkDropList, CdkDrag, CdkDragHandle, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 
 /** rxjs Imports */
-import { Subject, from, of } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, map, mergeMap } from 'rxjs/operators';
+import { Observable, Subject, Subscription, firstValueFrom } from 'rxjs';
+import { debounceTime, map, shareReplay, takeUntil } from 'rxjs/operators';
 
 /** Translation Imports */
 import { TranslateService } from '@ngx-translate/core';
-
-/** Third-party Imports */
-import * as ExcelJS from 'exceljs';
 
 /** Custom Services */
 import { LoansService } from './loans.service';
@@ -42,8 +39,14 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { nameInitials } from 'app/core/utils/name-initials';
 import { Dates } from 'app/core/utils/dates';
 import { Datatables } from 'app/core/utils/datatables';
-import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
+import { LoanPortfolioWorkbook, MAX_LOAN_EXPORT_ROWS } from './loan-portfolio-xlsx';
+import { LoanPortfolioField, LoanPortfolioFilter, LoanPortfolioQuery } from './models/loan-portfolio.model';
 import { SettingsService } from 'app/settings/settings.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
+import { environment } from '../../environments/environment';
+import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
+import { StatusLabelPipe, statusLabelKey } from 'app/pipes/status-label.pipe';
 
 type Severity = 'active' | 'arrears' | 'pending' | 'closed' | 'rejected' | 'neutral';
 type SortDirection = '' | 'asc' | 'desc';
@@ -68,7 +71,6 @@ interface ColumnDef {
   /** Display text for standard columns. */
   text?: (loan: any) => string;
   /** Sort key for standard columns; falls back to lowercased text when omitted. */
-  raw?: (loan: any) => string | number;
   /** Datatable columns: source table, column, Fineract display type, and code lookups. */
   dtTable?: string;
   dtColumn?: string;
@@ -104,8 +106,8 @@ interface ActiveFilter {
   label: string;
   type: FilterType;
   text: string;
-  numberMin: number | null;
-  numberMax: number | null;
+  numberMin: string | null;
+  numberMax: string | null;
   dateFrom: string | null;
   dateTo: string | null;
   boolValue: '' | 'true' | 'false';
@@ -114,15 +116,7 @@ interface ActiveFilter {
   selectValues: Set<string>;
 }
 
-/** First page is small for a fast first paint; the remaining pages are fetched in parallel behind it. */
-const FIRST_CHUNK = 100;
-const NEXT_CHUNK = 500;
-/** Cap on concurrent /loans requests during the background load, to avoid overwhelming the backend. */
-const MAX_PARALLEL_REQUESTS = 6;
-
-/** Page size and safety cap for the bulk datatable reads behind custom-table columns. */
-const DATATABLE_PAGE_SIZE = 500;
-const DATATABLE_MAX_PAGES = 40;
+const EXPORT_PAGE_SIZE = 500;
 
 const COLUMNS_STORAGE_KEY = 'mifosXLoansListColumns';
 /** Borrower is never in this list — it's structural, always shown first, not part of the picker. */
@@ -143,18 +137,6 @@ function humanizeName(name: string): string {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
-/**
- * Loans list component.
- *
- * Loans are loaded progressively (first chunk fast, the rest in the background), and
- * search, status filtering, sorting, and pagination all run on the client, so they
- * cover every loan rather than just one server page.
- *
- * Displayed columns are user-configurable (cog button in the toolbar) and persisted in
- * localStorage. Besides the built-in loan fields, columns from any datatable registered
- * against m_loan can be shown; each such table is bulk-loaded once via the datatable
- * advanced query API and joined to the rows client-side by loan id.
- */
 @Component({
   selector: 'mifosx-loans',
   templateUrl: './loans.component.html',
@@ -169,7 +151,8 @@ function humanizeName(name: string): string {
     AccountNumberComponent,
     CdkDropList,
     CdkDrag,
-    CdkDragHandle
+    CdkDragHandle,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'onEscapeKey()' }
@@ -184,27 +167,33 @@ export class LoansComponent implements OnInit {
   private translateService = inject(TranslateService);
   private locale = inject(LOCALE_ID);
 
+  private authentication = inject(AuthenticationService);
+
+  private scope = '';
+  private loanRequest?: Subscription;
+  private requestKey: string | null = null;
+  private pageReady = false;
+  private searchPending = false;
   /**
-   * Loaded pages keyed by their request offset. Chunks are fetched in parallel and can
-   * arrive out of order, so the flat list is rebuilt in offset order to keep row order
-   * deterministic run-to-run.
+   * The loans on the page before the search text changed. A cancelled search shows them again.
+   * Null when the page must load again, for example because a request was in progress.
    */
-  private chunks = new Map<number, any[]>();
-  /** Full loan set loaded so far, flattened from `chunks` (all client-side operations run against this). */
-  private allLoans: any[] = [];
-  /** Result of the current filter + sort, cached so page navigation only re-slices. */
-  private viewRows: any[] = [];
-  /** Loans on the current page after filtering and sorting. */
+  private pageBeforeSearch: {
+    loans: any[];
+    loadError: boolean;
+    key: string | null;
+    ready: boolean;
+  } | null = null;
+  private additionalFilterPending = false;
+  private exportCancel?: Subject<void>;
+
   pagedLoans: any[] = [];
-
-  /** Row count after the closed-accounts filter and search — drives the pager and badge. */
   totalRows = 0;
-
-  /** True while loans are still streaming in from the server. */
-  isLoading = false;
-
-  /** True while the current view is being written out to an .xlsx file. */
+  pageLoading = false;
+  loadError = false;
   exporting = false;
+  exportError = false;
+  exportedRows = 0;
 
   pageSize = 50;
   pageSizeOptions = [
@@ -216,6 +205,12 @@ export class LoansComponent implements OnInit {
   currentPage = 0;
 
   filterText = '';
+  /** True when the search box has text, but too little to start a search. */
+  searchTooShort = false;
+  searchTooLong = false;
+  readonly minSearchLength = MIN_SEARCH_LENGTH;
+  readonly maxSearchLength = 200;
+  readonly maxDatatables = 16;
   showClosedAccounts = false;
   sortColumn = '';
   sortDirection: SortDirection = '';
@@ -256,8 +251,7 @@ export class LoansComponent implements OnInit {
       translate: true,
       kind: 'std',
       min: 130,
-      grow: 1,
-      text: (loan) => this.officeNameById.get(loan._officeId) ?? ''
+      grow: 1
     },
     {
       id: 'std:loanOfficer',
@@ -276,7 +270,6 @@ export class LoansComponent implements OnInit {
       min: 95,
       grow: 0.6,
       mono: true,
-      raw: (loan) => this.numberOrNaN(loan.annualInterestRate ?? loan.interestRatePerPeriod),
       text: (loan) => this.percentText(loan.annualInterestRate ?? loan.interestRatePerPeriod)
     },
     {
@@ -287,7 +280,6 @@ export class LoansComponent implements OnInit {
       min: 90,
       grow: 0.6,
       mono: true,
-      raw: (loan) => this.numberOrNaN(loan.numberOfRepayments),
       text: (loan) => (loan.numberOfRepayments ?? '') + ''
     },
     {
@@ -298,7 +290,6 @@ export class LoansComponent implements OnInit {
       min: 110,
       grow: 0.8,
       mono: true,
-      raw: (loan) => this.dateSortKey(loan.timeline?.actualDisbursementDate ?? loan.timeline?.expectedDisbursementDate),
       text: (loan) => this.dateText(loan.timeline?.actualDisbursementDate ?? loan.timeline?.expectedDisbursementDate)
     },
     {
@@ -309,7 +300,6 @@ export class LoansComponent implements OnInit {
       min: 110,
       grow: 0.8,
       mono: true,
-      raw: (loan) => this.dateSortKey(loan.timeline?.actualMaturityDate ?? loan.timeline?.expectedMaturityDate),
       text: (loan) => this.dateText(loan.timeline?.actualMaturityDate ?? loan.timeline?.expectedMaturityDate)
     },
     {
@@ -320,7 +310,6 @@ export class LoansComponent implements OnInit {
       min: 110,
       grow: 0.8,
       mono: true,
-      raw: (loan) => this.dateSortKey(loan.timeline?.submittedOnDate),
       text: (loan) => this.dateText(loan.timeline?.submittedOnDate)
     },
     {
@@ -331,7 +320,6 @@ export class LoansComponent implements OnInit {
       min: 110,
       grow: 0.8,
       mono: true,
-      raw: (loan) => this.dateSortKey(loan.timeline?.closedOnDate),
       text: (loan) => this.dateText(loan.timeline?.closedOnDate)
     },
     {
@@ -342,7 +330,6 @@ export class LoansComponent implements OnInit {
       min: 125,
       grow: 1,
       mono: true,
-      raw: (loan) => this.numberOrNaN(loan.summary?.principalOutstanding),
       text: (loan) => this.moneyText(loan, loan.summary?.principalOutstanding)
     },
     {
@@ -353,7 +340,6 @@ export class LoansComponent implements OnInit {
       min: 125,
       grow: 1,
       mono: true,
-      raw: (loan) => this.numberOrNaN(loan.summary?.totalOutstanding),
       text: (loan) => this.moneyText(loan, loan.summary?.totalOutstanding)
     },
     {
@@ -364,7 +350,6 @@ export class LoansComponent implements OnInit {
       min: 125,
       grow: 1,
       mono: true,
-      raw: (loan) => this.numberOrNaN(loan.summary?.totalOverdue),
       text: (loan) => this.moneyText(loan, loan.summary?.totalOverdue)
     },
     {
@@ -374,7 +359,6 @@ export class LoansComponent implements OnInit {
       kind: 'std',
       min: 85,
       grow: 0.5,
-      raw: (loan) => (loan.inArrears ? 1 : 0),
       text: (loan) => this.yesNoText(!!loan.inArrears)
     },
     {
@@ -391,6 +375,7 @@ export class LoansComponent implements OnInit {
 
   /** Ids of the non-borrower columns the user has enabled, in display order; persisted in localStorage. */
   private visibleColumnIds: string[] = [...DEFAULT_COLUMN_IDS];
+  private queryDatatables = new Set<string>();
 
   /** Ordered columns currently rendered; rebuilt whenever the selection or table metadata changes. */
   visibleColumns: ColumnDef[] = [];
@@ -406,17 +391,10 @@ export class LoansComponent implements OnInit {
   dtTablesLoading = false;
   dtTablesError = false;
 
-  /** Bulk-loaded datatable rows, keyed table → loan id → row. */
-  private dtRows = new Map<string, Map<number, any>>();
-  /** Tables currently streaming in. */
-  dtLoading = new Set<string>();
-  /** Tables whose bulk load failed; re-enabling one of their columns retries. */
-  dtFailed = new Set<string>();
-
-  /** Flat office list for the office filter (populated once, independent of loan loading). */
   offices: any[] = [];
   selectedOfficeId: number | null = null;
-  private officeNameById = new Map<number, string>();
+  private officeNameById: ReadonlyMap<number, string> = new Map();
+  private officeNames$?: Observable<ReadonlyMap<number, string>>;
 
   /** Basic loan product list for the product filter (populated once, independent of loan loading). */
   loanProducts: any[] = [];
@@ -433,36 +411,46 @@ export class LoansComponent implements OnInit {
   private filterUpdate$ = new Subject<void>();
 
   constructor() {
-    this.searchInput$
-      .pipe(debounceTime(200), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((text: string) => {
-        this.filterText = text;
-        this.currentPage = 0;
-        this.applyView();
-      });
-    this.filterUpdate$.pipe(debounceTime(200), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.searchInput$.pipe(debounceTime(200), takeUntilDestroyed(this.destroyRef)).subscribe((text) => {
+      if (!this.searchPending) return;
+      this.searchPending = false;
+      this.filterText = text;
       this.currentPage = 0;
-      this.applyView();
+      this.refreshLoans();
+    });
+    this.filterUpdate$.pipe(debounceTime(200), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (!this.additionalFilterPending) return;
+      this.refreshLoans();
     });
   }
 
   ngOnInit() {
     this.visibleColumnIds = this.restoreColumns();
     this.rebuildVisibleColumns();
-    if (this.hasDatatableColumnsSelected()) {
-      this.loadDatatableMeta();
-    }
     // A different language can need more (or less) room for the same header label.
     this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.cancelExport();
       this.rebuildVisibleColumns();
       this.cdr.markForCheck();
     });
-    this.isLoading = true;
-    this.loadAllLoans();
+    this.refreshLoans();
+    if (this.hasDatatableColumnsSelected()) this.loadDatatableMeta();
+    this.loadOfficeNames().subscribe({ error: () => this.cdr.markForCheck() });
     this.loansService
-      .getOffices()
+      .getLoanProducts()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((offices) => {
+      .subscribe({
+        next: (loanProducts) => {
+          this.loanProducts = loanProducts ?? [];
+          this.cdr.markForCheck();
+        },
+        error: () => this.cdr.markForCheck()
+      });
+  }
+
+  private loadOfficeNames(): Observable<ReadonlyMap<number, string>> {
+    return (this.officeNames$ ??= this.loansService.getOffices().pipe(
+      map((offices) => {
         this.offices = offices ?? [];
         this.officeNameById = new Map(
           this.offices.map((office) => [
@@ -470,35 +458,115 @@ export class LoansComponent implements OnInit {
             office.name
           ])
         );
-        // The office column may have rendered blank cells before this arrived.
-        if (this.visibleColumns.some((col) => col.id === 'std:office')) {
-          this.rebuildAllCells();
-          this.applyView();
-        } else {
-          this.cdr.markForCheck();
-        }
-      });
-    this.loansService
-      .getLoanProducts()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((loanProducts) => {
-        this.loanProducts = loanProducts ?? [];
+        for (const loan of this.pagedLoans) this.buildCells(loan);
         this.cdr.markForCheck();
-      });
+        return this.officeNameById;
+      }),
+      takeUntilDestroyed(this.destroyRef),
+      shareReplay(1)
+    ));
   }
 
   get hasResults(): boolean {
-    return this.totalRows > 0;
+    return this.pagedLoans.length > 0;
+  }
+
+  get dataComplete(): boolean {
+    return this.pageReady && !this.loadError && !this.searchPending && !this.pageLoading;
+  }
+
+  get hasNextPage(): boolean {
+    return this.dataComplete && this.currentPage < this.totalPages() - 1;
+  }
+
+  get canExport(): boolean {
+    return this.dataComplete && this.hasResults && (!this.hasDatatableColumnsSelected() || this.dtTables !== null);
+  }
+
+  /** True when the user has typed a search text or set a filter. */
+  private get hasQuery(): boolean {
+    return !!(
+      this.filterText ||
+      this.selectedOfficeId !== null ||
+      this.selectedLoanProductId !== null ||
+      this.activeFilters.some((filter) => this.isFilterConfigured(filter))
+    );
   }
 
   /**
-   * Export walks `viewRows`, which only reflects loans loaded so far. While the
-   * background chunks (or a visible datatable column) are still streaming in, an
-   * export would silently omit not-yet-loaded loans/cells instead of covering
-   * every matching row as documented.
+   * When MIFOS_PRELOAD_LOANS is false, the list does not load all the loans when the page opens.
+   * It loads only after the user types a search text or sets a filter.
    */
-  get canExport(): boolean {
-    return this.hasResults && !this.isLoading && this.dtLoading.size === 0;
+  private get waitsForQuery(): boolean {
+    return !environment.preloadLoans && !this.hasQuery;
+  }
+
+  /** True when the page waits for a search or a filter. The template then shows a hint in place of the list. */
+  get awaitingQuery(): boolean {
+    return this.waitsForQuery && !this.invalidQuery && !this.pageLoading && !this.loadError;
+  }
+
+  private get invalidQuery(): boolean {
+    return (
+      this.searchTooLong ||
+      this.filterText.length > this.maxSearchLength ||
+      this.activeFilters.some(
+        (filter) => this.invalidNumberRange(filter) || this.invalidDateRange(filter) || this.invalidFilterText(filter)
+      )
+    );
+  }
+
+  invalidNumberRange(filter: ActiveFilter): boolean {
+    return (
+      filter.type === 'number' &&
+      (this.unsupportedNumberBound(filter.numberMin) ||
+        this.unsupportedNumberBound(filter.numberMax) ||
+        (filter.numberMin !== null && filter.numberMax !== null && Number(filter.numberMin) > Number(filter.numberMax)))
+    );
+  }
+
+  unsupportedNumberBound(value: string | null): boolean {
+    if (value === null) return false;
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return true;
+    // Match the companion's BigDecimal precision and scale on both the input and serialized number.
+    return [
+      value,
+      String(numeric)
+    ].some((decimal) => {
+      const parts = /^[-+]?(\d*)(?:\.(\d*))?(?:e([-+]?\d+))?$/i.exec(decimal);
+      if (!parts) return true;
+      const [
+        ,
+        integer,
+        fraction = '',
+        exponent = '0'
+      ] = parts;
+      const precision = (integer + fraction).replace(/^0+/, '').length;
+      return precision > 38 || Math.abs(fraction.length - Number(exponent)) > 24;
+    });
+  }
+
+  invalidFilterText(filter: ActiveFilter): boolean {
+    return filter.type === 'text' && filter.text.length > this.maxSearchLength;
+  }
+
+  invalidDateRange(filter: ActiveFilter): boolean {
+    return (
+      filter.type === 'date' && filter.dateFrom !== null && filter.dateTo !== null && filter.dateFrom > filter.dateTo
+    );
+  }
+
+  private isFilterConfigured(filter: ActiveFilter): boolean {
+    return !!(
+      filter.text ||
+      filter.numberMin !== null ||
+      filter.numberMax !== null ||
+      filter.dateFrom ||
+      filter.dateTo ||
+      filter.boolValue ||
+      filter.selectValues.size
+    );
   }
 
   /** Panel options for built-in columns: the four core columns, then the optional loan fields. */
@@ -515,7 +583,58 @@ export class LoansComponent implements OnInit {
   }
 
   onSearchInput(value: string) {
-    this.searchInput$.next(value.trim().toLowerCase());
+    const wasTooLong = this.searchTooLong;
+    const trimmed = value.trim();
+    this.searchTooShort = isSearchTooShort(trimmed);
+    const text = searchQuery(trimmed).toLowerCase();
+    this.searchTooLong = trimmed.length > this.maxSearchLength || text.length > this.maxSearchLength;
+    if (this.searchTooLong) {
+      this.searchPending = false;
+      this.refreshLoans();
+      return;
+    }
+    if (text === this.filterText) {
+      if (this.searchPending) this.cancelPendingSearch();
+      else if (wasTooLong) this.refreshLoans();
+      return;
+    }
+    let page = this.pageBeforeSearch;
+    if (!this.searchPending) {
+      page = this.pageLoading
+        ? null
+        : {
+            loans: this.pagedLoans,
+            loadError: this.loadError,
+            key: this.requestKey,
+            ready: this.pageReady
+          };
+    }
+    this.searchPending = true;
+    this.pauseForQuery();
+    this.pageBeforeSearch = page;
+    this.searchInput$.next(text);
+  }
+
+  /**
+   * The search text is back to the current search: show the page as it was, without a new request.
+   * Reload if the query or its authorization scope changed.
+   */
+  private cancelPendingSearch() {
+    this.searchPending = false;
+    const page = this.pageBeforeSearch;
+    this.pageBeforeSearch = null;
+    const query = this.portfolioQuery();
+    if (!page || !query || page.key !== this.portfolioRequestKey(this.listingScope(), query)) {
+      this.refreshLoans();
+      return;
+    }
+    this.pagedLoans = page.loans;
+    for (const loan of this.pagedLoans) this.buildCells(loan);
+    this.loadError = page.loadError;
+    this.pageLoading = false;
+    this.pageReady = page.ready;
+    this.requestKey = page.key;
+    this.cdr.markForCheck();
   }
 
   clearSearch(searchInput: HTMLInputElement) {
@@ -535,7 +654,7 @@ export class LoansComponent implements OnInit {
   toggleShowClosed() {
     this.showClosedAccounts = !this.showClosedAccounts;
     this.currentPage = 0;
-    this.applyView();
+    this.refreshLoans();
   }
 
   /** Sets the sort column/direction, cycling asc → desc → none on repeated clicks. */
@@ -554,32 +673,40 @@ export class LoansComponent implements OnInit {
       this.sortDirection = 'asc';
     }
     this.currentPage = 0;
-    this.applyView();
+    this.refreshLoans();
   }
 
   goToPage(page: number) {
+    if (!this.dataComplete) return;
     const clamped = Math.min(Math.max(page, 0), this.totalPages() - 1);
     if (clamped === this.currentPage) return;
     this.currentPage = clamped;
-    this.updatePage();
+    this.refreshLoans();
+  }
+
+  goToLastPage() {
+    if (this.dataComplete) this.goToPage(this.totalPages() - 1);
   }
 
   onPageSizeChange(size: number) {
+    if (size === this.pageSize) return;
     this.pageSize = size;
     this.currentPage = 0;
-    this.updatePage();
+    this.refreshLoans();
   }
 
   onOfficeChange(value: number | null) {
+    if (this.selectedOfficeId === value) return;
     this.selectedOfficeId = value;
     this.currentPage = 0;
-    this.applyView();
+    this.refreshLoans();
   }
 
   onLoanProductChange(value: number | null) {
+    if (this.selectedLoanProductId === value) return;
     this.selectedLoanProductId = value;
     this.currentPage = 0;
-    this.applyView();
+    this.refreshLoans();
   }
 
   rangeStart(): number {
@@ -587,8 +714,7 @@ export class LoansComponent implements OnInit {
   }
 
   rangeEnd(): number {
-    const end = (this.currentPage + 1) * this.pageSize;
-    return end > this.totalRows ? this.totalRows : end;
+    return this.currentPage * this.pageSize + this.pagedLoans.length;
   }
 
   totalPages(): number {
@@ -604,39 +730,67 @@ export class LoansComponent implements OnInit {
    */
   async exportToXlsx(): Promise<void> {
     if (this.exporting || !this.canExport) return;
+    const query = this.portfolioQuery();
+    if (!query) return;
+    const cancel = new Subject<void>();
+    this.exportCancel = cancel;
     this.exporting = true;
-    this.cdr.detectChanges();
+    this.exportError = false;
+    this.exportedRows = 0;
+    const scope = this.listingScope();
+    const columns = [...this.visibleColumns];
+    const total = this.totalRows;
+    this.cdr.markForCheck();
     try {
-      const columns = this.visibleColumns;
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet('Loans');
-      worksheet.addRow(columns.map((col) => sanitizeCsvValue(this.columnLabel(col))));
-      for (const loan of this.viewRows) {
-        worksheet.addRow(columns.map((col) => sanitizeCsvValue(this.exportCellValue(loan, col))));
+      if (total > MAX_LOAN_EXPORT_ROWS) throw new Error('Loan export exceeds the XLSX row limit');
+      const officeNames = columns.some((column) => column.id === 'std:office')
+        ? await firstValueFrom(this.loadOfficeNames().pipe(takeUntil(cancel)))
+        : this.officeNameById;
+      if (this.exportCancel !== cancel || this.destroyRef.destroyed || scope !== this.listingScope()) return;
+      const workbook = new LoanPortfolioWorkbook(columns.map((column) => this.columnLabel(column)));
+      const seen = new Set<number>();
+      const limit = EXPORT_PAGE_SIZE;
+      for (let offset = 0; offset < total; offset += limit) {
+        const { rows } = await firstValueFrom(
+          this.fetchLoanPage({ ...query, offset, limit }, total).pipe(
+            takeUntil(cancel),
+            takeUntilDestroyed(this.destroyRef)
+          )
+        );
+        if (this.exportCancel !== cancel || this.destroyRef.destroyed || scope !== this.listingScope()) return;
+        addListingIds(seen, rows);
+        for (const row of rows) {
+          const loan = this.decorate(row, columns, officeNames);
+          workbook.addRow(columns.map((column) => this.exportCellValue(loan, column)));
+        }
+        this.exportedRows += rows.length;
+        this.cdr.markForCheck();
       }
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = this.exportFileName();
-      document.body.appendChild(a);
-      a.click();
+      const url = URL.createObjectURL(workbook.finish());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = this.exportFileName();
+      document.body.appendChild(link);
+      link.click();
       setTimeout(() => {
-        document.body.removeChild(a);
+        link.remove();
         URL.revokeObjectURL(url);
       }, 0);
-    } catch (error) {
-      console.error('Failed to export loans:', error);
+    } catch {
+      if (this.exportCancel === cancel && !this.destroyRef.destroyed) this.exportError = true;
     } finally {
-      this.exporting = false;
-      // exceljs resolves its write internally, sometimes outside Angular's zone, so
-      // markForCheck() alone can leave this flagged-dirty-but-never-flushed — force
-      // an immediate repaint instead of hoping a tick gets scheduled.
-      this.cdr.detectChanges();
+      if (this.exportCancel === cancel) this.cancelExport();
     }
+  }
+
+  cancelExport() {
+    const cancel = this.exportCancel;
+    if (!cancel) return;
+    this.exportCancel = undefined;
+    this.exporting = false;
+    cancel.next();
+    cancel.complete();
+    if (!this.destroyRef.destroyed) this.cdr.markForCheck();
   }
 
   /** Plain-text value for one cell — mirrors the template's per-column rendering for the four core columns. */
@@ -644,8 +798,10 @@ export class LoansComponent implements OnInit {
     switch (col.id) {
       case 'borrower':
         return loan._borrowerName ?? '';
-      case 'status':
-        return loan.status?.value ?? '';
+      case 'status': {
+        const statusKey = statusLabelKey('loan', loan.status);
+        return statusKey ? this.translateService.instant(statusKey) : '';
+      }
       case 'accountNo':
         return loan.accountNo ?? '';
       case 'principal':
@@ -689,12 +845,22 @@ export class LoansComponent implements OnInit {
     return this.visibleColumnIds.includes(id);
   }
 
+  get datatableLimitReached(): boolean {
+    return this.queryDatatables.size >= this.maxDatatables;
+  }
+
+  canUseDatatable(table: string): boolean {
+    return this.queryDatatables.has(table) || !this.datatableLimitReached;
+  }
+
   toggleColumn(id: string) {
     if (id === 'borrower') return;
     const index = this.visibleColumnIds.indexOf(id);
     if (index >= 0) {
       this.visibleColumnIds.splice(index, 1);
     } else {
+      const table = this.resolveColumnDef(id)?.dtTable;
+      if (table && !this.canUseDatatable(table)) return;
       this.visibleColumnIds.push(id);
     }
     this.persistColumns();
@@ -732,16 +898,24 @@ export class LoansComponent implements OnInit {
 
   /** Re-derives visible columns, kicks off any missing datatable loads, and re-renders. */
   private onColumnsChanged() {
+    this.cancelExport();
     this.rebuildVisibleColumns();
-    this.refreshDataColumns();
+    for (const loan of this.pagedLoans) this.buildCells(loan);
+    this.refreshLoans();
+    this.cdr.markForCheck();
   }
 
   /** Rebuilds visibleColumns by walking visibleColumnIds in order — that order is the display order. */
   private rebuildVisibleColumns() {
+    this.queryDatatables = new Set(
+      this.activeFilters.map((filter) => this.resolveColumnDef(filter.columnId)?.dtTable).filter(Boolean)
+    );
     const defs: ColumnDef[] = [this.borrowerColumn];
     for (const id of this.visibleColumnIds) {
       const def = this.resolveColumnDef(id);
-      if (def) defs.push(def);
+      if (!def || (def.dtTable && !this.canUseDatatable(def.dtTable))) continue;
+      if (def.dtTable) this.queryDatatables.add(def.dtTable);
+      defs.push(def);
     }
     this.visibleColumns = defs;
     const mins = defs.map((def) => this.effectiveMinWidth(def));
@@ -771,6 +945,7 @@ export class LoansComponent implements OnInit {
 
   /** Resolves a persisted column id to its definition; undefined for a stale or not-yet-loaded datatable column. */
   private resolveColumnDef(id: string): ColumnDef | undefined {
+    if (id === this.borrowerColumn.id) return this.borrowerColumn;
     const core = this.coreColumns.find((col) => col.id === id);
     if (core) return core;
     const std = this.stdColumns.find((col) => col.id === id);
@@ -920,59 +1095,6 @@ export class LoansComponent implements OnInit {
     }
   }
 
-  /**
-   * Bulk-loads a datatable once: pages through the advanced query API and indexes rows
-   * by loan id. For multi-row tables the last row per loan wins (the newest entry under
-   * the API's id ordering).
-   */
-  private ensureDatatableLoaded(tableName: string | undefined) {
-    if (!tableName || this.dtRows.has(tableName) || this.dtLoading.has(tableName)) return;
-    const table = (this.dtTables ?? []).find((candidate) => candidate.name === tableName);
-    if (!table) return;
-    this.dtLoading.add(tableName);
-    this.dtFailed.delete(tableName);
-    const resultColumns = [
-      'loan_id',
-      ...table.columns.map((column) => column.name)
-    ];
-    const rows = new Map<number, any>();
-    const loadPage = (page: number) => {
-      this.loansService
-        .queryLoanDatatableRows(tableName, resultColumns, page, DATATABLE_PAGE_SIZE)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (res: any) => {
-            const content: any[] = res?.content ?? (Array.isArray(res) ? res : []);
-            for (const row of content) {
-              const loanId = Number(row?.loan_id);
-              if (!isNaN(loanId)) {
-                rows.set(loanId, row);
-              }
-            }
-            // Fineract serializes this endpoint's Spring Page via Gson, which reflects
-            // declared fields (content) but not interface default-methods (last/totalPages),
-            // so a full page — rather than a `last` flag — is what signals "there may be more".
-            const isFullPage = content.length === DATATABLE_PAGE_SIZE;
-            if (isFullPage && page + 1 < DATATABLE_MAX_PAGES) {
-              loadPage(page + 1);
-            } else {
-              this.dtLoading.delete(tableName);
-              this.dtRows.set(tableName, rows);
-              this.rebuildAllCells();
-              this.applyView();
-            }
-          },
-          error: (error) => {
-            console.error(`Failed to load datatable ${tableName}:`, error);
-            this.dtLoading.delete(tableName);
-            this.dtFailed.add(tableName);
-            this.cdr.markForCheck();
-          }
-        });
-    };
-    loadPage(0);
-  }
-
   /* ── Ad-hoc filters (right panel) ─────────────────────────── */
 
   /** Fields offered by "Add Filter", excluding product/office — those are the default filters above. */
@@ -1020,7 +1142,8 @@ export class LoansComponent implements OnInit {
       return;
     }
     const def = this.resolveColumnDef(columnId);
-    if (!def) return;
+    if (!def || (def.dtTable && !this.canUseDatatable(def.dtTable))) return;
+    if (def.dtTable) this.queryDatatables.add(def.dtTable);
     const type = this.filterTypeFor(def);
     this.activeFilters = [
       ...this.activeFilters,
@@ -1040,45 +1163,45 @@ export class LoansComponent implements OnInit {
       }
     ];
     this.closeAddFilterMenu();
-    this.currentPage = 0;
-    this.refreshDataColumns();
   }
 
   removeFilter(uid: number) {
     this.activeFilters = this.activeFilters.filter((filter) => filter.uid !== uid);
+    this.rebuildVisibleColumns();
     this.currentPage = 0;
-    this.refreshDataColumns();
+    this.refreshLoans();
   }
 
   clearAllFilters() {
+    if (!this.activeFilters.length) return;
     this.activeFilters = [];
+    this.rebuildVisibleColumns();
     this.currentPage = 0;
-    this.applyView();
+    this.refreshLoans();
   }
 
   /** Resets the three always-on defaults; leaves any ad-hoc filters in the list untouched. */
   resetDefaultFilters() {
+    if (this.selectedOfficeId === null && this.selectedLoanProductId === null && !this.showClosedAccounts) return;
     this.selectedOfficeId = null;
     this.selectedLoanProductId = null;
     this.showClosedAccounts = false;
     this.currentPage = 0;
-    this.applyView();
+    this.refreshLoans();
   }
 
   updateFilterText(filter: ActiveFilter, value: string) {
     filter.text = value;
-    this.filterUpdate$.next();
+    this.scheduleFilterChange();
   }
 
   updateFilterNumber(filter: ActiveFilter, bound: 'min' | 'max', value: string) {
-    const num = value === '' ? null : Number(value);
-    const parsed = num !== null && isNaN(num) ? null : num;
     if (bound === 'min') {
-      filter.numberMin = parsed;
+      filter.numberMin = value || null;
     } else {
-      filter.numberMax = parsed;
+      filter.numberMax = value || null;
     }
-    this.filterUpdate$.next();
+    this.scheduleFilterChange();
   }
 
   updateFilterDate(filter: ActiveFilter, bound: 'from' | 'to', value: string) {
@@ -1087,12 +1210,12 @@ export class LoansComponent implements OnInit {
     } else {
       filter.dateTo = value || null;
     }
-    this.filterUpdate$.next();
+    this.scheduleFilterChange();
   }
 
   updateFilterBool(filter: ActiveFilter, value: string) {
     filter.boolValue = value as ActiveFilter['boolValue'];
-    this.filterUpdate$.next();
+    this.scheduleFilterChange();
   }
 
   toggleFilterSelectOption(filter: ActiveFilter, option: string) {
@@ -1101,6 +1224,12 @@ export class LoansComponent implements OnInit {
     } else {
       filter.selectValues.add(option);
     }
+    this.scheduleFilterChange();
+  }
+
+  private scheduleFilterChange() {
+    this.additionalFilterPending = true;
+    this.pauseForQuery();
     this.filterUpdate$.next();
   }
 
@@ -1143,171 +1272,157 @@ export class LoansComponent implements OnInit {
     }
   }
 
-  /** Every std/dt column currently needed: visible ones plus whatever ad-hoc filters target, deduped. */
-  private dataColumns(): ColumnDef[] {
-    const seen = new Set<string>();
-    const defs: ColumnDef[] = [];
-    const add = (col: ColumnDef | undefined) => {
-      if (col && (col.kind === 'std' || col.kind === 'dt') && !seen.has(col.id)) {
-        seen.add(col.id);
-        defs.push(col);
-      }
+  retryLoans() {
+    this.requestKey = null;
+    if (this.hasDatatableColumnsSelected() && this.dtTables === null) this.loadDatatableMeta();
+    this.refreshLoans();
+  }
+
+  private portfolioField(column: ColumnDef): LoanPortfolioField {
+    return column.kind === 'dt' ? { table: column.dtTable, column: column.dtColumn } : { column: column.id };
+  }
+
+  private portfolioQuery(): LoanPortfolioQuery | null {
+    if (this.invalidQuery) return null;
+    const sortColumn = this.visibleColumns.find((column) => column.id === this.sortColumn);
+    return {
+      offset: this.currentPage * this.pageSize,
+      limit: this.pageSize,
+      officeId: this.selectedOfficeId,
+      productId: this.selectedLoanProductId,
+      includeClosed: this.showClosedAccounts,
+      search: this.filterText,
+      sort:
+        sortColumn && this.sortDirection
+          ? { field: this.portfolioField(sortColumn), direction: this.sortDirection }
+          : null,
+      filters: this.activeFilters
+        .filter((filter) => this.isFilterConfigured(filter))
+        .map((filter) => this.portfolioFilter(filter)),
+      columns: this.visibleColumns
+        .filter((column) => column.kind === 'dt')
+        .map((column) => this.portfolioField(column))
+        .sort((a, b) => a.table.localeCompare(b.table) || a.column.localeCompare(b.column))
     };
-    for (const col of this.visibleColumns) add(col);
-    for (const filter of this.activeFilters) add(this.resolveColumnDef(filter.columnId));
-    return defs;
   }
 
-  /** Ensures every std/dt column now in play has its data loaded, then re-renders. Columns or filters changed. */
-  private refreshDataColumns() {
-    for (const col of this.dataColumns()) {
-      if (col.kind === 'dt') {
-        this.ensureDatatableLoaded(col.dtTable);
-      }
-    }
-    this.rebuildAllCells();
-    this.applyView();
+  private portfolioRequestKey(scope: string, query: LoanPortfolioQuery): string {
+    return JSON.stringify([
+      scope,
+      query
+    ]);
   }
 
-  /** True if the loan satisfies every ad-hoc filter; an unconfigured (freshly added) filter always matches. */
-  private matchesFilter(loan: any, filter: ActiveFilter): boolean {
-    const raw = this.sortKey(loan, filter.columnId);
+  private portfolioFilter(filter: ActiveFilter): LoanPortfolioFilter {
+    const field = this.portfolioField(this.resolveColumnDef(filter.columnId));
     switch (filter.type) {
-      case 'text': {
-        if (!filter.text) return true;
-        return String(raw ?? '')
-          .toLowerCase()
-          .includes(filter.text.toLowerCase());
-      }
-      case 'number': {
-        if (filter.numberMin === null && filter.numberMax === null) return true;
-        const num = typeof raw === 'number' ? raw : NaN;
-        if (isNaN(num) || num === Number.MIN_SAFE_INTEGER) return false;
-        if (filter.numberMin !== null && num < filter.numberMin) return false;
-        if (filter.numberMax !== null && num > filter.numberMax) return false;
-        return true;
-      }
-      case 'date': {
-        if (!filter.dateFrom && !filter.dateTo) return true;
-        const time = typeof raw === 'number' ? raw : 0;
-        if (!time) return false;
-        if (filter.dateFrom && time < new Date(filter.dateFrom).getTime()) return false;
-        // Inclusive of the whole "to" day.
-        if (filter.dateTo && time > new Date(filter.dateTo).getTime() + 86399999) return false;
-        return true;
-      }
-      case 'boolean': {
-        if (!filter.boolValue) return true;
-        // Both boolean sources (std:inArrears, dt BOOLEAN columns) encode as 1/0, never a real boolean.
-        const truthy = raw === 1;
-        return filter.boolValue === 'true' ? truthy : !truthy;
-      }
-      case 'select': {
-        if (filter.selectValues.size === 0) return true;
-        const rawText = String(raw ?? '');
-        for (const option of filter.selectValues) {
-          if (option.toLowerCase() === rawText) return true;
-        }
-        return false;
-      }
+      case 'text':
+        return { field, text: filter.text };
+      case 'number':
+        return {
+          field,
+          min: filter.numberMin === null ? null : Number(filter.numberMin),
+          max: filter.numberMax === null ? null : Number(filter.numberMax)
+        };
+      case 'date':
+        return { field, from: filter.dateFrom, to: filter.dateTo };
+      case 'boolean':
+        return { field, value: filter.boolValue === 'true' };
+      case 'select':
+        return { field, values: [...filter.selectValues].sort() };
     }
   }
 
-  /* ── Loading ──────────────────────────────────────────────── */
+  private listingScope(): string {
+    const credentials = this.authentication.getCredentials();
+    return JSON.stringify([
+      this.settingsService.server,
+      this.settingsService.tenantIdentifier,
+      credentials?.userId,
+      credentials?.username,
+      credentials?.officeId
+    ]);
+  }
 
-  /**
-   * Loads all loans. The first (small) page is fetched on its own so the list paints
-   * quickly and to learn the total; the remaining pages are then fetched in parallel
-   * (capped at MAX_PARALLEL_REQUESTS) and rendered as each one arrives.
-   */
-  private loadAllLoans() {
-    this.loansService
-      .getLoansPage(0, FIRST_CHUNK)
+  private pauseForQuery() {
+    this.pageBeforeSearch = null;
+    this.loanRequest?.unsubscribe();
+    this.requestKey = null;
+    this.cancelExport();
+    this.pagedLoans = [];
+    this.pageReady = false;
+    this.pageLoading = !this.invalidQuery;
+    this.loadError = false;
+    this.cdr.markForCheck();
+  }
+
+  private refreshLoans() {
+    if (this.additionalFilterPending) this.currentPage = 0;
+    this.additionalFilterPending = false;
+    if (this.searchPending) return;
+
+    const scope = this.listingScope();
+    if (this.scope !== scope) {
+      this.scope = scope;
+      this.currentPage = 0;
+    }
+    const query = this.waitsForQuery ? null : this.portfolioQuery();
+    if (!query) {
+      this.pauseForQuery();
+      this.totalRows = 0;
+      this.pageLoading = false;
+      return;
+    }
+
+    const key = this.portfolioRequestKey(scope, query);
+    if (key === this.requestKey && (this.pageLoading || this.dataComplete)) return;
+    this.pauseForQuery();
+    this.requestKey = key;
+    this.loanRequest = this.fetchLoanPage(query)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (page: any) => {
-          const items: any[] = page?.pageItems ?? [];
-          const total: number = page?.totalFilteredRecords ?? items.length;
-          this.storeChunk(0, items);
-
-          const offsets: number[] = [];
-          for (let offset = FIRST_CHUNK; offset < total; offset += NEXT_CHUNK) {
-            offsets.push(offset);
-          }
-          if (offsets.length === 0) {
-            this.isLoading = false;
-            this.applyView();
+        next: ({ rows, total }) => {
+          if (scope !== this.listingScope()) {
+            this.refreshLoans();
             return;
           }
-
-          from(offsets)
-            .pipe(
-              mergeMap(
-                (offset) =>
-                  this.loansService.getLoansPage(offset, NEXT_CHUNK).pipe(
-                    map((page: any) => ({ offset, page })),
-                    // A failed chunk must not abort the merged stream; skip it and keep the rest loading.
-                    catchError((error) => {
-                      console.error(`Failed to load loans at offset ${offset}:`, error);
-                      return of(null);
-                    })
-                  ),
-                MAX_PARALLEL_REQUESTS
-              ),
-              takeUntilDestroyed(this.destroyRef)
-            )
-            .subscribe({
-              next: (result: { offset: number; page: any } | null) => {
-                if (result?.page?.pageItems) {
-                  this.storeChunk(result.offset, result.page.pageItems);
-                }
-              },
-              complete: () => {
-                this.isLoading = false;
-                this.applyView();
-                if (this.allLoans.length < total) {
-                  console.warn(`Loans list: loaded ${this.allLoans.length} of ${total} loans (failed or short pages).`);
-                }
-              }
-            });
+          if (this.currentPage > 0 && rows.length === 0) {
+            this.currentPage = Math.max(0, Math.ceil(total / this.pageSize) - 1);
+            this.refreshLoans();
+            return;
+          }
+          this.totalRows = total;
+          this.pagedLoans = rows.map((row) => this.decorate(row));
+          this.pageReady = true;
+          this.pageLoading = false;
+          this.cdr.markForCheck();
         },
-        error: (error) => {
-          console.error('Failed to load loans:', error);
-          this.isLoading = false;
-          this.applyView();
+        error: () => {
+          this.totalRows = 0;
+          this.pageLoading = false;
+          this.loadError = true;
+          this.cdr.markForCheck();
         }
       });
   }
 
-  /** Decorates and stores a page of loans under its offset, then schedules a re-render. */
-  private storeChunk(offset: number, items: any[]) {
-    const columns = this.dataColumns();
-    this.chunks.set(
-      offset,
-      items.map((loan) => this.decorate(loan, columns))
+  private fetchLoanPage(query: LoanPortfolioQuery, expectedTotal?: number) {
+    return this.loansService.searchLoanPortfolio(query).pipe(
+      map((page) => ({
+        rows: validateListingPage(
+          page?.pageItems,
+          page?.totalFilteredRecords,
+          query.offset,
+          query.limit,
+          expectedTotal
+        ),
+        total: page.totalFilteredRecords
+      }))
     );
-    this.allLoans = Array.from(this.chunks.keys())
-      .sort((a, b) => a - b)
-      .flatMap((key) => this.chunks.get(key));
-    this.scheduleApplyView();
   }
 
-  /**
-   * Coalesces applyView calls to one per animation frame, so a burst of parallel chunk
-   * arrivals re-filters/re-sorts the growing set once instead of once per response.
-   */
-  private applyViewScheduled = false;
-  private scheduleApplyView() {
-    if (this.applyViewScheduled) return;
-    this.applyViewScheduled = true;
-    requestAnimationFrame(() => {
-      this.applyViewScheduled = false;
-      this.applyView();
-    });
-  }
-
-  /** Precomputes display and search fields so template bindings don't recompute each change-detection cycle. */
-  private decorate(loan: any, columns: ColumnDef[] = this.dataColumns()): any {
+  /** Precomputes display fields so template bindings don't recompute each change-detection cycle. */
+  private decorate(loan: any, columns = this.visibleColumns, officeNames = this.officeNameById): any {
     const borrowerName = loan.clientName || loan.group?.name || loan.groupName || '';
     const severity = this.severity(loan);
     loan._borrowerName = borrowerName;
@@ -1322,94 +1437,45 @@ export class LoansComponent implements OnInit {
     loan._isClosed = severity === 'closed' || severity === 'rejected';
     // Client loans carry office at the top level; group loans only have it nested.
     loan._officeId = loan.clientOfficeId ?? loan.group?.officeId ?? null;
-    loan._search = [
-      loan.id,
-      loan.accountNo,
-      borrowerName,
-      loan.loanProductName,
-      loan.status?.value
-    ]
-      .filter((value: any) => value !== undefined && value !== null)
-      .join(' ')
-      .toLowerCase();
-    this.buildCells(loan, columns);
+    this.buildCells(loan, columns, officeNames);
     return loan;
   }
 
-  /* ── Dynamic cell values ──────────────────────────────────── */
-
-  /**
-   * Precomputes display text and sort/filter keys for one loan, across every std/dt column
-   * currently in play — not just the visible ones, since an ad-hoc filter can target a
-   * column the user never chose to display.
-   */
-  private buildCells(loan: any, columns: ColumnDef[] = this.dataColumns()) {
+  private buildCells(
+    loan: any,
+    columns = this.visibleColumns,
+    officeNames: ReadonlyMap<number, string> = this.officeNameById
+  ) {
     const cells: Record<string, string> = {};
-    const raw: Record<string, string | number> = {};
-    for (const col of columns) {
-      if (col.kind === 'std') {
-        const text = col.text(loan) ?? '';
-        cells[col.id] = text;
-        raw[col.id] = col.raw ? col.raw(loan) : text.toLowerCase();
-      } else if (col.kind === 'dt') {
-        const row = this.dtRows.get(col.dtTable)?.get(Number(loan.id));
-        const cell = this.dtCell(col, row);
-        cells[col.id] = cell.text;
-        raw[col.id] = cell.raw;
+    for (const column of columns) {
+      if (column.id === 'std:office') {
+        cells[column.id] = officeNames.get(loan._officeId) ?? '';
+      } else if (column.kind === 'std') {
+        cells[column.id] = column.text(loan) ?? '';
+      } else if (column.kind === 'dt') {
+        cells[column.id] = this.datatableText(column, loan.datatables?.[column.dtTable]?.[column.dtColumn]);
       }
     }
     loan._cells = cells;
-    loan._raw = raw;
   }
 
-  private rebuildAllCells() {
-    const columns = this.dataColumns();
-    for (const loan of this.allLoans) {
-      this.buildCells(loan, columns);
-    }
-  }
-
-  /** Formats one datatable value by its Fineract column display type. */
-  private dtCell(col: ColumnDef, row: any): { text: string; raw: string | number } {
-    const value = row?.[col.dtColumn];
-    if (value === null || value === undefined || value === '') {
-      return { text: '', raw: '' };
-    }
-    switch (col.dtType) {
+  private datatableText(column: ColumnDef, value: any): string {
+    if (value === null || value === undefined || value === '') return '';
+    switch (column.dtType) {
       case 'DATE':
-      case 'DATETIME': {
-        const date = this.dateUtils.parseDate(value);
-        const time = date?.getTime();
-        if (time === undefined || isNaN(time)) {
-          return { text: String(value), raw: String(value).toLowerCase() };
-        }
-        return { text: this.dateUtils.formatDate(date, this.settingsService.dateFormat), raw: time };
-      }
-      case 'DECIMAL': {
-        const num = Number(value);
-        if (isNaN(num)) return { text: String(value), raw: String(value).toLowerCase() };
-        return { text: formatNumber(num, this.locale, '1.0-2'), raw: num };
-      }
-      case 'INTEGER': {
-        const num = Number(value);
-        if (isNaN(num)) return { text: String(value), raw: String(value).toLowerCase() };
-        return { text: String(value), raw: num };
-      }
-      case 'BOOLEAN': {
-        const truthy = value === true || value === 'true' || value === 1 || value === '1';
-        return { text: this.yesNoText(truthy), raw: truthy ? 1 : 0 };
-      }
+      case 'DATETIME':
+        return this.dateText(value) || String(value);
+      case 'DECIMAL':
+        return isNaN(Number(value)) ? String(value) : formatNumber(Number(value), this.locale, '1.0-2');
+      case 'BOOLEAN':
+        return this.yesNoText(value === true || value === 'true' || value === 1 || value === '1');
       case 'CODELOOKUP':
-      case 'CODEVALUE': {
-        const text = col.codeValues?.get(Number(value)) ?? String(value);
-        return { text, raw: text.toLowerCase() };
-      }
-      case 'JSON': {
-        const text = this.datatables.formatJsonValue(value);
-        return { text, raw: text.toLowerCase() };
-      }
+      case 'CODEVALUE':
+        return column.codeValues?.get(Number(value)) ?? String(value);
+      case 'JSON':
+        return this.datatables.formatJsonValue(value);
       default:
-        return { text: String(value), raw: String(value).toLowerCase() };
+        return String(value);
     }
   }
 
@@ -1417,12 +1483,6 @@ export class LoansComponent implements OnInit {
     const externalId = loan.externalId;
     if (externalId === null || externalId === undefined) return '';
     return typeof externalId === 'object' ? (externalId.value ?? '') : String(externalId);
-  }
-
-  private numberOrNaN(value: any): number {
-    const num = Number(value);
-    // Finite sentinel so missing values sort first without producing NaN in the comparator.
-    return isNaN(num) ? Number.MIN_SAFE_INTEGER : num;
   }
 
   private percentText(value: any): string {
@@ -1438,12 +1498,6 @@ export class LoansComponent implements OnInit {
     return formatCurrency(num, this.locale, getCurrencySymbol(code, 'narrow'), code, '1.2-2');
   }
 
-  private dateSortKey(value: any): number {
-    if (!value) return 0;
-    const time = this.dateUtils.parseDate(value)?.getTime();
-    return time === undefined || isNaN(time) ? 0 : time;
-  }
-
   private dateText(value: any): string {
     if (!value) return '';
     const date = this.dateUtils.parseDate(value);
@@ -1454,70 +1508,6 @@ export class LoansComponent implements OnInit {
 
   private yesNoText(value: boolean): string {
     return this.translateService.instant(value ? 'labels.commons.Yes' : 'labels.commons.No');
-  }
-
-  /* ── Filtering, sorting, paging ───────────────────────────── */
-
-  /** Applies the closed-accounts filter, search, and sort to the loaded set, then repages. */
-  private applyView() {
-    const officeId = this.selectedOfficeId;
-    const productId = this.selectedLoanProductId;
-    const text = this.filterText;
-    const filters = this.activeFilters;
-    const rows = this.allLoans.filter(
-      (loan) =>
-        (this.showClosedAccounts || !loan._isClosed) &&
-        (officeId === null || loan._officeId === officeId) &&
-        (productId === null || loan.loanProductId === productId) &&
-        (!text || loan._search.includes(text)) &&
-        filters.every((filter) => this.matchesFilter(loan, filter))
-    );
-    if (this.sortColumn && this.sortDirection) {
-      const direction = this.sortDirection === 'asc' ? 1 : -1;
-      rows.sort((a, b) => this.compareBy(a, b, this.sortColumn) * direction);
-    }
-    this.viewRows = rows;
-    this.updatePage();
-  }
-
-  /** Re-slices the cached filtered/sorted rows for the current page — no re-filter or re-sort. */
-  private updatePage() {
-    this.totalRows = this.viewRows.length;
-    const maxPage = this.totalPages() - 1;
-    if (this.currentPage > maxPage) {
-      this.currentPage = maxPage;
-    }
-    const start = this.currentPage * this.pageSize;
-    this.pagedLoans = this.viewRows.slice(start, start + this.pageSize);
-    this.cdr.markForCheck();
-  }
-
-  private compareBy(a: any, b: any, column: string): number {
-    const keyA = this.sortKey(a, column);
-    const keyB = this.sortKey(b, column);
-    if (typeof keyA === 'number' && typeof keyB === 'number') {
-      return keyA - keyB;
-    }
-    return String(keyA).localeCompare(String(keyB), undefined, { numeric: true, sensitivity: 'base' });
-  }
-
-  private sortKey(loan: any, column: string): string | number {
-    switch (column) {
-      case 'borrower':
-        return loan._borrowerName || '';
-      case 'status':
-        return loan.status?.value || '';
-      case 'accountNo':
-        return loan.accountNo || '';
-      case 'principal':
-        return typeof loan.principal === 'number' ? loan.principal : Number(loan.principal) || 0;
-      case 'product':
-        return loan.loanProductName || '';
-      default: {
-        const raw = loan._raw?.[column];
-        return raw === undefined || raw === null ? '' : raw;
-      }
-    }
   }
 
   /** Borrower route for client or group loans, empty when neither is present. */

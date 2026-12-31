@@ -11,14 +11,28 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ExchangePreview } from './cash-exchange.models';
 
+/** Amounts are the backend preview totals, already formatted for display. */
+export interface CashExchangeConfirmData {
+  tellerName: string;
+  preview: ExchangePreview;
+  receivedAmount: string;
+  deliveredAmount: string;
+  /** Offer the ticket question only to users who may print the receipt. */
+  canPrint: boolean;
+}
+
+/** `print` and `skip` both confirm the exchange; anything else cancels it. */
+export type CashExchangeConfirmation = 'print' | 'skip' | false | undefined;
+
 @Component({
   selector: 'mifosx-cash-exchange-confirm-dialog',
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatDialogModule
   ],
-  templateUrl: './cash-exchange-confirm-dialog.component.html'
+  templateUrl: './cash-exchange-confirm-dialog.component.html',
+  styleUrls: ['./cash-exchange-confirm-dialog.component.scss']
 })
 export class CashExchangeConfirmDialogComponent {
-  readonly data = inject<{ tellerName: string; preview: ExchangePreview }>(MAT_DIALOG_DATA);
+  readonly data = inject<CashExchangeConfirmData>(MAT_DIALOG_DATA);
 }

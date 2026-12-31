@@ -19,7 +19,7 @@ import {
   inject
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl, ValidatorFn } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { LoansAccountAddCollateralDialogComponent } from 'app/loans/custom-dialog/loans-account-add-collateral-dialog/loans-account-add-collateral-dialog.component';
@@ -60,6 +60,7 @@ import {
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
+import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
@@ -87,7 +88,23 @@ import {
   secondRepaymentDayOptions,
   semiMonthlyDueDateValidator
 } from 'app/shared/loan/semi-monthly/semi-monthly';
+import {
+  MonthEndDueDateStrategy,
+  applyMonthEndDueDateStrategyToPayload,
+  initialMonthEndDueDateStrategy,
+  usesMonthEndDueDateStrategy
+} from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
+import { LoanRate, ratesByIds, selectableRates, sumRates } from 'app/shared/loan/loan-rates/loan-rate';
+import {
+  NumberRange,
+  numberRange,
+  outOfRangeMessageKey,
+  withinRangeValidator
+} from 'app/shared/validators/within-range.validator';
+
+/** Terms whose allowed range is set on the loan product. */
+type ProductLimitedTerm = 'principalAmount' | 'numberOfRepayments' | 'interestRatePerPeriod';
 
 interface DisbursementData {
   id?: number;
@@ -124,6 +141,7 @@ interface DisbursementData {
     MatStepperNext,
     FindPipe,
     DateFormatPipe,
+    FormatNumberPipe,
     YesnoPipe,
     BreachDisplayComponent,
     SemiMonthlyDayPipe,
@@ -147,6 +165,15 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   /** Loans Account Template */
   @Input() loansAccountTemplate: any;
   loansAccountTermsData: any;
+  /**
+   * Ranges the loan product allows for the principal, the number of repayments and the interest
+   * rate. Fineract rejects a value outside them, so they are checked before the user can go on.
+   */
+  productLimits: Record<ProductLimitedTerm, NumberRange> = {
+    principalAmount: {},
+    numberOfRepayments: {},
+    interestRatePerPeriod: {}
+  };
   /** Working Capital: pricing strategy inherited from the product; decides which pricing inputs render and travel. */
   paymentAmountCalculationStrategy: WorkingCapitalPaymentAmountCalculationStrategy =
     WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY.TPV;
@@ -158,6 +185,34 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   @Input() loansAccountFormValid: boolean = false;
   // @Input collateralOptions: Collateral Options
   @Input() collateralOptions: any;
+
+  /**
+   * Fineract reads collateral only for individual loans, so a JLG application (a client in a group)
+   * would lose it without an error: the section is not offered there.
+   */
+  get collateralAllowed(): boolean {
+    return !(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
+  }
+
+  /**
+   * Whether the page can link the loan to the group's meeting. Off by default: the GLIM and edit pages
+   * share this step but build their own requests.
+   */
+  @Input() allowMeetingSync = false;
+
+  /**
+   * Offered for group and JLG loans whose group has a meeting. Fineract has no semi-monthly meetings
+   * and rejects the link for that frequency.
+   */
+  get canSyncRepaymentsWithMeeting(): boolean {
+    return (
+      this.allowMeetingSync &&
+      this.loanProductService.isLoanProduct &&
+      !!this.loansAccountTemplate?.group?.id &&
+      !!this.loansAccountProductTemplate?.calendarOptions?.length &&
+      !this.isSemiMonthly()
+    );
+  }
   // @Input loanPrincipal: Loan Principle
   @Input() loanPrincipal: any;
 
@@ -192,6 +247,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   totalCollateralValue: any = 0;
   /** Collateral Data Source */
   collateralDataSource: {}[] = [];
+  /** Saved collateral rows the user removed; a template refresh must not bring them back. */
+  private removedCollateralIds = new Set<number>();
   /** Columns to be displayed in collateral table. */
   loanCollateralDisplayedColumns: string[] = [
     'type',
@@ -237,6 +294,10 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   private repaymentEveryOverridable = true;
   /** Semi-monthly first-day options (1–27). */
   readonly firstRepaymentDayOptions = firstRepaymentDayOptions();
+  /** Rates the loan can use: the active ones of its product and the ones it already has. */
+  rateOptions: LoanRate[] = [];
+  /** Product the rate options belong to. */
+  private ratesProductId: number | null = null;
   /** Due days the loan being edited already has; an unchanged pair is left out of the request. */
   private savedRepaymentDays: Partial<SemiMonthlyRepaymentDays> | null = null;
 
@@ -249,6 +310,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    * Executes on change of input values
    */
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['collateralOptions'] && this.loanId != null && this.loansAccountTermsData?.collateral) {
+      this.setCollateralRows(this.loansAccountTermsData.collateral);
+    }
     // Re-seed the form only when the template the values come from actually changed. Angular
     // also runs ngOnChanges when an unrelated input flips — `loansAccountFormValid` tracks this
     // very form's validity — and re-patching then overwrites what the user is still typing. A
@@ -260,6 +324,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
 
     if (this.loanProductService.isLoanProduct) {
       if (this.loansAccountProductTemplate) {
+        const editedRates = this.editedRates();
         this.loansAccountTermsData = this.loansAccountProductTemplate;
         if (this.loanId != null && this.loansAccountTemplate?.accountNo) {
           this.loansAccountTermsData = this.loansAccountTemplate;
@@ -287,10 +352,11 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           repaymentEvery: this.loansAccountTermsData.repaymentEvery,
           repaymentFrequencyType: this.loansAccountTermsData.repaymentFrequencyType.id,
           ...this.templateRepaymentDays(),
+          monthEndDueDateStrategy: this.templateMonthEndDueDateStrategy(),
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
-          isFloatingInterestRate: this.loansAccountTermsData.isLoanProductLinkedToFloatingRate ? false : null,
+          isFloatingInterestRate: this.isFloatingRate ? false : null,
           interestCalculationPeriodType: this.loansAccountTermsData.interestCalculationPeriodType.id,
           allowPartialPeriodInterestCalculation: this.loansAccountTermsData.allowPartialPeriodInterestCalculation,
           inArrearsTolerance: this.loansAccountTermsData.inArrearsTolerance,
@@ -301,9 +367,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           fixedEmiAmount: this.loansAccountTermsData.fixedEmiAmount,
           maxOutstandingLoanBalance: this.loansAccountTermsData.maxOutstandingLoanBalance,
           transactionProcessingStrategyCode: this.loansAccountTermsData.transactionProcessingStrategyCode,
-          interestRateDifferential: this.loansAccountTermsData.interestRateDifferential,
-          multiDisburseLoan: this.loansAccountTermsData.multiDisburseLoan,
-          interestRateFrequencyType: this.loansAccountTermsData.interestRateFrequencyType.id,
+          interestRateDifferential: this.interestTerms.interestRateDifferential,
+          multiDisburseLoan: this.loansAccountProductTemplate.multiDisburseLoan,
+          interestRateFrequencyType: this.interestTerms.interestRateFrequencyType?.id,
           balloonRepaymentAmount: this.loansAccountTermsData.balloonRepaymentAmount,
           interestRecognitionOnDisbursementDate:
             this.loansAccountTermsData.interestRecognitionOnDisbursementDate || false
@@ -315,11 +381,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           this.loansAccountTermsForm.removeControl('interestRecognitionOnDisbursementDate');
         }
 
-        if (this.loansAccountTermsData.isLoanProductLinkedToFloatingRate) {
-          this.loansAccountTermsForm.removeControl('interestRatePerPeriod');
-        }
-
-        this.multiDisburseLoan = this.loansAccountTermsData.multiDisburseLoan;
+        this.multiDisburseLoan = this.loansAccountProductTemplate.multiDisburseLoan;
         if (this.loansAccountTermsData.disbursementDetails) {
           this.disbursementDataSource = this.loansAccountTermsData.disbursementDetails;
           this.totalMultiDisbursed = 0;
@@ -336,7 +398,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             )
           );
         }
-        this.collateralDataSource = this.loansAccountTermsData.collateral || [];
+        this.setCollateralRows(this.loansAccountTermsData.collateral || []);
         if (this.productEnableDownPayment) {
           const enableDownPayment = this.loansAccountTermsData['enableDownPayment'] === false ? false : true;
           this.loansAccountTermsForm.addControl('enableDownPayment', new UntypedFormControl(enableDownPayment));
@@ -383,6 +445,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           this.loansAccountTermsForm.controls.graceOnArrearsAgeing.disable();
         }
         this.setOptions();
+        this.setRateOptions(editedRates);
 
         this.loansAccountTermsForm.removeControl('maxOutstandingLoanBalance');
         if (this.allowAddDisbursementDetails()) {
@@ -399,6 +462,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             new UntypedFormControl(this.loansAccountTermsData?.maxOutstandingLoanBalance ?? null, [Validators.min(0)])
           );
         }
+        this.applyProductLimits();
       }
     } else if (this.loanProductService.isWorkingCapital && this.loansAccountProductTemplate) {
       this.loansAccountTermsData = this.loansAccountProductTemplate;
@@ -549,6 +613,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           repaymentEvery: this.loansAccountTermsData.repaymentEvery,
           repaymentFrequencyType: this.loansAccountTermsData.repaymentFrequencyType.id,
           ...this.templateRepaymentDays(),
+          monthEndDueDateStrategy: this.templateMonthEndDueDateStrategy(),
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
@@ -576,6 +641,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         }
       }
       this.setAdvancedPaymentStrategyControls();
+      this.showOutOfRangeTerms();
       this.setCustomValidators();
       this.setLoanTermListener();
       this.setNumericFieldListeners();
@@ -658,7 +724,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   }
 
   allowAddDisbursementDetails() {
-    return this.multiDisburseLoan && !this.loansAccountTermsData.disallowExpectedDisbursements;
+    return this.multiDisburseLoan && !this.loansAccountProductTemplate.disallowExpectedDisbursements;
   }
 
   private resolveCurrency(source: any): Currency | null {
@@ -771,6 +837,31 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     return days;
   }
 
+  /** Choices for a due date in a month without its day; empty when the server does not offer the setting. */
+  get monthEndDueDateStrategyOptions(): StringEnumOptionData[] {
+    return this.loansAccountTermsData?.monthEndDueDateStrategyOptions ?? [];
+  }
+
+  /** The product's choice on a new loan or after the product changed, the loan's own when editing. */
+  private templateMonthEndDueDateStrategy(): MonthEndDueDateStrategy | null {
+    return initialMonthEndDueDateStrategy(
+      this.interestTerms?.monthEndDueDateStrategy,
+      this.monthEndDueDateStrategyOptions
+    );
+  }
+
+  /** Offered while the due dates come from the monthly frequency and not from a meeting or a weekday. */
+  get canChooseMonthEndDueDate(): boolean {
+    const terms = this.loansAccountTermsForm.getRawValue();
+    return (
+      this.monthEndDueDateStrategyOptions.length > 0 &&
+      usesMonthEndDueDateStrategy({
+        ...terms,
+        syncRepaymentsWithMeeting: this.canSyncRepaymentsWithMeeting && terms.syncRepaymentsWithMeeting
+      })
+    );
+  }
+
   /** True when the form edits an existing loan application rather than creating one. */
   private isEditingLoan(): boolean {
     return this.loanId != null && !!this.loansAccountTemplate?.accountNo;
@@ -846,14 +937,27 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       .get('amortizationType')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((amortizationType) => {
-        if (amortizationType === 0) {
-          // Equal Principal Payments
-          this.loansAccountTermsForm.addControl('fixedPrincipalPercentagePerInstallment', new UntypedFormControl(''));
-        } else {
-          // Equal Installments
-          this.loansAccountTermsForm.removeControl('fixedPrincipalPercentagePerInstallment');
-        }
+        this.syncFixedPrincipalPercentageControl(amortizationType);
       });
+    this.syncFixedPrincipalPercentageControl(this.loansAccountTermsForm.getRawValue().amortizationType);
+  }
+
+  private syncFixedPrincipalPercentageControl(amortizationType: number | null | undefined) {
+    if (amortizationType === 0) {
+      // Equal Principal Payments
+      const savedPercentage = this.loansAccountTermsData?.fixedPrincipalPercentagePerInstallment ?? '';
+      if (!this.loansAccountTermsForm.contains('fixedPrincipalPercentagePerInstallment')) {
+        this.loansAccountTermsForm.addControl(
+          'fixedPrincipalPercentagePerInstallment',
+          new UntypedFormControl(savedPercentage)
+        );
+      } else {
+        this.loansAccountTermsForm.get('fixedPrincipalPercentagePerInstallment')?.setValue(savedPercentage);
+      }
+    } else {
+      // Equal Installments
+      this.loansAccountTermsForm.removeControl('fixedPrincipalPercentagePerInstallment');
+    }
   }
 
   /** Prevent negative values in numeric fields */
@@ -880,12 +984,180 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     });
   }
 
+  /**
+   * Validator that keeps a term within the range the loan product allows. It reads the current
+   * limits on every check, so picking another product only needs `applyProductLimits`.
+   * @param term Term the range belongs to
+   */
+  private productLimitValidator(term: ProductLimitedTerm): ValidatorFn {
+    return withinRangeValidator(() => this.productLimits[term]);
+  }
+
+  /** Translation key of the message shown when a term is outside the product range. */
+  outOfRangeMessageKey(range: NumberRange): string {
+    return outOfRangeMessageKey(range);
+  }
+
+  /**
+   * Takes the principal, number of repayments and interest rate ranges from the loan product and
+   * checks the entered values against them. A product that varies its ranges by borrower cycle
+   * gets them from the client's cycle on the server, so no range is applied for it here.
+   */
+  private applyProductLimits(): void {
+    const product = this.loansAccountProductTemplate?.product ?? this.loansAccountTermsData?.product;
+    const usesBorrowerCycle = !!product?.useBorrowerCycle;
+    this.productLimits = {
+      principalAmount: usesBorrowerCycle ? {} : numberRange(product?.minPrincipal, product?.maxPrincipal),
+      numberOfRepayments: usesBorrowerCycle
+        ? {}
+        : numberRange(product?.minNumberOfRepayments, product?.maxNumberOfRepayments),
+      interestRatePerPeriod: usesBorrowerCycle
+        ? {}
+        : numberRange(product?.minInterestRatePerPeriod, product?.maxInterestRatePerPeriod)
+    };
+    this.showOutOfRangeTerms();
+  }
+
+  /**
+   * Checks each term against the product range and marks the ones outside it as touched, so a
+   * saved value outside the range shows its error as soon as the step opens. Runs again once
+   * `setAdvancedPaymentStrategyControls` has replaced the interest rate control.
+   */
+  private showOutOfRangeTerms(): void {
+    (Object.keys(this.productLimits) as ProductLimitedTerm[]).forEach((term) => {
+      const control = this.loansAccountTermsForm.get(term);
+      if (control) {
+        control.updateValueAndValidity({ emitEvent: false });
+        if (control.hasError('outOfRange')) {
+          control.markAsTouched();
+        }
+      }
+    });
+  }
+
+  /**
+   * Where the interest rate comes from: the loan being edited, or the template of the product once the
+   * user moves the loan to another product, whose interest can be of another kind.
+   */
+  private get interestTerms(): any {
+    const template = this.loansAccountProductTemplate;
+    if (!this.isEditingLoan() || !template?.product) {
+      return this.loansAccountTermsData;
+    }
+    const savedProductId = this.loansAccountTemplate.loanProductId ?? this.loansAccountTemplate.product?.id;
+    return template.product.id === savedProductId ? this.loansAccountTermsData : template;
+  }
+
+  /** Whether the interest rate follows a floating rate. */
+  get isFloatingRate(): boolean {
+    return !!this.interestTerms?.isLoanProductLinkedToFloatingRate;
+  }
+
+  /** Rates the loan being edited was saved with. */
+  private get savedRates(): LoanRate[] {
+    return this.isEditingLoan() ? (this.loansAccountTemplate.rates ?? []) : [];
+  }
+
+  /**
+   * The rates and the interest rate the user has changed, when the template that arrives is for the same
+   * product. The edit page loads that template after it opens, and it must not undo the change.
+   */
+  private editedRates(): { rates: number[]; interestRatePerPeriod: number } | null {
+    const { rates, interestRatePerPeriod } = this.loansAccountTermsForm.controls;
+    const sameProduct = this.loansAccountProductTemplate.product?.id === this.ratesProductId;
+    return sameProduct && rates?.dirty && interestRatePerPeriod
+      ? { rates: rates.value, interestRatePerPeriod: interestRatePerPeriod.value }
+      : null;
+  }
+
+  /**
+   * Offers the rates of the product and selects the ones the loan already has.
+   * @param editedRates Changes of the user to keep instead
+   */
+  private setRateOptions(editedRates: { rates: number[]; interestRatePerPeriod: number } | null): void {
+    const product = this.loansAccountProductTemplate.product;
+    this.ratesProductId = product?.id ?? null;
+    const savedRates =
+      this.isEditingLoan() && product?.id === this.loansAccountTemplate.loanProductId ? this.savedRates : [];
+    this.rateOptions = selectableRates(product?.rates, savedRates);
+    if (editedRates) {
+      const offered = ratesByIds(this.rateOptions, editedRates.rates);
+      this.loansAccountTermsForm.patchValue({ ...editedRates, rates: offered.map((rate) => rate.id) });
+      if (offered.length < editedRates.rates.length) {
+        // A chosen rate is no longer offered, so the interest rate must not keep its share.
+        this.applyRates();
+      }
+      return;
+    }
+    this.loansAccountTermsForm.patchValue({ rates: savedRates.map((rate) => rate.id) });
+    this.loansAccountTermsForm.get('rates')?.markAsPristine();
+  }
+
+  /** Whether the user can build the interest rate from rates. A floating or zero rate can not be built. */
+  get ratesAvailable(): boolean {
+    return (
+      this.loanProductService.isLoanProduct &&
+      !!this.loansAccountTermsData?.isRatesEnabled &&
+      this.rateOptions.length > 0 &&
+      !this.isFloatingRate &&
+      !this.hasFixedLength()
+    );
+  }
+
+  /** Rates chosen for the loan. */
+  get selectedRates(): LoanRate[] {
+    return this.ratesAvailable ? ratesByIds(this.rateOptions, this.loansAccountTermsForm.value.rates) : [];
+  }
+
+  /** Sum of the chosen rates. */
+  get ratesTotal(): number {
+    return sumRates(this.selectedRates);
+  }
+
+  /**
+   * Whether the interest rate is not the sum of the chosen rates. This happens on a saved loan when a
+   * rate was changed later: the loan keeps its interest rate until the user asks for the new sum.
+   */
+  get ratesOutOfDate(): boolean {
+    return (
+      this.selectedRates.length > 0 &&
+      Number(this.loansAccountTermsForm.get('interestRatePerPeriod')?.value) !== this.ratesTotal
+    );
+  }
+
+  /**
+   * Sets the interest rate to the sum of the chosen rates, because Fineract stores the rates but does
+   * not add them up. Without any rate it goes back to the default of the product.
+   */
+  applyRates(): void {
+    const interestRate = this.loansAccountTermsForm.get('interestRatePerPeriod');
+    // The edit page passes the loan itself as the template, so its own rate is not the default.
+    const template = this.loansAccountProductTemplate;
+    const defaults = template === this.loansAccountTemplate ? template.product : template;
+    interestRate?.setValue(this.selectedRates.length > 0 ? this.ratesTotal : defaults?.interestRatePerPeriod);
+    interestRate?.markAsDirty();
+    // The new sum counts as a change of the rates, also when the selection stays the same.
+    this.loansAccountTermsForm.get('rates')?.markAsDirty();
+    // Shows at once when the sum is outside the range of the product.
+    interestRate?.markAsTouched();
+  }
+
   setAdvancedPaymentStrategyControls(): void {
     // Fixed Length validation
     if (this.loansAccountTermsData) {
       this.loansAccountTermsForm.removeControl('interestRatePerPeriod');
       this.loansAccountTermsForm.removeControl('fixedLength');
-      if (this.loansAccountTermsData.product.fixedLength) {
+      if (this.hasFixedLength()) {
+        this.loansAccountTermsForm.addControl(
+          'fixedLength',
+          new UntypedFormControl(this.interestTerms.product.fixedLength)
+        );
+      }
+      if (this.isFloatingRate) {
+        // The interest comes from the floating rate, so the loan has no interest rate of its own.
+        return;
+      }
+      if (this.hasFixedLength()) {
         this.loansAccountTermsForm.addControl(
           'interestRatePerPeriod',
           new UntypedFormControl({ value: 0, disabled: true }, [
@@ -893,17 +1165,14 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             Validators.min(0)
           ])
         );
-        this.loansAccountTermsForm.addControl(
-          'fixedLength',
-          new UntypedFormControl(this.loansAccountTermsData.product.fixedLength)
-        );
       } else {
         this.loansAccountTermsForm.addControl(
           'interestRatePerPeriod',
-          new UntypedFormControl(this.loansAccountTermsData.interestRatePerPeriod, [
+          new UntypedFormControl(this.interestTerms.interestRatePerPeriod, [
             Validators.required,
             Validators.min(0),
-            Validators.pattern(/^\d+([.,]\d{1,6})?$/)
+            Validators.pattern(/^\d+([.,]\d{1,6})?$/),
+            this.productLimitValidator('interestRatePerPeriod')
           ])
         );
       }
@@ -911,14 +1180,11 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   }
 
   hasFixedLength(): boolean {
-    if (this.loansAccountTermsData) {
-      return this.loansAccountTermsData.product?.fixedLength ? true : false;
-    }
-    return false;
+    return !!this.interestTerms?.product?.fixedLength;
   }
 
   isEqualPrincipalPayments(): boolean {
-    return this.loansAccountTermsForm.value.amortizationType === 0;
+    return this.loansAccountTermsForm.getRawValue().amortizationType === 0;
   }
 
   /** Create Loans Account Terms Form */
@@ -927,7 +1193,10 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       this.loansAccountTermsForm = this.formBuilder.group({
         principalAmount: [
           '',
-          Validators.required
+          [
+            Validators.required,
+            this.productLimitValidator('principalAmount')
+          ]
         ],
         loanTermFrequency: [
           { value: '', disabled: true },
@@ -944,7 +1213,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           '',
           [
             Validators.required,
-            Validators.min(0)
+            Validators.min(0),
+            this.productLimitValidator('numberOfRepayments')
           ]
         ],
         repaymentEvery: [
@@ -960,9 +1230,11 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         ],
         repaymentFrequencyNthDayType: [''],
         repaymentFrequencyDayOfWeekType: [''],
+        syncRepaymentsWithMeeting: [false],
         // Only meaningful for the semi-monthly frequency; validators are managed by `applySemiMonthlyRules`.
         firstRepaymentDayOfMonth: [null],
         secondRepaymentDayOfMonth: [null],
+        monthEndDueDateStrategy: [null],
         repaymentsStartingFromDate: [
           '',
           semiMonthlyDueDateValidator(() => this.configuredRepaymentDays())
@@ -972,9 +1244,11 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           '',
           [
             Validators.min(0),
-            Validators.pattern(/^\d+([.,]\d{1,6})?$/)
+            Validators.pattern(/^\d+([.,]\d{1,6})?$/),
+            this.productLimitValidator('interestRatePerPeriod')
           ]
         ],
+        rates: [[] as number[]],
         interestType: [''],
         isFloatingInterestRate: [null],
         isEqualAmortization: [''],
@@ -1135,6 +1409,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           this.totalMultiDisbursed += principal;
           this.isMultiDisbursedCompleted = this.totalMultiDisbursed === currentPrincipalAmount;
           this.pristine = false;
+          this.cdr.markForCheck();
         }
       }
     });
@@ -1156,8 +1431,35 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         this.disbursementDataSource = this.disbursementDataSource.concat([]);
         this.totalMultiDisbursed -= principal;
         this.isMultiDisbursedCompleted = this.totalMultiDisbursed === currentPrincipalAmount;
+        this.pristine = false;
+        this.cdr.markForCheck();
       }
     });
+  }
+
+  /** Saved collateral comes back flat (clientCollateralId, quantity); name and prices come from the client's collateral options. */
+  setCollateralRows(savedCollateral: any[]) {
+    const addedRows = this.loanId != null ? this.collateralDataSource.filter((row: any) => row.id == null) : [];
+    const keptRows: {}[] = savedCollateral
+      .filter((item: any) => !this.removedCollateralIds.has(item.id))
+      .map((item: any) => {
+        const option = (this.collateralOptions || []).find((o: any) => o.collateralId === item.clientCollateralId);
+        return {
+          id: item.id,
+          type: {
+            collateralId: item.clientCollateralId,
+            name: item.name ?? option?.name,
+            basePrice: item.unitPrice ?? option?.basePrice,
+            pctToBase: item.pctToBase ?? option?.pctToBase
+          },
+          value: item.quantity
+        };
+      });
+    this.collateralDataSource = keptRows.concat(addedRows);
+    this.totalCollateralValue = this.collateralDataSource.reduce(
+      (sum: number, row: any) => sum + (row.type.pctToBase * row.type.basePrice * row.value) / 100,
+      0
+    );
   }
 
   /**
@@ -1165,7 +1467,11 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    */
   addCollateral() {
     const addCollateralDialogRef = this.dialog.open(LoansAccountAddCollateralDialogComponent, {
-      data: { collateralOptions: this.collateralOptions }
+      data: {
+        collateralOptions: (this.collateralOptions || []).filter(
+          (option: any) => !this.collateralDataSource.some((row: any) => row.type.collateralId === option.collateralId)
+        )
+      }
     });
     addCollateralDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
@@ -1176,14 +1482,16 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         this.totalCollateralValue +=
           (collateralData.type.pctToBase * collateralData.type.basePrice * collateralData.value) / 100;
         this.collateralDataSource = this.collateralDataSource.concat(collateralData);
-        this.collateralOptions = this.collateralOptions.filter(
+        this.collateralOptions = (this.collateralOptions || []).filter(
           (user: any) => user.collateralId !== response.data.value.collateral.collateralId
         );
+        this.pristine = false;
         if (this.loanPrincipal < this.totalCollateralValue) {
           this.isCollateralSufficient = true;
         } else {
           this.isCollateralSufficient = false;
         }
+        this.cdr.markForCheck();
       }
     });
   }
@@ -1198,7 +1506,14 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         const removed: any = this.collateralDataSource.splice(id, 1);
-        this.collateralOptions = this.collateralOptions.concat(removed[0].type);
+        if (removed[0].id != null) {
+          this.removedCollateralIds.add(removed[0].id);
+        }
+        if (
+          !(this.collateralOptions || []).some((option: any) => option.collateralId === removed[0].type.collateralId)
+        ) {
+          this.collateralOptions = (this.collateralOptions || []).concat(removed[0].type);
+        }
         this.totalCollateralValue -= (removed[0].type.pctToBase * removed[0].type.basePrice * removed[0].value) / 100;
         this.collateralDataSource = this.collateralDataSource.concat([]);
         this.pristine = false;
@@ -1207,6 +1522,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         } else {
           this.isCollateralSufficient = false;
         }
+        this.cdr.markForCheck();
       }
     });
   }
@@ -1275,8 +1591,18 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         terms.nearBreachId = null;
       }
     }
+    // Sent only when there is something to save, or a saved rate to remove.
+    if (this.loansAccountTermsData?.isRatesEnabled && (this.selectedRates.length > 0 || this.savedRates.length > 0)) {
+      terms.rates = this.selectedRates.map((rate) => ({ id: rate.id }));
+    } else {
+      delete terms.rates;
+    }
+    if (!this.canSyncRepaymentsWithMeeting) {
+      delete terms.syncRepaymentsWithMeeting;
+    }
     // Both days or neither; an edited loan whose days did not change sends neither and keeps them.
     applyRepaymentDaysToPayload(terms, terms.repaymentFrequencyType, this.savedRepaymentDays);
+    applyMonthEndDueDateStrategyToPayload(terms);
     return terms;
   }
 
@@ -1357,7 +1683,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
 
   get loanCollateral() {
     return {
-      collateral: this.collateralDataSource
+      collateral: this.collateralAllowed ? this.collateralDataSource : []
     };
   }
 

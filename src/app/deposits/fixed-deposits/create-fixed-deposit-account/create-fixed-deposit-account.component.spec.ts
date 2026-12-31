@@ -26,7 +26,8 @@ describe('CreateFixedDepositAccountComponent', () => {
   function createComponent(
     accountChart: any,
     charges: any[] = [],
-    dateFormat = 'dd MMMM yyyy'
+    dateFormat = 'dd MMMM yyyy',
+    owner: { clientId?: number; groupId?: number } = { clientId: 11 }
   ): CreateFixedDepositAccountComponent {
     TestBed.resetTestingModule();
     fixedDepositsService = {
@@ -38,7 +39,7 @@ describe('CreateFixedDepositAccountComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({ fixedDepositsAccountTemplate: { clientId: 11 } })
+            data: of({ fixedDepositsAccountTemplate: owner })
           }
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
@@ -227,5 +228,34 @@ describe('CreateFixedDepositAccountComponent', () => {
     expect(submittedCharge(0).feeOnMonthDay).toBeUndefined();
     expect(submittedCharge(1).feeOnMonthDay).toBe('');
     expect(submittedCharge(2).feeOnMonthDay).toBeNull();
+  });
+
+  it('is not ready to preview until the selected product is loaded', () => {
+    const component = createComponent({ id: 99 });
+    component.fixedDepositsAccountDetailsStep = {
+      fixedDepositAccountDetailsForm: { valid: true, value: { productId: 22 } }
+    } as any;
+    component.fixedDepositAccountTermsStep = { fixedDepositAccountTermsForm: { valid: true } } as any;
+    component.fixedDepositAccountSettingsStep = { fixedDepositAccountSettingsForm: { valid: true } } as any;
+
+    component.setTemplate({ depositProductId: 21 });
+    expect(component.fixedDepositAccountFormValid).toBe(false);
+
+    component.setTemplate({ depositProductId: 22 });
+    expect(component.fixedDepositAccountFormValid).toBe(true);
+  });
+
+  it('creates the account for the client', () => {
+    createComponent({ id: 99 }).submit();
+
+    expect(submittedPayload().clientId).toBe(11);
+    expect(submittedPayload()).not.toHaveProperty('groupId');
+  });
+
+  it('creates the account for the group', () => {
+    createComponent({ id: 99 }, [], undefined, { groupId: 13 }).submit();
+
+    expect(submittedPayload().groupId).toBe(13);
+    expect(submittedPayload()).not.toHaveProperty('clientId');
   });
 });

@@ -24,6 +24,11 @@ table {
 
     .incentives {
       overflow: hidden;
+
+      // The card is a column by default, so the table was pushed out of view
+      mat-card {
+        flex-direction: row;
+      }
     }
 
     .mat-card {

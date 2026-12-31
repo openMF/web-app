@@ -16,6 +16,7 @@ import { AccountingService } from '../../accounting.service';
 import { GLAccount } from 'app/shared/models/general.model';
 import { GlAccountSelectorComponent } from '../../../shared/accounting/gl-account-selector/gl-account-selector.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit financial activity mapping component.
@@ -31,6 +32,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditFinancialActivityMappingComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuider = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
@@ -99,20 +101,26 @@ export class EditFinancialActivityMappingComponent implements OnInit {
    */
   setGLAccountData() {
     this.financialActivityMappingForm.get('financialActivityId').valueChanges.subscribe((financialActivityId) => {
+      // Fineract leaves out the list of an account type that has no enabled accounts.
       switch (financialActivityId) {
         case 100:
         case 101:
         case 102:
         case 103:
-          this.glAccountData = this.glAccountOptions.assetAccountOptions;
+          this.glAccountData = this.glAccountOptions.assetAccountOptions ?? [];
           break;
         case 200:
         case 201:
-          this.glAccountData = this.glAccountOptions.liabilityAccountOptions;
+          this.glAccountData = this.glAccountOptions.liabilityAccountOptions ?? [];
           break;
         case 300:
-          this.glAccountData = this.glAccountOptions.equityAccountOptions;
+          this.glAccountData = this.glAccountOptions.equityAccountOptions ?? [];
           break;
+      }
+      // An account of the old type is not in the new list. The selector can't show it, and Fineract refuses it.
+      const glAccountId = this.financialActivityMappingForm.get('glAccountId');
+      if (!this.glAccountData.some((glAccount) => glAccount.id === glAccountId.value)) {
+        glAccountId.reset();
       }
     });
   }
@@ -125,6 +133,9 @@ export class EditFinancialActivityMappingComponent implements OnInit {
     this.accountingService
       .updateFinancialActivityAccount(this.financialActivityAccountId, this.financialActivityMappingForm.value)
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

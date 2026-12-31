@@ -30,6 +30,7 @@ import { AccountingService } from '../accounting.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Provisioning entries component.
@@ -59,6 +60,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProvisioningEntriesComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -107,7 +109,34 @@ export class ProvisioningEntriesComponent implements OnInit {
   setProvisioningEntries() {
     this.dataSource = new MatTableDataSource(this.provisioningEntryData);
     this.dataSource.paginator = this.paginator;
+    const defaultSortingDataAccessor = this.dataSource.sortingDataAccessor;
+    this.dataSource.sortingDataAccessor = (provisioningEntry: any, property: string) =>
+      property === 'createdDate'
+        ? this.toSortableDate(provisioningEntry.createdDate)
+        : defaultSortingDataAccessor(provisioningEntry, property);
     this.dataSource.sort = this.sort;
+  }
+
+  /**
+   * Turns a date into a timestamp, so the table sorts it in date order.
+   * The API sends the created date as [year, month, day], which would otherwise be compared as text.
+   * @param {any} date Date to convert.
+   * @returns {number} Timestamp, or 0 when there is no valid date.
+   */
+  private toSortableDate(date: any): number {
+    if (!date) {
+      return 0;
+    }
+    if (Array.isArray(date)) {
+      const [
+        year,
+        month,
+        day
+      ] = date;
+      return new Date(year, (month ?? 1) - 1, day ?? 1).getTime();
+    }
+    const timestamp = new Date(date).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
   }
 
   /**
@@ -125,6 +154,9 @@ export class ProvisioningEntriesComponent implements OnInit {
    */
   recreateProvisioning($event: Event, provisioningEntryId: string) {
     this.accountingService.recreateProvisioningEntries(provisioningEntryId).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response)) {
+        return;
+      }
       this.router.navigate(
         [
           'view',

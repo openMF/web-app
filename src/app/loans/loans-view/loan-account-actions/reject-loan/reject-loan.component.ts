@@ -62,7 +62,7 @@ export class RejectLoanComponent extends LoanAccountActionsBaseComponent impleme
   setRejectLoanForm() {
     this.rejectLoanForm = this.formBuilder.group({
       rejectedOnDate: [
-        new Date(),
+        this.settingsService.businessDate,
         Validators.required
       ],
       note: ['']
@@ -88,13 +88,13 @@ export class RejectLoanComponent extends LoanAccountActionsBaseComponent impleme
     const loanCommand: string = 'reject';
     if (this.isLoanProduct) {
       this.loanService.loanActionButtons(this.loanId, loanCommand, data).subscribe((response: any) => {
-        this.gotoLoanDefaultView();
+        this.gotoLoanDefaultView(response);
       });
     } else if (this.isWorkingCapital) {
       this.loanService
         .applyWorkingCapitalLoanAccountCommand(this.loanId, loanCommand, data)
         .subscribe((response: any) => {
-          this.gotoLoanDefaultView();
+          this.gotoLoanDefaultView(response);
         });
     }
   }

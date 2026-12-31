@@ -78,4 +78,68 @@ describe('Savings EditTransactionComponent', () => {
 
     expect(component.editTransactionForm.controls.paymentTypeId.value).toBe('');
   });
+
+  it('keeps the saved receipt number when only the amount is changed', () => {
+    const component = createComponent({
+      ...depositTemplate,
+      paymentDetailData: { id: 3, paymentType: { id: 4, name: 'Cash' }, receiptNumber: 'R-1' }
+    });
+    const savingsService = TestBed.inject(SavingsService);
+
+    expect(component.showPaymentDetails).toBe(true);
+    component.editTransactionForm.controls.transactionAmount.setValue(450);
+    component.submit();
+
+    expect(savingsService.executeSavingsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '1',
+      'modify',
+      expect.objectContaining({ transactionAmount: 450, paymentTypeId: 4, receiptNumber: 'R-1', checkNumber: '' }),
+      1
+    );
+  });
+
+  it('sends a typed amount as a number, so 60.5 in German is not saved as 605', () => {
+    const component = createComponent();
+    TestBed.inject(SettingsService).language.code = 'de';
+    const savingsService = TestBed.inject(SavingsService);
+
+    // The amount input gives the typed text, and it takes only a dot for the cents.
+    component.editTransactionForm.controls.transactionAmount.setValue('60.5');
+    component.submit();
+
+    expect(savingsService.executeSavingsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '1',
+      'modify',
+      expect.objectContaining({ transactionAmount: 60.5, locale: 'de' }),
+      1
+    );
+  });
+
+  it('keeps the saved receipt number when the payment details are hidden and shown again', () => {
+    const component = createComponent({
+      ...depositTemplate,
+      paymentDetailData: { id: 3, paymentType: { id: 4, name: 'Cash' }, receiptNumber: 'R-1' }
+    });
+    const savingsService = TestBed.inject(SavingsService);
+
+    component.addPaymentDetails();
+    expect(component.showPaymentDetails).toBe(false);
+    component.submit();
+    expect(savingsService.executeSavingsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '1',
+      'modify',
+      expect.objectContaining({ receiptNumber: 'R-1' }),
+      1
+    );
+
+    component.addPaymentDetails();
+    expect(component.editTransactionForm.controls['receiptNumber'].value).toBe('R-1');
+  });
+
+  it('does not open the payment details when the transaction has none', () => {
+    const component = createComponent();
+
+    expect(component.showPaymentDetails).toBe(false);
+    expect(component.editTransactionForm.controls['receiptNumber']).toBeUndefined();
+  });
 });

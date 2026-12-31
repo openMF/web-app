@@ -32,6 +32,8 @@ import { Decimal } from '../investment-product.models';
 import { InvestmentAccountState } from './investment-account.state';
 import { CursorFeed } from './investment-cursor-feed';
 import { transactionState } from './investment-interest-history.component';
+import { ReconciliationReport } from './investment-servicing.models';
+import { servicingRead } from './investment-servicing-read';
 import { NativeTransaction, NativeTransfer } from './investment-management.models';
 import {
   ServicingCodePipe,
@@ -137,12 +139,14 @@ export class InvestmentTransactionsComponent {
   readonly state = inject(InvestmentAccountState);
   readonly canReadInterest = this.state.can('interestAudit');
   readonly canReadSettlement = this.state.can('settlementAudit');
+  readonly reconciliation = servicingRead<ReconciliationReport>();
   readonly columns = [
     'date',
     'category',
     'reference',
     'amount',
-    'state'
+    'state',
+    'reconciliation'
   ];
   readonly categories: LedgerCategory[] = [
     'INTEREST_POSTING',
@@ -189,10 +193,15 @@ export class InvestmentTransactionsComponent {
     ...this.transfers.rows().map((row) => transferRow(row, 'MATURITY_TRANSFER'))
   ]);
   readonly filtered = computed(() => {
-    const { search, category, state } = this.filterValue();
+    const { search, category, state, from, through } = this.filterValue();
     const query = (search ?? '').trim().toLowerCase();
     const rows = this.rows().filter(
-      (row) => (!category || row.category === category) && (!state || row.state === state) && (!query || [
+      (row) =>
+        (!from || row.date >= from) &&
+        (!through || row.date <= through) &&
+        (!category || row.category === category) &&
+        (!state || row.state === state) &&
+        (!query || [
             row.date,
             row.amount,
             String(row.reference),
@@ -212,7 +221,7 @@ export class InvestmentTransactionsComponent {
 
   constructor() {
     const fb = inject(FormBuilder);
-    this.filters = fb.nonNullable.group({ search: '', category: '', state: '' });
+    this.filters = fb.nonNullable.group({ search: '', category: '', state: '', from: '', through: '' });
     this.filterValue = toSignal(this.filters.valueChanges.pipe(map(() => this.filters.getRawValue())), {
       initialValue: this.filters.getRawValue()
     });
@@ -228,9 +237,28 @@ export class InvestmentTransactionsComponent {
           this.payouts.reload();
         }
         if (this.canReadSettlement) this.transfers.reload();
+        if (this.canReadInterest || this.canReadSettlement) {
+          this.reconciliation.load(this.state.can('financialReconciliation'), () =>
+            this.state.inScope(this.state.api.financialReconciliation(id))
+          );
+        }
       });
     });
     inject(DestroyRef).onDestroy(() => this.feeds.forEach((feed) => feed.cancel()));
+  }
+
+  reconciliationStatus(row: LedgerRow): string {
+    const report = this.reconciliation.result().value;
+    if (!report) return 'UNVERIFIED';
+    const issues = report.discrepancies.some((finding) =>
+      finding.nativeReferences.some((ref) =>
+        row.legs
+          ? (ref.type === 'TRANSFER' && ref.id === row.reference) ||
+            (ref.type === 'SAVINGS_TRANSACTION' && (ref.id === row.legs.source || ref.id === row.legs.destination))
+          : ref.type === 'SAVINGS_TRANSACTION' && ref.id === row.reference
+      )
+    );
+    return issues ? 'OPEN' : report.complete ? 'NO_MATCHING_FINDING' : 'UNVERIFIED';
   }
 
   loadMore(): void {

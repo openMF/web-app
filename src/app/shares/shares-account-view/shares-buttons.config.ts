@@ -19,6 +19,13 @@ export class SharesButtonsConfiguration {
     taskPermissionName: string;
   }[];
 
+  /**
+   * Permissions of the options, so the More menu can be hidden when the user has none of them.
+   * It is a stored array and not a getter, because a new array on every check would make the
+   * directive rebuild the menu entry.
+   */
+  optionPermissions: string[] = [];
+
   constructor(status: string) {
     this.setOptions(status);
     this.setButtons(status);
@@ -39,22 +46,22 @@ export class SharesButtonsConfiguration {
           {
             name: 'Apply Additional Shares',
             icon: 'arrow-right',
-            taskPermissionName: 'APPLYADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'APPLYADDITIONALSHARES_SHAREACCOUNT'
           },
           {
             name: 'Approve Additional Shares',
             icon: 'arrow-right',
-            taskPermissionName: 'APPROVEADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'APPROVEADDITIONALSHARES_SHAREACCOUNT'
           },
           {
             name: 'Reject Additional Shares',
             icon: 'arrow-left',
-            taskPermissionName: 'REJECTADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'REJECTADDITIONALSHARES_SHAREACCOUNT'
           },
           {
             name: 'Redeem Shares',
             icon: 'arrow-left',
-            taskPermissionName: 'WITHDRAW_SAVINGSACCOUNT'
+            taskPermissionName: 'REDEEMSHARES_SHAREACCOUNT'
           }
         ];
         break;
@@ -77,7 +84,7 @@ export class SharesButtonsConfiguration {
           {
             name: 'Undo Approval',
             icon: 'undo',
-            taskPermissionName: 'APPROVALUNDO_SHAREACCOUNT'
+            taskPermissionName: 'UNDOAPPROVAL_SHAREACCOUNT'
           },
           {
             name: 'Activate',
@@ -113,10 +120,15 @@ export class SharesButtonsConfiguration {
       default:
         this.optionArray = [];
     }
+    this.optionPermissions = this.optionArray.map((option) => option.taskPermissionName);
   }
 
   addOption(option: { name: string; taskPermissionName: string }) {
     this.optionArray.push(option);
+    this.optionPermissions = [
+      ...this.optionPermissions,
+      option.taskPermissionName
+    ];
   }
 
   removeButton(name: string) {

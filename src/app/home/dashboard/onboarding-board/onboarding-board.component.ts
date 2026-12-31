@@ -19,6 +19,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { OperationsDashboardComponent } from '../operations-dashboard/operations-dashboard.component';
 import { OnboardingTasksComponent } from './onboarding-tasks/onboarding-tasks.component';
 import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -38,6 +39,7 @@ import {
   PipelineStage,
   agingBand,
   attentionRows,
+  maskClientName,
   uniqueEnrollmentRows,
   validEnrollmentId
 } from './onboarding-pipeline.model';
@@ -54,6 +56,7 @@ import {
     MatProgressSpinner,
     MatTableModule,
     MatExpansionModule,
+    OperationsDashboardComponent,
     OnboardingTasksComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -227,6 +230,10 @@ export class OnboardingBoardComponent implements OnInit, DoCheck {
     this.reload.next();
   }
 
+  get canReadPendingAccounts(): boolean {
+    return this.hasPermission('READ_CLIENT') || this.hasPermission('READ_SAVINGSACCOUNT');
+  }
+
   get taskScope(): string {
     return this.scope;
   }
@@ -235,6 +242,11 @@ export class OnboardingBoardComponent implements OnInit, DoCheck {
     if (!this.pipelineEnabled || this.pipelineOpened) return;
     this.pipelineOpened = true;
     this.refresh();
+  }
+
+  closePipeline(): void {
+    this.pipelineOpened = false;
+    this.reload.next();
   }
 
   refresh(): void {
@@ -271,7 +283,7 @@ export class OnboardingBoardComponent implements OnInit, DoCheck {
   }
 
   clientRoute(row: EnrollmentRow, notes = false): (string | number)[] | null {
-    if (this.scope !== this.currentScope() || !this.hasPermission('READ_CLIENT')) return null;
+    if (this.scope !== this.currentScope() || !this.readAllowed()) return null;
     if (notes && (!this.hasPermission('READ_CLIENTNOTE') || !this.hasPermission('CREATE_CLIENTNOTE'))) return null;
     return [
       '/clients',
@@ -287,11 +299,7 @@ export class OnboardingBoardComponent implements OnInit, DoCheck {
   /** Client name as shown on the board, masked when client data must be hidden (as in the clients list). */
   displayedName(row: EnrollmentRow): string {
     const name = row?.clientName ?? '';
-    if (!this.hideClientData) return name;
-    return name
-      .split(' ')
-      .map((part) => (part.length > 1 ? part[0] + '*'.repeat(part.length - 1) : part))
-      .join(' ');
+    return this.hideClientData ? maskClientName(name) : name;
   }
 
   hasPermission(permission: string): boolean {

@@ -14,6 +14,9 @@
     @if (pending) {
       <p role="status">{{ 'eod.loading' | translate }}</p>
     }
+    @if (awaitingAuthorization) {
+      <p class="awaiting-authorization" role="status">{{ 'eod.awaitingAuthorization' | translate }}</p>
+    }
     @if (!result) {
       <header class="form-header">
         <h2>{{ 'eod.finalClosing' | translate }}</h2>

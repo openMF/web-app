@@ -63,6 +63,8 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
   currency: Currency | null = null;
   contractTermination: boolean;
   maturityDate: Date | null = null;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -110,7 +112,7 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
     } else {
       this.prepayLoanForm = this.formBuilder.group({
         transactionDate: [
-          new Date(),
+          this.settingsService.businessDate,
           Validators.required
         ],
         transactionAmount: [
@@ -212,6 +214,12 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
    * Submits the prepay loan form
    */
   submitRepayment() {
+    if (this.prepayLoanForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const prepayLoanFormData = this.prepayLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -225,17 +233,36 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
       locale
     };
     data['transactionAmount'] = data['transactionAmount'] * 1;
-    this.loanService.submitLoanActionButton(this.loanId, data, 'repayment').subscribe((response: any) => {
-      this.router.navigate(['../../general'], {
-        queryParams: {
-          productType: this.loanProductService.productType.value
+    this.loanService
+      .submitLoanActionButton(this.loanId, data, 'repayment')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
+          this.router.navigate(['../../general'], {
+            queryParams: {
+              productType: this.loanProductService.productType.value
+            },
+            relativeTo: this.route
+          });
         },
-        relativeTo: this.route
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
       });
-    });
   }
 
   submitContractTermination() {
+    if (this.prepayLoanForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const contractTerminationFormData = this.prepayLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -248,12 +275,27 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
       dateFormat,
       locale
     };
-    this.loanService.loanActionButtons(this.loanId, 'contractTermination', data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
-    });
+    this.loanService
+      .loanActionButtons(this.loanId, 'contractTermination', data)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.gotoLoanDefaultView(response);
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   submit() {
+    if (this.prepayLoanForm.invalid || this.isSubmitting) {
+      return;
+    }
     if (this.contractTermination) {
       this.submitContractTermination();
     } else {

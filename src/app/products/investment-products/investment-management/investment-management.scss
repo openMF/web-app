@@ -209,3 +209,43 @@
     font-size: 16px;
   }
 }
+
+.servicing-facts {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fractional tracks keep facts responsive. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  gap: 8px 24px;
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface-alt);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 14px;
+  }
+
+  dd {
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+table.servicing-table:not(.mat-mdc-table) {
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--ds-border);
+    white-space: normal;
+    text-align: start;
+  }
+}
+
+.figure-note {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 12px;
+}

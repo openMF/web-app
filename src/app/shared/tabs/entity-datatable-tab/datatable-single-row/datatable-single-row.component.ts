@@ -20,7 +20,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { Datatables } from 'app/core/utils/datatables';
 import { Dates } from 'app/core/utils/dates';
-import { SettingsService } from 'app/settings/settings.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
@@ -65,7 +64,6 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
   private changeDetectorRef = inject(ChangeDetectorRef);
   private dateUtils = inject(Dates);
   private dialog = inject(MatDialog);
-  private settingsService = inject(SettingsService);
   public datatables = inject(Datatables);
   private systemService = inject(SystemService);
   private usersService = inject(UsersService);
@@ -162,7 +160,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
 
   add() {
     let dataTableEntryObject: any = {
-      locale: this.settingsService.language.code
+      locale: Datatables.LOCALE
     };
     const dateTransformColumns: string[] = [];
     const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
@@ -216,7 +214,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
 
   edit() {
     let dataTableEntryObject: any = {
-      locale: this.settingsService.language.code
+      locale: Datatables.LOCALE
     };
     const dateTransformColumns: string[] = [];
     const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
@@ -232,7 +230,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
           : '';
       } else if (formfield.controlType === 'datetimepicker') {
         formfield.value = this.dataObject.data[0].row[columns[index].idx]
-          ? this.dateUtils.parseDatetime(this.dataObject.data[0].row[columns[index].idx])
+          ? this.dateUtils.toDatetimeInputValue(this.dataObject.data[0].row[columns[index].idx])
           : '';
       } else if (
         formfield.controlType === 'textarea' &&

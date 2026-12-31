@@ -123,6 +123,22 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="allowPartialTransfer">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Allow partial transfer' | translate }}</th>
+        <td mat-cell *matCellDef="let instruction">{{ !!instruction.allowPartialTransfer | yesNo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastRunDate">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Last Run Date' | translate }}</th>
+        <td mat-cell *matCellDef="let instruction">
+          @if (instruction.lastRunDate) {
+            {{ instruction.lastRunDate | dateFormat }}
+          } @else {
+            {{ 'labels.catalogs.No successful run yet' | translate }}
+          }
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
         <td mat-cell *matCellDef="let instruction">
@@ -174,6 +190,13 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
 
-    <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    <mat-paginator
+      [length]="totalRecords"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="changePage($event)"
+      showFirstLastButtons
+    ></mat-paginator>
   </div>
 </mat-card>

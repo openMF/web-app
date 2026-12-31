@@ -53,7 +53,7 @@
         <button type="button" mat-raised-button [routerLink]="['../../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!applySharesForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!applySharesForm.valid || isSubmitting">
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>

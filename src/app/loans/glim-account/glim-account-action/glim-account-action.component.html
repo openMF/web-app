@@ -1,0 +1,138 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="glim-action">
+  <h3 class="mat-h3">{{ config().title | translate }}</h3>
+
+  @if (isLoadingDues() || isSubmitting()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="fields">
+    @if (config().date; as date) {
+      <mat-form-field (click)="datePicker.open()">
+        <mat-label>{{ date.label | translate }}</mat-label>
+        <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="datePicker" required formControlName="date" />
+        <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        @if (form.controls.date.hasError('required')) {
+          <mat-error>
+            {{ date.label | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (isApproval) {
+      <mat-form-field (click)="expectedDatePicker.open()">
+        <mat-label>{{ 'labels.inputs.Expected Disbursement Date' | translate }}</mat-label>
+        <input
+          matInput
+          [min]="form.controls.date.value"
+          [matDatepicker]="expectedDatePicker"
+          required
+          formControlName="expectedDisbursementDate"
+        />
+        <mat-datepicker-toggle matSuffix [for]="expectedDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #expectedDatePicker></mat-datepicker>
+        @if (form.controls.expectedDisbursementDate.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Expected Disbursement Date' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (config().paymentType) {
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
+        <mat-select formControlName="paymentTypeId">
+          <mat-option></mat-option>
+          @for (paymentType of paymentTypes(); track paymentType.id) {
+            <mat-option [value]="paymentType.id">{{ paymentType.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field>
+      <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
+      <input matInput formControlName="note" />
+    </mat-form-field>
+  </div>
+
+  @if (config().amount; as amountLabel) {
+    <div class="amounts-container">
+      <table class="amounts" formArrayName="amounts">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'labels.inputs.Client Name' | translate }}</th>
+            <th scope="col">{{ 'labels.inputs.Loan Account Number' | translate }}</th>
+            <th scope="col" class="amount">
+              {{ (isApproval ? 'labels.inputs.Principal' : 'labels.inputs.Loan Balance') | translate }}
+            </th>
+            <th scope="col" class="amount">{{ amountLabel | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members(); track member.loanId; let index = $index) {
+            <tr>
+              <td>{{ member.clientName }}</td>
+              <td>{{ member.accountNo }}</td>
+              <td class="amount">{{ (isApproval ? member.principal : member.loanBalance) | formatNumber }}</td>
+              <td class="amount">
+                <mat-form-field class="amount-field" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    type="number"
+                    step="any"
+                    min="0"
+                    [formControlName]="index"
+                    [attr.aria-label]="(amountLabel | translate) + ' ' + member.clientName"
+                  />
+                  @if (form.controls.amounts.at(index).hasError('required')) {
+                    <mat-error>
+                      {{ amountLabel | translate }} {{ 'labels.commons.is' | translate }}
+                      <strong>{{ 'labels.commons.required' | translate }}</strong>
+                    </mat-error>
+                  } @else if (form.controls.amounts.at(index).getError('maxDecimals'); as maxDecimals) {
+                    <mat-error>{{ 'errors.validation.maxDecimals' | translate: maxDecimals }}</mat-error>
+                  } @else if (form.controls.amounts.at(index).hasError('min')) {
+                    <mat-error>
+                      {{ amountLabel | translate }} {{ 'labels.commons.must be' | translate }}
+                      {{ isApproval ? '>' : '≥' }} 0
+                    </mat-error>
+                  }
+                </mat-form-field>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">{{ 'labels.inputs.Total' | translate }}</th>
+            <td class="amount">
+              <strong>{{ account().currency?.code }} {{ total | formatNumber }}</strong>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  }
+
+  <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+    <button type="button" mat-raised-button [disabled]="isSubmitting()" (click)="cancelled.emit()">
+      {{ 'labels.buttons.Cancel' | translate }}
+    </button>
+    <button type="submit" mat-raised-button color="primary" [disabled]="!canSubmit">
+      {{ 'labels.buttons.Confirm' | translate }}
+    </button>
+  </mat-card-actions>
+</form>

@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnChanges,
   Input,
@@ -61,6 +62,7 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Run Report Parameters Data */
   @Input() paramData: any;
@@ -183,6 +185,7 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
         const optionId = this.paramValue[param.variable].toString();
         const option = options.find((entry) => entry.id === optionId);
         this.ReportForm.get(param.name).patchValue({ id: optionId, name: option.name });
+        this.cdr.markForCheck();
       });
   }
 

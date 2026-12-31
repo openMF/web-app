@@ -8,7 +8,7 @@
 
 /** Angular Imports */
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgClass } from '@angular/common';
 import {
   MatTable,
@@ -24,10 +24,37 @@ import {
 } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../../pipes/status-label.pipe';
 import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { GroupsService } from '../../groups.service';
+
+/** The fields of a group's client member that a JLG loan application needs. */
+export interface JlgLoanMember {
+  /** Client id of the member. */
+  id: number;
+  /** Whether the client is active. */
+  active: boolean;
+}
+
+/** One table of deposit accounts on the page. */
+export interface DepositAccountsTable {
+  /** Deposit type of the accounts, as the server names it. */
+  depositType: string;
+  /** Name the accounts filter has for the deposit type. */
+  accountsFilter: string;
+  heading: string;
+  productHeading: string;
+  /** Path of the deposit accounts under the group. */
+  path: string;
+  /** End of the permission names of the actions, e.g. APPROVE_FIXEDDEPOSITACCOUNT. */
+  permissionEntity: string;
+  /** Whether staff can make deposits into an active account. */
+  takesDeposits: boolean;
+  /** Whether the closed accounts are shown and not the open ones. */
+  showClosed: boolean;
+}
 
 /**
  * Groups View General Tab Component.
@@ -51,6 +78,7 @@ import { GroupsService } from '../../groups.service';
     MatRowDef,
     MatRow,
     StatusLookupPipe,
+    StatusLabelPipe,
     AccountsFilterPipe,
     DateFormatPipe
   ],
@@ -58,6 +86,7 @@ import { GroupsService } from '../../groups.service';
 })
 export class GeneralTabComponent {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private groupsService = inject(GroupsService);
 
   /** Group's all accounts data */
@@ -76,6 +105,43 @@ export class GeneralTabComponent {
   groupViewData: any;
   /** Group's Client Members */
   groupClientMembers: any;
+  /** Fixed and recurring deposits, which have their own account pages. */
+  depositTables: DepositAccountsTable[] = [
+    {
+      depositType: 'Fixed Deposit',
+      accountsFilter: 'isFixed',
+      heading: 'labels.heading.Fixed Deposit Accounts',
+      productHeading: 'labels.inputs.Fixed Deposit',
+      path: 'fixed-deposits-accounts',
+      permissionEntity: 'FIXEDDEPOSITACCOUNT',
+      takesDeposits: false,
+      showClosed: false
+    },
+    {
+      depositType: 'Recurring Deposit',
+      accountsFilter: 'isRecurring',
+      heading: 'labels.heading.Recurring Deposit Accounts',
+      productHeading: 'labels.inputs.Recurring Deposit',
+      path: 'recurring-deposits-accounts',
+      permissionEntity: 'RECURRINGDEPOSITACCOUNT',
+      takesDeposits: true,
+      showClosed: false
+    }
+  ];
+  /** Columns to be displayed for open deposit accounts tables */
+  openDepositsColumns: string[] = [
+    'Account No',
+    'Deposit Account',
+    'Last Active',
+    'Balance',
+    'Actions'
+  ];
+  /** Columns to be displayed for closed deposit accounts tables */
+  closedDepositsColumns: string[] = [
+    'Account No',
+    'Deposit Account',
+    'Closed Date'
+  ];
   /** Columns to be Displayed for client members table */
   clientMemberColumns: string[] = [
     'Name',
@@ -195,10 +261,42 @@ export class GeneralTabComponent {
   }
 
   /**
+   * Whether the group has an account of the deposit type. The server sends savings and deposits in one list.
+   * @param depositType Deposit type, as the server names it
+   */
+  hasAccounts(depositType: string): boolean {
+    return !!this.savingAccounts?.some((account: any) => account.depositType?.value === depositType);
+  }
+
+  /**
    * Stops the propagation to view pages.
    * @param $event Mouse Event
    */
   routeEdit($event: MouseEvent) {
     $event.stopPropagation();
+  }
+
+  /**
+   * Whether a JLG loan application can be started for the member: Fineract needs an active group and an active client.
+   * @param member Group client member
+   */
+  canApplyForJlgLoan(member: JlgLoanMember): boolean {
+    return !!this.groupViewData?.active && !!member?.active;
+  }
+
+  /**
+   * Opens the loan application for a JLG loan to one member of the group.
+   * @param member Group client member
+   * @param $event Mouse Event
+   */
+  applyForJlgLoan(member: JlgLoanMember, $event: MouseEvent) {
+    $event.stopPropagation();
+    this.router.navigate(
+      [
+        '../loans-accounts',
+        'create'
+      ],
+      { relativeTo: this.route, queryParams: { clientId: member.id } }
+    );
   }
 }

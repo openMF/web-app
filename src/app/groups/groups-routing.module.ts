@@ -63,6 +63,9 @@ const routes: Routes = [
           resolve: {
             groupViewData: GroupViewResolver
           },
+          // The group id does not change while moving around inside the group, so the resolver is
+          // told to run again. Without this the page keeps showing the data from before an action.
+          runGuardsAndResolvers: 'always',
           children: [
             {
               path: '',
@@ -156,6 +159,18 @@ const routes: Routes = [
             {
               path: 'savings-accounts',
               loadChildren: () => import('../savings/savings.module').then((m) => m.SavingsModule)
+            },
+            {
+              path: 'fixed-deposits-accounts',
+              loadChildren: () =>
+                import('../deposits/fixed-deposits/fixed-deposits.module').then((m) => m.FixedDepositsModule)
+            },
+            {
+              path: 'recurring-deposits-accounts',
+              loadChildren: () =>
+                import('../deposits/recurring-deposits/recurring-deposits.module').then(
+                  (m) => m.RecurringDepositsModule
+                )
             }
           ]
         }

@@ -6,59 +6,258 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateCode>
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CODE'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Code' | translate }}
-    </button>
-  </div>
-</div>
+<div class="codes">
+  <!-- Summary -->
+  <section class="codes-summary">
+    <span class="codes-summary-icon" aria-hidden="true">
+      <fa-icon icon="list-ul"></fa-icon>
+    </span>
+    <div class="codes-summary-text">
+      <h2 class="codes-summary-title">{{ 'labels.heading.Manage Codes' | translate }}</h2>
+      <p class="codes-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ codes().length }}</strong>
+      </p>
+    </div>
+    <div #buttonCreateCode>
+      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CODE'">
+        <fa-icon icon="plus" class="codes-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create Code' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <!-- What the codes are used for, also a filter -->
+  <mat-chip-listbox
+    class="codes-chips codes-categories"
+    [formControl]="categoryControl"
+    [attr.aria-label]="'labels.inputs.Category' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    <mat-chip-option [value]="all">
+      {{ 'labels.text.All' | translate }}
+      <span class="codes-chip-count">{{ categoryCounts().get(all) }}</span>
+    </mat-chip-option>
+    @for (category of categories(); track category) {
+      <mat-chip-option [value]="category">
+        <fa-icon [icon]="categoryIcons[category]" class="codes-icon-start"></fa-icon>
+        {{ categoryLabels[category] | translate }}
+        <span class="codes-chip-count">{{ categoryCounts().get(category) ?? 0 }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-  <div #tableCodes class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Code Name' | translate }}</th>
-        <td mat-cell *matCellDef="let code">{{ code.name }}</td>
-      </ng-container>
+  <div class="codes-body">
+    <div #tableCodes class="codes-card mat-elevation-z2">
+      <!-- Search and type -->
+      <div class="codes-toolbar">
+        <div #filter class="codes-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="codes-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-      <ng-container matColumnDef="systemDefined">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.System Defined' | translate }}</th>
-        <td mat-cell *matCellDef="let code">
-          @if (code.systemDefined) {
-            <fa-icon
-              icon="check-circle"
-              size="lg"
-              class="system-defined"
-              matTooltip="{{ 'tooltips.Yes' | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
+        <mat-chip-listbox
+          class="codes-chips codes-chips-small codes-filters"
+          [formControl]="typeControl"
+          [attr.aria-label]="'labels.inputs.Type' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (type of types; track type) {
+            <mat-chip-option [value]="type">
+              {{ typeLabels[type] | translate }}
+              <span class="codes-chip-count">{{ typeCounts().get(type) ?? 0 }}</span>
+            </mat-chip-option>
           }
-          @if (!code.systemDefined) {
-            <fa-icon
-              icon="times-circle"
-              size="lg"
-              class="not-system-defined"
-              matTooltip="{{ 'tooltips.No' | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
+        </mat-chip-listbox>
+      </div>
+
+      <div class="codes-table-wrapper">
+        <table mat-table class="codes-table" [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Code Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="codes-name-cell">
+              <span class="codes-name">{{ row.name }}</span>
+              @if (row.name !== row.code.name) {
+                <span class="codes-secondary">{{ row.code.name }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Category' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="codes-with-icon">
+                <fa-icon [icon]="categoryIcons[row.category]"></fa-icon>
+                {{ row.categoryName }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="systemDefined">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Type' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="codes-badge" [class.codes-badge-custom]="!row.code.systemDefined">
+                {{ typeLabels[row.type] | translate }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="codes-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="codes-actions-cell">
+              @if (!row.code.systemDefined) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  *mifosxHasPermission="'UPDATE_CODE'"
+                  [routerLink]="[row.code.id, 'edit']"
+                  (click)="$event.stopPropagation()"
+                  (keydown.enter)="$event.stopPropagation()"
+                  [matTooltip]="'labels.buttons.Edit' | translate"
+                  [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.name"
+                >
+                  <fa-icon icon="edit"></fa-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="codes-row"
+            [class.codes-row-selected]="row.code.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.code.id === selectedId()"
+            (click)="toggleDetails(row.code)"
+            (keydown.enter)="toggleDetails(row.code)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="codes-message">
+                <fa-icon icon="search" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="25" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Values of the selected code -->
+    @if (selectedRow(); as row) {
+      <aside class="codes-detail mat-elevation-z2" [attr.aria-label]="row.name">
+        <header class="codes-detail-header">
+          <h3 class="codes-detail-title">{{ row.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <dl class="codes-detail-list">
+          <dt>{{ 'labels.inputs.Code Name' | translate }}</dt>
+          <dd>{{ row.code.name }}</dd>
+
+          <dt>{{ 'labels.inputs.Category' | translate }}</dt>
+          <dd>{{ row.categoryName }}</dd>
+
+          <dt>{{ 'labels.inputs.Type' | translate }}</dt>
+          <dd>{{ typeLabels[row.type] | translate }}</dd>
+        </dl>
+
+        <h4 class="codes-detail-subtitle">
+          {{ 'labels.permissions.entities.CODEVALUE' | translate }}
+          @if (values(); as codeValues) {
+            <span class="codes-badge">{{ codeValues.length }}</span>
           }
-        </td>
-      </ng-container>
+        </h4>
+        @if (values(); as codeValues) {
+          @if (codeValues.length) {
+            <ul
+              class="codes-values"
+              tabindex="0"
+              [attr.aria-label]="'labels.permissions.entities.CODEVALUE' | translate"
+            >
+              @for (value of codeValues; track value.id) {
+                <li>
+                  <span class="codes-value-name">{{ value.name }}</span>
+                  @if (value.mandatory) {
+                    <span class="codes-badge">{{ 'labels.inputs.Mandatory' | translate }}</span>
+                  }
+                  @if (!value.active) {
+                    <span class="codes-badge">{{ 'labels.inputs.Inactive' | translate }}</span>
+                  }
+                  @if (value.description) {
+                    <span class="codes-value-description codes-secondary">{{ value.description }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="codes-detail-message">{{ 'labels.text.No data found' | translate }}</p>
+          }
+        } @else if (valuesFailed()) {
+          <p class="codes-detail-message" role="alert">
+            {{ 'labels.text.Failed to load' | translate }}
+            <button mat-stroked-button type="button" (click)="loadValues(row.code)">
+              {{ 'labels.buttons.Retry' | translate }}
+            </button>
+          </p>
+        } @else {
+          <mat-progress-bar mode="indeterminate" class="codes-progress"></mat-progress-bar>
+        }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
-
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+        <div class="codes-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[row.code.id]">
+            <fa-icon icon="eye" class="codes-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          @if (!row.code.systemDefined) {
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              *mifosxHasPermission="'UPDATE_CODE'"
+              [routerLink]="[row.code.id, 'edit']"
+            >
+              <fa-icon icon="edit" class="codes-icon-start"></fa-icon>
+              {{ 'labels.buttons.Edit' | translate }}
+            </button>
+          }
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

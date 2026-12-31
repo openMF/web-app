@@ -333,3 +333,129 @@ test('receipt retrieval and reprint remain available without configured services
   await expect(page.getByRole('button', { name: 'Reprint Receipt' })).toBeVisible();
   await expect(page.locator('.catalog-empty')).toHaveCount(0);
 });
+
+test('WEB-1697: typed denomination quantities update the totals and the payment posts once', async ({ page }) => {
+  const mxn = {
+    ...registeredService,
+    id: 12,
+    code: '0012',
+    name: 'Synthetic Service',
+    currencyCode: 'MXN',
+    commissionValue: 0,
+    commissionVatRate: 0,
+    denominations: [
+      { identifier: 'SYN-MXN-100', value: 100, type: 'BANKNOTE' },
+      { identifier: 'SYN-MXN-50', value: 50, type: 'BANKNOTE' },
+      { identifier: 'SYN-MXN-0.5', value: 0.5, type: 'COIN' }
+    ]
+  };
+  const payments: Array<Record<string, unknown>> = [];
+  scenario.services = [mxn];
+  await page.route(
+    (url) => url.pathname.endsWith('/search'),
+    (route) => route.fulfill({ json: [{ entityId: 42, entityName: 'Grace Synthetic', entityAccountNo: 'CL-42' }] })
+  );
+  await page.route('**/v2/base-teller/service-payments/clients/42', (route) =>
+    route.fulfill({
+      json: { clientId: 42, accountNo: 'CL-42', displayName: 'Grace Synthetic', officeId: 1, officeName: 'Synthetic' }
+    })
+  );
+  await page.route('**/v2/base-teller/service-payments/quote', (route) =>
+    route.fulfill({
+      json: {
+        ...route.request().postDataJSON(),
+        payerName: 'Grace Synthetic',
+        serviceCode: '0012',
+        serviceName: 'Synthetic Service',
+        commission: 0,
+        commissionVat: 0,
+        totalToPay: 100,
+        businessDate: BUSINESS_DATE
+      }
+    })
+  );
+  await page.route('**/v2/base-teller/service-payments', (route) => {
+    payments.push(route.request().postDataJSON());
+    return route.fulfill({
+      json: {
+        transactionId: 1697,
+        receiptNumber: 'SP-SYN-1697',
+        status: 'COMPLETED',
+        businessDate: BUSINESS_DATE,
+        payerName: 'Grace Synthetic',
+        serviceName: 'Synthetic Service',
+        serviceReference: '111',
+        baseAmount: 100,
+        commission: 0,
+        commissionVat: 0,
+        totalPaid: 100,
+        amountReceived: 100,
+        change: 0,
+        currencyCode: 'MXN',
+        denominations: [{ denominationId: 'SYN-MXN-50', value: 50, quantity: 2 }]
+      }
+    });
+  });
+  scenario.permissions = TELLER;
+  await open(page);
+
+  await page.getByRole('textbox', { name: 'Client name, account number or external ID' }).fill('Grace');
+  await page.locator('.service-payment').getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('option', { name: /Grace Synthetic/ }).click();
+  await page.getByRole('combobox', { name: 'Service' }).click();
+  await page.getByRole('option', { name: 'Synthetic Service (0012)' }).click();
+  await page.getByRole('textbox', { name: 'Service Reference' }).fill('111');
+  await page.getByRole('textbox', { name: 'Amount' }).fill('100');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.locator('.authoritative-summary')).toContainText('100 MXN');
+  await page.locator('.step-actions').first().getByRole('button', { name: 'Next' }).click();
+
+  const rows = page.locator('.denomination-row');
+  const totals = page.locator('.cash-panel ~ .totals-grid');
+  const insufficient = page.getByText('Cash received cannot be less than the total to pay');
+  const next = page.locator('.step-actions').nth(1).getByRole('button', { name: 'Next' });
+  await expect(insufficient).toBeVisible();
+  await expect(next).toBeDisabled();
+
+  await rows.nth(0).getByRole('spinbutton').fill('1');
+  await expect(rows.nth(0).locator('strong').nth(1)).toHaveText('100 MXN');
+  await expect(totals).toContainText('Total Cash Received100 MXN');
+  await expect(totals).toContainText('Change to Give0 MXN');
+  await expect(insufficient).toBeHidden();
+  await expect(next).toBeEnabled();
+
+  await rows.nth(0).getByRole('spinbutton').fill('0');
+  await rows.nth(1).getByRole('spinbutton').fill('2');
+  await expect(rows.nth(0).locator('strong').nth(1)).toHaveText('0 MXN');
+  await expect(rows.nth(1).locator('strong').nth(1)).toHaveText('100 MXN');
+  await expect(totals).toContainText('Total Cash Received100 MXN');
+  await expect(next).toBeEnabled();
+
+  await rows.nth(1).getByRole('spinbutton').press('ArrowDown');
+  await expect(totals).toContainText('Total Cash Received50 MXN');
+  await expect(totals).toContainText('Change to Give-50 MXN');
+  await expect(insufficient).toBeVisible();
+  await expect(next).toBeDisabled();
+
+  await rows.nth(1).getByRole('spinbutton').press('ArrowUp');
+  await expect(totals).toContainText('Total Cash Received100 MXN');
+  await expect(next).toBeEnabled();
+  await next.click();
+
+  await expect(page.getByText('50 × 2 = 100 MXN')).toBeVisible();
+  await page.getByRole('button', { name: 'Finalize' }).click();
+  await expect(page.getByText('SP-SYN-1697')).toBeVisible();
+  expect(payments).toHaveLength(1);
+  expect(payments[0]).toMatchObject({
+    payerType: 'CLIENT',
+    clientId: 42,
+    serviceId: 12,
+    serviceReference: '111',
+    baseAmount: '100',
+    currencyCode: 'MXN',
+    businessDate: BUSINESS_DATE,
+    paymentTypeId: 3,
+    denominations: [{ denominationId: 'SYN-MXN-50', value: '50', quantity: 2 }]
+  });
+  expect(payments[0].idempotencyKey).toEqual(expect.any(String));
+});

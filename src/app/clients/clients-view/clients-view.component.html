@@ -71,7 +71,13 @@
     </ng-container>
 
     <!-- Actions menu trigger -->
-    <button accountMenu mat-icon-button [matMenuTriggerFor]="clientMenu" aria-label="Client actions" yPosition="below">
+    <button
+      accountMenu
+      mat-icon-button
+      [matMenuTriggerFor]="clientMenu"
+      [attr.aria-label]="'labels.text.Client Actions' | translate"
+      yPosition="below"
+    >
       <mat-icon matListIcon class="actions-menu">
         <fa-icon icon="bars" size="sm"></fa-icon>
       </mat-icon>
@@ -79,6 +85,9 @@
 
     <!-- Metadata tables -->
     <div accountMetadata>
+      @if (fileCompleteness.enabled) {
+        <mifosx-client-file-completeness></mifosx-client-file-completeness>
+      }
       <div class="layout-row responsive-column">
         <div class="flex-50">
           <table class="account-overview">
@@ -318,9 +327,11 @@
         ><button mat-menu-item (click)="doAction('Close')">{{ 'labels.buttons.Close' | translate }}</button></span
       >
     }
-    <button mat-menu-item (click)="doAction('Transfer Client')">
-      {{ 'labels.buttons.Transfer Client' | translate }}
-    </button>
+    @if (canTransfer()) {
+      <button mat-menu-item (click)="doAction('Transfer Client')">
+        {{ 'labels.buttons.Transfer Client' | translate }}
+      </button>
+    }
     @if (clientViewData.status.value === 'Pending') {
       <span
         ><button mat-menu-item (click)="doAction('Activate')">
@@ -358,6 +369,13 @@
       <span
         ><button mat-menu-item (click)="doAction('Undo Rejection')">
           {{ 'labels.buttons.Undo Rejection' | translate }}
+        </button></span
+      >
+    }
+    @if (clientViewData.status.value === 'Withdrawn') {
+      <span
+        ><button mat-menu-item *mifosxHasPermission="'UNDOWITHDRAWAL_CLIENT'" (click)="doAction('Undo Withdrawal')">
+          {{ 'labels.buttons.Undo Withdrawal' | translate }}
         </button></span
       >
     }
@@ -472,6 +490,35 @@
         </svg>
         {{ 'labels.inputs.Personal Data' | translate }}
       </a>
+      @if (fileCompleteness.enabled) {
+        <a
+          mat-tab-link
+          [routerLink]="['./economic-activity']"
+          routerLinkActive
+          #economicActivity="routerLinkActive"
+          [active]="economicActivity.isActive"
+          data-testid="economic-activity-tab"
+        >
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7h18v13H3zM8 7V4h8v3"></path>
+          </svg>
+          {{ 'labels.economicActivity.tab.title' | translate }}
+        </a>
+      }
+      @if (legalFigures.scope()) {
+        <a
+          mat-tab-link
+          [routerLink]="['./legal-figures']"
+          routerLinkActive
+          #figures="routerLinkActive"
+          [active]="figures.isActive"
+        >
+          {{ 'labels.legalFigures.title' | translate }}
+          @if (legalFigures.summary().value; as figureSummary) {
+            ({{ figureSummary.totalActiveFigures | number }})
+          }
+        </a>
+      }
       <a
         mat-tab-link
         [routerLink]="['./address']"
@@ -496,6 +543,18 @@
           <path d="M17 21v-2a4 4 0 0 0-3-3.87M9 21v-2a4 4 0 0 1 3-3.87M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path>
         </svg>
         {{ 'labels.inputs.Family Members' | translate }}
+      </a>
+      <a
+        mat-tab-link
+        [routerLink]="['./guarantees']"
+        routerLinkActive
+        #guarantees="routerLinkActive"
+        [active]="guarantees.isActive"
+      >
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        {{ 'labels.heading.Guarantees' | translate }}
       </a>
 
       <a

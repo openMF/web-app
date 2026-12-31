@@ -6,6 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
 :host {
   display: block;
   min-width: 0;
@@ -298,6 +306,13 @@
     margin: 16px auto 24px;
   }
 
+  .setup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
   .setup-icon {
     width: 64px;
     height: 64px;
@@ -535,6 +550,15 @@
     box-shadow: none;
     border: 1px solid var(--ds-border);
     background: var(--ds-surface);
+  }
+
+  .receipt-loaded {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .receipt-lookup .section-heading {
+    margin-top: 24px;
   }
 
   mat-panel-title {

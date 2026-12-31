@@ -113,7 +113,7 @@
               mat-raised-button
               color="primary"
               [disabled]="!reagingLoanForm.valid"
-              *mifosxHasPermission="'REAGING_LOAN'"
+              *mifosxHasPermission="'REAGE_LOAN'"
             >
               {{ 'labels.buttons.Submit' | translate }}
             </button>
@@ -122,7 +122,7 @@
               mat-raised-button
               color="accent"
               [disabled]="!reagingLoanForm.valid"
-              *mifosxHasPermission="'REAGING_LOAN'"
+              *mifosxHasPermission="'REAGE_LOAN'"
               (click)="preview()"
             >
               {{ 'labels.buttons.Preview' | translate }}

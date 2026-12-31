@@ -385,6 +385,16 @@ describe('DatatableMultiRowComponent', () => {
     expect(component.getInputName('Marital Status_cd_Estado Civil')).toBe('Marital Status');
   });
 
+  it('tells two columns with the same code apart', () => {
+    component.dataObject.columnHeaders = [
+      { columnName: 'Gender_cd_applicant' },
+      { columnName: 'Gender_cd_spouse' }
+    ];
+
+    expect(component.getInputName('Gender_cd_applicant')).toBe('applicant');
+    expect(component.getInputName('Gender_cd_spouse')).toBe('spouse');
+  });
+
   it('renders a paginator for multi row data tables', () => {
     const paginator = fixture.nativeElement.querySelector('mat-paginator');
 
@@ -734,5 +744,57 @@ describe('DatatableMultiRowComponent', () => {
     expect(getRenderedRows()[1]).toContain('Three');
     expect(getRenderedRows()[2]).toContain('One');
     expect(component.getSortValue(row(4, 'Four', 'User', 'invalid' as any), 'amount')).toBe(Number.NEGATIVE_INFINITY);
+  });
+
+  it('updates a row with locale en when the app is in German', () => {
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    matDialog.open.mockReturnValueOnce({
+      afterClosed: () => of({ data: { value: { first_name: 'Ada', last_name: 'Lovelace', amount: 10.5 } } })
+    });
+    systemService.getEntityDatatable.mockReturnValueOnce(of(createDataObject([row(7, 'Ada', 'Lovelace', 10.5)])));
+
+    component.edit(row(7, 'Ada', 'Lovelace', 0));
+
+    expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+      '99',
+      7,
+      'client_extra_data',
+      expect.objectContaining({ amount: 10.5, locale: 'en' })
+    );
+  });
+
+  it('keeps the saved date time when a multi-row record is edited', () => {
+    const visit = { row: [
+        7,
+        [
+          2025,
+          12,
+          10,
+          9,
+          30,
+          0
+        ]
+      ] };
+    setDataObject({
+      columnHeaders: [
+        { columnName: 'id', columnDisplayType: 'INTEGER' },
+        { columnName: 'visit_time', columnDisplayType: 'DATETIME', isColumnNullable: true }
+      ],
+      data: [visit]
+    });
+    // Close the dialog with the values it was opened with.
+    matDialog.open.mockImplementationOnce((_dialog: any, config: any) => {
+      const visitTime = config.data.formfields[0].value;
+      expect(visitTime).toBe('2025-12-10T09:30');
+      return { afterClosed: () => of({ data: { value: { visit_time: visitTime } } }) };
+    });
+
+    component.edit(visit);
+
+    expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith('99', 7, 'client_extra_data', {
+      visit_time: '2025-12-10 09:30',
+      dateFormat: 'yyyy-MM-dd HH:mm',
+      locale: 'en'
+    });
   });
 });

@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
@@ -26,6 +27,8 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 export class ChargeOffComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Payment Type Options */
   paymentTypes: any;
@@ -39,6 +42,8 @@ export class ChargeOffComponent extends LoanAccountActionsBaseComponent implemen
   chargeoffLoanForm: UntypedFormGroup;
 
   chargeOffReasonOptions: any = [];
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -73,6 +78,12 @@ export class ChargeOffComponent extends LoanAccountActionsBaseComponent implemen
   }
 
   submit() {
+    if (this.chargeoffLoanForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const chargeoffLoanFormData = this.chargeoffLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -90,8 +101,20 @@ export class ChargeOffComponent extends LoanAccountActionsBaseComponent implemen
       delete data.chargeOffReasonId;
     }
     const command = 'charge-off';
-    this.loanService.submitLoanActionButton(this.loanId, data, command).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
-    });
+    this.loanService
+      .submitLoanActionButton(this.loanId, data, command)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.gotoLoanDefaultView(response);
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

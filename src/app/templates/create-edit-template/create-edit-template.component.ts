@@ -24,6 +24,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 /** Custom Imports */
 import { clientParameterLabels, loanParameterLabels, repaymentParameterLabels } from '../template-parameter-labels';
 import { TemplateTextFormat, htmlToPlainText, isHtmlText, plainTextToHtml } from '../template-text.utils';
+import { TemplateMapper } from '../template.model';
 
 /** Custom Services */
 import { TemplatesService } from '../templates.service';
@@ -37,6 +38,7 @@ import {
   MatExpansionPanelTitle
 } from '@angular/material/expansion';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** A template type offered by the backend for the Type select. */
 interface TemplateTypeOption {
@@ -69,6 +71,7 @@ interface TemplateTypeOption {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateEditComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -352,15 +355,18 @@ export class CreateEditComponent implements OnInit {
   submit() {
     const template: any = {
       ...this.templateForm.value,
-      mappers: this.mappers.map((mapper: any) => ({
-        mappersorder: mapper.mappersorder,
-        mapperskey: mapper.mapperskey.value,
-        mappersvalue: mapper.mappersvalue.value
+      mappers: this.mappers.map((mapper: any): TemplateMapper => ({
+        mapperorder: mapper.mappersorder,
+        mapperkey: mapper.mapperskey.value,
+        mappervalue: mapper.mappersvalue.value
       })),
       text: this.getEditorContent()
     };
     if (this.mode === 'create') {
       this.templateService.createTemplate(template).subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

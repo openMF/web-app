@@ -25,6 +25,7 @@ import {
   MatRow
 } from '@angular/material/table';
 import { FormGroup, FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { _ as extract } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -34,8 +35,16 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
+import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** Translation key of each run status. */
+const RUN_STATUS_LABELS: Record<string, string> = {
+  success: extract('labels.catalogs.Succeeded'),
+  partial: extract('labels.catalogs.Partial'),
+  failed: extract('labels.catalogs.Failed')
+};
 
 /**
  * View Standing Instructions History Component.
@@ -61,6 +70,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatRowDef,
     MatRow,
     MatPaginator,
+    DateFormatPipe,
     FormatNumberPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -85,6 +95,9 @@ export class StandingInstructionsHistoryComponent implements OnInit {
   /** Toggles b/w form and table */
   isCollapsed = false;
 
+  /** Translation key of each run status. */
+  readonly runStatusLabels = RUN_STATUS_LABELS;
+
   /** Columns to be displayed in instructions table. */
   displayedColumns: string[] = [
     'fromClient',
@@ -99,10 +112,26 @@ export class StandingInstructionsHistoryComponent implements OnInit {
   /** Data source for instructions table. */
   dataSource: MatTableDataSource<any>;
 
+  private _paginator: MatPaginator;
+  private _sort: MatSort;
+
   /** Paginator for instructions table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
+  @ViewChild(MatPaginator)
+  set paginator(paginator: MatPaginator) {
+    this._paginator = paginator;
+    if (this.dataSource) {
+      this.dataSource.paginator = paginator;
+    }
+  }
+
   /** Sorter for instructions table. */
-  @ViewChild(MatSort) sort: MatSort;
+  @ViewChild(MatSort)
+  set sort(sort: MatSort) {
+    this._sort = sort;
+    if (this.dataSource) {
+      this.dataSource.sort = sort;
+    }
+  }
 
   /**
    * Retrieves the instructions template from `resolve`.
@@ -159,8 +188,40 @@ export class StandingInstructionsHistoryComponent implements OnInit {
    */
   setInstructions(data: any) {
     this.dataSource = new MatTableDataSource(data);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this._paginator;
+    this.dataSource.sort = this._sort;
+    this.dataSource.sortingDataAccessor = (instruction: any, property: string) => {
+      switch (property) {
+        case 'fromClient':
+          return (instruction.fromClient?.displayName ?? '').toLowerCase();
+        case 'fromAccount':
+          return (instruction.fromAccount?.productName ?? '').toLowerCase();
+        case 'toClient':
+          return (instruction.toClient?.displayName ?? '').toLowerCase();
+        case 'toAccount':
+          return (instruction.toAccount?.productName ?? '').toLowerCase();
+        case 'executionTime': {
+          const execTime = instruction.executionTime;
+          if (Array.isArray(execTime)) {
+            const [
+              year = 0,
+              month = 0,
+              day = 0
+            ] = execTime;
+            return year * 10000 + month * 100 + day;
+          }
+          return execTime ? new Date(execTime).getTime() || 0 : 0;
+        }
+        case 'amount':
+          return Number(instruction.amount ?? 0);
+        case 'status':
+          return (instruction.status ?? '').toLowerCase();
+        case 'errorLog':
+          return (instruction.errorLog ?? '').toLowerCase();
+        default:
+          return instruction[property];
+      }
+    };
   }
 
   /**

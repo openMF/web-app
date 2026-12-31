@@ -1,0 +1,44 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container">
+  <mat-card>
+    <form [formGroup]="undoClientWithdrawalForm" (ngSubmit)="submit()">
+      <mat-card-content>
+        <mat-form-field class="flex-fill" (click)="reopenedDatePicker.open()">
+          <mat-label>{{ 'labels.inputs.Reopened On Date' | translate }}</mat-label>
+          <input
+            matInput
+            [min]="minDate"
+            [max]="maxDate"
+            [matDatepicker]="reopenedDatePicker"
+            required
+            formControlName="reopenedDate"
+          />
+          <mat-datepicker-toggle matSuffix [for]="reopenedDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #reopenedDatePicker></mat-datepicker>
+          @if (undoClientWithdrawalForm.controls.reopenedDate.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Reopened On Date' | translate }} {{ 'labels.commons.is' | translate }}
+              <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          }
+        </mat-form-field>
+      </mat-card-content>
+
+      <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+        <button type="button" mat-raised-button [routerLink]="['../../']">
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" [disabled]="!undoClientWithdrawalForm.valid || isSubmitting()">
+          {{ 'labels.buttons.Confirm' | translate }}
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

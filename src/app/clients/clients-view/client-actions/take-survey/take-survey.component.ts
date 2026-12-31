@@ -148,7 +148,8 @@ export class TakeSurveyComponent {
     });
 
     this.clientsService.createNewSurvey(this.surveyData.id, this.formData).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.takeSurvey.success', this.route, ['../../general']),
+      next: (response) =>
+        this.notifier.notifyAndNavigate('clients.actions.takeSurvey.success', this.route, response, ['../../general']),
       error: () => this.notifier.notify('clients.actions.takeSurvey.failure')
     });
   }

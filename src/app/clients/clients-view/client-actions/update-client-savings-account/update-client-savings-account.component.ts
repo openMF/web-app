@@ -76,8 +76,8 @@ export class UpdateClientSavingsAccountComponent implements OnInit {
   submit() {
     this.clientsService
       .executeClientCommand(this.clientData.id, 'updateSavingsAccount', this.clientSavingsAccountForm.value)
-      .subscribe(() => {
-        this.notifier.notifyAndNavigate('clients.actions.updateSavingsAccount.success', this.route);
+      .subscribe((response) => {
+        this.notifier.notifyAndNavigate('clients.actions.updateSavingsAccount.success', this.route, response);
       });
   }
 }

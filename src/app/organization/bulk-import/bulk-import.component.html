@@ -5,74 +5,114 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
-<div class="container">
-  <mat-card>
-    <div class="layout-row responsive-column gap-12px">
-      <!-- Left Column -->
-      <div class="flex-50">
-        <mat-nav-list>
-          @for (option of bulkImportOptions.slice(0, 9); track option.index) {
-            <div [attr.data-id]="option.routerLink">
-              <mat-list-item *mifosxHasPermission="option.permission">
-                <div class="menu-list-item-content">
-                  <div class="menu-left-section" [routerLink]="[option.routerLink]">
-                    <mat-icon matListIcon>
-                      <fa-icon [icon]="option.icon" size="sm"></fa-icon>
-                    </mat-icon>
-                    <div class="menu-text-content">
-                      <div class="menu-title">{{ option.title | translate }}</div>
-                      @if (arrowBooleans[option.index]) {
-                        <p class="menu-explanation" [routerLink]="[option.routerLink]">
-                          {{ option.explanation | translate }}
-                        </p>
-                      }
-                    </div>
-                  </div>
-                  <button
-                    class="menu-right-section"
-                    (click)="$event.stopPropagation(); arrowBooleansToggle(option.index)"
-                  >
-                    <fa-icon [icon]="'arrow-down'" [class.rotated]="arrowBooleans[option.index]" size="md"></fa-icon>
-                  </button>
-                </div>
-              </mat-list-item>
-            </div>
-          }
-        </mat-nav-list>
-      </div>
-
-      <!-- Right Column -->
-      <div class="flex-50">
-        <mat-nav-list>
-          @for (option of bulkImportOptions.slice(9); track option.index) {
-            <div [attr.data-id]="option.routerLink">
-              <mat-list-item *mifosxHasPermission="option.permission">
-                <div class="menu-list-item-content">
-                  <div class="menu-left-section" [routerLink]="[option.routerLink]">
-                    <mat-icon matListIcon>
-                      <fa-icon [icon]="option.icon" size="sm"></fa-icon>
-                    </mat-icon>
-                    <div class="menu-text-content">
-                      <div class="menu-title">{{ option.title | translate }}</div>
-                      @if (arrowBooleans[option.index]) {
-                        <p class="menu-explanation" [routerLink]="[option.routerLink]">
-                          {{ option.explanation | translate }}
-                        </p>
-                      }
-                    </div>
-                  </div>
-                  <button
-                    class="menu-right-section"
-                    (click)="$event.stopPropagation(); arrowBooleansToggle(option.index)"
-                  >
-                    <fa-icon [icon]="'arrow-down'" [class.rotated]="arrowBooleans[option.index]" size="md"></fa-icon>
-                  </button>
-                </div>
-              </mat-list-item>
-            </div>
-          }
-        </mat-nav-list>
-      </div>
+<div class="overview">
+  <section class="overview-head">
+    <div class="overview-intro">
+      <p class="overview-subtitle">
+        {{ 'labels.text.Bulk data import using excel spreadsheet templates' | translate }}
+      </p>
+      @if (runCount()) {
+        <mifosx-import-rows-bar class="overview-totals" [counts]="totals()" [legend]="true"></mifosx-import-rows-bar>
+      }
     </div>
-  </mat-card>
+    <div class="overview-drop">
+      <mifosx-import-drop-zone hint="bulkImport.dropHint" (fileSelected)="onFile($event)"></mifosx-import-drop-zone>
+      @if (unmatchedFile(); as unmatched) {
+        <div class="overview-unmatched" role="alert">
+          <strong>{{ unmatched.file.name }}</strong>
+          @if (unmatched.matches.length) {
+            <span>{{ 'bulkImport.chooseImport' | translate }}</span>
+            @for (match of unmatched.matches; track match.name) {
+              <button mat-stroked-button type="button" (click)="openWith(match, unmatched.file)">
+                {{ 'labels.heading.' + match.name | translate }}
+              </button>
+            }
+          } @else {
+            <span>{{ 'bulkImport.unknownFile' | translate }}</span>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (someUnavailable()) {
+    <div class="overview-notice" role="alert">
+      <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+      <span>{{ 'labels.text.Failed to load' | translate }}</span>
+      <button mat-button type="button" [disabled]="loading()" (click)="loadHistories()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  }
+
+  <p class="overview-order">
+    <fa-icon icon="info-circle" aria-hidden="true"></fa-icon> {{ 'bulkImport.order' | translate }}
+  </p>
+
+  <ol class="stages" [attr.aria-busy]="loading()">
+    @for (stage of stages(); track stage.stage; let index = $index) {
+      <li class="stage">
+        <h2 class="stage-title">
+          <span class="stage-number" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="stage-label">{{ stage.label | translate }}</span>
+        </h2>
+        <ul class="stage-cards">
+          @for (card of stage.cards; track card.bulkImport.name) {
+            <li>
+              <a class="import-card" [routerLink]="[card.bulkImport.name]">
+                <fa-icon [icon]="card.bulkImport.icon" class="import-card-icon" aria-hidden="true"></fa-icon>
+                <span class="import-card-body">
+                  <span class="import-card-name">{{ 'labels.heading.' + card.bulkImport.name | translate }}</span>
+                  @if (card.last; as last) {
+                    <span class="import-card-status" [class]="'status-' + last.status">
+                      <fa-icon [icon]="statusIcons[last.status]" aria-hidden="true"></fa-icon>
+                      {{ statusLabels[last.status] | translate }}
+                    </span>
+                    <mifosx-import-rows-bar
+                      class="import-card-rows"
+                      [counts]="last.counts"
+                      [running]="last.status === 'IN_PROGRESS'"
+                    ></mifosx-import-rows-bar>
+                  } @else if (card.unavailable) {
+                    <span class="import-card-note">{{ 'labels.text.Failed to load' | translate }}</span>
+                  } @else if (card.loading) {
+                    <span class="import-card-placeholder" aria-hidden="true"></span>
+                  } @else {
+                    <span class="import-card-note">{{ 'bulkImport.noImports' | translate }}</span>
+                  }
+                </span>
+                <fa-icon icon="chevron-right" class="import-card-open" aria-hidden="true"></fa-icon>
+              </a>
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ol>
+
+  @if (activity().length) {
+    <section class="activity">
+      <h2 class="activity-title">{{ 'labels.heading.Recent Activities' | translate }}</h2>
+      <ul class="activity-list">
+        @for (entry of activity(); track entry.run.importId) {
+          <li>
+            <a
+              class="activity-entry"
+              [routerLink]="[entry.bulkImport.name]"
+              [queryParams]="{ run: entry.run.importId }"
+            >
+              <span class="activity-status" [class]="'status-' + entry.status">
+                <fa-icon [icon]="statusIcons[entry.status]" aria-hidden="true"></fa-icon>
+                {{ statusLabels[entry.status] | translate }}
+              </span>
+              <span class="activity-import">{{ 'labels.heading.' + entry.bulkImport.name | translate }}</span>
+              <span class="activity-file">{{ entry.run.name }}</span>
+              <span class="activity-count">{{ entry.counts.imported }} / {{ entry.counts.total }}</span>
+              <span class="activity-date">{{ entry.run.importTime | dateFormat }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 </div>

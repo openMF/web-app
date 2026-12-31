@@ -29,6 +29,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { SystemService } from '../../system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Data Imports */
 import { appTableData, entitySubTypeData } from '../app-table-data';
@@ -78,6 +79,7 @@ export class EditDataTableComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Data Table Form. */
   dataTableForm: UntypedFormGroup;
@@ -319,7 +321,7 @@ export class EditDataTableComponent implements OnInit {
             code: response.code
           });
           this.columnData.push(newColumn);
-          this.dataSource.connect().next(this.columnData);
+          this.dataSource.data = this.columnData;
         }
       }
     });
@@ -346,28 +348,40 @@ export class EditDataTableComponent implements OnInit {
     });
     editColumnDialogRef.afterClosed().subscribe((response: any) => {
       if (response !== '') {
+        if (
+          column.type === 'new' &&
+          response.name !== column.columnName &&
+          this.columnData.some((other) => other.columnName === response.name)
+        ) {
+          return;
+        }
         this.isFormEdited = true;
         if (column.type === 'new') {
+          // The dialog's form value omits disabled controls (unique is disabled for mandatory columns).
+          const unique = response.unique ?? column.isColumnUnique;
+          const indexed = response.indexed ?? column.isColumnIndexed;
           this.dataTableChangesData.addColumns[
             this.dataTableChangesData.addColumns.findIndex(
               (newColumn) =>
                 newColumn.name === column.columnName &&
                 newColumn.type === column.columnDisplayType &&
-                newColumn.mandatory === column.isColumnNullable
+                newColumn.mandatory === !column.isColumnNullable
             )
           ] = {
             name: response.name,
             type: response.type,
             code: response.code,
             mandatory: response.mandatory,
-            length: response.length
+            length: response.length,
+            unique: unique,
+            indexed: indexed
           };
           this.columnData[this.columnData.indexOf(column)] = {
             columnName: response.name,
             columnDisplayType: response.type,
             isColumnNullable: !response.mandatory,
-            isColumnUnique: response.unique,
-            isColumnIndexed: response.indexed,
+            isColumnUnique: unique,
+            isColumnIndexed: indexed,
             columnLength: response.length,
             columnCode: response.code,
             type: 'new'
@@ -407,7 +421,7 @@ export class EditDataTableComponent implements OnInit {
             };
           }
         }
-        this.dataSource.connect().next(this.columnData);
+        this.dataSource.data = this.columnData;
       }
     });
   }
@@ -421,10 +435,10 @@ export class EditDataTableComponent implements OnInit {
       data: { deleteContext: this.translateService.instant('labels.inputs.Column') + ' ' + column.columnName }
     });
     deleteColumnDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.isFormEdited = true;
         this.columnData.splice(this.columnData.indexOf(column), 1);
-        this.dataSource.connect().next(this.columnData);
+        this.dataSource.data = this.columnData;
         if (column.type === 'existing') {
           this.dataTableChangesData.dropColumns.push({
             name: column.columnName
@@ -435,7 +449,7 @@ export class EditDataTableComponent implements OnInit {
               (newColumn) =>
                 newColumn.name === column.columnName &&
                 newColumn.type === column.columnDisplayType &&
-                newColumn.mandatory === column.isColumnNullable
+                newColumn.mandatory === !column.isColumnNullable
             ),
             1
           );
@@ -491,6 +505,8 @@ export class EditDataTableComponent implements OnInit {
     this.systemService
       .updateDataTable(this.dataTableChangesData, this.dataTableData.registeredTableName)
       .subscribe((response: any) => {
+        // With maker-checker on, nothing is changed yet, so say the request went for approval.
+        this.pendingApproval.handle(response);
         this.router.navigate(['../'], { relativeTo: this.route });
       });
   }

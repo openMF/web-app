@@ -99,6 +99,19 @@ export class EditTransactionComponent implements OnInit {
       transactionAmount: this.transactionTemplateData.amount,
       paymentTypeId: this.transactionTemplateData.paymentDetailData?.paymentType?.id ?? ''
     });
+    // Show the saved payment details, so editing only the amount does not remove them.
+    const paymentDetail = this.transactionTemplateData.paymentDetailData;
+    const paymentFields = [
+      'accountNumber',
+      'checkNumber',
+      'routingCode',
+      'receiptNumber',
+      'bankNumber'
+    ];
+    if (paymentFields.some((field) => paymentDetail?.[field])) {
+      this.addPaymentDetails();
+      paymentFields.forEach((field) => this.editTransactionForm.get(field).setValue(paymentDetail[field] ?? ''));
+    }
   }
 
   /**
@@ -123,18 +136,14 @@ export class EditTransactionComponent implements OnInit {
    */
   addPaymentDetails() {
     this.showPaymentDetails = !this.showPaymentDetails;
+    // Turning the toggle off only hides the fields, so the saved payment details are not lost.
+    // addControl does nothing if the field is already there.
     if (this.showPaymentDetails) {
       this.editTransactionForm.addControl('accountNumber', new FormControl(''));
       this.editTransactionForm.addControl('checkNumber', new FormControl(''));
       this.editTransactionForm.addControl('routingCode', new FormControl(''));
       this.editTransactionForm.addControl('receiptNumber', new FormControl(''));
       this.editTransactionForm.addControl('bankNumber', new FormControl(''));
-    } else {
-      this.editTransactionForm.removeControl('accountNumber');
-      this.editTransactionForm.removeControl('checkNumber');
-      this.editTransactionForm.removeControl('routingCode');
-      this.editTransactionForm.removeControl('receiptNumber');
-      this.editTransactionForm.removeControl('bankNumber');
     }
   }
 
@@ -151,6 +160,9 @@ export class EditTransactionComponent implements OnInit {
     }
     const data = {
       ...editTransactionFormData,
+      // The amount input gives text with a dot for the cents. Fineract reads text with the request locale,
+      // so in German "60.5" is read as 605. A number is read as it is, as in the fixed deposit edit.
+      transactionAmount: Number(editTransactionFormData.transactionAmount),
       dateFormat,
       locale
     };

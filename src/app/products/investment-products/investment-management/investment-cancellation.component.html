@@ -1,0 +1,223 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="servicing-section">
+  <h2>
+    {{
+      (nonRenewal() ? 'Investment.management.servicing.nonRenewal' : 'Investment.management.tabs.cancellation')
+        | translate
+    }}
+  </h2>
+  @let source = assessment();
+  <mifosx-servicing-evidence-state
+    [loading]="source.loading"
+    [denied]="source.denied"
+    [error]="source.error"
+    [permission]="permissions.cancellation"
+    (retry)="reload()"
+  />
+  @if (source.value; as value) {
+    <p class="servicing-notice" role="note">
+      {{
+        (nonRenewal() ? 'Investment.management.servicing.nonRenewalHint' : 'Investment.management.servicing.earlyHint')
+          | translate
+      }}
+    </p>
+    <dl class="servicing-facts">
+      @if (!nonRenewal()) {
+        <div>
+          <dt>{{ 'Investment.management.fields.nativeAccount' | translate }}</dt>
+          <dd>{{ nativeAccountId() ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+          <dd>
+            {{ productName().value || application()?.request?.productId }} ·
+            {{ application()?.investmentType | investmentCode }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.servicing.currentPrincipal' | translate }}</dt>
+          <dd>{{ preview.result().value?.currentCyclePrincipal | servicingMoney: application()?.currencyCode }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.servicing.startDate' | translate }}</dt>
+          <dd>{{ activationDate() ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.servicing.elapsedDays' | translate }}</dt>
+          <dd>{{ preview.result().value?.elapsedDays ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+      } @else if (notice.result().value; as optOut) {
+        <div>
+          <dt>{{ 'Investment.management.servicing.opens' | translate }}</dt>
+          <dd>{{ optOut.windowOpensOn ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.servicing.deadline' | translate }}</dt>
+          <dd>{{ optOut.cutoffDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.servicing.cycle' | translate }}</dt>
+          <dd>{{ optOut.cycle ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.servicing.noticePolicy' | translate }}</dt>
+          <dd>
+            @if (optOut.noticePolicy; as policy) {
+              {{ policy.code }} ·
+              {{ 'Investment.management.servicing.version' | translate: { version: policy.version } }}
+            } @else {
+              {{ 'Investment.management.notAvailable' | translate }}
+            }
+          </dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'Investment.management.fields.maturityDate' | translate }}</dt>
+        <dd>{{ value.maturityDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.fields.businessDate' | translate }}</dt>
+        <dd>{{ value.businessDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.eligibility' | translate }}</dt>
+        <dd><mifosx-servicing-status [code]="value.requestEligible ? 'REQUEST_ELIGIBLE' : 'REQUEST_INELIGIBLE'" /></dd>
+      </div>
+    </dl>
+    @if (preview.result().value; as quote) {
+      <mifosx-investment-cancellation-preview [preview]="quote" />
+    }
+    <mifosx-servicing-blockers [blockers]="value.blockers" />
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="cancellation-history">
+  <h3 id="cancellation-history">{{ 'Investment.management.servicing.requestHistory' | translate }}</h3>
+  @let audit = history.result();
+  <mifosx-servicing-evidence-state
+    [loading]="audit.loading"
+    [denied]="audit.denied"
+    [error]="audit.error"
+    [permission]="permissions.cancellationAudit"
+    (retry)="reload()"
+  />
+  @if (audit.value; as rows) {
+    <p role="status">
+      {{ 'Investment.management.servicing.currentDecision' | translate }}
+      @if (latest(); as row) {
+        <mifosx-servicing-status [code]="identifyStatus(row)" />
+      } @else {
+        {{ 'Investment.management.servicing.noCurrentRequest' | translate }}
+      }
+    </p>
+    @if (source.value) {
+      <p>{{ 'Investment.management.servicing.approvalRule' | translate }}</p>
+      <div class="servicing-actions">
+        @if (state.can('requestCancellation')) {
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            [disabled]="busy() || !canRequest()"
+            (click)="confirm('request')"
+          >
+            {{
+              (nonRenewal()
+                ? 'Investment.management.servicing.requestNonRenewal'
+                : 'Investment.management.servicing.requestEarly'
+              ) | translate
+            }}
+          </button>
+        }
+        @if (latest()?.action === 'REQUEST' && state.can('decideCancellation')) {
+          <button mat-stroked-button type="button" [disabled]="busy() || !canDecide(true)" (click)="confirm('approve')">
+            {{ 'Investment.management.servicing.approve' | translate }}
+          </button>
+          <button mat-stroked-button type="button" [disabled]="busy() || !canDecide(false)" (click)="confirm('reject')">
+            {{ 'Investment.management.servicing.reject' | translate }}
+          </button>
+        }
+      </div>
+    }
+    @if (rows.length) {
+      <div class="investment-scroll" tabindex="0" role="region" aria-labelledby="cancellation-history">
+        <table class="servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.columns.reference' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.servicing.cycle' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Date' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of page(); track row.id) {
+              <tr>
+                <th scope="row">#{{ row.id }}</th>
+                <td><mifosx-servicing-status [code]="identifyStatus(row)" /></td>
+                <td>{{ row.cycleNumber }}</td>
+                <td>{{ row.recordedAtUtc }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <mat-paginator
+        [attr.aria-label]="'Investment.management.servicing.requestHistory' | translate"
+        [length]="rows.length"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 20]"
+        (page)="onPage($event)"
+      />
+    }
+  }
+  @if (error()) {
+    <p role="alert" class="servicing-notice">{{ error() | translate }}</p>
+  }
+</section>
+
+@if (!nonRenewal()) {
+  <section class="servicing-section">
+    <h3>{{ 'Investment.management.servicing.execution' | translate }}</h3>
+    <p class="servicing-notice" role="note">{{ 'Investment.management.servicing.noExecution' | translate }}</p>
+    @let evidence = closure.result();
+    <mifosx-servicing-evidence-state
+      [loading]="evidence.loading"
+      [denied]="evidence.denied"
+      [error]="evidence.error"
+      [permission]="permissions.cancellationAudit"
+      (retry)="reload()"
+    />
+    @if (evidence.value; as closed) {
+      <p>{{ closed.attribution | servicingCode: 'codes' }} {{ closed.closedDate }}</p>
+      @if (closed.matchingTransfers.length || closed.withdrawalCandidates.length) {
+        <p>{{ 'Investment.management.servicing.closureCandidates' | translate }}</p>
+        <ul>
+          @for (transfer of closed.matchingTransfers; track transfer.id) {
+            <li>
+              {{ 'TRANSFER' | servicingCode: 'codes' }} #{{ transfer.id }} · {{ transfer.date }} ·
+              {{ transfer.amount | servicingMoney: application()?.currencyCode }}
+            </li>
+          }
+          @for (withdrawal of closed.withdrawalCandidates; track withdrawal.id) {
+            <li>
+              {{ 'SAVINGS_TRANSACTION' | servicingCode: 'codes' }} #{{ withdrawal.id }} · {{ withdrawal.date }} ·
+              {{ withdrawal.amount | servicingMoney: application()?.currencyCode }}
+            </li>
+          }
+        </ul>
+      }
+      @if (closed.truncated) {
+        <mifosx-servicing-blockers [blockers]="['EVIDENCE_LIMIT_REACHED']" />
+      }
+    }
+  </section>
+}

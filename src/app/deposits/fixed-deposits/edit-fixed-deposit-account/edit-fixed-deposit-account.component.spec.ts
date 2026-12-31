@@ -24,7 +24,11 @@ describe('EditFixedDepositAccountComponent', () => {
   let fixedDepositsService: { updateFixedDepositAccount: jest.Mock };
   let router: { navigate: jest.Mock };
 
-  function createComponent(charges: any[], dateFormat = 'dd MMMM yyyy'): EditFixedDepositAccountComponent {
+  function createComponent(
+    charges: any[],
+    dateFormat = 'dd MMMM yyyy',
+    owner: { clientId?: number; groupId?: number } = { clientId: 11 }
+  ): EditFixedDepositAccountComponent {
     TestBed.resetTestingModule();
     fixedDepositsService = {
       updateFixedDepositAccount: jest.fn(() => of({}))
@@ -41,7 +45,7 @@ describe('EditFixedDepositAccountComponent', () => {
             data: of({
               fixedDepositsAccountAndTemplate: {
                 id: 42,
-                clientId: 11,
+                ...owner,
                 currency: { code: 'USD' }
               }
             })
@@ -171,5 +175,12 @@ describe('EditFixedDepositAccountComponent', () => {
       expect.objectContaining({ clientId: 11 })
     );
     expect(router.navigate).toHaveBeenCalledWith(['../'], expect.objectContaining({ relativeTo: expect.anything() }));
+  });
+
+  it('saves the account of a group for the group', () => {
+    createComponent([], undefined, { groupId: 13 }).submit();
+
+    expect(submittedAccount().groupId).toBe(13);
+    expect(submittedAccount()).not.toHaveProperty('clientId');
   });
 });

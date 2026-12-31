@@ -6,11 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faDownload, faFileExport, faFilter, faPlay } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import * as ExcelJS from 'exceljs';
+import { BehaviorSubject, config, of, Subject } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReportParameter } from '../common-models/report-parameter.model';
 
@@ -263,4 +266,138 @@ describe('RunReportComponent report output formats', () => {
     expect(component.clientReportError).toBe('reports.client.noLoans');
     expect(component.reportForm.get('DefaultClient')?.hasError('birtValidation')).toBe(true);
   });
+
+  it('writes amounts as number cells in Run and Download Report', async () => {
+    const columns = [
+      'account',
+      'debit'
+    ];
+    const rows: any[][] = [];
+    (ExcelJS.Workbook as unknown as jest.Mock).mockImplementationOnce(() => ({
+      addWorksheet: () => ({ addRow: (row: any[]) => rows.push(row) }),
+      xlsx: { writeBuffer: async () => new ArrayBuffer(0) }
+    }));
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: () => 'blob:report' });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: jest.fn() });
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    try {
+      // Trial Balance Table rows as Fineract returns them: the amounts are numbers.
+      const reportRow = (...row: any[]) => ({ row });
+      await component.exportToXLS(
+        'Trial Balance Table',
+        [
+          reportRow('Vault', -780),
+          reportRow('=cmd', 175)
+        ],
+        columns
+      );
+
+      expect(rows).toEqual([
+        [
+          'account',
+          'debit'
+        ],
+        [
+          'Vault',
+          -780
+        ],
+        [
+          "'=cmd",
+          175
+        ]
+      ]);
+    } finally {
+      click.mockRestore();
+    }
+  });
+});
+
+describe('RunReportComponent Run and Download Report', () => {
+  let fixture: ComponentFixture<RunReportComponent>;
+  let reportData: Subject<any>;
+
+  beforeEach(async () => {
+    reportData = new Subject<any>();
+    await TestBed.configureTestingModule({
+      imports: [
+        RunReportComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { params: { name: 'Trial Balance Table' } },
+            queryParams: new BehaviorSubject({ type: 'Table', id: 193 }),
+            data: new BehaviorSubject({ reportParameters: [], configurations: { globalConfiguration: [] } })
+          }
+        },
+        {
+          provide: ReportsService,
+          useValue: { getRunReportData: jest.fn(() => reportData) }
+        },
+        {
+          provide: SettingsService,
+          useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', maxAllowedDate: new Date(2026, 0, 1) }
+        },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        DatePipe,
+        Dates
+      ]
+    }).compileComponents();
+    TestBed.inject(FaIconLibrary).addIcons(faDownload, faFileExport, faFilter, faPlay);
+    fixture = TestBed.createComponent(RunReportComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    config.onUnhandledError = null;
+  });
+
+  /** Run and Download Report, then Run Report. */
+  function runButtons(): HTMLButtonElement[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('.card-foot button.btn-outline, .card-foot #runreport'));
+  }
+
+  /** Clicks Run and Download Report and checks that both run buttons are off while the report runs. */
+  function runAndDownload() {
+    runButtons()[0].click();
+    fixture.detectChanges();
+    expect(runButtons().map((button) => button.disabled)).toEqual([
+      true,
+      true
+    ]);
+  }
+
+  it('turns both run buttons on again when the report comes back', () => {
+    runAndDownload();
+
+    reportData.next({ columnHeaders: [], data: [] });
+    reportData.complete();
+    fixture.detectChanges();
+
+    expect(runButtons().map((button) => button.disabled)).toEqual([
+      false,
+      false
+    ]);
+  });
+
+  it('turns both run buttons on again when the report fails', fakeAsync(() => {
+    // The page has no error callback, so RxJS reports the error later. Catch it here, so it does not reach the next test.
+    const unhandledErrors: unknown[] = [];
+    config.onUnhandledError = (error) => unhandledErrors.push(error);
+    runAndDownload();
+
+    reportData.error(new HttpErrorResponse({ status: 403, statusText: 'Forbidden' }));
+    fixture.detectChanges();
+    flush();
+
+    expect(unhandledErrors).toEqual([expect.any(HttpErrorResponse)]);
+
+    expect(runButtons().map((button) => button.disabled)).toEqual([
+      false,
+      false
+    ]);
+  }));
 });

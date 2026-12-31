@@ -109,9 +109,11 @@ export interface PolicyAudit {
 export interface PolicyCharge {
   id: number;
   name: string;
+  /** Exact decimal text from the native catalog. */
+  amount?: string;
   active: boolean;
   penalty: boolean;
-  currency: { code: string };
+  currency: { code: string; decimalPlaces?: number };
   chargeAppliesTo: { id: number };
   chargeTimeType: { id: number };
   chargeCalculationType: { id: number };
@@ -156,6 +158,14 @@ export function compareMoney(left: string, right: string): number {
   if (a !== b) return a < b ? -1 : 1;
   const width = Math.max(af.length, bf.length);
   return af.padEnd(width, '0') === bf.padEnd(width, '0') ? 0 : af.padEnd(width, '0') < bf.padEnd(width, '0') ? -1 : 1;
+}
+/** Display only: drops insignificant zeroes and pads to the currency digits, never rounds. */
+export function displayMoney(value: string, digits = 0): string {
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(value);
+  if (!match) return '';
+  const fraction = (match[2] || '').replace(/0+$/, '');
+  const scale = Math.max(fraction.length, Number.isInteger(digits) && digits > 0 ? digits : 0);
+  return match[1].replace(/^0+(?=\d)/, '') + (scale ? '.' + fraction.padEnd(scale, '0') : '');
 }
 export function eligibleFee(charge: PolicyCharge): boolean {
   return (

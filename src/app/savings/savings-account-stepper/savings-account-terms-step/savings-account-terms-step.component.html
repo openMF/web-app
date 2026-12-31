@@ -140,6 +140,54 @@
         <mat-form-field class="flex-31">
           <mat-label>{{ 'labels.inputs.Maximum Overdraft Amount Limit' | translate }}</mat-label>
           <input type="number" matInput formControlName="overdraftLimit" min="0" />
+          <mat-error *ngIf="savingsAccountTermsForm.get('overdraftLimit')?.hasError('min')">
+            {{ 'labels.inputs.Maximum Overdraft Amount Limit' | translate }} {{ 'labels.commons.must be' | translate }}
+            {{ 'labels.commons.a positive number' | translate }}
+          </mat-error>
+          <mat-error *ngIf="savingsAccountTermsForm.get('overdraftLimit')?.hasError('lienNeedsOverdraftLimit')">
+            {{ 'errors.validation.lienNeedsOverdraftLimit' | translate }}
+          </mat-error>
+          <mat-error *ngIf="savingsAccountTermsForm.get('overdraftLimit')?.hasError('aboveLienLimit')">
+            {{ 'errors.validation.overdraftLimitAboveLienLimit' | translate }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+    }
+
+    <mat-divider class="flex-98"></mat-divider>
+
+    <h3 class="mat-h3 flex-23">{{ 'labels.inputs.Lien' | translate }}</h3>
+
+    <mat-checkbox
+      class="flex-73 margin-b"
+      labelPosition="before"
+      matTooltip="{{ 'tooltips.Indicates whether more than the available balance can be held' | translate }}"
+      formControlName="lienAllowed"
+    >
+      {{ 'labels.inputs.Allow Lien' | translate }}
+    </mat-checkbox>
+
+    @if (savingsAccountTermsForm.value.lienAllowed) {
+      <div class="flex-fill layout-row-wrap gap-2percent responsive-column">
+        <mat-form-field class="flex-31">
+          <mat-label>{{ 'labels.inputs.Maximum Lien Limit' | translate }}</mat-label>
+          <input
+            type="number"
+            matInput
+            matTooltip="{{ 'tooltips.Sets the maximum amount of a hold marked as a lien' | translate }}"
+            formControlName="maxAllowedLienLimit"
+            min="0"
+            step="0.01"
+            required
+          />
+          <mat-error *ngIf="savingsAccountTermsForm.get('maxAllowedLienLimit')?.hasError('required')">
+            {{ 'labels.inputs.Maximum Lien Limit' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+          <mat-error *ngIf="savingsAccountTermsForm.get('maxAllowedLienLimit')?.hasError('positiveAmount')">
+            {{ 'labels.inputs.Maximum Lien Limit' | translate }} {{ 'labels.commons.must be' | translate }}
+            {{ 'labels.commons.a positive number' | translate }}
+          </mat-error>
         </mat-form-field>
       </div>
     }

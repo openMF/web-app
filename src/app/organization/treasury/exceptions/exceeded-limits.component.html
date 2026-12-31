@@ -1,0 +1,72 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@for (item of exceeded(); track $index) {
+  <section>
+    <h3>
+      {{ item.check.limit | treasuryLabel: 'limit' }}
+      @if (item.check.classification) {
+        <span class="secondary">{{ item.check.classification | treasuryLabel: 'classification' }}</span>
+      }
+    </h3>
+    <dl>
+      <div>
+        <dt>{{ 'treasury.fields.evaluated' | translate }}</dt>
+        <dd>
+          <ng-container
+            [ngTemplateOutlet]="value"
+            [ngTemplateOutletContext]="{ $implicit: item.check.evaluated, limit: item.check.limit }"
+          ></ng-container>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.maximum' | translate }}</dt>
+        <dd>
+          <ng-container
+            [ngTemplateOutlet]="value"
+            [ngTemplateOutletContext]="{ $implicit: item.check.maximum, limit: item.check.limit }"
+          ></ng-container>
+        </dd>
+      </div>
+      <div class="excess">
+        <dt>{{ 'treasury.exceptions.excess' | translate }}</dt>
+        <dd>
+          <ng-container
+            [ngTemplateOutlet]="value"
+            [ngTemplateOutletContext]="{ $implicit: item.excess, limit: item.check.limit }"
+          ></ng-container>
+          @if (item.percent) {
+            &ngsp;<span>(+{{ item.percent }} %)</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.ceiling' | translate }}</dt>
+        <dd>
+          @if (item.check.ceiling === null) {
+            {{ 'treasury.exceptions.notStated' | translate }}
+          } @else {
+            <ng-container
+              [ngTemplateOutlet]="value"
+              [ngTemplateOutletContext]="{ $implicit: item.check.ceiling, limit: item.check.limit }"
+            ></ng-container>
+          }
+        </dd>
+      </div>
+    </dl>
+    <!-- The figures above say the same in words. -->
+    <div class="bar" aria-hidden="true">
+      <div class="within" [style.width.%]="item.maximumAt"></div>
+      <div class="over" [style.width.%]="item.evaluatedAt - item.maximumAt"></div>
+    </div>
+  </section>
+}
+
+<ng-template #value let-value let-limit="limit">{{
+  counts(limit) ? (value | treasuryCount) : (value | treasuryMoney: currency())
+}}</ng-template>

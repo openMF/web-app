@@ -55,6 +55,11 @@
           <button mat-button (click)="changeClient()" [disabled]="!!busy">
             {{ 'accountTransfer.changeClient' | translate }}
           </button>
+          @if (!sourcesLoaded && !busy) {
+            <button mat-button (click)="selectClient(client)">{{ 'accountTransfer.retry' | translate }}</button>
+          }
+        }
+        @if (client && sourcesLoaded) {
           <form [formGroup]="form" (ngSubmit)="showPreview()">
             <fieldset [disabled]="!!busy">
               <legend>{{ 'accountTransfer.details' | translate }}</legend>
@@ -69,7 +74,7 @@
               </mat-form-field>
               @if (form.controls.operation.value) {
                 <h3>{{ 'accountTransfer.step3' | translate }}</h3>
-                @if (!sources.length && !busy) {
+                @if (!sources.length) {
                   <p role="status">{{ 'accountTransfer.noSources' | translate }}</p>
                 }
                 <mat-form-field
@@ -78,7 +83,7 @@
                     @for (account of sources; track accountKey(account)) {
                       <mat-option [value]="accountKey(account)"
                         >{{ account.accountNo }} · {{ 'accountTransfer.' + account.accountType | translate }} ·
-                        {{ account.productName }} · {{ account.currencyCode }} · {{ account.status }} ·
+                        {{ account.productName }} · {{ account.status }} · {{ account.currencyCode }}
                         {{ account.withdrawableBalance }}</mat-option
                       >
                     }
@@ -141,8 +146,14 @@
                         @if (beneficiary) {
                           <p>{{ beneficiary.clientNumber }} · {{ beneficiary.displayName }}</p>
                         }
-                        @if (!targets.length && !busy) {
-                          <p role="status">{{ 'accountTransfer.noTargets' | translate }}</p>
+                        @if (targetsLoaded && !targets.length) {
+                          <p role="status">
+                            {{ 'accountTransfer.noTargets' | translate: { currency: source.currencyCode } }}
+                          </p>
+                        } @else if (!targetsLoaded && !targets.length && !busy) {
+                          <button mat-button type="button" (click)="loadTargets(beneficiary?.clientId)">
+                            {{ 'accountTransfer.retry' | translate }}
+                          </button>
                         }
                         <mat-form-field
                           ><mat-label>{{ 'accountTransfer.target' | translate }}</mat-label>
@@ -191,7 +202,7 @@
         }
       }
       @if (preview) {
-        <mifosx-transfer-summary [preview]="preview" />
+        <mifosx-transfer-summary [preview]="preview" [currencies]="context?.currencies ?? []" />
         <div class="actions">
           <button mat-button (click)="back()" [disabled]="!!busy || uncertain">
             {{ 'accountTransfer.back' | translate }}

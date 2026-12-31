@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** Custom Services. */
@@ -35,9 +35,12 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 export class WaiveInterestComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Loan Interest form. */
   loanInterestForm: UntypedFormGroup;
+  /** True while the waiver is being sent, so a second click can't waive the interest again. */
+  isSubmitting = false;
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
@@ -77,12 +80,18 @@ export class WaiveInterestComponent extends LoanAccountActionsBaseComponent impl
    * Submits loan interest form.
    */
   submit() {
-    const loanInterestFormData = this.loanInterestForm.value;
+    if (this.isSubmitting) {
+      return;
+    }
+    // A copy, so formatting the date for the request doesn't change the form's own value.
+    const loanInterestFormData = { ...this.loanInterestForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const prevTransactionDate = this.loanInterestForm.value.transactionDate;
     if (loanInterestFormData.transactionDate instanceof Date) {
-      loanInterestFormData.transactionDate = this.dateUtils.formatDate(prevTransactionDate, dateFormat);
+      loanInterestFormData.transactionDate = this.dateUtils.formatDate(
+        loanInterestFormData.transactionDate,
+        dateFormat
+      );
     }
     const data = {
       ...loanInterestFormData,
@@ -90,8 +99,16 @@ export class WaiveInterestComponent extends LoanAccountActionsBaseComponent impl
       locale
     };
     data['transactionAmount'] = data['transactionAmount'] * 1;
-    this.loanService.submitLoanActionButton(this.loanId, data, 'waiveinterest').subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.loanService.submitLoanActionButton(this.loanId, data, 'waiveinterest').subscribe({
+      next: (response: any) => {
+        this.gotoLoanDefaultView(response);
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
     });
   }
 }

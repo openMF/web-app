@@ -11,47 +11,35 @@
     <form [formGroup]="exchangeRateForm" (ngSubmit)="submit()">
       <mat-card-content>
         <div class="exchange-rate-form-grid">
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Source Currency' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <mat-select
-                required
-                formControlName="sourceCurrency"
-                [attr.aria-label]="'labels.inputs.Source Currency' | translate"
-              >
-                @for (currency of currencyOptions; track currency.code) {
-                  <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
-                }
-              </mat-select>
-              @if (exchangeRateForm.controls.sourceCurrency.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Source Currency' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Source Currency' | translate }}</mat-label>
+            <mat-select required formControlName="sourceCurrency">
+              @for (currency of currencyOptions; track currency.code) {
+                <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
               }
-            </mat-form-field>
-          </div>
+            </mat-select>
+            @if (exchangeRateForm.controls.sourceCurrency.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Source Currency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Target Currency' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <mat-select
-                required
-                formControlName="targetCurrency"
-                [attr.aria-label]="'labels.inputs.Target Currency' | translate"
-              >
-                @for (currency of currencyOptions; track currency.code) {
-                  <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
-                }
-              </mat-select>
-              @if (exchangeRateForm.controls.targetCurrency.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Target Currency' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Target Currency' | translate }}</mat-label>
+            <mat-select required formControlName="targetCurrency">
+              @for (currency of currencyOptions; track currency.code) {
+                <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
               }
-            </mat-form-field>
-          </div>
+            </mat-select>
+            @if (exchangeRateForm.controls.targetCurrency.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Target Currency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
           @if (exchangeRateForm.hasError('sameCurrencies')) {
             <mat-error class="form-error">
@@ -59,141 +47,88 @@
             </mat-error>
           }
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Buy Indicator' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                formControlName="buyIndicatorCode"
-                [attr.aria-label]="'labels.inputs.Buy Indicator' | translate"
-              />
-              @if (exchangeRateForm.controls.buyIndicatorCode.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Buy Indicator' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Buy Indicator' | translate }}</mat-label>
+            <input required matInput formControlName="buyIndicatorCode" />
+            @if (exchangeRateForm.controls.buyIndicatorCode.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Buy Indicator' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Sell Indicator' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                formControlName="sellIndicatorCode"
-                [attr.aria-label]="'labels.inputs.Sell Indicator' | translate"
-              />
-              @if (exchangeRateForm.controls.sellIndicatorCode.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Sell Indicator' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Sell Indicator' | translate }}</mat-label>
+            <input required matInput formControlName="sellIndicatorCode" />
+            @if (exchangeRateForm.controls.sellIndicatorCode.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Sell Indicator' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Buy Rate' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                type="number"
-                min="0.0000001"
-                step="any"
-                formControlName="buyRate"
-                [attr.aria-label]="'labels.inputs.Buy Rate' | translate"
-              />
-              @if (exchangeRateForm.controls.buyRate.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Buy Rate' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-              @if (exchangeRateForm.controls.buyRate.hasError('min')) {
-                <mat-error>{{
-                  'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Buy Rate' | translate) }
-                }}</mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Buy Rate' | translate }}</mat-label>
+            <input required matInput type="number" min="0.0000001" step="any" formControlName="buyRate" />
+            @if (exchangeRateForm.controls.buyRate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Buy Rate' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+            @if (exchangeRateForm.controls.buyRate.hasError('min')) {
+              <mat-error>{{
+                'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Buy Rate' | translate) }
+              }}</mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Sell Rate' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                type="number"
-                min="0.0000001"
-                step="any"
-                formControlName="sellRate"
-                [attr.aria-label]="'labels.inputs.Sell Rate' | translate"
-              />
-              @if (exchangeRateForm.controls.sellRate.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Sell Rate' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-              @if (exchangeRateForm.controls.sellRate.hasError('min')) {
-                <mat-error>{{
-                  'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Sell Rate' | translate) }
-                }}</mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Sell Rate' | translate }}</mat-label>
+            <input required matInput type="number" min="0.0000001" step="any" formControlName="sellRate" />
+            @if (exchangeRateForm.controls.sellRate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Sell Rate' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+            @if (exchangeRateForm.controls.sellRate.hasError('min')) {
+              <mat-error>{{
+                'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Sell Rate' | translate) }
+              }}</mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Reference Rate' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                type="number"
-                min="0.0000001"
-                step="any"
-                formControlName="referenceRate"
-                [attr.aria-label]="'labels.inputs.Reference Rate' | translate"
-              />
-              @if (exchangeRateForm.controls.referenceRate.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Reference Rate' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-              @if (exchangeRateForm.controls.referenceRate.hasError('min')) {
-                <mat-error>{{
-                  'errors.validation.mustBePositive'
-                    | translate: { field: ('labels.inputs.Reference Rate' | translate) }
-                }}</mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Reference Rate' | translate }}</mat-label>
+            <input required matInput type="number" min="0.0000001" step="any" formControlName="referenceRate" />
+            @if (exchangeRateForm.controls.referenceRate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Reference Rate' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+            @if (exchangeRateForm.controls.referenceRate.hasError('min')) {
+              <mat-error>{{
+                'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Reference Rate' | translate) }
+              }}</mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Rate Date' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                [matDatepicker]="rateDatePicker"
-                formControlName="rateDate"
-                [attr.aria-label]="'labels.inputs.Rate Date' | translate"
-              />
-              <mat-datepicker-toggle matSuffix [for]="rateDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #rateDatePicker></mat-datepicker>
-              @if (exchangeRateForm.controls.rateDate.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Rate Date' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field" (click)="rateDatePicker.open()">
+            <mat-label>{{ 'labels.inputs.Rate Date' | translate }}</mat-label>
+            <input required matInput [matDatepicker]="rateDatePicker" formControlName="rateDate" />
+            <mat-datepicker-toggle matSuffix [for]="rateDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #rateDatePicker></mat-datepicker>
+            @if (exchangeRateForm.controls.rateDate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Rate Date' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
           <mat-checkbox labelPosition="before" formControlName="latest" class="status">
             {{ 'labels.inputs.Latest' | translate }}

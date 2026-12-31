@@ -19,6 +19,7 @@ import {
   isSemiMonthly,
   secondRepaymentDayOptions
 } from 'app/shared/loan/semi-monthly/semi-monthly';
+import { applyMonthEndDueDateStrategyToPayload } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 
 // HIDDEN_DEFAULTS and FORM_STEPS copied from upstream
 export const HIDDEN_DEFAULTS: Record<string, unknown> = {
@@ -70,6 +71,7 @@ export const HIDDEN_DEFAULTS: Record<string, unknown> = {
   dueDaysForRepaymentEvent: 1,
   overDueDaysForRepaymentEvent: 1,
   supportedInterestRefundTypes: null,
+  supportedFeeRefundTypes: null,
   enableIncomeCapitalization: false,
   enableBuydownFees: false,
   allowPartialPeriodInterestCalculation: true,
@@ -598,6 +600,14 @@ export const FORM_STEPS: FormStep[] = [
         key: 'secondRepaymentDayOfMonth',
         type: 'select',
         options: secondRepaymentDayOptions(null).map((day) => ({ value: day, label: String(day) }))
+      },
+      {
+        // Shown for the monthly frequency, when the template offers the choices (see `visibleFields`).
+        label: 'labels.inputs.Due date in shorter months',
+        key: 'monthEndDueDateStrategy',
+        type: 'select',
+        hint: 'labels.text.Due date in shorter months hint',
+        options: []
       },
       {
         label: 'labels.inputs.Linked to floating interest rates',
@@ -1149,6 +1159,7 @@ export const INITIAL_FORM_STATE: Record<string, string | number | boolean | null
   repaymentFrequencyType: 2,
   firstRepaymentDayOfMonth: null,
   secondRepaymentDayOfMonth: null,
+  monthEndDueDateStrategy: null,
   isLinkedToFloatingInterestRates: false,
   allowApprovedDisbursedAmountsOverApplied: false,
   overAppliedCalculationType: '',
@@ -1439,7 +1450,8 @@ export const TEMPLATE_OPTION_SOURCES: Record<string, string> = {
   recalculationCompoundingFrequencyDayOfWeekType: 'interestRecalculationDayOfWeekTypeOptions',
   recalculationRestFrequencyDayOfWeekType: 'interestRecalculationDayOfWeekTypeOptions',
   loanChargeOffBehaviour: 'chargeOffBehaviourOptions',
-  daysInYearCustomStrategy: 'daysInYearCustomStrategyOptions'
+  daysInYearCustomStrategy: 'daysInYearCustomStrategyOptions',
+  monthEndDueDateStrategy: 'monthEndDueDateStrategyOptions'
 };
 
 /**
@@ -1483,6 +1495,7 @@ const BNPL_VISIBLE_KEYS: readonly string[] = [
   // Owned by the reused Classic Interest Refund / Deferred Income Recognition steps for BNPL (the
   // highlighted sheet groups), so the step's emitted value — not a pinned default — drives the payload.
   'supportedInterestRefundTypes',
+  'supportedFeeRefundTypes',
   'enableIncomeCapitalization',
   'enableBuydownFees'
 ];
@@ -1700,7 +1713,8 @@ const CREDIT_CARD_EMI_VISIBLE_KEYS: readonly string[] = [
   'enableInstallmentLevelDelinquency',
   // Owned by the reused Classic Interest Refund step (row 76), so the step's emitted value — not a
   // pinned default — drives the payload.
-  'supportedInterestRefundTypes'
+  'supportedInterestRefundTypes',
+  'supportedFeeRefundTypes'
 ];
 
 /**
@@ -2690,6 +2704,7 @@ function sanitizeCreateLoanProductPayload(merged: Record<string, unknown>, profi
     }
   }
   applyRepaymentDaysToPayload(merged, merged.repaymentFrequencyType);
+  applyMonthEndDueDateStrategyToPayload(merged);
 
   // 1. Fold the UI-only charge selections into the backend `charges` array.
   if ('chargeName' in merged || 'overdueCharge' in merged) {
@@ -2820,10 +2835,15 @@ function sanitizeCreateLoanProductPayload(merged: Record<string, unknown>, profi
     delete merged.daysInYearCustomStrategy;
   }
 
-  // 5. `supportedInterestRefundTypes` is only meaningful as a non-empty list of refund type ids.
+  // 5. `supportedInterestRefundTypes` / `supportedFeeRefundTypes` are only meaningful as non-empty
+  //    lists of refund type ids, and only on the advanced payment allocation strategy.
   const refundTypes = merged.supportedInterestRefundTypes;
   if (!usesAdvancedPaymentAllocation || !Array.isArray(refundTypes) || refundTypes.length === 0) {
     delete merged.supportedInterestRefundTypes;
+  }
+  const feeRefundTypes = merged.supportedFeeRefundTypes;
+  if (!usesAdvancedPaymentAllocation || !Array.isArray(feeRefundTypes) || feeRefundTypes.length === 0) {
+    delete merged.supportedFeeRefundTypes;
   }
 
   // 6. Strip the fields the create endpoint never accepts.
@@ -2931,8 +2951,26 @@ export function buildPayload(
       } else {
         delete merged.supportedInterestRefundTypes;
       }
+
+      const selectedFeeRefundTypes = merged.supportedFeeRefundTypes;
+      const templateSupportedFeeRefundTypes = getTemplateFieldValue(
+        template as Record<string, unknown>,
+        'supportedFeeRefundTypes'
+      );
+      if (Array.isArray(selectedFeeRefundTypes) && selectedFeeRefundTypes.length > 0) {
+        merged.supportedFeeRefundTypes = selectedFeeRefundTypes;
+      } else if (
+        Array.isArray(templateSupportedFeeRefundTypes) &&
+        templateSupportedFeeRefundTypes.length > 0 &&
+        !rendersInterestRefundStep(profileMode)
+      ) {
+        merged.supportedFeeRefundTypes = templateSupportedFeeRefundTypes;
+      } else {
+        delete merged.supportedFeeRefundTypes;
+      }
     } else {
       delete merged.supportedInterestRefundTypes;
+      delete merged.supportedFeeRefundTypes;
     }
 
     if (supportsProgressiveLoanFeatures && 'loanChargeOffBehaviour' in merged) {
@@ -3032,6 +3070,13 @@ export function buildPayload(
       );
       if (Array.isArray(templateSupportedInterestRefundTypes) && templateSupportedInterestRefundTypes.length > 0) {
         merged.supportedInterestRefundTypes = templateSupportedInterestRefundTypes;
+      }
+      const templateSupportedFeeRefundTypes = getTemplateFieldValue(
+        template as Record<string, unknown>,
+        'supportedFeeRefundTypes'
+      );
+      if (Array.isArray(templateSupportedFeeRefundTypes) && templateSupportedFeeRefundTypes.length > 0) {
+        merged.supportedFeeRefundTypes = templateSupportedFeeRefundTypes;
       }
     }
 

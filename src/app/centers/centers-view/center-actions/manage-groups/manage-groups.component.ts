@@ -23,6 +23,7 @@ import { MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatListSubheaderCssMatStyler } from '@angular/material/list';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-manage-groups',
@@ -44,6 +45,7 @@ export class ManageGroupsComponent implements AfterViewInit {
   private groupsService = inject(GroupsService);
   private changeDetectorRef = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Center Data */
   centerData: any;
@@ -92,24 +94,21 @@ export class ManageGroupsComponent implements AfterViewInit {
    * Add group.
    */
   addGroup() {
-    if (this.groupMembers !== null && this.groupMembers !== undefined) {
-      if (!this.groupMembers.includes(this.groupChoice.value)) {
-        this.centersService
-          .executeCenterActionCommand(this.centerData.id, 'associateGroups', {
-            groupMembers: [this.groupChoice.value.id]
-          })
-          .subscribe(() => {
-            this.groupMembers.push(this.groupChoice.value);
-            this.changeDetectorRef.markForCheck();
-          });
-      }
-    } else {
+    const selectedGroup = this.groupChoice.value;
+    if (!selectedGroup) {
+      return;
+    }
+    this.groupMembers = this.groupMembers ?? [];
+    if (!this.groupMembers.includes(selectedGroup)) {
       this.centersService
         .executeCenterActionCommand(this.centerData.id, 'associateGroups', {
-          groupMembers: [this.groupChoice.value.id]
+          groupMembers: [selectedGroup.id]
         })
-        .subscribe(() => {
-          this.groupMembers.push(this.groupChoice.value);
+        .subscribe((response: any) => {
+          if (this.pendingApproval.handle(response)) {
+            return;
+          }
+          this.groupMembers.push(selectedGroup);
           this.changeDetectorRef.markForCheck();
         });
     }
@@ -124,10 +123,13 @@ export class ManageGroupsComponent implements AfterViewInit {
       data: { deleteContext: `group member: ${group.name}` }
     });
     removeMemberDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.centersService
           .executeCenterActionCommand(this.centerData.id, 'disassociateGroups', { groupMembers: [group.id] })
-          .subscribe(() => {
+          .subscribe((response: any) => {
+            if (this.pendingApproval.handle(response)) {
+              return;
+            }
             this.groupMembers.splice(index, 1);
             this.changeDetectorRef.markForCheck();
           });

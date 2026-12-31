@@ -13,6 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatDivider } from '@angular/material/divider';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { YesnoPipe } from '../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -23,7 +24,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     MatDivider,
-    DateFormatPipe
+    DateFormatPipe,
+    YesnoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -43,9 +45,8 @@ export class ViewStandingInstructionsComponent {
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { standingInstructionsData: any }) => {
       this.standingInstructionsData = data.standingInstructionsData;
-      if (this.standingInstructionsData.fromClient.id === this.standingInstructionsData.toClient.id) {
-        this.allowclientedit = false;
-      }
+      // Fineract does not store the destination. Another client is Within Bank, the same client is Own Account.
+      this.allowclientedit = this.standingInstructionsData.fromClient.id !== this.standingInstructionsData.toClient.id;
     });
   }
 

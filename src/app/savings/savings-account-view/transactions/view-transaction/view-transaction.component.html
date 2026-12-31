@@ -31,7 +31,7 @@
                     <i
                       class="fa fa-stop"
                       [ngClass]="savingsAccountData.status?.code | statusLookup"
-                      [matTooltip]="savingsAccountData.status?.value"
+                      [matTooltip]="savingsAccountData.status | statusLabel: 'savings' | translate"
                     ></i>
                   }
                   @if (savingsAccountData.subStatus?.block) {

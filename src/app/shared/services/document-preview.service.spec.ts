@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 import { DocumentPreviewService } from './document-preview.service';
@@ -162,6 +162,102 @@ describe('DocumentPreviewService', () => {
 
     it('still refuses word processor documents', () => {
       expect(service.getPreviewType({ id: '19', fileName: 'contract.docx' })).toBe('other');
+    });
+  });
+
+  describe('downloads in flight', () => {
+    const document = { id: '30', fileName: 'liveness.webm' };
+    let download: Subject<Blob>;
+    let downloadFn: any;
+
+    beforeEach(() => {
+      download = new Subject<Blob>();
+      downloadFn = jest.fn(() => download);
+    });
+
+    const finish = () => {
+      download.next(new Blob(['webm'], { type: 'video/webm' }));
+      download.complete();
+    };
+
+    it('shares one download and one URL between the card and a click on it', async () => {
+      const card = service.resolvePreviewUrl(document, downloadFn);
+      const click = service.resolvePreviewUrl(document, downloadFn);
+      finish();
+
+      expect((await card).url).toBe((await click).url);
+      expect(downloadFn).toHaveBeenCalledTimes(1);
+      expect(createdBlobs).toHaveLength(1);
+    });
+
+    it('aborts the download of a released document without leaving a URL behind', async () => {
+      const preview = service.resolvePreviewUrl(document, downloadFn);
+      service.release(document.id);
+
+      await expect(preview).rejects.toThrow();
+      expect(download.observed).toBe(false);
+      expect(createdBlobs).toHaveLength(0);
+    });
+
+    it('discards a download that finishes just as the document is released', async () => {
+      const preview = service.resolvePreviewUrl(document, downloadFn);
+      finish();
+      service.release(document.id);
+
+      await expect(preview).rejects.toThrow('released');
+      expect(createdBlobs).toHaveLength(0);
+    });
+
+    it('aborts every download when the cache is cleared, and can start again', async () => {
+      const preview = service.resolvePreviewUrl(document, downloadFn);
+      service.clear();
+      await expect(preview).rejects.toThrow();
+
+      const again = service.resolvePreviewUrl(document, () => of(new Blob(['webm'], { type: 'video/webm' })));
+      expect((await again).type).toBe('video');
+    });
+
+    it('tries again after a failed download', async () => {
+      const failed = service.resolvePreviewUrl(document, downloadFn);
+      download.error(new Error('offline'));
+      await expect(failed).rejects.toThrow('offline');
+
+      await expect(service.resolvePreviewUrl(document, () => of(new Blob(['webm'])))).resolves.toBeTruthy();
+    });
+  });
+
+  describe('video detection', () => {
+    it.each([
+      'liveness.webm',
+      'clip.mp4',
+      'CLIP.MOV'
+    ])('classifies %s as a video', (fileName) => {
+      expect(service.getPreviewType({ id: '20', fileName })).toBe('video');
+      expect(service.isPreviewable({ id: '20', fileName })).toBe(true);
+    });
+
+    it('classifies a video by content type when the name has no extension', () => {
+      expect(service.getPreviewType({ id: '21', fileName: 'recording', mimeType: 'video/webm;codecs=vp8,opus' })).toBe(
+        'video'
+      );
+    });
+
+    it('keeps videos out of the lightbox carousel', () => {
+      expect(service.isGalleryPreviewable({ id: '22', fileName: 'liveness.webm' })).toBe(false);
+    });
+
+    it('does not claim formats browsers cannot play', () => {
+      expect(service.getPreviewType({ id: '23', fileName: 'clip.avi' })).toBe('other');
+    });
+
+    it('re-tags a video served as application/octet-stream so the player accepts it', async () => {
+      const document = { id: '24', fileName: 'liveness.webm' };
+      const downloaded = new Blob(['webm'], { type: 'application/octet-stream' });
+
+      const preview = await service.resolvePreviewUrl(document, () => of(downloaded));
+
+      expect(preview.type).toBe('video');
+      expect(createdBlobs[0].type).toBe('video/webm');
     });
   });
 });

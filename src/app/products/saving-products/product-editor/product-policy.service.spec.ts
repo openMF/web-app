@@ -10,6 +10,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SettingsService } from 'app/settings/settings.service';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { ProductPolicyService } from './product-policy.service';
 import { policy, capabilities } from './product-policy.fixtures';
 
@@ -44,6 +45,25 @@ describe('ProductPolicyService HTTP contracts', () => {
     expect(req.request.body).toContain('"maximumBalance":9999999999999.99');
     expect(JSON.parse(req.request.body).expectedRevision).toBe(3);
     req.flush('{"revision":4}');
+  });
+  it('reads the native charge catalog fresh, with exact amounts, and rejects malformed catalogs', () => {
+    service.charges().subscribe((charges) => {
+      expect(charges.map((charge) => charge.amount)).toEqual([
+        '1234567890123.456789',
+        '10.500000'
+      ]);
+      expect(charges[1].currency).toEqual({ code: 'MXN', decimalPlaces: 2 });
+    });
+    const read = http.expectOne('/charges');
+    expect(read.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    read.flush(
+      '[{"id":1,"name":"Large","amount":1234567890123.456789},' +
+        '{"id":2,"name":"Fee","amount":10.500000,"currency":{"code":"MXN","decimalPlaces":2}}]'
+    );
+    const error = jest.fn();
+    service.charges().subscribe({ error });
+    http.expectOne('/charges').flush('{"id":1}');
+    expect(error).toHaveBeenCalledTimes(1);
   });
   it('treats active HTTP 204 as legitimate absence', () => {
     service.active(42).subscribe((result) => expect(result).toBeNull());

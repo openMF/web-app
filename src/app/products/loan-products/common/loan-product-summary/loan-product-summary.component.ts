@@ -51,6 +51,7 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../../pipes/yesno.pipe';
 import { SemiMonthlyDayPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
 import { isSemiMonthly } from 'app/shared/loan/semi-monthly/semi-monthly';
+import { monthEndDueDateLabel } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
   WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY,
@@ -61,6 +62,7 @@ import {
 import { LoanProductService } from '../../services/loan-product.service';
 import { LoanProductBaseComponent } from '../loan-product-base.component';
 import { BreachDisplayComponent } from 'app/shared/loan/breach-display/breach-display.component';
+import { LoanRatesListComponent } from 'app/shared/loan/loan-rates/loan-rates-list.component';
 import { LoanProductSummaryAdvAccountingComponent } from './loan-product-summary-adv-accounting/loan-product-summary-adv-accounting.component';
 
 @Component({
@@ -90,6 +92,7 @@ import { LoanProductSummaryAdvAccountingComponent } from './loan-product-summary
     FormatNumberPipe,
     YesnoPipe,
     BreachDisplayComponent,
+    LoanRatesListComponent,
     LoanProductSummaryAdvAccountingComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -97,6 +100,7 @@ import { LoanProductSummaryAdvAccountingComponent } from './loan-product-summary
 export class LoanProductSummaryComponent extends LoanProductBaseComponent implements OnInit, OnChanges {
   /** Semi-monthly due days are only shown for that frequency; other products/loans may keep stale ones. */
   readonly isSemiMonthly = isSemiMonthly;
+  readonly monthEndDueDateLabel = monthEndDueDateLabel;
 
   private accounting = inject(Accounting);
   protected loanProductService = inject(LoanProductService);
@@ -108,6 +112,7 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
   @Input() paymentAllocations: PaymentAllocation | null;
   @Input() creditAllocations: CreditAllocation | null;
   @Input() supportedInterestRefundTypes: StringEnumOptionData[] | null;
+  @Input() supportedFeeRefundTypes: StringEnumOptionData[] | null;
 
   variationsDisplayedColumns: string[] = [
     'valueConditionType',
@@ -126,6 +131,11 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
   accountingRuleData: string[] = [];
 
   isAdvancedPaymentAllocation = false;
+
+  /** Servers without charge amortization do not return the flag. */
+  get showChargeAmortization(): boolean {
+    return typeof this.loanProduct?.enableChargeAmortization === 'boolean';
+  }
 
   advancePaymentAllocationData: AdvancePaymentAllocationData;
 
@@ -233,6 +243,18 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
           incomeAccountData
         ),
         incomeFromBuyDownAccount: this.glAccountLookUp(this.loanProduct.incomeFromBuyDownAccountId, incomeAccountData),
+        incomeFromGoodwillCreditInterestAccount: this.glAccountLookUp(
+          this.loanProduct.incomeFromGoodwillCreditInterestAccountId,
+          incomeAccountData
+        ),
+        incomeFromGoodwillCreditFeesAccount: this.glAccountLookUp(
+          this.loanProduct.incomeFromGoodwillCreditFeesAccountId,
+          incomeAccountData
+        ),
+        incomeFromGoodwillCreditPenaltyAccount: this.glAccountLookUp(
+          this.loanProduct.incomeFromGoodwillCreditPenaltyAccountId,
+          incomeAccountData
+        ),
 
         writeOffAccount: this.glAccountLookUp(this.loanProduct.writeOffAccountId, expenseAccountData),
         goodwillCreditAccount: this.glAccountLookUp(this.loanProduct.goodwillCreditAccountId, expenseAccountData),
@@ -249,7 +271,7 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
         ),
         deferredIncomeLiabilityAccount: this.glAccountLookUp(
           this.loanProduct.deferredIncomeLiabilityAccountId,
-          liabilityAccountData
+          this.loanProductService.isLoanProduct ? assetAndLiabilityAccountData : liabilityAccountData
         )
       };
 
@@ -696,6 +718,17 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
 
   get isAccountingAccrualBased(): boolean {
     return this.accountingRule() === 3 || this.accountingRule() === 4;
+  }
+
+  /**
+   * Receivable accounts belong to the accrual rules: periodic or upfront accrual (3, 4) for a loan product, accrual
+   * with deferred revenue amortization for a working capital product. Goes through accountingRule() so it reads both
+   * the saved product's option object (View) and the plain form value (create/edit Preview).
+   */
+  get showReceivableAccounts(): boolean {
+    return this.loanProductService.isWorkingCapital
+      ? this.accountingRule() === 'ACC_DEF_REV_AM'
+      : this.isAccountingAccrualBased;
   }
 
   isAccountingEnabled(): boolean {

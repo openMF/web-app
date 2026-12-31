@@ -1,0 +1,393 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional units keep responsive columns within the shell. */
+
+:host {
+  display: block;
+  min-width: 0;
+
+  --portfolio-surface: var(--mat-card-elevated-container-color, #fff);
+  --portfolio-ink: var(--mat-app-text-color, #252b33);
+  --portfolio-primary: var(--brand-primary-500, #1074b9);
+  --portfolio-border: color-mix(in srgb, var(--portfolio-ink) 16%, transparent);
+  --portfolio-tint: color-mix(in srgb, var(--portfolio-primary) 8%, var(--portfolio-surface));
+}
+
+.portfolio {
+  display: grid;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.panel-header,
+.stage-top,
+.table-heading,
+.score-distribution > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-header,
+.table-heading,
+.toolbar {
+  flex-wrap: wrap;
+}
+
+h2,
+h3,
+h4,
+dd {
+  margin: 0;
+}
+
+mat-card {
+  min-width: 0;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 16px;
+}
+
+.summary-grid,
+.funnel,
+.detail-grid,
+.detail-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.summary-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.summary-grid.full {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.summary-grid small {
+  display: block;
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.scope-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.summary-grid strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.funnel {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.funnel li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.stage-top {
+  align-items: flex-start;
+}
+
+.stage-number,
+.tracker li {
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.stage-number,
+.tracker .current {
+  color: #fff;
+  background: var(--portfolio-primary);
+}
+
+.warning {
+  background: color-mix(in srgb, #d32f2f 8%, var(--portfolio-surface));
+  border-color: color-mix(in srgb, #d32f2f 45%, var(--portfolio-surface));
+}
+
+.funnel small,
+.table-heading small,
+td small,
+.timeline small,
+dt {
+  display: block;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.aging {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+table {
+  min-width: 800px;
+  background: transparent;
+}
+
+td,
+th {
+  padding: 8px;
+}
+
+.selected-row {
+  background: var(--portfolio-tint);
+}
+
+.tracker {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  gap: 4px;
+}
+
+.tracker li {
+  background: color-mix(in srgb, var(--portfolio-ink) 8%, var(--portfolio-surface));
+}
+
+.tracker .completed {
+  background: var(--portfolio-tint);
+  font-weight: 700;
+}
+
+.detail-grid {
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.detail-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--portfolio-tint);
+}
+
+dd {
+  overflow-wrap: anywhere;
+}
+
+.timeline {
+  padding-inline-start: 24px;
+}
+
+.timeline li {
+  margin-bottom: 8px;
+}
+
+.score-distribution > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--portfolio-border);
+}
+
+.score-distribution dd {
+  text-align: end;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (width <= 1200px) {
+  .summary-grid,
+  .summary-grid.full {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .funnel {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 760px) {
+  .summary-grid,
+  .summary-grid.full,
+  .funnel,
+  .detail-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar mat-form-field,
+  .aging-categories .category {
+    width: 100%;
+  }
+}
+
+.funnel .filter-active {
+  border-color: var(--portfolio-primary);
+  background: var(--portfolio-tint);
+}
+
+.stage-filter {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  text-align: start;
+  white-space: normal;
+}
+
+.funnel mat-progress-bar {
+  align-self: end;
+}
+
+.yellow {
+  background: #e6b800;
+}
+
+.orange {
+  background: #ef7418;
+}
+
+.red {
+  background: #d32f2f;
+}
+
+.aging-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aging-categories .category {
+  gap: 8px;
+}
+
+.aging-categories .selected {
+  border-color: var(--portfolio-primary);
+  background: var(--portfolio-tint);
+  font-weight: 700;
+}
+
+.aging-categories .count {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--portfolio-ink) 8%, var(--portfolio-surface));
+}
+
+.category-scope {
+  display: block;
+  margin: 8px 0 16px;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.side-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.attention-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.attention-card small,
+.pending-items small,
+.event-detail {
+  display: block;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.attention-totals {
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.attention-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--portfolio-border);
+  overflow-wrap: anywhere;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+
+.reasons li {
+  padding: 0 8px;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 8px;
+}
+
+.pending-items {
+  padding-inline-start: 24px;
+}
+
+.search-field {
+  flex: 1 1 240px;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

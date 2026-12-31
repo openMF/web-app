@@ -6,56 +6,158 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-// Component-specific styles - minimal overrides
-// Leverages global layout classes from main.scss
+// The lists and the details panel use these colours too.
+.navigation {
+  --navigation-accent: var(--brand-primary-500, #1074b9);
+  --navigation-selected: color-mix(in srgb, var(--navigation-accent) 12%, var(--ds-surface));
 
-:host {
-  display: block;
+  color: var(--ds-text-1);
 }
 
-.container {
-  width: 100%;
+:host-context(.dark-theme) .navigation {
+  --navigation-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
 }
 
-// Using existing .layout-row-wrap.responsive-column from global styles
-// Only adding specific alignment needed for this component
-.layout-row-wrap.responsive-column {
-  align-items: flex-start;
-}
+// ===== Open rows =====
+.navigation-path {
+  margin-bottom: 8px;
 
-// Extending global .flex-48 with min-width constraint for this component
-.flex-48 {
-  min-width: 20rem;
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-  @media (width >= 1200px) {
-    flex-basis: 48%;
+  li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
   }
 }
 
-mat-card {
-  padding: 1rem;
-  border-radius: 0.5rem;
+.navigation-path-arrow {
+  color: var(--ds-text-3);
+  font-size: 12px;
+}
+
+:host-context([dir='rtl']) .navigation-path-arrow {
+  transform: scaleX(-1);
+}
+
+// ===== Lists and details =====
+.navigation-board {
+  display: flex;
   overflow: hidden;
+  height: calc(100vh - 208px);
+  min-height: 480px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
 }
 
-mat-card-content {
-  display: grid;
-  grid-template-columns: 100%;
+.navigation-columns {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  min-width: 0;
+}
 
-  @media (width >= 768px) {
-    grid-template-columns: 50% 50%;
+.navigation-column {
+  flex: 1 0 208px;
+  border-inline-end: 1px solid var(--ds-border);
+
+  &:last-child {
+    border-inline-end: 0;
+  }
+}
+
+.navigation-column:has(+ .navigation-start) {
+  max-width: 320px;
+}
+
+.navigation-details {
+  flex: 0 0 360px;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--ds-border);
+}
+
+.navigation-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 16px;
+  color: var(--ds-text-2);
+  font-size: 14px;
+}
+
+.navigation-placeholder {
+  height: 24px;
+  border-radius: var(--ds-radius-sm, 4px);
+  background-color: var(--ds-surface-head);
+  animation: navigation-wait 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes navigation-wait {
+  to {
+    opacity: 0.4;
+  }
+}
+
+.navigation-start {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  fa-icon {
+    color: var(--ds-text-3);
   }
 
-  @media (width >= 1200px) {
-    grid-template-columns: 50% 50%;
-    gap: 1rem;
+  p {
+    max-width: 320px;
+    margin: 0;
   }
 }
 
-mat-form-field {
-  width: 100%;
+@media (width <= 1100px) {
+  .navigation-board {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .navigation-columns {
+    flex: none;
+    height: 440px;
+  }
+
+  .navigation-details {
+    flex: none;
+    overflow: visible;
+    border-block-start: 1px solid var(--ds-border);
+    border-inline-start: 0;
+  }
 }
 
-mat-label {
-  letter-spacing: 0.0125rem;
+@media (width <= 600px) {
+  .navigation-column {
+    flex-basis: 80%;
+  }
+
+  .navigation-start {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-placeholder {
+    animation: none;
+  }
 }

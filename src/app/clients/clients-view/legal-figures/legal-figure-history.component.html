@@ -1,0 +1,99 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let status = state();
+@if (status.error) {
+  <div class="notice" role="alert">
+    <p>{{ status.error | translate }}</p>
+    <button mat-button type="button" (click)="reload()">{{ 'labels.buttons.Retry' | translate }}</button>
+  </div>
+} @else if (status.value; as page) {
+  @if (!page.pageItems.length) {
+    <p>{{ 'labels.legalFigures.emptyHistory' | translate }}</p>
+  }
+  <ol class="timeline">
+    @for (entry of page.pageItems; track entry.id) {
+      <li>
+        <p>
+          <strong>{{ actionLabel(entry.action) | translate }}</strong>
+        </p>
+        <p class="muted">
+          {{ entry.createdOn | dateFormat: 'd MMM yyyy, HH:mm' }}
+          @if (actorName(entry.actor); as actor) {
+            · {{ actor }}
+          }
+        </p>
+        @if (entry.roles?.length) {
+          <mifosx-figure-roles [roles]="entry.roles" />
+        }
+        @if (entry.changes?.length) {
+          <dl class="changes">
+            @for (change of entry.changes; track change.field) {
+              <dt>{{ fieldLabel(change.field) | translate }}</dt>
+              <dd>
+                @if (change.redacted) {
+                  {{ 'labels.legalFigures.protectedValue' | translate }}
+                } @else if (change.field === 'roles') {
+                  @if (change.before) {
+                    <mifosx-figure-roles [roles]="roles(change.before)" /><span aria-hidden="true"> → </span>
+                  }
+                  @if (change.after) {
+                    <mifosx-figure-roles [roles]="roles(change.after)" />
+                  }
+                } @else if (change.field === 'status' && change.before === 'ACTIVE' && change.after === 'REMOVED') {
+                  {{ 'labels.status.Active' | translate }} <span aria-hidden="true">→</span>
+                  {{ 'labels.legalFigures.removed' | translate }}
+                } @else {
+                  @if ((change.before ?? null) !== null) {
+                    {{ displayValue(change.before) }}
+                    @if ((change.after ?? null) !== null) {
+                      <span aria-hidden="true"> → </span>
+                    }
+                  }
+                  {{ displayValue(change.after) ?? (noValue | translate) }}
+                }
+              </dd>
+            }
+          </dl>
+        }
+        @if (entry.removal; as removal) {
+          @if (removal.reason; as reason) {
+            @let label = reasonLabel(reason);
+            <p>
+              <strong>{{ 'labels.inputs.Reason' | translate }}</strong>
+              {{ label ? (label | translate) : reason.description || reason.code || reason.id }}
+            </p>
+          }
+          @if (removal.note) {
+            <p class="note">{{ removal.note }}</p>
+          }
+        }
+        @if (entry.migration; as migration) {
+          <p>
+            <strong>{{ 'labels.legalFigures.migrationEvidence' | translate }}</strong> {{ migration['runId'] }}
+          </p>
+          @if (migrationSources(migration); as sources) {
+            <p>{{ sources }}</p>
+          }
+        }
+      </li>
+    }
+  </ol>
+  @if (page.totalFilteredRecords > pageSize) {
+    <mat-paginator
+      [length]="paginatorLength()"
+      [pageIndex]="page.offset / page.limit"
+      [pageSize]="pageSize"
+      [hidePageSize]="true"
+      [attr.aria-label]="'labels.legalFigures.history' | translate"
+      (page)="changePage($event)"
+    />
+  }
+} @else {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+}

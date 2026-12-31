@@ -278,17 +278,6 @@ export class DashboardWidgetComponent implements AfterViewInit, OnChanges, OnDes
       });
 
       const countryLabel = this.translateService.instant('labels.text.Country') || 'Country';
-      const activeClientsLabel = this.translateService.instant('labels.text.Active Clients') || 'Active Clients';
-      const activeLoansLabel = this.translateService.instant('labels.text.Active Loans') || 'Active Loans';
-      const savingsPortfolioLabel =
-        this.translateService.instant('labels.text.Savings Portfolio') || 'Savings Portfolio';
-      const amountCollectedLabel = this.translateService.instant('labels.text.Amount Collected') || 'Amount Collected';
-
-      const clientsVal = pin.clients ? pin.clients.toLocaleString('en-US') : '0';
-      const loansVal = pin.loans ? pin.loans.toLocaleString('en-US') : '0';
-      const savingsVal = pin.savings ? pin.savings.toLocaleString('en-US') : '0';
-      const collectedVal = pin.collected ? pin.collected.toLocaleString('en-US') : '0';
-
       const safeOfficeName = this.escapeHtml(pin.officeName);
       const safeCountry = this.escapeHtml(pin.country);
 
@@ -308,22 +297,6 @@ export class DashboardWidgetComponent implements AfterViewInit, OnChanges, OnDes
           <div class="tooltip-row">
             <span class="tooltip-label">${countryLabel}:</span>
             <span class="tooltip-value">${safeCountry}</span>
-          </div>
-          <div class="tooltip-row">
-            <span class="tooltip-label">${activeClientsLabel}:</span>
-            <span class="tooltip-value">${clientsVal}</span>
-          </div>
-          <div class="tooltip-row">
-            <span class="tooltip-label">${activeLoansLabel}:</span>
-            <span class="tooltip-value">${loansVal}</span>
-          </div>
-          <div class="tooltip-row">
-            <span class="tooltip-label">${savingsPortfolioLabel}:</span>
-            <span class="tooltip-value">$${savingsVal}</span>
-          </div>
-          <div class="tooltip-row">
-            <span class="tooltip-label">${amountCollectedLabel}:</span>
-            <span class="tooltip-value">$${collectedVal}</span>
           </div>
         </div>
       `;

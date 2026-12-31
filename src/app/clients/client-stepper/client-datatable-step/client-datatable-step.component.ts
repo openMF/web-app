@@ -9,7 +9,7 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Datatables } from 'app/core/utils/datatables';
-import { SettingsService } from 'app/settings/settings.service';
+import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -32,18 +32,22 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 })
 export class ClientDatatableStepComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
-  private settingsService = inject(SettingsService);
   private datatableService = inject(Datatables);
 
   /** Input Fields Data */
   @Input() datatableData: any;
+  /** Columns captured elsewhere, such as by the economic activity step; they are left out of the form and payload. */
+  @Input() excludedColumns: readonly string[] = [];
   /** Create Input Form */
   datatableForm: FormGroup;
 
   datatableInputs: any = [];
 
   ngOnInit(): void {
-    this.datatableInputs = this.datatableService.filterSystemColumns(this.datatableData.columnHeaderData);
+    this.datatableInputs = this.datatableService
+      .filterSystemColumns(this.datatableData.columnHeaderData)
+      // A mandatory column stays: the row could not be created without it.
+      .filter((input: any) => !(input.isColumnNullable && this.excludedColumns.includes(input.columnName)));
     const inputItems: any = {};
     this.datatableInputs.forEach((input: any) => {
       input.controlName = this.getInputName(input);
@@ -72,7 +76,7 @@ export class ClientDatatableStepComponent implements OnInit {
   }
 
   getDisplayLabel(datatableInput: any): string {
-    return this.datatableService.getDisplayLabel(datatableInput.columnName);
+    return this.datatableService.getDisplayLabel(datatableInput.columnName, this.datatableInputs);
   }
 
   isNumeric(columnType: string) {
@@ -104,11 +108,11 @@ export class ClientDatatableStepComponent implements OnInit {
   }
 
   get payload(): any {
-    const dateFormat = this.settingsService.dateFormat;
+    const dateFormat = Dates.DEFAULT_DATEFORMAT;
     const datatableDataValues = this.datatableForm.value;
 
     const data = this.datatableService.buildPayload(this.datatableInputs, datatableDataValues, dateFormat, {
-      locale: this.settingsService.language.code
+      locale: Datatables.LOCALE
     });
 
     return {

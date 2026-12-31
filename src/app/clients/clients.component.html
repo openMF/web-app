@@ -59,6 +59,12 @@
       </button>
     }
 
+    @if (searchTooShort) {
+      <span class="search-hint" role="status">
+        {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+      </span>
+    }
+
     @if (existsClientsToFilter && totalRows > 0) {
       <span class="count-badge">
         <strong>{{ totalRows | number }}</strong>
@@ -88,7 +94,20 @@
 
   @if (isLoading) {
     <mifosx-page-loader [message]="'labels.inputs.Loading clients' | translate"></mifosx-page-loader>
+  } @else if (loadError) {
+    <div class="empty-state" role="alert">
+      {{ 'labels.text.Failed to load' | translate }}
+      <button mat-button type="button" (click)="retryClients()">{{ 'labels.buttons.Retry' | translate }}</button>
+    </div>
   }
+
+  <div [hidden]="!awaitingQuery" class="query-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <h4>{{ 'labels.text.Search or select a status to see clients' | translate }}</h4>
+  </div>
 
   <!-- ── List ───────────────────────────────────────────────── -->
   <div [hidden]="!existsClientsToFilter || isLoading" class="list">

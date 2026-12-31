@@ -46,7 +46,7 @@
           type="text"
           [formControl]="query"
           [placeholder]="'labels.text.Search' | translate"
-          (keydown.enter)="search()"
+          (keydown.enter)="$event.preventDefault(); search()"
           autocomplete="off"
           spellcheck="false"
         />

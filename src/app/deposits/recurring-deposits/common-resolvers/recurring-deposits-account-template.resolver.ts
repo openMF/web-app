@@ -29,7 +29,12 @@ export class RecurringDepositsAccountTemplateResolver {
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const clientId = route.parent.parent.paramMap.get('clientId');
-    return this.recurringDepositsService.getRecurringDepositsAccountTemplate(clientId);
+    const ownerParams = route.parent.parent.paramMap;
+    const groupId = ownerParams.get('groupId');
+    return this.recurringDepositsService.getRecurringDepositsAccountTemplate(
+      groupId || ownerParams.get('clientId'),
+      undefined,
+      !!groupId
+    );
   }
 }

@@ -79,12 +79,14 @@ export interface NativeTransfer {
 }
 
 export type ServicingSubject = 'INTEREST' | 'RENEWAL' | 'MATURITY';
+export type InvestmentObservationSubject =
+  ServicingSubject | 'EARLY_CANCELLATION' | 'NON_RENEWAL' | 'FINANCIAL_RECONCILIATION';
 
 /** Immutable servicing observation (validation, renewal assessment or reconciliation evidence). */
-export interface ServicingObservation {
+export interface ServicingObservation<T extends InvestmentObservationSubject = ServicingSubject> {
   id: number;
   applicationId: string;
-  subject: ServicingSubject;
+  subject: T;
   action: string;
   actorId: number;
   tenant: string;

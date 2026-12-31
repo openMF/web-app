@@ -31,6 +31,7 @@ import { LoginFormComponent } from './login-form/login-form.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { TwoFactorAuthenticationComponent } from './two-factor-authentication/two-factor-authentication.component';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { M3IconComponent } from '../shared/m3-ui/m3-icon/m3-icon.component';
@@ -58,6 +59,7 @@ import { sanitizeReturnUrl } from '../core/utils/return-url.utils';
     FaIconComponent,
     MatMenu,
     MatMenuItem,
+    MatTooltip,
     M3IconComponent,
     ConnectionCardComponent
   ],

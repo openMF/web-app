@@ -16,15 +16,7 @@ import {
   MatDialogActions,
   MatDialogClose
 } from '@angular/material/dialog';
-import {
-  UntypedFormBuilder,
-  Validators,
-  ValidatorFn,
-  AbstractControl,
-  ValidationErrors,
-  ReactiveFormsModule
-} from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { PasswordsUtility } from 'app/core/utils/passwords-utility';
 import { environment } from '../../../environments/environment';
 import { CdkScrollable } from '@angular/cdk/scrolling';
@@ -81,31 +73,11 @@ export class ChangePasswordDialogComponent implements OnInit {
           '',
           [
             Validators.required,
-            this.confirmPassword('password')
+            this.passwordsUtility.confirmPassword('password')
           ]
         ]
       },
       { updateOn: 'blur' }
     );
-  }
-
-  /**
-   * Confirm Change Password of Users
-   * @param controlNameToCompare Form Control Name to be compared.
-   */
-  confirmPassword(controlNameToCompare: string): ValidatorFn {
-    return (c: AbstractControl): ValidationErrors | null => {
-      if (c.value == null || c.value.length === 0) {
-        return null;
-      }
-      const controlToCompare = c.root.get(controlNameToCompare);
-      if (controlToCompare) {
-        const subscription: Subscription = controlToCompare.valueChanges.subscribe(() => {
-          c.updateValueAndValidity();
-          subscription.unsubscribe();
-        });
-      }
-      return controlToCompare && controlToCompare.value !== c.value ? { notequal: true } : null;
-    };
   }
 }

@@ -7,20 +7,23 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
 /** rxjs Imports */
 import { EMPTY } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SavingsService } from '../../savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
+import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Add Savings Charge component.
@@ -30,7 +33,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './add-charge-savings-account.component.html',
   styleUrls: ['./add-charge-savings-account.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -42,6 +46,8 @@ export class AddChargeSavingsAccountComponent implements OnInit {
   private savingsService = inject(SavingsService);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum Due Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -49,11 +55,13 @@ export class AddChargeSavingsAccountComponent implements OnInit {
   maxDate = new Date();
   /** Add Savings Charge form. */
   savingsChargeForm: FormGroup;
+  /** True while the charge is being added, so a second click can't add it again. */
+  isSubmitting = false;
   /** savings charge options. */
   savingsChargeOptions: any;
   /** savings Id of the savings account. */
   savingAccountId: string;
-  /** charge details */
+  /** Details of the selected charge; null until they have loaded. */
   chargeDetails: any;
 
   /**
@@ -84,6 +92,11 @@ export class AddChargeSavingsAccountComponent implements OnInit {
   buildDependencies() {
     this.savingsChargeForm.controls.chargeId.valueChanges
       .pipe(
+        // The previous charge's details must not be shown or sent with this one.
+        tap(() => {
+          this.chargeDetails = null;
+          this.changeDetectorRef.markForCheck();
+        }),
         switchMap((chargeId) => this.savingsService.getChargeTemplate(chargeId).pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -120,6 +133,8 @@ export class AddChargeSavingsAccountComponent implements OnInit {
             chargeCalculationType: data.chargeCalculationType.id,
             chargeTimeType: data.chargeTimeType.id
           });
+          // The fields below the charge are drawn from this answer.
+          this.changeDetectorRef.markForCheck();
         }
       });
   }
@@ -135,7 +150,10 @@ export class AddChargeSavingsAccountComponent implements OnInit {
       ],
       amount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          greaterThanZeroValidator()
+        ]
       ],
       chargeCalculationType: [{ value: '', disabled: true }],
       chargeTimeType: [{ value: '', disabled: true }]
@@ -146,7 +164,11 @@ export class AddChargeSavingsAccountComponent implements OnInit {
    * Submits savings charge.
    */
   submit() {
-    const savingsCharge = this.savingsChargeForm.value;
+    // The fields to send depend on the selected charge's details, so wait until they have loaded.
+    if (this.isSubmitting || !this.chargeDetails) {
+      return;
+    }
+    const savingsCharge = { ...this.savingsChargeForm.value };
     savingsCharge.locale = this.settingsService.language.code;
     if (!savingsCharge.feeInterval) {
       savingsCharge.feeInterval = this.chargeDetails.feeInterval;
@@ -168,8 +190,17 @@ export class AddChargeSavingsAccountComponent implements OnInit {
         }
       }
     }
-    this.savingsService.createSavingsCharge(this.savingAccountId, 'charges', savingsCharge).subscribe(() => {
-      this.router.navigate(['../../transactions'], { relativeTo: this.route });
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.savingsService.createSavingsCharge(this.savingAccountId, 'charges', savingsCharge).subscribe({
+      next: (response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
     });
   }
 }

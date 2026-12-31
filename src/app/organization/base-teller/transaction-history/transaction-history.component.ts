@@ -6,7 +6,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnInit,
+  ViewChild,
+  afterNextRender,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatDividerModule } from '@angular/material/divider';
@@ -16,9 +27,30 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
-import { finalize, Subscription } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { Observable, Subscription, catchError, finalize, forkJoin, fromEvent, of } from 'rxjs';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { toDecimal } from '../workspace/teller-decimal';
+import { formatAmount, resolveLocale } from '../workspace/teller-workspace.view';
+import {
+  DENOMINATION_KINDS,
+  DenominationKind,
+  denominationRows,
+  denominationState,
+  denominationTypeKey
+} from './transaction-history-denominations';
+import { HistoryCodeKind, historyCodeFallback, historyCodeKey } from './transaction-history-labels';
+import {
+  DENOMINATION_STATE_KEYS,
+  ReceiptDocument,
+  ReceiptResult,
+  buildReceiptDocument,
+  buildSummaryDocument,
+  receiptErrorKey,
+  receiptProblemKey
+} from './transaction-history-receipt';
+import { TransactionHistoryReceiptComponent } from './transaction-history-receipt.component';
 import {
   TransactionHistoryContext,
   TransactionHistoryDenominationLine,
@@ -27,7 +59,6 @@ import {
   TransactionHistoryFilters,
   TransactionHistoryItem,
   TransactionHistoryOption,
-  TransactionHistoryReceipt,
   TransactionHistoryReport,
   TransactionHistorySort,
   TransactionHistoryTotals
@@ -51,7 +82,8 @@ const dateRangeValidator: ValidatorFn = (control: AbstractControl): ValidationEr
     MatPaginatorModule,
     MatProgressSpinnerModule,
     MatSortModule,
-    MatTableModule
+    MatTableModule,
+    TransactionHistoryReceiptComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -61,10 +93,16 @@ export class TransactionHistoryComponent implements OnInit {
   private readonly service = inject(TransactionHistoryService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly translate = inject(TranslateService);
   private searchSubscription?: Subscription;
   private detailSubscription?: Subscription;
   private denominationSubscription?: Subscription;
   private receiptSubscription?: Subscription;
+  private reportSubscription?: Subscription;
+  private printTimer?: ReturnType<typeof setTimeout>;
+
+  @ViewChild('detailSection') private detailSection?: ElementRef<HTMLElement>;
 
   readonly filtersForm = this.formBuilder.group(
     {
@@ -93,9 +131,8 @@ export class TransactionHistoryComponent implements OnInit {
     'actions'
   ];
   readonly denominationColumns = [
-    'currency',
-    'type',
     'denomination',
+    'type',
     'quantity',
     'amount'
   ];
@@ -109,6 +146,14 @@ export class TransactionHistoryComponent implements OnInit {
     'status',
     'reference'
   ];
+  readonly denominationKinds = DENOMINATION_KINDS;
+  readonly denominationHeadings: Readonly<Record<DenominationKind, string>> = {
+    operation: 'transactionHistory.sections.operationDenominations',
+    received: 'cashExchange.received',
+    delivered: 'cashExchange.delivered',
+    change: 'transactionHistory.sections.changeGiven'
+  };
+  readonly denominationTypeKey = denominationTypeKey;
   readonly pageSizeOptions = [
     10,
     25,
@@ -119,9 +164,12 @@ export class TransactionHistoryComponent implements OnInit {
   context?: TransactionHistoryContext;
   items: TransactionHistoryItem[] = [];
   totals: TransactionHistoryTotals[] = [];
+  /** The row whose details are shown or loading. */
+  selectedItem?: TransactionHistoryItem;
   detail?: TransactionHistoryDetail;
   denominations?: TransactionHistoryDenominations;
-  receipt?: TransactionHistoryReceipt;
+  /** Printable receipt of the selected record; set only while that receipt is being printed. */
+  receiptDocument?: ReceiptDocument;
   report?: TransactionHistoryReport;
   printMode?: 'receipt' | 'report';
   totalFilteredRecords = 0;
@@ -142,6 +190,14 @@ export class TransactionHistoryComponent implements OnInit {
   receiptError = '';
   reportError = '';
   hasSearched = false;
+
+  constructor() {
+    // Printing or cancelling the browser dialog ends print mode, so a later print never reuses a stale document.
+    fromEvent(window, 'afterprint')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.endPrint());
+    this.destroyRef.onDestroy(() => this.clearPrintTimer());
+  }
 
   ngOnInit(): void {
     this.applyRouteScope();
@@ -278,13 +334,13 @@ export class TransactionHistoryComponent implements OnInit {
   openDetail(item: TransactionHistoryItem): void {
     this.detailSubscription?.unsubscribe();
     this.denominationSubscription?.unsubscribe();
-    this.receiptSubscription?.unsubscribe();
+    this.cancelReceipt();
+    this.selectedItem = item;
     this.detailLoading = true;
     this.detailError = '';
     this.detail = undefined;
     this.denominations = undefined;
     this.denominationError = '';
-    this.receipt = undefined;
     this.receiptError = '';
     this.detailSubscription = this.service
       .getDetail(item.historyId)
@@ -296,9 +352,22 @@ export class TransactionHistoryComponent implements OnInit {
         })
       )
       .subscribe({
-        next: (detail) => (this.detail = detail),
-        error: () => (this.detailError = 'transactionHistory.errors.detail')
+        next: (detail) => {
+          this.detail = detail;
+          this.revealDetail();
+        },
+        error: () => {
+          this.detailError = 'transactionHistory.errors.detail';
+          this.revealDetail();
+        }
       });
+  }
+
+  /** The details sit below the results and totals, usually off screen. */
+  private revealDetail(): void {
+    afterNextRender(() => this.detailSection?.nativeElement.scrollIntoView?.({ block: 'start' }), {
+      injector: this.injector
+    });
   }
 
   loadDenominations(): void {
@@ -332,16 +401,61 @@ export class TransactionHistoryComponent implements OnInit {
       });
   }
 
+  /**
+   * Retrieves the selected record's original receipt and prints it. Only a receipt for the record still selected, and
+   * that passes validation, is ever printed; a pending report print is cancelled so the two never compete. The
+   * denomination breakdown only completes the receipt, so the receipt still prints as stored without it.
+   */
   reprintReceipt(): void {
-    if (!this.detail) {
+    const detail = this.detail;
+    if (!detail?.receiptSupported) {
       return;
     }
-    const historyId = this.detail.historyId;
-    this.receiptSubscription?.unsubscribe();
+    this.printTransaction(
+      detail,
+      () =>
+        forkJoin([
+          this.service.getReceipt(detail.historyId),
+          this.breakdown(detail.historyId).pipe(catchError(() => of(undefined)))
+        ]),
+      ([
+        receipt,
+        breakdown
+      ]) => buildReceiptDocument(receipt, detail, this.context, breakdown)
+    );
+  }
+
+  /** Prints the recorded data of a transaction whose source issued no receipt, labelled as a summary. */
+  printSummary(): void {
+    const detail = this.detail;
+    if (!detail || detail.receiptSupported) {
+      return;
+    }
+    this.printTransaction(
+      detail,
+      () => this.breakdown(detail.historyId),
+      (breakdown) => ({ document: buildSummaryDocument(detail, breakdown, this.context) })
+    );
+  }
+
+  private breakdown(historyId: string): Observable<TransactionHistoryDenominations> {
+    return this.denominations?.historyId === historyId
+      ? of(this.denominations)
+      : this.service.getDenominations(historyId, { localErrors: true });
+  }
+
+  private printTransaction<T>(
+    { historyId }: TransactionHistoryDetail,
+    request: () => Observable<T>,
+    build: (data: T) => ReceiptResult
+  ): void {
+    if (this.receiptLoading || this.printMode) {
+      return;
+    }
+    this.cancelReport();
     this.receiptLoading = true;
     this.receiptError = '';
-    this.receiptSubscription = this.service
-      .getReceipt(historyId)
+    this.receiptSubscription = request()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
@@ -350,31 +464,34 @@ export class TransactionHistoryComponent implements OnInit {
         })
       )
       .subscribe({
-        next: (receipt) => {
-          if (receipt.historyId !== historyId || this.detail?.historyId !== historyId) {
+        next: (data) => {
+          if (this.detail?.historyId !== historyId) {
             return;
           }
-          this.receipt = receipt;
-          this.printMode = 'receipt';
-          this.cdr.detectChanges();
-          setTimeout(() => {
-            if (this.receipt?.historyId === historyId && this.detail?.historyId === historyId) {
-              window.print();
-            }
-          });
+          const result = build(data);
+          if ('problem' in result) {
+            this.receiptError = receiptProblemKey(result.problem);
+            return;
+          }
+          this.receiptDocument = result.document;
+          this.print('receipt');
         },
-        error: () => {
+        error: (error: unknown) => {
           if (this.detail?.historyId === historyId) {
-            this.receiptError = 'transactionHistory.errors.receiptUnavailable';
+            this.receiptError = receiptErrorKey(error);
           }
         }
       });
   }
 
   printResults(): void {
+    if (this.reportLoading || this.printMode) {
+      return;
+    }
+    this.cancelReceipt();
     this.reportLoading = true;
     this.reportError = '';
-    this.service
+    this.reportSubscription = this.service
       .getReport(this.activeFilters(false))
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -386,40 +503,137 @@ export class TransactionHistoryComponent implements OnInit {
       .subscribe({
         next: (report) => {
           this.report = report;
-          this.printMode = 'report';
-          this.cdr.detectChanges();
-          setTimeout(() => window.print());
+          this.print('report');
         },
         error: () => (this.reportError = 'transactionHistory.errors.report')
       });
   }
 
-  digitsInfo(decimalPlaces: number | null | undefined): string {
-    const places = decimalPlaces ?? 2;
-    return `1.${places}-${places}`;
+  /** Renders the print-only template synchronously, then opens the dialog unless the job was replaced meanwhile. */
+  private print(mode: 'receipt' | 'report'): void {
+    this.clearPrintTimer();
+    this.printMode = mode;
+    this.cdr.detectChanges();
+    const historyId = this.receiptDocument?.historyId;
+    this.printTimer = setTimeout(() => {
+      this.printTimer = undefined;
+      const current =
+        mode === 'report'
+          ? this.printMode === 'report' && !!this.report
+          : this.printMode === 'receipt' && !!historyId && this.detail?.historyId === historyId;
+      if (current) {
+        window.print();
+      }
+    });
   }
 
-  optionLabel(options: TransactionHistoryOption[] | undefined, code: string): string {
-    return options?.find((option) => option.code === code)?.label ?? code;
+  private endPrint(): void {
+    this.clearPrintTimer();
+    this.printMode = undefined;
+    this.receiptDocument = undefined;
+    this.report = undefined;
+    this.cdr.markForCheck();
   }
 
-  tellerLabel(id: number | null): string {
+  private cancelReceipt(): void {
+    this.receiptSubscription?.unsubscribe();
+    if (this.printMode === 'receipt' || this.receiptDocument) {
+      this.endPrint();
+    }
+  }
+
+  private cancelReport(): void {
+    this.reportSubscription?.unsubscribe();
+    if (this.printMode === 'report' || this.report) {
+      this.endPrint();
+    }
+  }
+
+  private clearPrintTimer(): void {
+    if (this.printTimer !== undefined) {
+      clearTimeout(this.printTimer);
+      this.printTimer = undefined;
+    }
+  }
+
+  get locale(): string {
+    return resolveLocale(this.translate.currentLang || this.translate.defaultLang);
+  }
+
+  /**
+   * Amount in the active language without its currency, which every table and panel here names separately. A missing
+   * amount is stated in words, so it can never be read as zero.
+   */
+  amount(
+    value: number | null | undefined,
+    currencyCode: string | null | undefined,
+    decimalPlaces?: number | null,
+    missing: 'unavailable' | 'notApplicable' = 'unavailable'
+  ): string {
+    const decimal = toDecimal(value);
+    if (!decimal) {
+      return this.translate.instant(`transactionHistory.fields.${missing}`);
+    }
+    const places =
+      decimalPlaces ?? this.context?.currencies.find((currency) => currency.code === currencyCode)?.decimalPlaces;
+    return formatAmount(decimal, currencyCode, this.locale, places ?? null);
+  }
+
+  /** The API leaves the currency out of one record only when it moved several; they are listed per denomination. */
+  currencyLabel(currencyCode: string | null | undefined): string {
+    return currencyCode || this.translate.instant('transactionHistory.fields.multipleCurrencies');
+  }
+
+  /** System codes are translated here and only here; filters, sorting and requests keep the backend code. */
+  codeLabel(kind: HistoryCodeKind, code: string): string {
+    const key = historyCodeKey(kind, code);
+    return key ? this.translate.instant(key) : historyCodeFallback(kind, this.options(kind), code);
+  }
+
+  options(kind: HistoryCodeKind): TransactionHistoryOption[] {
+    switch (kind) {
+      case 'operation':
+        return this.context?.operations ?? [];
+      case 'concept':
+        return this.context?.concepts ?? [];
+      case 'type':
+        return this.context?.types ?? [];
+      case 'status':
+        return this.context?.statuses ?? [];
+    }
+  }
+
+  tellerLabel(id: number | null | undefined): string {
     const teller = this.context?.tellers.find((candidate) => candidate.id === id);
     return teller ? `${teller.code} - ${teller.name}` : '';
   }
 
-  denominationCurrencies(kind: 'operation' | 'change'): string[] {
+  denominationCurrencies(kind: DenominationKind): string[] {
     return [
       ...new Set(this.denominationLines(kind).map((line) => line.currencyCode))
     ];
   }
 
-  denominationLines(kind: 'operation' | 'change', currencyCode?: string): TransactionHistoryDenominationLine[] {
-    const lines =
-      kind === 'operation'
-        ? (this.denominations?.operationDenominations ?? [])
-        : (this.denominations?.changeDenominations ?? []);
+  denominationLines(kind: DenominationKind, currencyCode?: string): TransactionHistoryDenominationLine[] {
+    const lines = this.denominations ? denominationRows(this.denominations, kind) : [];
     return currencyCode ? lines.filter((line) => line.currencyCode === currencyCode) : lines;
+  }
+
+  /** Says why a breakdown is missing or may be incomplete; undefined when there is nothing to explain. */
+  denominationNote(): string | undefined {
+    return this.denominations && this.detail
+      ? DENOMINATION_STATE_KEYS[denominationState(this.denominations, this.detail)]
+      : undefined;
+  }
+
+  /** Change is listed for the operations that can give it, even when none was given or recorded. */
+  changeNote(): string | undefined {
+    if (this.detail?.change === null || this.detail?.change === undefined || this.denominationLines('change').length) {
+      return undefined;
+    }
+    return this.detail.change === 0
+      ? 'transactionHistory.states.noChange'
+      : 'transactionHistory.states.noDenominations';
   }
 
   private activeFilters(paged: boolean): TransactionHistoryFilters {

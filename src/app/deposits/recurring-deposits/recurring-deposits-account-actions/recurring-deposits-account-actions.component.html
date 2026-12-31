@@ -9,7 +9,7 @@
 @if (actions['Activate']) {
   <mifosx-activate-recurring-deposits-account></mifosx-activate-recurring-deposits-account>
 }
-@if (actions['Undo Approval'] || actions['Undo Activation']) {
+@if (actions['Undo Approval']) {
   <mifosx-undo-approval-recurring-deposits-account></mifosx-undo-approval-recurring-deposits-account>
 }
 @if (actions['Approve']) {
@@ -32,4 +32,7 @@
 }
 @if (actions['Deposit'] || actions['Withdrawal']) {
   <mifosx-deposit-recurring-deposits-account [currency]="currency"></mifosx-deposit-recurring-deposits-account>
+}
+@if (actions['Update Deposit Amount']) {
+  <mifosx-update-deposit-amount-recurring-deposits-account></mifosx-update-deposit-amount-recurring-deposits-account>
 }

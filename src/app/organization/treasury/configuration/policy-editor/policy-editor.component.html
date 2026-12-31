@@ -1,0 +1,281 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header>
+  <div>
+    <h2>{{ 'treasury.configuration.editor.title' | translate }}</h2>
+    @if (base(); as version) {
+      <p>{{ 'treasury.configuration.editor.description' | translate: { version: version.version } }}</p>
+    }
+  </div>
+</header>
+
+<div class="progress">
+  @if (versions.loading() || busy()) {
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="'treasury.configuration.loading' | translate"
+    ></mat-progress-bar>
+  }
+</div>
+
+@if (versions.failure(); as failure) {
+  <div class="message error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>{{ failure | translate }}</span>
+    <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+  </div>
+}
+
+@if (blocker(); as reason) {
+  <div class="message warning" role="status">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <span>{{ 'treasury.configuration.blocked.' + reason | translate }}</span>
+    <a mat-button routerLink="..">{{ 'treasury.configuration.back' | translate }}</a>
+  </div>
+}
+
+@if (form(); as policy) {
+  <form [formGroup]="policy" (ngSubmit)="review()">
+    <mat-card [attr.inert]="editingLocked() ? '' : null">
+      <mat-card-content>
+        <h3>{{ 'treasury.configuration.rules.title' | translate }}</h3>
+        <div formGroupName="authorization" class="rules">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'treasury.configuration.fields.policyReference' | translate }}</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              formControlName="policyReference"
+              maxlength="60"
+              [attr.aria-invalid]="referenceInvalid()"
+            />
+            <mat-hint [class.invalid]="referenceInvalid()">{{
+              'treasury.configuration.' + (referenceInvalid() ? 'errors.policyReference' : 'rules.referenceHint')
+                | translate
+            }}</mat-hint>
+          </mat-form-field>
+          <div>
+            <span id="limit-exceeded" class="label">{{
+              'treasury.configuration.fields.limitExceeded' | translate
+            }}</span>
+            <mat-radio-group formControlName="limitExceeded" aria-labelledby="limit-exceeded">
+              @for (rule of rules; track rule) {
+                <mat-radio-button [value]="rule">
+                  {{ rule | treasuryLabel: 'limitExceeded' }}
+                  <span class="secondary">{{ 'treasury.configuration.rules.effect.' + rule | translate }}</span>
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <h3>{{ 'treasury.configuration.services.title' | translate }}</h3>
+    <p class="secondary">{{ 'treasury.configuration.services.description' | translate }}</p>
+    @for (service of services(); track service.code; let index = $index) {
+      <mat-card role="group" [attr.aria-labelledby]="'service-' + index" [attr.inert]="editingLocked() ? '' : null">
+        <mat-card-content>
+          <h4 [id]="'service-' + index">
+            {{ service.code }}
+            <span class="secondary">
+              {{ service.classification | treasuryLabel: 'classification' }} ·
+              {{ service.currencyCode || '—' }}
+            </span>
+          </h4>
+          <ng-container
+            [ngTemplateOutlet]="limits"
+            [ngTemplateOutletContext]="{
+              tiers: serviceTiers,
+              group: policy.controls.limits.at(index),
+              errors: limitErrors()[index],
+              currency: service.currencyCode
+            }"
+          ></ng-container>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <h3>{{ 'treasury.configuration.daily.title' | translate }}</h3>
+    <p class="secondary">
+      {{
+        'treasury.configuration.daily.description' | translate: { timezone: base()?.configuration?.businessTimezone }
+      }}
+    </p>
+    @for (daily of policy.controls.dailyLimits.controls; track daily; let index = $index) {
+      <mat-card
+        class="daily-limit"
+        role="group"
+        [attr.aria-labelledby]="'daily-' + index"
+        [attr.inert]="editingLocked() ? '' : null"
+      >
+        <mat-card-content>
+          <div class="heading">
+            <h4 [id]="'daily-' + index">
+              {{ 'treasury.configuration.daily.number' | translate: { number: index + 1 } }}
+              @if (daily.controls.currencyCode.disabled) {
+                <span class="secondary">
+                  {{ daily.controls.currencyCode.value }} ·
+                  {{
+                    daily.controls.classification.value
+                      ? (daily.controls.classification.value | treasuryLabel: 'classification')
+                      : ('treasury.configuration.daily.allGroups' | translate)
+                  }}
+                </span>
+              }
+            </h4>
+            <button
+              mat-button
+              type="button"
+              [disabled]="editingLocked()"
+              [attr.aria-label]="'treasury.configuration.daily.removeNumber' | translate: { number: index + 1 }"
+              (click)="removeDailyLimit(index)"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+              {{ 'treasury.configuration.daily.remove' | translate }}
+            </button>
+          </div>
+          @if (daily.controls.currencyCode.enabled) {
+            <div class="scope">
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'treasury.fields.currency' | translate }}</mat-label>
+                <mat-select [formControl]="daily.controls.currencyCode" required>
+                  @for (currency of base()?.configuration?.currencies; track currency) {
+                    <mat-option [value]="currency">{{ currency }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+                <mat-label>{{ 'treasury.fields.classification' | translate }}</mat-label>
+                <mat-select [formControl]="daily.controls.classification">
+                  <mat-option value="">{{ 'treasury.configuration.daily.allGroups' | translate }}</mat-option>
+                  @for (classification of classifications; track classification) {
+                    <mat-option [value]="classification">{{
+                      classification | treasuryLabel: 'classification'
+                    }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          }
+          <ng-container
+            [ngTemplateOutlet]="limits"
+            [ngTemplateOutletContext]="{
+              tiers: dailyTiers,
+              group: daily,
+              errors: dailyErrors()[index],
+              currency: daily.controls.currencyCode.value
+            }"
+          ></ng-container>
+        </mat-card-content>
+      </mat-card>
+    }
+    @if (duplicateDailyLimit()) {
+      <div class="message error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ 'treasury.configuration.errors.duplicateDailyLimit' | translate }}</span>
+      </div>
+    }
+    @if (missingDailyLimits(); as currencies) {
+      @if (currencies.length) {
+        <div class="message error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{
+            'treasury.configuration.errors.missingDailyLimit' | translate: { currencies: currencies.join(', ') }
+          }}</span>
+        </div>
+      }
+    }
+    <button
+      mat-stroked-button
+      type="button"
+      class="add-daily-limit"
+      [disabled]="editingLocked()"
+      (click)="addDailyLimit()"
+    >
+      <mat-icon aria-hidden="true">add</mat-icon>
+      {{ 'treasury.configuration.daily.add' | translate }}
+    </button>
+
+    @if (signIn.changed()) {
+      <div class="message error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ 'treasury.configuration.notices.signInChanged' | translate }}</span>
+      </div>
+    }
+    @if (notice(); as message) {
+      <div
+        class="message"
+        [class.error]="message.tone === 'error'"
+        [attr.role]="message.tone === 'error' ? 'alert' : 'status'"
+      >
+        <mat-icon aria-hidden="true">{{ message.tone === 'error' ? 'error' : 'info' }}</mat-icon>
+        <div>
+          <p>{{ message.key | translate: message.params }}</p>
+          @if (refused().length) {
+            <ul>
+              @for (value of refused(); track $index) {
+                <li>
+                  @if (value.field) {
+                    @if (value.serviceCode) {
+                      {{ value.serviceCode }}:
+                    } @else if (value.dailyLimit) {
+                      {{ 'treasury.configuration.daily.number' | translate: { number: value.dailyLimit } }}:
+                    }
+                    {{ 'treasury.configuration.fields.' + value.field | translate
+                    }}{{ value.detail && ': ' + value.detail }}
+                  } @else {
+                    {{ value.detail }}
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        @if (phase() === 'unverified') {
+          <button mat-button type="button" [disabled]="signIn.changed()" (click)="verify()">
+            {{ 'treasury.configuration.editor.checkAgain' | translate }}
+          </button>
+        }
+        @if (phase() === 'outdated') {
+          <button mat-button type="button" (click)="load()">
+            {{ 'treasury.configuration.editor.startAgain' | translate }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="actions">
+      <a mat-button routerLink="..">{{ 'labels.buttons.Cancel' | translate }}</a>
+      <button mat-flat-button color="primary" type="submit" [disabled]="editingLocked()">
+        {{ 'treasury.configuration.editor.review' | translate }}
+      </button>
+    </div>
+  </form>
+}
+
+<ng-template #limits let-tiers="tiers" let-group="group" let-errors="errors" let-currency="currency">
+  <div class="tiers">
+    @for (column of tiers; track column.tier) {
+      <div class="tier" [class]="column.tier">
+        <strong>{{ 'treasury.configuration.tiers.' + column.tier | translate }}</strong>
+        <span class="secondary">{{ 'treasury.configuration.tiers.' + column.tier + 'Hint' | translate }}</span>
+        @for (field of column.fields; track field) {
+          <mifosx-policy-field
+            [control]="group.controls[field]"
+            [field]="field"
+            [error]="errors?.[field]"
+            [currency]="isCount(field) ? null : currency"
+            [reviewed]="reviewed()"
+          ></mifosx-policy-field>
+        }
+      </div>
+    }
+  </div>
+</ng-template>

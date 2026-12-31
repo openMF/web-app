@@ -20,7 +20,6 @@ import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angula
 
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
-import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -43,7 +42,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ClientFamilyMemberDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ClientFamilyMemberDialogComponent>>(MatDialogRef);
   private formBuilder = inject(FormBuilder);
-  private dateUtils = inject(Dates);
   data = inject(MAT_DIALOG_DATA);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
@@ -69,7 +67,7 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
         genderId: this.data.member.genderId,
         professionId: this.data.member.professionId,
         maritalStatusId: this.data.member.maritalStatusId,
-        dateOfBirth: this.data.member.dateOfBirth && this.dateUtils.parseDate(this.data.member.dateOfBirth)
+        dateOfBirth: this.data.member.dateOfBirth
       });
     }
 
@@ -150,34 +148,21 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
    */
   get familyMember() {
     // Get form values including disabled controls like age
-    const formValue = {
+    const familyMember = {
       ...this.familyMemberForm.getRawValue()
     };
 
-    const locale = this.settingsService.language.code;
-    const dateFormat = this.settingsService.dateFormat;
-    const prevDateOfBirth: Date = formValue.dateOfBirth;
-
     // Calculate age from dateOfBirth if present
-    if (prevDateOfBirth) {
-      if (formValue.dateOfBirth instanceof Date) {
-        formValue.dateOfBirth = this.dateUtils.formatDate(prevDateOfBirth, dateFormat);
-      }
+    if (familyMember.dateOfBirth) {
       // Ensure age is calculated even if it wasn't already
-      if (!formValue.age && prevDateOfBirth) {
-        formValue.age = this.calculateAge(prevDateOfBirth);
+      if (!familyMember.age) {
+        familyMember.age = this.calculateAge(familyMember.dateOfBirth);
       }
     } else {
       // If no date of birth, remove age and dateOfBirth from submission
-      delete formValue.age;
-      delete formValue.dateOfBirth;
+      delete familyMember.age;
+      delete familyMember.dateOfBirth;
     }
-
-    const familyMember = {
-      ...formValue,
-      dateFormat,
-      locale
-    };
 
     // Remove empty fields
     for (const key in familyMember) {

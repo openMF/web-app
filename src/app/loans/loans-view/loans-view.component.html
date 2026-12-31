@@ -71,6 +71,12 @@
                       ({{ loanDetailsData.clientAccountNo || loanDetailsData.group?.accountNo }})
                     </td>
                   </tr>
+                  @if (loanDetailsData.clientName && loanDetailsData.group?.name) {
+                    <tr>
+                      <td>{{ 'labels.text.Group' | translate }} {{ 'labels.inputs.name' | translate }}:</td>
+                      <td>{{ loanDetailsData.group.name }} ({{ loanDetailsData.group.accountNo }})</td>
+                    </tr>
+                  }
                   @if (loanDetailsData.clientOfficeName || loanDetailsData.officeName) {
                     <tr>
                       <td>{{ 'labels.inputs.Office' | translate }}:</td>
@@ -367,7 +373,7 @@
         >
           {{ 'labels.inputs.Account Details' | translate }}
         </a>
-        @if (loanProductService.isLoanProduct && anpaAccess.canRead) {
+        @if (npaAccountingEnabled && loanProductService.isLoanProduct && anpaAccess.canRead) {
           <a
             mat-tab-link
             *mifosxHasPermission="'READ_ANPA_ACCOUNTING'"
@@ -405,6 +411,20 @@
             [active]="repaymentSchedule.isActive"
           >
             {{ 'labels.inputs.Repayment Schedule' | translate }}
+          </a>
+        }
+        @if (loanProductService.isLoanProduct && loanDetailsData.timeline?.actualDisbursementDate) {
+          <a
+            mat-tab-link
+            [routerLink]="['./balance-on-date']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #balanceOnDate="routerLinkActive"
+            [active]="balanceOnDate.isActive"
+          >
+            {{ 'labels.heading.Balance on Date' | translate }}
           </a>
         }
         @if (loanProductService.isWorkingCapital) {
@@ -570,6 +590,20 @@
             [active]="guarantors.isActive"
           >
             {{ 'labels.heading.Guarantors' | translate }}
+          </a>
+        }
+        @if (loanProductService.isLoanProduct && loanDetailsData.timeline?.actualDisbursementDate) {
+          <a
+            mat-tab-link
+            [routerLink]="['./post-dated-checks']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #postDatedChecks="routerLinkActive"
+            [active]="postDatedChecks.isActive"
+          >
+            {{ 'labels.heading.Post-Dated Checks' | translate }}
           </a>
         }
         @if (loanProductService.isLoanProduct && loanDetailsData.multiDisburseLoan) {

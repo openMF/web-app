@@ -1,0 +1,206 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (cell(); as cell) {
+  <!-- One office or role and one product or charge -->
+  <header class="details-header">
+    <div class="details-title">
+      <span class="details-kind">
+        <fa-icon [icon]="relation().holderIcon" aria-hidden="true"></fa-icon>
+        {{ cell.row.name }}
+      </span>
+      <h3 class="details-name">{{ cell.column.name }}</h3>
+    </div>
+    <ng-container [ngTemplateOutlet]="closeButton"></ng-container>
+  </header>
+
+  <dl class="details-facts">
+    <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+    <dd>
+      <span class="details-state details-{{ cell.state }}">
+        <fa-icon [icon]="icons[cell.state]" aria-hidden="true"></fa-icon>
+        {{ stateLabels()[cell.state] | translate }}
+      </span>
+      @if (cell.period) {
+        <span class="details-period">
+          <fa-icon icon="clock" aria-hidden="true"></fa-icon>
+          {{ (cell.period === 'expired' ? 'labels.inputs.Expired' : 'labels.text.Upcoming') | translate }}
+        </span>
+      }
+    </dd>
+    @if (cell.source) {
+      <dt>{{ 'labels.inputs.Parent Office' | translate }}</dt>
+      <dd>{{ cell.source }}</dd>
+    }
+    @if (cell.mapping && (editing() || !canUpdate())) {
+      <dt>{{ 'labels.inputs.Start Date' | translate }}</dt>
+      <dd>{{ (cell.mapping.startDate | dateFormat) || '–' }}</dd>
+      <dt>{{ 'labels.inputs.End Date' | translate }}</dt>
+      <dd>{{ (cell.mapping.endDate | dateFormat) || '–' }}</dd>
+    }
+  </dl>
+
+  @if (!editing() && (cell.mapping || cell.canAdd)) {
+    <form
+      class="details-form"
+      [formGroup]="periodForm"
+      (ngSubmit)="submit()"
+      *mifosxHasPermission="cell.mapping ? 'UPDATE_ENTITYMAPPING' : 'CREATE_ENTITYMAPPING'"
+    >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Start Date' | translate }}</mat-label>
+        <input matInput [min]="minDate" [max]="maxDate" [matDatepicker]="startPicker" formControlName="startDate" />
+        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+        <mat-datepicker #startPicker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.End Date' | translate }}</mat-label>
+        <input
+          matInput
+          [min]="periodForm.controls.startDate.value ?? minDate"
+          [max]="maxDate"
+          [matDatepicker]="endPicker"
+          formControlName="endDate"
+        />
+        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+        <mat-datepicker #endPicker></mat-datepicker>
+        @if (periodForm.controls.endDate.hasError('matDatepickerMin')) {
+          <mat-error>{{ 'labels.cbild.auditTrail.invalidDateRange' | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <button
+        mat-raised-button
+        color="primary"
+        [disabled]="saving() || periodForm.invalid || (!!cell.mapping && periodForm.pristine)"
+      >
+        {{ (cell.mapping ? 'labels.buttons.Save' : 'labels.buttons.Add') | translate }}
+      </button>
+    </form>
+  }
+  @if (!editing() && cell.mapping) {
+    <button
+      type="button"
+      mat-stroked-button
+      color="warn"
+      class="details-remove"
+      [disabled]="saving()"
+      (click)="remove.emit()"
+      *mifosxHasPermission="'DELETE_ENTITYMAPPING'"
+    >
+      <fa-icon icon="trash" class="m-r-8"></fa-icon>
+      {{ 'labels.buttons.Delete' | translate }}
+    </button>
+  }
+} @else if (selection().row; as row) {
+  <!-- An office or role -->
+  <header class="details-header">
+    <div class="details-title">
+      <span class="details-kind">
+        <fa-icon [icon]="relation().holderIcon" aria-hidden="true"></fa-icon>
+        {{ relation().holderLabel | translate }}
+      </span>
+      <h3 class="details-name">{{ row.name }}</h3>
+    </div>
+    <ng-container [ngTemplateOutlet]="closeButton"></ng-container>
+  </header>
+  <h4 class="details-subtitle">{{ relation().targetsLabel | translate }}: {{ targets().length }}</h4>
+  <ul class="details-list">
+    @for (target of targets(); track target.column.id) {
+      <li>
+        <button
+          type="button"
+          class="details-item"
+          (click)="selectCell.emit({ row: target.row, column: target.column })"
+        >
+          <fa-icon [icon]="icons[target.state]" class="details-item-icon" aria-hidden="true"></fa-icon>
+          <span class="details-item-name">{{ target.column.name }}</span>
+          <span class="details-item-state">{{ stateLabels()[target.state] | translate }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="details-empty">{{ 'labels.text.No data found' | translate }}</li>
+    }
+  </ul>
+} @else if (selection().column; as column) {
+  <!-- A product or charge -->
+  <header class="details-header">
+    <div class="details-title">
+      <span class="details-kind">
+        <fa-icon [icon]="relation().targetIcon" aria-hidden="true"></fa-icon>
+        {{ relation().targetsLabel | translate }}
+      </span>
+      <h3 class="details-name">{{ column.name }}</h3>
+    </div>
+    <ng-container [ngTemplateOutlet]="closeButton"></ng-container>
+  </header>
+  @if (isOpen()) {
+    <span class="details-state details-open">
+      <fa-icon [icon]="icons.open" aria-hidden="true"></fa-icon>
+      {{ stateLabels().open | translate }}
+    </span>
+  } @else {
+    <h4 class="details-subtitle">{{ relation().holdersLabel | translate }}: {{ holders().length }}</h4>
+    <ul class="details-list">
+      @for (holder of holders(); track holder.row.id) {
+        <li>
+          <button
+            type="button"
+            class="details-item"
+            (click)="selectCell.emit({ row: holder.row, column: holder.column })"
+          >
+            <fa-icon [icon]="icons.linked" class="details-item-icon" aria-hidden="true"></fa-icon>
+            <span class="details-item-name">{{ holder.row.name }}</span>
+          </button>
+        </li>
+      } @empty {
+        <li class="details-empty">{{ 'labels.text.No data found' | translate }}</li>
+      }
+    </ul>
+  }
+} @else {
+  <!-- Nothing selected -->
+  <h3 class="details-name">{{ 'labels.inputs.Summary' | translate }}</h3>
+  <dl class="details-totals">
+    <div>
+      <dt>{{ relation().holdersLabel | translate }}</dt>
+      <dd>{{ rows().length }}</dd>
+    </div>
+    <div>
+      <dt>{{ relation().targetsLabel | translate }}</dt>
+      <dd>{{ totals().all }}</dd>
+    </div>
+    <div>
+      <dt>{{ stateLabels().linked | translate }}</dt>
+      <dd>{{ totals().linked }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Unassigned' | translate }}</dt>
+      <dd>{{ totals().rest }}</dd>
+    </div>
+  </dl>
+  <ul class="details-legend">
+    @for (state of legend(); track state) {
+      <li class="details-state details-{{ state }}">
+        <fa-icon [icon]="icons[state]" aria-hidden="true"></fa-icon>
+        {{ stateLabels()[state] | translate }}
+      </li>
+    }
+  </ul>
+}
+
+<ng-template #closeButton>
+  <button
+    type="button"
+    mat-icon-button
+    class="details-close"
+    (click)="closed.emit()"
+    [attr.aria-label]="'labels.buttons.Close' | translate"
+  >
+    <fa-icon icon="times"></fa-icon>
+  </button>
+</ng-template>

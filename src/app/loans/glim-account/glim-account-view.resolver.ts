@@ -14,23 +14,26 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { Observable } from 'rxjs';
 
 /** Custom Services */
-import { LoansService } from '../loans.service';
+import { GlimAccountService } from './glim-account.service';
+
+/** Custom Models */
+import { GlimAccount } from './glim-account.model';
 
 /**
  * GLIM Account data resolver.
  */
 @Injectable()
 export class GLIMViewResolver {
-  private loansService = inject(LoansService);
+  private glimAccountService = inject(GlimAccountService);
 
   /**
-   * Returns the Savings Account data.
+   * Returns the GLIM account with its member loans.
    * @param {ActivatedRouteSnapshot} route Route Snapshot
-   * @returns {Observable<any>}
+   * @returns {Observable<GlimAccount>}
    */
-  resolve(route: ActivatedRouteSnapshot): Observable<any> {
+  resolve(route: ActivatedRouteSnapshot): Observable<GlimAccount> {
     const groupId = route.paramMap.get('groupId');
     const glimId = route.paramMap.get('glimId');
-    return this.loansService.getGLIMAccountData(glimId, groupId);
+    return this.glimAccountService.getAccount(glimId, groupId);
   }
 }

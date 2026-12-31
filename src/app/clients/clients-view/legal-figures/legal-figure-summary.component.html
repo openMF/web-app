@@ -1,0 +1,145 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let data = summary();
+@let capital = ownership();
+<div class="summary-grid">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h3>{{ 'labels.legalFigures.shareholders' | translate }}</h3>
+      <strong>{{ data.roleCounts.shareholders | number }}</strong>
+      @if ((capital.total ?? null) !== null) {
+        <p>
+          {{
+            'labels.legalFigures.sharesOfTotal'
+              | translate: { assigned: (data.capital.assignedShares | number), total: (capital.total | number) }
+          }}
+        </p>
+      } @else {
+        <p>{{ 'labels.legalFigures.assignedShares' | translate: { count: (data.capital.assignedShares | number) } }}</p>
+        <p>{{ 'labels.legalFigures.unknownCapital' | translate }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h3>{{ 'labels.legalFigures.beneficialOwners' | translate }}</h3>
+      <strong>{{ data.roleCounts.beneficialOwners | number }}</strong>
+      @if (data.hasBeneficialOwner) {
+        <p>{{ 'labels.legalFigures.controlBasis' | translate }}</p>
+      } @else {
+        <p class="signal" data-tone="warning">
+          <mat-icon>warning</mat-icon>{{ 'labels.legalFigures.noBeneficialOwner' | translate }}
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h3>{{ 'labels.legalFigures.legalPower' | translate }}</h3>
+      <strong>{{ data.figuresWithLegalPower | number }}</strong>
+      <p>
+        {{
+          'labels.legalFigures.powerBreakdown'
+            | translate
+              : {
+                  representatives: (data.roleCounts.legalRepresentatives | number),
+                  attorneys: (data.roleCounts.attorneys | number)
+                }
+        }}
+      </p>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h3>{{ 'labels.legalFigures.governance' | translate }}</h3>
+      <strong>{{ data.figuresWithGovernanceRole | number }}</strong>
+      @if (positions().length) {
+        <p>
+          @for (position of positions(); track $index) {
+            @if (!$first) {
+              <span> · </span>
+            }
+            {{ position.key ? (position.key | translate) : position.value }}
+          }
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
+<mat-card appearance="outlined" class="ownership">
+  <mat-card-content>
+    <div class="ownership-heading">
+      <h3>{{ 'labels.legalFigures.distribution' | translate }}</h3>
+      @if ((capital.total ?? null) !== null) {
+        <span class="muted">{{
+          'labels.legalFigures.totalShares' | translate: { count: (capital.total | number) }
+        }}</span>
+      }
+      @if ((capital.total ?? null) !== null && data.capital.unassignedShares > 0) {
+        <span class="signal" data-tone="warning">
+          <mat-icon>warning</mat-icon>
+          @if ((data.capital.unassignedPercentage ?? null) !== null) {
+            {{
+              'labels.legalFigures.unassignedWarning'
+                | translate
+                  : {
+                      percentage: (data.capital.unassignedPercentage | number: '1.0-2'),
+                      count: (data.capital.unassignedShares | number)
+                    }
+            }}
+          } @else {
+            {{ 'labels.legalFigures.unassigned' | translate }}
+          }
+        </span>
+      }
+    </div>
+    @if ((capital.total ?? null) === null) {
+      <p class="muted">{{ 'labels.legalFigures.unknownCapital' | translate }}</p>
+    } @else if (capital.segments.length) {
+      <div class="ownership-bar" aria-hidden="true">
+        @for (segment of capital.segments; track segment.id) {
+          <span [attr.data-color]="segment.color" [style.width.%]="segment.width"></span>
+        }
+      </div>
+    }
+    @if (capital.segments.length) {
+      <ul
+        class="ownership-legend"
+        [attr.tabindex]="capital.segments.length > 15 ? 0 : null"
+        [attr.aria-label]="'labels.legalFigures.distribution' | translate"
+      >
+        @for (segment of capital.segments; track segment.id) {
+          <li>
+            <span class="swatch" [attr.data-color]="segment.color" aria-hidden="true"></span>
+            @switch (segment.id) {
+              @case (-1) {
+                {{
+                  'labels.legalFigures.otherShareholders'
+                    | translate: { count: (data.otherShareholders.count | number) }
+                }}
+              }
+              @case (-2) {
+                {{ 'labels.legalFigures.unassigned' | translate }}
+              }
+              @default {
+                {{ segment.name }}
+              }
+            }
+            <span class="muted">{{
+              'labels.legalFigures.totalShares' | translate: { count: (segment.shares | number) }
+            }}</span>
+            @if ((segment.percentage ?? null) !== null) {
+              <strong>{{ segment.percentage | number: '1.0-2' }}%</strong>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </mat-card-content>
+</mat-card>

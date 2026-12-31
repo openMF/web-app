@@ -6,90 +6,206 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<section class="enrollment-status mat-typography" aria-live="polite">
+<section class="enrollment-status mat-typography" aria-labelledby="enrollment-title">
   <header class="page-header">
-    <div>
-      <h2>{{ 'enrollmentStatus.title' | translate }}</h2>
-      <p>{{ 'enrollmentStatus.description' | translate }}</p>
-    </div>
+    <h2 id="enrollment-title">{{ 'enrollmentStatus.title' | translate }}</h2>
+    <p>{{ 'enrollmentStatus.description' | translate }}</p>
   </header>
 
-  @if (loading) {
-    <div class="state-message loading-state">
-      <mat-spinner diameter="32"></mat-spinner>
-      <span>{{ 'enrollmentStatus.loading' | translate }}</span>
-    </div>
-  } @else if (loadError) {
-    <div class="state-message error-state" role="alert">
-      <mat-icon>error_outline</mat-icon>
-      <span>{{ loadError | translate }}</span>
-    </div>
-  } @else if (!enrollmentCase) {
-    <div class="state-message empty-state">
-      <mat-icon>info_outline</mat-icon>
-      <span>{{ 'enrollmentStatus.empty' | translate }}</span>
-    </div>
-  } @else {
-    <mat-card class="progress-dashboard">
-      <mat-card-content>
-        <div class="progress-track" role="list" [attr.aria-label]="'enrollmentStatus.title' | translate">
-          @for (group of stageGroups(enrollmentCase); track group.id) {
-            <article
-              class="stage-node"
-              role="listitem"
-              [attr.data-stage]="group.id"
-              [ngClass]="groupVisualClass(group)"
-            >
-              <div class="stage-marker" aria-hidden="true">
-                <mat-icon>{{ groupIcon(group) }}</mat-icon>
-              </div>
-
-              <div class="stage-content">
-                <h3>{{ group.label | translate }}</h3>
-
-                @if (group.id === 'registration') {
-                  <p class="stage-secondary">{{ 'enrollmentStatus.stages.onboarding' | translate }}</p>
-                }
-                @if (group.id === 'kyc') {
-                  <p class="stage-secondary">
-                    {{ kycLevel(group) || 'enrollmentStatus.notAvailable' | translate }}
-                  </p>
-                }
-                @if (group.id === 'compliance') {
-                  <p class="stage-secondary">{{ 'enrollmentStatus.stages.documentValidation' | translate }}</p>
-                }
-                @if (showActiveCustomer(group)) {
-                  <p class="stage-secondary">{{ 'enrollmentStatus.stages.activeCustomer' | translate }}</p>
-                }
-
-                <p class="stage-status">
-                  <mat-icon aria-hidden="true">{{ groupIcon(group) }}</mat-icon>
-                  <span>{{ groupStatusLabel(group) | translate }}</span>
+  @let state = view();
+  @switch (state.kind) {
+    @case ('loading') {
+      <div class="state-message" role="status">
+        <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+        <span>{{ 'enrollmentStatus.loading' | translate }}</span>
+      </div>
+    }
+    @case ('dashboard') {
+      <div class="source-status" role="status">
+        @if (state.notice) {
+          <div class="notice">
+            <mat-icon aria-hidden="true">info_outline</mat-icon>
+            <div>
+              <p>{{ state.notice | translate }}</p>
+              @if (state.observedAt) {
+                <p>
+                  {{ 'enrollmentStatus.fields.lastVerified' | translate }}
+                  <time [attr.datetime]="state.observedAt">{{ state.observedAt | datetimeFormat }}</time>
                 </p>
+              }
+            </div>
+          </div>
+        }
+      </div>
 
-                @if (groupAging(group); as aging) {
-                  <p class="elapsed-days">
-                    {{ 'enrollmentStatus.fields.days' | translate: { count: aging.days } }}
-                  </p>
-                }
+      <mat-card class="progress-dashboard">
+        <mat-card-content>
+          <ol class="progress-track" role="list" [attr.aria-label]="'enrollmentStatus.title' | translate">
+            @for (stage of state.stages; track stage.name) {
+              <li class="stage-node" [attr.data-stage]="stage.id" [attr.aria-current]="stage.current ? 'step' : null">
+                <div [class]="'stage-marker stage-' + stage.markerColor" aria-hidden="true">
+                  <mat-icon>{{ stage.markerIcon }}</mat-icon>
+                </div>
 
-                @if (groupStartedAt(group); as startedAt) {
-                  <p class="stage-date">
-                    <span>{{ 'enrollmentStatus.fields.startedOn' | translate }}</span>
-                    <strong>{{ startedAt | dateFormat }}</strong>
-                  </p>
-                }
-                @if (groupCompletedAt(group); as completedAt) {
-                  <p class="stage-date">
-                    <span>{{ 'enrollmentStatus.fields.completedOn' | translate }}</span>
-                    <strong>{{ completedAt | dateFormat }}</strong>
-                  </p>
-                }
-              </div>
-            </article>
+                <div class="stage-content">
+                  <header class="stage-header">
+                    <h3>{{ stage.label | translate }}</h3>
+                    @if (stage.secondary || stage.kycLevelLabel) {
+                      <p class="stage-secondary">{{ stage.secondary || stage.kycLevelLabel | translate }}</p>
+                    }
+                  </header>
+
+                  <p [class]="'stage-status stage-' + stage.markerColor">{{ stage.statusLabel | translate }}</p>
+
+                  @if (stage.activationPending) {
+                    <p class="stage-detail">{{ 'enrollmentStatus.messages.activationPending' | translate }}</p>
+                  }
+                  @if (stage.name === 'ACTIVATION' && state.activeClientId !== null) {
+                    <p class="stage-detail active-confirmation">
+                      {{ 'enrollmentStatus.stages.activeCustomer' | translate }}
+                    </p>
+                  }
+
+                  <dl class="stage-details">
+                    @if (stage.data?.enteredAt || (stage.current && stage.name === 'BIOMETRICS_KYC')) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.enteredOn' | translate }}</dt>
+                        <dd>
+                          @if (stage.data?.enteredAt; as enteredAt) {
+                            <time [attr.datetime]="enteredAt">{{ enteredAt | dateFormat }}</time>
+                          } @else {
+                            {{ 'enrollmentStatus.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                    }
+                    @if (stage.data?.completedAt; as completedAt) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.completedOn' | translate }}</dt>
+                        <dd>
+                          <time [attr.datetime]="completedAt">{{ completedAt | dateFormat }}</time>
+                        </dd>
+                      </div>
+                    }
+                    @if (stage.days !== null) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.daysSinceAction' | translate }}</dt>
+                        <dd class="aging-result">
+                          {{ stage.days | number }}
+                          @if (stage.indicator; as indicator) {
+                            <span [class]="'aging-indicator stage-' + indicator.color">
+                              <mat-icon aria-hidden="true">{{ indicator.icon }}</mat-icon>
+                              {{ indicator.label | translate }}
+                            </span>
+                          }
+                        </dd>
+                      </div>
+                    }
+                    @if (
+                      stage.data?.responsibleOfficer ||
+                      stage.data?.responsibleRole ||
+                      (stage.current && stage.name === 'COMPLIANCE')
+                    ) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
+                        <dd class="assignment">
+                          @if (stage.data?.responsibleOfficer; as officer) {
+                            <span>{{ officer }}</span>
+                          }
+                          @if (stage.data?.responsibleRole; as role) {
+                            <span>{{ role }}</span>
+                          }
+                          @if (!stage.data?.responsibleOfficer && !stage.data?.responsibleRole) {
+                            {{ 'enrollmentStatus.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                    }
+                    @if (stage.actionRequired) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.reason' | translate }}</dt>
+                        <dd>{{ stage.data?.actionRequiredReason || ('enrollmentStatus.notAvailable' | translate) }}</dd>
+                      </div>
+                    }
+                    @let requirements = stage.data?.pendingRequirements;
+                    @if (requirements || stage.actionRequired) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.requirements' | translate }}</dt>
+                        <dd>
+                          @if (requirements) {
+                            @if (requirements.length) {
+                              <ul class="requirements">
+                                @for (requirement of requirements; track $index) {
+                                  <li>{{ requirement }}</li>
+                                }
+                              </ul>
+                            } @else {
+                              {{ 'enrollmentStatus.messages.noRequirements' | translate }}
+                            }
+                          } @else {
+                            {{ 'enrollmentStatus.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                    }
+                    @if (stage.name === 'ACTIVATION' && state.activeClientId !== null) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.mifosClientId' | translate }}</dt>
+                        <dd>{{ state.activeClientId }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </div>
+              </li>
+            }
+          </ol>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="decision-history" aria-labelledby="decision-history-title" role="region">
+        <mat-card-content>
+          <h3 id="decision-history-title">{{ 'enrollmentStatus.decisions.title' | translate }}</h3>
+          @if (state.decisions === null) {
+            <p>{{ 'enrollmentStatus.notAvailable' | translate }}</p>
+          } @else if (!state.decisions.length) {
+            <p>{{ 'enrollmentStatus.decisions.empty' | translate }}</p>
+          } @else {
+            <ul class="decisions" role="list">
+              @for (decision of state.decisions; track $index) {
+                <li class="decision">
+                  <h4>{{ decisionLabels[decision.type] | translate }}</h4>
+                  <dl class="decision-details">
+                    <div>
+                      <dt>{{ 'enrollmentStatus.decisions.decision' | translate }}</dt>
+                      <dd>{{ decision.decision || ('enrollmentStatus.notAvailable' | translate) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
+                      <dd>{{ decision.responsibleUser }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'enrollmentStatus.decisions.recordedAt' | translate }}</dt>
+                      <dd>
+                        <time [attr.datetime]="decision.decidedAt">{{ decision.decidedAt | datetimeFormat }}</time>
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              }
+            </ul>
           }
-        </div>
-      </mat-card-content>
-    </mat-card>
+        </mat-card-content>
+      </mat-card>
+    }
+    @default {
+      <div
+        class="state-message"
+        [class.error-state]="state.kind === 'error'"
+        [attr.role]="state.kind === 'error' ? 'alert' : 'status'"
+      >
+        <mat-icon aria-hidden="true">{{ state.kind === 'error' ? 'error_outline' : 'info_outline' }}</mat-icon>
+        <span>{{ state.message | translate }}</span>
+      </div>
+    }
   }
 </section>

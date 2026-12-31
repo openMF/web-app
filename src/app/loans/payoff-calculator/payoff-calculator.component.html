@@ -1,0 +1,281 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="payoff-calculator">
+  <mat-card class="inputs-card">
+    <mat-card-content>
+      <p class="intro">{{ 'labels.payoffCalculator.intro' | translate }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="calculate()">
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+            <mat-select formControlName="currencyCode" required>
+              @for (currency of currencies(); track currency.code) {
+                <mat-option [value]="currency.code">{{ currency.displayLabel || currency.name }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.currencyCode.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Currency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Amount' | translate }}</mat-label>
+            <input type="number" matInput formControlName="amount" mifosxPositiveNumber required />
+            @if (form.controls.amount.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            } @else if (form.controls.amount.hasError('min')) {
+              <mat-error>{{ 'labels.payoffCalculator.mustBeGreaterThanZero' | translate }}</mat-error>
+            } @else if (form.controls.amount.hasError('maxDecimals')) {
+              <mat-error>
+                {{ 'labels.payoffCalculator.maxDecimals' | translate: { decimals: decimalPlaces() } }}
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'labels.payoffCalculator.Annual Interest Rate' | translate }}</mat-label>
+            <input type="number" matInput formControlName="annualNominalInterestRate" mifosxPositiveNumber required />
+            <span matTextSuffix>%</span>
+            @if (form.controls.annualNominalInterestRate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.payoffCalculator.Annual Interest Rate' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field (click)="startDatePicker.open()">
+            <mat-label>{{ 'labels.inputs.Start Date' | translate }}</mat-label>
+            <input matInput [matDatepicker]="startDatePicker" formControlName="startDate" required />
+            <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #startDatePicker></mat-datepicker>
+            @if (form.controls.startDate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Start Date' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <div class="frequency">
+            <mat-form-field class="every">
+              <mat-label>{{ 'labels.inputs.Repaid every' | translate }}</mat-label>
+              <input type="number" matInput formControlName="repaymentEvery" mifosxPositiveInteger required />
+              @if (form.controls.repaymentEvery.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Repaid every' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              } @else if (
+                form.controls.repaymentEvery.hasError('min') || form.controls.repaymentEvery.hasError('max')
+              ) {
+                <mat-error>{{ 'labels.payoffCalculator.periodRange' | translate: { max: 9999 } }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field class="unit">
+              <mat-label>{{ 'labels.payoffCalculator.Frequency Unit' | translate }}</mat-label>
+              <mat-select formControlName="repaymentFrequencyUnit">
+                @for (unit of frequencyUnits; track unit.value) {
+                  <mat-option [value]="unit.value">{{ unit.label | translate }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Days in month' | translate }}</mat-label>
+            <mat-select formControlName="daysInMonthType">
+              @for (option of daysInMonthOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Days in year' | translate }}</mat-label>
+            <mat-select formControlName="daysInYearType">
+              @for (option of daysInYearOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="mode">
+          <span id="payoff-mode-label" class="mode-label">{{
+            'labels.payoffCalculator.Calculate by' | translate
+          }}</span>
+          <mat-radio-group formControlName="mode" aria-labelledby="payoff-mode-label">
+            <mat-radio-button value="term">{{
+              'labels.payoffCalculator.Number of installments' | translate
+            }}</mat-radio-button>
+            <mat-radio-button value="fixedPayment">{{
+              'labels.payoffCalculator.Fixed payment' | translate
+            }}</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <div class="fields">
+          @if (isTermMode) {
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Number of Installments' | translate }}</mat-label>
+              <input type="number" matInput formControlName="numberOfInstallments" mifosxPositiveInteger required />
+              @if (form.controls.numberOfInstallments.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Number of Installments' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              } @else if (form.controls.numberOfInstallments.hasError('min')) {
+                <mat-error>{{ 'labels.payoffCalculator.mustBeGreaterThanZero' | translate }}</mat-error>
+              }
+              @if (form.hasError('termTooLong')) {
+                <mat-hint class="term-error" role="alert">
+                  {{ 'labels.payoffCalculator.termTooLong' | translate: { max: form.getError('termTooLong').max } }}
+                </mat-hint>
+              }
+            </mat-form-field>
+          } @else {
+            <mat-form-field>
+              <mat-label>{{ 'labels.payoffCalculator.Payment per period' | translate }}</mat-label>
+              <input type="number" matInput formControlName="fixedPaymentAmount" mifosxPositiveNumber required />
+              <mat-hint>{{ 'labels.payoffCalculator.fixedPaymentHint' | translate }}</mat-hint>
+              @if (form.controls.fixedPaymentAmount.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.payoffCalculator.Payment per period' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              } @else if (form.controls.fixedPaymentAmount.hasError('min')) {
+                <mat-error>{{ 'labels.payoffCalculator.mustBeGreaterThanZero' | translate }}</mat-error>
+              } @else if (form.controls.fixedPaymentAmount.hasError('maxDecimals')) {
+                <mat-error>
+                  {{ 'labels.payoffCalculator.maxDecimals' | translate: { decimals: decimalPlaces() } }}
+                </mat-error>
+              }
+            </mat-form-field>
+          }
+        </div>
+
+        @if (isCalculating()) {
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        }
+
+        <div class="actions">
+          <button mat-raised-button type="button" (click)="reset()">
+            {{ 'labels.buttons.Reset' | translate }}
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isCalculating()">
+            {{ 'labels.payoffCalculator.Calculate' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (schedule(); as result) {
+    <mat-card class="result-card" aria-live="polite">
+      <mat-card-content>
+        <h3 class="mat-h3">{{ 'labels.payoffCalculator.Repayment Schedule' | translate }}</h3>
+
+        <dl class="summary">
+          <div>
+            <dt>{{ 'labels.payoffCalculator.Installments' | translate }}</dt>
+            <dd>{{ result.numberOfInstallments }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.payoffCalculator.Total Principal' | translate }}</dt>
+            <dd>{{ result.currencyCode }} {{ result.totalPrincipal | formatNumber: '' : decimalPlaces() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.payoffCalculator.Total Interest' | translate }}</dt>
+            <dd>{{ result.currencyCode }} {{ result.totalInterest | formatNumber: '' : decimalPlaces() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.payoffCalculator.Total Repayment' | translate }}</dt>
+            <dd>{{ result.currencyCode }} {{ result.totalRepayment | formatNumber: '' : decimalPlaces() }}</dd>
+          </div>
+        </dl>
+
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="result.installments" class="schedule-table">
+            <ng-container matColumnDef="installmentNumber">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let installment">{{ installment.installmentNumber }}</td>
+              <td mat-footer-cell *matFooterCellDef>{{ 'labels.payoffCalculator.Total' | translate }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="fromDate">
+              <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.From Date' | translate }}</th>
+              <td mat-cell *matCellDef="let installment">{{ installment.fromDate | dateFormat }}</td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="dueDate">
+              <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Due Date' | translate }}</th>
+              <td mat-cell *matCellDef="let installment">{{ installment.dueDate | dateFormat }}</td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <ng-container matColumnDef="principalDue">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'labels.inputs.Principal Due' | translate }}</th>
+              <td mat-cell *matCellDef="let installment" class="amount">
+                {{ installment.principalDue | formatNumber: '' : decimalPlaces() }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="amount">
+                {{ result.totalPrincipal | formatNumber: '' : decimalPlaces() }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="interestDue">
+              <th mat-header-cell *matHeaderCellDef class="amount">
+                {{ 'labels.payoffCalculator.Interest Due' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let installment" class="amount">
+                {{ installment.interestDue | formatNumber: '' : decimalPlaces() }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="amount">
+                {{ result.totalInterest | formatNumber: '' : decimalPlaces() }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalDue">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'labels.inputs.Total Due' | translate }}</th>
+              <td mat-cell *matCellDef="let installment" class="amount">
+                {{ installment.totalDue | formatNumber: '' : decimalPlaces() }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="amount">
+                {{ result.totalRepayment | formatNumber: '' : decimalPlaces() }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="outstandingPrincipalBalance">
+              <th mat-header-cell *matHeaderCellDef class="amount">
+                {{ 'labels.inputs.Outstanding Balance' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let installment" class="amount">
+                {{ installment.outstandingPrincipalBalance | formatNumber: '' : decimalPlaces() }}
+              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr mat-footer-row *matFooterRowDef="displayedColumns"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

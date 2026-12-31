@@ -67,8 +67,12 @@ export interface LoanProduct {
   firstRepaymentDayOfMonth?: number;
   /** Second due day (2–31, after the first) of a semi-monthly product; 31 means the last day of the month. */
   secondRepaymentDayOfMonth?: number;
+  /** Where a monthly due date goes when the month does not have its day. */
+  monthEndDueDateStrategy?: StringEnumOptionData;
   minimumDaysBetweenDisbursalAndFirstRepayment?: number;
   interestRatePerPeriod: number;
+  minInterestRatePerPeriod?: number;
+  maxInterestRatePerPeriod?: number;
   interestRateFrequencyType: OptionData;
   annualInterestRate: number;
   isLinkedToFloatingInterestRates: boolean;
@@ -108,6 +112,9 @@ export interface LoanProduct {
   buyDownFeeCalculationType?: OptionData;
   buyDownFeeStrategy?: OptionData;
   buyDownFeeIncomeType?: OptionData;
+
+  /** Not returned by servers without charge amortization. */
+  enableChargeAmortization?: boolean;
 
   canDefineInstallmentAmount: boolean;
   graceOnArrearsAgeing?: number;
@@ -189,6 +196,7 @@ export interface LoanProduct {
   chargeOffReasonToExpenseAccountMappings?: ChargeOffReasonToExpenseAccountMapping[];
   enableAccrualActivityPosting?: boolean;
   supportedInterestRefundTypes?: StringEnumOptionData[];
+  supportedFeeRefundTypes?: StringEnumOptionData[];
   chargeOffBehaviour?: StringEnumOptionData;
   buydownfeeClassificationToIncomeAccountMappings?: ClassificationToIncomeAccountMapping[];
   buydownFeeClassificationToIncomeAccountMappings?: ClassificationToIncomeAccountMapping[];

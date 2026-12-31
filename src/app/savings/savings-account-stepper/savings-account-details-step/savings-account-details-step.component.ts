@@ -19,6 +19,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { EMPTY } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
@@ -127,23 +129,25 @@ export class SavingsAccountDetailsStepComponent implements OnInit {
     const entityId = this.savingsAccountTemplate.groupId || this.savingsAccountTemplate.clientId;
     this.savingsAccountDetailsForm
       .get('productId')
-      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((productId: string) => {
-        this.savingsService
-          .getSavingsAccountTemplate(entityId, productId, this.savingsAccountTemplate.groupId ? true : false)
-          .subscribe((response: any) => {
-            this.savingsAccountProductTemplate.emit(response);
-            this.fieldOfficerData = response.fieldOfficerOptions;
-            this.savingsProductSelected = true;
-            if (!this.isFieldOfficerPatched && this.savingsAccountTemplate.fieldOfficerId) {
-              this.savingsAccountDetailsForm
-                .get('fieldOfficerId')
-                .patchValue(this.savingsAccountTemplate.fieldOfficerId);
-              this.isFieldOfficerPatched = true;
-            } else {
-              this.savingsAccountDetailsForm.get('fieldOfficerId').patchValue('');
-            }
-          });
+      .valueChanges.pipe(
+        switchMap((productId: string) =>
+          this.savingsService
+            .getSavingsAccountTemplate(entityId, productId, this.savingsAccountTemplate.groupId ? true : false)
+            .pipe(catchError(() => EMPTY))
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response: any) => {
+        this.fieldOfficerData = response.fieldOfficerOptions;
+        this.savingsProductSelected = true;
+        if (!this.isFieldOfficerPatched && this.savingsAccountTemplate.fieldOfficerId) {
+          this.savingsAccountDetailsForm.get('fieldOfficerId').patchValue(this.savingsAccountTemplate.fieldOfficerId);
+          this.isFieldOfficerPatched = true;
+        } else {
+          this.savingsAccountDetailsForm.get('fieldOfficerId').patchValue('');
+        }
+        // Last, because the create page refreshes the steps when it gets the product.
+        this.savingsAccountProductTemplate.emit(response);
       });
   }
 

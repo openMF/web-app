@@ -1,0 +1,142 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional units keep responsive grid columns within the shell. */
+
+/* Shared by the board and its cards, which inherit the --origination-* tokens from the board's host. */
+h3 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+h4 {
+  margin: 16px 0 8px;
+  font-weight: 500;
+}
+
+mat-card {
+  min-width: 0;
+  margin-top: 16px;
+  border: 1px solid var(--origination-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 16px 24px;
+}
+
+/* The theme's primary is too faint for a label on a dark card or on a focused button. */
+:host .mat-mdc-outlined-button.mat-primary {
+  --mat-button-outlined-label-text-color: color-mix(in srgb, var(--origination-primary) 88%, var(--origination-ink));
+}
+
+.note,
+.eyebrow {
+  margin: 8px 0 0;
+  color: var(--origination-muted);
+  font-size: 0.875rem;
+}
+
+.unavailable-note {
+  padding: 16px;
+  border: 1px dashed var(--origination-border);
+  border-radius: 8px;
+  color: var(--origination-muted);
+}
+
+/* Status chips and pills share one semantic palette. */
+mat-chip,
+.pill {
+  --status-color: var(--origination-neutral);
+
+  border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
+  background: color-mix(in srgb, var(--status-color) 14%, var(--origination-surface));
+  color: var(--origination-ink);
+}
+
+.pill {
+  padding: 0 8px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.co-status-completed,
+.co-status-pre-approved,
+.aging-on_time {
+  --status-color: var(--origination-success);
+}
+
+.co-status-current,
+.co-status-in-progress {
+  --status-color: var(--origination-primary);
+}
+
+.co-status-pending,
+.co-status-human-review,
+.co-status-orange,
+.co-status-paused,
+.co-status-policy-unresolved,
+.pill-required {
+  --status-color: var(--origination-pending);
+}
+
+.co-status-rejected,
+.co-status-blocked,
+.co-status-failed,
+.co-status-cancelled,
+.co-status-withdrawn,
+.co-status-written-off,
+.co-status-lost,
+.co-status-invalid-evidence,
+.co-status-red,
+.aging-stalled {
+  --status-color: var(--origination-danger);
+}
+
+.metric {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+dl {
+  margin: 8px 0 0;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--origination-border);
+}
+
+dt {
+  font-weight: 500;
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.co-status-yellow {
+  --status-color: var(--origination-yellow);
+}
+
+@media (width <= 599px) {
+  mat-card-content {
+    padding-inline: 16px;
+  }
+}

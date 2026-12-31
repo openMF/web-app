@@ -19,6 +19,7 @@ import { Route } from '../core/route/route.service';
 import { AccountingComponent } from './accounting.component';
 import { FrequentPostingsComponent } from './frequent-postings/frequent-postings.component';
 import { CreateJournalEntryComponent } from './create-journal-entry/create-journal-entry.component';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { SearchJournalEntryComponent } from './search-journal-entry/search-journal-entry.component';
 import { FinancialActivityMappingsComponent } from './financial-activity-mappings/financial-activity-mappings.component';
 import { CreateFinancialActivityMappingComponent } from './financial-activity-mappings/create-financial-activity-mapping/create-financial-activity-mapping.component';
@@ -56,7 +57,6 @@ import { FinancialActivityMappingAndTemplateResolver } from './financial-activit
 import { ChartOfAccountsResolver } from './chart-of-accounts/chart-of-accounts.resolver';
 import { ChartOfAccountsTemplateResolver } from './chart-of-accounts/create-gl-account/chart-of-accounts-template.resolver';
 import { GlAccountAndChartOfAccountsTemplateResolver } from './chart-of-accounts/gl-account-and-chart-of-accounts-template.resolver';
-import { ClosingEntriesResolver } from './closing-entries/closing-entries.resolver';
 import { ClosingEntryResolver } from './closing-entries/closing-entry.resolver';
 import { AccountingRulesResolver } from './accounting-rules/accounting-rules.resolver';
 import { AccountingRulesTemplateResolver } from './accounting-rules/accounting-rules-template.resolver';
@@ -109,6 +109,7 @@ const routes: Routes = [
             {
               path: 'create',
               component: CreateJournalEntryComponent,
+              canDeactivate: [unsavedChangesGuard],
               data: { title: 'Create Journal Entry', breadcrumb: 'Create' },
               resolve: {
                 offices: OfficesResolver,
@@ -142,7 +143,8 @@ const routes: Routes = [
               path: '',
               component: FinancialActivityMappingsComponent,
               resolve: {
-                financialActivityAccounts: FinancialActivityMappingsResolver
+                financialActivityAccounts: FinancialActivityMappingsResolver,
+                financialActivityAccountsTemplate: FinancialActivityMappingsTemplateResolver
               }
             },
             {
@@ -235,15 +237,11 @@ const routes: Routes = [
         },
         {
           path: 'closing-entries',
-          data: { title: 'Accounting Closures', breadcrumb: 'Closing Entries' },
+          data: { title: 'Accounting Closures', breadcrumb: 'labels.heading.Closing Entries' },
           children: [
             {
               path: '',
-              component: ClosingEntriesComponent,
-              resolve: {
-                offices: OfficesResolver,
-                glAccountClosures: ClosingEntriesResolver
-              }
+              component: ClosingEntriesComponent
             },
             {
               path: 'create',
@@ -323,7 +321,7 @@ const routes: Routes = [
         {
           path: 'periodic-accruals',
           component: PeriodicAccrualsComponent,
-          data: { title: 'Periodic Accrual Accounting', breadcrumb: 'Execute Periodic Accrual Accounting' }
+          data: { title: 'Periodic Accrual Accounting', breadcrumb: 'Periodic Accrual Accounting' }
         },
         {
           path: 'provisioning-entries',
@@ -418,7 +416,6 @@ const routes: Routes = [
     ChartOfAccountsResolver,
     ChartOfAccountsTemplateResolver,
     GlAccountAndChartOfAccountsTemplateResolver,
-    ClosingEntriesResolver,
     ClosingEntryResolver,
     AccountingRulesResolver,
     AccountingRulesTemplateResolver,

@@ -7,29 +7,12 @@
  */
 
 /** Angular Imports */
-import { AfterViewInit, ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { MatTooltip } from '@angular/material/tooltip';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 /** Custom Imports */
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { FormatNumberPipe } from '@pipes/format-number.pipe';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListPageConfig } from 'app/shared/list-page/list-page.model';
 import {
   TRANSFER_FEE_TRANSFER_MODES,
   TRANSFER_FEE_TRANSFER_TYPES,
@@ -37,149 +20,120 @@ import {
   TransferFee,
   TransferFeeOption
 } from './models/transfer-fee.model';
+import { TransferFeesService } from './transfer-fees.service';
+
+const STATUS_LABELS: Record<string, string> = {
+  active: 'labels.inputs.Active',
+  inactive: 'labels.catalogs.Inactive'
+};
 
 /**
  * Transfer fees component.
  */
 @Component({
   selector: 'mifosx-transfer-fees',
-  templateUrl: './transfer-fees.component.html',
-  styleUrls: ['./transfer-fees.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatTooltip,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-    FormatNumberPipe
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TransferFeesComponent implements OnInit, AfterViewInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
+export class TransferFeesComponent {
+  private transferFeesService = inject(TransferFeesService);
+  private format = inject(ListPageFormat);
 
-  /** Transfer fee data. */
-  transferFeesData: TransferFee[] = [];
-  /** Columns to be displayed in transfer fees table. */
-  displayedColumns: string[] = [
-    'transferType',
-    'currencyCode',
-    'transferMode',
-    'feeType',
-    'feeValue',
-    'feeCurrency',
-    'exchangeRateRequired',
-    'active'
-  ];
-  /** Data source for transfer fees table. */
-  dataSource!: MatTableDataSource<TransferFee>;
-
-  /** Paginator for transfer fees table. */
-  @ViewChild(MatPaginator, { static: true }) paginator!: MatPaginator;
-  /** Sorter for transfer fees table. */
-  @ViewChild(MatSort, { static: true }) sort!: MatSort;
-
-  constructor() {
-    this.route.data.subscribe((data: { transferFees: TransferFee[] }) => {
-      this.transferFeesData = data.transferFees || [];
-    });
-  }
-
-  /**
-   * Sets the transfer fees table.
-   */
-  ngOnInit(): void {
-    this.dataSource = new MatTableDataSource(this.transferFeesData);
-    this.dataSource.filterPredicate = (transferFee: TransferFee, filter: string) =>
-      [
-        transferFee.transferType,
-        transferFee.currencyCode,
-        transferFee.transferMode,
-        transferFee.feeType,
-        transferFee.feeValue,
-        transferFee.feeCurrency,
-        transferFee.thresholdAmount,
-        transferFee.thresholdFeeValue,
-        transferFee.description
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(filter);
-    this.dataSource.sortingDataAccessor = (transferFee: TransferFee, property: string) => {
-      switch (property) {
-        case 'active':
-          return this.isActive(transferFee) ? 1 : 0;
-        default:
-          return transferFee[property as keyof TransferFee] as string | number;
+  readonly config: ListPageConfig<TransferFee> = {
+    title: 'labels.heading.Transfer Fees',
+    icon: 'exchange-alt',
+    load: () => this.transferFeesService.getTransferFees(),
+    create: { label: 'labels.buttons.Create Transfer Fee', permission: 'CREATE_TRANSFER_FEE' },
+    editPermission: 'UPDATE_TRANSFER_FEE',
+    columns: [
+      {
+        id: 'transferType',
+        label: 'labels.inputs.Transfer Type',
+        value: (fee) => this.option(fee.transferType, TRANSFER_FEE_TRANSFER_TYPES),
+        secondary: (fee) => this.option(fee.transferMode, TRANSFER_FEE_TRANSFER_MODES)
+      },
+      { id: 'currencyCode', label: 'labels.inputs.Currency', value: (fee) => fee.currencyCode },
+      {
+        id: 'feeValue',
+        label: 'labels.inputs.Fee Value',
+        value: (fee) => this.feeValue(fee),
+        secondary: (fee) => this.option(fee.feeType, TRANSFER_FEE_TYPES),
+        sortBy: (fee) => Number(fee.feeValue)
+      },
+      {
+        id: 'exchangeRateRequired',
+        label: 'labels.inputs.Exchange Rate Required',
+        value: (fee) => this.format.yesNo(fee.exchangeRateRequired),
+        hideWithDetails: true
+      },
+      {
+        id: 'active',
+        label: 'labels.inputs.Status',
+        value: (fee) => this.format.translate(STATUS_LABELS[this.status(fee)]),
+        badge: (fee) => this.status(fee)
       }
-    };
+    ],
+    filters: [
+      { id: 'currency', label: 'labels.inputs.Currency', kind: 'select', value: (fee) => fee.currencyCode },
+      {
+        id: 'transferType',
+        label: 'labels.inputs.Transfer Type',
+        kind: 'select',
+        value: (fee) => fee.transferType,
+        optionLabel: (transferType) => this.option(transferType, TRANSFER_FEE_TRANSFER_TYPES)
+      },
+      {
+        id: 'status',
+        label: 'labels.inputs.Status',
+        kind: 'chips',
+        value: (fee) => this.status(fee),
+        optionLabel: (status) => this.format.translate(STATUS_LABELS[status]),
+        options: [
+          'active',
+          'inactive'
+        ]
+      }
+    ],
+    details: (fee) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Transfer Mode', value: this.option(fee.transferMode, TRANSFER_FEE_TRANSFER_MODES) },
+          { label: 'labels.inputs.Currency', value: fee.currencyCode },
+          { label: 'labels.inputs.Exchange Rate Required', value: this.format.yesNo(fee.exchangeRateRequired) },
+          { label: 'labels.inputs.Current BCCR Rate', value: this.format.amount(fee.currentBccrRate) },
+          { label: 'labels.inputs.Description', value: fee.description }
+        ]
+      },
+      {
+        title: 'labels.inputs.Fee',
+        items: [
+          { label: 'labels.inputs.Fee Type', value: this.option(fee.feeType, TRANSFER_FEE_TYPES) },
+          { label: 'labels.inputs.Fee Value', value: this.feeValue(fee) },
+          { label: 'labels.inputs.Fee Currency', value: fee.feeCurrency },
+          { label: 'labels.inputs.Threshold Amount', value: this.format.amount(fee.thresholdAmount) },
+          { label: 'labels.inputs.Threshold Fee', value: this.format.amount(fee.thresholdFeeValue) }
+        ]
+      }
+    ]
+  };
+
+  private status(fee: TransferFee): 'active' | 'inactive' {
+    return fee.isActive === true ? 'active' : 'inactive';
   }
 
-  /**
-   * Initializes the data source paginator and sorter.
-   */
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  /** The fee, such as "10.00 CRC" or "1%". */
+  private feeValue(fee: TransferFee): string {
+    return fee.feeType === 'PERCENTAGE'
+      ? this.format.percent(fee.feeValue)
+      : this.format.amount(fee.feeValue, fee.feeCurrency);
   }
 
-  /**
-   * Filters data in transfer fees table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string): void {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    this.dataSource.paginator?.firstPage();
-  }
-
-  /**
-   * Navigates to the selected transfer fee.
-   * @param {number} transferFeeId Transfer fee identifier.
-   */
-  navigateToTransferFee(transferFeeId: number | undefined): void {
-    if (transferFeeId) {
-      this.router.navigate([transferFeeId], { relativeTo: this.route });
-    }
-  }
-
-  /**
-   * @param {TransferFee} transferFee Transfer fee.
-   * @returns {boolean} Transfer fee active flag.
-   */
-  isActive(transferFee: TransferFee): boolean {
-    return transferFee.isActive === true;
-  }
-
-  /**
-   * @param {string} value Option value.
-   * @param {TransferFeeOption[]} options Options list.
-   * @returns {string} Option label key.
-   */
-  optionLabelKey(value: string | null | undefined, options: TransferFeeOption[]): string {
-    return options.find((option: TransferFeeOption) => option.value === value)?.labelKey || value || '-';
-  }
-
-  transferTypeLabelKey(value: string): string {
-    return this.optionLabelKey(value, TRANSFER_FEE_TRANSFER_TYPES);
-  }
-
-  transferModeLabelKey(value: string | null | undefined): string {
-    return this.optionLabelKey(value, TRANSFER_FEE_TRANSFER_MODES);
-  }
-
-  feeTypeLabelKey(value: string): string {
-    return this.optionLabelKey(value, TRANSFER_FEE_TYPES);
+  /** Name of an option. One that is not in the list stays as it is. */
+  private option(value: string | null | undefined, options: TransferFeeOption[]): string {
+    const label = options.find((option) => option.value === value)?.labelKey;
+    return label ? this.format.translate(label) : (value ?? '');
   }
 }

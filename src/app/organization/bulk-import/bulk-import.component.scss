@@ -6,154 +6,325 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-mat-card {
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgb(0 0 0 / 5%);
-  padding: 10px;
-  background-color: var(--md-sys-color-surface, #fff);
+.overview {
+  padding: 24px 16px;
+  color: var(--ds-text-1);
 }
 
-.mat-mdc-nav-list {
-  padding-top: 0;
+.status-COMPLETED {
+  color: var(--ds-paid);
+}
 
-  .mat-mdc-list-item {
-    height: auto !important;
-    min-height: 48px;
-    margin-bottom: 2px;
-    border-radius: 8px;
-    transition: all 0.2s ease-in-out;
+.status-PARTIAL {
+  color: var(--ds-partial);
+}
 
-    &:hover {
-      background-color: rgb(16 116 185 / 5%);
-      transform: translateX(4px);
-    }
+.status-FAILED {
+  color: var(--ds-alert);
+}
 
-    .menu-list-item-content {
-      padding: 8px 0;
-    }
+.status-IN_PROGRESS {
+  color: var(--ds-blue-700);
+}
 
-    .menu-left-section {
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      overflow: hidden;
+.status-STOPPED {
+  color: var(--ds-text-2);
+}
 
-      mat-icon {
-        color: var(--md-sys-color-primary, #1074b9);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-top: 4px;
-        flex-shrink: 0;
-      }
+// ===== Title, totals and drop zone =====
+.overview-head {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 24px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
 
-      .menu-text-content {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        padding-top: 4px;
+.overview-intro,
+.overview-drop {
+  flex: 1 1 0;
+  min-width: 0;
+}
 
-        .menu-title {
-          font-weight: 500;
-          color: var(--md-sys-color-on-surface, #1a1c1e);
-          line-height: 1.2;
-        }
+.overview-subtitle {
+  margin: 0;
+  font-size: 16px;
+}
 
-        .menu-explanation {
-          color: var(--md-sys-color-on-surface-variant, #44474e);
-          font-size: 13px;
-          margin-top: 6px;
-          line-height: 1.4;
-          opacity: 0.8;
-          white-space: normal;
-          overflow-wrap: anywhere;
-          word-break: normal;
-        }
-      }
-    }
+.overview-totals {
+  max-width: 480px;
+  margin-top: 24px;
+}
 
-    .menu-right-section {
-      align-self: center;
-      margin-left: auto;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
+.overview-unmatched {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  margin-top: 8px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-partial-bg);
+  overflow-wrap: anywhere;
+}
 
-      &:focus-visible {
-        outline: 2px solid var(--md-sys-color-primary, #1074b9);
-        outline-offset: 2px;
-        border-radius: 8px;
-      }
+.overview-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  margin-top: 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-partial-bg);
 
-      fa-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--md-sys-color-outline, #74777f);
-        transition:
-          transform 0.2s ease,
-          color 0.2s ease;
-      }
-
-      fa-icon.rotated {
-        transform: rotate(180deg);
-        color: var(--md-sys-color-primary, #1074b9);
-      }
-
-      &:hover fa-icon {
-        color: var(--md-sys-color-primary, #1074b9);
-      }
-    }
+  fa-icon {
+    color: var(--ds-partial);
   }
 }
 
-/* Responsive adjustments */
+.overview-order {
+  margin: 24px 0 16px;
+  color: var(--ds-text-2);
+}
+
+// ===== Steps =====
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stage {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+// The line runs on to the next step.
+.stage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 500;
+
+  &::after {
+    flex: 1;
+    height: 2px;
+    margin-inline-end: -8px;
+    background-color: color-mix(in srgb, var(--ds-blue-700) 32%, transparent);
+    content: '';
+  }
+}
+
+.stage:last-child .stage-title::after {
+  display: none;
+}
+
+.stage-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ds-surface);
+  background-color: var(--ds-blue-700);
+}
+
+.stage-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.import-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: inherit;
+  background-color: var(--ds-surface);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover {
+    border-color: var(--ds-blue-700);
+    box-shadow: var(--ds-shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+    outline-offset: 2px;
+  }
+}
+
+.import-card-icon {
+  flex: none;
+  width: 24px;
+  color: var(--ds-blue-700);
+  font-size: 18px;
+  text-align: center;
+}
+
+.import-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.import-card-name {
+  font-weight: 500;
+}
+
+.import-card-status,
+.import-card-note {
+  font-size: 13px;
+}
+
+.import-card-note {
+  color: var(--ds-text-2);
+}
+
+.import-card-placeholder {
+  width: 96px;
+  height: 16px;
+  border-radius: var(--ds-radius-sm, 4px);
+  background-color: var(--ds-surface-alt);
+}
+
+.import-card-open {
+  flex: none;
+  color: var(--ds-text-3);
+  font-size: 12px;
+}
+
+// ===== Latest imports =====
+.activity {
+  margin-top: 32px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  overflow: hidden;
+  background-color: var(--ds-surface);
+}
+
+.activity-title {
+  padding: 16px 24px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.activity-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.activity-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--ds-border);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--ds-surface-alt);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+    outline-offset: -2px;
+  }
+}
+
+.activity-status,
+.activity-import {
+  flex: 2 1 0;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.activity-file {
+  flex: 4 1 0;
+  min-width: 0;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+}
+
+.activity-count,
+.activity-date {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.activity-count {
+  flex: none;
+  min-width: 72px;
+}
+
+.activity-date {
+  flex: 1.5 1 0;
+  color: var(--ds-text-2);
+}
+
 @media (width <= 768px) {
-  .container {
-    padding: 10px;
+  .overview-head {
+    flex-direction: column;
+    align-items: stretch;
   }
-}
 
-/* Dark Mode Support */
-:host-context(.dark-theme) {
-  .mat-mdc-nav-list .mat-mdc-list-item {
-    &:hover {
-      background-color: rgb(255 255 255 / 8%);
+  .overview-intro,
+  .overview-drop {
+    flex-basis: auto;
+  }
+
+  .activity-entry {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+
+    // Status and rows, then import and date, then the file.
+    .activity-status,
+    .activity-import {
+      flex: 1 1 50%;
     }
 
-    .menu-text-content {
-      .menu-title {
-        color: var(--md-sys-color-on-surface, #e2e2e5);
-      }
-
-      .menu-explanation {
-        color: var(--md-sys-color-on-surface-variant, #c4c6d0);
-        opacity: 0.85;
-      }
+    .activity-import {
+      order: 1;
     }
 
-    .menu-right-section fa-icon {
-      color: var(--md-sys-color-outline, #939099);
+    .activity-date {
+      flex: none;
+      order: 2;
+    }
 
-      &.rotated {
-        color: var(--md-sys-color-primary, #a8c8ff);
-      }
-
-      &:hover {
-        color: var(--md-sys-color-primary, #a8c8ff);
-      }
+    .activity-file {
+      flex-basis: 100%;
+      order: 3;
     }
   }
 }

@@ -1,0 +1,148 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  max-width: 480px;
+}
+
+.remove-icon-start {
+  margin-inline-end: 8px;
+}
+
+.remove-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.remove-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.remove-currency {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.remove-code {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-alert);
+  background-color: var(--ds-alert-bg);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.remove-code-symbol {
+  max-width: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove-currency-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.remove-question {
+  margin: 0;
+}
+
+.remove-usage {
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--ds-partial) 40%, transparent);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-partial-bg);
+}
+
+.remove-usage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--ds-partial);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.remove-usage-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.remove-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  padding: 0;
+  margin: 16px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.remove-kind {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.remove-kind-icon {
+  width: 16px;
+  padding-top: 2px;
+  color: var(--ds-text-3);
+  text-align: center;
+}
+
+.remove-kind-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.remove-kind-label {
+  font-weight: 500;
+}
+
+.remove-kind-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.remove-more {
+  margin-inline-start: 4px;
+  font-weight: 500;
+}
+
+.remove-unused,
+.remove-unknown {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.remove-unused {
+  color: var(--ds-paid);
+}
+
+.remove-unknown {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}

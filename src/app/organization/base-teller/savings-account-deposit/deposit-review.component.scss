@@ -1,0 +1,125 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+}
+
+.deposit-review {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h4 {
+    margin: 8px 0 0;
+  }
+}
+
+.review-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.review-amount {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    font-size: 1rem;
+    color: var(--ds-text-2);
+  }
+}
+
+.review-grid {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fluid columns that wrap on narrow screens. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 8px 24px;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.review-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  caption {
+    padding-bottom: 8px;
+    text-align: start;
+    font-weight: 500;
+  }
+
+  th,
+  td {
+    padding: 8px;
+    border-bottom: 1px solid var(--ds-border);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    color: var(--ds-text-2);
+    font-weight: 500;
+  }
+
+  .numeric {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.review-impact,
+.review-validation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius-sm, 4px);
+  background: var(--ds-surface-alt);
+}
+
+.review-impact-pending {
+  color: var(--ds-partial);
+  background: var(--ds-partial-bg);
+}
+
+.review-note {
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+@media (width <= 599px) {
+  .review-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

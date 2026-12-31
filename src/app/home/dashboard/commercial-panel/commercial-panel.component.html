@@ -6,7 +6,21 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<section class="commercial-panel" [attr.aria-label]="'commercialPipeline.title' | translate" [attr.aria-busy]="loading">
+@if (portfolio) {
+  <mifosx-commercial-portfolio
+    [offices]="offices"
+    [products]="products"
+    [allowLegacy]="canReadProspects"
+    (legacy)="loadProspects()"
+  ></mifosx-commercial-portfolio>
+}
+
+<section
+  *ngIf="!portfolio"
+  class="commercial-panel"
+  [attr.aria-label]="'commercialPipeline.title' | translate"
+  [attr.aria-busy]="loading"
+>
   <header class="panel-header">
     <div>
       <h2>{{ 'commercialPipeline.title' | translate }}</h2>
@@ -139,7 +153,12 @@
                   <th mat-header-cell *matHeaderCellDef scope="col">
                     <span class="stage-number">{{ index + 1 }}</span
                     ><span>{{ stageLabel(stage.code) | translate }}</span
-                    ><small>{{ 'commercialPipeline.departments.' + stage.department | translate }}</small>
+                    ><small>{{
+                      (stage.department === 'operations'
+                        ? 'commercialPortfolio.operations'
+                        : 'commercialPipeline.departments.' + stage.department
+                      ) | translate
+                    }}</small>
                   </th>
                   <td mat-cell *matCellDef="let row" class="stage-cell">
                     <span
@@ -184,7 +203,12 @@
                     <li>
                       <span
                         >{{ stageLabel(stage.code) | translate
-                        }}<small>{{ 'commercialPipeline.departments.' + stage.department | translate }}</small></span
+                        }}<small>{{
+                          (stage.department === 'operations'
+                            ? 'commercialPortfolio.operations'
+                            : 'commercialPipeline.departments.' + stage.department
+                          ) | translate
+                        }}</small></span
                       ><span>{{ 'commercialPipeline.unknown' | translate }}</span>
                     </li>
                   }

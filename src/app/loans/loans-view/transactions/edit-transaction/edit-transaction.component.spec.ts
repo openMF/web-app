@@ -57,6 +57,21 @@ describe('EditTransactionComponent', () => {
     paymentTypeOptions: [{ id: 1, name: 'Money Transfer' }]
   };
 
+  /** The numbers of a payment, saved with the transaction besides its payment type. */
+  const savedNumbers = {
+    accountNumber: 'ACC-1',
+    checkNumber: 'CHQ-2',
+    routingCode: 'RTG-3',
+    receiptNumber: 'RCP-4',
+    bankNumber: 'BNK-5'
+  };
+
+  /** Returns the transaction with the numbers saved in its payment detail. */
+  const withSavedNumbers = (template: any) => ({
+    ...template,
+    paymentDetailData: { ...template.paymentDetailData, ...savedNumbers }
+  });
+
   let loansServiceStub: any;
   let routerStub: any;
 
@@ -257,6 +272,74 @@ describe('EditTransactionComponent', () => {
 
     expect(submittedPayload().routingCode).toBe('RC-1');
     expect(submittedPayload().bankNumber).toBe('BN-1');
+  });
+
+  describe('saved payment details', () => {
+    it('keeps every saved number when only the amount is changed', () => {
+      const component = createComponent(withSavedNumbers(repaymentTemplate));
+      component.editTransactionForm.controls.transactionAmount.setValue(120);
+
+      component.submit();
+
+      expect(submittedPayload()).toEqual({
+        transactionDate: '10 June 2026',
+        transactionAmount: 120,
+        dateFormat: 'dd MMMM yyyy',
+        locale: 'en',
+        paymentTypeId: 1,
+        ...savedNumbers
+      });
+    });
+
+    it('opens the section only when a number is saved', () => {
+      const receiptOnly = { ...repaymentTemplate.paymentDetailData, receiptNumber: 'RCP-4' };
+
+      expect(createComponent({ ...repaymentTemplate, paymentDetailData: receiptOnly }).showPaymentDetails).toBe(true);
+      expect(createComponent(repaymentTemplate).showPaymentDetails).toBe(false);
+      expect(createComponent({ ...repaymentTemplate, paymentDetailData: null }).showPaymentDetails).toBe(false);
+    });
+
+    it('goes back to the saved numbers when the section is collapsed', () => {
+      const component = createComponent(withSavedNumbers(repaymentTemplate));
+      component.editTransactionForm.patchValue({ receiptNumber: 'typed', bankNumber: null });
+
+      component.addPaymentDetails();
+      component.submit();
+
+      expect(component.showPaymentDetails).toBe(false);
+      expect(submittedPayload()).toEqual(expect.objectContaining(savedNumbers));
+    });
+
+    it('sends the numbers the user changed and leaves out the ones they cleared', () => {
+      const component = createComponent(withSavedNumbers(repaymentTemplate));
+      component.editTransactionForm.patchValue({ receiptNumber: 'RCP-9', checkNumber: '' });
+
+      component.submit();
+
+      expect(submittedPayload().receiptNumber).toBe('RCP-9');
+      expect(submittedPayload().accountNumber).toBe('ACC-1');
+      expect(submittedPayload()).not.toHaveProperty('checkNumber');
+    });
+
+    it('keeps the saved numbers in both adjustments of a Working Capital loan', () => {
+      [
+        undefined,
+        'delta'
+      ].forEach((adjustMode) => {
+        loansServiceStub.applyWorkingCapitalLoanActionCommand.mockClear();
+        const component = createComponent(
+          withSavedNumbers(workingCapitalRepayment),
+          'loanStatusType.active',
+          true,
+          adjustMode
+        );
+        component.editTransactionForm.controls.transactionAmount.setValue(20);
+
+        component.submit();
+
+        expect(submittedWorkingCapitalPayload().paymentDetails).toEqual({ paymentTypeId: 1, ...savedNumbers });
+      });
+    });
   });
 
   it('accepts a zero amount, which the adjust command reads as a reversal', () => {

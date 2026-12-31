@@ -8,6 +8,8 @@
 
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
+import { downloadBlob } from 'app/core/utils/file-download.utils';
 import { AnalyticsWidgetState } from '../models/analytics-dashboard.model';
 
 @Injectable({
@@ -27,6 +29,35 @@ export class DashboardExportService {
     return fallback !== undefined ? fallback : key;
   }
 
+  private escapeHtml(value: unknown): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => {
+      switch (char) {
+        case '&':
+          return '&amp;';
+        case '<':
+          return '&lt;';
+        case '>':
+          return '&gt;';
+        case '"':
+          return '&quot;';
+        case "'":
+          return '&#39;';
+        default:
+          return char;
+      }
+    });
+  }
+
+  private formatCsvRow(row: unknown[]): string {
+    return row
+      .map((cell) => {
+        // Real numeric values (including negative metrics/deltas) cannot carry spreadsheet formulas.
+        const value = typeof cell === 'number' ? String(cell) : sanitizeCsvValue(cell);
+        return `"${value.replace(/"/g, '""')}"`;
+      })
+      .join(',');
+  }
+
   /**
    * Export dashboard data as CSV
    * @param widgets Dashboard widgets with data
@@ -36,7 +67,7 @@ export class DashboardExportService {
     widgets: { id: string; title: string; state: AnalyticsWidgetState }[],
     fileName: string = 'dashboard'
   ): void {
-    const data: string[][] = [];
+    const data: unknown[][] = [];
 
     // Add timestamp
     data.push([
@@ -46,33 +77,33 @@ export class DashboardExportService {
     data.push([]);
 
     // Process each widget
-    widgets.forEach((widget) => {
-      if (widget.state.loading || widget.state.empty) {
+    (widgets || []).forEach((widget) => {
+      if (!widget?.state || widget.state.loading || widget.state.empty) {
         return;
       }
 
       // Add widget title
-      data.push([widget.title]);
+      data.push([widget.title ?? '']);
 
-      if (widget.state.metricValue !== undefined) {
+      if (widget.state.metricValue !== undefined && widget.state.metricValue !== null) {
         // Metric widget
         data.push([
           this.getTranslation('labels.inputs.Value', 'Value'),
-          widget.state.metricValue.toString()
+          widget.state.metricValue
         ]);
-      } else if (widget.state.datasets && widget.state.labels) {
+      } else if (Array.isArray(widget.state.datasets) && Array.isArray(widget.state.labels)) {
         // Chart widget
         const headers = [
           this.getTranslation('labels.inputs.Label', 'Label'),
-          ...widget.state.datasets.map((d) => this.getTranslation(d.labelKey, d.labelKey))
+          ...widget.state.datasets.map((d) => this.getTranslation(d?.labelKey, d?.labelKey))
         ];
         data.push(headers);
 
         widget.state.labels.forEach((label, index) => {
           const rowLabel = widget.state.translateLabels ? this.getTranslation(label, label) : label;
-          const row = [rowLabel];
+          const row: unknown[] = [rowLabel];
           widget.state.datasets?.forEach((dataset) => {
-            row.push((dataset.data[index] || 0).toString());
+            row.push(dataset?.data?.[index] ?? 0);
           });
           data.push(row);
         });
@@ -82,17 +113,10 @@ export class DashboardExportService {
       data.push([]);
     });
 
-    // Convert to CSV
-    const csv = data.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
-
-    // Create and download file
-    const element = document.createElement('a');
-    element.setAttribute('href', `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`);
-    element.setAttribute('download', `${fileName}_${new Date().getTime()}.csv`);
-    element.style.display = 'none';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
+    const csv = data.map((row) => this.formatCsvRow(row)).join('\n');
+    const safeFileName = (fileName || 'dashboard').trim() || 'dashboard';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    downloadBlob(blob, `${safeFileName}_${Date.now()}.csv`);
   }
 
   /**
@@ -115,30 +139,33 @@ export class DashboardExportService {
     document.body.appendChild(iframe);
 
     const doc = iframe.contentWindow?.document;
-    if (doc) {
-      const htmlContent = this.generatePDFHTML(widgets);
-      doc.open();
-      doc.write(htmlContent);
-      doc.close();
-
-      const cleanup = () => {
-        setTimeout(() => {
-          if (document.body.contains(iframe)) {
-            document.body.removeChild(iframe);
-          }
-        }, 100);
-      };
-
-      if (iframe.contentWindow) {
-        iframe.contentWindow.onafterprint = cleanup;
-      }
-
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        setTimeout(cleanup, 1000);
-      }, 150);
+    if (!doc) {
+      iframe.remove();
+      return;
     }
+
+    const htmlContent = this.generatePDFHTML(widgets);
+    doc.open();
+    doc.write(htmlContent);
+    doc.close();
+
+    const cleanup = () => {
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 100);
+    };
+
+    if (iframe.contentWindow) {
+      iframe.contentWindow.onafterprint = cleanup;
+    }
+
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(cleanup, 1000);
+    }, 150);
   }
 
   /**
@@ -157,7 +184,7 @@ export class DashboardExportService {
     let html = `
       <html>
         <head>
-          <title>${dashboardTitle}</title>
+          <title>${this.escapeHtml(dashboardTitle)}</title>
           <style>
             body { font-family: Arial, sans-serif; margin: 20px; }
             h1 { color: #333; }
@@ -170,35 +197,37 @@ export class DashboardExportService {
           </style>
         </head>
         <body>
-          <h1>${dashboardTitle}</h1>
-          <p>${generatedOnText}: ${new Date().toLocaleString(this.translateService.currentLang || undefined)}</p>
+          <h1>${this.escapeHtml(dashboardTitle)}</h1>
+          <p>${this.escapeHtml(generatedOnText)}: ${this.escapeHtml(
+            new Date().toLocaleString(this.translateService.currentLang || undefined)
+          )}</p>
     `;
 
-    widgets.forEach((widget) => {
-      if (widget.state.loading || widget.state.empty) {
+    (widgets || []).forEach((widget) => {
+      if (!widget?.state || widget.state.loading || widget.state.empty) {
         return;
       }
 
-      html += `<h2>${widget.title}</h2>`;
+      html += `<h2>${this.escapeHtml(widget.title ?? '')}</h2>`;
 
-      if (widget.state.metricValue !== undefined) {
-        html += `<p class="metric">${metricValText}: ${widget.state.metricValue}</p>`;
-      } else if (widget.state.datasets && widget.state.labels) {
+      if (widget.state.metricValue !== undefined && widget.state.metricValue !== null) {
+        html += `<p class="metric">${this.escapeHtml(metricValText)}: ${this.escapeHtml(widget.state.metricValue)}</p>`;
+      } else if (Array.isArray(widget.state.datasets) && Array.isArray(widget.state.labels)) {
         html += '<table>';
         html += '<tr>';
-        html += `<th>${labelHeaderText}</th>`;
+        html += `<th>${this.escapeHtml(labelHeaderText)}</th>`;
         widget.state.datasets.forEach((dataset) => {
-          const translatedHeader = this.getTranslation(dataset.labelKey, dataset.labelKey);
-          html += `<th>${translatedHeader}</th>`;
+          const translatedHeader = this.getTranslation(dataset?.labelKey, dataset?.labelKey);
+          html += `<th>${this.escapeHtml(translatedHeader)}</th>`;
         });
         html += '</tr>';
 
         widget.state.labels.forEach((label, index) => {
           const rowLabel = widget.state.translateLabels ? this.getTranslation(label, label) : label;
           html += '<tr>';
-          html += `<td>${rowLabel}</td>`;
+          html += `<td>${this.escapeHtml(rowLabel)}</td>`;
           widget.state.datasets?.forEach((dataset) => {
-            html += `<td>${dataset.data[index] || 0}</td>`;
+            html += `<td>${this.escapeHtml(dataset?.data?.[index] ?? 0)}</td>`;
           });
           html += '</tr>';
         });
@@ -208,7 +237,7 @@ export class DashboardExportService {
 
     html += `
           <div class="footer">
-            <p>${footerText}</p>
+            <p>${this.escapeHtml(footerText)}</p>
           </div>
         </body>
       </html>

@@ -49,8 +49,10 @@
       }
     }
     <p>
-      {{ 'cashTellerTransfer.totalBills' | translate }}: {{ denominationTotal(currency, false) }} ·
-      {{ 'cashTellerTransfer.totalCoins' | translate }}: {{ denominationTotal(currency, true) }}
+      {{ 'cashTellerTransfer.totalBills' | translate }}:
+      {{ format(denominationTotal(currency, false), currency.decimalPlaces) }} ·
+      {{ 'cashTellerTransfer.totalCoins' | translate }}:
+      {{ format(denominationTotal(currency, true), currency.decimalPlaces) }}
     </p>
     <p>
       <strong

@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -48,6 +48,7 @@ import {
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Tax Group component.
@@ -76,6 +77,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateTaxGroupComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
   private route = inject(ActivatedRoute);
@@ -84,6 +86,7 @@ export class CreateTaxGroupComponent implements OnInit {
   private dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum start date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -168,8 +171,9 @@ export class CreateTaxGroupComponent implements OnInit {
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat(response.data.value);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -202,10 +206,14 @@ export class CreateTaxGroupComponent implements OnInit {
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        const updatedMemeber = { ...taxComponent, ...response.data.value };
-        this.taxComponentsDataSource.splice(this.taxComponentsDataSource.indexOf(taxComponent), 1, updatedMemeber);
-        this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+      if (response?.data) {
+        const currentIndex = this.taxComponentsDataSource.indexOf(taxComponent);
+        if (currentIndex !== -1) {
+          const updatedMemeber = { ...taxComponent, ...response.data.value };
+          this.taxComponentsDataSource.splice(currentIndex, 1, updatedMemeber);
+          this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+          this.cdr.markForCheck();
+        }
       }
     });
   }
@@ -218,9 +226,10 @@ export class CreateTaxGroupComponent implements OnInit {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.taxComponentsDataSource.splice(index, 1);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -242,6 +251,9 @@ export class CreateTaxGroupComponent implements OnInit {
       taxComponent.startDate = this.dateUtils.formatDate(taxComponent.startDate, dateFormat) || '';
     }
     this.productsService.createTaxGroup(taxGroup).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',

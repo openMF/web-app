@@ -13,7 +13,8 @@ import { fxRateGuard, fxTellerGuard } from './foreign-currency/foreign-currency.
 /** Angular Imports */
 import { officeAccessGuard } from './offices/office-access.guard';
 
-import { NgModule } from '@angular/core';
+import { OrganizationService } from './organization.service';
+import { inject, NgModule } from '@angular/core';
 import { officeAuditGuard } from './offices/view-office/change-history-tab/office-audit.guard';
 import { Routes, RouterModule } from '@angular/router';
 
@@ -39,6 +40,7 @@ import { ViewAdhocQueryComponent } from './adhoc-query/view-adhoc-query/view-adh
 import { TellersComponent } from './tellers/tellers.component';
 import { ViewTellerComponent } from './tellers/view-teller/view-teller.component';
 import { SavingsAccountOpeningComponent } from './base-teller/savings-account-opening/savings-account-opening.component';
+import { multiDepositGuard } from './base-teller/savings-account-deposit/multi-deposit.guard';
 import { SavingsAccountDepositComponent } from './base-teller/savings-account-deposit/savings-account-deposit.component';
 import { ReturnedCheckPaymentComponent } from './base-teller/returned-check-payment/returned-check-payment.component';
 import { returnedCheckPaymentGuard } from './base-teller/returned-check-payment/returned-check-payment.guard';
@@ -50,14 +52,13 @@ import { CashManagementComponent } from './base-teller/cash-management/cash-mana
 import { cashManagementGuard } from './base-teller/cash-management/cash-management.guard';
 import { CashAllocationComponent } from './base-teller/cash-allocation/cash-allocation.component';
 import { cashAllocationGuard } from './base-teller/cash-allocation/cash-allocation.guard';
+import { denominationCatalogGuard } from './base-teller/denomination-catalog/denomination-catalog.guard';
 import { CashInventoryComponent } from './base-teller/cash-inventory/cash-inventory.component';
 import {
   vaultCashDepositGuard,
   vaultDepositHistoryGuard
 } from './base-teller/vault-cash-deposit/vault-cash-deposit.guard';
 import { cashInventoryGuard } from './base-teller/cash-inventory/cash-inventory.guard';
-import { CatalogUpdatesComponent } from './base-teller/catalog-updates/catalog-updates.component';
-import { catalogUpdatesGuard } from './base-teller/catalog-updates/catalog-updates.guard';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
 import { CashExchangeComponent } from './base-teller/cash-exchange/cash-exchange.component';
@@ -115,11 +116,10 @@ import { CreateHolidayComponent } from './holidays/create-holiday/create-holiday
 import { LoanProvisioningCriteriaResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criteria.resolver';
 import { OfficesResolver } from './offices/common-resolvers/offices.resolver';
 import { EmployeesResolver } from './employees/employees.resolver';
+import { EmployeesOfficesResolver } from './employees/employees-offices.resolver';
 import { EmployeeResolver } from './employees/employee.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
-import { SmsCampaignsResolver } from './sms-campaigns/common-resolvers/sms-campaigns.resolver';
-import { AdhocQueriesResolver } from './adhoc-query/common-resolvers/adhoc-queries.resolver';
 import { AdhocQueryResolver } from './adhoc-query/common-resolvers/adhoc-query.resolver';
 import { TellersResolver } from './tellers/common-resolvers/tellers.resolver';
 import { TellerResolver } from './tellers/common-resolvers/teller.resolver';
@@ -129,15 +129,12 @@ import { EntityDataTableChecksResolver } from './entity-data-table-checks/entity
 import { WorkingDaysResolver } from './working-days/working-days.resolver';
 import { EditOfficeResolver } from './offices/common-resolvers/edit-office.resolver';
 import { AdhocQueryTemplateResolver } from './adhoc-query/adhoc-query-template.resolver';
-import { LoanProvisioningCriteriasResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criterias.resolver';
 import { CashierResolver } from './tellers/common-resolvers/cashier.resolver';
-import { CashiersResolver } from './tellers/common-resolvers/cashiers.resolver';
 import { HolidayResolver } from './holidays/holiday.resolver';
 import { OfficeResolver } from './offices/common-resolvers/office.resolver';
 import { OfficeDatatableResolver } from './offices/common-resolvers/office-datatable.resolver';
 import { OfficeDatatablesResolver } from './offices/common-resolvers/office-datatables.resolver';
 import { SmsCampaignResolver } from './sms-campaigns/common-resolvers/sms-campaign.resolver';
-import { ManageFundsResolver } from './manage-funds/manage-funds.resolver';
 import { CashierTransactionTemplateResolver } from './tellers/common-resolvers/teller-transaction-template.resolver';
 import { EditCashierResolver } from './tellers/common-resolvers/edit-cashier.resolver';
 import { HolidayTemplateResolver } from './holidays/holiday-template.resolver';
@@ -163,6 +160,7 @@ import { LoanOriginatorsTemplateResolver } from './loan-originators/loan-origina
 
 import { AccountTransfersComponent } from './base-teller/account-transfers/account-transfers.component';
 import { accountTransferGuard } from './base-teller/account-transfers/account-transfer.guard';
+import { stayWhileSubmittingGuard } from 'app/loans/glim-account/stay-while-submitting.guard';
 
 /** Organization Routes */
 const routes: Routes = [
@@ -181,10 +179,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanProvisioningCriteriaComponent,
-              resolve: {
-                loanProvisioningCriterias: LoanProvisioningCriteriasResolver
-              }
+              component: LoanProvisioningCriteriaComponent
             },
             {
               path: 'create',
@@ -225,7 +220,7 @@ const routes: Routes = [
               path: '',
               component: OfficesComponent,
               resolve: {
-                offices: OfficesResolver
+                offices: () => inject(OrganizationService).getOperationalOffices()
               }
             },
             {
@@ -267,12 +262,33 @@ const routes: Routes = [
                 {
                   path: 'services',
                   component: ServicesTabComponent,
-                  data: { title: 'Services', breadcrumb: 'Services', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Services',
+                    breadcrumb: 'labels.heading.Services',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'schedules',
                   component: SchedulesTabComponent,
-                  data: { title: 'Schedules', breadcrumb: 'Schedules', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Schedules',
+                    breadcrumb: 'labels.heading.Schedules',
+                    routeParamBreadcrumb: false
+                  }
+                },
+                {
+                  path: 'route-stops',
+                  loadComponent: () =>
+                    import('./offices/view-office/route-stops.component').then((m) => m.RouteStopsComponent)
+                },
+                {
+                  path: 'status-history',
+                  loadComponent: () =>
+                    import('./offices/view-office/change-history-tab/status-history.component').then(
+                      (m) => m.StatusHistoryComponent
+                    ),
+                  data: { title: 'branchHistory.title', breadcrumb: 'branchHistory.title', routeParamBreadcrumb: false }
                 },
                 {
                   path: 'change-history',
@@ -281,7 +297,11 @@ const routes: Routes = [
                     import('./offices/view-office/change-history-tab/change-history-tab.component').then(
                       (m) => m.ChangeHistoryTabComponent
                     ),
-                  data: { title: 'branchHistory.title', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'branchHistory.title',
+                    breadcrumb: 'branchHistory.title',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'datatables',
@@ -301,7 +321,7 @@ const routes: Routes = [
             {
               path: ':officeId/edit',
               component: EditOfficeComponent,
-              data: { title: 'Edit Office', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+              data: { title: 'Edit Office', breadcrumb: 'Edit', routeParamBreadcrumb: false, reuseByParam: 'officeId' },
               resolve: {
                 officeTemplate: EditOfficeResolver
               }
@@ -316,7 +336,8 @@ const routes: Routes = [
               path: '',
               component: EmployeesComponent,
               resolve: {
-                employees: EmployeesResolver
+                employees: EmployeesResolver,
+                offices: EmployeesOfficesResolver
               }
             },
             {
@@ -362,14 +383,27 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: CurrenciesComponent
+              component: CurrenciesComponent,
+              canDeactivate: [stayWhileSubmittingGuard]
             },
             {
               path: 'manage',
               data: { title: 'Manage Currencies', breadcrumb: 'Manage Currencies' },
-              component: ManageCurrenciesComponent
+              component: ManageCurrenciesComponent,
+              canDeactivate: [stayWhileSubmittingGuard]
             }
           ]
+        },
+        {
+          path: 'service-management',
+          data: { title: 'serviceManagement.title', breadcrumb: 'serviceManagement.title' },
+          loadChildren: () =>
+            import('./service-management/service-management.routes').then((m) => m.SERVICE_MANAGEMENT_ROUTES)
+        },
+        {
+          path: 'treasury',
+          data: { title: 'treasury.title', breadcrumb: 'treasury.title' },
+          loadChildren: () => import('./treasury/treasury.routes').then((m) => m.TREASURY_ROUTES)
         },
         {
           path: 'exchange-rates',
@@ -383,14 +417,11 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: SmsCampaignsComponent,
-              resolve: {
-                smsCampaigns: SmsCampaignsResolver
-              }
+              component: SmsCampaignsComponent
             },
             {
               path: 'create',
-              data: { title: 'Create SMS Campaign', breadcrumb: 'Create Campaign' },
+              data: { title: 'Create SMS Campaign', breadcrumb: 'Create SMS Campaign' },
               component: CreateCampaignComponent,
               resolve: {
                 smsCampaignTemplate: SmsCampaignTemplateResolver
@@ -451,10 +482,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: AdhocQueryComponent,
-              resolve: {
-                adhocQueries: AdhocQueriesResolver
-              }
+              component: AdhocQueryComponent
             },
             {
               path: 'create',
@@ -530,15 +558,6 @@ const routes: Routes = [
           data: { title: 'eod.title', breadcrumb: 'eod.title' }
         },
         {
-          path: 'base-teller/catalog-updates',
-          component: CatalogUpdatesComponent,
-          canActivate: [catalogUpdatesGuard],
-          data: {
-            title: 'labels.heading.Catalog Updates',
-            breadcrumb: 'labels.heading.Catalog Updates'
-          }
-        },
-        {
           path: 'base-teller/cash-allocations',
           component: CashAllocationComponent,
           canActivate: [cashAllocationGuard],
@@ -546,6 +565,15 @@ const routes: Routes = [
             title: 'cashAllocation.title',
             breadcrumb: 'cashAllocation.title'
           }
+        },
+        {
+          path: 'base-teller/denomination-catalog',
+          canActivate: [denominationCatalogGuard],
+          loadComponent: () =>
+            import('./base-teller/denomination-catalog/denomination-catalog.component').then(
+              (m) => m.DenominationCatalogComponent
+            ),
+          data: { title: 'denominationCatalog.title', breadcrumb: 'denominationCatalog.title' }
         },
         {
           path: 'base-teller/vault-cash-deposit/history',
@@ -577,7 +605,16 @@ const routes: Routes = [
         {
           path: 'base-teller/savings-account-openings',
           component: SavingsAccountOpeningComponent,
-          data: { title: 'Savings Account Opening', breadcrumb: 'Savings Account Opening' }
+          data: {
+            title: 'labels.heading.Savings Account Opening',
+            breadcrumb: 'labels.heading.Savings Account Opening'
+          }
+        },
+        {
+          path: 'base-teller/deposits',
+          component: SavingsAccountDepositComponent,
+          canActivate: [multiDepositGuard],
+          data: { title: 'multiDeposit.title', breadcrumb: 'multiDeposit.title', multiDeposit: true }
         },
         {
           path: 'base-teller/savings-account-deposits',
@@ -755,14 +792,11 @@ const routes: Routes = [
                     {
                       path: '',
                       component: CashiersComponent,
-                      data: { title: 'Cashiers', breadcrumb: false },
-                      resolve: {
-                        cashiersData: CashiersResolver
-                      }
+                      data: { title: 'Cashiers', breadcrumb: false }
                     },
                     {
                       path: 'create',
-                      data: { title: 'Cashiers', breadcrumb: 'Create Cashier' },
+                      data: { title: 'Create Cashier', breadcrumb: 'Create Cashier' },
                       component: CreateCashierComponent,
                       resolve: {
                         cashierTemplate: EditCashierResolver
@@ -870,6 +904,7 @@ const routes: Routes = [
         {
           path: 'bulkloan',
           component: BulkLoanReassignmnetComponent,
+          canDeactivate: [stayWhileSubmittingGuard],
           data: { title: 'Bulk Loan Reassignment', breadcrumb: 'Bulk Loan Reassignment' },
           resolve: {
             offices: OfficesResolver
@@ -910,10 +945,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanOriginatorsComponent,
-              resolve: {
-                loanOriginatorsData: LoanOriginatorsResolver
-              }
+              component: LoanOriginatorsComponent
             },
             {
               path: 'create',
@@ -982,10 +1014,7 @@ const routes: Routes = [
                 }
               ]
             }
-          ],
-          resolve: {
-            funds: ManageFundsResolver
-          }
+          ]
         },
         {
           path: 'bulk-import',
@@ -998,7 +1027,7 @@ const routes: Routes = [
             {
               path: ':import-name',
               component: ViewBulkImportComponent,
-              data: { title: 'View Bulk Import', routeParamBreadcrumb: 'import-name' },
+              data: { title: 'View Bulk Import', routeParamBreadcrumb: 'import-name', reuseByParam: 'import-name' },
               resolve: {
                 offices: OfficesResolver,
                 imports: BulkImportResolver
@@ -1077,13 +1106,12 @@ const routes: Routes = [
     LoanProvisioningCriteriaResolver,
     OfficesResolver,
     EmployeesResolver,
+    EmployeesOfficesResolver,
     EmployeeResolver,
     EditEmployeeResolver,
     CurrenciesResolver,
-    SmsCampaignsResolver,
     SmsCampaignResolver,
     SmsCampaignTemplateResolver,
-    AdhocQueriesResolver,
     AdhocQueryResolver,
     TellersResolver,
     TellerResolver,
@@ -1094,14 +1122,11 @@ const routes: Routes = [
     EditOfficeResolver,
     AdhocQueryTemplateResolver,
     AdhocQueryAndTemplateResolver,
-    LoanProvisioningCriteriasResolver,
     CashierResolver,
-    CashiersResolver,
     HolidayResolver,
     OfficeResolver,
     OfficeDatatableResolver,
     OfficeDatatablesResolver,
-    ManageFundsResolver,
     CashierTransactionTemplateResolver,
     EditCashierResolver,
     HolidayResolver,
@@ -1109,7 +1134,6 @@ const routes: Routes = [
     BulkImportResolver,
     HolidayResolver,
     EntityDataTableChecksTemplateResolver,
-    LoanProvisioningCriteriasResolver,
     LoanProvisioningCriteriaTemplateResolver,
     LoanProvisioningCriteriaAndTemplateResolver,
     StandingInstructionsTemplateResolver,

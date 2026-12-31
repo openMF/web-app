@@ -7,9 +7,11 @@
  */
 
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Location } from '@angular/common';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -17,8 +19,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslateService, _ as extract } from '@ngx-translate/core';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize, forkJoin, of } from 'rxjs';
 
+import { AlertService } from 'app/core/alert/alert.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { SettingsService } from 'app/settings/settings.service';
@@ -53,6 +56,28 @@ type DenominationGroup = FormGroup<{
   quantity: FormControl<number | null>;
 }>;
 
+const CLOSING_REJECTIONS = new Set([
+  'business.date.invalid',
+  'business.date.required',
+  'cashier.required',
+  'cashier.not.found',
+  'cashier.not.allocated',
+  'cashier.office.forbidden',
+  'currency.required',
+  'currency.unsupported',
+  'denomination.required',
+  'denomination.value.invalid',
+  'denomination.precision.invalid',
+  'denomination.quantity.invalid',
+  'denomination.duplicate',
+  'check.duplicate',
+  'check.id.invalid',
+  'check.ineligible',
+  'closing.accounting.period.closed',
+  'closing.multi.deposit.session.active',
+  'closing.balance.negative'
+]);
+
 @Component({
   selector: 'mifosx-cash-management',
   templateUrl: './cash-management.component.html',
@@ -75,6 +100,10 @@ export class CashManagementComponent implements OnInit {
     UNAVAILABLE: extract('web1232.closing.registerStatus.UNAVAILABLE')
   };
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private location = inject(Location);
+  private clipboard = inject(Clipboard);
+  private alerts = inject(AlertService);
   private service = inject(BaseTellerService);
   private authenticationService = inject(AuthenticationService);
   private settingsService = inject(SettingsService);
@@ -170,17 +199,27 @@ export class CashManagementComponent implements OnInit {
   isConfirming = false;
   private confirmation?: { close: () => void };
   private pendingClosing?: { request: CashierClosingRequest; context: CashierClosingContext };
+  private selfAuthorizationRejected = false;
+  private recoveryChecked = false;
 
   get hasRetryAction(): boolean {
     return !!this.retryAction;
   }
 
   get hasClosingPermission(): boolean {
+    const permissions = this.authenticationService.getCredentials()?.permissions ?? [];
     return (
-      this.hasPermission('READ_CASHIER_CLOSING') &&
-      this.hasPermission('CREATE_CASHIER_CLOSING') &&
-      this.hasPermission('AUTHORIZE_CASHIER_CLOSING')
+      permissions.includes('ALL_FUNCTIONS') ||
+      ((permissions.includes('READ_CASHIER_CLOSING') || permissions.includes('ALL_FUNCTIONS_READ')) &&
+        permissions.includes('CREATE_CASHIER_CLOSING') &&
+        permissions.includes('AUTHORIZE_CASHIER_CLOSING'))
     );
+  }
+
+  get needsDifferentAuthorizer(): boolean {
+    const staffId = this.authenticationService.getCredentials()?.staffId;
+    const selected = this.cashiers.find(({ id }) => String(id) === String(this.closingContext?.cashierId));
+    return this.selfAuthorizationRejected || (staffId != null && String(selected?.staffId) === String(staffId));
   }
 
   get registerStatus(): CashierClosingStatus | 'UNAVAILABLE' {
@@ -210,6 +249,18 @@ export class CashManagementComponent implements OnInit {
     return !!this.pendingClosing && !this.isSubmitting;
   }
 
+  get canRetryClosing(): boolean {
+    return (
+      this.closingUnresolved &&
+      this.recoveryChecked &&
+      !this.isLoading &&
+      this.hasClosingPermission &&
+      !this.needsDifferentAuthorizer &&
+      this.registerStatus === 'OPEN' &&
+      this.positionSnapshot(this.closingContext) === this.positionSnapshot(this.pendingClosing?.context)
+    );
+  }
+
   get denominations(): FormArray<DenominationGroup> {
     return this.assetForm.controls.denominations;
   }
@@ -226,6 +277,7 @@ export class CashManagementComponent implements OnInit {
     return (
       this.view === 'closing' &&
       this.hasClosingPermission &&
+      !this.needsDifferentAuthorizer &&
       this.registerStatus === 'OPEN' &&
       !this.isLoading &&
       !this.isSubmitting &&
@@ -260,8 +312,11 @@ export class CashManagementComponent implements OnInit {
     if (this.view === 'closing' || this.isOperation) {
       this.contextForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.invalidateContext());
       this.assetForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.confirmation?.close());
-      if (this.view === 'closing') this.restorePendingClosing();
       this.addDenomination();
+      if (this.view === 'closing') {
+        this.restorePendingClosing();
+        if (!this.hasUnresolvedSubmission) this.selectLinkedRegister();
+      }
     }
     this.destroyRef.onDestroy(() => this.confirmation?.close());
     this.loadOptions();
@@ -275,20 +330,61 @@ export class CashManagementComponent implements OnInit {
   }
 
   loadOptions(): void {
-    this.prepareRequest();
     this.isLoading = true;
+    const selection = this.contextForm.getRawValue();
     forkJoin({
       tellers: this.service.getCashManagementTellers(),
-      currencies: this.service.getCashManagementCurrencies()
+      currencies: this.service.getCashManagementCurrencies(),
+      cashiers: selection.tellerId == null ? of(undefined) : this.service.getCashManagementCashiers(selection.tellerId)
     })
-      .pipe(finalize(() => this.finishLoading()))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ tellers, currencies }) => {
+        next: ({ tellers, currencies, cashiers }) => {
           this.tellers = Array.isArray(tellers) ? tellers : (tellers.pageItems ?? []);
           this.currencies = currencies.selectedCurrencyOptions ?? [];
+          if (cashiers) this.cashiers = Array.isArray(cashiers) ? cashiers : (cashiers.cashiers ?? []);
+          this.finishLoading();
+          if (cashiers && selection.cashierId != null) this.loadContext();
         },
-        error: (error: unknown) => this.setError(error, 'web1232.errors.options', () => this.loadOptions())
+        error: (error: unknown) => {
+          this.setError(error, 'web1232.errors.options', () => this.loadOptions());
+          this.finishLoading();
+          if (selection.cashierId != null) this.loadContext(true);
+        }
       });
+  }
+
+  private selectLinkedRegister(): void {
+    const query = this.route.snapshot.queryParamMap;
+    const tellerId = Number(query?.get('tellerId'));
+    const cashierId = Number(query?.get('cashierId'));
+    const currencyCode = query?.get('currencyCode') ?? '';
+    const businessDate = query?.get('businessDate') ?? '';
+    if (
+      Number.isSafeInteger(tellerId) &&
+      tellerId > 0 &&
+      Number.isSafeInteger(cashierId) &&
+      cashierId > 0 &&
+      /^[A-Z]{3}$/.test(currencyCode) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(businessDate)
+    ) {
+      this.contextForm.setValue({ tellerId, cashierId, currencyCode, businessDate }, { emitEvent: false });
+    }
+  }
+
+  copyRegisterLink(): void {
+    const context = this.closingContext;
+    if (!context || this.registerStatus !== 'OPEN') return;
+    const { tellerId, cashierId, currencyCode, businessDate } = context;
+    const target = this.router.createUrlTree(['/organization/base-teller/cash-register-closing'], {
+      queryParams: { tellerId, cashierId, currencyCode, businessDate }
+    });
+    const url = this.location.prepareExternalUrl(this.router.serializeUrl(target));
+    const copied = this.clipboard.copy(new URL(url, window.location.href).href);
+    this.alerts.alert({
+      type: this.translate.instant('errors.clipboard.type'),
+      message: copied ? 'errors.clipboard.copied' : 'errors.clipboard.copyFailed'
+    });
   }
 
   tellerChanged(tellerId: FineractId | null): void {
@@ -311,6 +407,7 @@ export class CashManagementComponent implements OnInit {
   loadContext(preserveReceipt = false): void {
     if (this.isSubmitting || this.isConfirming) return;
     this.prepareRequest(this.hasUnresolvedSubmission);
+    this.recoveryChecked = false;
     this.contextForm.markAllAsTouched();
     if (this.contextForm.invalid) {
       return;
@@ -322,8 +419,16 @@ export class CashManagementComponent implements OnInit {
     const value = this.contextForm.getRawValue();
     this.isLoading = true;
     this.service
-      .getCashierClosingContext(value.cashierId as FineractId, value.currencyCode, this.formatDate(value.businessDate))
+      .getCashierClosingContext(
+        value.cashierId as FineractId,
+        value.currencyCode,
+        this.formatDate(value.businessDate),
+        {
+          localErrors: true
+        }
+      )
       .pipe(
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           if (requestVersion === this.contextRequestVersion) {
             this.finishLoading();
@@ -343,6 +448,7 @@ export class CashManagementComponent implements OnInit {
           this.closingContext = context;
           if (!this.pendingClosing) this.assetForm.controls.checkIds.setValue([]);
           this.hasLoaded = true;
+          this.recoveryChecked = !!this.pendingClosing;
           if (!this.hasUnresolvedSubmission) {
             this.idempotencyKey = this.newIdempotencyKey();
           }
@@ -445,7 +551,7 @@ export class CashManagementComponent implements OnInit {
     this.prepareRequest();
     this.isSubmitting = true;
     this.service
-      .getCashierClosingContext(context.cashierId, context.currencyCode, context.businessDate)
+      .getCashierClosingContext(context.cashierId, context.currencyCode, context.businessDate, { localErrors: true })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated: CashierClosingContext) => {
@@ -457,6 +563,7 @@ export class CashManagementComponent implements OnInit {
           this.hasLoaded = !!this.closingContext;
           if (
             !this.hasClosingPermission ||
+            this.needsDifferentAuthorizer ||
             this.registerStatus !== 'OPEN' ||
             !this.validClosingInputs() ||
             reviewed !== this.reviewSnapshot()
@@ -477,42 +584,16 @@ export class CashManagementComponent implements OnInit {
             request,
             context: { ...updated, eligibleChecks: updated.eligibleChecks.map((check) => ({ ...check })) }
           };
+          if (!this.savePendingClosing()) {
+            this.pendingClosing = undefined;
+            this.errorMessage = extract('web1232.closing.recoveryUnavailable');
+            this.finishSubmitting();
+            return;
+          }
           this.contextForm.disable({ emitEvent: false });
           this.assetForm.disable({ emitEvent: false });
-          this.savePendingClosing();
           this.hasUnresolvedSubmission = true;
-          this.service
-            .closeCashier(request)
-            .pipe(finalize(() => this.finishSubmitting()))
-            .subscribe({
-              next: (receipt: CashierClosingReceipt) => {
-                if (version !== this.contextRequestVersion || !this.validCompletedReceipt(receipt, updated)) {
-                  this.errorMessage = extract('web1232.closing.unresolved');
-                  return;
-                }
-                this.acceptCompletedReceipt(receipt);
-                this.finishSubmitting();
-                this.loadContext(true);
-              },
-              error: (error: unknown) => {
-                const code = (error as { error?: { errors?: Array<{ userMessageGlobalisationCode?: string }> } })?.error
-                  ?.errors?.[0]?.userMessageGlobalisationCode;
-                if (
-                  code === 'error.msg.base.teller.closing.not.opened' ||
-                  code === 'error.msg.base.teller.closing.already.completed'
-                ) {
-                  // These domain rejections happen before financial writes; their outcome is known.
-                  this.clearPendingClosing();
-                  this.finishSubmitting();
-                  this.loadContext(true);
-                  return;
-                }
-                // A timeout or an unverified error is not proof that the financial command failed.
-                // Resolve with GETs; never silently resend or assign a new request identity.
-                this.errorMessage = extract('web1232.closing.unresolved');
-                this.retryAction = () => this.loadContext(true);
-              }
-            });
+          this.postClosing(false);
         },
         error: () => {
           if (version === this.contextRequestVersion) {
@@ -524,6 +605,75 @@ export class CashManagementComponent implements OnInit {
           this.finishSubmitting();
         }
       });
+  }
+
+  retryPendingClosing(): void {
+    if (!this.canRetryClosing) return;
+    this.prepareRequest();
+    this.isSubmitting = true;
+    this.postClosing(true);
+  }
+
+  private postClosing(recovery: boolean): void {
+    const { request, context } = this.pendingClosing!;
+    this.recoveryChecked = false;
+    this.service
+      .closeCashier(request)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.finishSubmitting())
+      )
+      .subscribe({
+        next: (receipt: CashierClosingReceipt) => {
+          if (this.validCompletedReceipt(receipt, context)) this.acceptCompletedReceipt(receipt);
+          this.finishSubmitting();
+          this.loadContext(true);
+        },
+        error: (error: unknown) => {
+          const code = this.closingRejectionCode(error);
+          this.finishSubmitting();
+          if (recovery || !code) {
+            this.loadContext(true);
+            return;
+          }
+          this.clearPendingClosing();
+          if (code === 'closing.not.opened' || code === 'closing.already.completed') {
+            this.loadContext(true);
+            return;
+          }
+          this.selfAuthorizationRejected = code === 'closing.self.authorization.forbidden';
+          this.errorMessage = this.selfAuthorizationRejected
+            ? extract('web1232.closing.selfAuthorizationRejected')
+            : code === 'error.msg.not.authorized'
+              ? extract('web1232.states.authorizationRequired')
+              : extract('web1232.closing.validationFailed');
+        }
+      });
+  }
+
+  private closingRejectionCode(error: unknown): string | undefined {
+    const response = error as {
+      status?: number;
+      error?: { userMessageGlobalisationCode?: string; errors?: Array<{ userMessageGlobalisationCode?: string }> };
+    };
+    if (response.status !== 403 && response.status !== 400) return undefined;
+    const prefix = 'error.msg.base.teller.';
+    return [
+      ...(Array.isArray(response.error?.errors) ? response.error.errors : []).map(
+        (item) => item.userMessageGlobalisationCode
+      ),
+      response.error?.userMessageGlobalisationCode
+    ]
+      .filter((code): code is string => typeof code === 'string')
+      .map((code) => (code.startsWith(prefix) ? code.slice(prefix.length) : code))
+      .find(
+        (code) =>
+          code === 'closing.self.authorization.forbidden' ||
+          code === 'error.msg.not.authorized' ||
+          code === 'closing.not.opened' ||
+          code === 'closing.already.completed' ||
+          CLOSING_REJECTIONS.has(code)
+      );
   }
 
   submitOperation(): void {
@@ -733,7 +883,6 @@ export class CashManagementComponent implements OnInit {
     return (
       this.contextForm.valid &&
       this.assetForm.valid &&
-      this.formatDate(this.settingsService.businessDate) === this.closingContext?.businessDate &&
       Number.isFinite(this.cashPreview) &&
       new Set(values).size === values.length &&
       values.every((value) => Number.isFinite(value) && value > 0) &&
@@ -744,32 +893,39 @@ export class CashManagementComponent implements OnInit {
 
   /** Includes position, identity, check custody and declared assets, excluding labels and timestamps. */
   private reviewSnapshot(): string {
-    const context = this.closingContext;
     return JSON.stringify({
       form: this.contextForm.getRawValue(),
-      context: context && {
-        businessDate: context.businessDate,
-        officeId: String(context.officeId),
-        tellerId: String(context.tellerId),
-        cashierId: String(context.cashierId),
-        currencyCode: context.currencyCode,
-        status: context.status,
-        registerStatus: context.registerStatus,
-        closingId: context.closingId ?? null,
-        openingBalance: context.openingBalance,
-        cashInflows: context.cashInflows,
-        cashOutflows: context.cashOutflows,
-        previousSettlements: context.previousSettlements,
-        expectedAmount: context.expectedAmount,
-        checks: (Array.isArray(context.eligibleChecks) ? context.eligibleChecks : [])
-          .map((check) => [
-            String(check.id),
-            check.amount
-          ])
-          .sort()
-      },
+      context: this.positionSnapshot(this.closingContext),
       assets: this.assetForm.getRawValue()
     });
+  }
+
+  private positionSnapshot(context?: CashierClosingContext): string {
+    return JSON.stringify(
+      context
+        ? {
+            businessDate: context.businessDate,
+            officeId: String(context.officeId),
+            tellerId: String(context.tellerId),
+            cashierId: String(context.cashierId),
+            currencyCode: context.currencyCode,
+            status: context.status,
+            registerStatus: context.registerStatus,
+            closingId: context.closingId ?? null,
+            openingBalance: context.openingBalance,
+            cashInflows: context.cashInflows,
+            cashOutflows: context.cashOutflows,
+            previousSettlements: context.previousSettlements,
+            expectedAmount: context.expectedAmount,
+            checks: (Array.isArray(context.eligibleChecks) ? context.eligibleChecks : [])
+              .map((check) => [
+                String(check.id),
+                check.amount
+              ])
+              .sort()
+          }
+        : null
+    );
   }
 
   private validCompletedReceipt(receipt: CashierClosingReceipt, context: ClosingIdentity): boolean {
@@ -822,7 +978,7 @@ export class CashManagementComponent implements OnInit {
     )
       return;
     this.service
-      .getCashierClosing(id)
+      .getCashierClosing(id, { localErrors: true })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (receipt) => {
@@ -844,31 +1000,45 @@ export class CashManagementComponent implements OnInit {
     return `cashier-closing:${this.settingsService.server}:${this.settingsService.tenantIdentifier}:${this.authenticationService.getCredentials()?.userId}`;
   }
 
-  private savePendingClosing(): void {
-    sessionStorage.setItem(this.pendingStorageKey(), JSON.stringify(this.pendingClosing));
+  private savePendingClosing(): boolean {
+    try {
+      sessionStorage.setItem(this.pendingStorageKey(), JSON.stringify(this.pendingClosing));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Reloading must retain the original request identity while its outcome is unknown. */
   private restorePendingClosing(): void {
-    const saved = sessionStorage.getItem(this.pendingStorageKey());
-    if (!saved) return;
     try {
-      this.pendingClosing = JSON.parse(saved);
-      const context = this.pendingClosing!.context;
-      this.idempotencyKey = this.pendingClosing!.request.idempotencyKey;
+      const saved = sessionStorage.getItem(this.pendingStorageKey());
+      if (!saved) return;
+      const { context, request } = JSON.parse(saved) as NonNullable<typeof this.pendingClosing>;
+      if (!request.idempotencyKey || !this.validPosition(context)) throw new Error('Invalid recovery record');
+      this.contextForm.setValue(
+        {
+          businessDate: context.businessDate,
+          tellerId: context.tellerId,
+          cashierId: context.cashierId,
+          currencyCode: context.currencyCode
+        },
+        { emitEvent: false }
+      );
+      this.denominations.clear();
+      for (const denomination of request.denominations) {
+        this.addDenomination();
+        this.denominations.at(-1).patchValue({ value: denomination.value, quantity: denomination.quantity });
+      }
+      this.assetForm.controls.checkIds.setValue(request.checkIds);
+      this.pendingClosing = { context, request };
       this.hasUnresolvedSubmission = true;
-      this.contextForm.setValue({
-        businessDate: context.businessDate,
-        tellerId: context.tellerId,
-        cashierId: context.cashierId,
-        currencyCode: context.currencyCode
-      });
+      this.idempotencyKey = request.idempotencyKey;
       this.contextForm.disable({ emitEvent: false });
       this.assetForm.disable({ emitEvent: false });
-      this.errorMessage = extract('web1232.closing.unresolved');
     } catch {
       // Corrupt stored financial state cannot authorize another command.
-      this.errorMessage = extract('web1232.closing.unresolved');
+      this.errorMessage = extract('web1232.closing.recoveryUnavailable');
       this.hasUnresolvedSubmission = true;
     }
   }
@@ -917,6 +1087,7 @@ export class CashManagementComponent implements OnInit {
     this.closingReceipt = undefined;
     this.operationReceipt = undefined;
     this.hasLoaded = false;
+    this.selfAuthorizationRejected = false;
     this.assetForm.controls.checkIds.setValue([]);
     return this.contextRequestVersion;
   }

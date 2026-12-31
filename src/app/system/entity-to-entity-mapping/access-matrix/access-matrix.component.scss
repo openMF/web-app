@@ -1,0 +1,276 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The widths are also in the component, which works out how many columns fit.
+$name-width: 240px;
+$column-width: 104px;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.matrix-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.matrix-pager-count {
+  margin-inline-end: 8px;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+:host-context([dir='rtl']) .matrix-pager-icon {
+  transform: scaleX(-1);
+}
+
+.matrix-scroller {
+  overflow: auto;
+  max-height: 640px;
+}
+
+.matrix-table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: fixed;
+
+  th {
+    font-weight: 500;
+    text-align: start;
+  }
+
+  // The buttons are plain, as Material ones are too heavy for hundreds of cells.
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--access-accent);
+      outline-offset: -2px;
+    }
+  }
+}
+
+// ===== Products and charges =====
+.matrix-corner,
+.matrix-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--ds-surface-head);
+}
+
+.matrix-corner {
+  z-index: 3;
+  width: $name-width;
+  padding: 8px 16px;
+  inset-inline-start: 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  vertical-align: bottom;
+}
+
+.matrix-head {
+  width: $column-width;
+  vertical-align: bottom;
+}
+
+.matrix-head-button {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 104px;
+  padding: 8px;
+  text-align: center;
+
+  &:hover .matrix-head-name {
+    text-decoration: underline;
+  }
+}
+
+.matrix-head-name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--ds-text-1);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.matrix-head-count {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--access-accent);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matrix-head-open {
+  color: var(--ds-text-2);
+}
+
+.matrix-head-selected,
+.matrix-name-selected {
+  background-color: var(--access-selected);
+}
+
+// ===== Offices and roles =====
+.matrix-name {
+  position: sticky;
+  z-index: 2;
+  padding: 0 8px;
+  inset-inline-start: 0;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--ds-surface);
+
+  &.matrix-name-selected {
+    background-color: var(--access-selected);
+  }
+}
+
+.matrix-name-content {
+  display: flex;
+  align-items: center;
+}
+
+.matrix-toggle {
+  flex: 0 0 24px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.matrix-name-button {
+  overflow: hidden;
+  min-width: 0;
+  padding: 8px;
+  color: var(--ds-text-1);
+  font-size: 14px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ===== Cells =====
+.matrix-cell {
+  height: 48px;
+  padding: 0;
+  border-bottom: 1px solid var(--ds-border);
+  text-align: center;
+}
+
+// The names stay in place over the cells, so the rows are not striped like in the other tables.
+.matrix-table tbody tr .matrix-cell {
+  background-color: var(--ds-surface);
+}
+
+.matrix-table tbody tr:hover .matrix-cell {
+  background-color: var(--ds-surface-alt);
+}
+
+.matrix-table .matrix-cell-button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.matrix-mark {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius, 8px);
+  font-size: 13px;
+}
+
+.matrix-linked .matrix-mark {
+  background-color: var(--access-accent);
+  color: var(--access-on-accent);
+}
+
+.matrix-inherited .matrix-mark {
+  background-color: var(--access-inherited);
+  color: var(--access-accent);
+}
+
+.matrix-open .matrix-mark {
+  color: var(--ds-text-3);
+}
+
+.matrix-none .matrix-mark {
+  color: var(--ds-border-strong);
+}
+
+.matrix-cell-button:hover .matrix-mark {
+  border-color: var(--access-accent);
+}
+
+.matrix-selected .matrix-mark {
+  outline: 2px solid var(--access-accent);
+  outline-offset: 2px;
+}
+
+.matrix-add .matrix-mark {
+  border: 2px dashed var(--access-add);
+  background-color: var(--access-add-bg);
+  color: var(--access-add);
+}
+
+.matrix-remove .matrix-mark {
+  border: 2px dashed var(--access-remove);
+  background-color: transparent;
+  color: var(--access-remove);
+}
+
+.matrix-period {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background-color: var(--ds-surface);
+  color: var(--access-warning);
+  inset-inline-end: -8px;
+}
+
+.matrix-more {
+  padding: 8px;
+  text-align: center;
+}
+
+@media (width <= 600px) {
+  .matrix-corner {
+    width: 160px;
+  }
+}

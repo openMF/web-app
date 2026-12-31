@@ -6,6 +6,267 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
-  max-width: 37rem;
+.working-days {
+  --planner-accent: var(--brand-primary-500, #1074b9);
+  --planner-warning: #9a5b00;
+  --planner-stripe: color-mix(in srgb, var(--ds-text-3) 16%, transparent);
+
+  // The theme gives the switches that are on an invisible track.
+  --mat-slide-toggle-selected-track-color: color-mix(in srgb, var(--planner-accent) 40%, transparent);
+  --mat-slide-toggle-selected-hover-track-color: color-mix(in srgb, var(--planner-accent) 40%, transparent);
+  --mat-slide-toggle-selected-focus-track-color: color-mix(in srgb, var(--planner-accent) 40%, transparent);
+  --mat-slide-toggle-selected-pressed-track-color: color-mix(in srgb, var(--planner-accent) 40%, transparent);
+
+  max-width: 80rem;
+  color: var(--ds-text-1);
+}
+
+:host-context(.dark-theme) .working-days {
+  --planner-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --planner-warning: #ffb74d;
+}
+
+.planner {
+  display: flex;
+  gap: 32px;
+  padding: 24px;
+}
+
+.planner-calendar {
+  flex: 1;
+  min-width: 0;
+}
+
+.planner-rules {
+  flex: 0 0 320px;
+  min-width: 0;
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.month-name {
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+// ===== Calendar =====
+.calendar {
+  width: 100%;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  border-spacing: 0;
+  overflow: hidden;
+  table-layout: fixed;
+
+  th,
+  td {
+    border-inline-end: 1px solid var(--ds-border);
+
+    &:last-child {
+      border-inline-end: 0;
+    }
+  }
+
+  th {
+    padding: 16px 8px;
+    background-color: var(--ds-surface-head);
+    text-align: center;
+
+    &.closed .weekday {
+      color: var(--ds-text-2);
+      font-weight: 400;
+    }
+  }
+
+  td {
+    height: 72px;
+    padding: 8px;
+    border-top: 1px solid var(--ds-border);
+    background-color: var(--ds-surface);
+    vertical-align: top;
+
+    &.closed {
+      background-image: repeating-linear-gradient(-45deg, var(--planner-stripe) 0 4px, transparent 4px 12px);
+    }
+
+    &.receives {
+      background-color: color-mix(in srgb, var(--planner-accent) 8%, var(--ds-surface));
+    }
+
+    &.outside .date,
+    &.outside .move,
+    &.outside .received {
+      opacity: 0.6;
+    }
+  }
+}
+
+.weekday {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.weekday-short {
+  display: none;
+}
+
+.date {
+  display: inline-block;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  line-height: 24px;
+  text-align: center;
+
+  &.today {
+    background-color: var(--planner-accent);
+    color: var(--ds-surface);
+    font-weight: 500;
+  }
+}
+
+.move,
+.received {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.move {
+  color: var(--planner-warning);
+  font-weight: 500;
+}
+
+.received {
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--planner-accent) 16%, transparent);
+  color: var(--planner-accent);
+  font-weight: 500;
+}
+
+// ===== Rules =====
+.rules-title {
+  margin: 8px 0 16px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rule {
+  padding: 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 8px);
+
+  &:hover {
+    border-color: var(--planner-accent);
+  }
+
+  &.selected {
+    border-color: var(--planner-accent);
+    background-color: color-mix(in srgb, var(--planner-accent) 8%, transparent);
+  }
+}
+
+.rule-name {
+  display: block;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.rule-example {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.extend-term {
+  display: block;
+  margin-top: 24px;
+}
+
+.no-working-day {
+  margin: 24px 0 0;
+  color: var(--planner-warning);
+}
+
+// Arrows point the way the dates run in right-to-left languages.
+:host-context([dir='rtl']) {
+  .move fa-icon,
+  .rule-example fa-icon,
+  .month fa-icon {
+    display: inline-block;
+    transform: scaleX(-1);
+  }
+}
+
+@media (width <= 1100px) {
+  .planner {
+    flex-direction: column;
+  }
+
+  .planner-rules {
+    flex: none;
+  }
+}
+
+@media (width <= 700px) {
+  .planner {
+    gap: 24px;
+    padding: 8px;
+  }
+
+  .calendar {
+    th {
+      padding: 8px 0;
+    }
+
+    td {
+      height: 64px;
+      padding: 4px;
+      text-align: center;
+    }
+  }
+
+  .weekday-long {
+    display: none;
+  }
+
+  .weekday-short {
+    display: inline;
+  }
+
+  .move,
+  .received {
+    margin: 4px auto 0;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .move fa-icon {
+    display: block;
+  }
 }

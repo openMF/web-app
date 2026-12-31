@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,6 +23,7 @@ describe('ANPA native write-off regression', () => {
     const navigate = jest.fn();
     TestBed.configureTestingModule({
       providers: [
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '2' } }, pathFromRoot: [] } },
         { provide: Router, useValue: { navigate } },
         { provide: LoanProductService, useValue: { productType: { value: 'loan' } } },

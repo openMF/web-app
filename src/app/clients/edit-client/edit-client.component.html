@@ -221,6 +221,11 @@
                   </mat-option>
                 }
               </mat-select>
+              @if (editClientForm.get('clientNonPersonDetails.constitutionId')?.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Constitution' | translate }} {{ 'labels.commons.is required' | translate }}
+                </mat-error>
+              }
             </mat-form-field>
             <mat-form-field class="flex-48">
               <mat-label>{{ 'labels.inputs.Main Business Line' | translate }}</mat-label>
@@ -378,6 +383,12 @@
                           [title]="'labels.inputs.Document Key' | translate"
                           required
                         />
+                        @if (identifierForms[identifierFormKey(identifier)].get('documentKey')?.hasError('required')) {
+                          <mat-error>
+                            {{ 'labels.inputs.Document Key' | translate }}
+                            {{ 'labels.commons.is required' | translate }}
+                          </mat-error>
+                        }
                       </mat-form-field>
 
                       <mat-form-field class="flex-24">

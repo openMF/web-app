@@ -23,9 +23,14 @@ import {
   RateConfiguration,
   RateWrite
 } from '../../src/app/products/investment-products/investment-product.models';
-export async function investmentSession(page: Page, permissions = ['ALL_FUNCTIONS'], userId = 2) {
+export async function investmentSession(
+  page: Page,
+  permissions = ['ALL_FUNCTIONS'],
+  userId = 2,
+  language = { name: 'English', code: 'en' }
+) {
   await page.addInitScript(
-    ({ permissions, userId }) => {
+    ({ permissions, userId, language }) => {
       const credentials = {
         authenticated: true,
         username: 'synthetic-reviewer',
@@ -41,9 +46,9 @@ export async function investmentSession(page: Page, permissions = ['ALL_FUNCTION
       localStorage.setItem('mifosXCredentials', JSON.stringify(credentials));
       localStorage.setItem('mifosXServerURL', location.origin);
       localStorage.setItem('mifosXTenantIdentifier', 'default');
-      localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'English', code: 'en' }));
+      localStorage.setItem('mifosXLanguage', JSON.stringify(language));
     },
-    { permissions, userId }
+    { permissions, userId, language }
   );
 }
 export async function investmentBackend(page: Page) {

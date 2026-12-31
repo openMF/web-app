@@ -1,0 +1,165 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container mat-elevation-z8">
+  <mat-card>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-card-content>
+        @if (loan) {
+          <dl class="amounts">
+            <div class="amount-row">
+              <dt>{{ 'labels.inputs.Total Outstanding' | translate }}</dt>
+              <dd>
+                {{ loan.summary?.totalOutstanding | currency: currency?.code : currency?.displaySymbol : amountDigits }}
+              </dd>
+            </div>
+            <div class="amount-row">
+              <dt>{{ 'labels.inputs.Paid in Advance' | translate }}</dt>
+              <dd>{{ refundable | currency: currency?.code : currency?.displaySymbol : amountDigits }}</dd>
+            </div>
+          </dl>
+        }
+
+        @if (!refundable) {
+          <p class="hint">{{ 'labels.text.Nothing was paid in advance on this loan' | translate }}</p>
+        } @else {
+          <div class="layout-column">
+            <span class="method-label" id="refund-method-label">{{ 'labels.inputs.Refund Method' | translate }}</span>
+            <mat-radio-group formControlName="method" class="methods" aria-labelledby="refund-method-label">
+              @for (method of methods; track method) {
+                <mat-radio-button [value]="method">
+                  {{ (method === 'cash' ? 'labels.inputs.Cash' : 'labels.inputs.Transfer to Savings') | translate }}
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+
+            @if (isTransfer) {
+              @if (savingsAccounts.length) {
+                <mat-form-field>
+                  <mat-label>{{ 'labels.inputs.Savings Account' | translate }}</mat-label>
+                  <mat-select formControlName="toAccountId" required>
+                    @for (account of savingsAccounts; track account.id) {
+                      <mat-option [value]="account.id">{{ account.accountNo }} - {{ account.productName }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (form.controls.toAccountId.hasError('required')) {
+                    <mat-error>
+                      {{ 'labels.inputs.Savings Account' | translate }} {{ 'labels.commons.is' | translate }}
+                      <strong>{{ 'labels.commons.required' | translate }}</strong>
+                    </mat-error>
+                  }
+                </mat-form-field>
+              } @else {
+                <p class="hint" role="status">
+                  {{
+                    (savingsAccountsUnavailable
+                      ? 'labels.text.The savings accounts could not be loaded'
+                      : 'labels.text.The client has no active savings account in the loan currency'
+                    ) | translate
+                  }}
+                </p>
+              }
+            }
+
+            <mat-form-field (click)="transactionDatePicker.open()">
+              <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
+              <input
+                matInput
+                [min]="minDate"
+                [max]="maxDate"
+                [matDatepicker]="transactionDatePicker"
+                required
+                formControlName="transactionDate"
+              />
+              <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #transactionDatePicker></mat-datepicker>
+              @if (form.controls.transactionDate.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Transaction Date' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mifosx-input-amount
+              [currency]="currency"
+              [isRequired]="true"
+              [inputFormControl]="amountControl"
+              [inputLabel]="'Transaction Amount'"
+            >
+            </mifosx-input-amount>
+            <p class="hint">
+              {{
+                'labels.text.Allowed range'
+                  | translate
+                    : {
+                        min: (allowedRange.min | currency: currency?.code : currency?.displaySymbol : amountDigits),
+                        max: (allowedRange.max | currency: currency?.code : currency?.displaySymbol : amountDigits)
+                      }
+              }}
+            </p>
+
+            @if (!isTransfer) {
+              <mat-form-field>
+                <mat-label>{{ 'labels.inputs.External Id' | translate }}</mat-label>
+                <input matInput formControlName="externalId" />
+              </mat-form-field>
+            }
+
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
+              <textarea
+                matInput
+                formControlName="note"
+                [attr.maxlength]="isTransfer ? noteMaxLength : null"
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="2"
+              ></textarea>
+              @if (form.controls.note.hasError('maxlength')) {
+                <mat-error>
+                  {{ 'labels.inputs.Note is too long' | translate }} ({{ form.controls.note.value.length }}/{{
+                    noteMaxLength
+                  }})
+                </mat-error>
+              }
+            </mat-form-field>
+
+            @if (outstandingAfterRefund !== null) {
+              <p class="preview" role="status">
+                {{
+                  'labels.text.Outstanding after the refund'
+                    | translate
+                      : {
+                          amount:
+                            (outstandingAfterRefund | currency: currency?.code : currency?.displaySymbol : amountDigits)
+                        }
+                }}
+              </p>
+            }
+            <p class="warning">{{ 'labels.text.This refund cannot be undone' | translate }}</p>
+          </div>
+        }
+
+        <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+          <button type="button" mat-raised-button (click)="gotoLoanDefaultView()">
+            {{ 'labels.buttons.Cancel' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="!refundable || form.invalid || isSubmitting"
+            *mifosxHasPermission="requiredPermission"
+          >
+            {{ 'labels.buttons.Submit' | translate }}
+          </button>
+        </mat-card-actions>
+      </mat-card-content>
+    </form>
+  </mat-card>
+</div>

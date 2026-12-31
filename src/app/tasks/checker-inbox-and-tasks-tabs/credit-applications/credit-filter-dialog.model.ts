@@ -43,5 +43,5 @@ export interface CreditFilterDialogData {
   value: CreditFilterValues;
   currencies$: Observable<CreditCurrencyState>;
   retryCurrencies: () => void;
-  states: CreditStateOption[];
+  states$: Observable<CreditStateOption[] | null>;
 }

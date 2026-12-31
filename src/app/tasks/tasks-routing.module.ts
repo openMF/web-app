@@ -80,7 +80,7 @@ export const routes: Routes = [
         {
           path: 'loan-approval',
           component: LoanApprovalComponent,
-          data: { title: 'Loan Approval' },
+          data: { title: 'labels.inputs.Loan Approval' },
           canActivate: [loanApprovalReadGuard],
           canDeactivate: [loanApprovalBatchGuard]
         },
@@ -89,7 +89,7 @@ export const routes: Routes = [
           component: CreditApplicationsComponent,
           canActivate: [creditApplicationsGuard],
           canDeactivate: [creditApplicationBatchGuard],
-          data: { title: 'Requests', permissions: [CREDIT_APPLICATIONS_PERMISSION] }
+          data: { title: 'labels.inputs.Requests', permissions: [CREDIT_APPLICATIONS_PERMISSION] }
         },
         {
           path: 'credit',
@@ -101,13 +101,13 @@ export const routes: Routes = [
           component: CreditApplicationsComponent,
           canActivate: [creditApplicationsGuard],
           canDeactivate: [creditApplicationBatchGuard],
-          data: { title: 'Mass Rejection', permissions: [CREDIT_APPLICATIONS_PERMISSION] }
+          data: { title: 'labels.heading.Mass Rejection', permissions: [CREDIT_APPLICATIONS_PERMISSION] }
         },
         {
           path: 'pending-prospects',
           component: PendingProspectsComponent,
           canActivate: [pendingProspectsGuard],
-          data: { title: 'Pending Prospects', permissions: ['READ_PROSPECT'] }
+          data: { title: 'labels.inputs.Pending Prospects', permissions: ['READ_PROSPECT'] }
         },
         {
           path: 'council-approval',

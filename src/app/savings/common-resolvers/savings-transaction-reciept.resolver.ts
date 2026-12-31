@@ -16,6 +16,7 @@ import { Observable } from 'rxjs';
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from '../../../environments/environment';
 
 /**
  * Savings Transaction Reciept resolver.
@@ -28,20 +29,23 @@ export class SavingsTransactionRecieptResolver {
   /**
    * Returns the Savings Transaction Reciept
    * @param {ActivatedRouteSnapshot} route Route Snapshot
-   * @returns {Observable<any>}
+   * @returns {Observable<unknown>}
    */
-  resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const transactionId = route.paramMap.get('id');
+  resolve(route: ActivatedRouteSnapshot): Observable<unknown> {
+    const transactionId = route.paramMap.get('id') ?? '';
     const data = {
       'output-type': 'PDF',
       R_transactionId: transactionId
     };
+    const tenantIdentifier = this.settingsService.tenantIdentifier || environment.fineractPlatformTenantId;
+    const locale = this.settingsService.language?.code || 'en';
+    const dateFormat = this.settingsService.dateFormat || 'dd MMMM yyyy';
     return this.reportsService.getPentahoRunReportData(
       'Savings Transaction Receipt',
       data,
-      'default',
-      this.settingsService.language.code,
-      this.settingsService.dateFormat
+      tenantIdentifier,
+      locale,
+      dateFormat
     );
   }
 }

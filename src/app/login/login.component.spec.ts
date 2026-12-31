@@ -6,16 +6,27 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { MatTooltip } from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { By } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
 
 import { AlertService } from '../core/alert/alert.service';
 import { AuthenticationService } from '../core/authentication/authentication.service';
 import { SettingsService } from '../settings/settings.service';
 import { ThemingService } from '../shared/theme-toggle/theming.service';
+import { LanguageSelectorComponent } from '../shared/language-selector/language-selector.component';
+import { ServerSelectorComponent } from '../shared/server-selector/server-selector.component';
+import { TenantSelectorComponent } from '../shared/tenant-selector/tenant-selector.component';
+import { ThemeToggleComponent } from '../shared/theme-toggle/theme-toggle.component';
+import { ConnectionCardComponent } from './connection-card/connection-card.component';
+import { LoginFormComponent } from './login-form/login-form.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
+import { TwoFactorAuthenticationComponent } from './two-factor-authentication/two-factor-authentication.component';
 import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
@@ -114,5 +125,54 @@ describe('LoginComponent', () => {
     expect(component.twoFactorAuthenticationRequired).toBe(true);
 
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  describe('Reload Settings button', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [TranslateModule.forRoot()],
+        providers: [
+          { provide: Router, useValue: { navigateByUrl: jest.fn() } },
+          { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: (): null => null } } } },
+          { provide: AlertService, useValue: { alertEvent: new EventEmitter<any>() } },
+          { provide: AuthenticationService, useValue: { isAuthenticated: () => false } },
+          {
+            provide: SettingsService,
+            useValue: { tenantIdentifier: 'default', themeDarkEnabled: false, server: 'https://localhost' }
+          },
+          {
+            provide: ThemingService,
+            useValue: { theme: new BehaviorSubject('light-theme'), setDarkMode: jest.fn() }
+          }
+        ]
+      });
+      // Child components are not needed here; MatTooltip stays in the component's own imports.
+      TestBed.overrideComponent(LoginComponent, {
+        remove: {
+          imports: [
+            LanguageSelectorComponent,
+            ThemeToggleComponent,
+            ServerSelectorComponent,
+            TenantSelectorComponent,
+            LoginFormComponent,
+            ResetPasswordComponent,
+            TwoFactorAuthenticationComponent,
+            ConnectionCardComponent,
+            FaIconComponent
+          ]
+        },
+        add: { schemas: [NO_ERRORS_SCHEMA] }
+      });
+    });
+
+    it('should have an aria-label and a Material tooltip', () => {
+      const fixture = TestBed.createComponent(LoginComponent);
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.query(By.css('.reload-button'));
+      expect(button.nativeElement.getAttribute('aria-label')).toBe('Reload Settings');
+      expect(button.injector.get(MatTooltip).message).toBe('Reload Settings');
+    });
   });
 });

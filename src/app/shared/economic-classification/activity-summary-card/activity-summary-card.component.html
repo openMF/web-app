@@ -1,0 +1,110 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (industryClass(); as selected) {
+  <article class="activity-card" [class.unavailable]="availability() !== 'current'">
+    <header class="activity-head">
+      <span class="activity-icon" aria-hidden="true"><fa-icon icon="briefcase"></fa-icon></span>
+      <div class="activity-title">
+        <span class="activity-code">{{ selected.code }}</span>
+        <strong class="activity-name">{{ selected.name }}</strong>
+      </div>
+      <mifosx-risk-badge
+        variant="pld"
+        [level]="selected.riskLevel"
+        [configured]="selected.riskLevelConfigured"
+      ></mifosx-risk-badge>
+    </header>
+    @if (availability() !== 'current') {
+      <p class="activity-notice" role="status">
+        <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+        {{
+          'labels.economicActivity.summary.' + availability()
+            | translate: { version: selected.catalog?.version, code: selected.code }
+        }}
+      </p>
+    }
+    <ol class="hierarchy" [attr.aria-label]="'labels.economicActivity.summary.hierarchy' | translate">
+      @if (selected.economicGroup) {
+        <li>
+          <span class="chip">
+            <b>{{ groupNumber() }}</b>
+            {{ 'labels.economicActivity.groups.' + selected.economicGroup | translate }}
+          </span>
+        </li>
+      }
+      @for (node of selected.path; track node.id) {
+        <li>
+          <span class="chip" [attr.title]="node.name">
+            <b>{{ nodeCode(node) }} </b>
+            <span class="chip-name">{{ node.name }}</span>
+          </span>
+        </li>
+      }
+      <li>
+        <span class="chip class-chip">
+          <b>{{ selected.code }}</b>
+          {{ 'labels.economicActivity.levels.CLASE' | translate }}
+        </span>
+      </li>
+    </ol>
+  </article>
+
+  @if (showDerivedFields()) {
+    <dl class="derived-fields">
+      <div class="derived-field">
+        <dt>
+          {{ 'labels.economicActivity.summary.group' | translate }}
+          <fa-icon icon="lock" [attr.aria-label]="'labels.economicActivity.summary.readOnly' | translate"></fa-icon>
+        </dt>
+        <dd>
+          @if (selected.economicGroup) {
+            {{ groupNumber() }} · {{ 'labels.economicActivity.groups.' + selected.economicGroup | translate }}
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+      <div class="derived-field">
+        <dt>
+          {{ 'labels.economicActivity.summary.sector' | translate }}
+          <fa-icon icon="lock" [attr.aria-label]="'labels.economicActivity.summary.readOnly' | translate"></fa-icon>
+        </dt>
+        <dd>
+          @if (sector(); as node) {
+            {{ nodeCode(node) }} · {{ node.name }}
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+      <div class="derived-field wide">
+        <dt>
+          {{ 'labels.economicActivity.summary.subsector' | translate }}
+          <fa-icon icon="lock" [attr.aria-label]="'labels.economicActivity.summary.readOnly' | translate"></fa-icon>
+        </dt>
+        <dd>
+          @if (subsector(); as node) {
+            {{ node.code }} · {{ node.name }}
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+    </dl>
+    <p class="derived-note">
+      <fa-icon icon="info-circle" aria-hidden="true"></fa-icon>
+      {{ 'labels.economicActivity.summary.derivedNote' | translate }}
+    </p>
+  }
+} @else {
+  <div class="activity-empty">
+    <fa-icon icon="briefcase" aria-hidden="true"></fa-icon>
+    <p>{{ emptyMessage() | translate }}</p>
+  </div>
+}

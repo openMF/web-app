@@ -6,83 +6,54 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, defer, map, of, timeout } from 'rxjs';
 import { TasksService } from 'app/tasks/tasks.service';
-import { LoansService } from 'app/loans/loans.service';
-import { SystemService } from 'app/system/system.service';
+import { OrganizationService } from 'app/organization/organization.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { EnrollmentCase, PendingProspect } from 'app/tasks/tasks.service';
-import { auditTimestamp } from 'app/organization/offices/view-office/change-history-tab/office-audit';
+import { isPositiveId, isRecord } from 'app/loans/models/credit-origination-board.model';
 import {
-  AuditEvent,
-  CreditQueueRecord,
-  Queue,
-  QueuePage,
-  OperationsTask,
-  validTaskKey,
-  creditTask,
-  enrollmentTasks,
-  prospectTask,
-  validId
+  PanelHistory,
+  PanelSection,
+  PanelReport,
+  PanelSummary,
+  PanelTask,
+  PanelTasksPage,
+  ReportScope,
+  TasksQuery,
+  readHistory,
+  readReport,
+  readSummary,
+  readTasksPage
 } from './operations-task.model';
 
-type ServerRecord = Record<string, unknown>;
+export type Failure = 'forbidden' | 'unavailable' | 'error' | 'tooLarge';
+export type Loaded<T> = { state: 'ready'; data: T } | { state: Failure };
 
-/** Server JSON is untrusted: narrow it to a plain object before reading any field. */
-function isRecord(value: unknown): value is ServerRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-function hasOptionalText(row: ServerRecord, fields: string[]): boolean {
-  return fields.every((field) => row[field] == null || typeof row[field] === 'string');
-}
-function optionalText(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined;
-}
-function isProspectRecord(row: ServerRecord): row is ServerRecord & PendingProspect {
-  return hasOptionalText(row, [
-    'displayName',
-    'externalRef',
-    'registrationStatus',
-    'currentStage'
-  ]);
-}
-function isEnrollmentRecord(row: ServerRecord): row is ServerRecord & EnrollmentCase {
-  return (
-    hasOptionalText(row, [
-      'clientName',
-      'accountNo'
-    ]) &&
-    Array.isArray(row.enrollmentStages) &&
-    row.enrollmentStages.every((stage) => isRecord(stage) && typeof stage.name === 'string')
-  );
-}
-function isCreditRecord(row: ServerRecord): row is ServerRecord & CreditQueueRecord {
-  return (
-    hasOptionalText(row, [
-      'clientName',
-      'accountNo'
-    ]) && isRecord(row.status)
-  );
-}
+export const REQUEST_TIMEOUT_MS = 30000;
+/** The panel's synchronization requirement: data is never older than one minute while it is visible. */
+export const REFRESH_INTERVAL_MS = 60000;
 
 @Injectable({ providedIn: 'root' })
 export class OperationsDataService {
   private readonly tasks = inject(TasksService);
-  private readonly system = inject(SystemService);
-  private readonly loans = inject(LoansService);
+  private readonly organization = inject(OrganizationService);
   private readonly auth = inject(AuthenticationService);
   private readonly settings = inject(SettingsService);
-  readonly pageSize = 25;
 
   hasPermission(permission: string): boolean {
     const permissions = this.auth.getCredentials()?.permissions ?? [];
     return (
       permissions.includes('ALL_FUNCTIONS') ||
-      permissions.includes('ALL_FUNCTIONS_READ') ||
+      (permission.startsWith('READ_') && permissions.includes('ALL_FUNCTIONS_READ')) ||
       permissions.includes(permission)
     );
+  }
+  /** Every panel endpoint requires READ_FINANCIAL_PANEL; the server enforces section permissions on top. */
+  canRead(): boolean {
+    return this.hasPermission('READ_FINANCIAL_PANEL');
   }
   /** Who and where the data belongs to: server, tenant and user. Changing it invalidates any selection. */
   identity(): string {
@@ -108,180 +79,149 @@ export class OperationsDataService {
       this.identity()
     ]);
   }
-  load(queue: Queue, pageIndex: number): Observable<QueuePage> {
-    const permissions = queue === 'registrations' ? ['READ_PROSPECT'] : queue === 'enrollment' ? [
-              'READ_CLIENT',
-              'READ_ENROLLMENT_STATUS'
-            ] : ['READ_LOAN'];
-    const empty: QueuePage = { queue, state: 'denied', tasks: [], total: null, count: 0 };
-    if (!permissions.every((permission) => this.hasPermission(permission))) return of(empty);
-    const offset = pageIndex * this.pageSize;
-    const date = this.settings.businessDate;
-    const businessDate = date instanceof Date && Number.isFinite(date.getTime()) ? [
-            date.getFullYear(),
-            date.getMonth() + 1,
-            date.getDate()
-          ] : null;
-    return defer(() =>
-      queue === 'registrations'
-        ? this.tasks.getPendingProspects({ offset, limit: this.pageSize, orderBy: 'prospectId', sortOrder: 'ASC' })
-        : queue === 'enrollment'
-          ? this.tasks.getEnrollmentCases({ view: 'enrollment', offset, limit: this.pageSize }, true)
-          : this.tasks.getCreditApplications(
-              {
-                status: queue === 'approval' ? 100 : 200,
-                offset,
-                limit: this.pageSize,
-                orderBy: 'submittedOnDate',
-                sortOrder: 'ASC'
-              },
-              true
-            )
-    ).pipe(
-      timeout(30000),
-      map((response: unknown): QueuePage => {
-        const rows = isRecord(response) ? response.pageItems : undefined;
-        const total = isRecord(response) ? response.totalFilteredRecords : undefined;
-        if (
-          !Array.isArray(rows) ||
-          !rows.every(isRecord) ||
-          rows.length > this.pageSize ||
-          typeof total !== 'number' ||
-          !Number.isSafeInteger(total) ||
-          total < 0 ||
-          (rows.length > 0 && total < offset + rows.length) ||
-          (rows.length === 0 && total > offset)
-        )
-          throw new Error('Invalid queue page');
-        const identities = rows.map(
-          (row) => row[queue === 'registrations' ? 'prospectId' : queue === 'enrollment' ? 'clientId' : 'loanId']
-        );
-        if (!identities.every(validId) || new Set(identities.map(String)).size !== rows.length)
-          throw new Error('Invalid identities');
-        const tasks = rows.flatMap((row) => {
-          if (queue === 'registrations') {
-            if (!isProspectRecord(row)) throw new Error('Invalid queue record');
-            return prospectTask(row);
-          }
-          if (queue === 'enrollment') {
-            if (!isEnrollmentRecord(row)) throw new Error('Invalid enrollment record');
-            return enrollmentTasks(row);
-          }
-          if (!isCreditRecord(row)) throw new Error('Invalid queue record');
-          return creditTask(row, queue, businessDate);
-        });
-        if (new Set(tasks.map((task) => task.key)).size !== tasks.length) throw new Error('Duplicate task');
-        return { queue, state: 'ready', tasks, total, count: rows.length };
-      }),
-      catchError(() => of({ ...empty, state: 'error' as const }))
-    );
-  }
-  /** Resolve existing qualified loan/client identities without scanning queue pages. */
-  lookupTask(key: string): Observable<OperationsTask | null> {
-    if (!validTaskKey(key)) return of(null);
-    const [
-      resource,
-      id,
-      stage
-    ] = key.split(':');
-    const date = this.settings.businessDate;
-    const businessDate = date instanceof Date && Number.isFinite(date.getTime()) ? [
-            date.getFullYear(),
-            date.getMonth() + 1,
-            date.getDate()
-          ] : null;
-    if (resource === 'loan' && this.hasPermission('READ_LOAN')) {
-      return this.loans.getLoanAccountDetails(id).pipe(
-        timeout(30000),
-        map((row) => {
-          if (!row || String(row.id) !== id || !validId(row.id) || [
-              row.clientName,
-              row.accountNo
-            ].some((value) => value != null && typeof value !== 'string')) return null;
-          return (
-            creditTask(
-              { ...row, loanId: row.id, submittedOnDate: row.timeline?.submittedOnDate },
-              stage as 'approval' | 'disbursement',
-              businessDate
-            )[0] ?? null
-          );
-        }),
-        catchError(() => of(null))
-      );
-    }
-    if (
-      resource === 'enrollment' &&
-      this.hasPermission('READ_CLIENT') &&
-      this.hasPermission('READ_ENROLLMENT_STATUS')
-    ) {
-      return this.tasks
-        .getEnrollmentCases({ view: 'enrollment', clientId: id, offset: 0, limit: this.pageSize }, true)
-        .pipe(
-          timeout(30000),
-          map((response) => {
-            if (!Array.isArray(response?.pageItems) || response.pageItems.length !== 1) return null;
-            const row = response.pageItems[0];
-            if (
-              String(row?.clientId) !== id ||
-              !validId(row.clientId) ||
-              (row.clientName != null && typeof row.clientName !== 'string') ||
-              !Array.isArray(row.enrollmentStages) ||
-              row.enrollmentStages.some((stage) => !stage)
-            )
-              return null;
-            return enrollmentTasks(row).find((task) => task.key === key) ?? null;
-          }),
-          catchError(() => of(null))
-        );
-    }
-    // Prospect search has no exact prospect-ID lookup. Never substitute a name or client ID.
-    return of(null);
+  staffId(): number | null {
+    const staffId = this.auth.getCredentials()?.staffId;
+    return isPositiveId(staffId) ? staffId : null;
   }
 
-  /** Loan events only: audit permission alone must not expose unrelated customer/compliance records. */
-  audits(resourceId?: string): Observable<AuditEvent[] | null> {
-    if (!this.hasPermission('READ_AUDIT') || !this.hasPermission('READ_LOAN')) return of(null);
-    const filters = [{ type: 'entityName', value: 'LOAN' }];
-    if (resourceId) {
-      if (!validId(resourceId)) return of(null);
-      filters.push({ type: 'resourceId', value: resourceId });
-    }
-    return this.system.getAuditTrails(filters, 'madeOnDate', 'DESC', 0, 10).pipe(
-      timeout(30000),
-      map((response: unknown) => {
-        const rows = isRecord(response) ? response.pageItems : undefined;
-        if (!Array.isArray(rows) || rows.length > 10) throw new Error('Invalid audits');
-        // Drop other entity types instead of discarding the loan events returned with them.
-        return rows
-          .filter((row): row is ServerRecord => isRecord(row) && row.entityName === 'LOAN')
-          .map((row): AuditEvent => {
-            // Fineract sends date-time arrays as local wall-clock parts.
-            const madeOnDate = Array.isArray(row.madeOnDate) ? auditTimestamp(row.madeOnDate) : row.madeOnDate;
-            if (
-              !validId(row.id) ||
-              !validId(row.resourceId) ||
-              (resourceId && String(row.resourceId) !== resourceId) ||
-              (typeof madeOnDate !== 'number' && typeof madeOnDate !== 'string') ||
-              !Number.isFinite(new Date(madeOnDate).getTime()) ||
-              !hasOptionalText(row, [
-                'maker',
-                'actionName',
-                'processingResult'
-              ])
-            )
-              throw new Error('Invalid audit event');
-            return {
-              id: Number(row.id),
-              madeOnDate,
-              maker: optionalText(row.maker),
-              actionName: optionalText(row.actionName),
-              entityName: 'LOAN',
-              resourceId: Number(row.resourceId),
-              processingResult: optionalText(row.processingResult)
-            };
-          });
-      }),
-      catchError(() => of(null))
+  summary(): Observable<Loaded<PanelSummary>> {
+    return this.read(
+      () => this.tasks.getFinancialPanelSummary(),
+      (response) => readSummary(response)
     );
   }
+
+  list(query: TasksQuery): Observable<Loaded<PanelTasksPage>> {
+    return this.read(
+      () =>
+        this.tasks.getFinancialPanelTasks({
+          section: query.section,
+          q: query.q.trim() || null,
+          stage: query.stage,
+          aging: query.aging,
+          responsibleStaffId: query.responsibleStaffId,
+          orderBy: 'daysSinceLastAction',
+          sortOrder: query.sortOrder,
+          offset: query.offset,
+          limit: query.limit
+        }),
+      (response) => readTasksPage(response, query)
+    );
+  }
+
+  /**
+   * Resolves one task by its key with a single search read. The server matches a task key exactly; a CRM
+   * Opportunity written back with a loan is listed as that loan, so it is found by its Application ID instead.
+   */
+  lookup(taskKey: string): Observable<Loaded<PanelTask | null>> {
+    const applicationId = taskKey.startsWith('CRM-') ? taskKey.slice(4) : null;
+    const query: { section: PanelSection | null; offset: number; limit: number } = {
+      section: null,
+      offset: 0,
+      limit: 50
+    };
+    return this.read(
+      () => this.tasks.getFinancialPanelTasks({ q: applicationId ?? taskKey, offset: 0, limit: query.limit }),
+      (response) => {
+        const page = readTasksPage(response, query);
+        if (!page) return null;
+        return {
+          task:
+            page.items.find((task) => task.taskKey === taskKey) ??
+            (applicationId ? page.items.find((task) => task.applicationId === applicationId) : undefined) ??
+            null
+        };
+      }
+    ).pipe(map((result) => (result.state === 'ready' ? { state: 'ready', data: result.data.task } : result)));
+  }
+
+  history(taskKey: string): Observable<Loaded<PanelHistory>> {
+    return this.read(
+      () => this.tasks.getFinancialPanelTaskHistory(taskKey),
+      (response) => readHistory(response, taskKey)
+    );
+  }
+
+  report(scope: ReportScope): Observable<Loaded<PanelReport>> {
+    return this.read(
+      () =>
+        this.tasks.getTimeAndMotionReport({
+          fromDate: scope.fromDate,
+          toDate: scope.toDate,
+          section: scope.section
+        }),
+      (response) => readReport(response, scope),
+      // The report can be large; it is complete or refused, never cut short by the client.
+      REQUEST_TIMEOUT_MS * 4
+    );
+  }
+
+  /** Staff of the user's own office, for the responsible filter. The server checks the office hierarchy again. */
+  staff(): Observable<{ id: number; name: string }[]> {
+    const officeId = this.auth.getCredentials()?.officeId;
+    if (!this.hasPermission('READ_STAFF') || !isPositiveId(officeId)) return of([]);
+    return this.organization.getStaff(officeId).pipe(
+      timeout(REQUEST_TIMEOUT_MS),
+      map((rows: unknown) =>
+        Array.isArray(rows)
+          ? rows.flatMap((row) =>
+              isRecord(row) && isPositiveId(row.id) && typeof row.displayName === 'string' && row.displayName.trim()
+                ? [{ id: row.id, name: row.displayName.trim() }]
+                : []
+            )
+          : []
+      ),
+      catchError(() => of([]))
+    );
+  }
+
+  /** The existing Mifos X customer or loan file, only when the user may open it. */
+  fileRoute(task: PanelTask): (string | number)[] | null {
+    if (!task.clientId || !this.hasPermission('READ_CLIENT')) return null;
+    if (task.section === 'PROSPECTS' || !task.loanId) return [
+        '/clients',
+        task.clientId,
+        'general'
+      ];
+    return this.hasPermission('READ_LOAN') ? [
+          '/clients',
+          task.clientId,
+          'loans-accounts',
+          task.loanId
+        ] : null;
+  }
+
+  private read<T>(
+    request: () => Observable<unknown>,
+    parse: (response: unknown) => T | null,
+    limit = REQUEST_TIMEOUT_MS
+  ): Observable<Loaded<T>> {
+    if (!this.canRead()) return of({ state: 'forbidden' });
+    return defer(request).pipe(
+      timeout(limit),
+      map((response): Loaded<T> => {
+        const data = parse(response);
+        return data === null ? { state: 'error' } : { state: 'ready', data };
+      }),
+      catchError((error: unknown) => of({ state: failure(error) }))
+    );
+  }
+}
+
+export function failure(error: unknown): Failure {
+  if (!(error instanceof HttpErrorResponse)) return 'error';
+  if (error.status === 401 || error.status === 403) return 'forbidden';
+  if (error.status === 404 || error.status === 501) return 'unavailable';
+  if (error.status === 503) return 'unavailable';
+  // Fineract puts the specific code in errors[]; the top level is generic.
+  const body = isRecord(error.error) ? error.error : {};
+  const codes = [
+    body.userMessageGlobalisationCode,
+    ...(Array.isArray(body.errors)
+      ? body.errors.map((item) => (isRecord(item) ? item.userMessageGlobalisationCode : null))
+      : [])
+  ];
+  return error.status === 400 && codes.some((code) => typeof code === 'string' && code.includes('scope.too.large'))
+    ? 'tooLarge'
+    : 'error';
 }

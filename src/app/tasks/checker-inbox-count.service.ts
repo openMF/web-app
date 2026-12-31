@@ -46,6 +46,12 @@ export class CheckerInboxCountService {
     return state?.scope === this.scope() ? state.count : null;
   }
 
+  /** The last unfiltered read in this scope failed, so the pending total is unknown rather than zero. */
+  unavailable(): boolean {
+    const state = this.state();
+    return !!state && state.scope === this.scope() && state.count === null;
+  }
+
   begin(scope: string): number {
     const version = ++this.version;
     if (this.state()?.scope !== scope) this.state.set(null);

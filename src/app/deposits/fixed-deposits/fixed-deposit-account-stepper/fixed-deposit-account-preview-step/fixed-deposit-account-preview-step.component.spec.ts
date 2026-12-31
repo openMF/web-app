@@ -134,4 +134,48 @@ describe('FixedDepositAccountPreviewStepComponent', () => {
       'No asignado'
     ]);
   });
+
+  it('shows the penalty and term limits that will be saved, not the ones of the product', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        Dates,
+        DatePipe,
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } },
+        provideRouter([]),
+        { provide: CdkStepper, useValue: { previous: jest.fn() } }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faEye, faEyeSlash);
+    const fixture = TestBed.createComponent(FixedDepositAccountPreviewStepComponent);
+    fixture.componentInstance.fixedDepositsAccountTemplate = { productOptions: [] };
+    fixture.componentInstance.fixedDepositsAccountProductTemplate = {
+      currency: {},
+      accountChart: {},
+      periodFrequencyTypeOptions: [{ id: 2, value: 'Months' }],
+      minDepositTerm: 3,
+      maxDepositTerm: 24,
+      preClosurePenalApplicable: true,
+      preClosurePenalInterest: 5,
+      preClosurePenalInterestOnType: { id: 2 }
+    };
+    fixture.componentInstance.fixedDepositAccountData = {
+      charges: [],
+      minDepositTerm: 1,
+      minDepositTermTypeId: 2,
+      maxDepositTerm: 60,
+      maxDepositTermTypeId: 2,
+      preClosurePenalApplicable: true,
+      preClosurePenalInterest: 1,
+      preClosurePenalInterestOnTypeId: 1
+    };
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
+    expect(text).toContain('1% (1)');
+    expect(text).not.toContain('5% (2)');
+    expect(text).toMatch(/Minimum Deposit Term: ?1 \S*Months/);
+    expect(text).toMatch(/Maximum Deposit Term ?60 \S*Months/);
+  });
 });

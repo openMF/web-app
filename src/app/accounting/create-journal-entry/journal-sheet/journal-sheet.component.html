@@ -1,0 +1,156 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<table class="sheet">
+  <caption class="cdk-visually-hidden">
+    {{
+      'labels.heading.Journal Entries' | translate
+    }}
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col" class="sheet-number">#</th>
+      <th scope="col">{{ 'labels.inputs.GL Account' | translate }}</th>
+      <th scope="col" class="sheet-amount">{{ 'labels.inputs.Debit' | translate }}</th>
+      <th scope="col" class="sheet-amount">{{ 'labels.inputs.Credit' | translate }}</th>
+      <th scope="col" class="sheet-action">
+        <span class="cdk-visually-hidden">{{ 'labels.buttons.Remove' | translate }}</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (line of lines().controls; track line; let i = $index) {
+      <tr class="sheet-line" [class.sheet-line-blank]="isBlankLine(line)" (focusout)="leave($event, line)">
+        <td class="sheet-number">{{ i + 1 }}</td>
+        <td class="sheet-account">
+          <mifosx-journal-account-input
+            [control]="line.controls.glAccountId"
+            [accounts]="accountList()"
+            [suggestedIds]="line.controls.suggestedIds.value"
+            [inputId]="'journal-account-' + i"
+            [isInvalid]="hasError(line, 'accountRequired')"
+            (picked)="goToAmount(i)"
+            (cellsPasted)="cellsPasted.emit({ text: $event, index: i })"
+          />
+          @if (hasError(line, 'accountRequired')) {
+            <p class="sheet-error" role="alert">
+              {{ 'labels.inputs.Account' | translate }} {{ 'labels.commons.is' | translate }}
+              {{ 'labels.commons.required' | translate }}
+            </p>
+          }
+          @if (line.controls.unreadText.value && line.errors) {
+            <p class="sheet-error">{{ line.controls.unreadText.value }}</p>
+          } @else if (accountOf(line)?.type?.value; as type) {
+            <p class="sheet-effect" [attr.data-type]="type">
+              @if (effectOf(line); as effect) {
+                <fa-icon [icon]="effect === 'increase' ? 'arrow-up' : 'arrow-down'" aria-hidden="true"></fa-icon>
+                {{
+                  'labels.numberStepper.' + effect
+                    | translate: { label: ('labels.inputs.accounting.' + type | translate) }
+                }}
+              } @else {
+                {{ 'labels.inputs.accounting.' + type | translate }}
+              }
+            </p>
+          }
+        </td>
+        @for (side of sides; track side) {
+          <td class="sheet-amount" [attr.data-label]="'labels.inputs.' + sideLabels[side] | translate">
+            <mat-form-field
+              class="sheet-amount-field"
+              appearance="outline"
+              subscriptSizing="dynamic"
+              [class.sheet-amount-expected]="isExpected(line, side)"
+            >
+              <input
+                type="number"
+                matInput
+                mifosxPositiveNumber
+                min="0"
+                step="any"
+                autocomplete="off"
+                [id]="'journal-' + side + '-' + i"
+                [formControl]="line.controls[side]"
+                [attr.aria-label]="'labels.inputs.' + sideLabels[side] + ' Amount' | translate"
+                (input)="clearOtherSide(line, side)"
+                (keydown.enter)="goToNextLine($event, i)"
+              />
+              @if (line.controls[side].hasError('positiveAmount')) {
+                <mat-error>
+                  {{
+                    'errors.validation.mustBeGreaterThanZero'
+                      | translate: { field: ('labels.inputs.' + sideLabels[side] + ' Amount' | translate) }
+                  }}
+                </mat-error>
+              } @else if (line.controls[side].hasError('highAmountValue')) {
+                <mat-error>{{ 'labels.commons.Invalid amount format' | translate }}</mat-error>
+              }
+            </mat-form-field>
+            @if (hasError(line, 'amountRequired') && (line.controls.side.value ?? 'debit') === side) {
+              <p class="sheet-error" role="alert">
+                {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
+                {{ 'labels.commons.required' | translate }}
+              </p>
+            }
+          </td>
+        }
+        <td class="sheet-action">
+          @if (!isBlankLine(line) || line.controls.suggestedIds.value.length) {
+            <button
+              type="button"
+              mat-icon-button
+              [attr.aria-label]="('labels.buttons.Remove' | translate) + ' ' + (i + 1)"
+              [matTooltip]="'labels.buttons.Remove' | translate"
+              (click)="removeLine(i)"
+            >
+              <fa-icon icon="trash" size="sm"></fa-icon>
+            </button>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+  <tfoot>
+    <tr class="sheet-total">
+      <td class="sheet-number"></td>
+      <th scope="row">
+        <button type="button" mat-button class="sheet-add" (click)="addLine()">
+          <fa-icon icon="plus" class="sheet-icon-start"></fa-icon>
+          {{ 'labels.buttons.Add Entry' | translate }}
+        </button>
+        <span class="sheet-total-label">{{ 'labels.inputs.Total' | translate }}</span>
+      </th>
+      <td class="sheet-amount" [attr.data-label]="'labels.inputs.Debit' | translate">
+        <strong>{{ totals().debit | formatNumber: '' : decimals() }}</strong>
+      </td>
+      <td class="sheet-amount" [attr.data-label]="'labels.inputs.Credit' | translate">
+        <strong>{{ totals().credit | formatNumber: '' : decimals() }}</strong>
+      </td>
+      <td class="sheet-action"></td>
+    </tr>
+  </tfoot>
+</table>
+
+@if (totals().shortSide; as shortSide) {
+  <div class="sheet-status sheet-status-short" role="status">
+    <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+    <span class="sheet-status-text">
+      {{ 'labels.anpa.difference' | translate }}
+      <strong>{{ totals().difference | formatNumber: '' : decimals() }}</strong>
+      ({{ 'labels.inputs.' + sideLabels[shortSide] | translate }})
+    </span>
+    <button type="button" mat-stroked-button (click)="balance.emit()">
+      {{ 'labels.buttons.Adjust by Difference' | translate }}
+    </button>
+  </div>
+} @else if (totals().isBalanced) {
+  <div class="sheet-status sheet-status-balanced" role="status">
+    <fa-icon icon="check-circle" aria-hidden="true"></fa-icon>
+    <span class="sheet-status-text">{{ 'labels.inputs.Balanced' | translate }}</span>
+  </div>
+}

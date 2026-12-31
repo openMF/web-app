@@ -76,9 +76,11 @@
       </mat-error>
     </mat-form-field>
 
-    <mat-checkbox labelPosition="before" formControlName="isCalendarInherited" class="margin-v flex-48">
-      {{ 'labels.inputs.Deposit Frequency Same as Group/Center meeting' | translate }}
-    </mat-checkbox>
+    @if (!isGroupAccount) {
+      <mat-checkbox labelPosition="before" formControlName="isCalendarInherited" class="margin-v flex-48">
+        {{ 'labels.inputs.Deposit Frequency Same as Group/Center meeting' | translate }}
+      </mat-checkbox>
+    }
 
     @if (!recurringDepositAccountSettingsForm.value.isCalendarInherited) {
       <mat-form-field class="flex-48" (click)="expectedFirstDepositOnDatePicker.open()">

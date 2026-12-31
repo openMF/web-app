@@ -173,17 +173,15 @@
   }
 }
 
-<section class="servicing-section" aria-labelledby="renewal-preferences">
-  <h2 id="renewal-preferences">{{ 'Investment.management.renewal.preferences' | translate }}</h2>
-  @if (canEditDraft()) {
+@if (canEditDraft()) {
+  <section class="servicing-section" aria-labelledby="renewal-preferences">
+    <h2 id="renewal-preferences">{{ 'Investment.management.renewal.preferences' | translate }}</h2>
     <p>{{ 'Investment.management.renewal.draftEditable' | translate }}</p>
     <a mat-stroked-button [routerLink]="['/clients', clientId, 'investment-contracting', app.applicationId]">
       {{ 'Investment.management.renewal.editDraft' | translate }}
     </a>
-  } @else {
-    <p class="servicing-notice" role="note">{{ 'Investment.management.renewal.readOnly' | translate }}</p>
-  }
-</section>
+  </section>
+}
 
 <section class="servicing-section" aria-labelledby="renewal-actions">
   <h2 id="renewal-actions">{{ 'Investment.management.renewal.actions' | translate }}</h2>

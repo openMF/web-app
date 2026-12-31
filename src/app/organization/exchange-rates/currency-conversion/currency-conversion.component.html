@@ -11,47 +11,35 @@
     <form [formGroup]="conversionForm" (ngSubmit)="submit()">
       <mat-card-content>
         <div class="currency-conversion-form-grid">
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Source Currency' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <mat-select
-                required
-                formControlName="sourceCurrencyCode"
-                [attr.aria-label]="'labels.inputs.Source Currency' | translate"
-              >
-                @for (currency of currencyOptions; track currency.code) {
-                  <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
-                }
-              </mat-select>
-              @if (conversionForm.controls.sourceCurrencyCode.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Source Currency' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Source Currency' | translate }}</mat-label>
+            <mat-select required formControlName="sourceCurrencyCode">
+              @for (currency of currencyOptions; track currency.code) {
+                <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
               }
-            </mat-form-field>
-          </div>
+            </mat-select>
+            @if (conversionForm.controls.sourceCurrencyCode.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Source Currency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Target Currency' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <mat-select
-                required
-                formControlName="targetCurrencyCode"
-                [attr.aria-label]="'labels.inputs.Target Currency' | translate"
-              >
-                @for (currency of currencyOptions; track currency.code) {
-                  <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
-                }
-              </mat-select>
-              @if (conversionForm.controls.targetCurrencyCode.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Target Currency' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Target Currency' | translate }}</mat-label>
+            <mat-select required formControlName="targetCurrencyCode">
+              @for (currency of currencyOptions; track currency.code) {
+                <mat-option [value]="currency.code"> ({{ currency.code }}) {{ currency.name }} </mat-option>
               }
-            </mat-form-field>
-          </div>
+            </mat-select>
+            @if (conversionForm.controls.targetCurrencyCode.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Target Currency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
           @if (conversionForm.hasError('sameCurrencies')) {
             <mat-error class="form-error">
@@ -59,52 +47,34 @@
             </mat-error>
           }
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Amount' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                type="number"
-                min="0.0000001"
-                step="any"
-                formControlName="amount"
-                [attr.aria-label]="'labels.inputs.Amount' | translate"
-              />
-              @if (conversionForm.controls.amount.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-              @if (conversionForm.controls.amount.hasError('min')) {
-                <mat-error>{{
-                  'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Amount' | translate) }
-                }}</mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field">
+            <mat-label>{{ 'labels.inputs.Amount' | translate }}</mat-label>
+            <input required matInput type="number" min="0.0000001" step="any" formControlName="amount" />
+            @if (conversionForm.controls.amount.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+            @if (conversionForm.controls.amount.hasError('min')) {
+              <mat-error>{{
+                'errors.validation.mustBePositive' | translate: { field: ('labels.inputs.Amount' | translate) }
+              }}</mat-error>
+            }
+          </mat-form-field>
 
-          <div class="exchange-rate-field">
-            <label class="field-label">{{ 'labels.inputs.Conversion Date' | translate }}</label>
-            <mat-form-field appearance="outline">
-              <input
-                required
-                matInput
-                [matDatepicker]="conversionDatePicker"
-                formControlName="conversionDate"
-                [attr.aria-label]="'labels.inputs.Conversion Date' | translate"
-              />
-              <mat-datepicker-toggle matSuffix [for]="conversionDatePicker"></mat-datepicker-toggle>
-              <mat-datepicker #conversionDatePicker></mat-datepicker>
-              @if (conversionForm.controls.conversionDate.hasError('required')) {
-                <mat-error>
-                  {{ 'labels.inputs.Conversion Date' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <mat-form-field class="exchange-rate-field" (click)="conversionDatePicker.open()">
+            <mat-label>{{ 'labels.inputs.Conversion Date' | translate }}</mat-label>
+            <input required matInput [matDatepicker]="conversionDatePicker" formControlName="conversionDate" />
+            <mat-datepicker-toggle matSuffix [for]="conversionDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #conversionDatePicker></mat-datepicker>
+            @if (conversionForm.controls.conversionDate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Conversion Date' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
         </div>
       </mat-card-content>
 

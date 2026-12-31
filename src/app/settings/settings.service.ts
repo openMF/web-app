@@ -8,6 +8,7 @@
 
 /** Angular Imports */
 import { Injectable, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 
@@ -24,6 +25,9 @@ export class SettingsService {
   private alertService = inject(AlertService);
   private dateUtils = inject(Dates);
 
+  private readonly apiScopeChanged = new Subject<void>();
+  readonly apiScopeChanged$ = this.apiScopeChanged.asObservable();
+
   public static businessDateFormat = 'yyyy-MM-dd';
   public static businessDateConfigName = 'enable-business-date';
   public static businessDateType = 'BUSINESS_DATE';
@@ -33,6 +37,21 @@ export class SettingsService {
 
   /** Reactive backing for the business date so signal consumers recompute when it changes. */
   private readonly businessDateValue = signal<string | null>(localStorage.getItem('mifosXServerDate'));
+
+  /** Reactive backing for the business date configuration, so signal consumers recompute when it is toggled. */
+  private readonly businessDateEnabledValue = signal<string | null>(
+    localStorage.getItem('mifosXServerBusinessDateEnabled')
+  );
+
+  constructor() {
+    // Another tab changed the configuration (or cleared the storage): the storage event only reaches the other tabs,
+    // so refresh the signal from localStorage there. Same-tab changes go through setBusinessDateConfig().
+    window.addEventListener('storage', (event: StorageEvent) => {
+      if (event.key === 'mifosXServerBusinessDateEnabled' || event.key === null) {
+        this.businessDateEnabledValue.set(localStorage.getItem('mifosXServerBusinessDateEnabled'));
+      }
+    });
+  }
 
   /**
    * Sets date format setting throughout the app.
@@ -66,7 +85,7 @@ export class SettingsService {
     const defaultLanguage = environment.defaultLanguage ? environment.defaultLanguage : 'en-US';
     this.setLanguage({
       name: defaultLanguage,
-      code: defaultLanguage.substring(0, 2)
+      code: defaultLanguage.includes('-') ? defaultLanguage.split('-')[0] : defaultLanguage.substring(0, 2)
     });
   }
 
@@ -76,6 +95,7 @@ export class SettingsService {
    */
   setServer(url: string) {
     localStorage.setItem('mifosXServerURL', url);
+    this.apiScopeChanged.next();
   }
 
   /**
@@ -111,6 +131,7 @@ export class SettingsService {
    */
   setTenantIdentifier(tenantIdentifier: string) {
     localStorage.setItem('mifosXTenantIdentifier', tenantIdentifier);
+    this.apiScopeChanged.next();
   }
 
   /**
@@ -128,6 +149,7 @@ export class SettingsService {
    */
   setBusinessDateConfig(enabled: string) {
     localStorage.setItem('mifosXServerBusinessDateEnabled', enabled);
+    this.businessDateEnabledValue.set(enabled);
   }
 
   /**
@@ -136,10 +158,22 @@ export class SettingsService {
    * 2. Global env var
    * 3. Hardcoded default
    */
+  private readJson<T>(key: string, fallback: T): T {
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      return fallback;
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
   get dateFormat() {
-    const userSetting = localStorage.getItem('mifosXDateFormat');
-    if (userSetting) {
-      return JSON.parse(userSetting);
+    const parsed = this.readJson<unknown>('mifosXDateFormat', null);
+    if (typeof parsed === 'string' && parsed.trim()) {
+      return parsed;
     }
     if (environment.defaultFormatDate) {
       return environment.defaultFormatDate;
@@ -154,9 +188,9 @@ export class SettingsService {
    * 3. Hardcoded default
    */
   get datetimeFormat() {
-    const userSetting = localStorage.getItem('mifosXDatetimeFormat');
-    if (userSetting) {
-      return JSON.parse(userSetting);
+    const parsed = this.readJson<unknown>('mifosXDatetimeFormat', null);
+    if (typeof parsed === 'string' && parsed.trim()) {
+      return parsed;
     }
     if (environment.defaultFormatDatetime) {
       return environment.defaultFormatDatetime;
@@ -168,21 +202,41 @@ export class SettingsService {
    * Returns language setting
    */
   get language() {
-    if (!localStorage.getItem('mifosXLanguage')) {
-      this.setDefaultLanguage();
+    const parsed = this.readJson<any>('mifosXLanguage', null);
+    if (parsed && typeof parsed === 'object' && typeof parsed.code === 'string' && parsed.code.trim()) {
+      return parsed;
     }
-    return JSON.parse(localStorage.getItem('mifosXLanguage'));
+    this.setDefaultLanguage();
+    return this.readJson<any>('mifosXLanguage', { name: 'en-US', code: 'en' });
   }
 
   get languageCode() {
-    const currentLanguage = this.language.code;
+    const storedLanguage = this.language;
+    const languageName = storedLanguage?.name;
+    const supportedLanguages = environment.supportedLanguages
+      ? environment.supportedLanguages
+          .split(',')
+          .map((lang) => lang.trim())
+          .filter(Boolean)
+      : [];
+
+    if (languageName && (supportedLanguages.includes(languageName) || languageName === environment.defaultLanguage)) {
+      return languageName;
+    }
+
+    const currentLanguage = storedLanguage?.code || '';
     if (currentLanguage === 'es') {
       return 'es-MX';
     }
     if (currentLanguage === 'en') {
       return 'en-US';
     }
-    return currentLanguage + '-' + currentLanguage.toUpperCase();
+    if (currentLanguage.includes('-')) {
+      return currentLanguage;
+    }
+    return currentLanguage
+      ? currentLanguage + '-' + currentLanguage.toUpperCase()
+      : environment.defaultLanguage || 'en-US';
   }
 
   /**
@@ -199,12 +253,8 @@ export class SettingsService {
    * Returns list of default server
    */
   get servers(): string[] {
-    const servers = localStorage.getItem('mifosXServers');
-    try {
-      return servers ? JSON.parse(servers) : [];
-    } catch {
-      return [];
-    }
+    const parsed = this.readJson<unknown>('mifosXServers', []);
+    return Array.isArray(parsed) ? parsed : [];
   }
 
   /**
@@ -243,20 +293,29 @@ export class SettingsService {
   }
 
   /**
-   * Returns current Business date server
+   * Returns the business date when the business date configuration is enabled, otherwise today.
+   * The stored date is only refreshed while the configuration is enabled, so with it disabled the
+   * stored value is the day the application started; an unreadable stored value also falls back to today.
    */
   get businessDate(): Date {
-    return this.dateUtils.convertToDate(
-      this.businessDateValue() ?? localStorage.getItem('mifosXServerDate'),
-      SettingsService.businessDateFormat
-    );
+    // Read both signals on every path so computed consumers keep tracking the date and the configuration.
+    const storedDate = this.businessDateValue() ?? localStorage.getItem('mifosXServerDate');
+    if (`${this.businessDateConfig}` === 'true') {
+      const businessDate = this.dateUtils.convertToDate(storedDate, SettingsService.businessDateFormat);
+      if (Number.isFinite(businessDate?.getTime())) {
+        return businessDate;
+      }
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
   }
 
   /**
    * Returns current Business date Config if it's enabled
    */
   get businessDateConfig(): any {
-    return localStorage.getItem('mifosXServerBusinessDateEnabled');
+    return this.businessDateEnabledValue() ?? localStorage.getItem('mifosXServerBusinessDateEnabled');
   }
 
   /**
@@ -282,11 +341,15 @@ export class SettingsService {
    * order and come first. Without the feature the configured list is returned unchanged.
    */
   get tenantIdentifiers(): any {
-    const configured: string[] = JSON.parse(localStorage.getItem('mifosXTenantIdentifiers')) || [];
+    const configuredRaw = this.readJson<unknown>('mifosXTenantIdentifiers', []);
+    const configured: string[] = Array.isArray(configuredRaw) ? configuredRaw : [];
     if (!environment.enableTenantManagement) {
       return configured;
     }
-    const discovered: string[] = JSON.parse(localStorage.getItem('mifosXDiscoveredTenantIdentifiers')) || [];
+    const discoveredRaw = this.readJson<unknown>('mifosXDiscoveredTenantIdentifiers', []);
+    const discovered: string[] = Array.isArray(discoveredRaw)
+      ? discoveredRaw.filter((id): id is string => typeof id === 'string')
+      : [];
     return [
       ...new Set([
         ...configured,
@@ -338,6 +401,7 @@ export class SettingsService {
   }
 
   get themeDarkEnabled(): boolean {
-    return JSON.parse(localStorage.getItem('mifosXThemeDarkEnabled'));
+    const parsed = this.readJson<unknown>('mifosXThemeDarkEnabled', null);
+    return typeof parsed === 'boolean' ? parsed : null;
   }
 }

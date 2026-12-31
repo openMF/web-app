@@ -264,9 +264,16 @@
           {{ 'labels.inputs.Principal Due' | translate }}
         </th>
         <td mat-cell class="r-amount" *matCellDef="let item">
-          <ng-container>
-            {{ item.principalDue | formatNumber }}
-          </ng-container>
+          @if (!item.principalChanged) {
+            <span>
+              {{ item.principalDue | formatNumber }}
+            </span>
+          }
+          @if (item.principalChanged) {
+            <span class="amount-changed">
+              <b>{{ item.principalDue | formatNumber }}</b>
+            </span>
+          }
         </td>
         <td mat-footer-cell class="r-amount" *matFooterCellDef>
           @if (principalCoversLoan()) {
@@ -319,7 +326,7 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
         <td mat-cell class="center" *matCellDef="let item">
-          @if (item.period && item.period + 1 < repaymentScheduleDetails?.periods?.length) {
+          @if (item.period && item.period < lastInstallment) {
             <span>
               <ng-container>
                 <button

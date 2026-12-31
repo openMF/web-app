@@ -82,10 +82,6 @@ import { StandingInstructionsHistoryComponent } from './standing-instructions-hi
 import { FundMappingComponent } from './fund-mapping/fund-mapping.component';
 import { CreateHolidayComponent } from './holidays/create-holiday/create-holiday.component';
 /** Custom Service */
-import { OfficeItemNode } from './holidays/create-holiday/office-item.class';
-import { OfficeItemFlatNode } from './holidays/create-holiday/office-flat-item.class';
-import { ChecklistDatabase } from './holidays/create-holiday/checklist-db.class';
-import { CreateHoliday } from './holidays/create-holiday/create-holiday.service';
 import { CreateFundComponent } from './manage-funds/create-fund/create-fund.component';
 import { EditFundComponent } from './manage-funds/edit-fund/edit-fund.component';
 import { ViewFundComponent } from './manage-funds/view-fund/view-fund.component';
@@ -171,12 +167,6 @@ import { InvestorsComponent } from './investors/investors.component';
     EditFundComponent,
     ViewFundComponent,
     InvestorsComponent
-  ],
-  providers: [
-    CreateHoliday,
-    ChecklistDatabase,
-    OfficeItemFlatNode,
-    OfficeItemNode
   ]
 })
 export class OrganizationModule {}

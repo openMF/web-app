@@ -1,0 +1,171 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.drawer-header {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: auto minmax(0, 1fr) auto; /* stylelint-disable-line unit-allowed-list */
+  align-items: start;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--fig-border);
+
+  > div {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    grid-column: 3;
+    color: var(--fig-muted);
+  }
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  h2::before {
+    content: none;
+  }
+
+  p {
+    margin: 8px 0;
+  }
+}
+
+.drawer-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  padding: 16px 24px 24px;
+
+  > section + section {
+    padding-top: 16px;
+    border-top: 1px solid var(--fig-border);
+  }
+
+  mat-card {
+    border-color: var(--fig-border);
+  }
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); /* stylelint-disable-line unit-allowed-list */
+  gap: 8px;
+  margin: 0;
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 8px 0 0;
+    padding: 8px;
+    border: 1px solid var(--fig-border);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--fig-primary) 5%, transparent);
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); /* stylelint-disable-line unit-allowed-list */
+  gap: 8px;
+  margin: 0;
+
+  dt {
+    color: var(--fig-muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.criteria,
+.document-cards {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criteria li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    flex: 0 0 auto;
+    color: var(--fig-ok);
+  }
+}
+
+.history {
+  border: 1px solid var(--fig-border);
+  box-shadow: none;
+
+  mat-expansion-panel-header {
+    height: auto;
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.drawer-footer {
+  flex: 0 0 auto;
+  padding: 8px 24px;
+  border-top: 1px solid var(--fig-border);
+}
+
+.drawer-footer:empty {
+  display: none;
+}
+
+.destructive {
+  color: var(--fig-critical);
+}
+
+.note {
+  white-space: pre-wrap;
+}
+
+@media (width <= 480px) {
+  .drawer-header,
+  .drawer-body,
+  .drawer-footer {
+    padding-inline: 16px;
+  }
+}

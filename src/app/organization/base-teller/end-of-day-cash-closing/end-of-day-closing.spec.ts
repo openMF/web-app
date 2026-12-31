@@ -32,6 +32,10 @@ describe('End of day closing boundaries', () => {
       'eod.alreadyClosed'
     ],
     [
+      'error.msg.base.teller.closing.not.opened',
+      'web1232.closing.notOpened'
+    ],
+    [
       'check.unavailable',
       'eod.checkChanged'
     ],

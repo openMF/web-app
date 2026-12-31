@@ -20,6 +20,11 @@ import { MatDivider } from '@angular/material/divider';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import {
+  lienLimitToClear,
+  overdraftWithinLienLimitValidator,
+  syncLienControls
+} from 'app/shared/validators/lien-limit.validator';
 
 @Component({
   selector: 'mifosx-saving-product-settings-step',
@@ -70,6 +75,8 @@ export class SavingProductSettingsStepComponent implements OnInit {
       minOverdraftForInterestCalculation: this.savingProductsTemplate.minOverdraftForInterestCalculation,
       nominalAnnualInterestRateOverdraft: this.savingProductsTemplate.nominalAnnualInterestRateOverdraft,
       overdraftLimit: this.savingProductsTemplate.overdraftLimit,
+      lienAllowed: Boolean(this.savingProductsTemplate.lienAllowed),
+      maxAllowedLienLimit: this.savingProductsTemplate.maxAllowedLienLimit,
       withHoldTax: this.savingProductsTemplate.withHoldTax,
       taxGroupId: this.savingProductsTemplate.taxGroup && this.savingProductsTemplate.taxGroup.id,
       isDormancyTrackingActive: this.savingProductsTemplate.isDormancyTrackingActive,
@@ -106,6 +113,7 @@ export class SavingProductSettingsStepComponent implements OnInit {
         [Validators.min(0)]
       ],
       allowOverdraft: [false],
+      lienAllowed: [false],
       withHoldTax: [false],
       isDormancyTrackingActive: [false]
     });
@@ -142,13 +150,24 @@ export class SavingProductSettingsStepComponent implements OnInit {
           'nominalAnnualInterestRateOverdraft',
           new UntypedFormControl('', [Validators.min(0)])
         );
-        this.savingProductSettingsForm.addControl('overdraftLimit', new UntypedFormControl('', [Validators.min(0)]));
+        this.savingProductSettingsForm.addControl(
+          'overdraftLimit',
+          new UntypedFormControl('', [
+            Validators.min(0),
+            overdraftWithinLienLimitValidator
+          ])
+        );
+        this.savingProductSettingsForm.get('overdraftLimit').updateValueAndValidity({ emitEvent: false });
       } else {
         this.savingProductSettingsForm.removeControl('minOverdraftForInterestCalculation');
         this.savingProductSettingsForm.removeControl('nominalAnnualInterestRateOverdraft');
         this.savingProductSettingsForm.removeControl('overdraftLimit');
       }
     });
+
+    this.savingProductSettingsForm
+      .get('lienAllowed')
+      .valueChanges.subscribe(() => syncLienControls(this.savingProductSettingsForm));
 
     this.savingProductSettingsForm.get('withHoldTax').valueChanges.subscribe((withHoldTax: any) => {
       if (withHoldTax) {
@@ -193,7 +212,14 @@ export class SavingProductSettingsStepComponent implements OnInit {
 
   get savingProductSettings() {
     const formValue = { ...this.savingProductSettingsForm.value };
+    // Fineract has no lock-in flag. It keeps the saved lock-in when lockinPeriodFrequency is missing, and null
+    // removes it and its type. Null is sent only to remove the lock-in this product had, so a save that does not
+    // touch the lock-in leaves it as it is. The type is not sent as null: Fineract then can not show the request
+    // in the audit trail.
+    if (!formValue.enableLockinPeriod && this.savingProductsTemplate?.lockinPeriodFrequency > 0) {
+      formValue.lockinPeriodFrequency = null;
+    }
     delete formValue.enableLockinPeriod;
-    return formValue;
+    return { ...formValue, ...lienLimitToClear(formValue, this.savingProductsTemplate?.maxAllowedLienLimit) };
   }
 }

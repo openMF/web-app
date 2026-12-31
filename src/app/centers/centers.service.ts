@@ -199,6 +199,15 @@ export class CentersService {
   }
 
   /**
+   * @param {string} command Command
+   * @returns {Observable<any>} Center Command Template
+   */
+  getCenterCommandTemplate(command: string): Observable<any> {
+    const httpParams = new HttpParams().set('command', command);
+    return this.http.get('/centers/template', { params: httpParams });
+  }
+
+  /**
    * @param centerId Center Id of center to get data for.
    * @returns {Observable<any>} Center data.
    */

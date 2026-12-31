@@ -27,7 +27,7 @@ import { TranslateService } from '@ngx-translate/core';
 /** Custom Services */
 import { LoansService } from '../../loans.service';
 import { Commons } from 'app/core/utils/commons';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, Subscription } from 'rxjs';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { AsyncPipe } from '@angular/common';
@@ -38,6 +38,7 @@ import { MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
+import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { MatSelectChange, MatSelectTrigger } from '@angular/material/select';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
@@ -93,6 +94,8 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
   @Input() loansAccountTemplate: any;
   /** Loan Product Basic Details lists */
   @Input() loanProductsBasicDetails: LoanProductBasicDetails[];
+  /** Creation can reuse the product selector while a credit quotation owns the other fields. */
+  @Input() productSelectionOnly = false;
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -132,6 +135,8 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
   /** Loans Account Template with product data  */
   @Output() loansAccountProductTemplate = new EventEmitter();
   @Output() loansProductType = new EventEmitter();
+  @Output() originationProduct = new EventEmitter<LoanProductBasicDetails>();
+  private templateRequest?: Subscription;
   /**
    * Sets loans account details form.
    * @param {FormBuilder} formBuilder Form Builder.
@@ -164,12 +169,18 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
       });
     // Modifying an existing account cannot change the product type: term loans and working capital
     // loans are different backend resources, so only products of the account's own type are offered.
+    // A JLG loan (a client in a group) is a term loan: working capital loans have no group, so they are not offered.
+    const isJlg = !!(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
     const selectableProducts =
       this.loanId != null
         ? (this.loanProductsBasicDetails ?? []).filter(
             (product: LoanProductBasicDetails) => product.productType === this.loanProductService.productType.value
           )
-        : this.loanProductsBasicDetails;
+        : isJlg
+          ? (this.loanProductsBasicDetails ?? []).filter(
+              (product: LoanProductBasicDetails) => product.productType === LOAN_PRODUCT_TYPE.LOAN
+            )
+          : this.loanProductsBasicDetails;
     this.productList = selectableProducts ? selectableProducts.sort(this.commons.dynamicSort('name')) : [];
     if (this.loansAccountTemplate) {
       this.addFormControlsBasedOnProductType();
@@ -204,6 +215,7 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
         this.loansAccountDetailsForm.patchValue({
           productId: this.productSelected.shortName
         });
+        this.setProductOptions(this.loansAccountTemplate);
         this.loanProductSelected = true;
         this.getProductTemplate(false);
       }
@@ -360,7 +372,8 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
 
   productChange(event: MatSelectChange): void {
     const productShortName = event.value;
-    this.productSelected = this.loanProductsBasicDetails.find(
+    // Look in the products offered: a hidden product of another type may share the short name.
+    this.productSelected = (this.productList ?? this.loanProductsBasicDetails).find(
       (p: LoanProductBasicDetails) => p.shortName === productShortName
     );
     this.getProductTemplate(true);
@@ -368,11 +381,14 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
 
   getProductTemplate(emitEvent: boolean): void {
     if (this.productSelected) {
+      this.templateRequest?.unsubscribe();
       this.loanProductService.initialize(this.productSelected.productType);
       if (emitEvent) {
+        this.loanProductSelected = false;
         this.loansProductType.emit(this.productSelected.productType);
         this.addFormControlsBasedOnProductType();
       }
+      this.originationProduct.emit(this.productSelected);
       if (this.loanProductService.isLoanProduct) {
         const entityId = this.loansAccountTemplate.clientId
           ? this.loansAccountTemplate.clientId
@@ -381,14 +397,18 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
             : null;
 
         const isGroup: boolean = this.loansAccountTemplate.clientId ? false : true;
-        this.loansService
-          .getLoansAccountTemplateResource(entityId, isGroup, this.productSelected.id)
-          .subscribe((response: any) => {
+        const jlgGroupId = this.loansAccountTemplate.clientId ? this.loansAccountTemplate.group?.id : null;
+        const productTemplate$ = jlgGroupId
+          ? this.loansService.getJlgLoansAccountTemplateResource(
+              jlgGroupId,
+              this.loansAccountTemplate.clientId,
+              this.productSelected.id
+            )
+          : this.loansService.getLoansAccountTemplateResource(entityId, isGroup, this.productSelected.id);
+        this.templateRequest = productTemplate$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: (response: any) => {
             this.loansAccountProductTemplate.emit(response);
-            this.loanOfficerOptions = response.loanOfficerOptions;
-            this.loanPurposeOptions = response.loanPurposeOptions;
-            this.fundOptions = response.fundOptions;
-            this.accountLinkingOptions = response.accountLinkingOptions;
+            this.setProductOptions(response);
             this.loanProductSelected = true;
             if (response.createStandingInstructionAtDisbursement) {
               this.loansAccountDetailsForm
@@ -396,28 +416,41 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
                 .patchValue(response.createStandingInstructionAtDisbursement);
             }
             this.cdr.markForCheck();
-          });
+          },
+          error: () => this.cdr.markForCheck()
+        });
       } else if (this.loanProductService.isWorkingCapital) {
         const entityId = this.loansAccountTemplate.client
           ? this.loansAccountTemplate.client.id
           : this.route.parent.snapshot.params['clientId'];
-        this.loansService
+        this.templateRequest = this.loansService
           .getWorkingCapitalLoansAccountTemplate(entityId, this.productSelected.id)
-          .subscribe((response: any) => {
-            this.loansAccountProductTemplate.emit(response);
-            this.fundOptions = response.fundOptions;
-            if (emitEvent) {
-              this.loansAccountDetailsForm.patchValue({
-                fundId: response.loanData.fundId
-              });
-            }
-            this.loanProductSelected = true;
-            this.cdr.markForCheck();
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (response: any) => {
+              this.loansAccountProductTemplate.emit(response);
+              this.fundOptions = response.fundOptions;
+              if (emitEvent) {
+                this.loansAccountDetailsForm.patchValue({
+                  fundId: response.loanData.fundId
+                });
+              }
+              this.loanProductSelected = true;
+              this.cdr.markForCheck();
+            },
+            error: () => this.cdr.markForCheck()
           });
       } else {
         console.log(this.productSelected.productType + ' not implemented');
       }
     }
+  }
+
+  private setProductOptions(template: any): void {
+    this.loanOfficerOptions = template.loanOfficerOptions;
+    this.loanPurposeOptions = template.loanPurposeOptions;
+    this.fundOptions = template.fundOptions;
+    this.accountLinkingOptions = template.accountLinkingOptions;
   }
 
   addFormControlsBasedOnProductType(): void {

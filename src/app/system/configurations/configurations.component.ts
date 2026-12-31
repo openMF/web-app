@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Alert } from 'app/core/alert/alert.model';
 import { AlertService } from 'app/core/alert/alert.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -37,13 +37,14 @@ export class ConfigurationsComponent implements OnInit {
   /** Subscription to alerts. */
   alert$: Subscription;
 
-  isBusinessDateEnabled = false;
+  /** Whether the Business Date tab is shown. */
+  readonly isBusinessDateEnabled = signal(false);
 
   ngOnInit(): void {
     this.alert$ = this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
       const alertType = alertEvent.type;
       if (alertType === SettingsService.businessDateType + ' Set Config') {
-        this.isBusinessDateEnabled = alertEvent.enabled ? true : false;
+        this.isBusinessDateEnabled.set(!!alertEvent.enabled);
       }
     });
     this.getConfigurations();
@@ -56,7 +57,7 @@ export class ConfigurationsComponent implements OnInit {
     this.systemService
       .getConfigurationByName(SettingsService.businessDateConfigName)
       .subscribe((configurationData: any) => {
-        this.isBusinessDateEnabled = configurationData.enabled;
+        this.isBusinessDateEnabled.set(configurationData.enabled);
       });
   }
 }

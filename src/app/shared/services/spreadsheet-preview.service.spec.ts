@@ -290,6 +290,23 @@ describe('SpreadsheetPreviewService', () => {
       expect(preview.truncated).toBe(false);
     });
 
+    it('reads whole sheets when the caller lifts the limits', async () => {
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet('Data');
+      const width = MAX_PREVIEW_COLUMNS + 5;
+      const height = MAX_PREVIEW_ROWS + 300;
+      for (let row = 1; row <= height; row++) {
+        sheet.addRow(Array.from({ length: width }, (_, column) => `${row}-${column + 1}`));
+      }
+      const blob = blobOf((await workbook.xlsx.writeBuffer()) as ArrayBuffer);
+
+      const preview = await service.load(blob, 'data.xlsx', { rows: Infinity, columns: Infinity });
+
+      expect(preview.truncated).toBe(false);
+      expect(preview.sheets[0].rows).toHaveLength(height);
+      expect(preview.sheets[0].rows[height - 1][width - 1]).toBe(`${height}-${width}`);
+    });
+
     it('reports an empty sheet as having no rows rather than failing', async () => {
       const blob = await xlsxOf((workbook) => workbook.addWorksheet('Empty'));
 
