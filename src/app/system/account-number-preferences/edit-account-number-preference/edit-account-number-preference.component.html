@@ -29,7 +29,7 @@
           </mat-form-field>
 
           <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Prefix Field' | translate }}</mat-label>
+            <mat-label>{{ 'labels.inputs.Prefix Type' | translate }}</mat-label>
             <mat-select formControlName="prefixType">
               @for (prefixType of prefixTypeData; track prefixType) {
                 <mat-option [value]="prefixType.id">
@@ -38,6 +38,16 @@
               }
             </mat-select>
           </mat-form-field>
+
+          @if (accountNumberPreferenceForm.controls.prefixCharacter.enabled) {
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Prefix Field' | translate }}</mat-label>
+              <input matInput required formControlName="prefixCharacter" />
+              @if (accountNumberPreferenceForm.controls.prefixCharacter.invalid) {
+                <mat-error>{{ 'labels.commons.required' | translate }}</mat-error>
+              }
+            </mat-form-field>
+          }
         </div>
       </mat-card-content>
 

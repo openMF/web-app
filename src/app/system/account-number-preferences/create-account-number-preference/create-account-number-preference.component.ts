@@ -14,6 +14,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 /** Custom Services */
 import { SystemService } from '../../system.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { syncPrefixCharacter } from '../prefix-character-control';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
@@ -99,8 +100,16 @@ export class CreateAccountNumberPreferenceComponent implements OnInit {
         '',
         Validators.required
       ],
-      prefixType: ['']
+      prefixType: [''],
+      prefixCharacter: [
+        { value: '', disabled: true },
+        [
+          Validators.required,
+          Validators.pattern(/\S/)
+        ]
+      ]
     });
+    syncPrefixCharacter(this.accountNumberPreferenceForm);
   }
 
   /**

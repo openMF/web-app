@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SystemService } from 'app/system/system.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { syncPrefixCharacter } from '../prefix-character-control';
 
 /**
  * Edit Account Number Preference Component.
@@ -77,8 +78,16 @@ export class EditAccountNumberPreferenceComponent implements OnInit {
         { value: this.accountNumberPreferenceData.accountType.id, disabled: true },
         Validators.required
       ],
-      prefixType: [this.accountNumberPreferenceData.prefixType ? this.accountNumberPreferenceData.prefixType.id : 0]
+      prefixType: [this.accountNumberPreferenceData.prefixType ? this.accountNumberPreferenceData.prefixType.id : ''],
+      prefixCharacter: [
+        { value: this.accountNumberPreferenceData.prefixCharacter ?? '', disabled: true },
+        [
+          Validators.required,
+          Validators.pattern(/\S/)
+        ]
+      ]
     });
+    syncPrefixCharacter(this.accountNumberPreferenceForm);
   }
 
   /**
