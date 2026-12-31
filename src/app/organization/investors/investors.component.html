@@ -6,6 +6,18 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
+<div class="container m-b-20 layout-row align-end gap-20px">
+  <button
+    mat-raised-button
+    color="primary"
+    class="sell-loans"
+    [routerLink]="['sell-loans']"
+    *mifosxHasPermission="salePermission"
+  >
+    <fa-icon icon="hand-holding-usd" class="m-r-10"></fa-icon>{{ 'labels.text.Sell Loans' | translate }}
+  </button>
+</div>
+
 <mat-card class="container">
   <mat-card-content>
     <div class="investor-filter-section">

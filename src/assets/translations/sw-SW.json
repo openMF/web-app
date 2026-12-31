@@ -8058,7 +8058,8 @@
       "Date after the business date": "Tarehe haiwezi kuwa baada ya {{date}}.",
       "Loading the balance on this date": "Inapakia salio kwa tarehe hii…",
       "Balance on this date could not be loaded": "Salio kwa tarehe hii halikuweza kupakiwa.",
-      "Balance on date charges note": "Ada na adhabu zinazostahili kulipwa baada ya tarehe iliyochaguliwa hazijajumuishwa katika salio la tarehe hiyo. Salio la leo linajumuisha ada na adhabu zote za mkopo."
+      "Balance on date charges note": "Ada na adhabu zinazostahili kulipwa baada ya tarehe iliyochaguliwa hazijajumuishwa katika salio la tarehe hiyo. Salio la leo linajumuisha ada na adhabu zote za mkopo.",
+      "Sell Loans": "Uza mikopo"
     },
     "permissions": {
       "actions": {
@@ -14105,6 +14106,71 @@
       "intermediarySale": "Mkopo huenda kwanza kwa mpatanishi. Baada ya uuzaji huo kutekelezwa, unaweza kuuza kwa mwekezaji.",
       "investorSale": "Mkopo hutoka kwa mpatanishi kwenda kwa mwekezaji.",
       "notAvailable": "Kitendo hiki hakipatikani kwa mkopo huu kwa sasa. Tazama kichupo cha Mmiliki wa Mali ya Nje kwa hali yake ya sasa."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Chagua mikopo",
+        "review": "Kagua",
+        "results": "Matokeo"
+      },
+      "terms": "Masharti ya mauzo",
+      "search": "Tafuta kwa jina la mteja au nambari ya akaunti",
+      "checking": "Inakaguliwa…",
+      "sellable": "Unaweza kuuzwa",
+      "checkAgain": "Kagua tena",
+      "selectPage": "Chagua mikopo yote kwenye ukurasa huu inayoweza kuuzwa",
+      "selected": "Mikopo iliyochaguliwa: {{count}}",
+      "noLoans": "Hakuna mikopo hai iliyopatikana.",
+      "totalOutstanding": "Jumla ya mtaji uliosalia",
+      "running": "Mikopo inauzwa: {{done}} kati ya {{total}} imekamilika. Acha ukurasa huu wazi hadi yote ikamilike.",
+      "hints": {
+        "terms": "Masharti haya yanatumika kwa kila mkopo uliochaguliwa. Kila uhamisho hupata kitambulisho chake cha nje kiotomatiki.",
+        "activeOnly": "Mikopo hai pekee ndiyo inayoonyeshwa.",
+        "review": "Kagua masharti na mikopo. Kila mkopo huuzwa peke yake, kwa hivyo mmoja ukikataliwa, mingine bado huuzwa.",
+        "settlement": "Mauzo huanza kutumika mwisho wa siku ya kazi katika tarehe ya malipo."
+      },
+      "errors": {
+        "ratio": "Weka uwiano kati ya 0 na 100.",
+        "pastDate": "Tarehe ya malipo haiwezi kuwa ya zamani."
+      },
+      "columns": {
+        "borrower": "Mteja au kikundi",
+        "account": "Akaunti ya mkopo",
+        "product": "Bidhaa ya mkopo",
+        "outstanding": "Mtaji uliosalia",
+        "availability": "Upatikanaji",
+        "result": "Matokeo"
+      },
+      "buttons": {
+        "review": "Kagua mauzo",
+        "back": "Rudi",
+        "sell": "Uza mikopo ({{count}})",
+        "retry": "Jaribu tena ({{count}})",
+        "investors": "Rudi kwa Wawekezaji"
+      },
+      "summary": {
+        "sold": "Mauzo yameombwa: {{count}}",
+        "approval": "Inasubiri idhini: {{count}}",
+        "failed": "Haijauzwa: {{count}}",
+        "unknown": "Hakuna jibu: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Inasubiri",
+        "running": "Inauzwa…",
+        "sold": "Mauzo yameombwa",
+        "approval": "Inasubiri idhini",
+        "failed": "Imekataliwa",
+        "blocked": "Haijatumwa",
+        "unknown": "Hakuna jibu"
+      },
+      "reasons": {
+        "intermediary": "Mkopo huu huuzwa kupitia mpatanishi. Uuze kutoka kwenye ukurasa wa mkopo wenyewe.",
+        "unknown": "Mkopo haukuweza kukaguliwa.",
+        "unanswered": "Hakuna jibu lililofika, kwa hivyo huenda mauzo yameombwa. Kujaribu tena hukagua mkopo kwanza na hakuuzi mara mbili.",
+        "approvalHidden": "Huenda mauzo yanasubiri idhini, lakini huna ruhusa ya kuona maombi hayo. Hayakutumwa tena. Muulize mtumiaji anayeidhinisha mauzo.",
+        "refused": "Mauzo yalikataliwa bila sababu.",
+        "approval": "Mtumiaji wa pili lazima aidhinishe mauzo haya."
+      }
     }
   },
   "creditProductPolicy": {

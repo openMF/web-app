@@ -13,7 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faSearch, faStop, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faHandHoldingUsd, faSearch, faStop, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 
@@ -21,6 +21,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { Dates } from 'app/core/utils/dates';
 import { ExternalAssetOwnerService } from 'app/loans/services/external-asset-owner.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from '../../../environments/environment';
 import { InvestorsComponent } from './investors.component';
 
 /** Renders the page below a parent, as the app does, so only a page marked for check is refreshed. */
@@ -47,6 +48,8 @@ describe('InvestorsComponent', () => {
   let responses: Subject<any>[];
   let fixture: ComponentFixture<HostComponent>;
   let page: HTMLElement;
+  let permissions: string[];
+  const rbac = environment.productionModeEnableRBAC;
 
   /** Answers the latest search and lets Angular refresh the page as it does after a request. */
   function respond(content: any[]) {
@@ -60,6 +63,7 @@ describe('InvestorsComponent', () => {
 
   beforeEach(() => {
     responses = [];
+    permissions = ['ALL_FUNCTIONS'];
     TestBed.configureTestingModule({
       imports: [
         HostComponent,
@@ -79,7 +83,7 @@ describe('InvestorsComponent', () => {
           }
         },
         { provide: MatDialog, useValue: {} },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         {
           provide: Dates,
           useValue: {
@@ -94,11 +98,26 @@ describe('InvestorsComponent', () => {
         }
       ]
     });
-    TestBed.inject(FaIconLibrary).addIcons(faSearch, faStop, faTrash);
+    TestBed.inject(FaIconLibrary).addIcons(faHandHoldingUsd, faSearch, faStop, faTrash);
 
     fixture = TestBed.createComponent(HostComponent);
     page = fixture.nativeElement;
     fixture.detectChanges();
+  });
+
+  afterEach(() => (environment.productionModeEnableRBAC = rbac));
+
+  it('offers to sell loans only with the permission to sell them', () => {
+    const link = () => page.querySelector('.sell-loans');
+    expect(link()).not.toBeNull();
+
+    environment.productionModeEnableRBAC = true;
+    permissions = ['BUYBACK_LOAN'];
+    fixture = TestBed.createComponent(HostComponent);
+    page = fixture.nativeElement;
+    fixture.detectChanges();
+
+    expect(link()).toBeNull();
   });
 
   it('shows the transfers as soon as the first search is answered', () => {

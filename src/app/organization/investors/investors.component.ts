@@ -75,6 +75,7 @@ export class InvestorsComponent implements OnInit {
   private pendingApproval = inject(PendingApprovalService);
 
   readonly cancelPermission = ASSET_TRANSFER_PERMISSIONS.cancel;
+  readonly salePermission = ASSET_TRANSFER_PERMISSIONS.sale;
   private cdr = inject(ChangeDetectorRef);
 
   /** Minimum transaction date allowed. */

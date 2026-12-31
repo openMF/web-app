@@ -8060,7 +8060,8 @@
       "Date after the business date": "Das Datum darf nicht nach dem {{date}} liegen.",
       "Loading the balance on this date": "Der Saldo zu diesem Datum wird geladen…",
       "Balance on this date could not be loaded": "Der Saldo zu diesem Datum konnte nicht geladen werden.",
-      "Balance on date charges note": "Gebühren und Strafen, die nach dem gewählten Datum fällig sind, sind im Saldo zu diesem Datum nicht enthalten. Der heutige Saldo enthält alle Gebühren und Strafen des Kredits."
+      "Balance on date charges note": "Gebühren und Strafen, die nach dem gewählten Datum fällig sind, sind im Saldo zu diesem Datum nicht enthalten. Der heutige Saldo enthält alle Gebühren und Strafen des Kredits.",
+      "Sell Loans": "Kredite verkaufen"
     },
     "permissions": {
       "actions": {
@@ -14107,6 +14108,71 @@
       "intermediarySale": "Der Kredit geht zuerst an den Vermittler. Nach Ausführung dieses Verkaufs können Sie ihn an den Investor verkaufen.",
       "investorSale": "Der Kredit geht vom Vermittler an den Investor.",
       "notAvailable": "Diese Aktion ist für den Kredit derzeit nicht verfügbar. Den aktuellen Stand finden Sie auf der Registerkarte „Externer Asset-Eigentümer“."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Kredite auswählen",
+        "review": "Prüfen",
+        "results": "Ergebnisse"
+      },
+      "terms": "Verkaufsbedingungen",
+      "search": "Nach Kundenname oder Kontonummer suchen",
+      "checking": "Wird geprüft…",
+      "sellable": "Kann verkauft werden",
+      "checkAgain": "Erneut prüfen",
+      "selectPage": "Alle verkaufbaren Kredite auf dieser Seite auswählen",
+      "selected": "Ausgewählte Kredite: {{count}}",
+      "noLoans": "Keine aktiven Kredite gefunden.",
+      "totalOutstanding": "Ausstehender Kapitalbetrag insgesamt",
+      "running": "Kredite werden verkauft: {{done}} von {{total}} erledigt. Lassen Sie diese Seite geöffnet, bis alle erledigt sind.",
+      "hints": {
+        "terms": "Diese Bedingungen gelten für jeden ausgewählten Kredit. Jede Übertragung erhält automatisch eine eigene externe ID.",
+        "activeOnly": "Es werden nur aktive Kredite aufgeführt.",
+        "review": "Prüfen Sie die Bedingungen und die Kredite. Jeder Kredit wird einzeln verkauft; wird einer abgelehnt, werden die anderen trotzdem verkauft.",
+        "settlement": "Die Verkäufe werden zum Geschäftsschluss am Abrechnungsdatum wirksam."
+      },
+      "errors": {
+        "ratio": "Geben Sie ein Verhältnis von 0 bis 100 ein.",
+        "pastDate": "Das Abrechnungsdatum darf nicht in der Vergangenheit liegen."
+      },
+      "columns": {
+        "borrower": "Kunde oder Gruppe",
+        "account": "Kreditkonto",
+        "product": "Kreditprodukt",
+        "outstanding": "Ausstehender Kapitalbetrag",
+        "availability": "Verfügbarkeit",
+        "result": "Ergebnis"
+      },
+      "buttons": {
+        "review": "Verkauf prüfen",
+        "back": "Zurück",
+        "sell": "Kredite verkaufen ({{count}})",
+        "retry": "Erneut versuchen ({{count}})",
+        "investors": "Zurück zu den Investoren"
+      },
+      "summary": {
+        "sold": "Verkauf beantragt: {{count}}",
+        "approval": "Wartet auf Genehmigung: {{count}}",
+        "failed": "Nicht verkauft: {{count}}",
+        "unknown": "Keine Antwort: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Wartet",
+        "running": "Wird verkauft…",
+        "sold": "Verkauf beantragt",
+        "approval": "Wartet auf Genehmigung",
+        "failed": "Abgelehnt",
+        "blocked": "Nicht gesendet",
+        "unknown": "Keine Antwort"
+      },
+      "reasons": {
+        "intermediary": "Dieser Kredit wird über einen Vermittler verkauft. Verkaufen Sie ihn auf der Seite des Kredits.",
+        "unknown": "Der Kredit konnte nicht geprüft werden.",
+        "unanswered": "Es kam keine Antwort, daher wurde der Verkauf möglicherweise beantragt. Ein erneuter Versuch prüft den Kredit zuerst und verkauft ihn nicht doppelt.",
+        "approvalHidden": "Der Verkauf wartet möglicherweise auf Genehmigung, aber Sie dürfen solche Anfragen nicht sehen. Er wurde nicht erneut gesendet. Fragen Sie einen Benutzer, der Verkäufe genehmigt.",
+        "refused": "Der Verkauf wurde ohne Angabe eines Grundes abgelehnt.",
+        "approval": "Ein zweiter Benutzer muss diesen Verkauf genehmigen."
+      }
     }
   },
   "creditProductPolicy": {

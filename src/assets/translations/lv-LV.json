@@ -8058,7 +8058,8 @@
       "Date after the business date": "Datums nevar būt vēlāks par {{date}}.",
       "Loading the balance on this date": "Ielādē atlikumu šajā datumā…",
       "Balance on this date could not be loaded": "Neizdevās ielādēt atlikumu šajā datumā.",
-      "Balance on date charges note": "Maksas un soda naudas, kuru termiņš ir pēc izvēlētā datuma, nav iekļautas atlikumā šajā datumā. Šodienas atlikums ietver visas aizdevuma maksas un soda naudas."
+      "Balance on date charges note": "Maksas un soda naudas, kuru termiņš ir pēc izvēlētā datuma, nav iekļautas atlikumā šajā datumā. Šodienas atlikums ietver visas aizdevuma maksas un soda naudas.",
+      "Sell Loans": "Pārdot aizdevumus"
     },
     "permissions": {
       "actions": {
@@ -14105,6 +14106,71 @@
       "intermediarySale": "Aizdevums vispirms pāriet starpniekam. Kad šī pārdošana ir izpildīta, varat to pārdot investoram.",
       "investorSale": "Aizdevums pāriet no starpnieka investoram.",
       "notAvailable": "Šī darbība aizdevumam pašlaik nav pieejama. Pašreizējo stāvokli skatiet cilnē Ārējais īpašuma īpašnieks."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Izvēlieties aizdevumus",
+        "review": "Pārskatīšana",
+        "results": "Rezultāti"
+      },
+      "terms": "Pārdošanas nosacījumi",
+      "search": "Meklēt pēc klienta vārda vai konta numura",
+      "checking": "Pārbauda…",
+      "sellable": "Var pārdot",
+      "checkAgain": "Pārbaudīt vēlreiz",
+      "selectPage": "Atlasīt visus šīs lapas aizdevumus, kurus var pārdot",
+      "selected": "Izvēlētie aizdevumi: {{count}}",
+      "noLoans": "Nav atrasts neviens aktīvs aizdevums.",
+      "totalOutstanding": "Kopējā neatmaksātā pamatsumma",
+      "running": "Aizdevumu pārdošana: pabeigti {{done}} no {{total}}. Neaizveriet šo lapu, līdz viss ir pabeigts.",
+      "hints": {
+        "terms": "Šie nosacījumi attiecas uz visiem izvēlētajiem aizdevumiem. Katrs pārvedums automātiski saņem savu ārējo ID.",
+        "activeOnly": "Tiek rādīti tikai aktīvie aizdevumi.",
+        "review": "Pārbaudiet nosacījumus un aizdevumus. Katrs aizdevums tiek pārdots atsevišķi, tāpēc, ja vienu noraida, pārējie tik un tā tiek pārdoti.",
+        "settlement": "Pārdošana stājas spēkā norēķinu datuma darba dienas beigās."
+      },
+      "errors": {
+        "ratio": "Ievadiet attiecību no 0 līdz 100.",
+        "pastDate": "Norēķinu datums nevar būt pagātnē."
+      },
+      "columns": {
+        "borrower": "Klients vai grupa",
+        "account": "Aizdevuma konts",
+        "product": "Aizdevuma produkts",
+        "outstanding": "Neatmaksātā pamatsumma",
+        "availability": "Pieejamība",
+        "result": "Rezultāts"
+      },
+      "buttons": {
+        "review": "Pārskatīt pārdošanu",
+        "back": "Atpakaļ",
+        "sell": "Pārdot aizdevumus ({{count}})",
+        "retry": "Mēģināt vēlreiz ({{count}})",
+        "investors": "Atpakaļ uz investoriem"
+      },
+      "summary": {
+        "sold": "Pārdošana pieprasīta: {{count}}",
+        "approval": "Gaida apstiprinājumu: {{count}}",
+        "failed": "Nav pārdoti: {{count}}",
+        "unknown": "Nav atbildes: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Gaida",
+        "running": "Pārdod…",
+        "sold": "Pārdošana pieprasīta",
+        "approval": "Gaida apstiprinājumu",
+        "failed": "Noraidīts",
+        "blocked": "Nav nosūtīts",
+        "unknown": "Nav atbildes"
+      },
+      "reasons": {
+        "intermediary": "Šis aizdevums tiek pārdots ar starpnieku. Pārdodiet to aizdevuma lapā.",
+        "unknown": "Aizdevumu neizdevās pārbaudīt.",
+        "unanswered": "Atbilde netika saņemta, tāpēc pārdošana, iespējams, ir pieprasīta. Mēģinot vēlreiz, aizdevums vispirms tiek pārbaudīts un netiek pārdots divreiz.",
+        "approvalHidden": "Pārdošana, iespējams, gaida apstiprinājumu, bet jums nav atļaujas redzēt šādus pieprasījumus. Tā netika nosūtīta vēlreiz. Jautājiet lietotājam, kurš apstiprina pārdošanas.",
+        "refused": "Pārdošana tika noraidīta, nenorādot iemeslu.",
+        "approval": "Šī pārdošana jāapstiprina otram lietotājam."
+      }
     }
   },
   "creditProductPolicy": {

@@ -1,0 +1,432 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card class="container sale">
+  <ol class="sale-steps">
+    @for (name of steps; track name; let index = $index) {
+      <li
+        [class.sale-step-current]="index === stepIndex()"
+        [class.sale-step-done]="index < stepIndex()"
+        [attr.aria-current]="index === stepIndex() ? 'step' : null"
+      >
+        <span class="sale-step-number" aria-hidden="true">
+          @if (index < stepIndex()) {
+            <fa-icon icon="check"></fa-icon>
+          } @else {
+            {{ index + 1 }}
+          }
+        </span>
+        {{ 'assetOwner.bulkSale.steps.' + name | translate }}
+      </li>
+    }
+  </ol>
+
+  <mat-card-content>
+    @switch (step()) {
+      @case ('select') {
+        <form [formGroup]="saleForm" (ngSubmit)="review()">
+          <h2 class="sale-heading" tabindex="-1">{{ 'assetOwner.bulkSale.terms' | translate }}</h2>
+          <p class="sale-hint">{{ 'assetOwner.bulkSale.hints.terms' | translate }}</p>
+          <div class="sale-terms">
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Owner External Id' | translate }}</mat-label>
+              <input matInput required maxlength="100" formControlName="ownerExternalId" />
+              @if (saleForm.controls.ownerExternalId.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Owner External Id' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Purchase Price Ratio' | translate }}</mat-label>
+              <input
+                type="number"
+                matInput
+                required
+                min="0"
+                max="100"
+                step="0.01"
+                mifosxPositiveNumber
+                formControlName="purchasePriceRatio"
+              />
+              @if (saleForm.controls.purchasePriceRatio.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Purchase Price Ratio' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              } @else if (saleForm.controls.purchasePriceRatio.invalid) {
+                <mat-error>{{ 'assetOwner.bulkSale.errors.ratio' | translate }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field (click)="settlementDatePicker.open()">
+              <mat-label>{{ 'labels.inputs.Settlement Date' | translate }}</mat-label>
+              <input
+                matInput
+                required
+                [min]="minDate"
+                [max]="maxDate"
+                [matDatepicker]="settlementDatePicker"
+                formControlName="settlementDate"
+              />
+              <mat-datepicker-toggle matSuffix [for]="settlementDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #settlementDatePicker></mat-datepicker>
+              @if (saleForm.controls.settlementDate.hasError('matDatepickerMin')) {
+                <mat-error>{{ 'assetOwner.bulkSale.errors.pastDate' | translate }}</mat-error>
+              } @else if (saleForm.controls.settlementDate.invalid) {
+                <mat-error>
+                  {{ 'labels.inputs.Settlement Date' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <h2>{{ 'assetOwner.bulkSale.steps.select' | translate }}</h2>
+          <p class="sale-hint">{{ 'assetOwner.bulkSale.hints.activeOnly' | translate }}</p>
+          <mat-form-field class="sale-search">
+            <mat-label>{{ 'assetOwner.bulkSale.search' | translate }}</mat-label>
+            <input
+              matInput
+              [formControl]="searchControl"
+              [matAutocomplete]="searchResults"
+              (keydown.enter)="$event.preventDefault()"
+            />
+            @if (searchControl.value) {
+              <button
+                type="button"
+                mat-icon-button
+                matSuffix
+                [attr.aria-label]="'labels.buttons.Clear' | translate"
+                (click)="searchControl.setValue('')"
+              >
+                <fa-icon icon="times"></fa-icon>
+              </button>
+            }
+            <mat-autocomplete
+              #searchResults="matAutocomplete"
+              autoActiveFirstOption
+              [displayWith]="searchText"
+              (optionSelected)="pickSearchHit($event.option.value)"
+            >
+              @for (hit of searchHits(); track hit.entityType + hit.entityId) {
+                <mat-option [value]="hit">
+                  {{ (hit.entityType === 'LOAN' ? 'labels.catalogs.Loan' : 'labels.catalogs.Client') | translate }}:
+                  {{ searchText(hit) }}
+                </mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+
+          @if (loans().status === 'loading') {
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          }
+          @if (loans().status === 'failed') {
+            <div class="sale-message" role="alert">
+              <p>{{ 'labels.text.Failed to load' | translate }}</p>
+              <button mat-button type="button" (click)="loadLoans()">{{ 'labels.buttons.Retry' | translate }}</button>
+            </div>
+          } @else if (loans().status === 'loaded' && !loans().items.length) {
+            <p class="sale-message">{{ 'assetOwner.bulkSale.noLoans' | translate }}</p>
+          } @else if (loans().items.length) {
+            <div class="sale-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sale-check">
+                      <mat-checkbox
+                        [checked]="pageSelected()"
+                        [indeterminate]="pagePartlySelected()"
+                        [disabled]="!canSelectPage()"
+                        [aria-label]="'assetOwner.bulkSale.selectPage' | translate"
+                        (change)="togglePage()"
+                      ></mat-checkbox>
+                    </th>
+                    <ng-container *ngTemplateOutlet="loanHeadings"></ng-container>
+                    <th>{{ 'assetOwner.bulkSale.columns.availability' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (loan of loans().items; track loan.id) {
+                    @let check = checkOf(loan);
+                    <tr [class.sale-picked]="isPicked(loan)" [class.sale-blocked]="check.status === 'blocked'">
+                      <td class="sale-check">
+                        <mat-checkbox
+                          [checked]="isPicked(loan)"
+                          [disabled]="check.status !== 'sellable'"
+                          [aria-label]="borrowerOf(loan) + ' ' + loan.accountNo"
+                          (change)="toggleLoan(loan)"
+                        ></mat-checkbox>
+                      </td>
+                      <ng-container *ngTemplateOutlet="loanCells; context: { $implicit: loan }"></ng-container>
+                      <td>
+                        @switch (check.status) {
+                          @case ('checking') {
+                            <span class="sale-hint">{{ 'assetOwner.bulkSale.checking' | translate }}</span>
+                          }
+                          @case ('sellable') {
+                            <span class="sale-badge sale-good">{{ 'assetOwner.bulkSale.sellable' | translate }}</span>
+                          }
+                          @case ('blocked') {
+                            <ng-container *ngTemplateOutlet="block; context: { $implicit: check }"></ng-container>
+                            @if (check.block === 'unknown') {
+                              <button mat-button type="button" (click)="checkAgain(loan)">
+                                {{ 'assetOwner.bulkSale.checkAgain' | translate }}
+                              </button>
+                            }
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @if (loans().status !== 'failed') {
+            <mat-paginator
+              [length]="loans().total"
+              [pageIndex]="pageIndex()"
+              [pageSize]="pageSize()"
+              [pageSizeOptions]="pageSizes"
+              [disabled]="loans().status === 'loading'"
+              (page)="changePage($event)"
+              showFirstLastButtons
+            ></mat-paginator>
+          }
+
+          <div class="sale-actions">
+            <span class="sale-selected" aria-live="polite">
+              {{ 'assetOwner.bulkSale.selected' | translate: { count: selection().length } }}
+              @if (selection().length) {
+                <button mat-button type="button" (click)="clearSelection()">
+                  {{ 'labels.buttons.Clear selection' | translate }}
+                </button>
+              }
+            </span>
+            <button type="button" mat-raised-button [routerLink]="['..']">
+              {{ 'labels.buttons.Cancel' | translate }}
+            </button>
+            <button
+              type="submit"
+              mat-raised-button
+              color="primary"
+              [disabled]="saleForm.invalid || !selection().length"
+            >
+              {{ 'assetOwner.bulkSale.buttons.review' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+
+      @case ('review') {
+        <h2 class="sale-heading" tabindex="-1">{{ 'assetOwner.bulkSale.steps.review' | translate }}</h2>
+        <p class="sale-hint">{{ 'assetOwner.bulkSale.hints.review' | translate }}</p>
+        <ng-container *ngTemplateOutlet="terms"></ng-container>
+        <div class="sale-table">
+          <table>
+            <thead>
+              <tr>
+                <ng-container *ngTemplateOutlet="loanHeadings"></ng-container>
+              </tr>
+            </thead>
+            <tbody>
+              @for (loan of selection(); track loan.id) {
+                <tr>
+                  <ng-container *ngTemplateOutlet="loanCells; context: { $implicit: loan }"></ng-container>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="sale-actions">
+          <button type="button" mat-raised-button (click)="backToSelection()">
+            {{ 'assetOwner.bulkSale.buttons.back' | translate }}
+          </button>
+          <button
+            type="button"
+            mat-raised-button
+            color="primary"
+            class="sale-submit"
+            [disabled]="isSubmitting()"
+            (click)="submit()"
+            *mifosxHasPermission="permission"
+          >
+            {{ 'assetOwner.bulkSale.buttons.sell' | translate: { count: selection().length } }}
+          </button>
+        </div>
+      }
+
+      @case ('results') {
+        <h2 class="sale-heading" tabindex="-1">{{ 'assetOwner.bulkSale.steps.results' | translate }}</h2>
+        @if (isSubmitting()) {
+          <div class="sale-running" role="status">
+            <p>{{ 'assetOwner.bulkSale.running' | translate: progress() }}</p>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="(100 * progress().done) / progress().total"
+            ></mat-progress-bar>
+          </div>
+        } @else {
+          <div class="sale-summary" role="status">
+            @if (soldCount()) {
+              <span class="sale-badge sale-good">
+                {{ 'assetOwner.bulkSale.summary.sold' | translate: { count: soldCount() } }}
+              </span>
+            }
+            @if (approvalCount()) {
+              <span class="sale-badge sale-wait">
+                {{ 'assetOwner.bulkSale.summary.approval' | translate: { count: approvalCount() } }}
+              </span>
+            }
+            @if (unknownCount()) {
+              <span class="sale-badge sale-wait">
+                {{ 'assetOwner.bulkSale.summary.unknown' | translate: { count: unknownCount() } }}
+              </span>
+            }
+            @if (notSoldCount()) {
+              <span class="sale-badge sale-bad">
+                {{ 'assetOwner.bulkSale.summary.failed' | translate: { count: notSoldCount() } }}
+              </span>
+            }
+          </div>
+          @if (soldCount()) {
+            <p class="sale-hint">{{ 'assetOwner.bulkSale.hints.settlement' | translate }}</p>
+          }
+        }
+        <ng-container *ngTemplateOutlet="terms"></ng-container>
+        <div class="sale-table">
+          <table>
+            <thead>
+              <tr>
+                <ng-container *ngTemplateOutlet="loanHeadings"></ng-container>
+                <th>{{ 'assetOwner.bulkSale.columns.result' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (result of results(); track result.loan.id) {
+                <tr>
+                  <ng-container *ngTemplateOutlet="loanCells; context: { $implicit: result.loan }"></ng-container>
+                  <td class="sale-result">
+                    <span
+                      class="sale-badge"
+                      [class.sale-good]="result.outcome === 'sold'"
+                      [class.sale-wait]="result.outcome === 'approval' || result.outcome === 'unknown'"
+                      [class.sale-bad]="result.outcome === 'failed' || result.outcome === 'blocked'"
+                    >
+                      {{ 'assetOwner.bulkSale.outcomes.' + result.outcome | translate }}
+                    </span>
+                    @switch (result.outcome) {
+                      @case ('sold') {
+                        @if (result.transferExternalId) {
+                          <span class="sale-detail">
+                            {{ 'labels.inputs.Transfer External Id' | translate }}: {{ result.transferExternalId }}
+                          </span>
+                        }
+                      }
+                      @case ('approval') {
+                        <span class="sale-detail">
+                          {{ 'assetOwner.bulkSale.reasons.approval' | translate }}
+                          @if (result.commandId) {
+                            (#{{ result.commandId }})
+                          }
+                        </span>
+                      }
+                      @case ('failed') {
+                        <span class="sale-detail">
+                          {{ result.message || ('assetOwner.bulkSale.reasons.refused' | translate) }}
+                        </span>
+                      }
+                      @case ('unknown') {
+                        <span class="sale-detail">
+                          {{
+                            'assetOwner.bulkSale.reasons.' + (result.approvalHidden ? 'approvalHidden' : 'unanswered')
+                              | translate
+                          }}
+                        </span>
+                      }
+                      @case ('blocked') {
+                        <ng-container *ngTemplateOutlet="block; context: { $implicit: result.check }"></ng-container>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="sale-actions">
+          <button type="button" mat-raised-button [disabled]="isSubmitting()" [routerLink]="['..']">
+            {{ 'assetOwner.bulkSale.buttons.investors' | translate }}
+          </button>
+          @if (retryable().length && !isSubmitting()) {
+            <button type="button" mat-raised-button color="primary" class="sale-retry" (click)="retry()">
+              {{ 'assetOwner.bulkSale.buttons.retry' | translate: { count: retryable().length } }}
+            </button>
+          }
+        </div>
+      }
+    }
+  </mat-card-content>
+</mat-card>
+
+<!-- What all loans are sold for -->
+<ng-template #terms>
+  <dl class="sale-figures">
+    <div>
+      <dt>{{ 'labels.inputs.Owner External Id' | translate }}</dt>
+      <dd>{{ saleForm.controls.ownerExternalId.value.trim() }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Purchase Price Ratio' | translate }}</dt>
+      <dd>{{ saleForm.controls.purchasePriceRatio.value }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Settlement Date' | translate }}</dt>
+      <dd>{{ saleForm.controls.settlementDate.value | dateFormat }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.catalogs.Loans' | translate }}</dt>
+      <dd>{{ termsLoans().length }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'assetOwner.bulkSale.totalOutstanding' | translate }}</dt>
+      @for (total of totals(); track total.currency) {
+        <dd>{{ total.amount | formatNumber: '' : total.decimals }} {{ total.currency }}</dd>
+      }
+    </div>
+  </dl>
+</ng-template>
+
+<ng-template #loanHeadings>
+  <th>{{ 'assetOwner.bulkSale.columns.borrower' | translate }}</th>
+  <th>{{ 'assetOwner.bulkSale.columns.account' | translate }}</th>
+  <th>{{ 'assetOwner.bulkSale.columns.product' | translate }}</th>
+  <th class="sale-amount">{{ 'assetOwner.bulkSale.columns.outstanding' | translate }}</th>
+</ng-template>
+
+<ng-template #loanCells let-loan>
+  <td>{{ borrowerOf(loan) }}</td>
+  <td>{{ loan.accountNo }}</td>
+  <td>{{ loan.loanProductName }}</td>
+  <td class="sale-amount">
+    {{ loan.summary?.principalOutstanding | formatNumber: '' : loan.currency?.decimalPlaces ?? 2 }}
+    {{ loan.currency?.code }}
+  </td>
+</ng-template>
+
+<!-- Why a loan can not be sold -->
+<ng-template #block let-check>
+  <span class="sale-detail">
+    @if (check.block === 'transfer') {
+      {{ transferLabel(check) | translate }}: {{ check.transfer.owner?.externalId }}
+    } @else {
+      {{ 'assetOwner.bulkSale.reasons.' + check.block | translate }}
+    }
+  </span>
+</ng-template>

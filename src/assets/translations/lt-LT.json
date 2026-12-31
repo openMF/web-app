@@ -8058,7 +8058,8 @@
       "Date after the business date": "Data negali būti vėlesnė nei {{date}}.",
       "Loading the balance on this date": "Įkeliamas likutis šiai datai…",
       "Balance on this date could not be loaded": "Nepavyko įkelti likučio šiai datai.",
-      "Balance on date charges note": "Mokesčiai ir baudos, mokėtini po pasirinktos datos, į likutį tai datai neįtraukiami. Šiandienos likutis apima visus paskolos mokesčius ir baudas."
+      "Balance on date charges note": "Mokesčiai ir baudos, mokėtini po pasirinktos datos, į likutį tai datai neįtraukiami. Šiandienos likutis apima visus paskolos mokesčius ir baudas.",
+      "Sell Loans": "Parduoti paskolas"
     },
     "permissions": {
       "actions": {
@@ -14105,6 +14106,71 @@
       "intermediarySale": "Paskola pirmiausia pereina tarpininkui. Įvykdžius šį pardavimą, ją galėsite parduoti investuotojui.",
       "investorSale": "Paskola pereina iš tarpininko investuotojui.",
       "notAvailable": "Šis veiksmas paskolai šiuo metu negalimas. Dabartinę būseną rasite skirtuke „Išorinis turto savininkas“."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Pasirinkite paskolas",
+        "review": "Peržiūra",
+        "results": "Rezultatai"
+      },
+      "terms": "Pardavimo sąlygos",
+      "search": "Ieškoti pagal kliento vardą arba sąskaitos numerį",
+      "checking": "Tikrinama…",
+      "sellable": "Galima parduoti",
+      "checkAgain": "Tikrinti dar kartą",
+      "selectPage": "Pasirinkti visas šio puslapio paskolas, kurias galima parduoti",
+      "selected": "Pasirinktos paskolos: {{count}}",
+      "noLoans": "Aktyvių paskolų nerasta.",
+      "totalOutstanding": "Visa negrąžinta pagrindinė suma",
+      "running": "Parduodamos paskolos: atlikta {{done}} iš {{total}}. Neuždarykite šio puslapio, kol bus baigta.",
+      "hints": {
+        "terms": "Šios sąlygos taikomos visoms pasirinktoms paskoloms. Kiekvienas perleidimas automatiškai gauna savo išorinį ID.",
+        "activeOnly": "Rodomos tik aktyvios paskolos.",
+        "review": "Patikrinkite sąlygas ir paskolas. Kiekviena paskola parduodama atskirai, todėl atmetus vieną, kitos vis tiek parduodamos.",
+        "settlement": "Pardavimai įsigalioja atsiskaitymo dienos darbo pabaigoje."
+      },
+      "errors": {
+        "ratio": "Įveskite santykį nuo 0 iki 100.",
+        "pastDate": "Atsiskaitymo data negali būti praeityje."
+      },
+      "columns": {
+        "borrower": "Klientas arba grupė",
+        "account": "Paskolos sąskaita",
+        "product": "Paskolos produktas",
+        "outstanding": "Negrąžinta pagrindinė suma",
+        "availability": "Prieinamumas",
+        "result": "Rezultatas"
+      },
+      "buttons": {
+        "review": "Peržiūrėti pardavimą",
+        "back": "Atgal",
+        "sell": "Parduoti paskolas ({{count}})",
+        "retry": "Bandyti dar kartą ({{count}})",
+        "investors": "Grįžti į investuotojus"
+      },
+      "summary": {
+        "sold": "Pardavimas užsakytas: {{count}}",
+        "approval": "Laukia patvirtinimo: {{count}}",
+        "failed": "Neparduota: {{count}}",
+        "unknown": "Nėra atsakymo: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Laukia",
+        "running": "Parduodama…",
+        "sold": "Pardavimas užsakytas",
+        "approval": "Laukia patvirtinimo",
+        "failed": "Atmesta",
+        "blocked": "Neišsiųsta",
+        "unknown": "Nėra atsakymo"
+      },
+      "reasons": {
+        "intermediary": "Ši paskola parduodama per tarpininką. Parduokite ją paskolos puslapyje.",
+        "unknown": "Nepavyko patikrinti paskolos.",
+        "unanswered": "Atsakymo negauta, todėl pardavimas galėjo būti užsakytas. Bandant dar kartą, paskola pirmiausia patikrinama ir neparduodama du kartus.",
+        "approvalHidden": "Pardavimas gali laukti patvirtinimo, bet jūs neturite teisės matyti tokių prašymų. Jis nebuvo išsiųstas dar kartą. Kreipkitės į naudotoją, kuris tvirtina pardavimus.",
+        "refused": "Pardavimas atmestas nenurodžius priežasties.",
+        "approval": "Šį pardavimą turi patvirtinti antras naudotojas."
+      }
     }
   },
   "creditProductPolicy": {

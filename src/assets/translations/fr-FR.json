@@ -8058,7 +8058,8 @@
       "Date after the business date": "La date ne peut pas être postérieure au {{date}}.",
       "Loading the balance on this date": "Chargement du solde à cette date…",
       "Balance on this date could not be loaded": "Le solde à cette date n’a pas pu être chargé.",
-      "Balance on date charges note": "Les frais et pénalités dus après la date choisie ne sont pas inclus dans le solde à cette date. Le solde d’aujourd’hui inclut tous les frais et pénalités du prêt."
+      "Balance on date charges note": "Les frais et pénalités dus après la date choisie ne sont pas inclus dans le solde à cette date. Le solde d’aujourd’hui inclut tous les frais et pénalités du prêt.",
+      "Sell Loans": "Vendre des prêts"
     },
     "permissions": {
       "actions": {
@@ -14105,6 +14106,71 @@
       "intermediarySale": "Le prêt est d'abord cédé à l'intermédiaire. Une fois cette vente exécutée, vous pouvez le vendre à l'investisseur.",
       "investorSale": "Le prêt passe de l'intermédiaire à l'investisseur.",
       "notAvailable": "Cette action n'est pas disponible pour le prêt actuellement. Consultez l'onglet Propriétaire de l'actif externe pour connaître son état."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Sélectionner les prêts",
+        "review": "Vérification",
+        "results": "Résultats"
+      },
+      "terms": "Conditions de la vente",
+      "search": "Rechercher par nom du client ou numéro de compte",
+      "checking": "Vérification en cours…",
+      "sellable": "Peut être vendu",
+      "checkAgain": "Vérifier à nouveau",
+      "selectPage": "Sélectionner tous les prêts de cette page pouvant être vendus",
+      "selected": "Prêts sélectionnés : {{count}}",
+      "noLoans": "Aucun prêt actif trouvé.",
+      "totalOutstanding": "Total du capital restant dû",
+      "running": "Vente des prêts : {{done}} sur {{total}} terminés. Gardez cette page ouverte jusqu'à la fin.",
+      "hints": {
+        "terms": "Ces conditions s'appliquent à tous les prêts sélectionnés. Chaque transfert reçoit automatiquement son propre identifiant externe.",
+        "activeOnly": "Seuls les prêts actifs sont affichés.",
+        "review": "Vérifiez les conditions et les prêts. Chaque prêt est vendu séparément : si l'un est refusé, les autres sont quand même vendus.",
+        "settlement": "Les ventes prennent effet à la clôture de la journée, à la date de règlement."
+      },
+      "errors": {
+        "ratio": "Saisissez un ratio compris entre 0 et 100.",
+        "pastDate": "La date de règlement ne peut pas être dans le passé."
+      },
+      "columns": {
+        "borrower": "Client ou groupe",
+        "account": "Compte de prêt",
+        "product": "Produit de prêt",
+        "outstanding": "Capital restant dû",
+        "availability": "Disponibilité",
+        "result": "Résultat"
+      },
+      "buttons": {
+        "review": "Vérifier la vente",
+        "back": "Retour",
+        "sell": "Vendre les prêts ({{count}})",
+        "retry": "Réessayer ({{count}})",
+        "investors": "Retour aux investisseurs"
+      },
+      "summary": {
+        "sold": "Vente demandée : {{count}}",
+        "approval": "En attente d'approbation : {{count}}",
+        "failed": "Non vendus : {{count}}",
+        "unknown": "Pas de réponse : {{count}}"
+      },
+      "outcomes": {
+        "waiting": "En attente",
+        "running": "Vente en cours…",
+        "sold": "Vente demandée",
+        "approval": "En attente d'approbation",
+        "failed": "Refusé",
+        "blocked": "Non envoyé",
+        "unknown": "Pas de réponse"
+      },
+      "reasons": {
+        "intermediary": "Ce prêt est vendu par un intermédiaire. Vendez-le depuis la page du prêt.",
+        "unknown": "Le prêt n'a pas pu être vérifié.",
+        "unanswered": "Aucune réponse n'est arrivée, la vente a donc peut-être été demandée. Un nouvel essai vérifie d'abord le prêt et ne le vend pas deux fois.",
+        "approvalHidden": "La vente est peut-être en attente d'approbation, mais vous n'êtes pas autorisé à voir ces demandes. Elle n'a pas été renvoyée. Demandez à un utilisateur qui approuve les ventes.",
+        "refused": "La vente a été refusée sans motif.",
+        "approval": "Un deuxième utilisateur doit approuver cette vente."
+      }
     }
   },
   "creditProductPolicy": {

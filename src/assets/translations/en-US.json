@@ -8059,7 +8059,8 @@
       "Date after the business date": "The date cannot be after {{date}}.",
       "Loading the balance on this date": "Loading the balance on this date…",
       "Balance on this date could not be loaded": "The balance on this date could not be loaded.",
-      "Balance on date charges note": "Fees and penalties due after the chosen date are not included in the balance on that date. Today’s balance includes all fees and penalties of the loan."
+      "Balance on date charges note": "Fees and penalties due after the chosen date are not included in the balance on that date. Today’s balance includes all fees and penalties of the loan.",
+      "Sell Loans": "Sell Loans"
     },
     "permissions": {
       "actions": {
@@ -14242,6 +14243,71 @@
       "intermediarySale": "The loan goes to the intermediary first. Once that sale has run, you can sell it to the investor.",
       "investorSale": "The loan goes from the intermediary to the investor.",
       "notAvailable": "This action is not available for the loan right now. See the External Asset Owner tab for its current state."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Select loans",
+        "review": "Review",
+        "results": "Results"
+      },
+      "terms": "Sale terms",
+      "search": "Search by client name or account number",
+      "checking": "Checking…",
+      "sellable": "Can be sold",
+      "checkAgain": "Check again",
+      "selectPage": "Select all loans on this page that can be sold",
+      "selected": "Selected loans: {{count}}",
+      "noLoans": "No active loans found.",
+      "totalOutstanding": "Total principal outstanding",
+      "running": "Selling the loans: {{done}} of {{total}} done. Keep this page open until all are done.",
+      "hints": {
+        "terms": "These terms apply to every selected loan. Each transfer gets its own external id automatically.",
+        "activeOnly": "Only active loans are listed.",
+        "review": "Check the terms and the loans. Each loan is sold on its own, so if one is refused, the others are still sold.",
+        "settlement": "The sales take effect at close of business on the settlement date."
+      },
+      "errors": {
+        "ratio": "Enter a ratio from 0 to 100.",
+        "pastDate": "The settlement date can not be in the past."
+      },
+      "columns": {
+        "borrower": "Client or group",
+        "account": "Loan account",
+        "product": "Loan product",
+        "outstanding": "Principal outstanding",
+        "availability": "Availability",
+        "result": "Result"
+      },
+      "buttons": {
+        "review": "Review sale",
+        "back": "Back",
+        "sell": "Sell loans ({{count}})",
+        "retry": "Try again ({{count}})",
+        "investors": "Back to Investors"
+      },
+      "summary": {
+        "sold": "Sale requested: {{count}}",
+        "approval": "Awaiting approval: {{count}}",
+        "failed": "Not sold: {{count}}",
+        "unknown": "No answer: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Waiting",
+        "running": "Selling…",
+        "sold": "Sale requested",
+        "approval": "Awaiting approval",
+        "failed": "Refused",
+        "blocked": "Not sent",
+        "unknown": "No answer"
+      },
+      "reasons": {
+        "intermediary": "This loan is sold through an intermediary. Sell it from the loan's own page.",
+        "unknown": "The loan could not be checked.",
+        "unanswered": "No answer arrived, so the sale may have been requested. Trying again checks the loan first and does not sell it twice.",
+        "approvalHidden": "The sale may be waiting for approval, but you are not allowed to see such requests. It was not sent again. Ask a user who approves sales.",
+        "refused": "The sale was refused without a reason.",
+        "approval": "A second user has to approve this sale."
+      }
     }
   },
   "creditProductPolicy": {

@@ -7543,7 +7543,8 @@
       "Date after the business date": "Tarix {{date}} tarixindən sonra ola bilməz.",
       "Loading the balance on this date": "Bu tarixə qalıq yüklənir…",
       "Balance on this date could not be loaded": "Bu tarixə qalıq yüklənə bilmədi.",
-      "Balance on date charges note": "Seçilmiş tarixdən sonra ödənilməli olan komissiyalar və cərimələr həmin tarixə qalığa daxil deyil. Bugünkü qalığa kreditin bütün komissiyaları və cərimələri daxildir."
+      "Balance on date charges note": "Seçilmiş tarixdən sonra ödənilməli olan komissiyalar və cərimələr həmin tarixə qalığa daxil deyil. Bugünkü qalığa kreditin bütün komissiyaları və cərimələri daxildir.",
+      "Sell Loans": "Kreditlərin satışı"
     },
     "permissions": {
       "actions": {
@@ -14093,6 +14094,71 @@
       "intermediarySale": "Kredit əvvəlcə vasitəçiyə keçir. Bu satış icra olunduqdan sonra onu investora sata bilərsiniz.",
       "investorSale": "Kredit vasitəçidən investora keçir.",
       "notAvailable": "Bu əməliyyat hazırda kredit üçün mümkün deyil. Cari vəziyyət üçün Aktivin xarici sahibi tabına baxın."
+    },
+    "bulkSale": {
+      "steps": {
+        "select": "Kreditləri seçin",
+        "review": "Yoxlama",
+        "results": "Nəticələr"
+      },
+      "terms": "Satış şərtləri",
+      "search": "Müştəri adı və ya hesab nömrəsi ilə axtarın",
+      "checking": "Yoxlanılır…",
+      "sellable": "Satıla bilər",
+      "checkAgain": "Yenidən yoxla",
+      "selectPage": "Bu səhifədə satıla bilən bütün kreditləri seçin",
+      "selected": "Seçilmiş kreditlər: {{count}}",
+      "noLoans": "Aktiv kredit tapılmadı.",
+      "totalOutstanding": "Ödənilməmiş əsas borcun cəmi",
+      "running": "Kreditlər satılır: {{total}} kreditdən {{done}} hazırdır. Hamısı bitənə qədər bu səhifəni açıq saxlayın.",
+      "hints": {
+        "terms": "Bu şərtlər seçilmiş bütün kreditlərə tətbiq olunur. Hər köçürmə avtomatik olaraq öz xarici ID-sini alır.",
+        "activeOnly": "Yalnız aktiv kreditlər göstərilir.",
+        "review": "Şərtləri və kreditləri yoxlayın. Hər kredit ayrıca satılır, ona görə biri rədd edilsə, digərləri yenə də satılır.",
+        "settlement": "Satışlar hesablaşma tarixində iş gününün sonunda qüvvəyə minir."
+      },
+      "errors": {
+        "ratio": "0 ilə 100 arasında nisbət daxil edin.",
+        "pastDate": "Hesablaşma tarixi keçmişdə ola bilməz."
+      },
+      "columns": {
+        "borrower": "Müştəri və ya qrup",
+        "account": "Kredit hesabı",
+        "product": "Kredit məhsulu",
+        "outstanding": "Ödənilməmiş əsas borc",
+        "availability": "Satış imkanı",
+        "result": "Nəticə"
+      },
+      "buttons": {
+        "review": "Satışı yoxla",
+        "back": "Geri",
+        "sell": "Kreditləri sat ({{count}})",
+        "retry": "Yenidən cəhd et ({{count}})",
+        "investors": "İnvestorlara qayıt"
+      },
+      "summary": {
+        "sold": "Satış tələb olunub: {{count}}",
+        "approval": "Təsdiq gözləyir: {{count}}",
+        "failed": "Satılmayıb: {{count}}",
+        "unknown": "Cavab yoxdur: {{count}}"
+      },
+      "outcomes": {
+        "waiting": "Gözləyir",
+        "running": "Satılır…",
+        "sold": "Satış tələb olunub",
+        "approval": "Təsdiq gözləyir",
+        "failed": "Rədd edilib",
+        "blocked": "Göndərilməyib",
+        "unknown": "Cavab yoxdur"
+      },
+      "reasons": {
+        "intermediary": "Bu kredit vasitəçi ilə satılır. Onu kreditin öz səhifəsindən satın.",
+        "unknown": "Krediti yoxlamaq mümkün olmadı.",
+        "unanswered": "Cavab gəlmədi, ona görə satış tələb olunmuş ola bilər. Yenidən cəhd əvvəlcə krediti yoxlayır və onu iki dəfə satmır.",
+        "approvalHidden": "Satış təsdiq gözləyə bilər, lakin sizin belə sorğuları görmək icazəniz yoxdur. O, yenidən göndərilmədi. Satışları təsdiqləyən istifadəçidən soruşun.",
+        "refused": "Satış səbəb göstərilmədən rədd edildi.",
+        "approval": "Bu satışı ikinci istifadəçi təsdiqləməlidir."
+      }
     }
   },
   "creditProductPolicy": {
