@@ -60,6 +60,7 @@
       >
 
       <mifosx-loan-product-settings-step
+        [toEdit]="true"
         [loanProductsTemplate]="loanProductAndTemplate"
         [isLinkedToFloatingInterestRates]="
           loanProductService.isLoanProduct ? loanProductTermsForm.get('isLinkedToFloatingInterestRates') : null

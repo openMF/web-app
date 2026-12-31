@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -14,9 +14,11 @@ import { of } from 'rxjs';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { ProductsService } from 'app/products/products.service';
 import { Accounting } from 'app/core/utils/accounting';
+import { SettingsService } from 'app/settings/settings.service';
 import { LoanProducts } from '../loan-products';
 import { LoanProductService } from '../services/loan-product.service';
 import { AdvancedPaymentStrategy } from '../loan-product-stepper/loan-product-payment-strategy-step/payment-allocation-model';
+import { LoanProductSettingsStepComponent } from '../loan-product-stepper/loan-product-settings-step/loan-product-settings-step.component';
 import { EditLoanProductComponent } from './edit-loan-product.component';
 
 describe('EditLoanProductComponent - charge amortization', () => {
@@ -200,5 +202,107 @@ describe('EditLoanProductComponent - loan rates', () => {
       { id: 1 },
       { id: 2 }
     ]);
+  });
+});
+
+describe('EditLoanProductComponent - repayment reminder days', () => {
+  function save(days: object, mode?: string): any {
+    const updateLoanProduct = jest.fn().mockReturnValue(of({ resourceId: 1 }));
+    const createLoanProduct = jest.fn().mockReturnValue(of({ resourceId: 2 }));
+    TestBed.configureTestingModule({
+      imports: [EditLoanProductComponent],
+      providers: [
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        { provide: ProductsService, useValue: { updateLoanProduct, createLoanProduct } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: Accounting, useValue: { getAccountingRulesForLoans: () => [] as string[] } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        {
+          provide: AdvancedPaymentStrategy,
+          useValue: {
+            buildAdvancedPaymentAllocationList: () => [] as unknown[],
+            buildAdvancedCreditAllocationList: () => [] as unknown[]
+          }
+        },
+        {
+          provide: LoanProductService,
+          useValue: {
+            isLoanProduct: true,
+            isWorkingCapital: false,
+            initialize: jest.fn(),
+            productType: { value: 'loan' }
+          }
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({}) },
+            data: of({
+              mode,
+              configurations: {
+                globalConfiguration: [
+                  { name: LoanProducts.DAYS_BEFORE_REPAYMENT_IS_DUE, value: 1 },
+                  { name: LoanProducts.DAYS_AFTER_REPAYMENT_IS_OVERDUE, value: 1 }
+                ]
+              },
+              loanProductAndTemplate: {
+                id: 1,
+                accountingMappingOptions: {},
+                amortizationType: { id: 1 },
+                interestType: { id: 0 },
+                interestCalculationPeriodType: { id: 1 },
+                transactionProcessingStrategyCode: 'mifos-standard-strategy',
+                transactionProcessingStrategyOptions: [{ code: 'mifos-standard-strategy' }],
+                daysInYearType: { id: 1 },
+                daysInMonthType: { id: 1 },
+                interestRecalculationNthDayTypeOptions: [],
+                loanScheduleType: { code: LoanProducts.LOAN_SCHEDULE_TYPE_CUMULATIVE },
+                chargeOffBehaviour: { id: 'REGULAR' },
+                ...days
+              }
+            })
+          }
+        }
+      ]
+    })
+      .overrideComponent(EditLoanProductComponent, {
+        set: { imports: [LoanProductSettingsStepComponent], schemas: [NO_ERRORS_SCHEMA] }
+      })
+      .overrideComponent(LoanProductSettingsStepComponent, { set: { template: '' } });
+    const fixture = TestBed.createComponent(EditLoanProductComponent);
+    const component = fixture.componentInstance;
+    const form = new UntypedFormGroup({});
+    component.loanProductDetailsStep = { loanProductDetailsForm: form, loanProductDetails: {} } as any;
+    component.loanProductCurrencyStep = { loanProductCurrencyForm: form, loanProductCurrency: {} } as any;
+    component.loanProductTermsStep = { loanProductTermsForm: form, loanProductTerms: {} } as any;
+    component.loanProductAccountingStep = { loanProductAccountingForm: form, loanProductAccounting: {} } as any;
+    fixture.detectChanges();
+    component.loanProductChargesStep = { loanProductCharges: {} } as any;
+    component.submit();
+    return mode === 'clone' ? createLoanProduct.mock.calls[0][1] : updateLoanProduct.mock.calls[0][2];
+  }
+
+  it('keeps the own days of an edited product', () => {
+    expect(save({ dueDaysForRepaymentEvent: 5, overDueDaysForRepaymentEvent: 7 })).toMatchObject({
+      dueDaysForRepaymentEvent: 5,
+      overDueDaysForRepaymentEvent: 7
+    });
+  });
+
+  it('keeps the own days of a cloned product', () => {
+    expect(save({ dueDaysForRepaymentEvent: 5, overDueDaysForRepaymentEvent: 7 }, 'clone')).toMatchObject({
+      dueDaysForRepaymentEvent: 5,
+      overDueDaysForRepaymentEvent: 7
+    });
+  });
+
+  it.each([
+    'edit',
+    'clone'
+  ])('keeps a product without own days on the global settings: %s', (mode) => {
+    expect(save({}, mode)).toMatchObject({
+      dueDaysForRepaymentEvent: null,
+      overDueDaysForRepaymentEvent: null
+    });
   });
 });
