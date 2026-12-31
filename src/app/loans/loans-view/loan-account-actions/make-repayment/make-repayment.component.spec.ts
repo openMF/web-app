@@ -241,16 +241,18 @@ describe('MakeRepaymentComponent', () => {
     /**
      * Builds a term loan repayment with the real penalty service, the given penalties selected for waiving.
      * @param penaltyIds The penalty charges on the loan, all of them selected.
+     * @param templateFields More fields of the repayment template.
      * @returns The initialised component.
      */
-    function createRepaymentWithPenalties(penaltyIds: number[]): MakeRepaymentComponent {
+    function createRepaymentWithPenalties(penaltyIds: number[], templateFields: any = {}): MakeRepaymentComponent {
       loansServiceStub.getLoanCharges = jest.fn(() =>
         of(penaltyIds.map((id: number) => ({ id, name: 'Late fee', penalty: true, amountOutstanding: 25 })))
       );
       loansServiceStub.executeLoansAccountChargesCommand = jest.fn(() => of({}));
       loansServiceStub.submitLoanActionButton = jest.fn(() => of({ resourceId: 9 }));
+      loansServiceStub.getLoanActionTemplate = jest.fn(() => of({ ...template, amount: 100, ...templateFields }));
       penaltyServiceProvider = PenaltyManagementService;
-      const component = createComponent(false, { ...template, amount: 100 });
+      const component = createComponent(false, { ...template, amount: 100, ...templateFields });
       component.toggleWaivePenalties();
       component.toggleSelectAllPenalties();
       return component;
@@ -259,6 +261,7 @@ describe('MakeRepaymentComponent', () => {
     it('does not waive a penalty again when Submit is pressed after a refused repayment', () => {
       const component = createRepaymentWithPenalties([3]);
       loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate.mockReturnValueOnce(of({ ...template, amount: 75 }));
 
       component.submit();
       expect(component.isSubmitting).toBe(false);
@@ -282,6 +285,7 @@ describe('MakeRepaymentComponent', () => {
       loansServiceStub.executeLoansAccountChargesCommand
         .mockReturnValueOnce(of({}))
         .mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate.mockReturnValueOnce(of({ ...template, amount: 75 }));
 
       component.submit();
       expect(loansServiceStub.submitLoanActionButton).not.toHaveBeenCalled();
@@ -299,6 +303,154 @@ describe('MakeRepaymentComponent', () => {
         expect.objectContaining({ transactionAmount: 50 }),
         'repayment'
       );
+    });
+
+    it('uses the amount Fineract expects after the waive when Waive Penalties is turned off after a refused repayment', () => {
+      // Penalty 3 is in the amount and is waived, penalty 4 stays on the list.
+      const component = createRepaymentWithPenalties(
+        [
+          3,
+          4
+        ],
+        { penaltyChargesPortion: 25 }
+      );
+      component.togglePenaltySelection(4);
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate.mockReturnValueOnce(
+        of({ ...template, amount: 75, penaltyChargesPortion: 0 })
+      );
+
+      component.submit();
+      component.toggleWaivePenalties();
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(75);
+      component.submit();
+
+      expect(loansServiceStub.getLoanActionTemplate).toHaveBeenCalledWith('1', 'repayment');
+      expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledTimes(1);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(2);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenLastCalledWith(
+        '1',
+        expect.objectContaining({ transactionAmount: 75 }),
+        'repayment'
+      );
+    });
+
+    it('sends the full amount again when the waived penalty was of a later installment', () => {
+      // Penalty 3 is in the amount and stays, penalty 4 is of a later installment and is waived.
+      const component = createRepaymentWithPenalties(
+        [
+          3,
+          4
+        ],
+        { penaltyChargesPortion: 25 }
+      );
+      component.togglePenaltySelection(3);
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+
+      component.submit();
+      expect(component.penalties.map((penalty: any) => penalty.id)).toEqual([3]);
+      component.submit();
+
+      expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledTimes(1);
+      expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledWith('loans', '1', 'waive', {}, 4);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenLastCalledWith(
+        '1',
+        expect.objectContaining({ transactionAmount: 100 }),
+        'repayment'
+      );
+    });
+
+    it('keeps Submit off until the amount is loaded again after a waive', () => {
+      const component = createRepaymentWithPenalties([3]);
+      const reloadedTemplate = new Subject<any>();
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate.mockReturnValueOnce(reloadedTemplate);
+
+      component.submit();
+      expect(component.isSubmitting).toBe(true);
+      component.submit();
+      reloadedTemplate.next({ ...template, amount: 80 });
+
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(1);
+      expect(component.isSubmitting).toBe(false);
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(80);
+    });
+
+    it('keeps a typed amount when the repayment is refused again with no new waive', () => {
+      const component = createRepaymentWithPenalties([3]);
+      loansServiceStub.submitLoanActionButton.mockReturnValue(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate.mockReturnValueOnce(of({ ...template, amount: 75 }));
+      component.submit();
+
+      component.repaymentLoanForm.patchValue({ transactionAmount: 30 });
+      component.submit();
+
+      expect(loansServiceStub.getLoanActionTemplate).toHaveBeenCalledTimes(1);
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(30);
+    });
+
+    it('loads the amount again on the next Submit when the reload after a waive failed', () => {
+      const component = createRepaymentWithPenalties([
+        3,
+        4
+      ]);
+      component.togglePenaltySelection(4);
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate
+        .mockReturnValueOnce(throwError(() => ({ status: 500 })))
+        .mockReturnValueOnce(of({ ...template, amount: 75 }));
+      component.submit();
+      component.toggleWaivePenalties();
+
+      component.submit();
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(1);
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(75);
+      component.submit();
+
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(2);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenLastCalledWith(
+        '1',
+        expect.objectContaining({ transactionAmount: 75 }),
+        'repayment'
+      );
+    });
+
+    it('updates All and the zero check when the list gets shorter after a waive', () => {
+      const component = createRepaymentWithPenalties(
+        [
+          3,
+          4
+        ],
+        { amount: 50 }
+      );
+      component.togglePenaltySelection(4);
+      const reloadedTemplate = new Subject<any>();
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      loansServiceStub.getLoanActionTemplate.mockReturnValueOnce(reloadedTemplate);
+      component.submit();
+
+      component.togglePenaltySelection(3);
+      component.togglePenaltySelection(4);
+      reloadedTemplate.next({ ...template, amount: 25 });
+      expect(component.selectAllPenalties).toBe(true);
+
+      component.togglePenaltySelection(4);
+      component.repaymentLoanForm.patchValue({ transactionAmount: 0 });
+      expect(component.repaymentLoanForm.valid).toBe(false);
+    });
+
+    it('takes off no more than the penalty that is in the amount from Fineract', () => {
+      const component = createRepaymentWithPenalties(
+        [
+          3,
+          4
+        ],
+        { penaltyChargesPortion: 25 }
+      );
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(75);
+
+      const laterPenaltyOnly = createRepaymentWithPenalties([5], { penaltyChargesPortion: 0 });
+      expect(laterPenaltyOnly.repaymentLoanForm.value.transactionAmount).toBe(100);
     });
   });
 });
