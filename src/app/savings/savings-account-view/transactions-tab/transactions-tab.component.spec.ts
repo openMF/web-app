@@ -954,6 +954,45 @@ describe('TransactionsTabComponent template', () => {
     environment.productionModeEnableRBAC = rbacWasEnabled;
   });
 
+  it('shows each amount in the column of its Fineract entry type', () => {
+    const row = (transactionType: { value: string; [flag: string]: unknown }, entryType?: string) => ({
+      ...transaction,
+      transactionType,
+      entryType
+    });
+    const content = [
+      row({ value: 'Deposit', deposit: true }, 'CREDIT'),
+      row({ value: 'Interest posting', interestPosting: true }, 'CREDIT'),
+      row({ value: 'Withdrawal', withdrawal: true }, 'DEBIT'),
+      row({ value: 'Pay Charge', feeDeduction: true }, 'DEBIT'),
+      row({ value: 'Overdraft Interest', overdraftInterest: true }, 'DEBIT'),
+      row({ value: 'Withhold Tax', withholdTax: true }, 'DEBIT'),
+      row({ value: 'Escheat', escheat: true }, 'DEBIT'),
+      row({ value: 'Amount on hold', amountHold: true }, 'DEBIT'),
+      row({ value: 'Release Amount', amountRelease: true }, 'CREDIT'),
+      row({ value: 'Accrual', accrual: true })
+    ];
+
+    const table: HTMLElement = createTab([], of({ total: content.length, content })).nativeElement;
+
+    const column = (name: string) =>
+      Array.from(table.querySelectorAll(`td.mat-column-${name}`), (cell) => cell.textContent.trim());
+    const debits = column('debit');
+    const credits = column('credit');
+    expect(content.map(({ transactionType }, i) => `${transactionType.value}: ${debits[i]} | ${credits[i]}`)).toEqual([
+      'Deposit: N/A | $300.00',
+      'Interest posting: N/A | $300.00',
+      'Withdrawal: $300.00 | N/A',
+      'Pay Charge: $300.00 | N/A',
+      'Overdraft Interest: $300.00 | N/A',
+      'Withhold Tax: $300.00 | N/A',
+      'Escheat: $300.00 | N/A',
+      'Amount on hold: $300.00 | N/A',
+      'Release Amount: N/A | $300.00',
+      'Accrual: N/A | N/A'
+    ]);
+  });
+
   it('shows a progress bar and hides the previous rows while a page loads', () => {
     const page$ = new Subject<any>();
     const fixture = createTab([], page$);

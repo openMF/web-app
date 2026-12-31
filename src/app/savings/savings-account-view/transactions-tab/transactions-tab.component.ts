@@ -419,19 +419,6 @@ export class TransactionsTabComponent implements OnInit {
       : this.transactionsData;
   }
 
-  /**
-   * Checks if transaction is debit.
-   * @param {any} transactionType Transaction Type
-   */
-  isDebit(transactionType: SavingsAccountTransactionType) {
-    return (
-      transactionType.withdrawal === true ||
-      transactionType.feeDeduction === true ||
-      transactionType.overdraftInterest === true ||
-      transactionType.withholdTax === true
-    );
-  }
-
   isAccrual(transactionType: SavingsAccountTransactionType): boolean {
     return transactionType.accrual || transactionType.code === 'savingsAccountTransactionType.accrual';
   }

@@ -173,7 +173,7 @@
           (click)="showTransactions(transaction)"
         >
           {{
-            isDebit(transaction.transactionType)
+            transaction.entryType === 'DEBIT'
               ? (transaction.amount | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2')
               : 'N/A'
           }}
@@ -190,7 +190,7 @@
           (click)="showTransactions(transaction)"
         >
           {{
-            !isDebit(transaction.transactionType)
+            transaction.entryType === 'CREDIT'
               ? (transaction.amount | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2')
               : 'N/A'
           }}

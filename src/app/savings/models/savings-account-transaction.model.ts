@@ -11,7 +11,8 @@ import { Currency } from 'app/shared/models/general.model';
 export interface SavingsAccountTransaction {
   id: number;
   transactionType: SavingsAccountTransactionType;
-  entryType: string;
+  /** Missing for types that are neither, such as an accrual. */
+  entryType?: 'CREDIT' | 'DEBIT';
   accountId: number;
   accountNo: string;
   date: number[];

@@ -258,16 +258,6 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
     return txn.transactionType.value || '';
   }
 
-  isDebit(txn: any): boolean {
-    if (!txn?.transactionType) return false;
-    return (
-      txn.transactionType.withdrawal === true ||
-      txn.transactionType.feeDeduction === true ||
-      txn.transactionType.overdraftInterest === true ||
-      txn.transactionType.withholdTax === true
-    );
-  }
-
   formatTxnDate(txn: any): string {
     if (!txn?.date) return '';
     const d = txn.date;
