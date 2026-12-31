@@ -16417,5 +16417,23 @@
       "more": "Este evento tiene otros datos técnicos que no se muestran aquí.",
       "resourceNeeded": "Elige también el tipo de registro."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Vencido a esta fecha",
+    "everything": "Todo lo adeudado",
+    "progress": "{{paid}} de {{total}} cuotas pagadas",
+    "pickHint": "Seleccione una cuota para pagar todo hasta esa cuota inclusive.",
+    "thisRepayment": "Este pago",
+    "installment": "Cuota {{number}}, vence el {{date}}, {{amount}} pendiente",
+    "covers": "Qué cubre este pago",
+    "enterAmount": "Ingrese un monto para ver qué cubre.",
+    "noSplit": "Este préstamo distribuye los pagos con sus propias reglas, por lo que la distribución solo se conoce al guardar el pago.",
+    "settled": "Pagada por completo",
+    "left": "Quedan {{amount}}",
+    "surplus": "Son {{amount}} más de lo que se adeuda. El préstamo quedará con un pago en exceso.",
+    "backdated": "Hay un pago posterior el {{date}}. Se distribuirá de nuevo después de guardar este.",
+    "recalculates": "El interés de este préstamo depende de la fecha de pago, por lo que la distribución exacta solo se conoce al guardar el pago.",
+    "preview": "Esta es una vista previa. La distribución exacta se calcula al guardar el pago.",
+    "loadFailed": "No se pudieron cargar las cuotas. Aún puede ingresar el pago."
   }
 }

@@ -16570,5 +16570,23 @@
       "more": "Questo evento contiene altri dati tecnici che non sono mostrati qui.",
       "resourceNeeded": "Scegli anche il tipo di registrazione."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Dovuto a questa data",
+    "everything": "Tutto il dovuto",
+    "progress": "{{paid}} rate pagate su {{total}}",
+    "pickHint": "Seleziona una rata per pagare tutto fino a quella rata inclusa.",
+    "thisRepayment": "Questo rimborso",
+    "installment": "Rata {{number}}, scadenza {{date}}, {{amount}} da pagare",
+    "covers": "Cosa copre questo rimborso",
+    "enterAmount": "Inserisci un importo per vedere cosa copre.",
+    "noSplit": "Questo prestito ripartisce i pagamenti con regole proprie, quindi la ripartizione si conosce solo dopo il salvataggio del rimborso.",
+    "settled": "Pagata per intero",
+    "left": "Restano {{amount}}",
+    "surplus": "Sono {{amount}} in più di quanto dovuto. Il prestito risulterà pagato in eccesso.",
+    "backdated": "Esiste un rimborso successivo del {{date}}. Verrà ripartito di nuovo dopo il salvataggio di questo.",
+    "recalculates": "Gli interessi di questo prestito dipendono dalla data di pagamento, quindi la ripartizione esatta si conosce solo dopo il salvataggio del rimborso.",
+    "preview": "Questa è un'anteprima. La ripartizione esatta viene calcolata al salvataggio del rimborso.",
+    "loadFailed": "Impossibile caricare le rate. Puoi comunque inserire il rimborso."
   }
 }

@@ -16572,5 +16572,23 @@
       "more": "Tato událost obsahuje další technické údaje, které se zde nezobrazují.",
       "resourceNeeded": "Zvolte také typ záznamu."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Splatné k tomuto datu",
+    "everything": "Vše dlužné",
+    "progress": "Zaplaceno {{paid}} z {{total}} splátek",
+    "pickHint": "Vyberte splátku a zaplaťte vše až do ní včetně.",
+    "thisRepayment": "Tato platba",
+    "installment": "Splátka {{number}}, splatná {{date}}, dluží se {{amount}}",
+    "covers": "Co tato platba pokryje",
+    "enterAmount": "Zadejte částku a uvidíte, co pokryje.",
+    "noSplit": "Tento úvěr rozděluje platby podle vlastních pravidel, proto je rozdělení známé až po uložení platby.",
+    "settled": "Zaplaceno v plné výši",
+    "left": "Zbývá {{amount}}",
+    "surplus": "To je o {{amount}} více, než kolik se na úvěru dluží. Úvěr bude přeplacen.",
+    "backdated": "Existuje pozdější platba ze dne {{date}}. Po uložení této platby se rozdělí znovu.",
+    "recalculates": "Úrok tohoto úvěru závisí na datu platby, proto je přesné rozdělení známé až po uložení platby.",
+    "preview": "Toto je náhled. Přesné rozdělení se vypočítá při uložení platby.",
+    "loadFailed": "Splátky se nepodařilo načíst. Platbu můžete přesto zadat."
   }
 }

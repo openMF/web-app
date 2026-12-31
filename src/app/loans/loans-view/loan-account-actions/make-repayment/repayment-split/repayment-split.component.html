@@ -1,0 +1,105 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="split" aria-labelledby="repayment-split-title">
+  <h3 id="repayment-split-title">{{ 'repaymentPlan.covers' | translate }}</h3>
+
+  @if (!(store.amount() > 0)) {
+    <p>{{ 'repaymentPlan.enterAmount' | translate }}</p>
+  } @else if (!store.date()) {
+    <p>{{ 'labels.text.Enter a valid date' | translate }}</p>
+  } @else if (!store.plan()) {
+    <p>
+      {{ (store.rules() && store.recalculates() ? 'repaymentPlan.recalculates' : 'repaymentPlan.noSplit') | translate }}
+    </p>
+  } @else {
+    <div class="bar" aria-hidden="true">
+      @for (entry of parts(); track entry.part) {
+        <span [class]="entry.part" [style.flex-basis.%]="entry.share"></span>
+      }
+    </div>
+    <dl class="parts">
+      @for (entry of parts(); track entry.part) {
+        <div>
+          <dt [class]="entry.part">{{ entry.labelKey | translate }}</dt>
+          <dd>{{ entry.amount | currency: store.currencyCode() : 'symbol-narrow' : store.digits() }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (store.plan()?.covered; as covered) {
+      @if (covered.length) {
+        <ul class="covered" tabindex="0" [attr.aria-label]="'labels.payoffCalculator.Installments' | translate">
+          @for (entry of covered; track entry.installment.number) {
+            <li>
+              <span class="which">
+                <strong>#{{ entry.installment.number }}</strong> {{ entry.installment.dueDate | dateFormat }}
+              </span>
+              <span class="sum">{{
+                entry.amount | currency: store.currencyCode() : 'symbol-narrow' : store.digits()
+              }}</span>
+              @if (entry.left === 0) {
+                <span class="result settled">
+                  <fa-icon icon="check"></fa-icon> {{ 'repaymentPlan.settled' | translate }}
+                </span>
+              } @else {
+                <span class="result">{{
+                  'repaymentPlan.left'
+                    | translate
+                      : { amount: (entry.left | currency: store.currencyCode() : 'symbol-narrow' : store.digits()) }
+                }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+
+  <dl class="after">
+    <div>
+      <dt>{{ 'labels.inputs.Total Outstanding' | translate }}</dt>
+      <dd>
+        <span>{{ store.owedBefore() | currency: store.currencyCode() : 'symbol-narrow' : store.digits() }}</span>
+        <fa-icon icon="arrow-right" size="sm"></fa-icon>
+        <strong>{{ store.owedAfter() | currency: store.currencyCode() : 'symbol-narrow' : store.digits() }}</strong>
+      </dd>
+    </div>
+    @if (store.overdueBefore() > 0 && store.overdueAfter() !== null) {
+      <div>
+        <dt>{{ 'labels.inputs.Total Overdue' | translate }}</dt>
+        <dd>
+          <span>{{ store.overdueBefore() | currency: store.currencyCode() : 'symbol-narrow' : store.digits() }}</span>
+          <fa-icon icon="arrow-right" size="sm"></fa-icon>
+          <strong [class.late]="store.overdueAfter() > 0">{{
+            store.overdueAfter() | currency: store.currencyCode() : 'symbol-narrow' : store.digits()
+          }}</strong>
+        </dd>
+      </div>
+    }
+  </dl>
+
+  @if (store.surplus() > 0) {
+    <p class="warning" role="status">
+      <fa-icon icon="exclamation-triangle"></fa-icon>
+      {{
+        'repaymentPlan.surplus'
+          | translate: { amount: (store.surplus() | currency: store.currencyCode() : 'symbol-narrow' : store.digits()) }
+      }}
+    </p>
+  }
+  @if (store.laterRepayment(); as later) {
+    <p class="warning" role="status">
+      <fa-icon icon="exclamation-triangle"></fa-icon>
+      {{ 'repaymentPlan.backdated' | translate: { date: (later | dateFormat) } }}
+    </p>
+  }
+  @if (store.plan()) {
+    <p>{{ 'repaymentPlan.preview' | translate }}</p>
+  }
+</section>

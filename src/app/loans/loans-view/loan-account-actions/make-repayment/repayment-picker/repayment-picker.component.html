@@ -1,0 +1,90 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="picker" [attr.aria-label]="'labels.inputs.Outstanding' | translate">
+  <header>
+    <div>
+      <h2>{{ store.loan().clientName || store.loan().group?.name }}</h2>
+      <p>{{ store.loan().loanProductName }} · #{{ store.loan().accountNo }}</p>
+    </div>
+    <p class="progress">
+      {{ 'repaymentPlan.progress' | translate: { paid: store.paidCount(), total: store.installments().length } }}
+    </p>
+  </header>
+
+  @if (store.quickAmounts().length) {
+    <div class="amounts">
+      @for (quick of store.quickAmounts(); track quick.id) {
+        <button
+          type="button"
+          class="amount"
+          [class.overdue]="quick.id === 'dueByDate' && store.overdueBefore() > 0"
+          [attr.aria-pressed]="store.amount() === quick.amount"
+          (click)="pick(quick)"
+        >
+          <span>{{ quick.labelKey | translate }}</span>
+          <strong>{{ quick.amount | currency: store.currencyCode() : 'symbol-narrow' : store.digits() }}</strong>
+          <span class="for">
+            @if (quick.installments.length === 1) {
+              #{{ quick.installments[0].number }} · {{ quick.installments[0].dueDate | dateFormat }}
+            } @else {
+              #{{ quick.installments[0].number }}–{{ quick.installments[quick.installments.length - 1].number }}
+            }
+          </span>
+        </button>
+      }
+    </div>
+  }
+
+  @if (store.rules()) {
+    <div class="strip-head">
+      @if (store.inOrder()) {
+        <p>{{ 'repaymentPlan.pickHint' | translate }}</p>
+      }
+      <ul class="legend">
+        <li class="paid">{{ 'labels.inputs.Paid' | translate }}</li>
+        <li class="covered">{{ 'repaymentPlan.thisRepayment' | translate }}</li>
+        <li class="late">{{ 'labels.inputs.Overdue' | translate }}</li>
+      </ul>
+    </div>
+    <ol class="strip">
+      @for (bucket of buckets(); track bucket.installment.number) {
+        <li>
+          <button
+            type="button"
+            class="bucket"
+            [class.overdue]="bucket.overdue"
+            [class.settled]="bucket.settled"
+            [disabled]="!store.inOrder()"
+            [attr.aria-label]="
+              'repaymentPlan.installment'
+                | translate
+                  : {
+                      number: bucket.installment.number,
+                      date: (bucket.installment.dueDate | dateFormat),
+                      amount: (bucket.owed | currency: store.currencyCode() : 'symbol-narrow' : store.digits())
+                    }
+            "
+            [matTooltip]="bucket.owed | currency: store.currencyCode() : 'symbol-narrow' : store.digits()"
+            (click)="pickUpTo(bucket.installment)"
+          >
+            <span class="level">
+              <span class="paid" [style.height.%]="bucket.paid"></span>
+              <span class="covered" [style.height.%]="bucket.covered"></span>
+              @if (bucket.settled) {
+                <fa-icon icon="check"></fa-icon>
+              }
+            </span>
+            <span class="number">#{{ bucket.installment.number }}</span>
+            <span class="date">{{ bucket.installment.dueDate | dateFormat: 'DD MMM YY' }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  }
+</section>

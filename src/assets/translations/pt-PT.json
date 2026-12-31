@@ -16570,5 +16570,23 @@
       "more": "Este evento tem outros dados técnicos que não são mostrados aqui.",
       "resourceNeeded": "Escolha também o tipo de registo."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Em dívida até esta data",
+    "everything": "Tudo o que é devido",
+    "progress": "{{paid}} de {{total}} prestações pagas",
+    "pickHint": "Selecione uma prestação para pagar tudo até essa prestação, inclusive.",
+    "thisRepayment": "Este reembolso",
+    "installment": "Prestação {{number}}, vence em {{date}}, {{amount}} em dívida",
+    "covers": "O que este reembolso cobre",
+    "enterAmount": "Introduza um montante para ver o que cobre.",
+    "noSplit": "Este empréstimo distribui os pagamentos com regras próprias, pelo que a distribuição só é conhecida depois de guardar o reembolso.",
+    "settled": "Paga na totalidade",
+    "left": "Faltam {{amount}}",
+    "surplus": "São {{amount}} a mais do que o empréstimo deve. O empréstimo ficará pago em excesso.",
+    "backdated": "Existe um reembolso posterior em {{date}}. Será distribuído novamente depois de guardar este.",
+    "recalculates": "Os juros deste empréstimo dependem da data de pagamento, pelo que a distribuição exata só é conhecida depois de guardar o reembolso.",
+    "preview": "Esta é uma pré-visualização. A distribuição exata é calculada ao guardar o reembolso.",
+    "loadFailed": "Não foi possível carregar as prestações. Ainda pode introduzir o reembolso."
   }
 }
