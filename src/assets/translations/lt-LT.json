@@ -14259,6 +14259,24 @@
     "pages": "Klientų įtraukimo lenta",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Uždarius skyrių, įrašų, kurių data ne vėlesnė už uždarymo datą, nebegalima pridėti ar atšaukti. Uždarius skyrių, jo pavaldūs skyriai neuždaromi.",
+    "closedThrough": "Uždaryta iki {{date}}",
+    "check": "Rodyti skyrius, uždarytus iki {{date}}",
+    "never": "Niekada neuždaryta",
+    "behind": "Vėluoja",
+    "later": "Atidaryta vėliau",
+    "open": "Atvira",
+    "openDays": "Atviros dienos",
+    "openEntries": "Dar neuždaryti įrašai",
+    "openSince": "Atvira nuo {{date}}",
+    "closeBooks": "Uždaryti knygas",
+    "effect": "Įrašų iki {{date}} nebebus galima pridėti ar atšaukti.",
+    "openSubOffices": "Pavaldūs skyriai, neuždaryti iki {{date}}",
+    "closeSubOffices": "Uždaryti šiuos skyrius",
+    "reopen": "Atidaryti iš naujo",
+    "reopenEffect": "Įrašus vėl bus galima pridėti ir atšaukti už laikotarpį"
+  },
   "recordListing": {
     "loadingMore": "Įkeliama daugiau paskolų…",
     "incomplete": "Kai kurių paskolų nepavyko įkelti. Rezultatai neišsamūs.",

@@ -1,0 +1,436 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The details panel uses these colours too.
+.calendar-page {
+  --calendar-accent: var(--brand-primary-500, #1074b9);
+  --calendar-closed: var(--ds-paid);
+  --calendar-behind: var(--ds-partial);
+  --calendar-tint: color-mix(in srgb, var(--calendar-accent) 12%, transparent);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+:host-context(.dark-theme) .calendar-page {
+  --calendar-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// ===== Summary =====
+.calendar-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--calendar-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.calendar-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--calendar-accent);
+  background-color: var(--calendar-tint);
+  font-size: 18px;
+}
+
+.calendar-summary-text {
+  flex: 1;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  p {
+    max-width: 800px;
+    margin: 4px 0 0;
+    color: var(--ds-text-2);
+  }
+}
+
+// ===== Layout =====
+.calendar-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.calendar-card,
+.calendar-details {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.calendar-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.calendar-details {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+}
+
+// ===== Year, search and statuses =====
+.calendar-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+}
+
+.calendar-year {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-search {
+  flex: 1 1 160px;
+  max-width: 280px;
+  margin: 0;
+
+  ::ng-deep .mat-mdc-form-field-infix {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.calendar-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.calendar-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--calendar-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--calendar-accent);
+  }
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .calendar-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.calendar-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.calendar-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background-color: var(--calendar-tint);
+}
+
+.calendar-progress {
+  height: 4px;
+}
+
+// ===== Offices by month =====
+.calendar-table-wrapper {
+  overflow-x: auto;
+}
+
+.calendar-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    height: 40px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--ds-border);
+    text-align: start;
+  }
+
+  thead th {
+    height: 48px;
+    color: var(--ds-text-2);
+    background-color: var(--ds-surface-head);
+    font-weight: 500;
+  }
+}
+
+.calendar-check {
+  width: 56px;
+}
+
+.calendar-office {
+  width: 240px;
+  min-width: 160px;
+  font-weight: 400;
+
+  button {
+    padding: 0;
+    padding-inline-start: calc(var(--office-level, 0) * 16px);
+    border: 0;
+    color: inherit;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-align: start;
+    cursor: pointer;
+  }
+}
+
+.calendar-months-cell {
+  min-width: 480px;
+}
+
+.calendar-months {
+  display: flex;
+}
+
+.calendar-month {
+  flex: 1 1 0;
+  overflow: hidden;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-sm, 4px);
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--calendar-tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--calendar-accent);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: var(--ds-text-3);
+    cursor: default;
+  }
+}
+
+.calendar-month-selected {
+  color: var(--calendar-accent);
+  background-color: var(--calendar-tint);
+  font-weight: 700;
+}
+
+.calendar-track {
+  position: relative;
+  height: 40px;
+  background-image: repeating-linear-gradient(to right, var(--ds-border) 0 1px, transparent 1px calc(100% / 12));
+
+  > span {
+    position: absolute;
+  }
+
+  .calendar-closed,
+  .calendar-open {
+    top: 12px;
+  }
+
+  .calendar-column {
+    inset-block: 0;
+    width: calc(100% / 12);
+    background-color: var(--calendar-tint);
+  }
+
+  .calendar-mark {
+    top: 8px;
+    margin-inline-start: -2px;
+  }
+}
+
+.calendar-closed,
+.calendar-open {
+  height: 16px;
+  border-radius: var(--ds-radius-sm, 4px);
+}
+
+.calendar-closed {
+  background-color: var(--calendar-closed);
+}
+
+// The stripes tell open days from closed ones without colour.
+.calendar-open {
+  border: 1px solid color-mix(in srgb, var(--calendar-behind) 48%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--calendar-behind) 32%, transparent) 0 2px,
+    transparent 2px 8px
+  );
+}
+
+.calendar-mark {
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background-color: var(--ds-text-1);
+}
+
+.calendar-date {
+  width: 160px;
+  color: var(--calendar-behind);
+  white-space: nowrap;
+}
+
+.calendar-date-closed {
+  color: var(--calendar-closed);
+}
+
+.calendar-date-never,
+.calendar-date-later {
+  color: var(--ds-text-2);
+}
+
+.calendar-table .calendar-days {
+  width: 96px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+// The details show these, so their room goes to the months.
+@media (width > 1100px) {
+  .calendar-with-details .calendar-days {
+    display: none;
+  }
+
+  .calendar-with-details .calendar-months-cell {
+    min-width: 360px;
+  }
+}
+
+.calendar-row {
+  --calendar-row-background: transparent;
+
+  cursor: pointer;
+
+  &:hover {
+    --calendar-row-background: color-mix(in srgb, var(--calendar-accent) 6%, transparent);
+  }
+
+  &:focus-within:has(button:focus-visible) {
+    outline: 2px solid var(--calendar-accent);
+    outline-offset: -2px;
+  }
+}
+
+.calendar-row-selected {
+  --calendar-row-background: var(--calendar-tint);
+
+  box-shadow: inset 4px 0 0 var(--calendar-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+.calendar-page .calendar-table .calendar-row {
+  background-color: var(--calendar-row-background) !important;
+}
+
+.calendar-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Legend =====
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px;
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .calendar-closed,
+  .calendar-open {
+    width: 24px;
+  }
+}
+
+@media (width <= 1100px) {
+  .calendar-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .calendar-details {
+    position: static;
+    flex: none;
+    max-height: none;
+  }
+}
+
+@media (width <= 600px) {
+  .calendar-summary {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .calendar-summary-text {
+    flex-basis: 200px;
+  }
+
+  .calendar-search {
+    max-width: none;
+  }
+}

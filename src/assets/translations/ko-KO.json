@@ -14259,6 +14259,24 @@
     "pages": "온보딩 보드",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "지점을 마감하면 마감일까지의 분개를 추가하거나 취소할 수 없습니다. 지점을 마감해도 하위 지점은 마감되지 않습니다.",
+    "closedThrough": "{{date}}까지 마감됨",
+    "check": "{{date}}까지 마감된 지점 보기",
+    "never": "마감한 적 없음",
+    "behind": "지연됨",
+    "later": "이후 개설",
+    "open": "미마감",
+    "openDays": "미마감 일수",
+    "openEntries": "아직 마감되지 않은 분개",
+    "openSince": "{{date}}부터 미마감",
+    "closeBooks": "장부 마감",
+    "effect": "{{date}}까지의 분개는 더 이상 추가하거나 취소할 수 없습니다.",
+    "openSubOffices": "{{date}}까지 마감되지 않은 하위 지점",
+    "closeSubOffices": "이 하위 지점 마감",
+    "reopen": "마감 취소",
+    "reopenEffect": "다음 기간의 분개를 다시 추가하고 취소할 수 있습니다"
+  },
   "recordListing": {
     "loadingMore": "추가 대출 불러오는 중…",
     "incomplete": "일부 대출을 불러오지 못했습니다. 결과가 완전하지 않습니다.",

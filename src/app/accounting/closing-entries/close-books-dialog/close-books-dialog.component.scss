@@ -1,0 +1,80 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.close-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding-top: 8px;
+}
+
+.close-offices {
+  flex: 2 1 240px;
+}
+
+.close-date {
+  flex: 1 1 200px;
+}
+
+.close-comments {
+  width: 100%;
+}
+
+.close-effect {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  margin: 0 0 16px;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-text-1);
+  background-color: var(--ds-surface-alt);
+}
+
+.close-list {
+  overflow-y: auto;
+  max-height: 264px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.close-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  color: var(--ds-text-1);
+
+  & + & {
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.close-row-skipped {
+  color: var(--ds-text-2);
+}
+
+.close-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.close-state {
+  max-width: 60%;
+  color: var(--ds-text-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.close-done {
+  color: var(--ds-paid);
+}
+
+.close-failed {
+  color: var(--ds-alert);
+}
