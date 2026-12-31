@@ -209,4 +209,37 @@ describe('AddClientCollateralComponent', () => {
       expect(value('name')).toBe('Silver');
     });
   });
+
+  describe('when Submit is clicked twice', () => {
+    let created: Subject<any>;
+
+    const submitButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('button[color="primary"]');
+
+    beforeEach(() => {
+      created = new Subject<any>();
+      clientsService.createClientCollateral.mockReturnValue(created);
+      component.clientCollateralForm.patchValue({ collateralId: 1, quantity: 2 });
+      fixture.detectChanges();
+    });
+
+    it('adds the collateral once while the first request runs', () => {
+      submitButton().click();
+      submitButton().click();
+      fixture.detectChanges();
+
+      expect(clientsService.createClientCollateral).toHaveBeenCalledTimes(1);
+      expect(submitButton().disabled).toBe(true);
+    });
+
+    it('lets the officer send it again after the request failed', () => {
+      submitButton().click();
+      fixture.detectChanges();
+      created.error(new Error('API error'));
+      fixture.detectChanges();
+
+      expect(submitButton().disabled).toBe(false);
+      submitButton().click();
+      expect(clientsService.createClientCollateral).toHaveBeenCalledTimes(2);
+    });
+  });
 });
