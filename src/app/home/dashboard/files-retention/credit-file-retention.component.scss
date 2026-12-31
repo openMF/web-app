@@ -1,0 +1,159 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional grid tracks keep the dates inside the card. */
+
+/* A dark blue card in both themes, so its colours do not follow the surface tokens. */
+:host {
+  display: block;
+  container-type: inline-size;
+
+  --card: #0d2b5e;
+  --on-card: #fff;
+  --on-card-muted: #cfdcf0;
+  --on-card-line: rgb(255 255 255 / 24%);
+  --on-card-accent: #90caf9;
+}
+
+.retention {
+  padding: 24px;
+  border-radius: var(--ds-radius-lg);
+  background: var(--card);
+  color: var(--on-card);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px 32px;
+}
+
+h3 {
+  margin: 0;
+  color: var(--on-card-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+p {
+  margin: 0;
+}
+
+.headline {
+  margin: 4px 0 8px;
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+dt {
+  color: var(--on-card-muted);
+  font-size: 0.8125rem;
+}
+
+dd {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+
+.period {
+  margin-top: 24px;
+}
+
+.today {
+  width: max-content;
+  color: var(--on-card-accent);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Past the middle the label ends at the mark instead of starting there. */
+.today.late span {
+  display: block;
+  transform: translateX(-100%);
+}
+
+.bar {
+  position: relative;
+  height: 8px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background: var(--on-card-line);
+}
+
+.elapsed {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--on-card-accent);
+}
+
+.now {
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--on-card-accent);
+}
+
+.years {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  color: var(--on-card-muted);
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.protection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: var(--ds-radius);
+  background: rgb(255 255 255 / 10%);
+}
+
+.protection p {
+  flex: 1 1 280px;
+}
+
+.protection .mat-mdc-outlined-button:disabled {
+  height: auto;
+  min-height: 36px;
+  padding-block: 8px;
+
+  --mat-button-outlined-disabled-label-text-color: var(--on-card-muted);
+  --mat-button-outlined-disabled-outline-color: var(--on-card-line);
+}
+
+@container (width <= 760px) {
+  .retention {
+    padding: 16px;
+  }
+
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .years li:nth-child(even) {
+    visibility: hidden;
+  }
+}

@@ -1335,7 +1335,24 @@
       "title": "파일 색인",
       "unavailable": "이 서버에서는 파일 색인을 사용할 수 없습니다.",
       "unknown": "원본 시스템이 이 신청의 파일을 보고하지 않아 확인할 수 없습니다.",
-      "unknownDocument": "기타 문서"
+      "unknownDocument": "기타 문서",
+      "certification": {
+        "title": "NOM-151 인증서",
+        "CERTIFIED": "인증됨",
+        "MISSING": "인증서 없음"
+      },
+      "consultation": {
+        "category": "조회 목적",
+        "none": "신고 안 함",
+        "INTERNAL_AUDIT": "내부 감사",
+        "AUTHORIZED_PERSONNEL": "권한 있는 직원",
+        "reference": "요청 참조 번호",
+        "referenceRequired": "CNBV 요청의 참조 번호를 입력하세요.",
+        "reason": "사유",
+        "hint": "선택 사항입니다. 사용자 및 시간과 함께 조회 기록에 저장됩니다.",
+        "filter": "신고된 목적별로 조회 기록 필터링",
+        "latest": "Mifos X에서 이루어진 최근 조회입니다. 목적을 신고하지 않은 조회는 전체에만 표시됩니다."
+      }
     },
     "projection": {
       "guaranteed": "확보됨: {{outcome}}",
@@ -16588,5 +16605,128 @@
     "recalculates": "이 대출의 이자는 상환일에 따라 달라지므로 상환을 저장한 후에만 정확한 배분 내역을 알 수 있습니다.",
     "preview": "미리보기입니다. 정확한 배분은 상환을 저장할 때 계산됩니다.",
     "loadFailed": "할부 내역을 불러오지 못했습니다. 상환은 계속 입력할 수 있습니다."
+  },
+  "filesRetention": {
+    "title": "파일 및 보존",
+    "compliance": "규제 준수",
+    "description": "상환 완료된 대출을 포함한 지점의 모든 대출 파일입니다. 이 수치는 위의 대기 건수와 별개입니다.",
+    "forbidden": "대출 파일을 조회할 권한이 없습니다.",
+    "populationIncomplete": "현재 Twenty CRM이 모든 신청을 나열할 수 없어 Mifos X에 대출이 없는 파일이 누락될 수 있습니다.",
+    "fileCount": "파일: {{count}}",
+    "of": "/ {{total}}",
+    "notReported": "보고되지 않음",
+    "tiles": {
+      "completeness": "색인이 완전한 파일",
+      "certification": "NOM-151 인증서가 있는 문서",
+      "cnbv": "이행된 CNBV 요청",
+      "retention": "보존 중인 파일"
+    },
+    "missingDocuments": "누락 문서",
+    "filesWithoutIndex": "색인이 확인되지 않은 파일",
+    "certificationNote": "외부 ID나 완전한 색인은 문서가 인증되었음을 증명하지 않습니다.",
+    "cnbv": {
+      "pending": "대기 중",
+      "withoutDeadline": "기록된 기한 없음",
+      "logged": "CNBV를 위해 기록된 조회",
+      "forbidden": "감사 읽기 권한이 필요합니다.",
+      "unavailable": "CNBV 요청을 보고하는 출처가 없습니다.",
+      "note": "파일을 열었다고 해서 요청이 이행된 것은 아닙니다."
+    },
+    "extended": "연장된 기간",
+    "legalHoldUnknown": "법적 보존 조치 보고되지 않음",
+    "deadlines": "규제 기한",
+    "deadlinesNote": "기관이 아직 이 기한의 의무와 날짜를 정의하지 않았습니다.",
+    "toBeDefined": "정의 예정",
+    "dueDateToBeDefined": "기한 정의 예정",
+    "deadlineStatuses": {
+      "UPCOMING": "예정",
+      "DUE": "기한 도래",
+      "OVERDUE": "기한 경과",
+      "FULFILLED_ON_TIME": "기한 내 이행",
+      "FULFILLED_LATE": "지연 이행"
+    },
+    "due": "기한 {{date}}",
+    "fulfilledOn": "{{date}} 이행",
+    "withEvidence": "증빙 있음",
+    "withoutEvidence": "증빙 없음",
+    "retentionNote": "감사, 소송 또는 절차가 있으면 기간이 연장됩니다.",
+    "c0441": {
+      "title": "C-0441 · 법인",
+      "complete": "데이터가 완전한 대출",
+      "applicabilityUnknown": "해당 여부 미확인",
+      "dateUnknown": "대출 날짜 없음",
+      "submission": "해당 분기 제출 (R7)",
+      "onTime": "기한 내 제출",
+      "noneDue": "아직 기한이 도래한 제출 없음",
+      "next": "다음 제출 (R7)",
+      "show": "이 분기의 대출 보기",
+      "scope": "{{date}}부터 법인에 실행, 갱신 또는 구조조정된 상업 대출입니다. 데이터는 Mifos X의 고객 테이블에 보관됩니다.",
+      "submissionNote": "CNBV와 연합회 감독위원회에 대한 제출은 접수증으로만 증명됩니다. 내려받은 보고서는 증명이 되지 않습니다."
+    },
+    "quarter": "분기",
+    "applicable": "해당",
+    "complete": "완전",
+    "supervisoryCommittee": "감독위원회",
+    "dueDate": "기한",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "분기 진행 중",
+      "SUBMISSION_PENDING": "제출 대기",
+      "SUBMITTED_ON_TIME": "기한 내 제출됨",
+      "SUBMITTED_LATE": "지연 제출됨",
+      "EVIDENCE_UNAVAILABLE": "증빙 확인 불가"
+    },
+    "list": "대출 파일",
+    "search": "신청 ID, 고객 또는 대출 번호로 검색",
+    "filters": {
+      "creditStatus": "대출 상태"
+    },
+    "certificates": "NOM-151 인증서",
+    "reportingPeriod": "보고 분기",
+    "listError": "대출 파일을 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.",
+    "listStale": "대출 파일을 새로 고치지 못했습니다. 마지막으로 성공한 결과를 표시합니다.",
+    "empty": "이 필터와 일치하는 대출 파일이 없습니다.",
+    "pagination": "대출 파일 페이지",
+    "pageLimit": "목록은 처음 {{count}}개 파일까지 표시됩니다. 나머지는 필터로 찾으세요.",
+    "columns": {
+      "application": "신청 ID",
+      "credit": "Mifos X 대출",
+      "status": "신청 / 대출 상태"
+    },
+    "noApplicationId": "신청 ID 없음",
+    "noLoan": "아직 대출 없음",
+    "noOpportunity": "Twenty CRM에 없음",
+    "creditStatuses": {
+      "WON": "성사됨, 미지급",
+      "ACTIVE": "활성",
+      "SETTLED": "상환 완료",
+      "RESCHEDULED": "일정 변경됨",
+      "NOT_GRANTED": "승인되지 않음"
+    },
+    "creditFile": "대출 파일",
+    "back": "파일 및 보존으로 돌아가기",
+    "fileUnavailable": "이 파일이 존재하지 않거나, 조회 권한이 없거나, 현재 Twenty CRM에서 확인할 수 없습니다.",
+    "fileError": "대출 파일을 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.",
+    "fileStale": "대출 파일을 새로 고치지 못했습니다. 마지막으로 성공한 데이터를 표시합니다.",
+    "crmNotCurrent": "현재 Twenty CRM에서 이 파일의 데이터를 확인할 수 없습니다.",
+    "opportunity": "Twenty CRM 신청",
+    "certifiedCount": "인증된 문서: {{count}}",
+    "remaining": "남은 보존 기간: {{period}}",
+    "today": "오늘 · {{date}}",
+    "periodBar": "보존 기간 {{from}} ~ {{to}}",
+    "keepUntil": "{{date}}까지 보관",
+    "calculated": "의무 종료일을 기준으로 계산되었습니다. 기록된 이벤트가 아닙니다.",
+    "loanClosed": "대출 종료",
+    "timelinePartial": "일부 출처가 모든 이벤트를 반환하지 않았습니다.",
+    "protected": "보호된 기록입니다.",
+    "deletion": {
+      "RETENTION_ACTIVE": "파일이 보존 중이므로 Mifos X에서 문서를 삭제할 수 없습니다.",
+      "LEGAL_HOLD": "법적 보존 조치가 활성 상태입니다. 기간이 끝나도 해제될 때까지 문서를 삭제할 수 없습니다.",
+      "LEGAL_HOLD_UNKNOWN": "법적 보존 조치가 활성 상태인지 보고되지 않아 문서를 삭제할 수 없습니다.",
+      "RETENTION_UNKNOWN": "보존 기간을 확인할 수 없어 문서를 삭제할 수 없습니다.",
+      "OBLIGATIONS_NOT_TERMINATED": "대출에 아직 의무가 남아 있어 문서를 삭제할 수 없습니다.",
+      "blocked": "삭제 · 차단됨",
+      "blockedUntil": "삭제 · {{date}}까지 차단됨",
+      "readOnly": "이 패널은 읽기 전용입니다. 여기서는 아무것도 삭제되지 않으며 파일이 자동으로 삭제되지도 않습니다."
+    }
   }
 }

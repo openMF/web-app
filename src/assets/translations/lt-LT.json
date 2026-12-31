@@ -1335,7 +1335,24 @@
       "title": "Bylos rodyklė",
       "unavailable": "Bylos rodyklė šiame serveryje nepasiekiama.",
       "unknown": "Šaltinio sistemos nepateikia šios paraiškos bylos, todėl jos patikrinti negalima.",
-      "unknownDocument": "Kitas dokumentas"
+      "unknownDocument": "Kitas dokumentas",
+      "certification": {
+        "title": "NOM-151 sertifikatas",
+        "CERTIFIED": "Sertifikuota",
+        "MISSING": "Be sertifikato"
+      },
+      "consultation": {
+        "category": "Peržiūros tikslas",
+        "none": "Nenurodyta",
+        "INTERNAL_AUDIT": "Vidaus auditas",
+        "AUTHORIZED_PERSONNEL": "Įgalioti darbuotojai",
+        "reference": "Prašymo nuoroda",
+        "referenceRequired": "Įveskite CNBV prašymo nuorodą.",
+        "reason": "Priežastis",
+        "hint": "Neprivaloma. Įrašoma peržiūrų istorijoje su jūsų naudotoju ir laiku.",
+        "filter": "Filtruoti istoriją pagal nurodytą tikslą",
+        "latest": "Naujausios peržiūros per „Mifos X“. Peržiūros be nurodyto tikslo rodomos tik skiltyje „Visi“."
+      }
     },
     "projection": {
       "guaranteed": "Užtikrinta: {{outcome}}",
@@ -16588,5 +16605,128 @@
     "recalculates": "Šios paskolos palūkanos priklauso nuo mokėjimo datos, todėl tikslus paskirstymas žinomas tik įrašius mokėjimą.",
     "preview": "Tai peržiūra. Tikslus paskirstymas apskaičiuojamas įrašant mokėjimą.",
     "loadFailed": "Nepavyko įkelti įmokų. Mokėjimą vis tiek galite įvesti."
+  },
+  "filesRetention": {
+    "title": "Bylos ir saugojimas",
+    "compliance": "Reguliacinė atitiktis",
+    "description": "Visos jūsų filialų kreditų bylos, įskaitant grąžintus kreditus. Šie skaičiai atskirti nuo aukščiau rodomų laukiančių užduočių.",
+    "forbidden": "Neturite leidimo skaityti kreditų bylų.",
+    "populationIncomplete": "„Twenty CRM“ šiuo metu negali pateikti visų paraiškų, todėl gali trūkti bylų be kredito „Mifos X“.",
+    "fileCount": "Bylos: {{count}}",
+    "of": "iš {{total}}",
+    "notReported": "Nepranešta",
+    "tiles": {
+      "completeness": "Bylos su visa rodykle",
+      "certification": "Dokumentai su NOM-151 sertifikatu",
+      "cnbv": "Įvykdyti CNBV prašymai",
+      "retention": "Saugomos bylos"
+    },
+    "missingDocuments": "Trūkstami dokumentai",
+    "filesWithoutIndex": "Bylos be patikrintos rodyklės",
+    "certificationNote": "Išorinis ID ar visa rodyklė neįrodo, kad dokumentas sertifikuotas.",
+    "cnbv": {
+      "pending": "Laukiama",
+      "withoutDeadline": "Be užregistruoto termino",
+      "logged": "CNBV skirtos užregistruotos peržiūros",
+      "forbidden": "Reikia leidimo skaityti audito įrašus.",
+      "unavailable": "Nė vienas šaltinis nepateikia CNBV prašymų.",
+      "note": "Bylos atidarymas nereiškia, kad prašymas įvykdytas."
+    },
+    "extended": "Pratęstas terminas",
+    "legalHoldUnknown": "Apie teisinį sulaikymą nepranešta",
+    "deadlines": "Reguliaciniai terminai",
+    "deadlinesNote": "Įstaiga dar nenustatė šių terminų prievolės ir datos.",
+    "toBeDefined": "bus nustatyta",
+    "dueDateToBeDefined": "Terminas bus nustatytas",
+    "deadlineStatuses": {
+      "UPCOMING": "Artėjantis",
+      "DUE": "Suėjęs",
+      "OVERDUE": "Pavėluotas",
+      "FULFILLED_ON_TIME": "Įvykdyta laiku",
+      "FULFILLED_LATE": "Įvykdyta pavėluotai"
+    },
+    "due": "Terminas {{date}}",
+    "fulfilledOn": "Įvykdyta {{date}}",
+    "withEvidence": "Su įrodymu",
+    "withoutEvidence": "Be įrodymo",
+    "retentionNote": "Auditas, teisminis ginčas ar procedūra terminą pratęsia.",
+    "c0441": {
+      "title": "C-0441 · Juridiniai asmenys",
+      "complete": "Kreditai su visais duomenimis",
+      "applicabilityUnknown": "Taikymas nepatikrintas",
+      "dateUnknown": "Be kredito datos",
+      "submission": "Ketvirčio pateikimas (R7)",
+      "onTime": "Pateikimai laiku",
+      "noneDue": "Kol kas nėra suėjusių",
+      "next": "Kitas pateikimas (R7)",
+      "show": "Rodyti šio ketvirčio kreditus",
+      "scope": "Komerciniai kreditai juridiniams asmenims, suteikti, atnaujinti ar restruktūrizuoti nuo {{date}}. Duomenys lieka kliento lentelėje „Mifos X“.",
+      "submissionNote": "Pateikimą CNBV ir Federacijos priežiūros komitetui įrodo tik gavimo patvirtinimas. Atsisiųsta ataskaita to neįrodo."
+    },
+    "quarter": "Ketvirtis",
+    "applicable": "Taikoma",
+    "complete": "Pilna",
+    "supervisoryCommittee": "Priežiūros komitetas",
+    "dueDate": "Terminas",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Ketvirtis tęsiasi",
+      "SUBMISSION_PENDING": "Laukiama pateikimo",
+      "SUBMITTED_ON_TIME": "Pateikta laiku",
+      "SUBMITTED_LATE": "Pateikta pavėluotai",
+      "EVIDENCE_UNAVAILABLE": "Įrodymas neprieinamas"
+    },
+    "list": "Kreditų bylos",
+    "search": "Ieškoti pagal paraiškos ID, klientą ar kredito numerį",
+    "filters": {
+      "creditStatus": "Kredito būsena"
+    },
+    "certificates": "NOM-151 sertifikatai",
+    "reportingPeriod": "Ataskaitinis ketvirtis",
+    "listError": "Nepavyko įkelti kreditų bylų. Atnaujinkite ir bandykite dar kartą.",
+    "listStale": "Nepavyko atnaujinti kreditų bylų. Rodomi paskutiniai teisingi rezultatai.",
+    "empty": "Šių filtrų neatitinka nė viena kredito byla.",
+    "pagination": "Kreditų bylų puslapiai",
+    "pageLimit": "Sąrašas siekia pirmąsias {{count}} bylų. Kitas raskite naudodami filtrus.",
+    "columns": {
+      "application": "Paraiškos ID",
+      "credit": "„Mifos X“ kreditas",
+      "status": "Paraiškos ir kredito būsena"
+    },
+    "noApplicationId": "Nėra paraiškos ID",
+    "noLoan": "Kredito dar nėra",
+    "noOpportunity": "Nėra „Twenty CRM“",
+    "creditStatuses": {
+      "WON": "Laimėta, neišmokėta",
+      "ACTIVE": "Aktyvus",
+      "SETTLED": "Grąžintas",
+      "RESCHEDULED": "Pakeistas grafikas",
+      "NOT_GRANTED": "Nesuteiktas"
+    },
+    "creditFile": "Kredito byla",
+    "back": "Grįžti į „Bylos ir saugojimas“",
+    "fileUnavailable": "Šios bylos nėra, negalite jos skaityti arba „Twenty CRM“ šiuo metu negali jos patikrinti.",
+    "fileError": "Nepavyko įkelti kredito bylos. Atnaujinkite ir bandykite dar kartą.",
+    "fileStale": "Nepavyko atnaujinti kredito bylos. Rodomi paskutiniai teisingi duomenys.",
+    "crmNotCurrent": "„Twenty CRM“ šiuo metu negali patvirtinti šios bylos duomenų.",
+    "opportunity": "Paraiška „Twenty CRM“",
+    "certifiedCount": "Sertifikuoti dokumentai: {{count}}",
+    "remaining": "Likęs saugojimo laikas: {{period}}",
+    "today": "Šiandien · {{date}}",
+    "periodBar": "Saugojimo laikotarpis nuo {{from}} iki {{to}}",
+    "keepUntil": "Saugoti iki {{date}}",
+    "calculated": "Apskaičiuota nuo įsipareigojimų pabaigos. Tai nėra užregistruotas įvykis.",
+    "loanClosed": "Kreditas uždarytas",
+    "timelinePartial": "Kai kurie šaltiniai pateikė ne visus įvykius.",
+    "protected": "Apsaugotas įrašas.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Byla saugoma, todėl jos dokumentų negalima ištrinti iš „Mifos X“.",
+      "LEGAL_HOLD": "Galioja teisinis sulaikymas. Dokumentų negalima ištrinti, kol jis nepanaikintas, net pasibaigus terminui.",
+      "LEGAL_HOLD_UNKNOWN": "Nepranešta, ar galioja teisinis sulaikymas, todėl dokumentų negalima ištrinti.",
+      "RETENTION_UNKNOWN": "Saugojimo laikotarpio negalima patikrinti, todėl dokumentų negalima ištrinti.",
+      "OBLIGATIONS_NOT_TERMINATED": "Kreditas dar turi įsipareigojimų, todėl jo dokumentų negalima ištrinti.",
+      "blocked": "Ištrinti · užblokuota",
+      "blockedUntil": "Ištrinti · užblokuota iki {{date}}",
+      "readOnly": "Šis skydelis skirtas tik skaityti. Čia niekas netrinama ir jokia byla netrinama automatiškai."
+    }
   }
 }

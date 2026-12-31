@@ -1335,7 +1335,24 @@
       "title": "Indice del fascicolo",
       "unavailable": "L’indice del fascicolo non è disponibile su questo server.",
       "unknown": "I sistemi di origine non comunicano il fascicolo di questa richiesta, quindi non può essere verificato.",
-      "unknownDocument": "Altro documento"
+      "unknownDocument": "Altro documento",
+      "certification": {
+        "title": "Certificato NOM-151",
+        "CERTIFIED": "Certificato",
+        "MISSING": "Senza certificato"
+      },
+      "consultation": {
+        "category": "Scopo della consultazione",
+        "none": "Non dichiarato",
+        "INTERNAL_AUDIT": "Audit interno",
+        "AUTHORIZED_PERSONNEL": "Personale autorizzato",
+        "reference": "Riferimento della richiesta",
+        "referenceRequired": "Inserisci il riferimento della richiesta della CNBV.",
+        "reason": "Motivo",
+        "hint": "Facoltativo. Viene salvato nella cronologia delle consultazioni con il tuo utente e l’ora.",
+        "filter": "Filtra la cronologia per scopo dichiarato",
+        "latest": "Ultime consultazioni effettuate da Mifos X. Quelle senza scopo dichiarato compaiono solo in Tutte."
+      }
     },
     "projection": {
       "guaranteed": "Assicurato: {{outcome}}",
@@ -16588,5 +16605,128 @@
     "recalculates": "Gli interessi di questo prestito dipendono dalla data di pagamento, quindi la ripartizione esatta si conosce solo dopo il salvataggio del rimborso.",
     "preview": "Questa è un'anteprima. La ripartizione esatta viene calcolata al salvataggio del rimborso.",
     "loadFailed": "Impossibile caricare le rate. Puoi comunque inserire il rimborso."
+  },
+  "filesRetention": {
+    "title": "Fascicoli e conservazione",
+    "compliance": "Conformità normativa",
+    "description": "Tutti i fascicoli di credito delle tue filiali, compresi i crediti estinti. Queste cifre sono separate dalle attività in sospeso qui sopra.",
+    "forbidden": "Non hai l’autorizzazione per consultare i fascicoli di credito.",
+    "populationIncomplete": "Twenty CRM non può elencare tutte le richieste in questo momento, quindi possono mancare fascicoli senza credito in Mifos X.",
+    "fileCount": "Fascicoli: {{count}}",
+    "of": "di {{total}}",
+    "notReported": "Non comunicato",
+    "tiles": {
+      "completeness": "Fascicoli con indice completo",
+      "certification": "Documenti con certificato NOM-151",
+      "cnbv": "Richieste CNBV evase",
+      "retention": "Fascicoli in conservazione"
+    },
+    "missingDocuments": "Documenti mancanti",
+    "filesWithoutIndex": "Fascicoli senza indice verificato",
+    "certificationNote": "Un ID esterno o un indice completo non dimostra che un documento sia certificato.",
+    "cnbv": {
+      "pending": "In sospeso",
+      "withoutDeadline": "Senza scadenza registrata",
+      "logged": "Consultazioni registrate per la CNBV",
+      "forbidden": "Richiede l’autorizzazione a leggere gli audit.",
+      "unavailable": "Nessuna fonte comunica le richieste della CNBV.",
+      "note": "Aprire un fascicolo non significa che una richiesta sia stata evasa."
+    },
+    "extended": "Periodo prorogato",
+    "legalHoldUnknown": "Vincolo legale non comunicato",
+    "deadlines": "Scadenze normative",
+    "deadlinesNote": "L’istituzione non ha ancora definito l’obbligo e la data di queste scadenze.",
+    "toBeDefined": "da definire",
+    "dueDateToBeDefined": "Scadenza da definire",
+    "deadlineStatuses": {
+      "UPCOMING": "Prossima",
+      "DUE": "In scadenza",
+      "OVERDUE": "Scaduta",
+      "FULFILLED_ON_TIME": "Evasa nei termini",
+      "FULFILLED_LATE": "Evasa in ritardo"
+    },
+    "due": "Scade il {{date}}",
+    "fulfilledOn": "Evasa il {{date}}",
+    "withEvidence": "Con prova",
+    "withoutEvidence": "Senza prova",
+    "retentionNote": "Un audit, un contenzioso o un procedimento prorogano il periodo.",
+    "c0441": {
+      "title": "C-0441 · Persone giuridiche",
+      "complete": "Crediti con dati completi",
+      "applicabilityUnknown": "Applicabilità non verificata",
+      "dateUnknown": "Senza data del credito",
+      "submission": "Invio del trimestre (R7)",
+      "onTime": "Invii nei termini",
+      "noneDue": "Nessun invio ancora scaduto",
+      "next": "Prossimo invio (R7)",
+      "show": "Mostra i crediti di questo trimestre",
+      "scope": "Credito commerciale a persone giuridiche concesso, rinnovato o ristrutturato dal {{date}}. I dati restano nella tabella del cliente in Mifos X.",
+      "submissionNote": "Solo una ricevuta prova l’invio alla CNBV e al Comitato di vigilanza della Federazione. Un rapporto scaricato non lo prova."
+    },
+    "quarter": "Trimestre",
+    "applicable": "Applicabili",
+    "complete": "Completo",
+    "supervisoryCommittee": "Comitato di vigilanza",
+    "dueDate": "Scadenza",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Trimestre in corso",
+      "SUBMISSION_PENDING": "Invio in sospeso",
+      "SUBMITTED_ON_TIME": "Inviato nei termini",
+      "SUBMITTED_LATE": "Inviato in ritardo",
+      "EVIDENCE_UNAVAILABLE": "Prova non disponibile"
+    },
+    "list": "Fascicoli di credito",
+    "search": "Cerca per ID richiesta, cliente o numero di credito",
+    "filters": {
+      "creditStatus": "Stato del credito"
+    },
+    "certificates": "Certificati NOM-151",
+    "reportingPeriod": "Trimestre di riferimento",
+    "listError": "Impossibile caricare i fascicoli di credito. Aggiorna per riprovare.",
+    "listStale": "Aggiornamento dei fascicoli non riuscito. Vengono mostrati gli ultimi risultati validi.",
+    "empty": "Nessun fascicolo corrisponde a questi filtri.",
+    "pagination": "Pagine dei fascicoli di credito",
+    "pageLimit": "L’elenco arriva ai primi {{count}} fascicoli. Usa i filtri per trovare gli altri.",
+    "columns": {
+      "application": "ID richiesta",
+      "credit": "Credito Mifos X",
+      "status": "Stato della richiesta e del credito"
+    },
+    "noApplicationId": "Senza ID richiesta",
+    "noLoan": "Ancora nessun credito",
+    "noOpportunity": "Non presente in Twenty CRM",
+    "creditStatuses": {
+      "WON": "Vinto, non erogato",
+      "ACTIVE": "Attivo",
+      "SETTLED": "Estinto",
+      "RESCHEDULED": "Riprogrammato",
+      "NOT_GRANTED": "Non concesso"
+    },
+    "creditFile": "Fascicolo di credito",
+    "back": "Torna a Fascicoli e conservazione",
+    "fileUnavailable": "Questo fascicolo non esiste, non puoi consultarlo o Twenty CRM non può verificarlo in questo momento.",
+    "fileError": "Impossibile caricare il fascicolo di credito. Aggiorna per riprovare.",
+    "fileStale": "Aggiornamento del fascicolo non riuscito. Vengono mostrati gli ultimi dati validi.",
+    "crmNotCurrent": "Twenty CRM non può confermare i dati di questo fascicolo in questo momento.",
+    "opportunity": "Richiesta in Twenty CRM",
+    "certifiedCount": "Documenti certificati: {{count}}",
+    "remaining": "Conservazione residua: {{period}}",
+    "today": "Oggi · {{date}}",
+    "periodBar": "Periodo di conservazione dal {{from}} al {{to}}",
+    "keepUntil": "Conservare fino al {{date}}",
+    "calculated": "Calcolato dalla fine delle obbligazioni. Non è un evento registrato.",
+    "loanClosed": "Credito chiuso",
+    "timelinePartial": "Alcune fonti non hanno restituito tutti i loro eventi.",
+    "protected": "Registro protetto.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Il fascicolo è in conservazione, quindi i suoi documenti non possono essere eliminati da Mifos X.",
+      "LEGAL_HOLD": "È attivo un vincolo legale. I documenti non possono essere eliminati finché non viene rimosso, anche dopo la fine del periodo.",
+      "LEGAL_HOLD_UNKNOWN": "Non è comunicato se sia attivo un vincolo legale, quindi i documenti non possono essere eliminati.",
+      "RETENTION_UNKNOWN": "Il periodo di conservazione non può essere verificato, quindi i documenti non possono essere eliminati.",
+      "OBLIGATIONS_NOT_TERMINATED": "Il credito ha ancora obbligazioni, quindi i suoi documenti non possono essere eliminati.",
+      "blocked": "Elimina · bloccato",
+      "blockedUntil": "Elimina · bloccato fino al {{date}}",
+      "readOnly": "Questo pannello è di sola lettura. Qui non si elimina nulla e nessun fascicolo viene eliminato automaticamente."
+    }
   }
 }

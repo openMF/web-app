@@ -1,0 +1,149 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Shared by Files and Retention and by the page of one file. */
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--ds-text-1);
+
+  /* The file index card is shared with the origination board and reads its colours from these names. */
+  --origination-surface: var(--ds-surface);
+  --origination-ink: var(--ds-text-1);
+  --origination-primary: var(--ds-blue-700);
+  --origination-border: var(--ds-border);
+  --origination-muted: var(--ds-text-2);
+  --origination-success: var(--ds-paid);
+  --origination-pending: var(--ds-partial);
+  --origination-danger: var(--ds-alert);
+  --origination-neutral: var(--ds-text-2);
+  --mat-card-elevated-container-color: var(--ds-surface);
+
+  /* The primary colour of Material is too dark for text on the surfaces of the dark theme. */
+  --link-color: color-mix(in srgb, var(--ds-blue-700) 80%, var(--ds-text-1));
+}
+
+:host .mat-mdc-button.mat-primary {
+  --mat-button-text-label-text-color: var(--link-color);
+}
+
+:host .mat-mdc-outlined-button.mat-primary {
+  --mat-button-outlined-label-text-color: var(--link-color);
+}
+
+mat-card {
+  min-width: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-text-1);
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 16px 24px;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+h4 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+dl {
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+small,
+.muted {
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+}
+
+small {
+  display: block;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The status is always written out. The colour only repeats it. */
+.pill {
+  --status-color: var(--ds-text-2);
+
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--status-color) 14%, var(--ds-surface));
+  color: var(--ds-text-1);
+  font-size: 0.75rem;
+  line-height: 24px;
+}
+
+.co-status-completed {
+  --status-color: var(--ds-paid);
+}
+
+.co-status-current {
+  --status-color: var(--ds-blue-700);
+}
+
+.co-status-pending {
+  --status-color: var(--ds-partial);
+}
+
+.co-status-rejected {
+  --status-color: var(--ds-alert);
+}
+
+.notice {
+  margin: 8px 0;
+  padding: 8px 16px;
+  border-left: 4px solid var(--ds-blue-700);
+  border-radius: var(--ds-radius);
+  background: var(--ds-blue-50);
+}
+
+.notice.warning {
+  border-left-color: var(--ds-partial);
+  background: var(--ds-partial-bg);
+}
+
+.notice.error {
+  border-left-color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+}
+
+.inline-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

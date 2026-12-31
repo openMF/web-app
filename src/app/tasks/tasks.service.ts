@@ -418,6 +418,28 @@ export class TasksService {
     });
   }
 
+  /** Regulatory totals of the credit files. They are not part of the operational totals of the panel. */
+  getFinancialPanelRegulatorySummary(params: Record<string, string | number | null>): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/regulatory/summary', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  getFinancialPanelRegulatoryFiles(params: Record<string, string | number | null>): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/regulatory/files', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  /** The regulatory state of one file. It does not open the index, so nothing is written to the access history. */
+  getFinancialPanelRegulatoryFile(fileKey: string): Observable<unknown> {
+    return this.http.get(`/v2/financial-panel/regulatory/files/${encodeURIComponent(fileKey)}`, {
+      context: this.financialPanelContext()
+    });
+  }
+
   private financialPanelContext(): HttpContext {
     return this.errorContext(true).set(HANDLE_SESSION_EXPIRY, true).set(BYPASS_HTTP_CACHE, true);
   }

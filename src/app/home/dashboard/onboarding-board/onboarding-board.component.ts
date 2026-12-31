@@ -12,13 +12,17 @@ import {
   Component,
   DestroyRef,
   DoCheck,
+  EventEmitter,
   Input,
   OnInit,
+  Output,
+  ViewChild,
   inject
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
-import { MatExpansionModule } from '@angular/material/expansion';
+import { MatExpansionModule, MatExpansionPanel, MatExpansionPanelHeader } from '@angular/material/expansion';
+import { FilesRetentionComponent } from '../files-retention/files-retention.component';
 import { OperationsDashboardComponent } from '../operations-dashboard/operations-dashboard.component';
 import { OnboardingTasksComponent } from './onboarding-tasks/onboarding-tasks.component';
 import { MatIcon } from '@angular/material/icon';
@@ -56,6 +60,7 @@ import {
     MatProgressSpinner,
     MatTableModule,
     MatExpansionModule,
+    FilesRetentionComponent,
     OperationsDashboardComponent,
     OnboardingTasksComponent
   ],
@@ -77,6 +82,10 @@ export class OnboardingBoardComponent implements OnInit, DoCheck {
   pipelineOpened = false;
 
   @Input() offices: { id: number | string; name: string }[] = [];
+  @Input() filesOpen = false;
+  @Output() filesOpenChange = new EventEmitter<boolean>();
+  @ViewChild('files') private filesPanel?: MatExpansionPanel;
+  @ViewChild('filesHeader') private filesHeader?: MatExpansionPanelHeader;
   readonly search = this.formBuilder.nonNullable.control('');
   readonly office = this.formBuilder.nonNullable.control<number | string>('');
   readonly stages = ONBOARDING_STAGES;
@@ -232,6 +241,16 @@ export class OnboardingBoardComponent implements OnInit, DoCheck {
 
   get canReadPendingAccounts(): boolean {
     return this.hasPermission('READ_CLIENT') || this.hasPermission('READ_SAVINGSACCOUNT');
+  }
+
+  get canReadFiles(): boolean {
+    return this.hasPermission('READ_FINANCIAL_PANEL') && this.hasPermission('READ_LOAN');
+  }
+
+  openFiles(): void {
+    this.filesPanel?.open();
+    // The section is below the panel. The focus also scrolls to it.
+    this.filesHeader?.focus();
   }
 
   get taskScope(): string {

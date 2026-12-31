@@ -10109,7 +10109,24 @@
       "title": "Fayl indeksi",
       "unavailable": "Fayl indeksi bu serverdə mövcud deyil.",
       "unknown": "Mənbə sistemləri bu müraciətin faylını bildirmir, ona görə onu yoxlamaq mümkün deyil.",
-      "unknownDocument": "Digər sənəd"
+      "unknownDocument": "Digər sənəd",
+      "certification": {
+        "title": "NOM-151 sertifikatı",
+        "CERTIFIED": "Sertifikatlaşdırılıb",
+        "MISSING": "Sertifikatsız"
+      },
+      "consultation": {
+        "category": "Baxışın məqsədi",
+        "none": "Bildirilməyib",
+        "INTERNAL_AUDIT": "Daxili audit",
+        "AUTHORIZED_PERSONNEL": "Səlahiyyətli əməkdaşlar",
+        "reference": "Sorğunun istinadı",
+        "referenceRequired": "CNBV sorğusunun istinadını daxil edin.",
+        "reason": "Səbəb",
+        "hint": "İstəyə bağlıdır. İstifadəçiniz və vaxtla birlikdə baxış tarixçəsində saxlanılır.",
+        "filter": "Tarixçəni bildirilmiş məqsədə görə süz",
+        "latest": "Mifos X vasitəsilə edilən son baxışlar. Məqsədi bildirilməyənlər yalnız Hamısı altında görünür."
+      }
     },
     "projection": {
       "guaranteed": "Təmin olunub: {{outcome}}",
@@ -16576,5 +16593,128 @@
     "recalculates": "Bu kreditin faizi ödəniş tarixindən asılıdır, ona görə də dəqiq bölgü yalnız ödəniş saxlanıldıqdan sonra məlum olur.",
     "preview": "Bu, ilkin baxışdır. Dəqiq bölgü ödəniş saxlanılarkən hesablanır.",
     "loadFailed": "Hissələri yükləmək mümkün olmadı. Ödənişi yenə də daxil edə bilərsiniz."
+  },
+  "filesRetention": {
+    "title": "Fayllar və saxlanma",
+    "compliance": "Tənzimləyici uyğunluq",
+    "description": "Filiallarınızın bütün kredit faylları, bağlanmış kreditlər daxil olmaqla. Bu rəqəmlər yuxarıdakı gözləyən işlərdən ayrıdır.",
+    "forbidden": "Kredit fayllarına baxmaq icazəniz yoxdur.",
+    "populationIncomplete": "Twenty CRM hazırda bütün müraciətləri siyahıya ala bilmir, buna görə Mifos X-də krediti olmayan fayllar çatışmaya bilər.",
+    "fileCount": "Fayllar: {{count}}",
+    "of": "cəmi {{total}}",
+    "notReported": "Bildirilməyib",
+    "tiles": {
+      "completeness": "Tam indeksli fayllar",
+      "certification": "NOM-151 sertifikatlı sənədlər",
+      "cnbv": "İcra edilmiş CNBV sorğuları",
+      "retention": "Saxlanılan fayllar"
+    },
+    "missingDocuments": "Çatışmayan sənədlər",
+    "filesWithoutIndex": "Yoxlanılmış indeksi olmayan fayllar",
+    "certificationNote": "Xarici ID və ya tam indeks sənədin sertifikatlaşdırıldığını sübut etmir.",
+    "cnbv": {
+      "pending": "Gözləyir",
+      "withoutDeadline": "Qeydə alınmış son tarix yoxdur",
+      "logged": "CNBV üçün qeydə alınmış baxışlar",
+      "forbidden": "Audit qeydlərini oxumaq icazəsi tələb olunur.",
+      "unavailable": "Heç bir mənbə CNBV sorğularını bildirmir.",
+      "note": "Faylın açılması sorğunun icra edildiyi demək deyil."
+    },
+    "extended": "Uzadılmış müddət",
+    "legalHoldUnknown": "Hüquqi saxlama bildirilməyib",
+    "deadlines": "Tənzimləyici son tarixlər",
+    "deadlinesNote": "Qurum bu müddətlərin öhdəliyini və tarixini hələ müəyyən etməyib.",
+    "toBeDefined": "müəyyən ediləcək",
+    "dueDateToBeDefined": "Son tarix müəyyən ediləcək",
+    "deadlineStatuses": {
+      "UPCOMING": "Qarşıdan gəlir",
+      "DUE": "Vaxtı çatıb",
+      "OVERDUE": "Gecikib",
+      "FULFILLED_ON_TIME": "Vaxtında icra edilib",
+      "FULFILLED_LATE": "Gec icra edilib"
+    },
+    "due": "Son tarix: {{date}}",
+    "fulfilledOn": "İcra tarixi: {{date}}",
+    "withEvidence": "Sübut var",
+    "withoutEvidence": "Sübut yoxdur",
+    "retentionNote": "Audit, məhkəmə mübahisəsi və ya icraat müddəti uzadır.",
+    "c0441": {
+      "title": "C-0441 · Hüquqi şəxslər",
+      "complete": "Məlumatları tam olan kreditlər",
+      "applicabilityUnknown": "Tətbiq olunması yoxlanılmayıb",
+      "dateUnknown": "Kredit tarixi yoxdur",
+      "submission": "Rübün təqdimatı (R7)",
+      "onTime": "Vaxtında təqdimatlar",
+      "noneDue": "Hələ vaxtı çatan yoxdur",
+      "next": "Növbəti təqdimat (R7)",
+      "show": "Bu rübün kreditlərini göstər",
+      "scope": "{{date}} tarixindən hüquqi şəxslərə verilmiş, yenilənmiş və ya restrukturizasiya edilmiş kommersiya krediti. Məlumatlar Mifos X-də müştərinin cədvəlində qalır.",
+      "submissionNote": "CNBV-yə və Federasiyanın Nəzarət Komitəsinə təqdimatı yalnız qəbz sübut edir. Yüklənmiş hesabat sübut etmir."
+    },
+    "quarter": "Rüb",
+    "applicable": "Tətbiq olunur",
+    "complete": "Tam",
+    "supervisoryCommittee": "Nəzarət Komitəsi",
+    "dueDate": "Son tarix",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Rüb davam edir",
+      "SUBMISSION_PENDING": "Təqdimat gözləyir",
+      "SUBMITTED_ON_TIME": "Vaxtında təqdim edilib",
+      "SUBMITTED_LATE": "Gec təqdim edilib",
+      "EVIDENCE_UNAVAILABLE": "Sübut əlçatan deyil"
+    },
+    "list": "Kredit faylları",
+    "search": "Müraciət ID-si, müştəri və ya kredit nömrəsi üzrə axtar",
+    "filters": {
+      "creditStatus": "Kreditin statusu"
+    },
+    "certificates": "NOM-151 sertifikatları",
+    "reportingPeriod": "Hesabat rübü",
+    "listError": "Kredit faylları yüklənmədi. Yenidən cəhd üçün yeniləyin.",
+    "listStale": "Kredit fayllarını yeniləmək alınmadı. Son düzgün nəticələr göstərilir.",
+    "empty": "Bu filtrlərə uyğun kredit faylı yoxdur.",
+    "pagination": "Kredit fayllarının səhifələri",
+    "pageLimit": "Siyahı ilk {{count}} fayla qədər çatır. Digərlərini tapmaq üçün filtrlərdən istifadə edin.",
+    "columns": {
+      "application": "Müraciət ID-si",
+      "credit": "Mifos X krediti",
+      "status": "Müraciətin və kreditin statusu"
+    },
+    "noApplicationId": "Müraciət ID-si yoxdur",
+    "noLoan": "Hələ kredit yoxdur",
+    "noOpportunity": "Twenty CRM-də yoxdur",
+    "creditStatuses": {
+      "WON": "Qazanılıb, ödənilməyib",
+      "ACTIVE": "Aktiv",
+      "SETTLED": "Bağlanıb",
+      "RESCHEDULED": "Qrafiki dəyişdirilib",
+      "NOT_GRANTED": "Verilməyib"
+    },
+    "creditFile": "Kredit faylı",
+    "back": "Fayllar və saxlanma bölməsinə qayıt",
+    "fileUnavailable": "Bu fayl mövcud deyil, ona baxa bilməzsiniz və ya Twenty CRM onu hazırda yoxlaya bilmir.",
+    "fileError": "Kredit faylı yüklənmədi. Yenidən cəhd üçün yeniləyin.",
+    "fileStale": "Kredit faylını yeniləmək alınmadı. Son düzgün məlumatlar göstərilir.",
+    "crmNotCurrent": "Twenty CRM hazırda bu faylın məlumatlarını təsdiqləyə bilmir.",
+    "opportunity": "Twenty CRM-də müraciət",
+    "certifiedCount": "Sertifikatlaşdırılmış sənədlər: {{count}}",
+    "remaining": "Qalan saxlanma müddəti: {{period}}",
+    "today": "Bu gün · {{date}}",
+    "periodBar": "Saxlanma müddəti: {{from}} – {{to}}",
+    "keepUntil": "{{date}} tarixinə qədər saxla",
+    "calculated": "Öhdəliklərin bitmə tarixindən hesablanıb. Qeydə alınmış hadisə deyil.",
+    "loanClosed": "Kredit bağlanıb",
+    "timelinePartial": "Bəzi mənbələr bütün hadisələrini qaytarmadı.",
+    "protected": "Qorunan qeyd.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Fayl saxlanılır, buna görə sənədləri Mifos X-dən silinə bilməz.",
+      "LEGAL_HOLD": "Hüquqi saxlama aktivdir. Müddət bitsə belə, ləğv edilənə qədər sənədlər silinə bilməz.",
+      "LEGAL_HOLD_UNKNOWN": "Hüquqi saxlamanın aktiv olub-olmadığı bildirilməyib, buna görə sənədlər silinə bilməz.",
+      "RETENTION_UNKNOWN": "Saxlanma müddəti yoxlanıla bilmir, buna görə sənədlər silinə bilməz.",
+      "OBLIGATIONS_NOT_TERMINATED": "Kreditin hələ öhdəlikləri var, buna görə sənədləri silinə bilməz.",
+      "blocked": "Sil · bloklanıb",
+      "blockedUntil": "Sil · {{date}} tarixinə qədər bloklanıb",
+      "readOnly": "Bu panel yalnız oxumaq üçündür. Burada heç nə silinmir və heç bir fayl avtomatik silinmir."
+    }
   }
 }

@@ -1335,7 +1335,24 @@
       "title": "Index du dossier",
       "unavailable": "L’index du dossier n’est pas disponible sur ce serveur.",
       "unknown": "Les systèmes sources ne communiquent pas le dossier de cette demande, il ne peut donc pas être vérifié.",
-      "unknownDocument": "Autre document"
+      "unknownDocument": "Autre document",
+      "certification": {
+        "title": "Certificat NOM-151",
+        "CERTIFIED": "Certifié",
+        "MISSING": "Sans certificat"
+      },
+      "consultation": {
+        "category": "Motif de la consultation",
+        "none": "Non déclaré",
+        "INTERNAL_AUDIT": "Audit interne",
+        "AUTHORIZED_PERSONNEL": "Personnel autorisé",
+        "reference": "Référence de la demande",
+        "referenceRequired": "Saisissez la référence de la demande de la CNBV.",
+        "reason": "Raison",
+        "hint": "Facultatif. Enregistré dans l’historique des consultations avec votre utilisateur et l’heure.",
+        "filter": "Filtrer l’historique par motif déclaré",
+        "latest": "Dernières consultations faites depuis Mifos X. Celles sans motif déclaré n’apparaissent que sous Toutes."
+      }
     },
     "projection": {
       "guaranteed": "Acquis : {{outcome}}",
@@ -16588,5 +16605,128 @@
     "recalculates": "Les intérêts de ce prêt dépendent de la date de paiement. La répartition exacte n'est donc connue qu'après l'enregistrement du remboursement.",
     "preview": "Ceci est un aperçu. La répartition exacte est calculée lors de l'enregistrement du remboursement.",
     "loadFailed": "Les échéances n'ont pas pu être chargées. Vous pouvez tout de même saisir le remboursement."
+  },
+  "filesRetention": {
+    "title": "Dossiers et conservation",
+    "compliance": "Conformité réglementaire",
+    "description": "Tous les dossiers de crédit de vos agences, y compris les crédits soldés. Ces chiffres sont distincts des tâches en attente ci-dessus.",
+    "forbidden": "Vous n’êtes pas autorisé à consulter les dossiers de crédit.",
+    "populationIncomplete": "Twenty CRM ne peut pas lister toutes ses demandes pour le moment. Des dossiers sans crédit dans Mifos X peuvent donc manquer.",
+    "fileCount": "Dossiers : {{count}}",
+    "of": "sur {{total}}",
+    "notReported": "Non communiqué",
+    "tiles": {
+      "completeness": "Dossiers avec un index complet",
+      "certification": "Documents avec certificat NOM-151",
+      "cnbv": "Demandes de la CNBV satisfaites",
+      "retention": "Dossiers en conservation"
+    },
+    "missingDocuments": "Documents manquants",
+    "filesWithoutIndex": "Dossiers sans index vérifié",
+    "certificationNote": "Un ID externe ou un index complet ne prouve pas qu’un document est certifié.",
+    "cnbv": {
+      "pending": "En attente",
+      "withoutDeadline": "Sans échéance enregistrée",
+      "logged": "Consultations enregistrées pour la CNBV",
+      "forbidden": "Nécessite l’autorisation de lire les audits.",
+      "unavailable": "Aucune source ne communique les demandes de la CNBV.",
+      "note": "Ouvrir un dossier ne signifie pas qu’une demande a été satisfaite."
+    },
+    "extended": "Délai prolongé",
+    "legalHoldUnknown": "Conservation légale non communiquée",
+    "deadlines": "Échéances réglementaires",
+    "deadlinesNote": "L’institution n’a pas encore défini l’obligation ni la date de ces échéances.",
+    "toBeDefined": "à définir",
+    "dueDateToBeDefined": "Date d’échéance à définir",
+    "deadlineStatuses": {
+      "UPCOMING": "À venir",
+      "DUE": "À échéance",
+      "OVERDUE": "En retard",
+      "FULFILLED_ON_TIME": "Satisfaite dans les délais",
+      "FULFILLED_LATE": "Satisfaite en retard"
+    },
+    "due": "Échéance le {{date}}",
+    "fulfilledOn": "Satisfaite le {{date}}",
+    "withEvidence": "Avec justificatif",
+    "withoutEvidence": "Sans justificatif",
+    "retentionNote": "Un audit, un litige ou une procédure prolonge le délai.",
+    "c0441": {
+      "title": "C-0441 · Personnes morales",
+      "complete": "Crédits avec données complètes",
+      "applicabilityUnknown": "Applicabilité non vérifiée",
+      "dateUnknown": "Sans date de crédit",
+      "submission": "Envoi du trimestre (R7)",
+      "onTime": "Envois dans les délais",
+      "noneDue": "Aucun envoi échu pour l’instant",
+      "next": "Prochain envoi (R7)",
+      "show": "Afficher les crédits de ce trimestre",
+      "scope": "Crédit commercial aux personnes morales accordé, renouvelé ou restructuré à partir du {{date}}. Les données restent dans la table du client dans Mifos X.",
+      "submissionNote": "Seul un accusé de réception prouve l’envoi à la CNBV et au Comité de surveillance de la Fédération. Un rapport téléchargé ne le prouve pas."
+    },
+    "quarter": "Trimestre",
+    "applicable": "Applicables",
+    "complete": "Complet",
+    "supervisoryCommittee": "Comité de surveillance",
+    "dueDate": "Date d’échéance",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Trimestre en cours",
+      "SUBMISSION_PENDING": "Envoi en attente",
+      "SUBMITTED_ON_TIME": "Envoyé dans les délais",
+      "SUBMITTED_LATE": "Envoyé en retard",
+      "EVIDENCE_UNAVAILABLE": "Justificatif non disponible"
+    },
+    "list": "Dossiers de crédit",
+    "search": "Rechercher par ID de demande, client ou numéro de crédit",
+    "filters": {
+      "creditStatus": "Statut du crédit"
+    },
+    "certificates": "Certificats NOM-151",
+    "reportingPeriod": "Trimestre de déclaration",
+    "listError": "Les dossiers de crédit n’ont pas pu être chargés. Actualisez pour réessayer.",
+    "listStale": "L’actualisation des dossiers a échoué. Les derniers résultats valides sont affichés.",
+    "empty": "Aucun dossier ne correspond à ces filtres.",
+    "pagination": "Pages des dossiers de crédit",
+    "pageLimit": "La liste va jusqu’aux {{count}} premiers dossiers. Utilisez les filtres pour trouver les autres.",
+    "columns": {
+      "application": "ID de demande",
+      "credit": "Crédit Mifos X",
+      "status": "Statut de la demande et du crédit"
+    },
+    "noApplicationId": "Sans ID de demande",
+    "noLoan": "Pas encore de crédit",
+    "noOpportunity": "Absent de Twenty CRM",
+    "creditStatuses": {
+      "WON": "Gagné, non décaissé",
+      "ACTIVE": "Actif",
+      "SETTLED": "Soldé",
+      "RESCHEDULED": "Rééchelonné",
+      "NOT_GRANTED": "Non accordé"
+    },
+    "creditFile": "Dossier de crédit",
+    "back": "Retour à Dossiers et conservation",
+    "fileUnavailable": "Ce dossier n’existe pas, vous ne pouvez pas le consulter ou Twenty CRM ne peut pas le vérifier pour le moment.",
+    "fileError": "Le dossier de crédit n’a pas pu être chargé. Actualisez pour réessayer.",
+    "fileStale": "L’actualisation du dossier a échoué. Les dernières données valides sont affichées.",
+    "crmNotCurrent": "Twenty CRM ne peut pas confirmer les données de ce dossier pour le moment.",
+    "opportunity": "Demande dans Twenty CRM",
+    "certifiedCount": "Documents certifiés : {{count}}",
+    "remaining": "Conservation restante : {{period}}",
+    "today": "Aujourd’hui · {{date}}",
+    "periodBar": "Durée de conservation du {{from}} au {{to}}",
+    "keepUntil": "Conserver jusqu’au {{date}}",
+    "calculated": "Calculé à partir de la fin des obligations. Ce n’est pas un événement enregistré.",
+    "loanClosed": "Crédit clôturé",
+    "timelinePartial": "Certaines sources n’ont pas renvoyé tous leurs événements.",
+    "protected": "Enregistrement protégé.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Le dossier est en conservation. Ses documents ne peuvent pas être supprimés de Mifos X.",
+      "LEGAL_HOLD": "Une conservation légale est active. Les documents ne peuvent pas être supprimés avant sa levée, même après la fin du délai.",
+      "LEGAL_HOLD_UNKNOWN": "On ne sait pas si une conservation légale est active. Les documents ne peuvent donc pas être supprimés.",
+      "RETENTION_UNKNOWN": "La durée de conservation ne peut pas être vérifiée. Les documents ne peuvent donc pas être supprimés.",
+      "OBLIGATIONS_NOT_TERMINATED": "Le crédit a encore des obligations. Ses documents ne peuvent donc pas être supprimés.",
+      "blocked": "Supprimer · bloqué",
+      "blockedUntil": "Supprimer · bloqué jusqu’au {{date}}",
+      "readOnly": "Ce panneau est en lecture seule. Rien n’y est supprimé et aucun dossier n’est supprimé automatiquement."
+    }
   }
 }

@@ -18,6 +18,7 @@ import { Route } from '../core/route/route.service';
 import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { OriginationDashboardComponent } from './dashboard/origination-dashboard/origination-dashboard.component';
+import { CreditFileDetailComponent } from './dashboard/files-retention/credit-file-detail.component';
 import { ReportingDashboardComponent } from './reporting-dashboard/reporting-dashboard.component';
 import { CreditOriginationStatusComponent } from '../loans/loans-view/credit-origination-status/credit-origination-status.component';
 import {
@@ -82,6 +83,17 @@ const routes: Routes = [
       data: {
         title: 'creditOrigination.title',
         breadcrumb: 'creditOrigination.title',
+        permissions: [CREDIT_ORIGINATION_BOARD_PERMISSION]
+      }
+    },
+    {
+      // Read-only regulatory state of one credit file, opened from Files and Retention in the financial panel.
+      path: 'dashboard/files/:fileKey',
+      component: CreditFileDetailComponent,
+      canActivate: [creditOriginationStatusGuard],
+      data: {
+        title: 'filesRetention.creditFile',
+        breadcrumb: 'filesRetention.creditFile',
         permissions: [CREDIT_ORIGINATION_BOARD_PERMISSION]
       }
     },

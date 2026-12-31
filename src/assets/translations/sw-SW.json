@@ -1335,7 +1335,24 @@
       "title": "Faharasa ya faili",
       "unavailable": "Faharasa ya faili haipatikani kwenye seva hii.",
       "unknown": "Mifumo ya chanzo hairipoti faili ya ombi hili, kwa hivyo haiwezi kuthibitishwa.",
-      "unknownDocument": "Hati nyingine"
+      "unknownDocument": "Hati nyingine",
+      "certification": {
+        "title": "Cheti cha NOM-151",
+        "CERTIFIED": "Imethibitishwa kwa cheti",
+        "MISSING": "Bila cheti"
+      },
+      "consultation": {
+        "category": "Madhumuni ya kuangalia",
+        "none": "Hayajatangazwa",
+        "INTERNAL_AUDIT": "Ukaguzi wa ndani",
+        "AUTHORIZED_PERSONNEL": "Wafanyakazi walioidhinishwa",
+        "reference": "Marejeleo ya ombi",
+        "referenceRequired": "Weka marejeleo ya ombi la CNBV.",
+        "reason": "Sababu",
+        "hint": "Si lazima. Huhifadhiwa kwenye historia ya ufikiaji pamoja na mtumiaji wako na saa.",
+        "filter": "Chuja historia kwa madhumuni yaliyotangazwa",
+        "latest": "Uangalizi wa hivi karibuni uliofanywa kupitia Mifos X. Usiotangaza madhumuni huonekana chini ya Zote pekee."
+      }
     },
     "projection": {
       "guaranteed": "Imehakikishwa: {{outcome}}",
@@ -16588,5 +16605,128 @@
     "recalculates": "Riba ya mkopo huu inategemea tarehe ya malipo, kwa hiyo mgawanyo kamili hujulikana tu baada ya malipo kuhifadhiwa.",
     "preview": "Hili ni onyesho la awali. Mgawanyo kamili huhesabiwa malipo yanapohifadhiwa.",
     "loadFailed": "Awamu hazikuweza kupakiwa. Bado unaweza kuweka malipo."
+  },
+  "filesRetention": {
+    "title": "Faili na uhifadhi",
+    "compliance": "Uzingatiaji wa kanuni",
+    "description": "Kila faili ya mkopo ya matawi yako, ikiwemo mikopo iliyolipwa. Takwimu hizi ni tofauti na hesabu zinazosubiri hapo juu.",
+    "forbidden": "Huna ruhusa ya kusoma faili za mikopo.",
+    "populationIncomplete": "Twenty CRM haiwezi kuorodhesha maombi yote kwa sasa, hivyo faili zisizo na mkopo katika Mifos X zinaweza kukosekana.",
+    "fileCount": "Faili: {{count}}",
+    "of": "kati ya {{total}}",
+    "notReported": "Haijaripotiwa",
+    "tiles": {
+      "completeness": "Faili zenye faharasa kamili",
+      "certification": "Hati zenye cheti cha NOM-151",
+      "cnbv": "Maombi ya CNBV yaliyotimizwa",
+      "retention": "Faili zinazohifadhiwa"
+    },
+    "missingDocuments": "Hati zinazokosekana",
+    "filesWithoutIndex": "Faili zisizo na faharasa iliyothibitishwa",
+    "certificationNote": "Kitambulisho cha nje au faharasa kamili haithibitishi kuwa hati ina cheti.",
+    "cnbv": {
+      "pending": "Inasubiri",
+      "withoutDeadline": "Bila tarehe ya mwisho iliyorekodiwa",
+      "logged": "Uangalizi uliorekodiwa kwa ajili ya CNBV",
+      "forbidden": "Inahitaji ruhusa ya kusoma ukaguzi.",
+      "unavailable": "Hakuna chanzo kinachoripoti maombi ya CNBV.",
+      "note": "Kufungua faili hakumaanishi kuwa ombi limetimizwa."
+    },
+    "extended": "Muda ulioongezwa",
+    "legalHoldUnknown": "Zuio la kisheria halijaripotiwa",
+    "deadlines": "Tarehe za mwisho za kanuni",
+    "deadlinesNote": "Taasisi bado haijafafanua wajibu na tarehe za muda huu.",
+    "toBeDefined": "itafafanuliwa",
+    "dueDateToBeDefined": "Tarehe ya mwisho itafafanuliwa",
+    "deadlineStatuses": {
+      "UPCOMING": "Inakuja",
+      "DUE": "Imefika",
+      "OVERDUE": "Imechelewa",
+      "FULFILLED_ON_TIME": "Imetimizwa kwa wakati",
+      "FULFILLED_LATE": "Imetimizwa kwa kuchelewa"
+    },
+    "due": "Mwisho {{date}}",
+    "fulfilledOn": "Imetimizwa {{date}}",
+    "withEvidence": "Ina ushahidi",
+    "withoutEvidence": "Bila ushahidi",
+    "retentionNote": "Ukaguzi, kesi au mwenendo wa kisheria huongeza muda.",
+    "c0441": {
+      "title": "C-0441 · Mashirika ya kisheria",
+      "complete": "Mikopo yenye data kamili",
+      "applicabilityUnknown": "Uhusikaji haujathibitishwa",
+      "dateUnknown": "Bila tarehe ya mkopo",
+      "submission": "Uwasilishaji wa robo mwaka (R7)",
+      "onTime": "Uwasilishaji kwa wakati",
+      "noneDue": "Bado hakuna uliofika tarehe",
+      "next": "Uwasilishaji unaofuata (R7)",
+      "show": "Onyesha mikopo ya robo mwaka hii",
+      "scope": "Mikopo ya biashara kwa mashirika ya kisheria iliyotolewa, kuhuishwa au kupangwa upya kuanzia {{date}}. Data hubaki kwenye jedwali la mteja katika Mifos X.",
+      "submissionNote": "Ni risiti pekee inayothibitisha uwasilishaji kwa CNBV na kwa Kamati ya Usimamizi ya Shirikisho. Ripoti iliyopakuliwa haithibitishi."
+    },
+    "quarter": "Robo mwaka",
+    "applicable": "Inayohusika",
+    "complete": "Kamili",
+    "supervisoryCommittee": "Kamati ya Usimamizi",
+    "dueDate": "Tarehe ya mwisho",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Robo mwaka inaendelea",
+      "SUBMISSION_PENDING": "Uwasilishaji unasubiri",
+      "SUBMITTED_ON_TIME": "Imewasilishwa kwa wakati",
+      "SUBMITTED_LATE": "Imewasilishwa kwa kuchelewa",
+      "EVIDENCE_UNAVAILABLE": "Ushahidi haupatikani"
+    },
+    "list": "Faili za mikopo",
+    "search": "Tafuta kwa kitambulisho cha ombi, mteja au nambari ya mkopo",
+    "filters": {
+      "creditStatus": "Hali ya mkopo"
+    },
+    "certificates": "Vyeti vya NOM-151",
+    "reportingPeriod": "Robo mwaka ya ripoti",
+    "listError": "Faili za mikopo hazikuweza kupakiwa. Sasisha ili ujaribu tena.",
+    "listStale": "Kusasisha faili za mikopo kumeshindwa. Matokeo ya mwisho yaliyofaulu yanaonyeshwa.",
+    "empty": "Hakuna faili ya mkopo inayolingana na vichujio hivi.",
+    "pagination": "Kurasa za faili za mikopo",
+    "pageLimit": "Orodha inafikia faili {{count}} za kwanza. Tumia vichujio kupata nyingine.",
+    "columns": {
+      "application": "Kitambulisho cha ombi",
+      "credit": "Mkopo wa Mifos X",
+      "status": "Hali ya ombi na mkopo"
+    },
+    "noApplicationId": "Hakuna kitambulisho cha ombi",
+    "noLoan": "Bado hakuna mkopo",
+    "noOpportunity": "Haipo katika Twenty CRM",
+    "creditStatuses": {
+      "WON": "Umeshinda, haujatolewa",
+      "ACTIVE": "Hai",
+      "SETTLED": "Umelipwa",
+      "RESCHEDULED": "Umepangiwa ratiba mpya",
+      "NOT_GRANTED": "Haujatolewa"
+    },
+    "creditFile": "Faili ya mkopo",
+    "back": "Rudi kwenye Faili na uhifadhi",
+    "fileUnavailable": "Faili hii haipo, huwezi kuisoma, au Twenty CRM haiwezi kuithibitisha kwa sasa.",
+    "fileError": "Faili ya mkopo haikuweza kupakiwa. Sasisha ili ujaribu tena.",
+    "fileStale": "Kusasisha faili ya mkopo kumeshindwa. Data ya mwisho iliyofaulu inaonyeshwa.",
+    "crmNotCurrent": "Twenty CRM haiwezi kuthibitisha data ya faili hii kwa sasa.",
+    "opportunity": "Ombi katika Twenty CRM",
+    "certifiedCount": "Hati zenye cheti: {{count}}",
+    "remaining": "Muda wa uhifadhi uliobaki: {{period}}",
+    "today": "Leo · {{date}}",
+    "periodBar": "Muda wa uhifadhi kuanzia {{from}} hadi {{to}}",
+    "keepUntil": "Hifadhi hadi {{date}}",
+    "calculated": "Imehesabiwa kutoka mwisho wa majukumu. Si tukio lililorekodiwa.",
+    "loanClosed": "Mkopo umefungwa",
+    "timelinePartial": "Baadhi ya vyanzo havikurejesha matukio yote.",
+    "protected": "Rekodi iliyolindwa.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Faili inahifadhiwa, hivyo hati zake haziwezi kufutwa kutoka Mifos X.",
+      "LEGAL_HOLD": "Zuio la kisheria linatumika. Hati haziwezi kufutwa hadi liondolewe, hata baada ya muda kuisha.",
+      "LEGAL_HOLD_UNKNOWN": "Haijaripotiwa kama zuio la kisheria linatumika, hivyo hati haziwezi kufutwa.",
+      "RETENTION_UNKNOWN": "Muda wa uhifadhi hauwezi kuthibitishwa, hivyo hati haziwezi kufutwa.",
+      "OBLIGATIONS_NOT_TERMINATED": "Mkopo bado una majukumu, hivyo hati zake haziwezi kufutwa.",
+      "blocked": "Futa · imezuiwa",
+      "blockedUntil": "Futa · imezuiwa hadi {{date}}",
+      "readOnly": "Paneli hii ni ya kusoma tu. Hakuna kinachofutwa hapa na hakuna faili inayofutwa kiotomatiki."
+    }
   }
 }

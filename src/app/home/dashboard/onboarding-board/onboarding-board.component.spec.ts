@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { By } from '@angular/platform-browser';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { OnboardingTasksComponent } from './onboarding-tasks/onboarding-tasks.component';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,6 +17,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { SettingsService } from 'app/settings/settings.service';
 import { EnrollmentCase, EnrollmentCasesResponse, TasksService } from 'app/tasks/tasks.service';
 import { OperationsDashboardComponent } from '../operations-dashboard/operations-dashboard.component';
+import { FilesRetentionComponent } from '../files-retention/files-retention.component';
 import { OnboardingBoardComponent } from './onboarding-board.component';
 import { environment } from 'environments/environment';
 
@@ -32,6 +33,11 @@ class OperationsStubComponent {}
 
 @Component({ selector: 'mifosx-onboarding-tasks', standalone: true, template: '' })
 class OnboardingTasksStubComponent {}
+
+@Component({ selector: 'mifosx-files-retention', standalone: true, template: '' })
+class FilesRetentionStubComponent {
+  @Input() offices: unknown[] = [];
+}
 
 describe('OnboardingBoardComponent', () => {
   let fixture: ComponentFixture<OnboardingBoardComponent>;
@@ -65,10 +71,12 @@ describe('OnboardingBoardComponent', () => {
     })
       .overrideComponent(OnboardingBoardComponent, {
         remove: { imports: [
+            FilesRetentionComponent,
             OnboardingTasksComponent,
             OperationsDashboardComponent
           ] },
         add: { imports: [
+            FilesRetentionStubComponent,
             OnboardingTasksStubComponent,
             OperationsStubComponent
           ] }
@@ -526,5 +534,45 @@ describe('OnboardingBoardComponent', () => {
     create();
     fixture.destroy();
     expect(pending.observed).toBe(false);
+  });
+
+  describe('Files and Retention', () => {
+    const panel = () => fixture.nativeElement.querySelector('.files-retention-panel');
+    const section = () => fixture.debugElement.query(By.directive(FilesRetentionStubComponent));
+
+    it.each([
+      { allowed: ['READ_FINANCIAL_PANEL'] },
+      { allowed: ['READ_LOAN'] }
+    ])('needs the panel and loan permissions, not only $allowed', ({ allowed }) => {
+      permissions = allowed;
+      create(false);
+      expect(panel()).toBeNull();
+    });
+
+    it('reads the files only once it is opened, and starts again for another tenant', () => {
+      permissions = [
+        'READ_FINANCIAL_PANEL',
+        'READ_LOAN'
+      ];
+      create(false);
+      const opened = jest.fn();
+      component.filesOpenChange.subscribe(opened);
+      expect(section()).toBeNull();
+
+      component.openFiles();
+      fixture.detectChanges();
+      expect(opened).toHaveBeenLastCalledWith(true);
+      const before = section().componentInstance;
+      expect(before.offices).toHaveLength(2);
+
+      settings.tenantIdentifier = 'tenant-b';
+      fixture.detectChanges();
+      expect(section().componentInstance).not.toBe(before);
+
+      panel().querySelector('mat-expansion-panel-header').click();
+      fixture.detectChanges();
+      expect(section()).toBeNull();
+      expect(opened).toHaveBeenLastCalledWith(false);
+    });
   });
 });

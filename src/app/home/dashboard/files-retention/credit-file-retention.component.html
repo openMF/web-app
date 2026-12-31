@@ -1,0 +1,102 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="retention" aria-labelledby="credit-file-retention-title">
+  <div class="summary">
+    <div>
+      <h3 id="credit-file-retention-title">{{ 'creditOrigination.regulatory.retention.title' | translate }}</h3>
+      <p class="headline">
+        @if (retention().status === 'ACTIVE' && remaining()) {
+          {{ 'filesRetention.remaining' | translate: { period: remaining() } }}
+        } @else {
+          {{ badge().label | translate }}
+        }
+      </p>
+      @if (regulatoryReasonLabel(retention().reason); as reason) {
+        <p>{{ reason | translate }}</p>
+      }
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'creditOrigination.regulatory.retention.terminatedOn' | translate }}</dt>
+        <dd>
+          {{
+            retention().terminatedOn
+              ? (retention().terminatedOn | dateFormat)
+              : ('creditOrigination.fields.notRecorded' | translate)
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'creditOrigination.regulatory.retention.retainUntil' | translate }}</dt>
+        <dd>{{ retention().retainUntil ? (retention().retainUntil | dateFormat) : '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'creditOrigination.regulatory.retention.legalHold' | translate }}</dt>
+        <dd>
+          @if (retention().legalHold === null) {
+            {{ 'filesRetention.notReported' | translate }}
+          } @else {
+            {{ (retention().legalHold ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'creditOrigination.regulatory.retention.extension' | translate }}</dt>
+        <dd>
+          @if (retention().extended) {
+            {{
+              extensionReasonLabel(retention().extensionReason) || 'creditOrigination.fields.notRecorded' | translate
+            }}
+          } @else {
+            {{ (retention().extended === null ? 'filesRetention.notReported' : 'labels.buttons.No') | translate }}
+          }
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  @if (period(); as bar) {
+    <div class="period">
+      <p class="today" [style.margin-inline-start.%]="bar.progress" [class.late]="bar.progress > 50">
+        <span>{{ 'filesRetention.today' | translate: { date: (today() | dateFormat) } }}</span>
+      </p>
+      <div
+        class="bar"
+        role="img"
+        [attr.aria-label]="
+          'filesRetention.periodBar' | translate: { from: (bar.from | dateFormat), to: (bar.to | dateFormat) }
+        "
+      >
+        <span class="elapsed" [style.width.%]="bar.progress"></span>
+        <span class="now" [style.inset-inline-start.%]="bar.progress"></span>
+      </div>
+      <ol class="years" aria-hidden="true">
+        @for (year of bar.years; track year) {
+          <li>{{ year }}</li>
+        }
+      </ol>
+    </div>
+  }
+
+  <div class="protection">
+    <mat-icon aria-hidden="true">{{ blockLabel() ? 'verified_user' : 'info_outline' }}</mat-icon>
+    <p>
+      @if (blockLabel(); as block) {
+        <strong>{{ 'filesRetention.protected' | translate }}</strong>
+        {{ block | translate }}
+      } @else {
+        {{ 'filesRetention.deletion.readOnly' | translate }}
+      }
+    </p>
+    <button mat-stroked-button type="button" disabled>
+      <mat-icon aria-hidden="true">delete</mat-icon
+      >{{ deleteLabel() | translate: { date: (retention().retainUntil | dateFormat) } }}
+    </button>
+  </div>
+</section>

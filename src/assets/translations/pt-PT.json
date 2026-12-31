@@ -1335,7 +1335,24 @@
       "title": "Índice do processo",
       "unavailable": "O índice do processo não está disponível neste servidor.",
       "unknown": "Os sistemas de origem não comunicam o processo deste pedido, pelo que não pode ser verificado.",
-      "unknownDocument": "Outro documento"
+      "unknownDocument": "Outro documento",
+      "certification": {
+        "title": "Certificado NOM-151",
+        "CERTIFIED": "Certificado",
+        "MISSING": "Sem certificado"
+      },
+      "consultation": {
+        "category": "Finalidade da consulta",
+        "none": "Não declarada",
+        "INTERNAL_AUDIT": "Auditoria interna",
+        "AUTHORIZED_PERSONNEL": "Pessoal autorizado",
+        "reference": "Referência do pedido",
+        "referenceRequired": "Introduza a referência do pedido da CNBV.",
+        "reason": "Motivo",
+        "hint": "Opcional. Fica guardado no histórico de consultas com o seu utilizador e a hora.",
+        "filter": "Filtrar o histórico por finalidade declarada",
+        "latest": "Últimas consultas feitas no Mifos X. As que não declararam finalidade só aparecem em Todas."
+      }
     },
     "projection": {
       "guaranteed": "Assegurado: {{outcome}}",
@@ -16588,5 +16605,128 @@
     "recalculates": "Os juros deste empréstimo dependem da data de pagamento, pelo que a distribuição exata só é conhecida depois de guardar o reembolso.",
     "preview": "Esta é uma pré-visualização. A distribuição exata é calculada ao guardar o reembolso.",
     "loadFailed": "Não foi possível carregar as prestações. Ainda pode introduzir o reembolso."
+  },
+  "filesRetention": {
+    "title": "Processos e conservação",
+    "compliance": "Conformidade regulamentar",
+    "description": "Todos os processos de crédito das suas agências, incluindo créditos liquidados. Estes números são independentes das pendências acima.",
+    "forbidden": "Não tem permissão para consultar os processos de crédito.",
+    "populationIncomplete": "O Twenty CRM não consegue listar todos os pedidos neste momento, pelo que podem faltar processos sem crédito no Mifos X.",
+    "fileCount": "Processos: {{count}}",
+    "of": "de {{total}}",
+    "notReported": "Não comunicado",
+    "tiles": {
+      "completeness": "Processos com índice completo",
+      "certification": "Documentos com certificado NOM-151",
+      "cnbv": "Pedidos da CNBV atendidos",
+      "retention": "Processos em conservação"
+    },
+    "missingDocuments": "Documentos em falta",
+    "filesWithoutIndex": "Processos sem índice verificado",
+    "certificationNote": "Um ID externo ou um índice completo não prova que um documento esteja certificado.",
+    "cnbv": {
+      "pending": "Pendentes",
+      "withoutDeadline": "Sem prazo registado",
+      "logged": "Consultas registadas para a CNBV",
+      "forbidden": "Requer permissão para consultar auditorias.",
+      "unavailable": "Nenhuma fonte comunica os pedidos da CNBV.",
+      "note": "Abrir um processo não significa que um pedido tenha sido atendido."
+    },
+    "extended": "Prazo alargado",
+    "legalHoldUnknown": "Retenção legal não comunicada",
+    "deadlines": "Prazos regulamentares",
+    "deadlinesNote": "A instituição ainda não definiu a obrigação nem a data destes prazos.",
+    "toBeDefined": "por definir",
+    "dueDateToBeDefined": "Data-limite por definir",
+    "deadlineStatuses": {
+      "UPCOMING": "Próximo",
+      "DUE": "A vencer",
+      "OVERDUE": "Vencido",
+      "FULFILLED_ON_TIME": "Atendido no prazo",
+      "FULFILLED_LATE": "Atendido fora do prazo"
+    },
+    "due": "Vence em {{date}}",
+    "fulfilledOn": "Atendido em {{date}}",
+    "withEvidence": "Com prova",
+    "withoutEvidence": "Sem prova",
+    "retentionNote": "Uma auditoria, um litígio ou um procedimento alargam o prazo.",
+    "c0441": {
+      "title": "C-0441 · Pessoas coletivas",
+      "complete": "Créditos com dados completos",
+      "applicabilityUnknown": "Aplicabilidade não verificada",
+      "dateUnknown": "Sem data do crédito",
+      "submission": "Entrega do trimestre (R7)",
+      "onTime": "Entregas no prazo",
+      "noneDue": "Ainda sem entregas vencidas",
+      "next": "Próxima entrega (R7)",
+      "show": "Ver os créditos deste trimestre",
+      "scope": "Crédito comercial a pessoas coletivas concedido, renovado ou reestruturado a partir de {{date}}. Os dados permanecem na tabela do cliente no Mifos X.",
+      "submissionNote": "Só um comprovativo prova a entrega à CNBV e ao Comité de Supervisão da Federação. Um relatório descarregado não a prova."
+    },
+    "quarter": "Trimestre",
+    "applicable": "Aplicáveis",
+    "complete": "Completo",
+    "supervisoryCommittee": "Comité de Supervisão",
+    "dueDate": "Data-limite",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Trimestre em curso",
+      "SUBMISSION_PENDING": "Entrega pendente",
+      "SUBMITTED_ON_TIME": "Entregue no prazo",
+      "SUBMITTED_LATE": "Entregue fora do prazo",
+      "EVIDENCE_UNAVAILABLE": "Prova não disponível"
+    },
+    "list": "Processos de crédito",
+    "search": "Pesquisar por ID do pedido, cliente ou número de crédito",
+    "filters": {
+      "creditStatus": "Estado do crédito"
+    },
+    "certificates": "Certificados NOM-151",
+    "reportingPeriod": "Trimestre de reporte",
+    "listError": "Não foi possível carregar os processos de crédito. Atualize para tentar novamente.",
+    "listStale": "A atualização dos processos falhou. São apresentados os últimos resultados válidos.",
+    "empty": "Nenhum processo corresponde a estes filtros.",
+    "pagination": "Páginas de processos de crédito",
+    "pageLimit": "A lista vai até aos primeiros {{count}} processos. Use os filtros para encontrar os restantes.",
+    "columns": {
+      "application": "ID do pedido",
+      "credit": "Crédito Mifos X",
+      "status": "Estado do pedido e do crédito"
+    },
+    "noApplicationId": "Sem ID do pedido",
+    "noLoan": "Ainda sem crédito",
+    "noOpportunity": "Não está no Twenty CRM",
+    "creditStatuses": {
+      "WON": "Ganho, não desembolsado",
+      "ACTIVE": "Ativo",
+      "SETTLED": "Liquidado",
+      "RESCHEDULED": "Reescalonado",
+      "NOT_GRANTED": "Não concedido"
+    },
+    "creditFile": "Processo de crédito",
+    "back": "Voltar a Processos e conservação",
+    "fileUnavailable": "Este processo não existe, não o pode consultar ou o Twenty CRM não consegue verificá-lo neste momento.",
+    "fileError": "Não foi possível carregar o processo de crédito. Atualize para tentar novamente.",
+    "fileStale": "A atualização do processo falhou. São apresentados os últimos dados válidos.",
+    "crmNotCurrent": "O Twenty CRM não consegue confirmar os dados deste processo neste momento.",
+    "opportunity": "Pedido no Twenty CRM",
+    "certifiedCount": "Documentos certificados: {{count}}",
+    "remaining": "Conservação restante: {{period}}",
+    "today": "Hoje · {{date}}",
+    "periodBar": "Prazo de conservação de {{from}} a {{to}}",
+    "keepUntil": "Conservar até {{date}}",
+    "calculated": "Calculado a partir do fim das obrigações. Não é um evento registado.",
+    "loanClosed": "Crédito encerrado",
+    "timelinePartial": "Algumas fontes não devolveram todos os seus eventos.",
+    "protected": "Registo protegido.",
+    "deletion": {
+      "RETENTION_ACTIVE": "O processo está em conservação, pelo que os seus documentos não podem ser eliminados do Mifos X.",
+      "LEGAL_HOLD": "Há uma retenção legal ativa. Os documentos não podem ser eliminados até ser levantada, mesmo depois do fim do prazo.",
+      "LEGAL_HOLD_UNKNOWN": "Não é comunicado se há uma retenção legal ativa, pelo que os documentos não podem ser eliminados.",
+      "RETENTION_UNKNOWN": "Não é possível verificar o prazo de conservação, pelo que os documentos não podem ser eliminados.",
+      "OBLIGATIONS_NOT_TERMINATED": "O crédito ainda tem obrigações, pelo que os seus documentos não podem ser eliminados.",
+      "blocked": "Eliminar · bloqueado",
+      "blockedUntil": "Eliminar · bloqueado até {{date}}",
+      "readOnly": "Este painel é só de leitura. Nada é eliminado aqui e nenhum processo é eliminado automaticamente."
+    }
   }
 }

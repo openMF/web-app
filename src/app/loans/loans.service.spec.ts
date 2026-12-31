@@ -130,6 +130,23 @@ describe('LoansService - Working Capital transaction template', () => {
     }
   });
 
+  it('sends what the user declares about a consultation with it', () => {
+    service.getCreditOriginationFileIndex(87, { consultationReason: 'Review 1+1 & more' }).subscribe();
+    service
+      .getCreditProspectFileIndex('CRM-1', { consultationCategory: 'CNBV', requestReference: 'CNBV-REQ-118' })
+      .subscribe();
+    httpMock
+      .expectOne(
+        '/v2/credit-applications/87/origination-board/file-index?consultationReason=Review%201%2B1%20%26%20more'
+      )
+      .flush({});
+    httpMock
+      .expectOne(
+        '/v2/credit-applications/prospects/CRM-1/origination-board/file-index?consultationCategory=CNBV&requestReference=CNBV-REQ-118'
+      )
+      .flush({});
+  });
+
   it('omits unselected dashboard filters and sends the default paging', () => {
     service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');

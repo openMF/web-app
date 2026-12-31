@@ -10,7 +10,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { activities } from '../activities';
@@ -69,6 +69,8 @@ export class DashboardComponent implements OnInit {
   /** Selected tab. Analytics stays the landing view. */
   readonly selectedTab = signal<number>(this.tabs.dashboard);
   private tabBeforeTaskLink: number | null = null;
+  /** Files and Retention is open in the financial panel. */
+  readonly filesOpen = signal(false);
 
   constructor() {
     this.route.queryParamMap
@@ -88,6 +90,16 @@ export class DashboardComponent implements OnInit {
           this.tabBeforeTaskLink = null;
         }
       });
+    this.route.queryParamMap
+      .pipe(
+        map((params) => params.get('financialPanel') === 'files'),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((open) => {
+        this.filesOpen.set(open);
+        if (open) this.selectedTab.set(this.tabs.onboarding);
+      });
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { offices: any[]; products?: any[]; clientGroups?: any[] }) => {
@@ -102,16 +114,25 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Selects a tab. Leaving Onboarding Board clears the task link, so reopening the same link is a new navigation.
+   * Selects a tab. Leaving Onboarding Board clears its links, so reopening the same one is a new navigation.
    * @param {number} index Selected tab index.
    */
   selectTab(index: number): void {
     this.selectedTab.set(index);
-    if (index === this.tabs.onboarding || this.tabBeforeTaskLink === null) return;
+    if (index === this.tabs.onboarding || (this.tabBeforeTaskLink === null && !this.filesOpen())) return;
     this.tabBeforeTaskLink = null;
+    this.replaceParams({ operationsTask: null, ...(this.filesOpen() ? { financialPanel: null } : {}) });
+  }
+
+  /** Keeps Files and Retention in the address, so that the browser returns to it from one of its files. */
+  linkFiles(open: boolean): void {
+    if (open !== this.filesOpen()) this.replaceParams({ financialPanel: open ? 'files' : null });
+  }
+
+  private replaceParams(queryParams: Params): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { operationsTask: null },
+      queryParams,
       queryParamsHandling: 'merge',
       replaceUrl: true
     });

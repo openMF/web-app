@@ -20,6 +20,7 @@ import { TasksService } from 'app/tasks/tasks.service';
 import { DashboardComponent } from './dashboard.component';
 import { CommercialPanelComponent } from './commercial-panel/commercial-panel.component';
 import { DashboardEngineComponent } from 'app/analytics/dashboard-engine/dashboard-engine.component';
+import { FilesRetentionComponent } from './files-retention/files-retention.component';
 import { OnboardingBoardComponent } from './onboarding-board/onboarding-board.component';
 import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
 import { environment } from 'environments/environment';
@@ -38,6 +39,11 @@ class DashboardEngineStubComponent {
 
 @Component({ selector: 'mifosx-operations-dashboard', standalone: true, template: '' })
 class OperationsStubComponent {}
+
+@Component({ selector: 'mifosx-files-retention', standalone: true, template: '' })
+class FilesRetentionStubComponent {
+  @Input() offices: any[];
+}
 
 @Component({ selector: 'mifosx-commercial-panel', standalone: true, template: '' })
 class CommercialPanelStubComponent {
@@ -94,8 +100,14 @@ describe('DashboardComponent', () => {
           ] }
       })
       .overrideComponent(OnboardingBoardComponent, {
-        remove: { imports: [OperationsDashboardComponent] },
-        add: { imports: [OperationsStubComponent] }
+        remove: { imports: [
+            OperationsDashboardComponent,
+            FilesRetentionComponent
+          ] },
+        add: { imports: [
+            OperationsStubComponent,
+            FilesRetentionStubComponent
+          ] }
       })
       .compileComponents();
 
@@ -227,5 +239,45 @@ describe('DashboardComponent', () => {
 
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(fixture.nativeElement.querySelector('mifosx-analytics-dashboard')).toBeTruthy();
+  });
+
+  it('opens Files and Retention from its link, and drops the link with the tab', async () => {
+    await create(
+      [
+        'READ_FINANCIAL_PANEL',
+        'READ_LOAN'
+      ],
+      true
+    );
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockImplementation((_commands, extras) => {
+      queryParams.next(convertToParamMap({ financialPanel: extras?.queryParams?.['financialPanel'] ?? undefined }));
+      return Promise.resolve(true);
+    });
+    const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
+    const panel = () => fixture.nativeElement.querySelector('.files-retention-panel');
+
+    queryParams.next(convertToParamMap({ financialPanel: 'files' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(panel().classList).toContain('mat-expanded');
+    expect(fixture.nativeElement.querySelectorAll('mifosx-files-retention')).toHaveLength(1);
+    expect(navigate).not.toHaveBeenCalled();
+
+    await selectTab(2);
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { operationsTask: null, financialPanel: null }, replaceUrl: true })
+    );
+
+    await selectTab(1);
+    expect(panel().classList).not.toContain('mat-expanded');
+    panel().querySelector('mat-expansion-panel-header').click();
+    fixture.detectChanges();
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { financialPanel: 'files' } })
+    );
   });
 });

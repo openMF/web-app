@@ -1,0 +1,211 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container credit-file" [attr.aria-busy]="state() === 'loading'">
+  <a mat-button color="primary" class="back" routerLink="/dashboard" [queryParams]="{ financialPanel: 'files' }">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ 'filesRetention.back' | translate }}
+  </a>
+
+  @switch (state()) {
+    @case ('forbidden') {
+      <p class="notice" role="status">{{ 'filesRetention.forbidden' | translate }}</p>
+    }
+    @case ('unavailable') {
+      <p class="notice error" role="alert">{{ 'filesRetention.fileUnavailable' | translate }}</p>
+    }
+    @case ('error') {
+      <p class="notice error" role="alert">
+        {{ (file() ? 'filesRetention.fileStale' : 'filesRetention.fileError') | translate }}
+      </p>
+    }
+    @case ('loading') {
+      @if (!file()) {
+        <p class="inline-status" role="status">
+          <mat-spinner diameter="20"></mat-spinner>{{ 'operations.loading' | translate }}
+        </p>
+      }
+    }
+  }
+  @if (state() !== 'loading' && state() !== 'ready' && state() !== 'forbidden') {
+    <button mat-stroked-button color="primary" type="button" (click)="refresh()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'operations.refresh' | translate }}
+    </button>
+  }
+
+  @if (file(); as credit) {
+    @let status = fileBadge('creditStatus', credit.creditStatus);
+    @let retention = fileBadge('retentionStatus', credit.retention.status);
+    @let certification = fileBadge('certification', credit.certification.status);
+    <mat-card class="header-card">
+      <mat-card-content>
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">{{ 'filesRetention.creditFile' | translate }}</span>
+            <h1>{{ shownName(credit.customerName) || ('operations.missing' | translate) }}</h1>
+            <div class="pills">
+              <span class="pill" [class]="'co-status-' + status.status" data-status="credit">{{
+                status.label | translate
+              }}</span>
+              <span class="pill" [class]="'co-status-' + retention.status" data-status="retention">{{
+                retention.label | translate
+              }}</span>
+              @if (credit.retention.legalHold) {
+                <span class="pill co-status-pending" data-status="hold">{{
+                  'creditOrigination.regulatory.retention.legalHold' | translate
+                }}</span>
+              }
+            </div>
+          </div>
+          @if (customerFile(); as route) {
+            <a mat-flat-button color="primary" [routerLink]="route">
+              <mat-icon aria-hidden="true">lock</mat-icon>{{ 'operations.openFile' | translate }}
+            </a>
+          }
+        </div>
+        @if (credit.crmStatus && credit.crmStatus !== 'AVAILABLE') {
+          <p class="notice warning" role="status">{{ 'filesRetention.crmNotCurrent' | translate }}</p>
+        }
+        <dl class="facts">
+          <div>
+            <dt>{{ 'filesRetention.columns.application' | translate }}</dt>
+            <dd>
+              {{ credit.applicationId || ('filesRetention.noApplicationId' | translate) }}
+              @if (applicationTypeLabel(credit.applicationType); as type) {
+                <small>{{ type | translate }}</small>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditOrigination.application.idHash' | translate }}</dt>
+            <dd class="code">{{ credit.maskedIdHash || ('filesRetention.notReported' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'filesRetention.columns.credit' | translate }}</dt>
+            <dd>
+              {{ credit.loanAccountNo || ('filesRetention.noLoan' | translate) }}
+              @if (credit.loanStatus) {
+                <small>{{ loanStatusLabel(credit.loanStatus) | translate }}</small>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+            <dd>
+              {{ credit.productName || ('filesRetention.notReported' | translate) }}
+              @if (profileLabel(); as profile) {
+                <small>{{ profile | translate }}</small>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'filesRetention.opportunity' | translate }}</dt>
+            <dd>
+              {{
+                credit.opportunityStatus
+                  ? (sourceStatusLabel(credit.opportunityStatus) | translate)
+                  : ('filesRetention.noOpportunity' | translate)
+              }}
+              @if (credit.opportunityStatusOn) {
+                <small>{{ credit.opportunityStatusOn | datetimeFormat }}</small>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Branch' | translate }}</dt>
+            <dd>{{ credit.officeName || ('filesRetention.notReported' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'filesRetention.certificates' | translate }}</dt>
+            <dd>
+              <span class="pill" [class]="'co-status-' + certification.status">{{
+                certification.label | translate
+              }}</span>
+              @if (credit.certification.certified !== null) {
+                <small>{{
+                  'filesRetention.certifiedCount' | translate: { count: credit.certification.certified }
+                }}</small>
+              }
+            </dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mifosx-credit-file-retention [retention]="credit.retention" [today]="today()"></mifosx-credit-file-retention>
+
+    <div class="columns">
+      @if (indexTarget(); as target) {
+        <!-- An open index holds rows and an access history, so it never outlives its file or its user. -->
+        @for (shown of [view()]; track shown) {
+          <mifosx-credit-origination-file-index [board]="target" [declareConsultation]="true" />
+        }
+      }
+
+      <mat-card class="timeline-card">
+        <mat-card-content>
+          <h3>{{ 'operations.timeline' | translate }}</h3>
+          @switch (historyState()) {
+            @case ('forbidden') {
+              <p class="muted">{{ 'operations.historyForbidden' | translate }}</p>
+            }
+            @case ('unavailable') {
+              <p class="muted">{{ 'operations.historyUnavailable' | translate }}</p>
+            }
+            @case ('error') {
+              <p class="notice warning" role="status">
+                {{ (history() ? 'operations.historyStale' : 'operations.historyGap') | translate }}
+              </p>
+            }
+          }
+          @if (history(); as events) {
+            <ol class="timeline">
+              @if (credit.retention.retainUntil; as until) {
+                <li class="calculated">
+                  <strong>{{ 'filesRetention.keepUntil' | translate: { date: (until | dateFormat) } }}</strong>
+                  <small>{{ 'filesRetention.calculated' | translate }}</small>
+                </li>
+              }
+              @for (event of timeline(); track $index) {
+                <li [class.decision]="isHumanDecision(event)">
+                  <strong>{{ eventTitle(event) | translate }}</strong>
+                  @if (isHumanDecision(event)) {
+                    <span class="pill co-status-current">{{ 'operations.humanDecision' | translate }}</span>
+                  }
+                  @if (eventNote(event); as note) {
+                    <small>{{ note }}</small>
+                  }
+                  <small>
+                    {{ event.responsible || ('operations.actor.SYSTEM' | translate) }} ·
+                    @if (event.occurredOn) {
+                      {{
+                        event.timestampPrecision === 'DATE'
+                          ? (event.occurredOn.slice(0, 10) | dateFormat)
+                          : (event.occurredOn | datetimeFormat)
+                      }}
+                    } @else {
+                      {{ 'operations.noTimestamp' | translate }}
+                    }
+                  </small>
+                </li>
+              } @empty {
+                <li>{{ 'operations.noEvents' | translate }}</li>
+              }
+            </ol>
+            @if (!events.complete) {
+              <p class="muted note">{{ 'filesRetention.timelinePartial' | translate }}</p>
+            }
+          } @else if (historyState() === 'loading') {
+            <p class="inline-status" role="status">
+              <mat-spinner diameter="20"></mat-spinner>{{ 'operations.loading' | translate }}
+            </p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

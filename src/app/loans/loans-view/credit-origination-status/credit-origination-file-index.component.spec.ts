@@ -9,6 +9,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { describe, expect, it, jest } from '@jest/globals';
@@ -166,5 +167,128 @@ describe('CreditOriginationFileIndexComponent', () => {
     show(of(null), { fileIndexSummary: undefined });
     expect(text()).toContain('creditOrigination.fileIndex.unavailable');
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  describe('NOM-151 certificates and declared consultations', () => {
+    const certified = {
+      ...index,
+      entries: [
+        {
+          ...index.entries[0],
+          certification: { status: 'CERTIFIED', reference: 'nom-synthetic-1', certifiedOn: '2026-12-08T16:00:00Z' }
+        },
+        { ...index.entries[1], certification: { status: 'NOT_APPLICABLE', reason: 'SYSTEM_RECORD' } },
+        { document: 'SIGNED_CONTRACT', externalId: 'mf_1', status: 'INDEXED', certification: { status: 'UNKNOWN' } },
+        { document: 'TAX_CERTIFICATE', externalId: 'syn_1', status: 'INDEXED', certification: { status: 'MISSING' } },
+        { document: 'PROOF_OF_ADDRESS', status: 'MISSING' }
+      ],
+      accessLog: [
+        {
+          accessedAt: '2026-12-17T17:20:00Z',
+          user: 'synthetic.inspector',
+          role: 'CNBV reader',
+          resource: 'FILE_INDEX',
+          category: 'CNBV',
+          reason: 'Quarterly review',
+          requestReference: 'CNBV-REQ-118'
+        },
+        { accessedAt: '2026-12-16T15:05:00Z', user: 'cnbv.lookalike', role: 'CNBV', resource: 'FILE_INDEX' }
+      ]
+    };
+    const cells = () =>
+      Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('td.mat-column-certification')).map((cell) =>
+        cell.textContent!.replace(/\s+/g, ' ').trim()
+      );
+    const form = (): HTMLFormElement | null => fixture.nativeElement.querySelector('form.consultation');
+    const component = () => fixture.componentInstance as unknown as { consultation: FormGroup };
+    const openButton = () => fixture.nativeElement.querySelector('.open-index button') as HTMLButtonElement;
+
+    it('shows a certificate only as the server reports it, never from an external ID', () => {
+      show(of(certified));
+      toggle();
+      expect(cells()[0]).toContain('creditOrigination.fileIndex.certification.CERTIFIED');
+      expect(cells()[0]).toContain('nom-synthetic-1');
+      expect(cells().slice(1)).toEqual([
+        'creditOrigination.scoring.statuses.NOT_APPLICABLE',
+        'creditOrigination.guidance.notVerified',
+        'creditOrigination.fileIndex.certification.MISSING',
+        '—'
+      ]);
+    });
+
+    it('leaves the column and the declaration out for a board or a server without them', () => {
+      show();
+      expect(form()).toBeNull();
+      toggle();
+      expect(cells()).toEqual([]);
+      expect(fixture.nativeElement.querySelector('.categories')).toBeNull();
+    });
+
+    it('sends the declared purpose, and asks for the reference of a request of the CNBV', () => {
+      show(of(certified));
+      fixture.componentRef.setInput('declareConsultation', true);
+      fixture.detectChanges();
+      component().consultation.controls.consultationCategory.setValue('CNBV');
+      component().consultation.controls.requestReference.setValue('  ');
+      openButton().click();
+      fixture.detectChanges();
+      expect(loan).not.toHaveBeenCalled();
+      expect(form()!.textContent).toContain('creditOrigination.fileIndex.consultation.referenceRequired');
+
+      component().consultation.setValue({
+        consultationCategory: 'CNBV',
+        consultationReason: '',
+        requestReference: ' CNBV-REQ-118 '
+      });
+      openButton().click();
+      fixture.detectChanges();
+      expect(loan).toHaveBeenCalledWith(87, { consultationCategory: 'CNBV', requestReference: 'CNBV-REQ-118' });
+      expect(form()).toBeNull();
+
+      // Closing and opening again is another consultation, which starts without a purpose.
+      openButton().click();
+      fixture.detectChanges();
+      openButton().click();
+      expect(loan).toHaveBeenLastCalledWith(87, {});
+    });
+
+    it('filters by the declared category, never by a role or a user name', () => {
+      show(of(certified));
+      toggle();
+      const log = () => fixture.nativeElement.querySelector('.access-log').textContent;
+      expect(log()).toContain('CNBV-REQ-118');
+      expect(log()).toContain('Quarterly review');
+      expect(log()).toContain('cnbv.lookalike');
+      const chips: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.categories button'));
+      expect(chips).toHaveLength(4);
+      expect(chips[1].textContent).toContain('CNBV · 1');
+
+      chips[1].click();
+      fixture.detectChanges();
+      expect(log()).toContain('synthetic.inspector');
+      expect(log()).not.toContain('cnbv.lookalike');
+    });
+  });
+
+  it('keeps the declaration when no source could be consulted, because nothing was logged', () => {
+    show(of({ creditApplicationId: 87, status: 'UNKNOWN', entries: null, accessLog: null }));
+    fixture.componentRef.setInput('declareConsultation', true);
+    fixture.detectChanges();
+    const { consultation } = fixture.componentInstance as unknown as { consultation: FormGroup };
+    const declared = {
+      consultationCategory: 'CNBV',
+      consultationReason: 'Quarterly review',
+      requestReference: 'CNBV-REQ-118'
+    };
+    consultation.setValue(declared);
+    const button = () => fixture.nativeElement.querySelector('.open-index button') as HTMLButtonElement;
+    button().click();
+    fixture.detectChanges();
+    expect(consultation.value).toEqual(declared);
+    button().click();
+    fixture.detectChanges();
+    button().click();
+    expect(loan).toHaveBeenCalledTimes(2);
+    expect(loan).toHaveBeenLastCalledWith(87, declared);
   });
 });

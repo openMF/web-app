@@ -8,7 +8,20 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, defer, map, of, timeout } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  defer,
+  distinctUntilChanged,
+  filter,
+  fromEvent,
+  map,
+  merge,
+  of,
+  startWith,
+  tap,
+  timeout
+} from 'rxjs';
 import { TasksService } from 'app/tasks/tasks.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -28,9 +41,24 @@ import {
   readSummary,
   readTasksPage
 } from './operations-task.model';
+import {
+  RegulatoryFile,
+  RegulatoryFilesPage,
+  RegulatoryFilesQuery,
+  RegulatorySummary,
+  readRegulatoryFile,
+  readRegulatoryFiles,
+  readRegulatorySummary
+} from '../files-retention/regulatory-file.model';
 
 export type Failure = 'forbidden' | 'unavailable' | 'error' | 'tooLarge';
 export type Loaded<T> = { state: 'ready'; data: T } | { state: Failure };
+
+/** What the Files and Retention list shows, kept while one of its files is open. */
+export interface FilesView {
+  query: RegulatoryFilesQuery;
+  quarter: string;
+}
 
 export const REQUEST_TIMEOUT_MS = 30000;
 /** The panel's synchronization requirement: data is never older than one minute while it is visible. */
@@ -42,6 +70,7 @@ export class OperationsDataService {
   private readonly organization = inject(OrganizationService);
   private readonly auth = inject(AuthenticationService);
   private readonly settings = inject(SettingsService);
+  private savedFilesView: { identity: string; view: FilesView } | null = null;
 
   hasPermission(permission: string): boolean {
     const permissions = this.auth.getCredentials()?.permissions ?? [];
@@ -78,6 +107,28 @@ export class OperationsDataService {
           ] : null,
       this.identity()
     ]);
+  }
+  /** The scope now and after each change, also when another tab replaces the user, the tenant or the business date. */
+  scopeChanges(): Observable<string> {
+    return merge(
+      this.auth.isAuthenticated$,
+      fromEvent<StorageEvent>(window, 'storage').pipe(
+        filter((event) => [
+            'mifosXTenantIdentifier',
+            'mifosXServerURL',
+            'mifosXCredentials',
+            'mifosXServerDate'
+          ].includes(event.key ?? '')),
+        // Another tab changed the business date: refresh the cached date before scope() reads it.
+        tap((event) => {
+          if (event.key === 'mifosXServerDate' && event.newValue) this.settings.setBusinessDate(event.newValue);
+        })
+      )
+    ).pipe(
+      startWith(null),
+      map(() => this.scope()),
+      distinctUntilChanged()
+    );
   }
   staffId(): number | null {
     const staffId = this.auth.getCredentials()?.staffId;
@@ -156,6 +207,55 @@ export class OperationsDataService {
     );
   }
 
+  /** Regulatory state of the credit files. The backend also requires READ_LOAN and applies the office hierarchy. */
+  canReadFiles(): boolean {
+    return this.canRead() && this.hasPermission('READ_LOAN');
+  }
+
+  saveFilesView(view: FilesView, identity: string): void {
+    this.savedFilesView = { identity, view };
+  }
+
+  /** Never restores the search of another user or tenant. */
+  filesView(): FilesView | null {
+    return this.savedFilesView?.identity === this.identity() ? this.savedFilesView.view : null;
+  }
+
+  /** The business date as an ISO local date. */
+  today(): string {
+    const date = this.settings.businessDate;
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  regulatorySummary(query: { officeId: number | null; quarter: string }): Observable<Loaded<RegulatorySummary>> {
+    return this.read(
+      () => this.tasks.getFinancialPanelRegulatorySummary(query),
+      (response) => readRegulatorySummary(response, query)
+    );
+  }
+
+  regulatoryFiles(query: RegulatoryFilesQuery): Observable<Loaded<RegulatoryFilesPage>> {
+    return this.read(
+      () => this.tasks.getFinancialPanelRegulatoryFiles({ ...query, q: query.q.trim() }),
+      (response) => readRegulatoryFiles(response, query)
+    );
+  }
+
+  /** An Opportunity that already has a loan answers with the file of the loan. */
+  regulatoryFile(fileKey: string): Observable<Loaded<RegulatoryFile>> {
+    return this.read(
+      () => this.tasks.getFinancialPanelRegulatoryFile(fileKey),
+      (response) => {
+        const file = readRegulatoryFile(response);
+        return file && (file.fileKey === fileKey || `CRM-${file.applicationId}` === fileKey) ? file : null;
+      }
+    );
+  }
+
   /** Staff of the user's own office, for the responsible filter. The server checks the office hierarchy again. */
   staff(): Observable<{ id: number; name: string }[]> {
     const officeId = this.auth.getCredentials()?.officeId;
@@ -176,7 +276,9 @@ export class OperationsDataService {
   }
 
   /** The existing Mifos X customer or loan file, only when the user may open it. */
-  fileRoute(task: PanelTask): (string | number)[] | null {
+  fileRoute(
+    task: Pick<PanelTask, 'clientId' | 'loanId'> & Partial<Pick<PanelTask, 'section'>>
+  ): (string | number)[] | null {
     if (!task.clientId || !this.hasPermission('READ_CLIENT')) return null;
     if (task.section === 'PROSPECTS' || !task.loanId) return [
         '/clients',

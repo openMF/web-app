@@ -1,0 +1,241 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional grid tracks keep the cards inside the application shell. */
+.files-retention {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 0 16px;
+}
+
+.section-header,
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.scope {
+  align-items: center;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.section-header p {
+  margin: 0 0 4px;
+}
+
+.compliance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.tile {
+  padding: 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+}
+
+.tile.next {
+  border-color: var(--ds-blue-700);
+  background: var(--ds-blue-50);
+}
+
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  margin: 4px 0 8px;
+}
+
+.figure .value {
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.figure .share {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+.figure .date {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.value.unreported {
+  color: var(--ds-text-2);
+}
+
+.meter {
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ds-blue-700) 20%, var(--ds-surface));
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--ds-blue-700);
+}
+
+.tile dl div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 0.8125rem;
+}
+
+.tile dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadlines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadlines .undefined {
+  padding: 4px 12px;
+  border: 1px dashed var(--ds-text-2);
+  border-radius: 16px;
+  font-size: 0.8125rem;
+}
+
+.deadlines .deadline {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+}
+
+.deadline small {
+  flex-basis: 100%;
+}
+
+.rule {
+  display: flex;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.rule mat-icon {
+  flex: none;
+}
+
+.quarter {
+  width: 144px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0;
+}
+
+.filters .search {
+  grid-column: span 2;
+}
+
+.count {
+  margin-left: 4px;
+  color: var(--ds-text-2);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  min-width: 1080px;
+  background: transparent;
+}
+
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+  padding: 8px;
+  overflow-wrap: break-word;
+}
+
+.mat-mdc-row {
+  cursor: pointer;
+}
+
+.mat-mdc-row:hover {
+  background: var(--ds-blue-20);
+}
+
+.date-cell {
+  white-space: nowrap;
+}
+
+td a {
+  color: var(--link-color);
+  font-weight: 500;
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+}
+
+@container (width <= 1100px) {
+  .compliance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width <= 600px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters .search {
+    grid-column: auto;
+  }
+
+  mat-card-content {
+    padding: 16px;
+  }
+}

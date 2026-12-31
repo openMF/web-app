@@ -1,0 +1,507 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section
+  class="files-retention"
+  aria-labelledby="files-retention-title"
+  [attr.aria-busy]="summaryState() === 'loading' || listState() === 'loading'"
+>
+  <header class="section-header">
+    <div>
+      <h2 id="files-retention-title">{{ 'filesRetention.compliance' | translate }}</h2>
+      <p class="muted">{{ 'filesRetention.description' | translate }}</p>
+      @if (summary(); as data) {
+        <p class="muted updated">
+          {{ 'operations.updated' | translate: { time: (data.generatedAt | date: 'mediumTime') } }} ·
+          {{ 'operations.businessDate' | translate: { date: (data.businessDate | dateFormat) } }}
+        </p>
+      }
+    </div>
+    <div class="scope">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Branch' | translate }}</mat-label>
+        <mat-select [formControl]="office">
+          <mat-option [value]="null">{{ 'creditOrigination.dashboard.filters.allOffices' | translate }}</mat-option>
+          @for (branch of branches(); track branch.id) {
+            <mat-option [value]="+branch.id">{{ branch.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button mat-stroked-button color="primary" type="button" (click)="refresh()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'operations.refresh' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @switch (summaryState()) {
+    @case ('forbidden') {
+      <p class="notice" role="status">{{ 'filesRetention.forbidden' | translate }}</p>
+    }
+    @case ('unavailable') {
+      <p class="notice error" role="alert">{{ 'operations.serviceUnavailable' | translate }}</p>
+    }
+    @case ('error') {
+      <p class="notice error" role="alert">
+        {{ (summaryStale() ? 'operations.summaryStale' : 'operations.summaryError') | translate }}
+      </p>
+    }
+    @case ('loading') {
+      @if (!summary()) {
+        <p class="inline-status" role="status">
+          <mat-spinner diameter="20"></mat-spinner>{{ 'operations.loading' | translate }}
+        </p>
+      }
+    }
+  }
+
+  @if (summary(); as data) {
+    @if (!data.populationComplete) {
+      <p class="notice warning" role="status">{{ 'filesRetention.populationIncomplete' | translate }}</p>
+    }
+
+    <div class="compliance">
+      <mat-card class="files-card">
+        <mat-card-content>
+          <div class="card-header">
+            <h3>{{ 'filesRetention.title' | translate }}</h3>
+            <span class="pill">{{ 'filesRetention.fileCount' | translate: { count: (data.files | number) } }}</span>
+          </div>
+          <div class="tiles">
+            @for (tile of tiles(); track tile.id) {
+              <div class="tile" [attr.data-tile]="tile.id">
+                <h4>{{ tile.title | translate }}</h4>
+                <p class="figure">
+                  @if (tile.value === null) {
+                    <span class="value unreported">—</span>
+                    <span class="muted">{{ 'filesRetention.notReported' | translate }}</span>
+                  } @else {
+                    <span class="value">{{ tile.value | number }}</span>
+                    @if (tile.total !== null) {
+                      <span class="muted">{{ 'filesRetention.of' | translate: { total: (tile.total | number) } }}</span>
+                    }
+                    @if (tile.share !== null) {
+                      <span class="share">{{ tile.share }}%</span>
+                    }
+                  }
+                </p>
+                @if (tile.share !== null) {
+                  <span class="meter" aria-hidden="true"><span [style.width.%]="tile.share"></span></span>
+                }
+                <dl>
+                  @for (row of tile.rows; track row.label) {
+                    <div>
+                      <dt>{{ row.label | translate }}</dt>
+                      <dd>
+                        @if (row.value === null) {
+                          <span class="muted">{{ 'filesRetention.notReported' | translate }}</span>
+                        } @else {
+                          {{ row.value | number }}
+                        }
+                      </dd>
+                    </div>
+                  }
+                </dl>
+                @if (tile.note) {
+                  <p class="muted note">{{ tile.note | translate }}</p>
+                }
+              </div>
+            }
+          </div>
+
+          <h4 id="files-retention-deadlines">{{ 'filesRetention.deadlines' | translate }}</h4>
+          <ul class="deadlines" aria-labelledby="files-retention-deadlines">
+            @for (deadline of deadlines(); track deadline.code) {
+              @if (deadline.reason === 'NOT_DEFINED') {
+                <li class="undefined">{{ deadline.code }} · {{ deadline.badge.label | translate }}</li>
+              } @else {
+                <li class="deadline">
+                  <strong>{{ deadline.code }}</strong>
+                  <span class="pill" [class]="'co-status-' + deadline.badge.status">{{
+                    deadline.badge.label | translate
+                  }}</span>
+                  @if (deadline.description) {
+                    <span>{{ deadline.description }}</span>
+                  }
+                  @if (deadline.obligation) {
+                    <span>{{ deadline.obligation }}</span>
+                  }
+                  <small>
+                    @if (deadline.dueOn) {
+                      {{ 'filesRetention.due' | translate: { date: (deadline.dueOn | dateFormat) } }} ·
+                    }
+                    @if (deadline.responsibleRole) {
+                      {{ deadline.responsibleRole }} ·
+                    }
+                    @if (deadline.fulfilledOn) {
+                      {{ 'filesRetention.fulfilledOn' | translate: { date: (deadline.fulfilledOn | dateFormat) } }} ·
+                    }
+                    {{
+                      (deadline.evidenceAvailable ? 'filesRetention.withEvidence' : 'filesRetention.withoutEvidence')
+                        | translate
+                    }}
+                  </small>
+                </li>
+              }
+            }
+          </ul>
+          @if (undefinedDeadlines()) {
+            <p class="muted note">{{ 'filesRetention.deadlinesNote' | translate }}</p>
+          }
+
+          <p class="notice rule">
+            <mat-icon aria-hidden="true">lock</mat-icon>
+            <span
+              >{{ 'creditOrigination.regulatory.retention.rule' | translate: { years: 10 } }}
+              {{ 'filesRetention.retentionNote' | translate }}</span
+            >
+          </p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="c0441-card">
+        <mat-card-content>
+          <div class="card-header">
+            <h3>{{ 'filesRetention.c0441.title' | translate }}</h3>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="quarter">
+              <mat-label>{{ 'filesRetention.quarter' | translate }}</mat-label>
+              <mat-select [formControl]="quarter">
+                @for (option of quarters(); track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          @if (c0441(); as report) {
+            @let submission = submissionBadge(report.submission.status);
+            <div class="tiles">
+              <div class="tile" data-tile="c0441">
+                <h4>{{ 'filesRetention.c0441.complete' | translate }}</h4>
+                <p class="figure">
+                  @if (report.complete === null) {
+                    <span class="value unreported">—</span>
+                    <span class="muted">{{ 'filesRetention.notReported' | translate }}</span>
+                  } @else {
+                    <span class="value">{{ report.complete | number }}</span>
+                    <span class="muted">{{
+                      'filesRetention.of' | translate: { total: (report.applicable | number) }
+                    }}</span>
+                  }
+                </p>
+                <dl>
+                  <div>
+                    <dt>{{ 'filesRetention.applicable' | translate }}</dt>
+                    <dd>{{ report.applicable | number }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'creditOrigination.regulatory.incomplete' | translate }}</dt>
+                    <dd>{{ report.incomplete === null ? '—' : (report.incomplete | number) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'creditOrigination.guidance.notVerified' | translate }}</dt>
+                    <dd>{{ report.dataUnknown | number }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'filesRetention.c0441.applicabilityUnknown' | translate }}</dt>
+                    <dd>{{ report.applicabilityUnknown | number }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'filesRetention.c0441.dateUnknown' | translate }}</dt>
+                    <dd>{{ report.eventDateUnknown | number }}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="tile" data-tile="submission">
+                <h4>{{ 'filesRetention.c0441.submission' | translate }}</h4>
+                <p class="figure">
+                  <span class="pill" [class]="'co-status-' + submission.status">{{
+                    submission.label | translate
+                  }}</span>
+                </p>
+                <dl>
+                  <div>
+                    <dt>{{ 'filesRetention.dueDate' | translate }}</dt>
+                    <dd>{{ report.submission.dueOn | dateFormat }}</dd>
+                  </div>
+                  @for (item of report.submission.recipients; track item.recipient) {
+                    <div>
+                      <dt>{{ recipientLabel(item.recipient) | translate }}</dt>
+                      <dd>
+                        {{
+                          item.submittedOn
+                            ? (item.submittedOn | dateFormat)
+                            : ('filesRetention.withoutEvidence' | translate)
+                        }}
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+              <div class="tile" data-tile="submissions">
+                <h4>{{ 'filesRetention.c0441.onTime' | translate }}</h4>
+                <p class="figure">
+                  @if (report.submissions.dueQuarters === 0) {
+                    <span class="value unreported">—</span>
+                    <span class="muted">{{ 'filesRetention.c0441.noneDue' | translate }}</span>
+                  } @else if (report.submissions.dueQuarters === null || report.submissions.onTime === null) {
+                    <span class="value unreported">—</span>
+                    <span class="muted">{{ 'filesRetention.notReported' | translate }}</span>
+                  } @else {
+                    <span class="value">{{ report.submissions.onTime | number }}</span>
+                    <span class="muted">{{
+                      'filesRetention.of' | translate: { total: (report.submissions.dueQuarters | number) }
+                    }}</span>
+                  }
+                </p>
+              </div>
+              <div class="tile next" data-tile="next">
+                <h4>{{ 'filesRetention.c0441.next' | translate }}</h4>
+                <p class="figure">
+                  <span class="date">{{ report.submissions.nextDueOn | dateFormat }}</span>
+                  <span class="muted">{{ report.submissions.nextQuarter }}</span>
+                </p>
+              </div>
+            </div>
+            <button mat-stroked-button color="primary" type="button" (click)="showQuarter()">
+              <mat-icon aria-hidden="true">filter_list</mat-icon>{{ 'filesRetention.c0441.show' | translate }}
+            </button>
+            <p class="muted note">
+              {{ 'filesRetention.c0441.scope' | translate: { date: (report.effectiveFrom | dateFormat) } }}
+            </p>
+            <p class="muted note">{{ 'filesRetention.c0441.submissionNote' | translate }}</p>
+          } @else if (summaryState() === 'loading') {
+            <p class="inline-status" role="status">
+              <mat-spinner diameter="20"></mat-spinner>{{ 'operations.loading' | translate }}
+            </p>
+          } @else {
+            <p class="notice error" role="alert">{{ 'operations.summaryError' | translate }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+
+  <mat-card class="list-card">
+    <mat-card-content>
+      <div class="card-header">
+        <h3 id="files-retention-list">{{ 'filesRetention.list' | translate }}</h3>
+        @if (page(); as current) {
+          <span class="muted" role="status">{{
+            'filesRetention.fileCount' | translate: { count: (current.total | number) }
+          }}</span>
+        }
+      </div>
+
+      <form
+        class="filters"
+        role="search"
+        [formGroup]="filters"
+        [attr.aria-label]="'labels.inputs.Filters' | translate"
+        (submit)="$event.preventDefault()"
+      >
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+          <mat-label>{{ 'filesRetention.search' | translate }}</mat-label>
+          <input matInput formControlName="q" maxlength="100" />
+          <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+        </mat-form-field>
+        @for (name of filterNames; track name) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ filterLabels[name] | translate }}</mat-label>
+            <mat-select [formControlName]="name" [attr.data-filter]="name">
+              <mat-option value="">{{ 'operations.all' | translate }}</mat-option>
+              @for (option of filterOptions[name]; track option.code) {
+                @let count = facetCount(name, option.code);
+                <mat-option [value]="option.code"
+                  >{{ option.label | translate }}
+                  @if (count !== null) {
+                    <span class="count">{{ count | number }}</span>
+                  }
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'filesRetention.reportingPeriod' | translate }}</mat-label>
+          <mat-select formControlName="quarter" data-filter="quarter">
+            <mat-option value="">{{ 'operations.all' | translate }}</mat-option>
+            @for (option of quarters(); track option) {
+              <mat-option [value]="option">{{ option }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-button color="primary" type="button" (click)="clearFilters()">
+          {{ 'labels.buttons.Clear filters' | translate }}
+        </button>
+      </form>
+
+      @switch (listState()) {
+        @case ('loading') {
+          <p class="inline-status" role="status">
+            <mat-spinner diameter="20"></mat-spinner>{{ 'operations.loading' | translate }}
+          </p>
+        }
+        @case ('forbidden') {
+          <p class="notice" role="status">{{ 'filesRetention.forbidden' | translate }}</p>
+        }
+        @case ('unavailable') {
+          @if (summaryState() !== 'unavailable') {
+            <p class="notice error" role="alert">{{ 'filesRetention.listError' | translate }}</p>
+          }
+        }
+        @case ('error') {
+          <p class="notice error" role="alert">
+            {{ (listStale() ? 'filesRetention.listStale' : 'filesRetention.listError') | translate }}
+          </p>
+        }
+      }
+
+      @if (page(); as current) {
+        @if (!current.populationComplete && summary()?.populationComplete !== false) {
+          <p class="notice warning" role="status">{{ 'filesRetention.populationIncomplete' | translate }}</p>
+        }
+        <div class="table-scroll">
+          <table
+            mat-table
+            matSort
+            matSortDisableClear
+            [matSortActive]="orderBy()"
+            [matSortDirection]="sortOrder() === 'ASC' ? 'asc' : 'desc'"
+            (matSortChange)="changeSort($event)"
+            [dataSource]="current.items"
+            aria-labelledby="files-retention-list"
+          >
+            <ng-container matColumnDef="applicationId">
+              <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                {{ 'filesRetention.columns.application' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let file">
+                <a [routerLink]="['/dashboard/files', file.fileKey]" (click)="$event.stopPropagation()">{{
+                  file.applicationId || ('filesRetention.noApplicationId' | translate)
+                }}</a>
+                <small>{{ shownName(file.customerName) || ('operations.missing' | translate) }}</small>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="credit">
+              <th mat-header-cell *matHeaderCellDef>{{ 'filesRetention.columns.credit' | translate }}</th>
+              <td mat-cell *matCellDef="let file">
+                {{ file.loanAccountNo || ('filesRetention.noLoan' | translate) }}
+                <small>{{ file.productName }}</small>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="creditEvent">
+              <th mat-header-cell *matHeaderCellDef>
+                {{ 'creditOrigination.regulatory.c0441.title' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let file">
+                @if (file.creditEvent; as event) {
+                  @let badge = fileBadge('c0441', event.status);
+                  <span class="pill" [class]="'co-status-' + badge.status">{{ badge.label | translate }}</span>
+                  <small>
+                    {{ applicationTypeLabel(event.type) || 'creditOrigination.guidance.notVerified' | translate }}
+                    @if (event.occurredOn) {
+                      · {{ event.occurredOn | dateFormat }}
+                    }
+                  </small>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="branch">
+              <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Branch' | translate }}</th>
+              <td mat-cell *matCellDef="let file">{{ file.officeName || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>{{ 'filesRetention.columns.status' | translate }}</th>
+              <td mat-cell *matCellDef="let file">
+                {{
+                  file.opportunityStatus
+                    ? (sourceStatusLabel(file.opportunityStatus) | translate)
+                    : ('filesRetention.noOpportunity' | translate)
+                }}
+                @if (file.loanStatus) {
+                  <small>{{ loanStatusLabel(file.loanStatus) | translate }}</small>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="index">
+              <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.fileIndex.title' | translate }}</th>
+              <td mat-cell *matCellDef="let file">
+                @let badge = fileBadge('completeness', file.fileIndex.status);
+                <span class="pill" [class]="'co-status-' + badge.status">{{ badge.label | translate }}</span>
+                @if (file.fileIndex.missingCount) {
+                  <small>{{
+                    'creditOrigination.fileIndex.missing' | translate: { count: file.fileIndex.missingCount }
+                  }}</small>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="certification">
+              <th mat-header-cell *matHeaderCellDef>{{ 'filesRetention.certificates' | translate }}</th>
+              <td mat-cell *matCellDef="let file">
+                @let badge = fileBadge('certification', file.certification.status);
+                <span class="pill" [class]="'co-status-' + badge.status">{{ badge.label | translate }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="terminatedOn">
+              <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                {{ 'creditOrigination.regulatory.retention.terminatedOn' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let file" class="date-cell">
+                {{ file.retention.terminatedOn ? (file.retention.terminatedOn | dateFormat) : '—' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="retainUntil">
+              <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                {{ 'creditOrigination.regulatory.retention.retainUntil' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let file" class="date-cell">
+                {{ file.retention.retainUntil ? (file.retention.retainUntil | dateFormat) : '—' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="retention">
+              <th mat-header-cell *matHeaderCellDef>
+                {{ 'creditOrigination.regulatory.retention.title' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let file">
+                @let badge = fileBadge('retentionStatus', file.retention.status);
+                <span class="pill" [class]="'co-status-' + badge.status">{{ badge.label | translate }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="legalHold">
+              <th mat-header-cell *matHeaderCellDef>
+                {{ 'creditOrigination.regulatory.retention.legalHold' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let file">
+                @let hold = file.retention.legalHold === null ? 'UNKNOWN' : file.retention.legalHold ? 'YES' : 'NO';
+                @let badge = fileBadge('legalHold', hold);
+                <span class="pill" [class]="'co-status-' + badge.status">{{ badge.label | translate }}</span>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns()" (click)="open(row)"></tr>
+          </table>
+        </div>
+        @if (!current.items.length) {
+          <p class="empty" role="status">{{ 'filesRetention.empty' | translate }}</p>
+        }
+        <mat-paginator
+          [length]="pagedTotal()"
+          [pageIndex]="pageIndex()"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="pageSizes"
+          (page)="changePage($event)"
+          [attr.aria-label]="'filesRetention.pagination' | translate"
+        ></mat-paginator>
+        @if (pagedTotal() < current.total) {
+          <p class="muted note">
+            {{ 'filesRetention.pageLimit' | translate: { count: (pagedTotal() | number) } }}
+          </p>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

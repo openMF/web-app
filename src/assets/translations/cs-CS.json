@@ -1335,7 +1335,24 @@
       "title": "Index spisu",
       "unavailable": "Index spisu není na tomto serveru k dispozici.",
       "unknown": "Zdrojové systémy spis této žádosti nehlásí, nelze jej proto ověřit.",
-      "unknownDocument": "Jiný dokument"
+      "unknownDocument": "Jiný dokument",
+      "certification": {
+        "title": "Certifikát NOM-151",
+        "CERTIFIED": "Certifikováno",
+        "MISSING": "Bez certifikátu"
+      },
+      "consultation": {
+        "category": "Účel nahlédnutí",
+        "none": "Neuvedeno",
+        "INTERNAL_AUDIT": "Interní audit",
+        "AUTHORIZED_PERSONNEL": "Oprávnění pracovníci",
+        "reference": "Reference žádosti",
+        "referenceRequired": "Zadejte referenci žádosti CNBV.",
+        "reason": "Důvod",
+        "hint": "Volitelné. Uloží se do historie přístupů s vaším uživatelem a časem.",
+        "filter": "Filtrovat historii podle uvedeného účelu",
+        "latest": "Poslední nahlédnutí přes Mifos X. Záznamy bez uvedeného účelu se zobrazují jen pod Vše."
+      }
     },
     "projection": {
       "guaranteed": "Zajištěno: {{outcome}}",
@@ -16590,5 +16607,128 @@
     "recalculates": "Úrok tohoto úvěru závisí na datu platby, proto je přesné rozdělení známé až po uložení platby.",
     "preview": "Toto je náhled. Přesné rozdělení se vypočítá při uložení platby.",
     "loadFailed": "Splátky se nepodařilo načíst. Platbu můžete přesto zadat."
+  },
+  "filesRetention": {
+    "title": "Spisy a uchovávání",
+    "compliance": "Regulatorní soulad",
+    "description": "Všechny úvěrové spisy vašich poboček včetně splacených úvěrů. Tyto údaje jsou oddělené od čekajících úkolů výše.",
+    "forbidden": "Nemáte oprávnění číst úvěrové spisy.",
+    "populationIncomplete": "Twenty CRM nyní nemůže vypsat všechny žádosti, takže mohou chybět spisy bez úvěru v Mifos X.",
+    "fileCount": "Spisy: {{count}}",
+    "of": "z {{total}}",
+    "notReported": "Neuvedeno zdrojem",
+    "tiles": {
+      "completeness": "Spisy s úplným indexem",
+      "certification": "Dokumenty s certifikátem NOM-151",
+      "cnbv": "Splněné žádosti CNBV",
+      "retention": "Spisy v úschově"
+    },
+    "missingDocuments": "Chybějící dokumenty",
+    "filesWithoutIndex": "Spisy bez ověřeného indexu",
+    "certificationNote": "Externí ID ani úplný index nedokazují, že je dokument certifikován.",
+    "cnbv": {
+      "pending": "Čeká",
+      "withoutDeadline": "Bez zaznamenané lhůty",
+      "logged": "Nahlédnutí zaznamenaná pro CNBV",
+      "forbidden": "Vyžaduje oprávnění číst audity.",
+      "unavailable": "Žádný zdroj neposkytuje žádosti CNBV.",
+      "note": "Otevření spisu neznamená, že byla žádost splněna."
+    },
+    "extended": "Prodloužená lhůta",
+    "legalHoldUnknown": "Právní blokace neuvedena",
+    "deadlines": "Regulatorní lhůty",
+    "deadlinesNote": "Instituce zatím nestanovila povinnost ani datum těchto lhůt.",
+    "toBeDefined": "bude stanoveno",
+    "dueDateToBeDefined": "Termín bude stanoven",
+    "deadlineStatuses": {
+      "UPCOMING": "Nadcházející",
+      "DUE": "Splatné",
+      "OVERDUE": "Po termínu",
+      "FULFILLED_ON_TIME": "Splněno včas",
+      "FULFILLED_LATE": "Splněno pozdě"
+    },
+    "due": "Termín {{date}}",
+    "fulfilledOn": "Splněno {{date}}",
+    "withEvidence": "S dokladem",
+    "withoutEvidence": "Bez dokladu",
+    "retentionNote": "Audit, soudní spor nebo řízení lhůtu prodlužuje.",
+    "c0441": {
+      "title": "C-0441 · Právnické osoby",
+      "complete": "Úvěry s úplnými údaji",
+      "applicabilityUnknown": "Použitelnost neověřena",
+      "dateUnknown": "Bez data úvěru",
+      "submission": "Podání za čtvrtletí (R7)",
+      "onTime": "Podání včas",
+      "noneDue": "Zatím žádné splatné",
+      "next": "Příští podání (R7)",
+      "show": "Zobrazit úvěry tohoto čtvrtletí",
+      "scope": "Komerční úvěry právnickým osobám poskytnuté, obnovené nebo restrukturalizované od {{date}}. Údaje zůstávají v tabulce klienta v Mifos X.",
+      "submissionNote": "Podání CNBV a Dozorčímu výboru Federace dokazuje jen potvrzení o přijetí. Stažená sestava ho nedokazuje."
+    },
+    "quarter": "Čtvrtletí",
+    "applicable": "Použitelné",
+    "complete": "Úplné",
+    "supervisoryCommittee": "Dozorčí výbor",
+    "dueDate": "Termín",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Čtvrtletí probíhá",
+      "SUBMISSION_PENDING": "Podání čeká",
+      "SUBMITTED_ON_TIME": "Podáno včas",
+      "SUBMITTED_LATE": "Podáno pozdě",
+      "EVIDENCE_UNAVAILABLE": "Doklad není k dispozici"
+    },
+    "list": "Úvěrové spisy",
+    "search": "Hledat podle ID žádosti, klienta nebo čísla úvěru",
+    "filters": {
+      "creditStatus": "Stav úvěru"
+    },
+    "certificates": "Certifikáty NOM-151",
+    "reportingPeriod": "Vykazované čtvrtletí",
+    "listError": "Úvěrové spisy se nepodařilo načíst. Zkuste to znovu obnovením.",
+    "listStale": "Obnovení úvěrových spisů selhalo. Zobrazují se poslední platné výsledky.",
+    "empty": "Těmto filtrům neodpovídá žádný úvěrový spis.",
+    "pagination": "Stránky úvěrových spisů",
+    "pageLimit": "Seznam sahá k prvním {{count}} spisům. Ostatní najdete pomocí filtrů.",
+    "columns": {
+      "application": "ID žádosti",
+      "credit": "Úvěr v Mifos X",
+      "status": "Stav žádosti a úvěru"
+    },
+    "noApplicationId": "Bez ID žádosti",
+    "noLoan": "Zatím bez úvěru",
+    "noOpportunity": "Není v Twenty CRM",
+    "creditStatuses": {
+      "WON": "Získáno, nevyplaceno",
+      "ACTIVE": "Aktivní",
+      "SETTLED": "Splacený",
+      "RESCHEDULED": "Se změněným splátkovým kalendářem",
+      "NOT_GRANTED": "Neposkytnut"
+    },
+    "creditFile": "Úvěrový spis",
+    "back": "Zpět na Spisy a uchovávání",
+    "fileUnavailable": "Tento spis neexistuje, nemůžete ho číst nebo ho Twenty CRM nyní nemůže ověřit.",
+    "fileError": "Úvěrový spis se nepodařilo načíst. Zkuste to znovu obnovením.",
+    "fileStale": "Obnovení úvěrového spisu selhalo. Zobrazují se poslední platné údaje.",
+    "crmNotCurrent": "Twenty CRM nyní nemůže potvrdit údaje tohoto spisu.",
+    "opportunity": "Žádost v Twenty CRM",
+    "certifiedCount": "Certifikované dokumenty: {{count}}",
+    "remaining": "Zbývající doba uchování: {{period}}",
+    "today": "Dnes · {{date}}",
+    "periodBar": "Doba uchování od {{from}} do {{to}}",
+    "keepUntil": "Uchovat do {{date}}",
+    "calculated": "Vypočteno od konce závazků. Není to zaznamenaná událost.",
+    "loanClosed": "Úvěr uzavřen",
+    "timelinePartial": "Některé zdroje nevrátily všechny své události.",
+    "protected": "Chráněný záznam.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Spis je v úschově, proto jeho dokumenty nelze z Mifos X smazat.",
+      "LEGAL_HOLD": "Je aktivní právní blokace. Dokumenty nelze smazat, dokud nebude uvolněna, ani po uplynutí lhůty.",
+      "LEGAL_HOLD_UNKNOWN": "Není uvedeno, zda je aktivní právní blokace, proto dokumenty nelze smazat.",
+      "RETENTION_UNKNOWN": "Dobu uchování nelze ověřit, proto dokumenty nelze smazat.",
+      "OBLIGATIONS_NOT_TERMINATED": "Úvěr má stále závazky, proto jeho dokumenty nelze smazat.",
+      "blocked": "Smazat · blokováno",
+      "blockedUntil": "Smazat · blokováno do {{date}}",
+      "readOnly": "Tento panel je jen pro čtení. Nic se zde nemaže a žádný spis se nemaže automaticky."
+    }
   }
 }
