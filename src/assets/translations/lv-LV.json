@@ -12743,6 +12743,30 @@
       "askAdministrator": "Lūdziet produktu administratoru konfigurēt ieguldījumu politiku un publicēt likmi."
     }
   },
+  "bulkImport": {
+    "order": "Virzieties no kreisās uz labo. Katrā veidnē ir ieraksti, kuriem jau jābūt izveidotiem, piemēram, biroji vai klienti.",
+    "dropHint": "Tiek atvērts atbilstošais imports ar augšupielādei gatavu failu.",
+    "dropFile": "Ievelciet šeit aizpildītu veidni vai atlasiet to",
+    "chooseImport": "Izvēlieties importu, kuram paredzēts šis fails:",
+    "unknownFile": "Šis fails nav neviena no importa veidnēm.",
+    "templateHint": "Katram ierakstam aizpildiet vienu rindu. Ar * atzīmētās kolonnas ir obligātas.",
+    "uploadHint": "Pirms augšupielādes fails tiek pārbaudīts.",
+    "ready": "Augšupielādei gatavās rindas: {{count}}",
+    "noRows": "Pirmajā lapā nav importējamu rindu.",
+    "otherTemplate": "Šī ir cita importa veidne: {{template}}.",
+    "unreadable": "Šo failu nevarēja nolasīt kā Excel failu.",
+    "history": "Iepriekšējie importi",
+    "noImports": "Importu vēl nav",
+    "withErrors": "Ar kļūdām",
+    "completedWithErrors": "Pabeigts ar kļūdām",
+    "notFinished": "Nav pabeigts",
+    "notFinishedHint": "Serveris apstājās, pirms pabeidza šo failu. Pirms atkārtotas augšupielādes pārbaudiet, kuri ieraksti tika izveidoti.",
+    "noResult": "Bez rezultāta",
+    "downloadResult": "Lejupielādēt rezultātu failu",
+    "row": "{{row}}. rinda",
+    "noReason": "Neizdevušās rindas bez iemesla rezultātu failā: {{count}}",
+    "correctAndRetry": "Izlabojiet šīs rindas rezultātu failā un augšupielādējiet to vēlreiz. Jau importētās rindas tiek izlaistas."
+  },
   "loanDocuments": {
     "search": "Meklēt dokumentus",
     "view": "Dokumentu skats",

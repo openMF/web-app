@@ -1,0 +1,86 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.rows-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--ds-surface-alt);
+}
+
+.rows-bar-part {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.rows-imported {
+  background-color: var(--ds-paid);
+}
+
+.rows-failed {
+  background-color: var(--ds-alert);
+}
+
+.rows-open {
+  background-color: color-mix(in srgb, var(--ds-text-3) 40%, transparent);
+}
+
+.rows-bar-running .rows-open {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ds-blue-700) 60%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rows-bar-running 1600ms linear infinite;
+  }
+}
+
+.rows-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 0;
+  margin: 8px 0 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  list-style: none;
+
+  strong {
+    color: var(--ds-text-1);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rows-legend-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 4px;
+  border-radius: 2px;
+}
+
+@keyframes rows-bar-running {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}

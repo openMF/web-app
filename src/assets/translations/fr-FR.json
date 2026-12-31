@@ -12743,6 +12743,30 @@
       "askAdministrator": "Demandez à un administrateur de produits de configurer la politique d'investissement et de publier un taux."
     }
   },
+  "bulkImport": {
+    "order": "Procédez de gauche à droite. Chaque modèle liste des enregistrements qui doivent déjà exister, comme les agences ou les clients.",
+    "dropHint": "L'importation correspondante s'ouvre avec le fichier prêt à être téléversé.",
+    "dropFile": "Déposez ici un modèle rempli ou sélectionnez-le",
+    "chooseImport": "Choisissez l'importation à laquelle ce fichier est destiné :",
+    "unknownFile": "Ce fichier n'est pas un des modèles d'importation.",
+    "templateHint": "Remplissez une ligne par enregistrement. Les colonnes marquées d'un * sont obligatoires.",
+    "uploadHint": "Le fichier est vérifié avant de pouvoir être téléversé.",
+    "ready": "Lignes prêtes à être téléversées : {{count}}",
+    "noRows": "La première feuille ne contient aucune ligne à importer.",
+    "otherTemplate": "Ceci est le modèle d'une autre importation : {{template}}.",
+    "unreadable": "Ce fichier n'a pas pu être lu comme fichier Excel.",
+    "history": "Importations précédentes",
+    "noImports": "Aucune importation pour le moment",
+    "withErrors": "Avec erreurs",
+    "completedWithErrors": "Terminée avec des erreurs",
+    "notFinished": "Non terminée",
+    "notFinishedHint": "Le serveur s'est arrêté avant la fin de ce fichier. Vérifiez quels enregistrements ont été créés avant de le téléverser à nouveau.",
+    "noResult": "Sans résultat",
+    "downloadResult": "Télécharger le fichier de résultats",
+    "row": "Ligne {{row}}",
+    "noReason": "Lignes en échec sans motif dans le fichier de résultats : {{count}}",
+    "correctAndRetry": "Corrigez ces lignes dans le fichier de résultats et téléversez-le à nouveau. Les lignes déjà importées sont ignorées."
+  },
   "loanDocuments": {
     "search": "Rechercher un document",
     "view": "Affichage des documents",

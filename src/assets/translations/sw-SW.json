@@ -12743,6 +12743,30 @@
       "askAdministrator": "Mwombe msimamizi wa bidhaa asanidi sera ya uwekezaji na kuchapisha kiwango."
     }
   },
+  "bulkImport": {
+    "order": "Fanya kazi kutoka kushoto kwenda kulia. Kila kiolezo kina rekodi ambazo lazima ziwepo tayari, kama vile ofisi au wateja.",
+    "dropHint": "Uingizaji unaohusika unafunguka faili ikiwa tayari kupakiwa.",
+    "dropFile": "Dondosha kiolezo kilichojazwa hapa au ukichague",
+    "chooseImport": "Chagua uingizaji ambao faili hii ni yake:",
+    "unknownFile": "Faili hii si mojawapo ya violezo vya uingizaji.",
+    "templateHint": "Jaza safu moja kwa kila rekodi. Safu wima zenye alama ya * ni za lazima.",
+    "uploadHint": "Faili hukaguliwa kabla ya kupakiwa.",
+    "ready": "Safu zilizo tayari kupakiwa: {{count}}",
+    "noRows": "Laha ya kwanza haina safu za kuingiza.",
+    "otherTemplate": "Hiki ni kiolezo cha uingizaji mwingine: {{template}}.",
+    "unreadable": "Faili hii haikuweza kusomwa kama faili ya Excel.",
+    "history": "Uingizaji wa awali",
+    "noImports": "Bado hakuna uingizaji",
+    "withErrors": "Yenye makosa",
+    "completedWithErrors": "Imekamilika ikiwa na makosa",
+    "notFinished": "Haijakamilika",
+    "notFinishedHint": "Seva ilisimama kabla ya kumaliza faili hii. Angalia ni rekodi zipi zilizoundwa kabla ya kuipakia tena.",
+    "noResult": "Hakuna matokeo",
+    "downloadResult": "Pakua faili ya matokeo",
+    "row": "Safu {{row}}",
+    "noReason": "Safu zilizoshindwa bila sababu katika faili ya matokeo: {{count}}",
+    "correctAndRetry": "Sahihisha safu hizi katika faili ya matokeo na uipakie tena. Safu ambazo tayari zimeingizwa hurukwa."
+  },
   "loanDocuments": {
     "search": "Tafuta hati",
     "view": "Mwonekano wa hati",

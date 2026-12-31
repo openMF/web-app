@@ -1,0 +1,134 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+<section class="history">
+  <header class="history-header">
+    <h2 class="history-title">{{ 'bulkImport.history' | translate }}</h2>
+    <mat-chip-listbox
+      class="history-chips"
+      [formControl]="filterControl"
+      [attr.aria-label]="'labels.inputs.Status' | translate"
+      hideSingleSelectionIndicator
+      required
+    >
+      @for (filter of filters; track filter) {
+        <mat-chip-option [value]="filter">
+          {{ filterLabels[filter] | translate }}
+          <span class="history-chip-count">{{ filterCounts()[filter] }}</span>
+        </mat-chip-option>
+      }
+    </mat-chip-listbox>
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="refresh.emit()">
+      <fa-icon icon="sync" class="history-icon-start" [animation]="loading() ? 'spin' : undefined"></fa-icon>
+      {{ 'labels.buttons.Refresh' | translate }}
+    </button>
+  </header>
+
+  @if (failed()) {
+    <p class="history-notice" role="alert">
+      <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+      {{ 'labels.text.Failed to load' | translate }}
+    </p>
+  }
+
+  @if (shown().length) {
+    <ul class="history-list">
+      @for (entry of shown(); track entry.run.importId) {
+        <li class="run" [class]="'run-' + entry.status">
+          <button
+            type="button"
+            class="run-summary"
+            [attr.aria-expanded]="expandedId() === entry.run.importId"
+            (click)="toggle(entry.run)"
+          >
+            <fa-icon [icon]="statusIcons[entry.status]" class="run-icon" aria-hidden="true"></fa-icon>
+            <span class="run-file">
+              <span class="run-name">{{ entry.run.name }}</span>
+              <span class="run-date">{{ entry.run.importTime | dateFormat }}</span>
+            </span>
+            <span class="run-status">{{ statusLabels[entry.status] | translate }}</span>
+            <mifosx-import-rows-bar
+              class="run-rows"
+              [counts]="entry.counts"
+              [running]="entry.status === 'IN_PROGRESS'"
+            ></mifosx-import-rows-bar>
+            <span class="run-total">{{ entry.counts.imported }} / {{ entry.counts.total }}</span>
+            <fa-icon
+              icon="chevron-down"
+              class="run-chevron"
+              [class.run-chevron-open]="expandedId() === entry.run.importId"
+              aria-hidden="true"
+            ></fa-icon>
+          </button>
+
+          @if (expandedId() === entry.run.importId) {
+            <div class="run-details">
+              <dl class="run-facts">
+                <div>
+                  <dt>{{ 'labels.inputs.Total Records' | translate }}</dt>
+                  <dd>{{ entry.counts.total }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Success Count' | translate }}</dt>
+                  <dd>{{ entry.counts.imported }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Failure Count' | translate }}</dt>
+                  <dd>{{ entry.counts.failed }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Import Time' | translate }}</dt>
+                  <dd>{{ entry.run.importTime | dateFormat }}</dd>
+                </div>
+                @if (entry.run.completed && entry.run.endTime) {
+                  <div>
+                    <dt>{{ 'labels.inputs.End Time' | translate }}</dt>
+                    <dd>{{ entry.run.endTime | dateFormat }}</dd>
+                  </div>
+                }
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="run-download"
+                  [disabled]="downloadingId() !== null"
+                  (click)="downloadResult(entry.run)"
+                  *mifosxHasPermission="'READ_DOCUMENT'"
+                >
+                  <fa-icon icon="cloud-download-alt" class="history-icon-start"></fa-icon>
+                  {{ 'bulkImport.downloadResult' | translate }}
+                </button>
+              </dl>
+              @if (entry.status === 'STOPPED') {
+                <p class="run-note">{{ 'bulkImport.notFinishedHint' | translate }}</p>
+              }
+              @if (entry.run.completed && entry.counts.failed) {
+                <mifosx-import-failure-reasons
+                  [run]="entry.run"
+                  *mifosxHasPermission="'READ_DOCUMENT'"
+                ></mifosx-import-failure-reasons>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    @if (matching().length > shown().length) {
+      <button mat-button type="button" class="history-more" (click)="showMore()">
+        {{ 'labels.buttons.Show more' | translate }} ({{ matching().length - shown().length }})
+      </button>
+    }
+  } @else if (!failed()) {
+    <div class="history-empty">
+      <fa-icon icon="history" size="2x" aria-hidden="true"></fa-icon>
+      <p>
+        {{
+          (runs().length ? 'labels.inputs.No records match the selected filter' : 'bulkImport.noImports') | translate
+        }}
+      </p>
+    </div>
+  }
+</section>

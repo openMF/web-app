@@ -12743,6 +12743,30 @@
       "askAdministrator": "Chiedi a un amministratore dei prodotti di configurare la politica di investimento e pubblicare un tasso."
     }
   },
+  "bulkImport": {
+    "order": "Procedi da sinistra a destra. Ogni modello elenca record che devono già esistere, come filiali o clienti.",
+    "dropHint": "Si apre l'importazione corrispondente con il file pronto per il caricamento.",
+    "dropFile": "Trascina qui un modello compilato o selezionalo",
+    "chooseImport": "Scegli l'importazione a cui è destinato questo file:",
+    "unknownFile": "Questo file non è uno dei modelli di importazione.",
+    "templateHint": "Compila una riga per ogni record. Le colonne contrassegnate con * sono obbligatorie.",
+    "uploadHint": "Il file viene controllato prima di poter essere caricato.",
+    "ready": "Righe pronte per il caricamento: {{count}}",
+    "noRows": "Il primo foglio non contiene righe da importare.",
+    "otherTemplate": "Questo è il modello di un'altra importazione: {{template}}.",
+    "unreadable": "Impossibile leggere questo file come file Excel.",
+    "history": "Importazioni precedenti",
+    "noImports": "Ancora nessuna importazione",
+    "withErrors": "Con errori",
+    "completedWithErrors": "Completata con errori",
+    "notFinished": "Non terminata",
+    "notFinishedHint": "Il server si è fermato prima di completare questo file. Verifica quali record sono stati creati prima di caricarlo di nuovo.",
+    "noResult": "Senza risultato",
+    "downloadResult": "Scarica il file dei risultati",
+    "row": "Riga {{row}}",
+    "noReason": "Righe non riuscite senza motivo nel file dei risultati: {{count}}",
+    "correctAndRetry": "Correggi queste righe nel file dei risultati e caricalo di nuovo. Le righe già importate vengono ignorate."
+  },
   "loanDocuments": {
     "search": "Cerca documenti",
     "view": "Vista documenti",

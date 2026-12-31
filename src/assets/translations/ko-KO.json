@@ -12743,6 +12743,30 @@
       "askAdministrator": "상품 관리자에게 투자 정책 구성과 금리 공시를 요청하세요."
     }
   },
+  "bulkImport": {
+    "order": "왼쪽에서 오른쪽으로 진행하세요. 각 템플릿에는 지점이나 고객처럼 이미 등록되어 있어야 하는 기록이 표시됩니다.",
+    "dropHint": "해당 가져오기가 열리고 파일을 바로 업로드할 수 있습니다.",
+    "dropFile": "작성한 템플릿을 여기에 놓거나 선택하세요",
+    "chooseImport": "이 파일에 해당하는 가져오기를 선택하세요:",
+    "unknownFile": "이 파일은 가져오기 템플릿이 아닙니다.",
+    "templateHint": "기록마다 한 행씩 작성하세요. * 표시가 있는 열은 필수입니다.",
+    "uploadHint": "파일은 업로드하기 전에 검사됩니다.",
+    "ready": "업로드할 준비가 된 행: {{count}}",
+    "noRows": "첫 번째 시트에 가져올 행이 없습니다.",
+    "otherTemplate": "다른 가져오기의 템플릿입니다: {{template}}.",
+    "unreadable": "이 파일을 Excel 파일로 읽을 수 없습니다.",
+    "history": "이전 가져오기",
+    "noImports": "아직 가져오기가 없습니다",
+    "withErrors": "오류 있음",
+    "completedWithErrors": "오류와 함께 완료됨",
+    "notFinished": "완료되지 않음",
+    "notFinishedHint": "서버가 이 파일을 끝내기 전에 중단되었습니다. 다시 업로드하기 전에 어떤 기록이 생성되었는지 확인하세요.",
+    "noResult": "결과 없음",
+    "downloadResult": "결과 파일 다운로드",
+    "row": "{{row}}행",
+    "noReason": "결과 파일에 사유가 없는 실패한 행: {{count}}",
+    "correctAndRetry": "결과 파일에서 이 행을 수정한 후 다시 업로드하세요. 이미 가져온 행은 건너뜁니다."
+  },
   "loanDocuments": {
     "search": "문서 검색",
     "view": "문서 보기",

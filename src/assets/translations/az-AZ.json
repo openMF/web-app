@@ -12731,6 +12731,30 @@
       "askAdministrator": "Məhsul administratorundan investisiya siyasətini konfiqurasiya etməsini və dərəcəni dərc etməsini xahiş edin."
     }
   },
+  "bulkImport": {
+    "order": "Soldan sağa irəliləyin. Hər şablonda artıq mövcud olmalı qeydlər, məsələn, ofislər və ya müştərilər göstərilir.",
+    "dropHint": "Müvafiq idxal yüklənməyə hazır faylla açılır.",
+    "dropFile": "Doldurulmuş şablonu bura atın və ya seçin",
+    "chooseImport": "Bu faylın aid olduğu idxalı seçin:",
+    "unknownFile": "Bu fayl idxal şablonlarından biri deyil.",
+    "templateHint": "Hər qeyd üçün bir sətir doldurun. * ilə işarələnmiş sütunlar məcburidir.",
+    "uploadHint": "Fayl yüklənməzdən əvvəl yoxlanılır.",
+    "ready": "Yüklənməyə hazır sətirlər: {{count}}",
+    "noRows": "Birinci vərəqdə idxal ediləcək sətir yoxdur.",
+    "otherTemplate": "Bu, başqa idxalın şablonudur: {{template}}.",
+    "unreadable": "Bu fayl Excel faylı kimi oxuna bilmədi.",
+    "history": "Əvvəlki idxallar",
+    "noImports": "Hələ idxal yoxdur",
+    "withErrors": "Xətalı",
+    "completedWithErrors": "Xətalarla tamamlandı",
+    "notFinished": "Tamamlanmayıb",
+    "notFinishedHint": "Server bu faylı bitirmədən dayandı. Yenidən yükləməzdən əvvəl hansı qeydlərin yaradıldığını yoxlayın.",
+    "noResult": "Nəticəsiz",
+    "downloadResult": "Nəticə faylını endir",
+    "row": "Sətir {{row}}",
+    "noReason": "Nəticə faylında səbəbi göstərilməyən uğursuz sətirlər: {{count}}",
+    "correctAndRetry": "Bu sətirləri nəticə faylında düzəldin və yenidən yükləyin. Artıq idxal edilmiş sətirlər ötürülür."
+  },
   "loanDocuments": {
     "search": "Sənədləri axtar",
     "view": "Sənəd görünüşü",

@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
@@ -14,6 +15,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { Observable } from 'rxjs';
 
 /** Custom Services */
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { OrganizationService } from '../organization.service';
 
 /** Custom Imports */
@@ -38,11 +40,11 @@ export class BulkImportResolver {
   }
 
   /**
-   * Returns the imports data.
+   * Returns the imports data, never from the cache: a link from the overview can lead to an import that just started.
    * @returns {Observable<any>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     const entity = this.getEntityName(route.params['import-name']);
-    return this.organizationService.getImports(entity);
+    return this.organizationService.getImports(entity, new HttpContext().set(BYPASS_HTTP_CACHE, true));
   }
 }

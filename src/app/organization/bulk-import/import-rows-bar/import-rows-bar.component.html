@@ -1,0 +1,20 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+<div class="rows-bar" [class.rows-bar-running]="running()" aria-hidden="true">
+  @for (part of parts(); track part.kind) {
+    <span class="rows-bar-part" [class]="'rows-' + part.kind" [style.flex-grow]="part.count"></span>
+  }
+</div>
+<ul class="rows-legend" [class.cdk-visually-hidden]="!legend()">
+  @for (part of parts(); track part.kind) {
+    <li class="rows-legend-item">
+      <span class="rows-legend-swatch" [class]="'rows-' + part.kind" aria-hidden="true"></span>
+      {{ part.label | translate }}: <strong>{{ part.count }}</strong>
+    </li>
+  }
+</ul>

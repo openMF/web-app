@@ -1,0 +1,242 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.history {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 24px;
+}
+
+.history-title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.history-icon-start {
+  margin-inline-end: 8px;
+}
+
+.history-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--ds-blue-700);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+}
+
+:host-context(.dark-theme) .history-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.history-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.history-notice {
+  padding: 8px 16px;
+  margin: 0 24px 16px;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-partial);
+  background-color: var(--ds-partial-bg);
+}
+
+.history-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.run {
+  --run-tone: var(--ds-text-2);
+
+  border-top: 1px solid var(--ds-border);
+}
+
+.run-COMPLETED {
+  --run-tone: var(--ds-paid);
+}
+
+.run-PARTIAL {
+  --run-tone: var(--ds-partial);
+}
+
+.run-FAILED {
+  --run-tone: var(--ds-alert);
+}
+
+.run-IN_PROGRESS {
+  --run-tone: var(--ds-blue-700);
+}
+
+.run-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 24px;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--ds-surface-alt);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+    outline-offset: -2px;
+  }
+}
+
+.run-icon {
+  flex: none;
+  width: 24px;
+  color: var(--run-tone);
+  font-size: 18px;
+}
+
+.run-file {
+  display: flex;
+  flex: 3 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.run-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.run-date {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.run-status,
+.run-rows {
+  flex: 2 1 0;
+  min-width: 0;
+}
+
+.run-status {
+  color: var(--run-tone);
+  font-weight: 500;
+}
+
+.run-total {
+  flex: none;
+  min-width: 72px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.run-chevron {
+  color: var(--ds-text-2);
+  transition: transform 150ms ease;
+}
+
+.run-chevron-open {
+  transform: rotate(180deg);
+}
+
+.run-details {
+  padding: 8px 24px 24px 64px;
+}
+
+.run-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  margin: 0 0 16px;
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.run-download {
+  margin-inline-start: auto;
+}
+
+.run-note {
+  padding: 16px;
+  margin: 0;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface-alt);
+}
+
+.history-more {
+  display: block;
+  margin: 8px auto;
+}
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (width <= 768px) {
+  .run-summary {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+
+    // Below the file name, in line with it.
+    .run-status,
+    .run-rows {
+      flex-basis: 100%;
+      order: 1;
+      padding-inline-start: 40px;
+      box-sizing: border-box;
+    }
+  }
+
+  .run-details {
+    padding-inline: 24px;
+  }
+}

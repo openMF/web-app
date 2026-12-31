@@ -12745,6 +12745,30 @@
       "askAdministrator": "Požádejte správce produktů o nastavení investiční politiky a zveřejnění sazby."
     }
   },
+  "bulkImport": {
+    "order": "Postupujte zleva doprava. Každá šablona obsahuje záznamy, které již musí existovat, například pobočky nebo klienty.",
+    "dropHint": "Otevře se příslušný import se souborem připraveným k nahrání.",
+    "dropFile": "Přetáhněte sem vyplněnou šablonu nebo ji vyberte",
+    "chooseImport": "Vyberte import, pro který je tento soubor určen:",
+    "unknownFile": "Tento soubor není žádnou ze šablon pro import.",
+    "templateHint": "Pro každý záznam vyplňte jeden řádek. Sloupce označené * jsou povinné.",
+    "uploadHint": "Soubor se před nahráním zkontroluje.",
+    "ready": "Řádky připravené k nahrání: {{count}}",
+    "noRows": "První list neobsahuje žádné řádky k importu.",
+    "otherTemplate": "Toto je šablona jiného importu: {{template}}.",
+    "unreadable": "Tento soubor se nepodařilo přečíst jako soubor Excel.",
+    "history": "Předchozí importy",
+    "noImports": "Zatím žádné importy",
+    "withErrors": "S chybami",
+    "completedWithErrors": "Dokončeno s chybami",
+    "notFinished": "Nedokončeno",
+    "notFinishedHint": "Server se zastavil před dokončením tohoto souboru. Před opětovným nahráním zkontrolujte, které záznamy byly vytvořeny.",
+    "noResult": "Bez výsledku",
+    "downloadResult": "Stáhnout soubor s výsledky",
+    "row": "Řádek {{row}}",
+    "noReason": "Neúspěšné řádky bez důvodu v souboru s výsledky: {{count}}",
+    "correctAndRetry": "Opravte tyto řádky v souboru s výsledky a nahrajte jej znovu. Již importované řádky se přeskočí."
+  },
   "loanDocuments": {
     "search": "Hledat dokumenty",
     "view": "Zobrazení dokumentů",

@@ -12743,6 +12743,30 @@
       "askAdministrator": "Peça a um administrador de produtos para configurar a política de investimento e publicar uma taxa."
     }
   },
+  "bulkImport": {
+    "order": "Avance da esquerda para a direita. Cada modelo lista registos que já devem existir, como balcões ou clientes.",
+    "dropHint": "A importação correspondente abre com o ficheiro pronto a carregar.",
+    "dropFile": "Largue aqui um modelo preenchido ou selecione-o",
+    "chooseImport": "Escolha a importação a que este ficheiro se destina:",
+    "unknownFile": "Este ficheiro não é um dos modelos de importação.",
+    "templateHint": "Preencha uma linha por cada registo. As colunas marcadas com * são obrigatórias.",
+    "uploadHint": "O ficheiro é verificado antes de poder ser carregado.",
+    "ready": "Linhas prontas a carregar: {{count}}",
+    "noRows": "A primeira folha não tem linhas para importar.",
+    "otherTemplate": "Este é o modelo de outra importação: {{template}}.",
+    "unreadable": "Não foi possível ler este ficheiro como ficheiro Excel.",
+    "history": "Importações anteriores",
+    "noImports": "Ainda não há importações",
+    "withErrors": "Com erros",
+    "completedWithErrors": "Concluída com erros",
+    "notFinished": "Não terminada",
+    "notFinishedHint": "O servidor parou antes de terminar este ficheiro. Verifique que registos foram criados antes de o carregar novamente.",
+    "noResult": "Sem resultado",
+    "downloadResult": "Descarregar ficheiro de resultados",
+    "row": "Linha {{row}}",
+    "noReason": "Linhas falhadas sem motivo no ficheiro de resultados: {{count}}",
+    "correctAndRetry": "Corrija estas linhas no ficheiro de resultados e carregue-o novamente. As linhas já importadas são ignoradas."
+  },
   "loanDocuments": {
     "search": "Pesquisar documentos",
     "view": "Vista de documentos",

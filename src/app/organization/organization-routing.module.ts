@@ -1027,7 +1027,7 @@ const routes: Routes = [
             {
               path: ':import-name',
               component: ViewBulkImportComponent,
-              data: { title: 'View Bulk Import', routeParamBreadcrumb: 'import-name' },
+              data: { title: 'View Bulk Import', routeParamBreadcrumb: 'import-name', reuseByParam: 'import-name' },
               resolve: {
                 offices: OfficesResolver,
                 imports: BulkImportResolver

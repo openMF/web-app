@@ -1,0 +1,51 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.text.Loading' | translate"></mat-progress-bar>
+} @else if (reasons(); as found) {
+  @if (found.length) {
+    <ul class="reasons">
+      @for (reason of found; track reason.reason) {
+        <li class="reason">
+          <span class="reason-count">{{ reason.rows.length }}</span>
+          <div class="reason-body">
+            <p class="reason-text">{{ reason.reason }}</p>
+            <ul class="reason-rows">
+              @for (
+                row of expandedReasons().has(reason.reason) ? reason.rows : reason.rows.slice(0, rowsShown);
+                track row.number
+              ) {
+                <li class="reason-row">
+                  <strong>{{ 'bulkImport.row' | translate: { row: row.number } }}</strong> {{ row.title }}
+                </li>
+              }
+              @if (reason.rows.length > rowsShown && !expandedReasons().has(reason.reason)) {
+                <li>
+                  <button type="button" class="reason-more" (click)="showAllRows(reason)">
+                    {{ 'labels.buttons.Show more' | translate }} ({{ reason.rows.length - rowsShown }})
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  @if (unexplained()) {
+    <p class="reasons-note">{{ 'bulkImport.noReason' | translate: { count: unexplained() } }}</p>
+  }
+  <p class="reasons-note">
+    <fa-icon icon="lightbulb" aria-hidden="true"></fa-icon> {{ 'bulkImport.correctAndRetry' | translate }}
+  </p>
+} @else {
+  <p class="reasons-note" role="alert">
+    {{ 'labels.text.SpreadsheetPreviewFailed' | translate }}
+    <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+  </p>
+}

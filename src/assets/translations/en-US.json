@@ -12876,6 +12876,30 @@
       "askAdministrator": "Ask a product administrator to configure the investment policy and publish a rate."
     }
   },
+  "bulkImport": {
+    "order": "Work from left to right. Each template lists records that must already exist, such as offices or clients.",
+    "dropHint": "The import it belongs to opens with the file ready to upload.",
+    "dropFile": "Drop a filled template here or select it",
+    "chooseImport": "Choose the import this file is for:",
+    "unknownFile": "This file is not one of the import templates.",
+    "templateHint": "Fill in one row for each record. Columns marked with * are required.",
+    "uploadHint": "The file is checked before it can be uploaded.",
+    "ready": "Rows ready to upload: {{count}}",
+    "noRows": "The first sheet has no rows to import.",
+    "otherTemplate": "This is the template of another import: {{template}}.",
+    "unreadable": "This file could not be read as an Excel file.",
+    "history": "Earlier imports",
+    "noImports": "No imports yet",
+    "withErrors": "With errors",
+    "completedWithErrors": "Completed with errors",
+    "notFinished": "Not finished",
+    "notFinishedHint": "The server stopped before it finished this file. Check which records were created before you upload it again.",
+    "noResult": "No result",
+    "downloadResult": "Download result file",
+    "row": "Row {{row}}",
+    "noReason": "Failed rows without a reason in the result file: {{count}}",
+    "correctAndRetry": "Correct these rows in the result file and upload it again. Rows that were already imported are skipped."
+  },
   "loanDocuments": {
     "search": "Search documents",
     "view": "Document view",
