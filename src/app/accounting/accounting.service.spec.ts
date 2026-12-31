@@ -80,6 +80,67 @@ describe('AccountingService', () => {
     noKeyReq.flush({});
   });
 
+  describe('getJournalEntry', () => {
+    /** Lines of a balanced entry, numbered from the given id. */
+    const lines = (count: number, firstId = 1) =>
+      Array.from({ length: count }, (_, index) => ({ id: firstId + index, transactionId: 'TX-42', amount: 10 }));
+
+    const expectPage = (offset: string) => {
+      const request = http.expectOne((r) => r.url === '/journalentries');
+      expect(request.request.params.get('transactionId')).toBe('TX-42');
+      expect(request.request.params.get('transactionDetails')).toBe('true');
+      expect(request.request.params.get('offset')).toBe(offset);
+      expect(request.request.params.get('limit')).toBe('100');
+      return request;
+    };
+
+    it('loads an entry with more than 10 lines in one request', () => {
+      const loaded = jest.fn();
+      service.getJournalEntry('TX-42').subscribe(loaded);
+
+      expectPage('0').flush({ totalFilteredRecords: 12, pageItems: lines(12) });
+
+      expect(loaded).toHaveBeenCalledTimes(1);
+      expect(loaded.mock.calls[0][0].pageItems).toEqual(lines(12));
+    });
+
+    it('loads every page of an entry with more than 100 lines, in order', () => {
+      const loaded = jest.fn();
+      service.getJournalEntry('TX-42').subscribe(loaded);
+
+      expectPage('0').flush({ totalFilteredRecords: 250, pageItems: lines(100, 1) });
+      expectPage('100').flush({ totalFilteredRecords: 250, pageItems: lines(100, 101) });
+      expect(loaded).not.toHaveBeenCalled();
+      expectPage('200').flush({ totalFilteredRecords: 250, pageItems: lines(50, 201) });
+
+      expect(loaded).toHaveBeenCalledTimes(1);
+      expect(loaded.mock.calls[0][0].pageItems).toEqual(lines(250));
+    });
+
+    it('stops at an empty page when the total says that there are more lines', () => {
+      const loaded = jest.fn();
+      service.getJournalEntry('TX-42').subscribe(loaded);
+
+      expectPage('0').flush({ totalFilteredRecords: 150, pageItems: lines(100) });
+      expectPage('100').flush({ totalFilteredRecords: 150, pageItems: [] });
+
+      expect(loaded).toHaveBeenCalledTimes(1);
+      expect(loaded.mock.calls[0][0].pageItems).toEqual(lines(100));
+    });
+
+    it('fails instead of returning a part of the entry when a later page fails', () => {
+      const loaded = jest.fn();
+      const failed = jest.fn();
+      service.getJournalEntry('TX-42').subscribe({ next: loaded, error: failed });
+
+      expectPage('0').flush({ totalFilteredRecords: 120, pageItems: lines(100) });
+      expectPage('100').flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(loaded).not.toHaveBeenCalled();
+      expect(failed).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('handles journal entry lookup, safe pagination, optional sorting, and falsy filters in getJournalEntries', () => {
     service.getJournalEntry('TX-42').subscribe();
     const singleReq = http.expectOne((r) => r.url === '/journalentries');

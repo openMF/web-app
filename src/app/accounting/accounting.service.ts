@@ -13,7 +13,17 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
+import { expand, map, reduce } from 'rxjs/operators';
+
+/** The most journal entry lines that Fineract returns in one response. */
+const JOURNAL_ENTRY_PAGE_SIZE = 100;
+
+/** A page of the lines of a journal entry. */
+interface JournalEntryPage {
+  pageItems: any[];
+  totalFilteredRecords: number;
+}
 
 /**
  * Accounting service.
@@ -80,12 +90,48 @@ export class AccountingService {
   }
 
   /**
+   * Reads every line of a journal entry. Fineract returns 10 lines when no limit is sent and at most 100
+   * at a time, so all pages are read. If one of them fails, the whole read fails, as a part of the lines
+   * would show wrong totals.
    * @param transactionId Transaction ID of journal entries.
-   * @returns {Observable<any>} Journal Entries.
+   * @returns {Observable<JournalEntryPage>} All lines of the journal entry, as one page.
    */
-  getJournalEntry(transactionId: string): Observable<any> {
-    const httpParams = new HttpParams().set('transactionId', transactionId).set('transactionDetails', 'true');
-    return this.http.get(`/journalentries`, { params: httpParams });
+  getJournalEntry(transactionId: string): Observable<JournalEntryPage> {
+    return this.getJournalEntryPage(transactionId, 0).pipe(
+      map((page) => ({ page, read: page.pageItems.length })),
+      expand(({ page, read }) =>
+        // An empty page ends the entry even when the total says that there is more.
+        page.pageItems.length && read < page.totalFilteredRecords
+          ? this.getJournalEntryPage(transactionId, read).pipe(
+              map((next) => ({ page: next, read: read + next.pageItems.length }))
+            )
+          : EMPTY
+      ),
+      reduce(
+        (entry, { page }) => ({
+          pageItems: [
+            ...entry.pageItems,
+            ...page.pageItems
+          ],
+          totalFilteredRecords: page.totalFilteredRecords
+        }),
+        { pageItems: [], totalFilteredRecords: 0 } as JournalEntryPage
+      )
+    );
+  }
+
+  private getJournalEntryPage(transactionId: string, offset: number): Observable<JournalEntryPage> {
+    const httpParams = new HttpParams()
+      .set('transactionId', transactionId)
+      .set('transactionDetails', 'true')
+      .set('offset', offset)
+      .set('limit', JOURNAL_ENTRY_PAGE_SIZE);
+    return this.http.get<Partial<JournalEntryPage>>(`/journalentries`, { params: httpParams }).pipe(
+      map((page) => ({
+        pageItems: page?.pageItems ?? [],
+        totalFilteredRecords: page?.totalFilteredRecords ?? 0
+      }))
+    );
   }
 
   /**
