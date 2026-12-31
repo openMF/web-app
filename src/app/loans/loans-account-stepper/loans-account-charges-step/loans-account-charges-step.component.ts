@@ -287,7 +287,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       new InputBase({
         controlName: 'amount',
         label: 'Amount',
-        value: this.isPercentageCharge(charge) ? charge.amountOrPercentage : charge.amount,
+        // Same value as the table and the request. For a percentage fee it is the rate.
+        value: charge.amount,
         type: 'number',
         step: 'any',
         required: false
