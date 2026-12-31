@@ -427,6 +427,22 @@ describe('GeneralTabComponent accounts', () => {
     });
   });
 
+  it.each([
+    { code: 'loanStatusType.approved', flags: { waitingForDisbursal: true }, closed: false, buttons: 1 },
+    { code: 'loanStatusType.transfer.in.progress', flags: {}, closed: false, buttons: 0 },
+    { code: 'loanStatusType.transfer.on.hold', flags: {}, closed: false, buttons: 0 },
+    { code: 'loanStatusType.withdrawn.by.client', flags: {}, closed: true, buttons: 0 },
+    { code: 'loanStatusType.rejected', flags: {}, closed: true, buttons: 0 }
+  ])('renders $buttons Disburse buttons for $code', ({ code, flags, closed, buttons }) => {
+    load({ loanAccounts: [{ id: 7, status: { code, ...flags } }] });
+    if (closed) {
+      toggleClosed();
+    }
+
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].querySelectorAll('.fa-flag')).toHaveLength(buttons);
+  });
+
   describe('loan repayment progress', () => {
     const loan = (code: string, flags: any, amounts: any) => ({
       id: 7,
@@ -544,7 +560,7 @@ describe('GeneralTabComponent accounts', () => {
       'Approve'
     ],
     [
-      'approved',
+      'waitingForDisbursal',
       'Disburse'
     ]
   ])('passes the product type of an %s loan to its %s page', (status, action) => {
