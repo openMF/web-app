@@ -12,7 +12,7 @@ import localeEN from '@angular/common/locales/en';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faPen } from '@fortawesome/free-solid-svg-icons';
+import { faExclamationCircle, faPen } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
@@ -113,7 +113,7 @@ describe('GroupAttendanceComponent', () => {
       ]
     }).compileComponents();
 
-    TestBed.inject(FaIconLibrary).addIcons(faPen);
+    TestBed.inject(FaIconLibrary).addIcons(faPen, faExclamationCircle);
     fixture = TestBed.createComponent(GroupAttendanceComponent);
     component = fixture.componentInstance;
     component.ngOnInit();
@@ -304,5 +304,22 @@ describe('GroupAttendanceComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('table').textContent).toContain('Absent');
+  });
+
+  it('should not allow Confirm for a date that is older than the 100 newest meetings', () => {
+    mockGroupsService.getMeetings.mockReturnValue(of(Array.from({ length: 100 }, () => savedMeeting)));
+    const page = fixture.nativeElement;
+    fixture.detectChanges();
+
+    component.meetingDate.setValue(firstDate);
+    fixture.detectChanges();
+    expect(page.querySelector('[role="alert"]').textContent).toContain('Meeting too old to check');
+    expect(page.querySelector('mat-card-actions button[color="primary"]').disabled).toBe(true);
+    expect(component.dataSource).toEqual([]);
+
+    component.meetingDate.setValue(savedDate);
+    fixture.detectChanges();
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    expect(page.querySelector('mat-card-actions button[color="primary"]').disabled).toBe(false);
   });
 });

@@ -7266,6 +7266,7 @@
       "Payments sent": "Išsiųsti mokėjimai",
       "Collection sheet payments may have been posted": "Mokėjimai galėjo būti užregistruoti, tačiau Fineract to nepatvirtino. Prieš vėl įvesdami mokėjimus, atnaujinkite lapą ir pažiūrėkite, kas užregistruota.",
       "Recorded attendance unavailable": "Nepavyko įkelti šiam susitikimui jau užregistruoto lankomumo. Prieš išsaugodami pasirinkite kiekvieno kliento lankomumą.",
+      "Meeting too old to check": "Nepavyko patikrinti šios datos lankomumo, nes galima nuskaityti tik 100 naujausių susitikimų. Pasirinkite naujesnę datą.",
       "No dues for collection sheet": "Pasirinktai susitikimo datai nėra mokėtinų paskolų ar santaupų įmokų",
       "No report data was generated": "Ataskaitos duomenys nebuvo sukurti",
       "No reports match your filters": "Nėra ataskaitų, atitinkančių filtrus",

@@ -17,7 +17,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
-import { GroupsService } from 'app/groups/groups.service';
+import { GroupsService, MAX_MEETINGS } from 'app/groups/groups.service';
 import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Dialogs */
@@ -108,6 +108,8 @@ export class GroupAttendanceComponent implements OnInit {
   meetingId: number | null = null;
   /** True once the attendance of the selected date is loaded */
   attendanceLoaded = false;
+  /** True when the selected date is older than the meetings that Fineract sends */
+  tooOldToCheck = false;
 
   /**
    * Retrieves the group members data from `resolve`.
@@ -145,6 +147,7 @@ export class GroupAttendanceComponent implements OnInit {
       .pipe(
         switchMap((date: any) => {
           this.attendanceLoaded = false;
+          this.tooOldToCheck = false;
           this.setAttendance(null);
           return this.getSavedMeeting(date).pipe(
             catchError(() => {
@@ -163,7 +166,7 @@ export class GroupAttendanceComponent implements OnInit {
   }
 
   /**
-   * Gets the saved meeting of a date, or null if there is none.
+   * Gets the saved meeting of a date, or null if there is none. Emits nothing when the date is too old to check.
    * @param {any} date Meeting Date
    */
   getSavedMeeting(date: any): Observable<any> {
@@ -174,7 +177,17 @@ export class GroupAttendanceComponent implements OnInit {
     return this.groupsService.getMeetings(entityType, entityId).pipe(
       switchMap((meetings: any[]) => {
         const savedMeeting = meetings.find((meeting: any) => this.toDay(meeting.meetingDate) === this.toDay(date));
-        return savedMeeting ? this.groupsService.getMeeting(entityType, entityId, savedMeeting.id) : of(null);
+        if (savedMeeting) {
+          return this.groupsService.getMeeting(entityType, entityId, savedMeeting.id);
+        }
+        if (this.isOlderThanAll(date, meetings)) {
+          // The date can have a saved meeting that is not in the list, so do not show new attendance
+          this.tooOldToCheck = true;
+          this.dataSource = [];
+          this.changeDetectorRef.markForCheck();
+          return EMPTY;
+        }
+        return of(null);
       })
     );
   }
@@ -187,9 +200,18 @@ export class GroupAttendanceComponent implements OnInit {
     this.meetingId = meeting?.id ?? null;
     this.dataSource = this.membersData.map((member: any) => {
       const saved = meeting?.clientsAttendance?.find((attendance: any) => attendance.clientId === member.id);
-      const savedType = saved?.attendanceType.id;
+      const savedType = saved?.attendanceType?.id;
       return { clientId: member.id, attendanceType: savedType ?? 1, savedType };
     });
+  }
+
+  /** True when the list of meetings is full and all of them are after the date */
+  private isOlderThanAll(date: any, meetings: any[]): boolean {
+    const day = this.dateUtils.parseDate(date);
+    return (
+      meetings.length >= MAX_MEETINGS &&
+      meetings.every((meeting: any) => this.dateUtils.isAfter(this.dateUtils.parseDate(meeting.meetingDate), day))
+    );
   }
 
   /** Same text for a date that comes as an array or as a string */

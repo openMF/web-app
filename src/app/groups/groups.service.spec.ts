@@ -80,7 +80,7 @@ describe('GroupsService', () => {
     service.getMeeting('centers', 4, 9).subscribe();
 
     const requests = [
-      httpMock.expectOne('/centers/4/meetings'),
+      httpMock.expectOne('/centers/4/meetings?limit=100'),
       httpMock.expectOne('/centers/4/meetings/9')
     ];
     requests.forEach((request) => {

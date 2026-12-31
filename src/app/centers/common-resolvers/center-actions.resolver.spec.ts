@@ -23,6 +23,8 @@ describe('CenterActionsResolver', () => {
 
   beforeEach(() => {
     centersService = {
+      getCentersData: jest.fn(),
+      getActiveClientsOfGroup: jest.fn(),
       getCenterCommandTemplate: jest.fn(() => of({ closureReasons: [{ id: 64, name: 'Moved away' }] }))
     } as any;
 
@@ -43,5 +45,40 @@ describe('CenterActionsResolver', () => {
 
     expect(centersService.getCenterCommandTemplate).toHaveBeenCalledWith('close');
     expect(emitted).toEqual([{ closureReasons: [{ id: 64, name: 'Moved away' }] }]);
+  });
+
+  it('adds the clients of every group for the Attendance action, each client once', () => {
+    const center = { id: 31, groupMembers: [
+        { id: 4 },
+        { id: 5 }
+      ] };
+    const members: Record<number, any[]> = { 4: [
+        { id: 1 },
+        { id: 2 }
+      ], 5: [
+        { id: 2 },
+        { id: 3 }
+      ] };
+    centersService.getCentersData.mockReturnValue(of(center));
+    centersService.getActiveClientsOfGroup.mockImplementation((groupId: any) => of(members[groupId]));
+    const emitted: any[] = [];
+
+    resolver.resolve(routeWithAction('Attendance')).subscribe((data) => emitted.push(data));
+
+    expect(centersService.getCentersData).toHaveBeenCalledWith('31', 'groupMembers,collectionMeetingCalendar');
+    expect(emitted).toEqual([{ ...center, clients: [
+          { id: 1 },
+          { id: 2 },
+          { id: 3 }
+        ] }]);
+  });
+
+  it('opens the Attendance action with no clients for a center without groups', () => {
+    centersService.getCentersData.mockReturnValue(of({ id: 31 }));
+    const emitted: any[] = [];
+
+    resolver.resolve(routeWithAction('Attendance')).subscribe((data) => emitted.push(data));
+
+    expect(emitted).toEqual([{ id: 31, clients: [] }]);
   });
 });

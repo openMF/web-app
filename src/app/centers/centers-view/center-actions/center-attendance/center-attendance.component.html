@@ -21,6 +21,15 @@
       >
     </mat-form-field>
 
+    @if (tooOldToCheck) {
+      <div class="alert" role="alert">
+        <div class="message">
+          <fa-icon icon="exclamation-circle" class="alert-check"></fa-icon>
+          {{ 'labels.text.Meeting too old to check' | translate }}
+        </div>
+      </div>
+    }
+
     <table class="mat-elevation-z1" mat-table [dataSource]="dataSource">
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.name' | translate }}</th>
@@ -35,7 +44,7 @@
           <span *ngSwitchCase="3">{{ 'labels.inputs.Approved' | translate }}</span>
           <span *ngSwitchCase="4">{{ 'labels.inputs.Leave' | translate }}</span>
           <span *ngSwitchCase="5">{{ 'labels.inputs.Late' | translate }}</span>
-          <button mat-icon-button color="primary" (click)="editAttendance(member)">
+          <button mat-icon-button color="primary" [disabled]="!attendanceLoaded" (click)="editAttendance(member)">
             <fa-icon icon="pen"></fa-icon>
           </button>
         </td>
@@ -49,7 +58,13 @@
       <button type="button" mat-raised-button [routerLink]="['../../']">
         {{ 'labels.buttons.Cancel' | translate }}
       </button>
-      <button mat-raised-button color="primary" (click)="submit()" *mifosxHasPermission="'CREATE_MEETING'">
+      <button
+        mat-raised-button
+        color="primary"
+        [disabled]="!attendanceLoaded || !dataSource.length"
+        (click)="submit()"
+        *mifosxHasPermission="meetingId ? 'SAVEORUPDATEATTENDANCE_MEETING' : 'CREATE_MEETING'"
+      >
         {{ 'labels.buttons.Confirm' | translate }}
       </button>
     </mat-card-actions>

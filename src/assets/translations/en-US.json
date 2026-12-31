@@ -7429,6 +7429,7 @@
       "Payments sent": "Payments sent",
       "Collection sheet payments may have been posted": "The payments may have been posted, but Fineract did not confirm it. Refresh the sheet to see what was posted before entering payments again.",
       "Recorded attendance unavailable": "The attendance already recorded for this meeting could not be loaded. Choose the attendance of each client before saving.",
+      "Meeting too old to check": "The attendance of this date could not be checked, because only the 100 newest meetings can be read. Please select a newer date.",
       "No dues for collection sheet": "No loan or savings payments are due for the selected meeting date",
       "No report data was generated": "No report data was generated",
       "No reports match your filters": "No reports match your filters",

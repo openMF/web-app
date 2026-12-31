@@ -11,7 +11,8 @@ import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { CentersService } from '../centers.service';
@@ -35,7 +36,7 @@ export class CenterActionsResolver {
       case 'Assign Staff':
         return this.centersService.getGroupStaffData(centerId);
       case 'Attendance':
-        return this.centersService.getCentersData(centerId, 'groupMembers,collectionMeetingCalendar');
+        return this.getCenterWithClients(centerId);
       case 'Manage Groups':
         return this.centersService.getCentersData(centerId, 'groupMembers', 'true');
       case 'Close':
@@ -51,5 +52,35 @@ export class CenterActionsResolver {
       default:
         return undefined;
     }
+  }
+
+  /**
+   * Returns the center with the active clients of its groups. Fineract sends the groups of a center without
+   * their clients, so each group is read. If one of them fails, the page does not open, as a part of the
+   * clients would look like the whole center.
+   * @param {string} centerId Center Id
+   * @returns {Observable<any>}
+   */
+  private getCenterWithClients(centerId: string): Observable<any> {
+    return this.centersService.getCentersData(centerId, 'groupMembers,collectionMeetingCalendar').pipe(
+      switchMap((center: any) => {
+        const groups: any[] = center.groupMembers ?? [];
+        const members$ = groups.length
+          ? forkJoin(groups.map((group) => this.centersService.getActiveClientsOfGroup(group.id)))
+          : of([]);
+        return members$.pipe(
+          map((members: any[][]) => {
+            // A client can be in more than one group of the center
+            const clients = new Map(
+              members.flat().map((client) => [
+                client.id,
+                client
+              ])
+            );
+            return { ...center, clients: [...clients.values()] };
+          })
+        );
+      })
+    );
   }
 }

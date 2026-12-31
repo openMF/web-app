@@ -7266,6 +7266,7 @@
       "Payments sent": "Nosūtītie maksājumi",
       "Collection sheet payments may have been posted": "Maksājumi, iespējams, ir grāmatoti, taču Fineract to neapstiprināja. Pirms maksājumu atkārtotas ievadīšanas atsvaidziniet lapu, lai redzētu, kas ir grāmatots.",
       "Recorded attendance unavailable": "Neizdevās ielādēt šai sapulcei jau reģistrēto apmeklējumu. Pirms saglabāšanas izvēlieties katra klienta apmeklējumu.",
+      "Meeting too old to check": "Neizdevās pārbaudīt šī datuma apmeklējumu, jo var nolasīt tikai 100 jaunākās sapulces. Lūdzu, izvēlieties jaunāku datumu.",
       "No dues for collection sheet": "Izvēlētajā tikšanās datumā nav jāveic neviens aizdevuma vai uzkrājumu maksājums",
       "No report data was generated": "Pārskata dati netika ģenerēti",
       "No reports match your filters": "Filtriem neatbilst neviens pārskats",

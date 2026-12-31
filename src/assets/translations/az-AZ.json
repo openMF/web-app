@@ -6911,6 +6911,7 @@
       "Payments sent": "Göndərilən ödənişlər",
       "Collection sheet payments may have been posted": "Ödənişlər qeydə alınmış ola bilər, lakin Fineract bunu təsdiqləmədi. Ödənişləri yenidən daxil etməzdən əvvəl nəyin qeydə alındığını görmək üçün vərəqi yeniləyin.",
       "Recorded attendance unavailable": "Bu görüş üçün artıq qeydə alınmış davamiyyət yüklənə bilmədi. Yadda saxlamazdan əvvəl hər müştərinin davamiyyətini seçin.",
+      "Meeting too old to check": "Bu tarixin davamiyyəti yoxlanıla bilmədi, çünki yalnız ən yeni 100 görüş oxuna bilər. Zəhmət olmasa daha yeni tarix seçin.",
       "No dues for collection sheet": "Seçilmiş görüş tarixi üçün heç bir kredit və ya əmanət ödənişi yoxdur",
       "No report data was generated": "Hesabat məlumatı yaradılmadı",
       "No reports match your filters": "Süzgəclərinə uyğun hesabat yoxdur",

@@ -7266,6 +7266,7 @@
       "Payments sent": "Paiements envoyés",
       "Collection sheet payments may have been posted": "Les paiements ont peut-être été comptabilisés, mais Fineract ne l’a pas confirmé. Actualisez la feuille pour voir ce qui a été comptabilisé avant de saisir à nouveau des paiements.",
       "Recorded attendance unavailable": "Les présences déjà enregistrées pour cette réunion n’ont pas pu être chargées. Choisissez la présence de chaque client avant d’enregistrer.",
+      "Meeting too old to check": "Les présences de cette date n’ont pas pu être vérifiées, car seules les 100 réunions les plus récentes peuvent être lues. Veuillez sélectionner une date plus récente.",
       "No dues for collection sheet": "Aucun paiement de prêt ou d'épargne n'est dû pour la date de réunion sélectionnée",
       "No report data was generated": "Aucune donnée de rapport n'a été générée",
       "No reports match your filters": "Aucun rapport ne correspond à vos filtres",

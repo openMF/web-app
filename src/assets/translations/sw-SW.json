@@ -7266,6 +7266,7 @@
       "Payments sent": "Malipo yaliyotumwa",
       "Collection sheet payments may have been posted": "Huenda malipo yamerekodiwa, lakini Fineract haikuthibitisha. Onyesha upya karatasi ili kuona kilichorekodiwa kabla ya kuingiza malipo tena.",
       "Recorded attendance unavailable": "Mahudhurio yaliyokwisha rekodiwa kwa mkutano huu hayakuweza kupakiwa. Chagua mahudhurio ya kila mteja kabla ya kuhifadhi.",
+      "Meeting too old to check": "Mahudhurio ya tarehe hii hayakuweza kukaguliwa, kwa sababu ni mikutano 100 ya hivi karibuni tu inayoweza kusomwa. Tafadhali chagua tarehe ya karibuni zaidi.",
       "No dues for collection sheet": "Hakuna malipo ya mkopo au akiba yanayodaiwa kwa tarehe ya mkutano iliyochaguliwa",
       "No report data was generated": "Hakuna data ya ripoti iliyotolewa",
       "No reports match your filters": "Hakuna ripoti zinazolingana na vichungi",
