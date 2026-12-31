@@ -69,6 +69,8 @@ export class SharesAccountPreviewStepComponent {
   @Input() sharesAccountTermsForm: any;
   /** Shares Account */
   @Input() sharesAccount: any;
+  /** Turns Submit off after it was clicked. */
+  @Input() submitting = false;
 
   /** Display columns for charges table. */
   chargesDisplayedColumns: string[] = [

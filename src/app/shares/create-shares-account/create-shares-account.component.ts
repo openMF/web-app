@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 
 /** Custom Components */
@@ -53,7 +53,10 @@ export class CreateSharesAccountComponent {
   private dateUtils = inject(Dates);
   private sharesService = inject(SharesService);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
 
+  /** True from Submit until the request fails, so a second click sends nothing. */
+  isSubmitting = false;
   /** Shares Account Template */
   sharesAccountTemplate: any;
   /** Shares Account Product Template */
@@ -126,6 +129,9 @@ export class CreateSharesAccountComponent {
    * Creates a new share account.
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -139,17 +145,25 @@ export class CreateSharesAccountComponent {
       dateFormat,
       locale
     };
-    this.sharesService.createSharesAccount(sharesAccount).subscribe((response: any) => {
-      if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
-        return;
+    this.isSubmitting = true;
+    this.sharesService.createSharesAccount(sharesAccount).subscribe({
+      next: (response: any) => {
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      error: () => {
+        // The request failed, so the officer can fix it and send it again.
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
       }
-      this.router.navigate(
-        [
-          '../',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
     });
   }
 }
