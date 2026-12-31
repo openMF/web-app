@@ -313,6 +313,30 @@ export function formatMoney(
   }
 }
 
+/**
+ * The digits of {@link formatMoney} without symbol or code, for tables that name the currency in its own column. An
+ * unknown currency is formatted with two decimals.
+ */
+export function formatAmount(
+  value: Decimal,
+  currencyCode: string | null | undefined,
+  locale: string,
+  decimalPlaces: number | null = null
+): string {
+  const digits = Math.max(decimalPlaces ?? currencyDigits(currencyCode), significantScale(value));
+  const format = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return format.format(decimalToString(value) as unknown as number);
+}
+
+function currencyDigits(currencyCode: string | null | undefined): number {
+  try {
+    const format = new Intl.NumberFormat('en-US', { style: 'currency', currency: currencyCode ?? '' });
+    return format.resolvedOptions().minimumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
 /** Signed variant used by the recent-operations list: `+$1,000.00` / `−$1,500.00`. */
 export function formatSignedMoney(
   value: Decimal,

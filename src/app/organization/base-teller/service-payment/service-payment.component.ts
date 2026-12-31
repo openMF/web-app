@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { viewChild } from '@angular/core';
+import { BranchBannerComponent } from 'app/organization/offices/branch-banner.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -59,6 +61,7 @@ type DenominationGroup = FormGroup<{
   templateUrl: './service-payment.component.html',
   styleUrls: ['./service-payment.component.scss'],
   imports: [
+    BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     MatButtonToggleModule,
     MatListModule,
@@ -69,6 +72,8 @@ type DenominationGroup = FormGroup<{
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ServicePaymentComponent implements OnInit {
+  readonly cashierOfficeId = inject(AuthenticationService).getCredentials()?.officeId;
+  private readonly branchStatus = viewChild(BranchBannerComponent);
   private formBuilder = inject(FormBuilder);
   private baseTellerService = inject(BaseTellerService);
   private authenticationService = inject(AuthenticationService);
@@ -410,15 +415,26 @@ export class ServicePaymentComponent implements OnInit {
     );
   }
 
+  private uncertainPayment?: string;
+
+  // The server replays an existing receipt before enforcing the active-office rule.
+  canReplayPayment(): boolean {
+    return !!this.uncertainPayment && this.uncertainPayment === JSON.stringify(this.buildPaymentRequest());
+  }
+
   finalizePayment(): void {
+    if (this.branchStatus()?.blocked() && !this.canReplayPayment()) return;
     this.errorMessage = '';
     if (this.isSubmitting || !this.canCreate || !this.quote || this.cashForm.invalid || !this.cashIsSufficient) {
       this.cashForm.markAllAsTouched();
       return;
     }
     this.isSubmitting = true;
+    const request = this.buildPaymentRequest();
+    const submitted = JSON.stringify(request);
+    this.uncertainPayment = undefined;
     this.baseTellerService
-      .createServicePayment(this.buildPaymentRequest())
+      .createServicePayment(request)
       .pipe(
         finalize(() => {
           this.isSubmitting = false;
@@ -437,6 +453,8 @@ export class ServicePaymentComponent implements OnInit {
           });
         },
         error: (error: unknown) => {
+          const status = (error as { status?: number } | null)?.status;
+          if (!status || status === 408 || status >= 500) this.uncertainPayment = submitted;
           this.errorMessage = this.extractErrorMessage(error) || 'servicePayment.text.paymentError';
         }
       });

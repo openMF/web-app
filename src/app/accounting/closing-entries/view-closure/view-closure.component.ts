@@ -13,10 +13,12 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { AccountingService } from '../../accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -28,7 +30,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./view-closure.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent
+    FaIconComponent,
+    DateFormatPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -37,6 +40,7 @@ export class ViewClosureComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** GL Account closure. */
   glAccountClosure: any;
@@ -62,8 +66,12 @@ export class ViewClosureComponent {
       data: { deleteContext: `accounting closure ${this.glAccountClosure.id}` }
     });
     deleteAccountingClosureDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.accountingService.deleteAccountingClosure(this.glAccountClosure.id).subscribe(() => {
+      if (response?.delete) {
+        this.accountingService.deleteAccountingClosure(this.glAccountClosure.id).subscribe((result) => {
+          // A held delete leaves the closing entry in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/accounting/closing-entries']);
         });
       }

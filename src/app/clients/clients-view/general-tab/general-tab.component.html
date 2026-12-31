@@ -28,7 +28,11 @@
       </div>
       <div class="kpi-card savings">
         <span class="kpi-label">{{ 'labels.inputs.Available Savings' | translate }}</span>
-        <span class="kpi-value">{{ performanceHistory.totalSavings | formatNumber }}</span>
+        @for (total of performanceHistory.totalSavings; track total.currencyCode) {
+          <span class="kpi-value">{{ total.amount | formatNumber }} {{ total.currencyCode }}</span>
+        } @empty {
+          <span class="kpi-value">{{ 0 | formatNumber }}</span>
+        }
         <span class="kpi-sub">{{ performanceHistory.activeSavings }} {{ 'labels.inputs.Active' | translate }}</span>
       </div>
     </div>
@@ -246,6 +250,7 @@
                   matTooltip="{{ 'tooltips.Make Repayment' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Make Repayment']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-dollar"></i>
                 </button>
@@ -257,6 +262,7 @@
                   matTooltip="{{ 'tooltips.Approve' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Approve']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-check"></i>
                 </button>
@@ -270,6 +276,7 @@
                   matTooltip="{{ 'tooltips.Disburse' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Disburse']"
+                  [queryParams]="{ productType: loan.productType }"
                 >
                   <i class="fa fa-flag"></i>
                 </button>

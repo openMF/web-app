@@ -7,12 +7,16 @@
  */
 
 import { ChangeDetectorRef } from '@angular/core';
+import { DatePipe, registerLocaleData } from '@angular/common';
+import localeFR from '@angular/common/locales/fr';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
+import { MatSort } from '@angular/material/sort';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { of } from 'rxjs';
@@ -39,7 +43,7 @@ describe('EditFloatingRateComponent differential periods', () => {
         { provide: Router, useValue: {} },
         { provide: ProductsService, useValue: {} },
         { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } },
-        { provide: Dates, useValue: {} },
+        { provide: Dates, useValue: { formatDate: (date: string) => date } },
         { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
     });
@@ -109,5 +113,105 @@ describe('EditFloatingRateComponent differential periods', () => {
     component.deleteFloatingRatePeriod(component.floatingRatePeriodsData[0]);
     expect(component.hasInvalidDifferential).toBe(false);
     expect(markForCheck).toHaveBeenCalled();
+  });
+});
+
+describe('EditFloatingRateComponent dates of new periods', () => {
+  const updateFloatingRate = jest.fn((_id: string, _data: any) => of({ resourceId: 7 }));
+  registerLocaleData(localeFR);
+
+  /** Opens Edit Floating Rate on a rate with one saved period and adds a period from the picked date. */
+  function addPeriod(dateFormat: string, picked: Date, code = 'en'): EditFloatingRateComponent {
+    const language = { name: code, code };
+    jest.spyOn(Dates.prototype, 'language', 'get').mockReturnValue(language);
+    const floatingRate = {
+      id: 7,
+      name: 'Float',
+      isBaseLendingRate: false,
+      isActive: true,
+      ratePeriods: [{ id: 1, fromDate: '2027-03-01', interestRate: 10, isDifferentialToBaseLendingRate: false }]
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        DatePipe,
+        Dates,
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ floatingRate, floatingrates: [floatingRate] }),
+            snapshot: { paramMap: convertToParamMap({ id: '7' }) }
+          }
+        },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+        {
+          provide: MatDialog,
+          useValue: {
+            open: () => ({
+              afterClosed: () => of({ fromDate: picked, interestRate: 9.5, isDifferentialToBaseLendingRate: false })
+            })
+          }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { updateFloatingRate } },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        { provide: SettingsService, useValue: { dateFormat, language } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new EditFloatingRateComponent());
+    component.ngOnInit();
+    component.addFloatingRatePeriod();
+    return component;
+  }
+
+  const sentDates = () => updateFloatingRate.mock.calls[0][1].ratePeriods.map((period: any) => period.fromDate);
+
+  afterEach(() => {
+    updateFloatingRate.mockClear();
+    TestBed.resetTestingModule();
+    jest.restoreAllMocks();
+  });
+
+  it('sends 5 February 2027 as 05/02/2027 with the date format dd/MM/yyyy', () => {
+    addPeriod('dd/MM/yyyy', new Date(2027, 1, 5)).submit();
+    expect(sentDates()).toEqual([
+      '01/03/2027',
+      '05/02/2027'
+    ]);
+  });
+
+  it('sends a picked day after the 12th', () => {
+    addPeriod('dd/MM/yyyy', new Date(2027, 1, 15)).submit();
+    expect(sentDates()[1]).toBe('15/02/2027');
+  });
+
+  it('sends the date in French with the default date format', () => {
+    addPeriod('dd MMMM yyyy', new Date(2027, 1, 5), 'fr').submit();
+    expect(sentDates()[1]).toBe('05 février 2027');
+  });
+
+  it('keeps the default date format in English', () => {
+    addPeriod('dd MMMM yyyy', new Date(2027, 1, 5)).submit();
+    expect(sentDates()[1]).toBe('05 February 2027');
+  });
+
+  it('keeps the dates of the rate that its view shows after the save', () => {
+    const component = addPeriod('dd/MM/yyyy', new Date(2027, 1, 5));
+    component.submit();
+    expect(component.floatingRatePeriodsData.map((period: any) => period.fromDate)).toEqual([
+      '2027-03-01',
+      new Date(2027, 1, 5)
+    ]);
+  });
+
+  it('sorts a saved period and a picked one by their date', () => {
+    const component = addPeriod('dd/MM/yyyy', new Date(2027, 1, 5));
+    const sort = { active: 'fromDate', direction: 'asc' } as MatSort;
+    const sorted = component.dataSource.sortData(component.floatingRatePeriodsData.slice(), sort);
+    expect(sorted.map((period: any) => period.fromDate)).toEqual([
+      new Date(2027, 1, 5),
+      '2027-03-01'
+    ]);
   });
 });

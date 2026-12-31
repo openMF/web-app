@@ -6,23 +6,195 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
-  .action-button {
-    margin-left: auto;
-  }
+.buckets {
+  --buckets-accent: var(--brand-primary-500, #1074b9);
+  --buckets-warning: #9a5b00;
 
-  .search-button {
-    min-width: 30px;
-    margin: 4px;
+  color: var(--ds-text-1);
+
+  .mat-mdc-form-field {
+    margin: 0;
   }
 }
 
-table {
-  tr.select-row:hover {
-    cursor: pointer;
+:host-context(.dark-theme) .buckets {
+  --buckets-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --buckets-warning: #ffb74d;
+}
+
+.buckets-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.buckets-search {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  flex: 0 1 400px;
+}
+
+.buckets-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.buckets-board {
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.buckets-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 8px 24px;
+}
+
+.buckets-day,
+.buckets-name {
+  flex: 0 0 200px;
+  width: 200px;
+}
+
+.buckets-timeline {
+  flex: 1;
+  min-width: 0;
+}
+
+.buckets-match-title,
+.buckets-match {
+  flex: 0 0 160px;
+}
+
+.buckets-lookup {
+  padding-block: 16px 8px;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--ds-surface-alt);
+}
+
+// The slider has no margin, so its thumb is right above the line in the lanes.
+.buckets-slider {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+// The day is after the end of the scale, so no thumb is shown on the last range. It comes back on focus.
+.buckets-slider.buckets-slider-beyond {
+  --mat-slider-handle-color: transparent;
+  --mat-slider-handle-elevation: none;
+}
+
+.buckets-match-title {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.buckets-lane {
+  border-bottom: 1px solid var(--ds-border);
+  color: inherit;
+  text-decoration: none;
+
+  &:last-child {
+    border-bottom: 0;
   }
 
-  tr:nth-child(odd).td {
-    color: black;
+  &:hover {
+    background-color: color-mix(in srgb, var(--buckets-accent) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--buckets-accent);
+    outline-offset: -2px;
+  }
+}
+
+.buckets-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  strong {
+    font-weight: 500;
+  }
+}
+
+.buckets-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.buckets-warning {
+  color: var(--buckets-warning);
+  font-size: 13px;
+}
+
+// Set here too, because the dark theme colours all links.
+.buckets-name strong,
+.buckets-match:not(.buckets-warning) {
+  color: var(--ds-text-1);
+}
+
+.buckets-match {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.buckets-match-label {
+  display: none;
+}
+
+.buckets-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Narrow screens: name, timeline and classification are stacked =====
+@media (width <= 960px) {
+  .buckets-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .buckets-day,
+  .buckets-name,
+  .buckets-timeline,
+  .buckets-match {
+    flex: none;
+    width: auto;
+  }
+
+  .buckets-match-title {
+    display: none;
+  }
+
+  .buckets-match-label {
+    display: inline;
+    margin-inline-end: 8px;
+    color: var(--ds-text-2);
+    font-size: 13px;
+    font-weight: 400;
   }
 }

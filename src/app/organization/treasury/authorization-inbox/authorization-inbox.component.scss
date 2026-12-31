@@ -1,0 +1,92 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../shared/treasury';
+
+mat-card {
+  @include treasury.panel;
+
+  padding: 0;
+}
+
+mat-card-content,
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scope {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.filters {
+  @include treasury.filters;
+}
+
+.clear {
+  justify-self: start;
+}
+
+.message {
+  @include treasury.message;
+}
+
+/* Keeps its place while nothing loads, so that the table does not jump. */
+.progress {
+  height: 4px;
+}
+
+/* Takes over from the sortable headers, which the table hides at the same width. */
+.sort {
+  display: none;
+
+  @media (width <= 720px) {
+    @include treasury.filters;
+  }
+}
+
+.table {
+  @include treasury.table(1120px);
+
+  .mat-column-businessDate,
+  .mat-column-actions .secondary {
+    white-space: nowrap;
+  }
+
+  .mat-column-submittedAt {
+    min-width: 128px;
+  }
+
+  .mat-column-exception {
+    min-width: 192px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.selected {
+  background: var(--ds-blue-50);
+}
+
+.empty {
+  @include treasury.empty;
+}
+
+mat-paginator {
+  background: transparent;
+}

@@ -360,7 +360,7 @@
       }
       @if (hasFixedLength()) {
         <span class="flex-20 label-field">{{
-          loansAccountTermsForm.value.loanTermFrequencyType | find: termFrequencyTypeData : 'id' : 'value'
+          loansAccountTermsForm.getRawValue().loanTermFrequencyType | find: termFrequencyTypeData : 'id' : 'value'
         }}</span>
       }
 
@@ -381,6 +381,15 @@
           <mat-error>
             {{ 'labels.inputs.Number of repayments' | translate }} {{ 'labels.commons.is' | translate }}
             <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
+        @if (loansAccountTermsForm.controls.numberOfRepayments.getError('outOfRange'); as range) {
+          <mat-error>
+            {{
+              outOfRangeMessageKey(range)
+                | translate
+                  : { field: ('labels.inputs.Number of repayments' | translate), min: range.min, max: range.max }
+            }}
           </mat-error>
         }
       </mat-form-field>
@@ -539,6 +548,20 @@
         </mat-form-field>
       }
 
+      @if (canChooseMonthEndDueDate) {
+        <mat-form-field class="flex-fill flex-23" subscriptSizing="dynamic">
+          <mat-label>{{ 'labels.inputs.Due date in shorter months' | translate }}</mat-label>
+          <mat-select formControlName="monthEndDueDateStrategy">
+            @for (strategy of monthEndDueDateStrategyOptions; track strategy.id) {
+              <mat-option [value]="strategy.id">
+                {{ strategy.value | translateKey: 'catalogs' }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'labels.text.Due date in shorter months hint' | translate }}</mat-hint>
+        </mat-form-field>
+      }
+
       @if (canSyncRepaymentsWithMeeting) {
         <mat-checkbox labelPosition="before" formControlName="syncRepaymentsWithMeeting" class="margin-b flex-73">
           {{ 'labels.inputs.Sync repayments with meeting' | translate }}
@@ -558,7 +581,33 @@
 
       <h4 class="mat-h4 flex-98">{{ 'labels.inputs.Nominal interest rate' | translate }}</h4>
 
-      @if (!loansAccountTermsData?.isLoanProductLinkedToFloatingRate) {
+      @if (ratesAvailable) {
+        <mat-form-field class="flex-98">
+          <mat-label>{{ 'labels.heading.Loan Rates' | translate }}</mat-label>
+          <mat-select formControlName="rates" multiple (selectionChange)="applyRates()">
+            @for (rate of rateOptions; track rate.id) {
+              <mat-option [value]="rate.id">
+                {{ rate.name }} ({{ rate.percentage | formatNumber }}%)
+                @if (!rate.active) {
+                  - {{ 'labels.inputs.Inactive' | translate }}
+                }
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'labels.text.Loan rates of the loan' | translate }}</mat-hint>
+        </mat-form-field>
+
+        @if (ratesOutOfDate) {
+          <div class="flex-98 m-b-20" role="status">
+            {{ 'labels.text.Loan rates changed' | translate: { total: ratesTotal } }}
+            <button type="button" mat-button color="primary" (click)="applyRates()">
+              {{ 'labels.buttons.Use the new total' | translate }}
+            </button>
+          </div>
+        }
+      }
+
+      @if (!isFloatingRate) {
         <mat-form-field class="flex-fill flex-23 interest-rate-field">
           <mat-label>{{ 'labels.inputs.Nominal interest rate' | translate }}</mat-label>
           <input
@@ -566,6 +615,7 @@
             matInput
             mifosxPositiveNumber
             formControlName="interestRatePerPeriod"
+            [readonly]="selectedRates.length > 0"
             min="0"
             step="any"
           />
@@ -583,6 +633,15 @@
           }
           @if (loansAccountTermsForm.get('interestRatePerPeriod')?.hasError('pattern')) {
             <mat-error>{{ 'errors.validation.maxDecimals' | translate: { decimals: 6 } }}</mat-error>
+          }
+          @if (loansAccountTermsForm.get('interestRatePerPeriod')?.getError('outOfRange'); as range) {
+            <mat-error>
+              {{
+                outOfRangeMessageKey(range)
+                  | translate
+                    : { field: ('labels.inputs.Nominal interest rate' | translate), min: range.min, max: range.max }
+              }}
+            </mat-error>
           }
         </mat-form-field>
         <mat-form-field class="flex-fill flex-23">
@@ -647,7 +706,7 @@
         </mat-checkbox>
       }
 
-      @if (loansAccountTermsData?.isLoanProductLinkedToFloatingRate) {
+      @if (isFloatingRate) {
         <div class="flex-48 layout-row layout-xs-column">
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.Interest Method' | translate }}</mat-label>
@@ -789,17 +848,17 @@
 
       <mat-form-field class="flex-fill flex-23">
         <mat-label>{{ 'labels.inputs.Grace on principal payment' | translate }}</mat-label>
-        <input type="number" matInput formControlName="graceOnPrincipalPayment" min="0" step="1" />
+        <input type="number" matInput mifosxPositiveNumber formControlName="graceOnPrincipalPayment" min="0" step="1" />
       </mat-form-field>
 
       <mat-form-field class="flex-fill flex-23">
         <mat-label>{{ 'labels.inputs.Grace on interest payment' | translate }}</mat-label>
-        <input type="number" matInput formControlName="graceOnInterestPayment" min="0" step="1" />
+        <input type="number" matInput mifosxPositiveNumber formControlName="graceOnInterestPayment" min="0" step="1" />
       </mat-form-field>
 
       <mat-form-field class="flex-48">
         <mat-label>{{ 'labels.inputs.On arrears ageing' | translate }}</mat-label>
-        <input type="number" matInput formControlName="graceOnArrearsAgeing" min="0" step="1" />
+        <input type="number" matInput mifosxPositiveNumber formControlName="graceOnArrearsAgeing" min="0" step="1" />
       </mat-form-field>
 
       @if (isDelinquencyEnabled()) {
@@ -972,7 +1031,7 @@
               color="primary"
               required
               (click)="addDisbursementDataEntry(disbursementData)"
-              [disabled]="isMultiDisbursedCompleted"
+              [disabled]="isMultiDisbursedCompleted || !allowAddDisbursementDetails()"
             >
               <fa-icon icon="plus-circle" size="lg"></fa-icon>
             </button>

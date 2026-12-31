@@ -78,9 +78,9 @@ export class EditStandingInstructionsComponent implements OnInit {
       .subscribe((data: { standingInstructionsDataAndTemplate: any }) => {
         this.standingInstructionsData = data.standingInstructionsDataAndTemplate;
         this.standingInstructionsId = data.standingInstructionsDataAndTemplate.id;
-        if (this.standingInstructionsData.fromClient.id === this.standingInstructionsData.toClient.id) {
-          this.allowclientedit = false;
-        }
+        // Fineract does not store the destination. Another client is Within Bank, the same client is Own Account.
+        this.allowclientedit =
+          this.standingInstructionsData.fromClient.id !== this.standingInstructionsData.toClient.id;
         this.setOptions();
       });
   }
@@ -109,7 +109,8 @@ export class EditStandingInstructionsComponent implements OnInit {
       validTill: this.standingInstructionsData.validTill && new Date(this.standingInstructionsData.validTill),
       recurrenceType: this.standingInstructionsData.recurrenceType.id,
       recurrenceInterval: this.standingInstructionsData.recurrenceInterval,
-      recurrenceFrequency: this.standingInstructionsData.recurrenceFrequency.id,
+      // An As per dues instruction has no recurrence frequency.
+      recurrenceFrequency: this.standingInstructionsData.recurrenceFrequency?.id,
       recurrenceOnMonthDay: this.getRecurrenceOnMonthDay()
     });
   }

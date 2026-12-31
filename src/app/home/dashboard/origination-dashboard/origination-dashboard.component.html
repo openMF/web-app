@@ -8,6 +8,7 @@
 
 <section
   class="origination-dashboard"
+  [class.standalone-page]="standalonePage"
   [attr.aria-label]="'creditOrigination.dashboard.title' | translate"
   [attr.aria-busy]="loading || refreshing"
 >
@@ -119,6 +120,15 @@
               ('creditOrigination.dashboard.filters.allProducts' | translate)
           }}</span
         >
+        @if (data.crmSync; as sync) {
+          <span class="crm-sync"
+            >{{ 'creditOrigination.crmSync' | translate }}:
+            {{ syncLabels[sync.status] || 'creditOrigination.unavailable' | translate }}
+            @if (sync.observedAt) {
+              · {{ sync.observedAt | datetimeFormat }}
+            }
+          </span>
+        }
       </p>
 
       <div class="kpi-grid">
@@ -234,6 +244,29 @@
               (data.summary.slaCompliance ?? null) !== null && data.summary.slaComplianceAvailability !== 'UNDEFINED'
             ) {
               <strong class="kpi-value">{{ data.summary.slaCompliance | number: '1.0-2' }}</strong>
+            } @else {
+              <strong class="kpi-value unavailable">{{ 'creditOrigination.unavailable' | translate }}</strong>
+            }
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="kpi-card attention-rule">
+          <mat-card-content>
+            <span class="kpi-label">
+              <mat-icon aria-hidden="true">notifications_active</mat-icon
+              >{{ 'creditOrigination.dashboard.kpis.attentionRule' | translate }}
+            </span>
+            @if (data.summary.inactivityRule?.measured) {
+              @let rule = data.summary.inactivityRule;
+              <strong class="kpi-value">{{ rule.withinThreshold / rule.measured | percent: '1.0-1' }}</strong>
+              <span class="muted">{{
+                'creditOrigination.dashboard.kpis.attentionNote'
+                  | translate
+                    : {
+                        within: (rule.withinThreshold | number),
+                        measured: (rule.measured | number),
+                        days: rule.thresholdDays
+                      }
+              }}</span>
             } @else {
               <strong class="kpi-value unavailable">{{ 'creditOrigination.unavailable' | translate }}</strong>
             }

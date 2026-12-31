@@ -12,8 +12,13 @@
   --acquisition-completed: var(--ds-paid, #2e7d32);
   --acquisition-blocked: var(--ds-alert, #c62828);
   --acquisition-pending: var(--ds-text-2, #4a6785);
+  --acquisition-yellow: #b08900;
+  --acquisition-orange: var(--ds-partial, #e65100);
   --acquisition-text: var(--ds-text-1, #0d1b2a);
-  --acquisition-muted: var(--ds-text-2, #4a6785);
+
+  /* Blended with the main text colour, so that small text is also readable on the dark cards (4.5:1). */
+  --acquisition-muted: color-mix(in srgb, var(--ds-text-2, #4a6785) 85%, var(--acquisition-text));
+  --acquisition-credit: color-mix(in srgb, var(--acquisition-completed) 80%, var(--acquisition-text));
   --acquisition-outline: var(--ds-border-strong, #c0d0e4);
   --acquisition-surface: var(--ds-surface, #fff);
   --acquisition-panel: var(--ds-surface-alt, #f4f7fb);
@@ -38,6 +43,27 @@
   p {
     margin: 0;
     color: var(--acquisition-muted);
+  }
+}
+
+.legacy-notice {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--acquisition-outline);
+  border-radius: 8px;
+  color: var(--acquisition-text);
+  background: var(--acquisition-panel);
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--acquisition-primary);
+  }
+
+  p {
+    margin: 0;
   }
 }
 

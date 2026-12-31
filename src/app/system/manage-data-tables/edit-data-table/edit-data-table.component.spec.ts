@@ -18,12 +18,15 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SystemService } from 'app/system/system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { EditDataTableComponent } from './edit-data-table.component';
 
 describe('EditDataTableComponent', () => {
   let fixture: ComponentFixture<EditDataTableComponent>;
   let component: EditDataTableComponent;
   let dialogOpenSpy: jest.Mock;
+  /** What Fineract answers when maker-checker holds the request. */
+  const held = { commandId: 91, rollbackTransaction: true };
 
   const columnResponse = (name: string) => ({
     name,
@@ -41,6 +44,19 @@ describe('EditDataTableComponent', () => {
     answerDialog(columnResponse(name));
     component.addColumn();
   };
+
+  /** Clicks a column header and returns the column names in the order shown. */
+  const sortBy = (header: string) => {
+    const headers: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('th'));
+    headers.find((th) => th.textContent.includes(header)).click();
+    fixture.detectChanges();
+    return shownColumns();
+  };
+
+  const shownColumns = () =>
+    Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row')).map((row) =>
+      row.querySelector('td').textContent.trim()
+    );
 
   const columnNamed = (name: string) => component.columnData.find((column) => column.columnName === name);
 
@@ -77,6 +93,7 @@ describe('EditDataTableComponent', () => {
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: SystemService, useValue: { updateDataTable: jest.fn(() => of({})) } },
+        { provide: PendingApprovalService, useValue: { handle: jest.fn() } },
         { provide: TranslateService, useValue: translateService }
       ]
     }).compileComponents();
@@ -143,6 +160,63 @@ describe('EditDataTableComponent', () => {
       'existing',
       'column_x',
       'column_y'
+    ]);
+  });
+
+  it('reports an update that maker-checker held, then goes back to the data table', () => {
+    (TestBed.inject(SystemService).updateDataTable as jest.Mock).mockReturnValue(of(held));
+    addColumn('column_x');
+
+    component.submit();
+
+    expect(TestBed.inject(SystemService).updateDataTable).toHaveBeenCalledWith(expect.anything(), 'dt_test');
+    expect(TestBed.inject(PendingApprovalService).handle).toHaveBeenCalledWith(held);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['../'], expect.anything());
+  });
+
+  it('sorts the columns by each header', () => {
+    answerDialog({ ...columnResponse('age'), type: 'Number', length: 5, code: 'B', mandatory: true });
+    component.addColumn();
+    answerDialog({ ...columnResponse('village'), type: 'Text', length: 40, code: 'A', unique: true, indexed: true });
+    component.addColumn();
+    fixture.detectChanges();
+
+    expect(sortBy('Name')).toEqual([
+      'age',
+      'existing',
+      'village'
+    ]);
+    expect(sortBy('Name')).toEqual([
+      'village',
+      'existing',
+      'age'
+    ]);
+    expect(sortBy('Type')[0]).toBe('age');
+    expect(sortBy('Length').slice(-2)).toEqual([
+      'age',
+      'village'
+    ]);
+    expect(sortBy('Code').slice(-2)).toEqual([
+      'village',
+      'age'
+    ]);
+    expect(sortBy('Mandatory')[0]).toBe('age');
+    expect(sortBy('Unique').pop()).toBe('village');
+    expect(sortBy('Indexed').pop()).toBe('village');
+  });
+
+  it('keeps the sorting when a column is added', () => {
+    addColumn('village');
+    fixture.detectChanges();
+    sortBy('Name');
+
+    addColumn('age');
+    fixture.detectChanges();
+
+    expect(shownColumns()).toEqual([
+      'age',
+      'existing',
+      'village'
     ]);
   });
 });

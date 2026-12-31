@@ -21,7 +21,20 @@ export class Commons {
       property = property.substring(1);
     }
     return (a: any, b: any) => {
-      const result = a[property] < b[property] ? -1 : a[property] > b[property] ? 1 : 0;
+      const valueA = a?.[property];
+      const valueB = b?.[property];
+      const aMissing = valueA === null || valueA === undefined;
+      const bMissing = valueB === null || valueB === undefined;
+      if (aMissing && bMissing) {
+        return 0;
+      }
+      if (aMissing) {
+        return 1;
+      }
+      if (bMissing) {
+        return -1;
+      }
+      const result = valueA < valueB ? -1 : valueA > valueB ? 1 : 0;
       return result * sortOrder;
     };
   }

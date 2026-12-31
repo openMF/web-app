@@ -1,0 +1,195 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  --picker-accent: var(--brand-primary-500, #1074b9);
+  --picker-conflict: #9a5b00;
+
+  display: block;
+  color: var(--ds-text-1);
+}
+
+:host-context(.dark-theme) {
+  --picker-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --picker-conflict: #ffb74d;
+}
+
+.picker-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.picker-count {
+  flex: 1;
+  color: var(--ds-text-2);
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 8px 24px;
+}
+
+.picker-result {
+  padding-block: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px) var(--ds-radius-lg, 12px) 0 0;
+  background-color: var(--ds-surface-alt);
+}
+
+.picker-result-title,
+.picker-option {
+  flex: 0 0 240px;
+  box-sizing: border-box;
+}
+
+.picker-result-title {
+  padding-inline-start: 8px;
+  font-weight: 500;
+}
+
+.picker-chart {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-hint {
+  position: absolute;
+  inset: 0 0 16px;
+  width: fit-content;
+  height: fit-content;
+  padding-inline: 8px;
+  margin: auto;
+  background-color: var(--ds-surface-alt);
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+.picker-rows {
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--ds-border);
+  border-top: 0;
+  border-radius: 0 0 var(--ds-radius-lg, 12px) var(--ds-radius-lg, 12px);
+  list-style: none;
+
+  .picker-row {
+    min-height: 56px;
+    border-bottom: 1px solid var(--ds-border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:not(.picker-blocked):hover {
+      background-color: color-mix(in srgb, var(--picker-accent) 6%, transparent);
+    }
+  }
+
+  label.picker-chart {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .picker-blocked label.picker-chart {
+    cursor: not-allowed;
+  }
+}
+
+.picker-option {
+  min-width: 0;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+
+.picker-days {
+  display: block;
+  padding-inline-start: 44px;
+  margin-top: -8px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+
+.picker-conflict {
+  display: block;
+  color: var(--picker-conflict);
+  font-weight: 500;
+}
+
+.picker-bar {
+  box-sizing: border-box;
+  height: 16px;
+  min-width: 4px;
+  border: 1px solid var(--ds-text-3);
+  border-radius: 4px;
+  background-color: var(--ds-surface);
+  transition: background-color 150ms ease;
+}
+
+.picker-bar-open {
+  border-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.picker-picked .picker-bar {
+  border-color: var(--picker-accent);
+  background-color: var(--picker-accent);
+}
+
+.picker-blocked .picker-bar {
+  border-color: var(--picker-conflict);
+  border-style: dashed;
+}
+
+.picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+}
+
+@media (width <= 960px) {
+  .picker-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-block: 8px;
+  }
+
+  .picker-result-title,
+  .picker-option,
+  .picker-chart {
+    flex: none;
+  }
+
+  .picker-rows label.picker-chart {
+    min-height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker-bar {
+    transition: none;
+  }
+}

@@ -1,0 +1,115 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.payoff-calculator {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto 24px;
+
+  .intro {
+    margin: 0 0 16px;
+    color: var(--ds-text-2, rgb(0 0 0 / 60%));
+  }
+
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+
+    > mat-form-field {
+      flex: 1 1 14rem;
+    }
+  }
+
+  .frequency {
+    display: flex;
+    flex: 1 1 18rem;
+    gap: 8px;
+
+    .every {
+      flex: 0 1 9rem;
+    }
+
+    .unit {
+      flex: 1 1 8rem;
+    }
+  }
+
+  .mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: center;
+    margin: 4px 0 16px;
+
+    .mode-label {
+      font-weight: 500;
+    }
+
+    mat-radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+  }
+
+  .term-error {
+    color: var(--mat-form-field-error-text-color, #b3261e);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 16px;
+
+    div {
+      flex: 1 1 11rem;
+      padding: 12px 16px;
+      border: 1px solid var(--ds-border, rgb(128 128 128 / 40%));
+      border-radius: var(--ds-radius, 4px);
+    }
+
+    dt {
+      font-size: 0.8rem;
+      color: var(--ds-text-2, rgb(0 0 0 / 60%));
+    }
+
+    dd {
+      margin: 4px 0 0;
+      font-size: 1.15rem;
+      font-weight: 500;
+    }
+  }
+
+  .table-wrapper {
+    max-height: 60vh;
+    overflow: auto;
+  }
+
+  .schedule-table {
+    width: 100%;
+
+    .amount {
+      text-align: right;
+    }
+
+    .mat-mdc-footer-cell {
+      font-weight: 500;
+    }
+  }
+}

@@ -91,6 +91,8 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   debitsSum = 0;
   /** Sum total of credits. */
   creditsSum = 0;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
 
   /* Reference of search form */
   @ViewChild('searchFormRef') searchFormRef: ElementRef<any>;
@@ -220,8 +222,9 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
    * if successful redirects to view created transaction.
    */
   submit() {
-    if (this.amountsAreOK()) {
-      const openingBalances = this.openingBalancesForm.value;
+    if (this.amountsAreOK() && !this.isSubmitting) {
+      this.isSubmitting = true;
+      const openingBalances = { ...this.openingBalancesForm.value };
       openingBalances.locale = this.settingsService.language.code;
       openingBalances.dateFormat = this.settingsService.dateFormat;
       if (openingBalances.transactionDate instanceof Date) {
@@ -241,15 +244,21 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
         }
       });
       delete openingBalances.glAccountEntries;
-      this.accountingService.defineOpeningBalances(openingBalances).subscribe((response: any) => {
-        // Held opening balances have no transaction to open yet, so go to the journal entries instead.
-        if (this.pendingApproval.handle(response, ['/accounting/journal-entries'])) {
-          return;
+      this.accountingService.defineOpeningBalances(openingBalances).subscribe({
+        next: (response: any) => {
+          // Held opening balances have no transaction to open yet, so go to the journal entries instead.
+          if (this.pendingApproval.handle(response, ['/accounting/journal-entries'])) {
+            return;
+          }
+          this.router.navigate([
+            '/accounting/journal-entries/transactions/view',
+            response.transactionId
+          ]);
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.changeDetectorRef.markForCheck();
         }
-        this.router.navigate([
-          '/accounting/journal-entries/transactions/view',
-          response.transactionId
-        ]);
       });
     }
   }

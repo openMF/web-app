@@ -18,6 +18,8 @@ describe('SettingsService', () => {
   let mockAlertService: any;
   let mockDates: any;
   let originalBaseApiUrl: string;
+  let originalSupportedLanguages: string;
+  let originalDefaultLanguage: string;
   let store: Map<string, string>;
 
   beforeEach(() => {
@@ -34,6 +36,8 @@ describe('SettingsService', () => {
     });
 
     originalBaseApiUrl = environment.baseApiUrl;
+    originalSupportedLanguages = environment.supportedLanguages;
+    originalDefaultLanguage = environment.defaultLanguage;
 
     mockAlertService = {
       alert: jest.fn()
@@ -57,6 +61,8 @@ describe('SettingsService', () => {
 
   afterEach(() => {
     environment.baseApiUrl = originalBaseApiUrl;
+    environment.supportedLanguages = originalSupportedLanguages;
+    environment.defaultLanguage = originalDefaultLanguage;
     jest.restoreAllMocks();
   });
 
@@ -148,6 +154,27 @@ describe('SettingsService', () => {
 
       service.setLanguage({ name: 'fr-FR', code: 'fr' });
       expect(service.languageCode).toBe('fr-FR');
+    });
+
+    it('preserves full supported locale codes such as es-CL while keeping short API code', () => {
+      environment.supportedLanguages = 'en-US,es-MX,es-CL';
+      service.setLanguage({ name: 'es-CL', code: 'es' });
+
+      expect(service.language).toEqual({ name: 'es-CL', code: 'es' });
+      expect(service.languageCode).toBe('es-CL');
+    });
+
+    it('preserves defaultLanguage when configured to a regional locale such as es-CL', () => {
+      environment.supportedLanguages = 'en-US,es-MX';
+      environment.defaultLanguage = 'es-CL';
+
+      expect(service.language).toEqual({ name: 'es-CL', code: 'es' });
+      expect(service.languageCode).toBe('es-CL');
+    });
+
+    it('falls back to es-MX for legacy es entries without a supported full locale name', () => {
+      service.setLanguage({ name: '', code: 'es' });
+      expect(service.languageCode).toBe('es-MX');
     });
   });
 
@@ -271,6 +298,71 @@ describe('SettingsService', () => {
       expect(service.themeDarkEnabled).toBe(true);
       service.setThemeDarkEnabled(false);
       expect(service.themeDarkEnabled).toBe(false);
+    });
+  });
+
+  describe('malformed localStorage resilience', () => {
+    it('falls back when mifosXDateFormat is malformed or not a non-empty string', () => {
+      store.set('mifosXDateFormat', '{invalid-json');
+      expect(service.dateFormat).toBe(environment.defaultFormatDate || 'dd MMMM yyyy');
+
+      store.set('mifosXDateFormat', JSON.stringify(123));
+      expect(service.dateFormat).toBe(environment.defaultFormatDate || 'dd MMMM yyyy');
+
+      store.set('mifosXDateFormat', JSON.stringify('   '));
+      expect(service.dateFormat).toBe(environment.defaultFormatDate || 'dd MMMM yyyy');
+    });
+
+    it('falls back when mifosXDatetimeFormat is malformed or not a non-empty string', () => {
+      store.set('mifosXDatetimeFormat', '{invalid-json');
+      expect(service.datetimeFormat).toBe(environment.defaultFormatDatetime || 'dd MMMM yyyy HH:mm:ss');
+
+      store.set('mifosXDatetimeFormat', JSON.stringify({ format: 'bad' }));
+      expect(service.datetimeFormat).toBe(environment.defaultFormatDatetime || 'dd MMMM yyyy HH:mm:ss');
+    });
+
+    it('resets to default language when mifosXLanguage is malformed or missing a valid code', () => {
+      environment.defaultLanguage = 'en-US';
+      store.set('mifosXLanguage', '{invalid-json');
+      expect(service.language).toEqual({ name: 'en-US', code: 'en' });
+
+      store.set('mifosXLanguage', JSON.stringify({ name: 'Broken' }));
+      expect(service.language).toEqual({ name: 'en-US', code: 'en' });
+    });
+
+    it('returns an empty array when mifosXServers is not an array', () => {
+      store.set('mifosXServers', JSON.stringify('https://not-an-array.example.org'));
+      expect(service.servers).toEqual([]);
+    });
+
+    it('returns an empty array when tenant identifiers are malformed or not arrays', () => {
+      const originalEnableTenantManagement = environment.enableTenantManagement;
+      environment.enableTenantManagement = true;
+      try {
+        store.set('mifosXTenantIdentifiers', '{invalid-json');
+        store.set('mifosXDiscoveredTenantIdentifiers', JSON.stringify({ tenant: 'default' }));
+        expect(service.tenantIdentifiers).toEqual([]);
+
+        store.set(
+          'mifosXDiscoveredTenantIdentifiers',
+          JSON.stringify([
+            null,
+            123,
+            'default'
+          ])
+        );
+        expect(service.tenantIdentifiers).toEqual(['default']);
+      } finally {
+        environment.enableTenantManagement = originalEnableTenantManagement;
+      }
+    });
+
+    it('returns null when mifosXThemeDarkEnabled is malformed or not a boolean', () => {
+      store.set('mifosXThemeDarkEnabled', '{invalid-json');
+      expect(service.themeDarkEnabled).toBeNull();
+
+      store.set('mifosXThemeDarkEnabled', JSON.stringify('true'));
+      expect(service.themeDarkEnabled).toBeNull();
     });
   });
 });

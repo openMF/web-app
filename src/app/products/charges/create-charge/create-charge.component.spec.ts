@@ -120,3 +120,135 @@ describe('CreateChargeComponent - down payment fee', () => {
     expect(component.chargeForm.get('penalty').enabled).toBe(true);
   });
 });
+
+describe('CreateChargeComponent - amortization', () => {
+  const amortizationOptions = {
+    amortizationPeriodTypeOptions: [
+      { id: 'NONE' },
+      { id: 'FULL_LOAN_TERM' },
+      { id: 'NUMBER_OF_DAYS' }
+    ]
+  };
+
+  function setup(serverOptions: object) {
+    const createCharge = jest.fn((_payload: Record<string, unknown>) => of({}));
+    const chargesTemplate = {
+      incomeOrLiabilityAccountOptions: {},
+      currencyOptions: [{ code: 'USD', decimalPlaces: 2 }],
+      ...serverOptions
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { createCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateChargeComponent());
+    component.ngOnInit();
+    component.chargeForm.patchValue({ chargeAppliesTo: 1 });
+    component.chargeForm.patchValue({
+      name: 'Fee',
+      currencyCode: 'USD',
+      chargeTimeType: 1,
+      chargeCalculationType: 1,
+      amount: 30,
+      chargePaymentMode: 0
+    });
+    return { component, createCharge };
+  }
+
+  it('creates an amortized charge with the fields Fineract expects', () => {
+    const { component, createCharge } = setup(amortizationOptions);
+    component.amortizationForm.patchValue({ periodType: 'NUMBER_OF_DAYS' });
+    component.amortizationForm.patchValue({ days: '45', incomeType: 'INTEREST' });
+
+    component.submit();
+
+    const payload = createCharge.mock.calls[0][0];
+    expect(payload).toMatchObject({
+      name: 'Fee',
+      amortizationPeriodType: 'NUMBER_OF_DAYS',
+      amortizationDays: 45,
+      amortizationCalculationType: 'FLAT',
+      amortizationIncomeType: 'INTEREST'
+    });
+    expect(payload).not.toHaveProperty('amortization');
+  });
+
+  it('hides the settings and clears them when the charge type changes', () => {
+    const { component } = setup(amortizationOptions);
+    component.amortizationForm.patchValue({ periodType: 'FULL_LOAN_TERM' });
+
+    component.chargeForm.patchValue({ chargeAppliesTo: 2 });
+
+    expect(component.amortizationForm).toBeNull();
+    component.chargeForm.patchValue({ chargeAppliesTo: 1 });
+    component.chargeForm.patchValue({ chargeTimeType: 2 });
+    expect(component.amortizationForm.value.periodType).toBe('NONE');
+  });
+
+  it('shows and sends nothing new to a server without charge amortization', () => {
+    const { component, createCharge } = setup({});
+
+    component.submit();
+
+    expect(component.amortizationForm).toBeNull();
+    expect(Object.keys(createCharge.mock.calls[0][0]).filter((key) => key.startsWith('amortization'))).toEqual([]);
+  });
+});
+
+describe('CreateChargeComponent - withdrawal fee rules', () => {
+  function setup() {
+    const createCharge = jest.fn((_payload: Record<string, unknown>) => of({}));
+    const chargesTemplate = {
+      incomeOrLiabilityAccountOptions: {},
+      currencyOptions: [{ code: 'USD', decimalPlaces: 2 }]
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { createCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateChargeComponent());
+    component.ngOnInit();
+    component.chargeForm.patchValue({ chargeAppliesTo: 2 });
+    component.chargeForm.patchValue({ chargeTimeType: 5 });
+    return { component, payload: () => (component.submit(), createCharge.mock.calls[0][0]) };
+  }
+
+  it('sends the rules of a savings withdrawal fee', () => {
+    const { component, payload } = setup();
+    component.withdrawalFeeRulesForm.patchValue({ freeWithdrawals: true });
+    component.withdrawalFeeRulesForm.patchValue({ freeWithdrawalCount: 2, restartEvery: 1, restartPeriod: 2 });
+
+    const sent = payload();
+    expect(sent).toMatchObject({
+      enableFreeWithdrawalCharge: true,
+      freeWithdrawalFrequency: 2,
+      restartCountFrequency: 1,
+      countFrequencyType: 2,
+      enablePaymentType: false
+    });
+    expect(sent).not.toHaveProperty('withdrawalFeeRules');
+  });
+
+  it('hides the rules and sends none for another savings charge', () => {
+    const { component, payload } = setup();
+    component.chargeForm.patchValue({ chargeTimeType: 2 });
+
+    expect(component.withdrawalFeeRulesForm).toBeNull();
+    const sent = payload();
+    expect(sent).not.toHaveProperty('enableFreeWithdrawalCharge');
+    expect(sent).not.toHaveProperty('withdrawalFeeRules');
+  });
+});

@@ -74,6 +74,7 @@ import { LoanProductPaymentStrategyStepComponent } from '../loan-product-stepper
 import { LoanProductChargesStepComponent } from '../loan-product-stepper/loan-product-charges-step/loan-product-charges-step.component';
 import { LoanProductAccountingStepComponent } from '../loan-product-stepper/loan-product-accounting-step/loan-product-accounting-step.component';
 import { LoanProductInterestRefundStepComponent } from '../loan-product-stepper/loan-product-interest-refund-step/loan-product-interest-refund-step.component';
+import { chargeAmortizationFlagPayload, readChargeAmortization } from '../models/charge-amortization-flag';
 import { LoanProductDeferredIncomeRecognitionStepComponent } from '../loan-product-stepper/loan-product-capitalized-income-step/loan-product-deferred-income-recognition-step.component';
 import {
   LoanProductBorrowerCycleStepComponent,
@@ -101,6 +102,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatAccordion } from '@angular/material/expansion';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
+import {
+  initialMonthEndDueDateStrategy,
+  usesMonthEndDueDateStrategy
+} from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { rangeValidator } from 'app/shared/validators/percentage.validator';
 import {
   SEMI_MONTHLY_LAST_DAY_OF_MONTH,
@@ -211,7 +216,8 @@ const ACCOUNTING_REVIEW_ACCOUNTS: ReadonlyArray<{ key: string; title: string }> 
   { key: 'goodwillCreditAccountId', title: 'Expenses from Goodwill Credit' },
   { key: 'chargeOffExpenseAccountId', title: 'ChargeOff Expense' },
   { key: 'chargeOffFraudExpenseAccountId', title: 'ChargeOff Fraud Expense' },
-  { key: 'overpaymentLiabilityAccountId', title: 'Over payment liability' }
+  { key: 'overpaymentLiabilityAccountId', title: 'Over payment liability' },
+  { key: 'deferredIncomeLiabilityAccountId', title: 'Deferred income' }
 ];
 
 /** One `label: value` line in the guided Review. */
@@ -637,6 +643,8 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
   onClassicAdvancePaymentStrategy(value: string): void {
     this.classicAdvancedPaymentStrategy = LoanProducts.isAdvancedPaymentAllocationStrategy(value);
     if (!this.classicAdvancedPaymentStrategy || !this.loanProductsTemplate) {
+      // Only progressive loans defer income, so the accounting step must stop asking for its accounts.
+      this.deferredIncomeRecognition = {};
       return;
     }
     const template = this.loanProductsTemplate;
@@ -657,7 +665,8 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
             buyDownFeeIncomeType: template.buyDownFeeIncomeTypeOptions?.[0],
             merchantBuyDownFee: true
           }
-        : { enableBuyDownFee: false }
+        : { enableBuyDownFee: false },
+      ...readChargeAmortization(template)
     };
   }
 
@@ -1209,6 +1218,14 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
           return false;
         }
 
+        // Offered for the monthly frequency only, and only when the server has the setting.
+        if (
+          field.key === 'monthEndDueDateStrategy' &&
+          !(field.options?.length && usesMonthEndDueDateStrategy(this.form?.getRawValue()))
+        ) {
+          return false;
+        }
+
         return true;
       });
   }
@@ -1583,6 +1600,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
           loanProduct['merchantBuyDownFee'] = buyDownFee.merchantBuyDownFee;
         }
       }
+      Object.assign(loanProduct, chargeAmortizationFlagPayload(this.deferredIncomeRecognition));
     }
 
     return loanProduct;
@@ -1764,6 +1782,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         payload['merchantBuyDownFee'] = buyDownFee.merchantBuyDownFee;
       }
     }
+    Object.assign(payload, chargeAmortizationFlagPayload(this.deferredIncomeRecognition));
   }
 
   /**
@@ -1846,7 +1865,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
           merchantBuyDownFee: formValues.merchantBuyDownFee
         }
       : { enableBuyDownFee: false };
-    this.deferredIncomeRecognition = { capitalizedIncome, buyDownFee };
+    this.deferredIncomeRecognition = { capitalizedIncome, buyDownFee, ...readChargeAmortization(formValues) };
   }
 
   /**
@@ -1865,6 +1884,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
     }
     this.lastSeenStrategyCode = strategyCode;
     if (!this.isAdvancedPaymentStrategy) {
+      this.deferredIncomeRecognition = {};
       return;
     }
     const template = this.loanProductsTemplate;
@@ -1894,7 +1914,8 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
             buyDownFeeIncomeType: template.buyDownFeeIncomeTypeOptions?.[0],
             merchantBuyDownFee: true
           }
-        : { enableBuyDownFee: false }
+        : { enableBuyDownFee: false },
+      ...readChargeAmortization(template)
     };
   }
 
@@ -2202,6 +2223,12 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         rows.push(...this.enumReviewRows(buyDownFee, BUY_DOWN_FEE_REVIEW_FIELDS));
         rows.push(this.yesNoReviewRow('labels.inputs.Merchant Buy down fee', !!buyDownFee.merchantBuyDownFee));
       }
+    }
+    const chargeAmortization = deferredIncome.chargeAmortization;
+    if (chargeAmortization) {
+      rows.push(
+        this.yesNoReviewRow('labels.inputs.Enable charge amortization', chargeAmortization.enableChargeAmortization)
+      );
     }
     return rows;
   }
@@ -2900,6 +2927,10 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         interestRateFrequencyType: this.loanProductsTemplate.interestRateFrequencyType?.id ?? 2,
         repaymentEvery: this.loanProductsTemplate.repaymentEvery ?? INITIAL_FORM_STATE.repaymentEvery,
         repaymentFrequencyType: this.loanProductsTemplate.repaymentFrequencyType?.id ?? 2,
+        monthEndDueDateStrategy: initialMonthEndDueDateStrategy(
+          this.loanProductsTemplate.monthEndDueDateStrategy,
+          this.loanProductsTemplate.monthEndDueDateStrategyOptions
+        ),
         amortizationType: this.loanProductsTemplate.amortizationType?.id ?? INITIAL_FORM_STATE.amortizationType,
         interestType: this.loanProductsTemplate.interestType?.id ?? INITIAL_FORM_STATE.interestType,
         // Seeded from the template exactly as Classic's settings step does

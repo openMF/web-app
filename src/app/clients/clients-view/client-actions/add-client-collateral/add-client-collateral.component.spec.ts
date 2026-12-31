@@ -8,7 +8,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { AddClientCollateralComponent } from './add-client-collateral.component';
 import { ClientsService } from 'app/clients/clients.service';
 import { ProductsService } from 'app/products/products.service';
@@ -111,5 +111,102 @@ describe('AddClientCollateralComponent', () => {
 
     expect(notifier.notifyAndNavigate).not.toHaveBeenCalled();
     expect(notifier.notify).toHaveBeenCalledWith('clients.actions.addCollateral.failure');
+  });
+
+  describe('when a collateral is selected', () => {
+    const GOLD = { name: 'Gold', quality: '22 Carat', unitType: 'gram', basePrice: 100, pctToBase: 80 };
+    const SILVER = { name: 'Silver', quality: 'Fine', unitType: 'gram', basePrice: 2, pctToBase: 50 };
+    let answers: { [id: number]: Subject<any> };
+
+    const value = (control: string) =>
+      fixture.nativeElement.querySelector(`input[formControlName="${control}"]`)?.value;
+
+    const submitDisabled = () => fixture.nativeElement.querySelector('button[color="primary"]').disabled;
+
+    function select(collateralId: number) {
+      component.clientCollateralForm.controls.collateralId.setValue(collateralId);
+      fixture.detectChanges();
+    }
+
+    function answer(id: number, details: any) {
+      answers[id].next(details);
+      fixture.detectChanges();
+    }
+
+    beforeEach(() => {
+      answers = { 1: new Subject<any>(), 2: new Subject<any>() };
+      productsService.getCollateral.mockImplementation((id: any) => answers[id]);
+    });
+
+    it('shows its details as soon as they are loaded', () => {
+      select(1);
+      answer(1, GOLD);
+
+      expect(value('name')).toBe('Gold');
+      expect(value('quantity')).toBe('');
+      expect(value('totalValue')).toBe('');
+    });
+
+    it('calculates the totals again for another collateral', () => {
+      select(1);
+      answer(1, GOLD);
+      component.clientCollateralForm.controls.quantity.setValue(5);
+      expect(value('totalValue')).toBe('500');
+      expect(value('totalCollateralValue')).toBe('400');
+
+      select(2);
+      answer(2, SILVER);
+
+      expect(value('name')).toBe('Silver');
+      expect(value('totalValue')).toBe('10');
+      expect(value('totalCollateralValue')).toBe('5');
+    });
+
+    it('hides the previous collateral and disables Submit until the new one is loaded', () => {
+      select(1);
+      answer(1, GOLD);
+      component.clientCollateralForm.controls.quantity.setValue(5);
+      fixture.detectChanges();
+      expect(submitDisabled()).toBe(false);
+
+      select(2);
+      expect(value('name')).toBeUndefined();
+      expect(submitDisabled()).toBe(true);
+
+      answer(2, SILVER);
+      expect(value('quantity')).toBe('5');
+      expect(submitDisabled()).toBe(false);
+    });
+
+    it('keeps Submit disabled when the new collateral could not be loaded', () => {
+      select(1);
+      answer(1, GOLD);
+      component.clientCollateralForm.controls.quantity.setValue(5);
+
+      select(2);
+      answers[2].error(new Error('API error'));
+      fixture.detectChanges();
+
+      expect(value('name')).toBeUndefined();
+      expect(submitDisabled()).toBe(true);
+    });
+
+    it('ignores a late answer for the previous collateral', () => {
+      select(1);
+      select(2);
+      answer(2, SILVER);
+      answer(1, GOLD);
+
+      expect(value('name')).toBe('Silver');
+    });
+
+    it('still loads another collateral after one could not be loaded', () => {
+      select(1);
+      answers[1].error(new Error('API error'));
+      select(2);
+      answer(2, SILVER);
+
+      expect(value('name')).toBe('Silver');
+    });
   });
 });

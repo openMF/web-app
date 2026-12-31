@@ -19,6 +19,10 @@ import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
+/** rxjs Imports */
+import { EMPTY } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+
 /**
  * Recurring Deposits Account Details Step
  */
@@ -112,23 +116,29 @@ export class RecurringDepositsAccountDetailsStepComponent implements OnInit {
    */
   buildDependencies() {
     const clientId = this.recurringDepositsAccountTemplate.clientId;
-    this.recurringDepositAccountDetailsForm.get('productId').valueChanges.subscribe((productId: string) => {
-      this.recurringDepositsService
-        .getRecurringDepositsAccountTemplate(clientId, productId)
-        .subscribe((response: any) => {
-          this.recurringDepositsAccountProductTemplate.emit(response);
-          this.fieldOfficerData = response.fieldOfficerOptions;
-          this.isProductSelected = true;
-          if (!this.isFieldOfficerPatched && this.recurringDepositsAccountTemplate.fieldOfficerId) {
-            this.recurringDepositAccountDetailsForm
-              .get('fieldOfficerId')
-              .patchValue(this.recurringDepositsAccountTemplate.fieldOfficerId);
-            this.isFieldOfficerPatched = true;
-          } else {
-            this.recurringDepositAccountDetailsForm.get('fieldOfficerId').patchValue('');
-          }
-        });
-    });
+    // A new selection drops the pending request, so a late reply can't bring back the old product
+    this.recurringDepositAccountDetailsForm
+      .get('productId')
+      .valueChanges.pipe(
+        switchMap((productId: string) =>
+          this.recurringDepositsService
+            .getRecurringDepositsAccountTemplate(clientId, productId)
+            .pipe(catchError(() => EMPTY))
+        )
+      )
+      .subscribe((response: any) => {
+        this.recurringDepositsAccountProductTemplate.emit(response);
+        this.fieldOfficerData = response.fieldOfficerOptions;
+        this.isProductSelected = true;
+        if (!this.isFieldOfficerPatched && this.recurringDepositsAccountTemplate.fieldOfficerId) {
+          this.recurringDepositAccountDetailsForm
+            .get('fieldOfficerId')
+            .patchValue(this.recurringDepositsAccountTemplate.fieldOfficerId);
+          this.isFieldOfficerPatched = true;
+        } else {
+          this.recurringDepositAccountDetailsForm.get('fieldOfficerId').patchValue('');
+        }
+      });
   }
 
   /**

@@ -1,0 +1,107 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="tab-container mat-typography">
+  <h3>{{ 'labels.heading.Post-Dated Checks' | translate }}</h3>
+
+  @if (!supported) {
+    <p class="no-data-cell">{{ 'labels.text.Post-dated checks are only available for loans' | translate }}</p>
+  } @else {
+    @if (loadFailed) {
+      <div class="load-error layout-row align-items-center gap-8px" role="alert">
+        <span>{{ 'labels.text.Post-dated checks could not be loaded' | translate }}</span>
+        <button mat-stroked-button type="button" color="primary" (click)="retry()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    }
+
+    <table mat-table [dataSource]="checks">
+      <ng-container matColumnDef="installmentId">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Installment' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ check.installmentId }}</td>
+      </ng-container>
+      <ng-container matColumnDef="installmentDate">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Due Date' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ check.installmentDate | dateFormat }}</td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Bank Name' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ check.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="accountNo">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Account Number' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ check.accountNo }}</td>
+      </ng-container>
+      <ng-container matColumnDef="checkNo">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Check Number' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ check.checkNo }}</td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Amount' | translate }}</th>
+        <td mat-cell *matCellDef="let check" class="r-amount">{{ check.amount | formatNumber }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ statusKey(check.status) | translate }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
+        <td mat-cell *matCellDef="let check">
+          @if (isOpen(check)) {
+            <button
+              mat-raised-button
+              type="button"
+              class="account-action-button"
+              color="primary"
+              *mifosxHasPermission="'UPDATE_REPAYMENT_WITH_POSTDATEDCHECKS'"
+              [matTooltip]="'labels.buttons.Edit' | translate"
+              [attr.aria-label]="'labels.buttons.Edit' | translate"
+              (click)="editCheck(check)"
+            >
+              <fa-icon icon="edit"></fa-icon>
+            </button>
+            <button
+              mat-raised-button
+              type="button"
+              class="account-action-button"
+              color="primary"
+              *mifosxHasPermission="'BOUNCE_REPAYMENT_WITH_POSTDATEDCHECKS'"
+              [matTooltip]="'labels.buttons.Bounce' | translate"
+              [attr.aria-label]="'labels.buttons.Bounce' | translate"
+              (click)="bounceCheck(check)"
+            >
+              <fa-icon icon="undo"></fa-icon>
+            </button>
+            <button
+              mat-raised-button
+              type="button"
+              class="account-action-button"
+              color="warn"
+              *mifosxHasPermission="'DELETE_REPAYMENT_WITH_POSTDATEDCHECKS'"
+              [matTooltip]="'labels.buttons.Delete' | translate"
+              [attr.aria-label]="'labels.buttons.Delete' | translate"
+              (click)="deleteCheck(check)"
+            >
+              <fa-icon icon="trash"></fa-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+          @if (!loadFailed) {
+            {{ 'labels.text.No post-dated checks' | translate }}
+          }
+        </td>
+      </tr>
+    </table>
+  }
+</div>

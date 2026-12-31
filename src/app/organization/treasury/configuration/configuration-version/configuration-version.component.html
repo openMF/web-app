@@ -1,0 +1,147 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="toolbar">
+  <a mat-button routerLink="../..">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    {{ 'treasury.configuration.back' | translate }}
+  </a>
+  <button mat-button type="button" [disabled]="versions.loading() || phase() !== 'ready'" (click)="refresh()">
+    <mat-icon aria-hidden="true">refresh</mat-icon>
+    {{ 'labels.buttons.Refresh' | translate }}
+  </button>
+</div>
+
+<div class="progress">
+  @if (versions.loading() || busy()) {
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="(busy() ? 'treasury.decision.sending' : 'treasury.configuration.loading') | translate"
+    ></mat-progress-bar>
+  }
+</div>
+
+@if (signIn.changed()) {
+  <div class="message error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>{{ 'treasury.configuration.notices.signInChanged' | translate }}</span>
+  </div>
+}
+@if (notice(); as message) {
+  <div class="message" [class]="message.tone" [attr.role]="message.tone === 'error' ? 'alert' : 'status'">
+    <mat-icon aria-hidden="true">{{
+      message.tone === 'success' ? 'check_circle' : message.tone === 'error' ? 'error' : 'info'
+    }}</mat-icon>
+    <span>{{ message.key | translate: message.params }}</span>
+    @if (phase() === 'unverified') {
+      <button mat-button type="button" [disabled]="signIn.changed()" (click)="verify()">
+        {{ 'treasury.configuration.editor.checkAgain' | translate }}
+      </button>
+    }
+  </div>
+}
+@if (versions.failure(); as failure) {
+  <div class="message error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>
+      {{ failure | translate }}
+      @if (versions.value()) {
+        {{ 'treasury.errors.showingEarlier' | translate }}
+      }
+    </span>
+    @if (phase() === 'ready') {
+      <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+    }
+  </div>
+}
+
+@if (version(); as data) {
+  <mat-card>
+    <mat-card-content>
+      <header>
+        <div>
+          <h2>{{ 'treasury.configuration.version' | translate: { version: data.version } }}</h2>
+          <p>
+            @if (inForce()) {
+              {{ 'treasury.configuration.history.inForce' | translate }}
+            } @else if (data.status === 'PENDING_APPROVAL') {
+              {{ 'treasury.configuration.pending.notInForce' | translate }}
+            }
+          </p>
+        </div>
+        <mifosx-treasury-status group="configuration" [code]="data.status"></mifosx-treasury-status>
+      </header>
+      <dl>
+        <div>
+          <dt>{{ 'treasury.configuration.fields.maker' | translate }}</dt>
+          <dd>
+            <mifosx-treasury-user [userId]="data.makerId"></mifosx-treasury-user>
+            <span class="secondary">{{ data.submittedAt | datetimeFormat }}</span>
+          </dd>
+        </div>
+        @if (data.checkerId !== null) {
+          <div>
+            <dt>{{ 'treasury.configuration.fields.checker' | translate }}</dt>
+            <dd>
+              <mifosx-treasury-user [userId]="data.checkerId"></mifosx-treasury-user>
+              <span class="secondary">{{ data.decidedAt | datetimeFormat }}</span>
+            </dd>
+          </div>
+        }
+        @if (data.reason) {
+          <div>
+            <dt>{{ 'treasury.configuration.fields.reason' | translate }}</dt>
+            <dd>{{ data.reason }}</dd>
+          </div>
+        }
+        <div class="wide">
+          <dt>{{ 'treasury.fields.contentHash' | translate }}</dt>
+          <dd class="hash">{{ data.configurationHash }}</dd>
+        </div>
+      </dl>
+      @if (undecidable(); as explanation) {
+        <div class="message">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>{{ explanation | translate }}</span>
+        </div>
+      }
+      @if (decidable()) {
+        <div class="decisions">
+          <button mat-flat-button type="button" class="approve" [disabled]="!canDecide()" (click)="decide(true)">
+            {{ 'treasury.configuration.decision.approve' | translate }}
+          </button>
+          <button mat-flat-button type="button" class="reject" [disabled]="!canDecide()" (click)="decide(false)">
+            {{ 'treasury.configuration.decision.reject' | translate }}
+          </button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <h3>{{ 'treasury.configuration.fields.changes' | translate }}</h3>
+      <p class="secondary">
+        {{
+          previous()
+            ? ('treasury.configuration.changes.comparedWith' | translate: { version: previous().version })
+            : ('treasury.configuration.history.first' | translate)
+        }}
+      </p>
+      <mifosx-policy-changes
+        [previous]="previous()?.configuration ?? null"
+        [proposed]="data.configuration"
+      ></mifosx-policy-changes>
+    </mat-card-content>
+  </mat-card>
+} @else if (versions.value()) {
+  <div class="message warning" role="status">
+    <mat-icon aria-hidden="true">warning</mat-icon>
+    <span>{{ 'treasury.configuration.refused.notFound' | translate }}</span>
+  </div>
+}

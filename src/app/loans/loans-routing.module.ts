@@ -75,12 +75,16 @@ import { LoanDelinquencyTagsTabComponent } from './loans-view/loan-delinquency-t
 import { LoanReschedulesResolver } from './common-resolvers/loan-reschedules.resolver';
 import { RescheduleLoanTabComponent } from './loans-view/reschedule-loan-tab/reschedule-loan-tab.component';
 import { AdjustLoanChargeComponent } from './loans-view/loan-account-actions/adjust-loan-charge/adjust-loan-charge.component';
+import { RefundLoanChargeComponent } from './loans-view/loan-account-actions/refund-loan-charge/refund-loan-charge.component';
 import { ExternalAssetOwnerTabComponent } from './loans-view/external-asset-owner-tab/external-asset-owner-tab.component';
-import { ExternalAssetOwnerResolver } from './common-resolvers/external-asset-owner.resolver';
+import { ExternalAssetOwnerTransferStateResolver } from './common-resolvers/external-asset-owner-transfer-state.resolver';
 import { ExternalAssetOwnerActiveTransferResolver } from './common-resolvers/external-asset-owner-active-transfer.resolver';
 import { LoanCollateralsResolver } from './common-resolvers/loan-collaterals.resolver';
 import { LoanGuarantorsTabComponent } from './loans-view/loan-guarantors-tab/loan-guarantors-tab.component';
+import { BalanceOnDateTabComponent } from './loans-view/balance-on-date-tab/balance-on-date-tab.component';
+import { PostDatedChecksTabComponent } from './loans-view/post-dated-checks-tab/post-dated-checks-tab.component';
 import { LoanGuarantorsResolver } from './common-resolvers/loan-guarantors.resolver';
+import { LoanPostDatedChecksResolver } from './common-resolvers/loan-post-dated-checks.resolver';
 import { LoanDelinquencyDataResolver } from './common-resolvers/loan-delinquency-data.resolver';
 import { LoanDelinquencyActionsResolver } from './common-resolvers/loan-delinquency-actions.resolver';
 import { LoanTermVariationsTabComponent } from './loans-view/loan-term-variations-tab/loan-term-variations-tab.component';
@@ -187,6 +191,15 @@ const routes: Routes = [
             path: 'repayment-schedule',
             component: RepaymentScheduleTabComponent,
             data: { title: 'Repayment Schedule', breadcrumb: 'Repayment Schedule', routeParamBreadcrumb: false }
+          },
+          {
+            path: 'balance-on-date',
+            component: BalanceOnDateTabComponent,
+            data: {
+              title: 'labels.heading.Balance on Date',
+              breadcrumb: 'labels.heading.Balance on Date',
+              routeParamBreadcrumb: false
+            }
           },
           {
             path: 'balances',
@@ -323,6 +336,18 @@ const routes: Routes = [
             }
           },
           {
+            path: 'post-dated-checks',
+            component: PostDatedChecksTabComponent,
+            data: {
+              title: 'labels.heading.Post-Dated Checks',
+              breadcrumb: 'labels.heading.Post-Dated Checks',
+              routeParamBreadcrumb: false
+            },
+            resolve: {
+              loanPostDatedChecks: LoanPostDatedChecksResolver
+            }
+          },
+          {
             path: 'term-variations',
             component: LoanTermVariationsTabComponent,
             data: { title: 'Loan Term Variations', breadcrumb: 'Loan Term Variations', routeParamBreadcrumb: false },
@@ -384,7 +409,7 @@ const routes: Routes = [
             data: { title: 'External Asset Owner', breadcrumb: 'External Asset Owner', routeParamBreadcrumb: false },
             resolve: {
               activeTransferData: ExternalAssetOwnerActiveTransferResolver,
-              loanTransfersData: ExternalAssetOwnerResolver
+              transferState: ExternalAssetOwnerTransferStateResolver
             }
           },
           {
@@ -511,6 +536,23 @@ const routes: Routes = [
               loansAccountCharge: LoansAccountChargeResolver,
               loanDetailsData: LoanDetailsResolver
             }
+          },
+          {
+            path: ':id/refund',
+            data: {
+              routeParamBreadcrumb: false,
+              breadcrumb: 'labels.buttons.Refund Charge',
+              // Rebuild the form for another loan or charge, so a refund never goes to the previous one.
+              reuseByParam: [
+                'loanId',
+                'id'
+              ]
+            },
+            component: RefundLoanChargeComponent,
+            resolve: {
+              loansAccountCharge: LoansAccountChargeResolver,
+              loanDetailsData: LoanDetailsResolver
+            }
           }
         ]
       },
@@ -518,7 +560,16 @@ const routes: Routes = [
         path: ':loanId/actions/:action',
         canActivate: [loanApprovalActionGuard],
         component: LoanAccountActionsComponent,
-        data: { title: 'Loan Account Actions', breadcrumb: 'action', routeParamBreadcrumb: 'action' },
+        data: {
+          title: 'Loan Account Actions',
+          breadcrumb: 'action',
+          routeParamBreadcrumb: 'action',
+          // Rebuild the page for another loan or action, so nothing entered for one is sent to the next.
+          reuseByParam: [
+            'loanId',
+            'action'
+          ]
+        },
         resolve: {
           actionButtonData: LoanActionButtonResolver
         }
@@ -586,7 +637,6 @@ const routes: Routes = [
     GLIMViewResolver,
     GSIMAccountsResolver,
     GLIMLoanTemplateResolver,
-    ExternalAssetOwnerResolver,
     LoanDelinquencyDataResolver,
     LoanTermVariationsResolver,
     LoanDeferredIncomeDataResolver,

@@ -5,11 +5,12 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
+<mifosx-branch-banner #branchBanner [loanId]="loanId" [workingCapital]="isWorkingCapital" />
 
 <div class="container mat-elevation-z8">
   @let showSkipDownPaymentFee = showSkipDownPaymentFee$ | async;
   <mat-card>
-    <form [formGroup]="disbursementForm" (ngSubmit)="submit()">
+    <form [formGroup]="disbursementForm" (ngSubmit)="!branchBanner.blocked() && submit()">
       <mat-card-content>
         <div class="layout-column">
           <mat-form-field (click)="disbursementDatePicker.open()">
@@ -78,7 +79,9 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!disbursementForm.valid || isSubmitting || showSkipDownPaymentFee === null"
+            [disabled]="
+              branchBanner.blocked() || !disbursementForm.valid || isSubmitting || showSkipDownPaymentFee === null
+            "
             *mifosxHasPermission="'DISBURSETOSAVINGS_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}

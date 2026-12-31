@@ -6,90 +6,248 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <button
-    mat-raised-button
-    color="primary"
-    [routerLink]="['create']"
-    *mifosxHasPermission="'CREATE_ENTITY_DATATABLE_CHECK'"
-  >
-    <fa-icon icon="plus" class="m-r-10"></fa-icon>
-    {{ 'labels.buttons.Create' | translate }}
-  </button>
-</div>
+<div class="checks">
+  <!-- Summary -->
+  <section class="checks-summary">
+    <span class="checks-summary-icon" aria-hidden="true">
+      <fa-icon icon="tasks"></fa-icon>
+    </span>
+    <div class="checks-summary-text">
+      <h2 class="checks-summary-title">
+        {{ 'labels.heading.Entity Data Table Checks' | translate }}
+      </h2>
+      <p class="checks-summary-count">
+        {{ 'labels.inputs.Total' | translate }}:
+        <strong>{{ checks().length }}</strong>
+      </p>
+    </div>
+    <button
+      mat-raised-button
+      color="primary"
+      [routerLink]="['create']"
+      *mifosxHasPermission="'CREATE_ENTITY_DATATABLE_CHECK'"
+    >
+      <fa-icon icon="plus" class="checks-icon-start"></fa-icon>
+      {{ 'labels.buttons.Create' | translate }}
+    </button>
+  </section>
 
-<div class="container">
-  <div class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <div class="checks-body">
+    <div class="checks-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="checks-toolbar">
+        <div class="checks-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="checks-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="entity">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Entity' | translate }}</th>
-        <td mat-cell *matCellDef="let entityDataTableCheck">{{ entityDataTableCheck.entity }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="productName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Product Name' | translate }}</th>
-        <td mat-cell *matCellDef="let entityDataTableCheck">{{ entityDataTableCheck.productName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="datatableName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Data Table' | translate }}</th>
-        <td mat-cell *matCellDef="let entityDataTableCheck">{{ entityDataTableCheck.datatableName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let entityDataTableCheck">{{ entityDataTableCheck.status.value }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="systemDefined">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.System Defined' | translate }}</th>
-        <td mat-cell *matCellDef="let entityDataTableCheck">
-          <div [className]="entityDataTableCheck.systemDefined === true ? 'true' : 'false'">
-            @if (entityDataTableCheck.systemDefined) {
-              <fa-icon
-                icon="check-circle"
-                size="lg"
-                matTooltip="{{ 'tooltips.Yes' | translate }}"
-                matTooltipPosition="right"
-              ></fa-icon>
-            }
-            @if (!entityDataTableCheck.systemDefined) {
-              <fa-icon
-                icon="times-circle"
-                size="lg"
-                matTooltip="{{ 'tooltips.No' | translate }}"
-                matTooltipPosition="right"
-              ></fa-icon>
-            }
+        @if (statuses().length > 1) {
+          <div class="checks-select">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
+              <mat-select [formControl]="statusControl">
+                <mat-option [value]="any">{{ 'labels.buttons.All' | translate }}</mat-option>
+                @for (status of statuses(); track status.value) {
+                  <mat-option [value]="status.value">{{ status.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
           </div>
-        </td>
-      </ng-container>
+        }
 
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-        <td mat-cell *matCellDef="let entityDataTableCheck">
-          <button
-            mat-button
-            (click)="deleteEntityDataTableCheck(entityDataTableCheck.id)"
-            color="warn"
-            *mifosxHasPermission="'DELETE_ENTITY_DATATABLE_CHECK'"
+        @if (entities().length > 1) {
+          <mat-chip-listbox
+            class="checks-chips"
+            [formControl]="entityControl"
+            [attr.aria-label]="'labels.inputs.Entity' | translate"
+            hideSingleSelectionIndicator
+            required
           >
-            <fa-icon icon="trash" class="m-r-10"></fa-icon>{{ 'labels.buttons.Delete' | translate }}
+            <mat-chip-option [value]="any">
+              {{ 'labels.buttons.All' | translate }}
+              <span class="checks-chip-count">{{ entityCounts().get(any) ?? 0 }}</span>
+            </mat-chip-option>
+            @for (entity of entities(); track entity.value) {
+              <mat-chip-option [value]="entity.value">
+                {{ entity.label }}
+                <span class="checks-chip-count">{{ entityCounts().get(entity.value) ?? 0 }}</span>
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+        }
+      </div>
+
+      <div class="checks-table-wrapper">
+        <table
+          mat-table
+          class="checks-table"
+          [class.checks-table-compact]="selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          [attr.aria-label]="'labels.heading.Entity Data Table Checks' | translate"
+        >
+          <ng-container matColumnDef="datatableName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Data Table' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="checks-name-cell">
+              {{ row.check.datatableName }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="entity">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Entity' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="checks-entity-cell">
+              {{ row.entityLabel }}
+              @if (row.check.productName) {
+                <span class="checks-secondary">{{ row.check.productName }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Status' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <span class="checks-badge checks-badge-status">{{ row.statusLabel }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="systemDefined">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Type' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <span class="checks-badge">{{ row.originLabel }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="checks-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="checks-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                class="checks-delete"
+                *mifosxHasPermission="'DELETE_ENTITY_DATATABLE_CHECK'"
+                (click)="$event.stopPropagation(); deleteCheck(row)"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Delete' | translate"
+                [attr.aria-label]="('labels.buttons.Delete' | translate) + ' ' + row.description"
+              >
+                <fa-icon icon="trash"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="checks-row"
+            [class.checks-row-selected]="row.check.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.check.id === selectedId()"
+            (click)="toggleDetails(row.check.id)"
+            (keydown.enter)="toggleDetails(row.check.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="checks-message">
+                <fa-icon [icon]="hasFilters ? 'search' : 'tasks'" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected check -->
+    @if (selectedRow(); as row) {
+      <aside class="checks-detail mat-elevation-z2" [attr.aria-label]="row.check.datatableName">
+        <header class="checks-detail-header">
+          <h3 class="checks-detail-title">{{ row.check.datatableName }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
           </button>
-        </td>
-      </ng-container>
+        </header>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
+        <span class="checks-badge">{{ row.originLabel }}</span>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+        <dl class="checks-facts">
+          <div>
+            <dt>{{ 'labels.inputs.Entity' | translate }}</dt>
+            <dd>{{ row.entityLabel }}</dd>
+          </div>
+          @if (row.check.productName) {
+            <div>
+              <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+              <dd>{{ row.check.productName }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+            <dd>
+              <span class="checks-badge checks-badge-status">{{ row.statusLabel }}</span>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="checks-detail-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            *mifosxHasPermission="'READ_DATATABLE'"
+            [routerLink]="['/system', 'data-tables', row.check.datatableName]"
+          >
+            <fa-icon icon="table" class="checks-icon-start"></fa-icon>
+            {{ 'labels.text.View Data Table' | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="checks-delete"
+            *mifosxHasPermission="'DELETE_ENTITY_DATATABLE_CHECK'"
+            (click)="deleteCheck(row)"
+          >
+            <fa-icon icon="trash" class="checks-icon-start"></fa-icon>
+            {{ 'labels.buttons.Delete' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>

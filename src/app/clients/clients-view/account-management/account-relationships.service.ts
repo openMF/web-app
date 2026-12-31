@@ -10,6 +10,7 @@ import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { AccountManagementApi } from './account-management-api.service';
 import {
+  MainAccountCandidates,
   MainCapabilities,
   MainRelationships,
   MainRelationship,
@@ -37,15 +38,32 @@ export class AccountRelationshipsService {
       })
     );
   }
-  bind(client: number, savingsAccountId: number) {
-    if (!positiveId(savingsAccountId)) throw new Error('Invalid savings identifier');
-    return this.api.put<MainRelationship>(this.api.client(this.root, client) + '/main', { savingsAccountId }).pipe(
+  /** The customer's savings accounts with the backend's reasons why each can or cannot be the Main Account. */
+  candidates(client: number) {
+    return this.api.get<MainAccountCandidates>(this.api.client(this.root, client) + '/main/candidates').pipe(
       map((data) => {
         this.api.owned(data, client);
-        if (data.savingsAccountId !== savingsAccountId) throw new Error('Invalid bound account identity');
+        if (!Array.isArray(data.accounts) || !data.accounts.every((account) => positiveId(account.savingsAccountId)))
+          throw new Error('Invalid candidate response');
         return data;
       })
     );
+  }
+  /** `adoptExistingAccount` confirms that an account opened before the product's policy now follows it. */
+  bind(client: number, savingsAccountId: number, adoptExistingAccount = false) {
+    if (!positiveId(savingsAccountId)) throw new Error('Invalid savings identifier');
+    return this.api
+      .put<MainRelationship>(this.api.client(this.root, client) + '/main', {
+        savingsAccountId,
+        ...(adoptExistingAccount ? { adoptExistingAccount } : {})
+      })
+      .pipe(
+        map((data) => {
+          this.api.owned(data, client);
+          if (data.savingsAccountId !== savingsAccountId) throw new Error('Invalid bound account identity');
+          return data;
+        })
+      );
   }
   audit(client: number, afterId = 0) {
     return this.api

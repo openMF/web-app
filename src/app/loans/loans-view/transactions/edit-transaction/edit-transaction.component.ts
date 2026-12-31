@@ -341,7 +341,7 @@ export class EditTransactionComponent extends LoanAccountActionsBaseComponent im
     // route, which is re-activated and therefore refetches the account, the
     // schedule and the transactions the adjustment rewrote. It is also where
     // both the reversed original and its replacement are visible.
-    request.subscribe(() => this.gotoLoanView('transactions'));
+    request.subscribe((response: unknown) => this.gotoLoanView('transactions', response));
   }
 
   /**

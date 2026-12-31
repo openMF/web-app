@@ -194,4 +194,56 @@ describe('MigrateOpeningBalancesComponent', () => {
       expect.objectContaining({ type: 'Pending Approval' })
     );
   });
+
+  describe('a second submit', () => {
+    const submitButton = () => fixture.nativeElement.querySelector("mat-card-actions button[color='primary']");
+
+    beforeEach(() => {
+      jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.openingBalancesForm.patchValue({ officeId: 3 });
+      clickRetrieve();
+      fineractAnswers();
+      component.openingBalancesForm.patchValue({ currencyCode: 'USD', transactionDate: postingDate });
+      component.glAccountEntries.at(0).patchValue({ debit: 1000 });
+      component.glAccountEntries.at(1).patchValue({ credit: 1000 });
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    });
+
+    it('is ignored until the first one fails', () => {
+      const posted = new Subject<any>();
+      accountingService.defineOpeningBalances.mockReturnValue(posted);
+
+      submitButton().click();
+      submitButton().click();
+      fixture.detectChanges();
+      expect(submitButton().disabled).toBe(true);
+
+      posted.next({ transactionId: 'abc123' });
+      fixture.detectChanges();
+      submitButton().click();
+
+      expect(accountingService.defineOpeningBalances).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends the same balances again after a refused request', () => {
+      const posted = new Subject<any>();
+      accountingService.defineOpeningBalances.mockReturnValue(posted);
+
+      submitButton().click();
+      fixture.detectChanges();
+      posted.error(new Error('Refused'));
+      fixture.detectChanges();
+      submitButton().click();
+
+      const balances = expect.objectContaining({
+        debits: [{ glAccountId: 1, amount: 1000 }],
+        credits: [{ glAccountId: 2, amount: 1000 }]
+      });
+      expect(accountingService.defineOpeningBalances.mock.calls).toEqual([
+        [balances],
+        [balances]
+      ]);
+    });
+  });
 });

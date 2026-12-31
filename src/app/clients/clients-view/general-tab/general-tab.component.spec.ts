@@ -325,6 +325,38 @@ describe('GeneralTabComponent accounts', () => {
     expect(component.performanceHistory.lastLoanAmount).toBe(5000);
   });
 
+  it('shows Available Savings per currency and does not add USD and EUR balances together', () => {
+    const account = (id: number, code: string, balances = {}) => ({
+      ...saving(id, 'active', 'Savings'),
+      currency: { code },
+      ...balances
+    });
+    const shown = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('.kpi-card.savings .kpi-value')).map((e: any) =>
+        e.textContent.trim()
+      );
+    load({
+      savingsAccounts: [
+        account(1, 'USD', { accountBalance: 1000, availableBalance: 1000 }),
+        account(2, 'EUR', { accountBalance: 500, availableBalance: 500 }),
+        // Fineract before 1.15 sends no availableBalance
+        account(3, 'USD', { accountBalance: 250 }),
+        // all of it on hold
+        account(4, 'CHF', { accountBalance: 300, availableBalance: 0 }),
+        // empty account, Fineract sends no balance
+        account(5, 'GBP')
+      ]
+    });
+    expect(shown()).toEqual([
+      '1,250.00 USD',
+      '500.00 EUR',
+      '0.00 CHF'
+    ]);
+
+    load({ savingsAccounts: [] });
+    expect(shown()).toEqual(['0.00']);
+  });
+
   describe('loan repayment progress', () => {
     const loan = (code: string, flags: any, amounts: any) => ({
       id: 7,
@@ -430,6 +462,37 @@ describe('GeneralTabComponent accounts', () => {
     }
     const approval = fixture.debugElement.queryAll(By.css('.row-action')).map((r) => r.injector.get(RouterLink));
     expect(approval[2].urlTree?.toString()).toBe('/fixed-deposits-accounts/4/actions/Approve');
+  });
+
+  it.each([
+    [
+      'active',
+      'Make Repayment'
+    ],
+    [
+      'pendingApproval',
+      'Approve'
+    ],
+    [
+      'approved',
+      'Disburse'
+    ]
+  ])('passes the product type of an %s loan to its %s page', (status, action) => {
+    // The two loan types have separate id sequences, so the same id can exist in both.
+    const loan = { id: 7, status: { code: 'loanStatusType.test', [status]: true } };
+    load({ loanAccounts: [loan], workingCapitalLoanAccounts: [loan] });
+
+    const links = fixture.debugElement
+      .queryAll(By.css('.row-action.primary'))
+      .map((button) => button.injector.get(RouterLink).urlTree);
+
+    expect(links.map((link) => link.queryParams['productType'])).toEqual([
+      'loan',
+      'working-capital'
+    ]);
+    expect(links.every((link) => decodeURI(link.toString()).includes(`/loans-accounts/7/actions/${action}`))).toBe(
+      true
+    );
   });
 
   it('does not invent balances or records absent from the authorized response', () => {

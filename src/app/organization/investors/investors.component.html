@@ -94,7 +94,7 @@
                       <td>
                         <div [ngClass]="itemStatus(record.status)" class="m-r-20">
                           <fa-icon icon="stop"></fa-icon>
-                          <span class="m-l-10 status">{{ record.status }}</span>
+                          <span class="m-l-10 status">{{ statusLabel(record) | translate }}</span>
                         </div>
                       </td>
                       <td class="field-name">{{ 'labels.inputs.Owner External Id' | translate }}</td>
@@ -125,7 +125,7 @@
                       <td class="flex-25 m-l-5 left">
                         <div [ngClass]="itemStatus(record.status)">
                           <fa-icon icon="stop"></fa-icon>
-                          <span class="m-l-5 status">{{ record.status }}</span>
+                          <span class="m-l-5 status">{{ statusLabel(record) | translate }}</span>
                         </div>
                       </td>
                       <td class="m-l-5 flex-25">
@@ -219,7 +219,13 @@
                     mat-button
                     color="warn"
                     (click)="cancelPendingSale(record)"
-                    matTooltip="{{ 'labels.text.Cancel Pending Sale' | translate }}"
+                    *mifosxHasPermission="cancelPermission"
+                    matTooltip="{{
+                      (record.status === 'BUYBACK'
+                        ? 'assetOwner.buttons.cancelBuyBack'
+                        : 'labels.text.Cancel Pending Sale'
+                      ) | translate
+                    }}"
                   >
                     <fa-icon icon="trash"></fa-icon>
                   </button>

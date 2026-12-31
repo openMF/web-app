@@ -51,7 +51,8 @@ export class EditNearBreachConfigurationComponent implements OnInit {
       nearBreachName: [
         this.nearBreachData!.name,
         [
-          Validators.required
+          Validators.required,
+          Validators.maxLength(100)
         ]
       ],
       nearBreachFrequency: [

@@ -1,0 +1,105 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@for (group of differences().groups; track $index) {
+  <section>
+    <h4>
+      @switch (group.scope) {
+        @case ('service') {
+          {{ group.serviceCode }}
+        }
+        @case ('daily') {
+          {{ 'treasury.configuration.daily.title' | translate }} ·
+          {{
+            group.classification
+              ? (group.classification | treasuryLabel: 'classification')
+              : ('treasury.configuration.daily.allGroups' | translate)
+          }}
+        }
+        @case ('authorization') {
+          {{ 'treasury.configuration.rules.title' | translate }}
+        }
+      }
+      @if (group.currencyCode) {
+        <span class="tag">{{ group.currencyCode }}</span>
+      }
+      @if (group.presence !== 'changed') {
+        <span class="tag">{{ 'treasury.configuration.changes.' + group.presence | translate }}</span>
+      }
+    </h4>
+    @if (group.changes.length) {
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'treasury.configuration.changes.setting' | translate }}</th>
+              <th scope="col" class="number">{{ 'treasury.configuration.changes.previous' | translate }}</th>
+              <th scope="col" class="number">{{ 'treasury.configuration.changes.proposed' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (change of group.changes; track change.field) {
+              <tr>
+                <td [attr.data-label]="'treasury.configuration.changes.setting' | translate">
+                  <span>{{ 'treasury.configuration.fields.' + change.field | translate }}</span>
+                </td>
+                @for (value of [change.previous, change.proposed]; track $index) {
+                  <td
+                    class="number"
+                    [class.proposed]="$last"
+                    [attr.data-label]="
+                      'treasury.configuration.changes.' + ($last ? 'proposed' : 'previous') | translate
+                    "
+                  >
+                    <span>
+                      @if (value === null) {
+                        {{ 'treasury.configuration.notStated' | translate }}
+                      } @else {
+                        @switch (change.kind) {
+                          @case ('amount') {
+                            {{ value | treasuryMoney: group.currencyCode }}
+                          }
+                          @case ('count') {
+                            {{ value | treasuryCount }}
+                          }
+                          @case ('rule') {
+                            {{ value | treasuryLabel: 'limitExceeded' }}
+                          }
+                          @default {
+                            {{ value }}
+                          }
+                        }
+                      }
+                    </span>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+} @empty {
+  <p class="empty">{{ 'treasury.configuration.changes.none' | translate }}</p>
+}
+
+@if (differences().otherSections.length) {
+  <div class="message warning" role="note">
+    <mat-icon aria-hidden="true">warning</mat-icon>
+    <div>
+      <strong>{{ 'treasury.configuration.changes.otherTitle' | translate }}</strong>
+      <p>{{ 'treasury.configuration.changes.other' | translate }}</p>
+      <ul>
+        @for (section of differences().otherSections; track section) {
+          <li>{{ section | treasuryLabel: 'section' }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+}

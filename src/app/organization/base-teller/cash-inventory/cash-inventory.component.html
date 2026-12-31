@@ -128,40 +128,40 @@
               <ng-container matColumnDef="initialBalance">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.initialBalance' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.initialBalance | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.initialBalance | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="accumulatedInflows">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.inflows' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.accumulatedInflows | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.accumulatedInflows | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="accumulatedOutflows">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.outflows' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.accumulatedOutflows | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.accumulatedOutflows | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="cutOffs">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.cutOffs' | translate }}</th>
                 <td mat-cell *matCellDef="let row">
-                  {{ row.cutOffs | number: digitsInfo(row) }} {{ row.currencyCode }}
+                  {{ row.cutOffs | number: digitsInfo(row) }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="balance">
                 <th mat-header-cell *matHeaderCellDef>{{ 'cashInventory.columns.balance' | translate }}</th>
                 <td mat-cell *matCellDef="let row" class="balance-cell">
-                  <strong>{{ row.balance | number: digitsInfo(row) }} {{ row.currencyCode }}</strong>
+                  <strong>{{ row.balance | number: digitsInfo(row) }}</strong>
                   @if (filterForm.controls.showLastCutOff.value && row.lastCutOffAt) {
                     <small>
                       {{ 'cashInventory.lastCutOff' | translate }}: {{ row.lastCutOffAt | date: 'short' }}
                       @if (row.lastCutOffAmount !== null) {
-                        · {{ row.lastCutOffAmount | number: digitsInfo(row) }} {{ row.currencyCode }}
+                        · {{ row.lastCutOffAmount | number: digitsInfo(row) }}
                       }
                     </small>
                   }

@@ -23,7 +23,7 @@ describe('AdjustLoanChargeComponent', () => {
   let loansServiceStub: any;
   let cdr: { markForCheck: jest.Mock };
 
-  function createComponent(): AdjustLoanChargeComponent {
+  function createComponent(languageCode = 'en'): AdjustLoanChargeComponent {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -58,7 +58,7 @@ describe('AdjustLoanChargeComponent', () => {
             businessDate,
             maxAllowedDate: new Date(2100, 0, 1),
             dateFormat: 'dd MMMM yyyy',
-            language: { code: 'en' }
+            language: { code: languageCode }
           }
         }
       ]
@@ -97,6 +97,19 @@ describe('AdjustLoanChargeComponent', () => {
     );
     expect(gotoSpy).toHaveBeenCalled();
     expect(component.isSubmitting).toBe(false);
+  });
+
+  it('sends a typed amount as a number, so 2.5 in German is not adjusted as 25', () => {
+    const component = createComponent('de');
+    jest.spyOn(component, 'gotoLoanChargesView').mockImplementation(() => undefined);
+    // The amount input gives the text the user typed.
+    component.adjustLoanChargeForm.controls['amount'].setValue('2.5');
+
+    component.submit();
+
+    const data = loansServiceStub.executeLoansAccountChargesCommand.mock.calls[0][3];
+    expect(data.amount).toBe(2.5);
+    expect(data.locale).toBe('de');
   });
 
   it('keeps the submit state active while the request is pending and blocks duplicates', () => {

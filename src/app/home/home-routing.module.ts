@@ -7,8 +7,9 @@
  */
 
 /** Angular Imports */
-import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { NgModule, Type, inject } from '@angular/core';
+import { ResolveFn, Routes, RouterModule } from '@angular/router';
+import { Observable, catchError, of } from 'rxjs';
 
 /** Routing Imports */
 import { Route } from '../core/route/route.service';
@@ -16,6 +17,7 @@ import { Route } from '../core/route/route.service';
 /** Custom Components */
 import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { OriginationDashboardComponent } from './dashboard/origination-dashboard/origination-dashboard.component';
 import { ReportingDashboardComponent } from './reporting-dashboard/reporting-dashboard.component';
 import { CreditOriginationStatusComponent } from '../loans/loans-view/credit-origination-status/credit-origination-status.component';
 import {
@@ -26,6 +28,14 @@ import {
 /** Custom Resolvers */
 import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
 import { LoanProductsResolver } from '../accounting/common-resolvers/loan-products.resolver';
+
+/** READ_LOAN opens the origination dashboard. A filter that cannot be loaded offers no options instead of closing it. */
+const optionalFilter =
+  (resolver: Type<{ resolve(): Observable<unknown> }>): ResolveFn<unknown> =>
+  () =>
+    inject(resolver)
+      .resolve()
+      .pipe(catchError(() => of(null)));
 
 /** Home and Dashboard Routes */
 const routes: Routes = [
@@ -50,6 +60,21 @@ const routes: Routes = [
       }
     },
     {
+      // The origination dashboard on its own page, opened from the side menu.
+      path: 'dashboard/origination',
+      component: OriginationDashboardComponent,
+      canActivate: [creditOriginationStatusGuard],
+      data: {
+        title: 'creditOrigination.dashboard.title',
+        breadcrumb: 'creditOrigination.dashboard.title',
+        permissions: [CREDIT_ORIGINATION_BOARD_PERMISSION]
+      },
+      resolve: {
+        offices: optionalFilter(OfficesResolver),
+        products: optionalFilter(LoanProductsResolver)
+      }
+    },
+    {
       // Read-only board of a Twenty CRM application without a Mifos X loan, keyed by its Application ID.
       path: 'dashboard/origination/prospects/:applicationId',
       component: CreditOriginationStatusComponent,
@@ -63,7 +88,7 @@ const routes: Routes = [
     {
       path: 'reporting-dashboard',
       component: ReportingDashboardComponent,
-      data: { title: 'Reporting Dashboard', breadcrumb: 'Reporting Dashboard' }
+      data: { title: 'labels.menus.Reporting Dashboard', breadcrumb: 'Reporting Dashboard' }
     }
   ])
 ];

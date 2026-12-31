@@ -248,7 +248,7 @@ export class ListStandingInstructionsComponent {
       data: { deleteContext: `standing instruction id: ${instructionId}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.accountTransfersService
           .deleteStandingInstrucions(instructionId)
           .subscribe(() => this.getStandingInstructions());

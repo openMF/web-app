@@ -5,6 +5,26 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
+@if (view.profile(); as profile) {
+  <section class="m-b-16">
+    <mat-chip>{{ 'branch.' + profile.status | translate }}</mat-chip>
+    @if (profile.status === 'DISABLED') {
+      <p>{{ reasonLabel(profile.statusReason) | translate }} {{ profile.statusNote }}</p>
+      @if (profile.plannedReenableOn) {
+        <p>{{ 'branch.reopen' | translate }} {{ profile.plannedReenableOn | dateFormat }}</p>
+      }
+      <button mat-button *mifosxHasPermission="'ENABLE_OFFICE'" (click)="changeStatus()">
+        {{ 'branch.enable' | translate }}
+      </button>
+    } @else if (officeData.parentId) {
+      <button mat-button color="warn" *mifosxHasPermission="'DISABLE_OFFICE'" (click)="changeStatus()">
+        {{ 'branch.disable' | translate }}
+      </button>
+    }
+  </section>
+} @else if (view.profileError()) {
+  <p role="alert">{{ view.profileError() | translate }}</p>
+}
 
 <div class="office-overview">
   <div class="operational-column">

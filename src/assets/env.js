@@ -103,12 +103,7 @@
   window['env']['pluginBaseUrl'] = 'http://localhost:8084';
 
   // Remittance Module Environment variables
-  window['env']['mifosRemittanceApiClientUrl'] = '';
-  window['env']['mifosRemittanceApiProvider'] = '';
-  window['env']['mifosRemittanceApiVersion'] = '';
   window['env']['mifosRemittanceEnabled'] = false;
-  window['env']['mifosRemittanceApiClientHeader'] = '';
-  window['env']['mifosRemittanceApiClientKey'] = '';
 
   // Mifos Copilot AI assistant
   // Set enableCopilot to 'true' to load the Copilot panel for this deployment (off by default)
@@ -131,12 +126,8 @@
 
   // External National ID System
   // Set to 'true' to enable External National ID lookup during client creation/editing
-  // When enabled, set EXTERNAL_NATIONAL_ID_SYSTEM_URL, API_HEADER, API_KEY, and REGEX
-  // In production, API key is injected server-side via nginx proxy_set_header (never set here)
+  // When enabled, also set the regex. Lookups go through the Fineract backend, which holds the API URL and key
   window['env']['enableExternalNationalIdSystem'] = 'false';
-  window['env']['externalNationalIdSystemUrl'] = '';
-  window['env']['externalNationalIdSystemApiHeader'] = '';
-  window['env']['externalNationalIdSystemApiKey'] = '';
   window['env']['externalNationalIdRegex'] = '';
 
   // Email format validation regex (optional override; leave empty to use the built-in default)
@@ -150,6 +141,9 @@
   window['env']['enableClientAddressLocation'] = false;
 
   window['env']['enableNpaAccounting'] = false;
+
+  // Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab
+  window['env']['enableMxIva'] = false;
 
   // Password Configuration
   window['env']['minPasswordLength'] = 8;

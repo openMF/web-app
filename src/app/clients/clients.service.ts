@@ -8,15 +8,40 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpContext, HttpParams, HttpBackend, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable, of, throwError } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { EMPTY, Observable, from, of, throwError } from 'rxjs';
+import { catchError, expand, map, mergeMap, reduce, switchMap } from 'rxjs/operators';
 
-import { environment } from 'environments/environment';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+
+import { GuaranteedLoan, GuaranteedLoanAccount, ObligeeDetails } from './models/guaranteed-loan.model';
+
+/** How many loans of a guarantor are looked up at the same time. */
+const PARALLEL_LOAN_LOOKUPS = 4;
+
+/** A savings account in the client's account overview. Fineract leaves out zero balances. */
+export interface ClientSavingsAccount {
+  id: number;
+  accountNo: string;
+  productName?: string;
+  currency?: { code?: string };
+  accountBalance?: number;
+  availableBalance?: number;
+  status?: { active?: boolean };
+  subStatus?: { block?: boolean; blockDebit?: boolean };
+  depositType?: { id?: number };
+}
+
+/** The most client transactions that Fineract returns at a time. */
+const CLIENT_TRANSACTIONS_PAGE_SIZE = 100;
+
+interface ClientTransactionsPage {
+  totalFilteredRecords: number;
+  pageItems: { clientChargeId?: number; savingsTransactionId?: number }[];
+}
 
 export interface ClientIdentifierPayload {
   documentTypeId: number | string;
@@ -40,10 +65,6 @@ export type ClientSearchStatus =
 })
 export class ClientsService {
   private http = inject(HttpClient);
-  private httpBackend = inject(HttpBackend);
-
-  /** Separate HttpClient that bypasses interceptors (for external API calls) */
-  private externalHttp = new HttpClient(this.httpBackend);
 
   private isValidDocumentId(documentId: string | number | null | undefined): boolean {
     const parsedDocumentId = Number(documentId);
@@ -152,6 +173,54 @@ export class ClientsService {
 
   getClientAccountData(clientId: string) {
     return this.http.get(`/clients/${clientId}/accounts`);
+  }
+
+  /**
+   * Reads the client's savings, fixed and recurring deposit accounts with their current balances.
+   * A failed read is left to the caller instead of raising a global alert.
+   */
+  getClientSavingsAccounts(clientId: string | number): Observable<ClientSavingsAccount[]> {
+    return this.http
+      .get<{ savingsAccounts?: ClientSavingsAccount[] }>(`/clients/${clientId}/accounts`, {
+        params: new HttpParams().set('fields', 'savingsAccounts'),
+        context: new HttpContext().set(BYPASS_HTTP_CACHE, true).set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(map((accounts) => accounts?.savingsAccounts ?? []));
+  }
+
+  /**
+   * Reads which savings withdrawals paid a charge of the client, as charge id per savings transaction id.
+   * Fineract returns at most 100 transactions at a time, so every page is read. If one of them fails, the
+   * whole read fails, as a part of the list would hide charges. The failure is left to the caller instead
+   * of raising a global alert.
+   */
+  getChargesPaidFromSavings(clientId: string | number): Observable<Map<number, number>> {
+    return this.getClientTransactionsPage(clientId, 0).pipe(
+      map((page) => ({ page, read: page.pageItems.length })),
+      expand(({ page, read }) =>
+        // An empty page ends the list even when the total says that there is more.
+        page.pageItems.length && read < page.totalFilteredRecords
+          ? this.getClientTransactionsPage(clientId, read).pipe(
+              map((next) => ({ page: next, read: read + next.pageItems.length }))
+            )
+          : EMPTY
+      ),
+      reduce((charges, { page }) => {
+        for (const { savingsTransactionId, clientChargeId } of page.pageItems) {
+          if (savingsTransactionId != null && clientChargeId != null) {
+            charges.set(savingsTransactionId, clientChargeId);
+          }
+        }
+        return charges;
+      }, new Map<number, number>())
+    );
+  }
+
+  private getClientTransactionsPage(clientId: string | number, offset: number): Observable<ClientTransactionsPage> {
+    return this.http.get<ClientTransactionsPage>(`/clients/${clientId}/transactions`, {
+      params: new HttpParams().set('offset', offset).set('limit', CLIENT_TRANSACTIONS_PAGE_SIZE),
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true).set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   getClientChargesData(clientId: string) {
@@ -350,6 +419,47 @@ export class ClientsService {
     return this.http.delete(`/clients/${parentEntityId}/documents/${documentId}`);
   }
 
+  /**
+   * Returns the loans that the client guarantees with savings, with the id, status and currency of each loan.
+   * The page that asks for them shows its own error, so no alert is shown.
+   * @param {string} clientId Client id of the guarantor.
+   * @returns {Observable<GuaranteedLoan[]>}
+   */
+  getGuaranteedLoans(clientId: string): Observable<GuaranteedLoan[]> {
+    return this.http
+      .get<ObligeeDetails[]>(`/clients/${clientId}/obligeedetails`, {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(
+        switchMap((details) => {
+          const rows = details ?? [];
+          // A client can pledge savings for the same loan more than once.
+          const accountNumbers = [...new Set(rows.map((row) => row.accountNumber))];
+          return from(accountNumbers).pipe(
+            mergeMap((accountNo) => this.findLoanByAccountNo(accountNo), PARALLEL_LOAN_LOOKUPS),
+            reduce(
+              (loans, loan) => (loan ? loans.set(loan.accountNo, loan) : loans),
+              new Map<string, GuaranteedLoanAccount>()
+            ),
+            map((loans) => rows.map((row) => ({ ...row, loan: loans.get(row.accountNumber) })))
+          );
+        })
+      );
+  }
+
+  /** The loan with this account number, or nothing when it can not be read: the pledge is shown without it. */
+  private findLoanByAccountNo(accountNo: string): Observable<GuaranteedLoanAccount | undefined> {
+    return this.http
+      .get<{ pageItems: GuaranteedLoanAccount[] }>('/loans', {
+        params: new HttpParams().set('accountNo', accountNo),
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(
+        map((page) => page?.pageItems?.find((loan) => loan.accountNo === accountNo)),
+        catchError(() => of(undefined))
+      );
+  }
+
   getClientNotes(clientId: string) {
     return this.http.get(`/clients/${clientId}/notes`);
   }
@@ -510,32 +620,15 @@ export class ClientsService {
   }
 
   /**
-   * Lookup external National ID from the configured external system.
-   * Uses a separate HttpClient (via HttpBackend) to bypass Angular interceptors
-   * so that Fineract auth headers are not sent to the external API.
-   *
-   * In development, requests go through the dev proxy (/external-nationalid).
-   * In production, requests go through the nginx reverse proxy.
+   * Looks up a person by national ID through the Fineract backend, which calls the external system.
    *
    * @param externalId The National ID string (e.g. CURP)
    */
   lookupExternalNationalId(externalId: string): Observable<any> {
-    const apiUrl = environment.externalNationalIdSystemUrl;
-    if (!apiUrl) {
-      return throwError(() => new Error('External National ID System URL is not configured'));
-    }
-
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    const apiHeader = environment.externalNationalIdSystemApiHeader;
-    const apiKey = environment.externalNationalIdSystemApiKey;
-    if (apiHeader && apiKey) {
-      // Validate header name to prevent Angular from throwing on invalid header
-      if (!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(apiHeader)) {
-        return throwError(() => new Error(`Invalid API header name: '${apiHeader}'`));
-      }
-      headers = headers.set(apiHeader, apiKey);
-    }
-
-    return this.externalHttp.post(apiUrl, { externalId }, { headers });
+    return this.http.post(
+      '/nationalid/lookup',
+      { externalId },
+      { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) }
+    );
   }
 }

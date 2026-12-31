@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -48,6 +48,7 @@ export class CreateRuleComponent implements OnInit {
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Accounting rule form. */
   accountingRuleForm: UntypedFormGroup;
@@ -59,6 +60,8 @@ export class CreateRuleComponent implements OnInit {
   debitTagData: any;
   /** Credit tag data. */
   creditTagData: any;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
 
   constructor() {
     this.route.data.subscribe((data: { accountingRulesTemplate: any }) => {
@@ -134,7 +137,11 @@ export class CreateRuleComponent implements OnInit {
    * if successful redirects to view created rule.
    */
   submit() {
-    const accountingRule = this.accountingRuleForm.value;
+    if (this.accountingRuleForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    const accountingRule = { ...this.accountingRuleForm.value };
     if (accountingRule.debitRuleType === 'fixedAccount') {
       delete accountingRule.debitTags;
       delete accountingRule.allowMultipleDebitEntries;
@@ -163,6 +170,8 @@ export class CreateRuleComponent implements OnInit {
         );
       },
       error: (err) => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
         const duplicateMsg = this.translateService.instant('errors.accountingRule.duplicateName');
         if (
           err?.error?.defaultUserMessage?.includes('Duplicate entry') ||

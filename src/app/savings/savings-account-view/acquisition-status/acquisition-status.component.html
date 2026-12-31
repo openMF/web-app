@@ -12,7 +12,8 @@
     <p>{{ 'acquisition.description' | translate }}</p>
   </header>
 
-  @let state = view();
+  @let screen = tab();
+  @let state = screen.view;
   @switch (state.kind) {
     @case ('loading') {
       <div class="state-message" role="status">
@@ -20,7 +21,28 @@
         <span>{{ 'acquisition.loading' | translate }}</span>
       </div>
     }
+    @case ('journey') {
+      <mifosx-acquisition-dashboard
+        [dashboard]="state.dashboard"
+        [readAt]="screen.readAt"
+        [refreshFailed]="screen.refreshFailed"
+        [fileIndex]="fileIndex()"
+        (fileIndexToggled)="toggleFileIndex($event)"
+      ></mifosx-acquisition-dashboard>
+    }
     @case ('dashboard') {
+      <div class="legacy-notice" role="note">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <p>{{ 'acquisition.legacyNotice' | translate }}</p>
+      </div>
+      @if (screen.refreshFailed) {
+        <div class="legacy-notice" role="alert">
+          <mat-icon aria-hidden="true">sync_problem</mat-icon>
+          <p>
+            {{ 'acquisition.sync.refreshFailed' | translate: { time: (screen.readAt! | acquisitionMoment) } }}
+          </p>
+        </div>
+      }
       <mat-card class="summary" role="region" [attr.aria-label]="'acquisition.summary.title' | translate">
         <mat-card-content>
           <div class="summary-grid">
@@ -210,6 +232,9 @@
             @case ('forbidden') {
               {{ 'acquisition.errors.forbidden' | translate }}
             }
+            @case ('mismatch') {
+              {{ 'acquisition.errors.mismatch' | translate }}
+            }
             @case ('not-found') {
               {{ 'acquisition.errors.notFound' | translate }}
             }
@@ -218,7 +243,7 @@
             }
           }
         </span>
-        @if (state.error !== 'forbidden') {
+        @if (state.error !== 'forbidden' && state.error !== 'mismatch') {
           <button mat-stroked-button color="primary" type="button" (click)="retry()">
             {{ 'acquisition.retry' | translate }}
           </button>

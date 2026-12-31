@@ -16,7 +16,7 @@ export function minNumberValueValidator(minControlName: string): ValidatorFn {
     }
 
     let minValue = minControl.value;
-    if (typeof minValue === 'undefined') {
+    if (minValue == null) {
       return null;
     }
     if (typeof minValue !== 'number') {

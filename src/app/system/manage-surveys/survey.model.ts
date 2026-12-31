@@ -12,6 +12,10 @@ export class Survey {
   name: string;
   countryCode: string;
   description: string;
+  /** First day the survey can be taken (yyyy-MM-dd). */
+  validFrom?: string;
+  /** Last day the survey can be taken (yyyy-MM-dd). */
+  validTo?: string;
   questionDatas: Array<QuestionData>;
 }
 

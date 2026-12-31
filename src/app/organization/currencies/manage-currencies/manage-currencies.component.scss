@@ -6,46 +6,556 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
-  width: 74rem;
-}
-
-.currency-form-container {
-  padding: 16px 24px;
-  margin-bottom: 16px;
-}
-
-.currency-search-field {
-  flex: 1 1 auto;
+:host {
+  display: block;
   min-width: 0;
-  margin-right: 20px;
 }
 
-.add-currency-button {
-  flex-shrink: 0;
-  min-width: 56px;
-  width: 56px;
-  padding: 0;
+.catalog {
+  --catalog-accent: var(--brand-primary-500, #1074b9);
+  --catalog-used: var(--ds-paid);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .catalog {
+  --catalog-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text where it is a fill.
+:host-context(.dark-theme) .catalog-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+:host-context(.dark-theme) .catalog-grouping {
+  --mat-button-toggle-selected-state-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+:host-context(.dark-theme) .catalog-tile-selected .catalog-tile-state {
+  color: var(--ds-blue-20, #0d1f35);
+}
+
+.catalog-icon-start {
+  margin-inline-end: 8px;
+}
+
+.catalog-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.catalog-summary {
   display: flex;
   align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--catalog-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.catalog-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
   justify-content: center;
-  align-self: center;
-  margin-bottom: 35px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--catalog-accent);
+  background-color: color-mix(in srgb, var(--catalog-accent) 12%, transparent);
+  font-size: 18px;
 }
 
-.currency-grid {
-  max-width: 40%;
-  justify-content: left !important;
+.catalog-summary-text {
+  flex: 1;
+  min-width: 0;
 }
 
-mat-grid-tile {
-  justify-content: left !important;
+.catalog-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
 }
 
-.grid-container {
+.catalog-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+
+  strong {
+    color: var(--ds-text-1);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ===== Notice =====
+.catalog-notice {
+  --catalog-notice-tone: var(--catalog-accent);
+
   display: flex;
-  flex-direction: row;
-  justify-content: left;
-  width: 100%;
-  height: 100%;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 8px 8px 16px;
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--catalog-notice-tone) 40%, transparent);
+  border-radius: var(--ds-radius, 8px);
+  background-color: color-mix(in srgb, var(--catalog-notice-tone) 8%, var(--ds-surface));
+
+  > fa-icon {
+    color: var(--catalog-notice-tone);
+  }
+}
+
+.catalog-notice-warning {
+  --catalog-notice-tone: var(--ds-partial);
+}
+
+.catalog-notice-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// ===== Layout =====
+.catalog-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.catalog-card,
+.catalog-selected {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.catalog-card {
+  flex: 1;
+  min-width: 0;
+}
+
+// ===== Search and filters =====
+.catalog-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.catalog-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.catalog-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.catalog-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-inline-start: auto;
+}
+
+.catalog-places {
+  width: 160px;
+}
+
+.catalog-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--catalog-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--catalog-accent);
+  }
+}
+
+.catalog-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.catalog-grouping {
+  --mat-button-toggle-height: 32px;
+  --mat-button-toggle-shape: 16px;
+  --mat-button-toggle-selected-state-background-color: var(--catalog-accent);
+  --mat-button-toggle-selected-state-text-color: var(--ds-action-on-fill, #fff);
+  --mat-button-toggle-divider-color: var(--ds-border);
+
+  border-color: var(--ds-border);
+  font-size: 13px;
+
+  ::ng-deep .mat-button-toggle-label-content {
+    padding: 0 16px;
+    line-height: 32px;
+  }
+}
+
+// ===== Letter index =====
+// The index stays in view while the catalog scrolls, so any letter is one click away.
+.catalog-letters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--ds-surface);
+}
+
+.catalog-letter {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--ds-radius-sm, 4px);
+  color: var(--catalog-accent);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--catalog-accent) 12%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--catalog-accent);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    color: var(--ds-text-3);
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+// ===== Catalog =====
+.catalog-groups {
+  padding: 8px 16px 24px;
+}
+
+.catalog-group {
+  scroll-margin-top: 48px;
+}
+
+.catalog-group-letter {
+  display: flex;
+  align-items: center;
+  margin: 16px 0 8px;
+  color: var(--ds-text-2);
+  font-size: 14px;
+  font-weight: 600;
+  scroll-margin-top: 48px;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.catalog-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, auto));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    min-width: 0;
+  }
+}
+
+.catalog-tile {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 8px);
+  color: inherit;
+  background-color: var(--ds-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--catalog-accent) 50%, var(--ds-border));
+
+    .catalog-tile-state {
+      color: var(--catalog-accent);
+      border-color: var(--catalog-accent);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--catalog-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.catalog-tile-selected {
+  border-color: var(--catalog-accent);
+  background-color: color-mix(in srgb, var(--catalog-accent) 8%, var(--ds-surface));
+
+  .catalog-tile-symbol {
+    color: var(--catalog-accent);
+    background-color: color-mix(in srgb, var(--catalog-accent) 14%, transparent);
+  }
+
+  .catalog-tile-state,
+  &:hover:not(:disabled) .catalog-tile-state {
+    border-color: var(--catalog-accent);
+    color: var(--ds-action-on-fill, #fff);
+    background-color: var(--catalog-accent);
+  }
+}
+
+.catalog-tile-symbol {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface-alt);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.catalog-tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalog-tile-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-tile-meta {
+  overflow: hidden;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-tile-code {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+// How many products and charges use a currency the organization has.
+.catalog-tile-used {
+  flex: none;
+  min-width: 24px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  color: var(--catalog-used);
+  background-color: color-mix(in srgb, var(--catalog-used) 12%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: center;
+}
+
+.catalog-tile-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 50%;
+  color: var(--ds-text-3);
+  font-size: 12px;
+}
+
+.catalog-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== The organization's currencies =====
+.catalog-selected {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 320px;
+  max-width: 320px;
+  max-height: calc(100vh - 32px);
+  box-sizing: border-box;
+  padding: 16px 16px 24px;
+  overflow-y: auto;
+}
+
+.catalog-selected-header {
+  margin-bottom: 8px;
+}
+
+.catalog-selected-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.catalog-selected-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.catalog-selected-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ds-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.catalog-selected-symbol {
+  color: var(--catalog-accent);
+  background-color: color-mix(in srgb, var(--catalog-accent) 12%, transparent);
+}
+
+.catalog-selected-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.catalog-selected-meta {
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.catalog-selected-remove {
+  --mat-icon-button-icon-size: 16px;
+
+  flex: none;
+  color: var(--ds-text-2);
+}
+
+.catalog-selected-empty {
+  margin: 16px 0 0;
+}
+
+// ===== Narrow screens: the selected list moves above the catalog =====
+@media (width <= 1100px) {
+  .catalog-body {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .catalog-selected {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+    max-height: none;
+  }
+
+  .catalog-selected-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, auto));
+    column-gap: 16px;
+  }
+}
+
+@media (width <= 600px) {
+  .catalog {
+    padding: 16px 8px;
+  }
+
+  .catalog-summary {
+    flex-wrap: wrap;
+    padding: 16px;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .catalog-search {
+    max-width: none;
+  }
+
+  .catalog-toolbar-row {
+    margin-inline-start: 0;
+  }
 }

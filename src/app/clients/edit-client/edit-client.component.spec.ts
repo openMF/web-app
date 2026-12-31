@@ -54,6 +54,11 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     ],
     isStaff: false,
     active: true,
+    activationDate: [
+      2024,
+      1,
+      3
+    ],
     gender: { id: 21, name: 'Female' },
     clientType: { id: 31, name: 'Individual' },
     clientClassification: { id: 41, name: 'Standard' },
@@ -741,6 +746,36 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     );
   });
 
+  it('saves DataTable values with locale en when the app is in German', () => {
+    configureTestingModule(
+      true,
+      {},
+      {
+        client_socioeconomic_information: {
+          columnHeaders: [
+            { columnName: 'id' },
+            { columnName: 'average_monthly_income', columnDisplayType: 'Decimal', mandatory: false }
+          ],
+          data: []
+        }
+      }
+    );
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    const section = component.datatableSections('socioeconomic')[0];
+    const form = component.personalDataTableForms[component.datatableNewFormKey(section, 0)];
+
+    form.patchValue({ average_monthly_income: '1234.56' });
+    form.markAsDirty();
+
+    component.submit();
+
+    expect(systemService.addEntityDatatableEntry).toHaveBeenCalledWith(
+      '1',
+      'client_socioeconomic_information',
+      expect.objectContaining({ average_monthly_income: 1234.56, locale: 'en' })
+    );
+  });
+
   it('prefills DataTable lookups from display values and saves the selected lookup id', () => {
     configureTestingModule(
       true,
@@ -893,6 +928,30 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
       'client_pep_pld',
       expect.objectContaining({ is_pep: true, pep_details: 'Public office' })
     );
+  });
+
+  describe('WEB-1900 activation date', () => {
+    it.each([
+      'Active',
+      'Transfer in progress',
+      'Transfer on hold'
+    ])('keeps the activation date of a client with status %s', (status) => {
+      // During a transfer Fineract does not send the activation date in the timeline
+      const timeline = status === 'Active' ? {} : { activatedOnDate: undefined };
+      configureTestingModule(false, { status: { value: status }, timeline });
+
+      component.submit();
+
+      expect(component.editClientForm.value.activationDate).toEqual(new Date(2024, 0, 3));
+      expect(TestBed.inject(Dates).formatDate).toHaveBeenCalledWith(new Date(2024, 0, 3), 'dd MMMM yyyy');
+      expect(clientsService.updateClient).toHaveBeenCalled();
+    });
+
+    it('leaves the activation date empty for a client who is not activated yet', () => {
+      configureTestingModule(false, { activationDate: undefined, timeline: { activatedOnDate: undefined } });
+
+      expect(component.editClientForm.value.activationDate).toBeFalsy();
+    });
   });
 
   describe('WEB-1330 mobile country calling code', () => {

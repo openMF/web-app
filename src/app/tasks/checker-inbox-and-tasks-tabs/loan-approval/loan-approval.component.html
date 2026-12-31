@@ -144,6 +144,11 @@
           />
           <mat-datepicker-toggle matSuffix [for]="approvedPicker"></mat-datepicker-toggle
           ><mat-datepicker #approvedPicker></mat-datepicker>
+          @if (approval.controls.approvedOnDate.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Approved On' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          }
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ 'labels.inputs.Expected disbursement on' | translate }}</mat-label>
@@ -157,6 +162,11 @@
           />
           <mat-datepicker-toggle matSuffix [for]="expectedPicker"></mat-datepicker-toggle
           ><mat-datepicker #expectedPicker></mat-datepicker>
+          @if (approval.controls.expectedDisbursementDate.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Expected disbursement on' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          }
         </mat-form-field>
         @if (!prepared) {
           <button

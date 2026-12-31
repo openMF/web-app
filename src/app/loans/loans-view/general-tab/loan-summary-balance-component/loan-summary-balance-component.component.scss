@@ -45,7 +45,7 @@ table.matrix {
   font-size: 13px;
 }
 
-.matrix th {
+.matrix thead th {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.07em;
@@ -58,11 +58,12 @@ table.matrix {
   white-space: nowrap;
 }
 
-.matrix th:first-child {
+.matrix thead th:first-child {
   text-align: left;
 }
 
-.matrix td {
+.matrix td,
+.matrix th.rowlabel {
   padding: 10px 16px;
   border-bottom: 1px solid var(--ch-border);
   text-align: right;
@@ -72,11 +73,12 @@ table.matrix {
   white-space: nowrap;
 }
 
-.matrix tr:last-child td {
+.matrix tr:last-child td,
+.matrix tr:last-child th {
   border-bottom: none;
 }
 
-.matrix td.rowlabel {
+.matrix th.rowlabel {
   text-align: left;
   font-family: 'DM Sans', system-ui, sans-serif;
   font-size: 13px;
@@ -97,18 +99,20 @@ table.matrix {
   color: var(--ch-zero);
 }
 
-.matrix tr.total td {
+.matrix tr.total td,
+.matrix tr.total th {
   background: var(--ch-blue-20);
   border-top: 2px solid var(--ch-blue-600);
   font-weight: 500;
 }
 
-.matrix tr.total td.rowlabel {
+.matrix tr.total th.rowlabel {
   color: var(--ch-blue-700);
   font-weight: 700;
 }
 
-.matrix tbody tr:hover td {
+.matrix tbody tr:hover td,
+.matrix tbody tr:hover th {
   background: var(--ch-blue-20);
 }
 
@@ -135,4 +139,73 @@ table.matrix {
   font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
   font-size: 12.5px;
   color: var(--ch-text-1);
+}
+
+.vat-status {
+  margin: 0 0 8px;
+  color: var(--ch-text-2);
+}
+
+.vat-summary .matrix thead th,
+.vat-summary .matrix td,
+.vat-summary .matrix th.rowlabel {
+  padding: 8px;
+}
+
+.vat-summary .matrix thead th,
+.vat-summary .matrix th.rowlabel {
+  white-space: normal;
+}
+
+.vat-summary .matrix th.rowlabel {
+  min-width: 112px;
+}
+
+.vat-summary .matrix .vat-row th.rowlabel {
+  padding-inline-start: 24px;
+  border-inline-start: 2px solid var(--vat-accent);
+}
+
+.vat-row {
+  --vat-accent: var(--ch-blue-600);
+
+  background-color: color-mix(in srgb, var(--vat-accent) 9%, var(--ch-surface));
+}
+
+.vat-row[data-vat='commission'] {
+  --vat-accent: #9672cf;
+}
+
+.vat-row[data-vat='moratory'] {
+  --vat-accent: #cc7c35;
+}
+
+.vat-rate {
+  display: inline-block;
+  margin-inline-start: 8px;
+  font-size: 0.85em;
+}
+
+.vat-summary .matrix td.zero {
+  color: var(--ch-text-2);
+}
+
+.vat-summary .matrix {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width <= 768px) {
+  .vat-summary .matrix th.rowlabel {
+    position: sticky;
+    inset-inline-start: 0;
+    background-color: var(--ch-surface);
+  }
+
+  .vat-summary .matrix .vat-row th.rowlabel {
+    background-color: color-mix(in srgb, var(--vat-accent) 9%, var(--ch-surface));
+  }
+
+  .vat-summary .matrix tr.total th.rowlabel {
+    background-color: var(--ch-blue-20);
+  }
 }

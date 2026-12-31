@@ -121,20 +121,14 @@ MIFOS_INTERBANK_TRANSFERS_API_VERSION
 MIFOS_INTERBANK_TRANSFERS_ENABLED
 CB_ILD_ENABLED
 PLUGIN_BASE_URL
-MIFOS_REMITTANCE_API_CLIENT_URL
-MIFOS_REMITTANCE_API_PROVIDER
-MIFOS_REMITTANCE_API_VERSION
 MIFOS_REMITTANCE_ENABLED
-MIFOS_REMITTANCE_API_CLIENT_HEADER
 MIFOS_ENABLE_COPILOT
 MIFOS_COPILOT_MCP_BASE_URL
 ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM
-EXTERNAL_NATIONAL_ID_SYSTEM_URL
-EXTERNAL_NATIONAL_ID_SYSTEM_API_HEADER
 EXTERNAL_NATIONAL_ID_REGEX
 ```
 
-Avoid placing secrets in browser-exposed variables. Values rendered into `assets/env.js` are downloadable by users. `MIFOS_REMITTANCE_API_CLIENT_KEY` and `EXTERNAL_NATIONAL_ID_SYSTEM_API_KEY` are intentionally not rendered into Amplify browser assets; keep those values in a server-side proxy or API gateway.
+Avoid placing secrets in browser-exposed variables. Values rendered into `assets/env.js` are downloadable by users. Keep API keys for external systems in the Fineract backend.
 
 ## Fineract Backend and CORS
 

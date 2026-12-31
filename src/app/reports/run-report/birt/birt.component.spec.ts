@@ -170,6 +170,31 @@ describe('BirtComponent', () => {
     request.flush(documentOf('<html></html>'), { headers: { 'Content-Type': 'text/html' } });
   });
 
+  it.each([
+    [
+      'cs-CS',
+      'cs_CZ'
+    ],
+    [
+      'ko-KO',
+      'ko_KR'
+    ],
+    [
+      'sw-SW',
+      'sw_KE'
+    ],
+    [
+      'ne-NE',
+      'ne_NP'
+    ]
+  ])('maps UI locale %s to valid Fineract BIRT locale %s', (uiLocale, expectedLocale) => {
+    TestBed.inject(TranslateService).use(uiLocale).subscribe();
+    const request = run('PDF');
+
+    expect(request.request.params.get('locale')).toBe(expectedLocale);
+    request.flush(documentOf('%PDF-1.4'), { headers: { 'Content-Type': 'application/pdf' } });
+  });
+
   it('releases the previous document when the report is run again', () => {
     run('PDF').flush(documentOf('%PDF-1.4'), { headers: { 'Content-Type': 'application/pdf' } });
     fixture.detectChanges();

@@ -123,8 +123,7 @@ describe('LoansViewComponent', () => {
     arrearsConfiguration$ = new Subject<any>();
     loansServiceStub = {
       getLoanDataTables: jest.fn(() => datatables$),
-      getEntityDataTableChecks: jest.fn(() => of({ pageItems: [] })),
-      saveLoanDisbursementDetailsData: jest.fn()
+      getEntityDataTableChecks: jest.fn(() => of({ pageItems: [] }))
     };
     systemServiceStub = {
       getConfigurationByName: jest.fn(() => arrearsConfiguration$)
@@ -161,6 +160,24 @@ describe('LoansViewComponent', () => {
     expect(tabs).toContain('labels.inputs.General');
     expect(tabs).toContain('labels.inputs.Account Details');
     expect(tabs.includes('labels.anpa.title')).toBe(scenario.visible);
+  });
+
+  it.each([
+    { name: 'a disbursed loan', disbursed: true, workingCapital: false, visible: true },
+    { name: 'a loan that is not disbursed', disbursed: false, workingCapital: false, visible: false },
+    { name: 'a disbursed Working Capital loan', disbursed: true, workingCapital: true, visible: false }
+  ])('Balance on Date tab for $name: $visible', ({ disbursed, workingCapital, visible }) => {
+    const timeline = disbursed ? { actualDisbursementDate: '2026-11-01' } : {};
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, timeline, balance: {} } });
+    configureLoanView({ isLoanProduct: !workingCapital, isWorkingCapital: workingCapital });
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    fixture.detectChanges();
+
+    const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]'), (tab) =>
+      tab.textContent.trim()
+    );
+    expect(tabs.includes('labels.heading.Balance on Date')).toBe(visible);
   });
 
   it('does not wait for datatables or the arrears configuration before consuming route-resolved loan details', () => {
@@ -228,6 +245,50 @@ describe('LoansViewComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('labels.inputs.Past Due Days');
   });
 
+  describe('approved amount actions', () => {
+    const optionNames = (component: LoansViewComponent): string[] =>
+      (component.buttonConfig?.options ?? []).map((option: { name: string }) => option.name);
+
+    it('offers both amount changes under More on an active loan', () => {
+      seedActiveLoan();
+
+      expect(optionNames(createComponent())).toEqual(
+        expect.arrayContaining([
+          'Modify Approved Amount',
+          'Modify Available Disbursement Amount'
+        ])
+      );
+    });
+
+    it('offers both amount changes under More on an approved loan', () => {
+      routeData$.next({
+        loanDetailsData: { ...loanDetailsData, status: { waitingForDisbursal: true, value: 'Approved' } }
+      });
+
+      expect(optionNames(createComponent())).toEqual(
+        expect.arrayContaining([
+          'Modify Approved Amount',
+          'Modify Available Disbursement Amount'
+        ])
+      );
+    });
+
+    it('withholds them before approval and on Working Capital loans', () => {
+      routeData$.next({
+        loanDetailsData: {
+          ...loanDetailsData,
+          status: { pendingApproval: true, value: 'Submitted and pending approval' }
+        }
+      });
+      expect(optionNames(createComponent())).not.toContain('Modify Approved Amount');
+
+      seedActiveLoan();
+      expect(optionNames(createComponent({ isLoanProduct: false, isWorkingCapital: true }))).not.toContain(
+        'Modify Approved Amount'
+      );
+    });
+  });
+
   describe('action menu on an active loan', () => {
     it('offers Prepay Loan whether or not the product recalculates interest', () => {
       seedActiveLoan({ isInterestRecalculationEnabled: false });
@@ -249,6 +310,28 @@ describe('LoansViewComponent', () => {
       seedActiveLoan();
 
       expect(buttonNames(createComponent())).not.toContain('Add Interest Pause');
+    });
+
+    it('offers Refund Advance Payment only when something was paid in advance', () => {
+      seedActiveLoan({ clientId: 2, paidInAdvance: { paidInAdvance: 500 } });
+      const button = createComponent().buttonConfig.singleButtons.find(({ name }) => name === 'Refund Advance Payment');
+      expect(button?.taskPermissionName).toEqual([
+        'REFUNDBYCASH_LOAN',
+        'REFUNDBYTRANSFER_ACCOUNTTRANSFER'
+      ]);
+
+      seedActiveLoan({ clientId: 2, paidInAdvance: { paidInAdvance: 0 } });
+      expect(buttonNames(createComponent())).not.toContain('Refund Advance Payment');
+
+      seedActiveLoan({ clientId: 2 });
+      expect(buttonNames(createComponent())).not.toContain('Refund Advance Payment');
+    });
+
+    it('asks for the cash permission to refund a group loan, which cannot be transferred', () => {
+      seedActiveLoan({ paidInAdvance: { paidInAdvance: 500 } });
+      const button = createComponent().buttonConfig.singleButtons.find(({ name }) => name === 'Refund Advance Payment');
+
+      expect(button?.taskPermissionName).toBe('REFUNDBYCASH_LOAN');
     });
 
     it('leaves the Working Capital action menu to its own configuration', () => {

@@ -22,6 +22,16 @@ import { ErrorHandlerService } from 'app/core/error-handler/error-handler.servic
 
 /** Custom Buttons Configuration */
 import { LoansAccountButtonConfiguration } from './loan-accounts-button-config';
+import {
+  MODIFY_APPROVED_AMOUNT_ACTION,
+  MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION
+} from '../models/loan-approved-amount.model';
+import {
+  REFUND_ADVANCE_PAYMENT_ACTION,
+  REFUND_BY_CASH_PERMISSION,
+  REFUND_BY_TRANSFER_PERMISSION
+} from 'app/loans/models/loan-advance-refund.model';
+import { refundableAdvance } from './loan-account-actions/refund-advance-payment/advance-refund';
 
 /** Dialog Components */
 import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
@@ -142,7 +152,6 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
 
   constructor() {
     super();
-    const loansService = this.loansService;
     this.loanProductService.initialize(LoanProductBaseComponent.resolveProductTypeDefault(this.route, 'loan'));
 
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { loanDetailsData: any }) => {
@@ -158,7 +167,6 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       this.currency = this.loanDetailsData.currency;
       if (this.loanProductService.isLoanProduct) {
         this.loanSubStatus = this.loanDetailsData.subStatus === undefined ? null : this.loanDetailsData.subStatus;
-        loansService.saveLoanDisbursementDetailsData(this.loanDetailsData.disbursementDetails);
         if (this.loanStatus.active) {
           this.loanDetailsData.transactions.forEach((lt: LoanTransaction) => {
             if (!lt.manuallyReversed) {
@@ -337,6 +345,20 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
         taskPermissionName: 'UPDATEDISCOUNT_WORKINGCAPITALLOAN'
       });
     }
+    // Fineract changes these amounts only once the loan is approved, and only while it can still
+    // be disbursed: on an approved or an active loan.
+    if (this.loanProductService.isLoanProduct && (this.status === 'Approved' || this.status === 'Active')) {
+      this.buttonConfig.addOption({
+        name: MODIFY_APPROVED_AMOUNT_ACTION,
+        icon: 'edit',
+        taskPermissionName: 'UPDATE_APPROVED_AMOUNT_LOAN'
+      });
+      this.buttonConfig.addOption({
+        name: MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION,
+        icon: 'edit',
+        taskPermissionName: 'UPDATE_LOAN_AVAILABLE_DISBURSEMENT_AMOUNT'
+      });
+    }
 
     if (this.status === 'Submitted and pending approval') {
       this.buttonConfig.addOption({
@@ -407,6 +429,18 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
           name: 'Add Interest Pause',
           icon: 'calendar',
           taskPermissionName: 'CREATE_INTEREST_PAUSE'
+        });
+      }
+      // Fineract refunds only what was paid on installments that are not past due yet. An overpaid
+      // loan has its own Credit Balance Refund and Transfer Funds actions.
+      if (this.loanProductService.isLoanProduct && refundableAdvance(this.loanDetailsData) > 0) {
+        this.buttonConfig.addButton({
+          name: REFUND_ADVANCE_PAYMENT_ACTION,
+          icon: 'coins',
+          taskPermissionName: this.loanDetailsData.clientId != null ? [
+                  REFUND_BY_CASH_PERMISSION,
+                  REFUND_BY_TRANSFER_PERMISSION
+                ] : REFUND_BY_CASH_PERMISSION
         });
       }
       // loan officer not assigned to loan, below logic

@@ -446,7 +446,10 @@ test.describe('Unified credit configuration (WEB-1555) — mocked plugin', () =>
     await plugin(page);
     await page.goto(policyUrl);
     await expect(page).toHaveURL(/loan-products\/7\/general\?productType=loan$/);
-    await expect(page.locator('a.mat-mdc-tab-link')).toHaveText(['General']);
+    await expect(page.locator('a.mat-mdc-tab-link')).toHaveText([
+      'General',
+      'Asset Owner Settings'
+    ]);
     await expect(page.getByTestId('credit-policy-tab')).toHaveCount(0);
 
     const denied = await page.context().newPage();

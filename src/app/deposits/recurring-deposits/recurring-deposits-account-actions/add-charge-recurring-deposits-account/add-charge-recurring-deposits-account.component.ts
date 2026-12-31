@@ -21,7 +21,7 @@ import { Dates } from 'app/core/utils/dates';
 
 /** rxjs Imports */
 import { EMPTY } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
@@ -62,11 +62,13 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
   maxDate = new Date();
   /** Add Recurring Deposits Charge form. */
   recurringDepositsChargeForm: UntypedFormGroup;
+  /** True while the charge is being added, so a second click can't add it again. */
+  isSubmitting = false;
   /** savings charge options. */
   savingsChargeOptions: any;
   /** savings Id of the savings account. */
   recurringDepositAccountId: string;
-  /** charge details */
+  /** Details of the selected charge; null until they have loaded. */
   chargeDetails: any;
 
   /**
@@ -96,6 +98,11 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
   buildDependencies() {
     this.recurringDepositsChargeForm.controls.chargeId.valueChanges
       .pipe(
+        // The previous charge's details must not be shown or sent with this one.
+        tap(() => {
+          this.chargeDetails = null;
+          this.changeDetectorRef.markForCheck();
+        }),
         switchMap((chargeId) => this.savingsService.getChargeTemplate(chargeId).pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -161,7 +168,11 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
    * Submits savings charge.
    */
   submit() {
-    const savingsCharge = this.recurringDepositsChargeForm.value;
+    // The fields to send depend on the selected charge's details, so wait until they have loaded.
+    if (this.isSubmitting || !this.chargeDetails) {
+      return;
+    }
+    const savingsCharge = { ...this.recurringDepositsChargeForm.value };
     savingsCharge.locale = this.settingsService.language.code;
     if (!savingsCharge.feeInterval) {
       savingsCharge.feeInterval = this.chargeDetails.feeInterval;
@@ -183,11 +194,17 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
         }
       }
     }
-    this.savingsService
-      .createSavingsCharge(this.recurringDepositAccountId, 'charges', savingsCharge)
-      .subscribe((response: any) => {
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.savingsService.createSavingsCharge(this.recurringDepositAccountId, 'charges', savingsCharge).subscribe({
+      next: (response: any) => {
         this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
-      });
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
+    });
   }
 }

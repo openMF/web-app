@@ -10,19 +10,13 @@ const fs = require('fs');
 
 const sourcePath = 'src/assets/env.template.js';
 const outputPath = 'dist/web-app/browser/assets/env.js';
-const blockedBrowserVariables = new Set(['EXTERNAL_NATIONAL_ID_SYSTEM_API_KEY', 'MIFOS_REMITTANCE_API_CLIENT_KEY']);
 
 if (!process.env.FINERACT_API_URL && !process.env.FINERACT_API_URLS) {
   console.error('Amplify deployment requires FINERACT_API_URL or FINERACT_API_URLS.');
   process.exit(1);
 }
 
-const resolveValue = (name) => {
-  if (blockedBrowserVariables.has(name)) {
-    return '';
-  }
-  return process.env[name] ?? '';
-};
+const resolveValue = (name) => process.env[name] ?? '';
 
 const source = fs.readFileSync(sourcePath, 'utf8');
 const rendered = source

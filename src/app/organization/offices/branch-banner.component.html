@@ -1,0 +1,26 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (profile()?.status === 'DISABLED') {
+  <mat-card role="alert" class="m-b-16">
+    <mat-card-content>
+      <strong>{{ 'branch.disabled' | translate }} </strong> {{ reasonLabel(profile()?.statusReason) | translate }}
+      {{ profile()?.statusNote }}
+      @if (profile()?.plannedReenableOn) {
+        <p>{{ 'branch.reopen' | translate }} {{ profile()?.plannedReenableOn | dateFormat }}</p>
+      }
+      @if (!error()) {
+        <button mat-button type="button" (click)="refresh()">{{ 'labels.buttons.Refresh' | translate }}</button>
+      }
+    </mat-card-content>
+  </mat-card>
+}
+@if (error() || warning()) {
+  <p role="alert">{{ error() || 'branch.error' | translate }}</p>
+  <button mat-button type="button" (click)="refresh()">{{ 'labels.buttons.Retry' | translate }}</button>
+}

@@ -65,4 +65,120 @@ describe('RecurringDepositsAccountSettingsStepComponent', () => {
     expect(form.get('depositPeriod')!.value).toBe(1);
     expect(form.get('depositPeriodFrequencyId')!.value).toBe(2);
   });
+
+  it('restores the manual schedule and its validators when the meeting option is unticked', () => {
+    const component = createComponent(true);
+    const form = component.recurringDepositAccountSettingsForm;
+    const manual = {
+      expectedFirstDepositOnDate: new Date(2026, 11, 15),
+      recurringFrequency: 2,
+      recurringFrequencyType: 1
+    };
+    form.patchValue(manual);
+
+    form.get('isCalendarInherited')!.setValue(true);
+    for (const name of Object.keys(manual)) {
+      expect(component.recurringDepositAccountSettings).not.toHaveProperty(name);
+    }
+
+    form.get('isCalendarInherited')!.setValue(false);
+    expect(component.recurringDepositAccountSettings).toMatchObject(manual);
+    form.get('recurringFrequency')!.reset();
+    expect(form.get('recurringFrequency')!.hasError('required')).toBe(true);
+  });
+
+  it('uses the new product schedule if the product changes while the fields are hidden', () => {
+    const component = createComponent(true);
+    const form = component.recurringDepositAccountSettingsForm;
+    form.patchValue({ recurringFrequency: 2, recurringFrequencyType: 1 });
+    form.get('isCalendarInherited')!.setValue(true);
+    component.recurringDepositsAccountProductTemplate = {
+      ...productTerms,
+      recurringFrequency: 1,
+      recurringFrequencyType: { id: 2 }
+    };
+    component.ngOnChanges();
+
+    form.get('isCalendarInherited')!.setValue(false);
+    expect(component.recurringDepositAccountSettings).toMatchObject({
+      recurringFrequency: 1,
+      recurringFrequencyType: 2
+    });
+  });
+
+  it('ticks withhold tax for a new account when the product has it on', () => {
+    const component = createComponent(true);
+    // The template of a new account is loaded before a product is selected, so it always has false.
+    component.recurringDepositsAccountTemplate = { withHoldTax: false };
+    component.recurringDepositsAccountProductTemplate = {
+      ...productTerms,
+      withHoldTax: true,
+      taxGroup: { id: 1, name: 'Tax Group' }
+    };
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.withHoldTax).toBe(true);
+    expect(component.recurringDepositAccountSettingsForm.get('taxGroupId')!.value).toBe('Tax Group');
+  });
+
+  it('does not send withhold tax when the product has no tax group', () => {
+    expect(createComponent(true).recurringDepositAccountSettings.withHoldTax).toBeUndefined();
+  });
+
+  it.each([
+    [
+      'a saved account',
+      false
+    ],
+    [
+      'a new account',
+      true
+    ]
+  ])('lets the user turn on the tax for %s that has a tax group and the tax off', (_: string, isNew: boolean) => {
+    const component = createComponent(isNew);
+    const template = { ...accountTemplate, withHoldTax: false, taxGroup: { id: 1, name: 'Tax Group' } };
+    component.recurringDepositsAccountTemplate = template;
+    component.recurringDepositsAccountProductTemplate = template;
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.withHoldTax).toBe(false);
+
+    component.recurringDepositAccountSettingsForm.get('withHoldTax')!.setValue(true);
+
+    expect(component.recurringDepositAccountSettings.withHoldTax).toBe(true);
+    expect(component.recurringDepositAccountSettingsForm.get('taxGroupId')!.value).toBe('Tax Group');
+  });
+
+  it('sends a typed recurring deposit amount as a number, so 50.25 in German is not saved as 5025', () => {
+    const component = createComponent(true);
+    // The amount input gives the typed text, with a dot for the cents.
+    component.recurringDepositAccountSettingsForm.patchValue({ mandatoryRecommendedDepositAmount: '50.25' });
+
+    expect(component.recurringDepositAccountSettings.mandatoryRecommendedDepositAmount).toBe(50.25);
+  });
+
+  it('ticks the group or center meeting box for a saved account that follows the meeting', () => {
+    const component = createComponent(false);
+    component.recurringDepositsAccountTemplate = { ...accountTemplate, isCalendarInherited: true };
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.isCalendarInherited).toBe(true);
+    // The meeting sets these, so an empty one must not keep the user from saving.
+    expect(component.recurringDepositAccountSettingsForm.get('expectedFirstDepositOnDate')).toBeNull();
+    expect(component.recurringDepositAccountSettingsForm.get('recurringFrequency')).toBeNull();
+    expect(component.recurringDepositAccountSettingsForm.get('recurringFrequencyType')).toBeNull();
+  });
+
+  it('keeps the group or center meeting box ticked when another product is chosen for a new account', () => {
+    const component = createComponent(true);
+    component.recurringDepositAccountSettingsForm.patchValue({ isCalendarInherited: true });
+    component.recurringDepositsAccountProductTemplate = { ...productTerms, isCalendarInherited: false };
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.isCalendarInherited).toBe(true);
+  });
+
+  it('starts a new account with the group or center meeting box off', () => {
+    expect(createComponent(true).recurringDepositAccountSettings.isCalendarInherited).toBe(false);
+  });
 });

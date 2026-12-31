@@ -29,6 +29,32 @@ export interface MainRelationships {
   clientId: number;
   relationships: MainRelationship[];
 }
+/** One of the customer's savings accounts as the backend assessed it for the Main Account role. */
+export interface MainAccountCandidate {
+  savingsAccountId: number;
+  accountNo: string;
+  savingsProductId: number;
+  productName: string;
+  currencyCode: string;
+  /** Name of the native status, such as ACTIVE. */
+  status: string;
+  /** Absent when the user may not read balances. */
+  accountBalance?: Money | null;
+  availableBalance?: Money | null;
+  linked: boolean;
+  linkable: boolean;
+  /** The account predates its product's Main Account policy and adopts it when linked. */
+  requiresAdoption: boolean;
+  linkBlockers: string[];
+  fundingBlockers: string[];
+}
+export interface MainAccountCandidates {
+  clientId: number;
+  mainAccountId?: number | null;
+  linkingPermitted: boolean;
+  balancesPermitted: boolean;
+  accounts: MainAccountCandidate[];
+}
 export interface MainAudit {
   clientId: number;
   savingsAccountId: number;

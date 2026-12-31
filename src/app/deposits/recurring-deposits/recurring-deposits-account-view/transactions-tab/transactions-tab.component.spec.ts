@@ -7,12 +7,13 @@
  */
 
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { ErrorHandler } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faEye, faTableCells } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -31,7 +32,7 @@ describe('Recurring deposit transactions tab filters', () => {
       deposit: true,
       accrual: false
     },
-    amount: 500,
+    amount: 12500.5,
     reversed: false
   };
   const reversed = {
@@ -167,5 +168,42 @@ describe('Recurring deposit transactions tab filters', () => {
       1,
       2
     ]);
+  });
+
+  const cell = (column: string): string =>
+    fixture.nativeElement.querySelector(`td.mat-column-${column}`).textContent.trim();
+
+  it('formats the debit and credit amounts like the balance', () => {
+    expect(cell('credit')).toBe('12,500.50');
+    expect(cell('debit')).toBe('N/A');
+
+    component.dataSource.data = [
+      { ...deposit, transactionType: { value: 'Withdrawal', withdrawal: true, accrual: false } }
+    ];
+    fixture.detectChanges();
+
+    expect(cell('debit')).toBe('12,500.50');
+    expect(cell('credit')).toBe('N/A');
+  });
+
+  it('shows the transaction type in Spanish', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', { labels: { catalogs: { Deposit: 'Depósito' } } });
+    translate.use('es');
+    fixture.detectChanges();
+
+    expect(cell('transactionType')).toBe('Depósito');
+  });
+
+  it('opens the journal entries without an error', () => {
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const handleError = jest.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {});
+
+    fixture.nativeElement.querySelector('td.mat-column-actions button').click();
+    fixture.detectChanges();
+    document.querySelectorAll<HTMLButtonElement>('.mat-mdc-menu-item')[1].click();
+
+    expect(navigate.mock.calls[0][0].toString()).toBe('/accounting/journal-entry/view/S1');
+    expect(handleError).not.toHaveBeenCalled();
   });
 });

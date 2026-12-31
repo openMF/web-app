@@ -6,71 +6,320 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateHoliday class="in-block">
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_HOLIDAY'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Holiday' | translate }}
-    </button>
-  </div>
-</div>
+<div class="holidays">
+  <!-- Summary -->
+  <section class="holidays-summary">
+    <span class="holidays-summary-icon" aria-hidden="true">
+      <fa-icon icon="calendar-alt"></fa-icon>
+    </span>
+    <div class="holidays-summary-text">
+      <h2 class="holidays-summary-title">{{ 'labels.heading.Manage Holidays' | translate }}</h2>
+      <p class="holidays-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ loading() ? '–' : holidays().length }}</strong>
+      </p>
+    </div>
+    <div #filterRef class="holidays-office">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
+        <mat-select [formControl]="officeControl">
+          @for (office of offices(); track office.id) {
+            <mat-option [value]="office.id">
+              <span [style.padding-inline-start.px]="office.depth * 16">{{ office.name }}</span>
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div #buttonCreateHoliday>
+      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_HOLIDAY'">
+        <fa-icon icon="plus" class="holidays-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create Holiday' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filterRef class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label> {{ 'labels.inputs.Select Office' | translate }} </mat-label>
-      <mat-select [formControl]="officeSelector">
-        @for (office of officeData; track office) {
-          <mat-option [value]="office.id">
-            {{ office.name }}
-          </mat-option>
+  <div class="holidays-body">
+    <div class="holidays-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="holidays-toolbar">
+        <div class="holidays-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="holidays-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
+
+        <div class="holidays-filters">
+          <mat-chip-listbox
+            class="holidays-chips"
+            [formControl]="timingControl"
+            [attr.aria-label]="'labels.inputs.Period' | translate"
+            hideSingleSelectionIndicator
+            required
+          >
+            @for (timing of timings; track timing) {
+              <mat-chip-option [value]="timing">
+                {{ timingLabels[timing] | translate }}
+                <span class="holidays-chip-count">{{ loading() ? '–' : (timingCounts().get(timing) ?? 0) }}</span>
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+
+          <mat-chip-listbox
+            class="holidays-chips"
+            [formControl]="statusControl"
+            [attr.aria-label]="'labels.inputs.Status' | translate"
+            hideSingleSelectionIndicator
+            required
+          >
+            @for (status of statuses; track status) {
+              <mat-chip-option [value]="status">
+                {{ statusLabels[status] | translate }}
+                <span class="holidays-chip-count">{{ loading() ? '–' : (statusCounts().get(status) ?? 0) }}</span>
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+        </div>
+      </div>
+
+      <div class="holidays-loading">
+        @if (loading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading data' | translate"
+          ></mat-progress-bar>
         }
-      </mat-select>
-    </mat-form-field>
-  </div>
+      </div>
 
-  <div class="mat-elevation-z8" [hidden]="!officeSelector.value">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Holiday Name' | translate }}</th>
-        <td mat-cell *matCellDef="let holidays">{{ holidays.name }}</td>
-      </ng-container>
+      <div class="holidays-table-wrapper" [class.holidays-table-stale]="loading()" [attr.aria-busy]="loading()">
+        <table
+          mat-table
+          class="holidays-table"
+          [class.holidays-table-compact]="selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          matSortActive="fromDate"
+          matSortDirection="desc"
+          [attr.aria-label]="'labels.heading.Manage Holidays' | translate"
+        >
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Holiday Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="holidays-name-cell">
+              <div class="holidays-name-layout">
+                <span class="holidays-tile" [class.holidays-tile-past]="row.timing === 'COMPLETED'" aria-hidden="true">
+                  <span class="holidays-tile-month">{{ row.month }}</span>
+                  <span class="holidays-tile-day">{{ row.day }}</span>
+                </span>
+                <div class="holidays-name-text">
+                  <span class="holidays-name">{{ row.holiday.name }}</span>
+                  @if (row.holiday.description) {
+                    <span class="holidays-secondary">{{ row.holiday.description }}</span>
+                  }
+                  @if (row.timing) {
+                    <span class="holidays-timing" [class.holidays-timing-current]="row.timing !== 'COMPLETED'">
+                      {{ timingLabels[row.timing] | translate }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="fromDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Start Date' | translate }}</th>
-        <td mat-cell *matCellDef="let holidays">{{ holidays.fromDate | dateFormat }}</td>
-      </ng-container>
+          <ng-container matColumnDef="fromDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Start Date' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="holidays-value-cell">
+              {{ row.fromDate }}
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="toDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.End Date' | translate }}</th>
-        <td mat-cell *matCellDef="let holidays">{{ holidays.toDate | dateFormat }}</td>
-      </ng-container>
+          <ng-container matColumnDef="toDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.End Date' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="holidays-value-cell">
+              {{ row.toDate }}
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="repaymentsRescheduledTo">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          {{ 'labels.inputs.Repayments Scheduled To' | translate }}
-        </th>
-        <td mat-cell *matCellDef="let holidays">
-          {{
-            holidays.reschedulingType === 1 ? 'Next Repayment Date' : (holidays.repaymentsRescheduledTo | dateFormat)
-          }}
-        </td>
-      </ng-container>
+          <ng-container matColumnDef="duration">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Duration' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="holidays-value-cell">
+              @if (row.duration) {
+                {{ row.duration }} {{ (row.duration === 1 ? 'labels.inputs.day' : 'labels.inputs.days') | translate }}
+              }
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let holidays">{{ holidays.status.value }}</td>
-      </ng-container>
+          <ng-container matColumnDef="repaymentsRescheduledTo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Repayments Scheduled To' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="holidays-value-cell">
+              @if (row.nextRepaymentDate) {
+                <span class="holidays-badge">{{ row.rescheduledTo }}</span>
+              } @else {
+                {{ row.rescheduledTo }}
+              }
+            </td>
+          </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row" [routerLink]="[row.id]"></tr>
-    </table>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.statusLabel) {
+                <span
+                  class="holidays-badge"
+                  [class.holidays-badge-active]="row.status === 'ACTIVE'"
+                  [class.holidays-badge-pending]="row.status === 'PENDING'"
+                >
+                  @if (row.status) {
+                    <fa-icon [icon]="row.status === 'ACTIVE' ? 'check-circle' : 'clock'"></fa-icon>
+                  }
+                  {{ row.statusLabel }}
+                </span>
+              }
+            </td>
+          </ng-container>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="holidays-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="holidays-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_HOLIDAY'"
+                [routerLink]="[row.holiday.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.holiday.name"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="holidays-row"
+            [class.holidays-row-selected]="row.holiday.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.holiday.id === selectedId()"
+            (click)="toggleDetails(row.holiday.id)"
+            (keydown.enter)="toggleDetails(row.holiday.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              @if (failed()) {
+                <div class="holidays-message" role="alert">
+                  <fa-icon icon="exclamation-circle" size="2x"></fa-icon>
+                  <p>{{ 'labels.text.Failed to load' | translate }}</p>
+                  <button mat-stroked-button type="button" (click)="loadHolidays()">
+                    {{ 'labels.buttons.Retry' | translate }}
+                  </button>
+                </div>
+              } @else if (!loading()) {
+                <div class="holidays-message">
+                  <fa-icon [icon]="hasFilters ? 'search' : 'calendar-alt'" size="2x"></fa-icon>
+                  <p>
+                    {{
+                      (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                        | translate
+                    }}
+                  </p>
+                  @if (hasFilters) {
+                    <button mat-stroked-button type="button" (click)="clearFilters()">
+                      {{ 'labels.buttons.Clear filters' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected holiday -->
+    @if (selectedRow(); as row) {
+      <aside class="holidays-detail mat-elevation-z2" [attr.aria-label]="row.holiday.name">
+        <header class="holidays-detail-header">
+          <h3 class="holidays-detail-title">{{ row.holiday.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="holidays-detail-badges">
+          @if (row.statusLabel) {
+            <span
+              class="holidays-badge"
+              [class.holidays-badge-active]="row.status === 'ACTIVE'"
+              [class.holidays-badge-pending]="row.status === 'PENDING'"
+              >{{ row.statusLabel }}</span
+            >
+          }
+          @if (row.timing) {
+            <span class="holidays-badge">{{ timingLabels[row.timing] | translate }}</span>
+          }
+        </div>
+
+        @if (row.holiday.description) {
+          <p class="holidays-detail-description">{{ row.holiday.description }}</p>
+        }
+
+        <dl class="holidays-detail-list">
+          <dt>{{ 'labels.inputs.Start Date' | translate }}</dt>
+          <dd>{{ row.fromDate }}</dd>
+          <dt>{{ 'labels.inputs.End Date' | translate }}</dt>
+          <dd>{{ row.toDate }}</dd>
+          @if (row.duration) {
+            <dt>{{ 'labels.inputs.Duration' | translate }}</dt>
+            <dd>
+              {{ row.duration }} {{ (row.duration === 1 ? 'labels.inputs.day' : 'labels.inputs.days') | translate }}
+            </dd>
+          }
+          @if (row.rescheduledTo) {
+            <dt>{{ 'labels.inputs.Repayments Scheduled To' | translate }}</dt>
+            <dd>{{ row.rescheduledTo }}</dd>
+          }
+        </dl>
+
+        <div class="holidays-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[row.holiday.id]">
+            <fa-icon icon="eye" class="holidays-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_HOLIDAY'"
+            [routerLink]="[row.holiday.id, 'edit']"
+          >
+            <fa-icon icon="edit" class="holidays-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

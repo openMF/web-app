@@ -6,45 +6,337 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateShareProduct class="in-block">
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_SHAREPRODUCT'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Share Product' | translate }}
-    </button>
-  </div>
-</div>
+<div class="share-products">
+  <!-- Summary -->
+  <section class="share-products-summary">
+    <span class="share-products-summary-icon" aria-hidden="true">
+      <fa-icon icon="chart-pie"></fa-icon>
+    </span>
+    <div class="share-products-summary-text">
+      <h2 class="share-products-summary-title">
+        {{ 'labels.heading.Share Products' | translate }}
+      </h2>
+      <p class="share-products-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ total() }}</strong>
+      </p>
+      @if (products().length < total()) {
+        <p class="share-products-summary-warning" role="status">
+          <fa-icon icon="exclamation-triangle" class="share-products-icon-start"></fa-icon>
+          {{ 'labels.text.Showing share products of total' | translate: { shown: products().length, total: total() } }}
+        </p>
+      }
+    </div>
+    <div #buttonCreateShareProduct>
+      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_SHAREPRODUCT'">
+        <fa-icon icon="plus" class="share-products-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create Share Product' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <div class="share-products-body">
+    <div #shareProductsTable class="share-products-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="share-products-toolbar">
+        <div #filter class="share-products-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="share-products-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div #shareProductsTable class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let shareProduct">{{ shareProduct.name }}</td>
-      </ng-container>
+        @if (currencies().length > 1) {
+          <div class="share-products-select">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+              <mat-select [formControl]="currencyControl">
+                <mat-option [value]="any">{{ 'labels.text.All' | translate }}</mat-option>
+                @for (currency of currencies(); track currency) {
+                  <mat-option [value]="currency">{{ currency }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
-      <ng-container matColumnDef="shortName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Short Name' | translate }}</th>
-        <td mat-cell *matCellDef="let shareProduct">{{ shareProduct.shortName }}</td>
-      </ng-container>
+        @if (accountingRules().length > 1) {
+          <div class="share-products-select share-products-select-wide">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Accounting Rule' | translate }}</mat-label>
+              <mat-select [formControl]="accountingControl">
+                <mat-option [value]="any">{{ 'labels.text.All' | translate }}</mat-option>
+                @for (rule of accountingRules(); track rule.id) {
+                  <mat-option [value]="rule.id">{{ rule.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
-      <ng-container matColumnDef="totalShares">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Total Shares' | translate }}</th>
-        <td mat-cell *matCellDef="let shareProduct">{{ shareProduct.totalShares }}</td>
-      </ng-container>
+        <mat-chip-listbox
+          class="share-products-chips share-products-filters"
+          [formControl]="featureControl"
+          [attr.aria-label]="'labels.inputs.Filter' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (feature of features; track feature) {
+            <mat-chip-option [value]="feature">
+              {{ featureLabels[feature] | translate }}
+              <span class="share-products-chip-count">{{ featureCounts().get(feature) ?? 0 }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
+      <div class="share-products-table-wrapper">
+        <table
+          mat-table
+          class="share-products-table"
+          [dataSource]="dataSource"
+          matSort
+          [attr.aria-label]="'labels.heading.Share Products' | translate"
+        >
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="share-products-name-cell">
+              <span class="share-products-name">{{ row.product.name }}</span>
+              <span class="share-products-secondary">{{ row.product.shortName }}</span>
+            </td>
+          </ng-container>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+          <ng-container matColumnDef="unitPrice">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Nominal/Unit Price' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="share-products-value-cell">
+              {{ row.unitPrice }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalShares">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Total Shares' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="share-products-value-cell">
+              {{ row.totalShares }}
+              @if (row.sharesToIssue) {
+                <span class="share-products-secondary">
+                  {{ 'labels.inputs.Shares to be Issued' | translate }}: {{ row.sharesToIssue }}
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="capitalValue">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Capital Value' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="share-products-value-cell">
+              {{ row.capitalValue }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="sharesPerClient">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Shares per Client' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="share-products-value-cell">
+              {{ row.sharesPerClient }}
+              @if (row.defaultShares) {
+                <span class="share-products-secondary">
+                  {{ 'labels.inputs.Default' | translate }}: {{ row.defaultShares }}
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="lockIn">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Lock-in Period' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="share-products-value-cell">
+              @if (row.lockIn) {
+                <span class="share-products-badge share-products-badge-lock">
+                  <fa-icon icon="lock" class="share-products-icon-start"></fa-icon>
+                  {{ row.lockIn }}
+                </span>
+              } @else {
+                <span class="share-products-empty" aria-hidden="true">–</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="accountingRule">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Accounting Rule' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.accountingRule) {
+                <span class="share-products-badge">{{ row.accountingRule }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="share-products-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="share-products-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_SHAREPRODUCT'"
+                [routerLink]="[row.product.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.product.name"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns()"
+            class="share-products-row"
+            [class.share-products-row-selected]="row.product.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.product.id === selectedId()"
+            (click)="toggleDetails(row.product.id)"
+            (keydown.enter)="toggleDetails(row.product.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns().length">
+              <div class="share-products-message">
+                <fa-icon icon="search" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="25" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Terms, market prices and charges of the selected product -->
+    @if (selectedRow(); as row) {
+      <aside #detailPanel class="share-products-detail mat-elevation-z2" [attr.aria-label]="row.product.name">
+        <header class="share-products-detail-header">
+          <h3 class="share-products-detail-title">{{ row.product.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="share-products-detail-badges">
+          @if (row.product.shortName) {
+            <span class="share-products-badge">{{ row.product.shortName }}</span>
+          }
+          @if (row.currency) {
+            <span class="share-products-badge">{{ row.currency }}</span>
+          }
+        </div>
+
+        @if (row.product.description) {
+          <p class="share-products-detail-description">{{ row.product.description }}</p>
+        }
+
+        @for (section of details(); track section.title) {
+          <h4 class="share-products-detail-subtitle">{{ section.title | translate }}</h4>
+          <dl class="share-products-detail-list">
+            @for (item of section.items; track item.label) {
+              <dt>{{ item.label | translate }}</dt>
+              <dd>{{ item.value }}</dd>
+            }
+          </dl>
+        }
+
+        @if (extrasLoading()) {
+          <mat-progress-bar
+            class="share-products-detail-loading"
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading data' | translate"
+          ></mat-progress-bar>
+        } @else if (extrasFailed()) {
+          <div class="share-products-extras-message" role="alert">
+            <p>{{ 'labels.text.Failed to load' | translate }}</p>
+            <button mat-stroked-button type="button" (click)="loadExtras(row.product.id)">
+              {{ 'labels.buttons.Retry' | translate }}
+            </button>
+          </div>
+        } @else {
+          @if (marketPrices().length) {
+            <h4 class="share-products-detail-subtitle">{{ 'labels.heading.Market Price Periods' | translate }}</h4>
+            <ul class="share-products-entries" [attr.aria-label]="'labels.heading.Market Price Periods' | translate">
+              @for (price of marketPrices(); track $index) {
+                <li class="share-products-entry">
+                  <div class="share-products-entry-text">
+                    <span class="share-products-secondary">{{ 'labels.inputs.From Date' | translate }}</span>
+                    <span class="share-products-entry-title">{{ price.fromDate }}</span>
+                  </div>
+                  <span class="share-products-entry-value">{{ price.value }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (charges().length) {
+            <h4 class="share-products-detail-subtitle">{{ 'labels.heading.Charges' | translate }}</h4>
+            <ul class="share-products-entries" [attr.aria-label]="'labels.heading.Charges' | translate">
+              @for (charge of charges(); track charge.id) {
+                <li class="share-products-entry">
+                  <div class="share-products-entry-text">
+                    <span class="share-products-entry-title">{{ charge.name }}</span>
+                    @if (charge.time) {
+                      <span class="share-products-secondary">{{ charge.time }}</span>
+                    }
+                  </div>
+                  <span class="share-products-entry-value">{{ charge.amount }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+
+        <div class="share-products-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[row.product.id]">
+            <fa-icon icon="eye" class="share-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_SHAREPRODUCT'"
+            [routerLink]="[row.product.id, 'edit']"
+          >
+            <fa-icon icon="edit" class="share-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

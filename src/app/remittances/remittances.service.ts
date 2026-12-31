@@ -7,10 +7,11 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpBackend } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { environment } from '../../environments/environment';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import {
   RemittanceTransaction,
   RemittanceVendor,
@@ -24,76 +25,55 @@ import { ValidateRecipientRequest, ValidatedRecipient } from './models/beneficia
 /**
  * Remittances Service
  *
- * Handles all HTTP communication with the Mifos Remittance Microservice.
- * Base URL pattern: {mifosRemittanceApiUrl}{mifosRemittanceApiProvider}{mifosRemittanceApiVersion}/remittances/:tenant/:vendor/...
- *
- * Auth: X-Gravitee-Api-Key header (injected server-side by the proxy)
+ * Talks to the Mifos Remittance Microservice through the Fineract backend, which adds the
+ * API key and the tenant of the signed-in user.
  */
 @Injectable({
   providedIn: 'root'
 })
 export class RemittancesService {
-  private httpBackend = inject(HttpBackend);
+  private http = inject(HttpClient);
 
-  /** Separate HttpClient that bypasses interceptors (avoids Fineract API prefix) */
-  private http = new HttpClient(this.httpBackend);
-
-  private get baseUrl(): string {
-    return `${environment.mifosRemittanceApiUrl}${environment.mifosRemittanceApiProvider}${environment.mifosRemittanceApiVersion}`;
-  }
-
-  private get tenant(): string {
-    return environment.fineractPlatformTenantId || 'default';
-  }
-
-  private getHeaders(): HttpHeaders {
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    const apiHeader = environment.mifosRemittanceApiHeader;
-    const apiKey = environment.mifosRemittanceApiKey;
-    headers = headers.set(apiHeader, apiKey);
-    return headers;
-  }
+  /** The steps show failures themselves, and a transaction status must never come from the cache. */
+  private readonly context = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(BYPASS_HTTP_CACHE, true);
 
   /**
    * Endpoint 0: Get available remittance vendors for the tenant.
-   * GET /v1/remittances/:tenant/vendors
+   * GET /remittances/vendors
    */
   getVendors(): Observable<{ vendors: RemittanceVendor[] }> {
-    return this.http.get<{ vendors: RemittanceVendor[] }>(`${this.baseUrl}/remittances/${this.tenant}/vendors`, {
-      headers: this.getHeaders()
+    return this.http.get<{ vendors: RemittanceVendor[] }>('/remittances/vendors', {
+      context: this.context
     });
   }
 
   /**
    * Endpoint 1: Find remittance by external ID / PIN.
-   * GET /v1/remittances/:tenant/:vendor/transactions/:id
+   * GET /remittances/:vendor/transactions/:id
    */
   findRemittance(vendor: string, externalId: string): Observable<RemittanceTransaction> {
-    return this.http.get<RemittanceTransaction>(
-      `${this.baseUrl}/remittances/${this.tenant}/${vendor}/transactions/${externalId}`,
-      { headers: this.getHeaders() }
-    );
+    return this.http.get<RemittanceTransaction>(`/remittances/${vendor}/transactions/${externalId}`, {
+      context: this.context
+    });
   }
 
   /**
    * Endpoint 2: Validate recipient for a transaction.
-   * POST /v1/remittances/:tenant/:vendor/transactions/:id/recipient
+   * POST /remittances/:vendor/transactions/:id/recipient
    */
   validateRecipient(
     vendor: string,
     transactionId: string,
     data: ValidateRecipientRequest
   ): Observable<ValidatedRecipient> {
-    return this.http.post<ValidatedRecipient>(
-      `${this.baseUrl}/remittances/${this.tenant}/${vendor}/transactions/${transactionId}/recipient`,
-      data,
-      { headers: this.getHeaders() }
-    );
+    return this.http.post<ValidatedRecipient>(`/remittances/${vendor}/transactions/${transactionId}/recipient`, data, {
+      context: this.context
+    });
   }
 
   /**
    * Endpoint 3: Assign transaction ready to payout (lock for payout).
-   * POST /v1/remittances/:tenant/:vendor/transactions/:id/payout-assignment
+   * POST /remittances/:vendor/transactions/:id/payout-assignment
    */
   assignPayout(
     vendor: string,
@@ -101,15 +81,15 @@ export class RemittancesService {
     body?: PayoutAssignmentRequest
   ): Observable<PayoutAssignmentResponse> {
     return this.http.post<PayoutAssignmentResponse>(
-      `${this.baseUrl}/remittances/${this.tenant}/${vendor}/transactions/${transactionId}/payout-assignment`,
+      `/remittances/${vendor}/transactions/${transactionId}/payout-assignment`,
       body || {},
-      { headers: this.getHeaders() }
+      { context: this.context }
     );
   }
 
   /**
    * Endpoint 4: Confirm transaction payout.
-   * POST /v1/remittances/:tenant/:vendor/transactions/:id/payout-confirmation/:clientId
+   * POST /remittances/:vendor/transactions/:id/payout-confirmation/:clientId
    */
   confirmPayout(
     vendor: string,
@@ -118,39 +98,31 @@ export class RemittancesService {
     body?: PayoutConfirmationRequest
   ): Observable<PayoutConfirmationResponse> {
     return this.http.post<PayoutConfirmationResponse>(
-      `${this.baseUrl}/remittances/${this.tenant}/${vendor}/transactions/${transactionId}/payout-confirmation/${clientId}`,
+      `/remittances/${vendor}/transactions/${transactionId}/payout-confirmation/${clientId}`,
       body || {},
-      { headers: this.getHeaders() }
+      { context: this.context }
     );
   }
 
   /**
    * Unassign transaction from payout (state management).
-   * DELETE /v1/remittances/:tenant/:vendor/transactions/:id/payout-assignment
+   * DELETE /remittances/:vendor/transactions/:id/payout-assignment
    */
   unassignPayout(vendor: string, transactionId: string, reason: string): Observable<any> {
-    return this.http.request(
-      'DELETE',
-      `${this.baseUrl}/remittances/${this.tenant}/${vendor}/transactions/${transactionId}/payout-assignment`,
-      {
-        headers: this.getHeaders(),
-        body: { reason }
-      }
-    );
+    return this.http.request('DELETE', `/remittances/${vendor}/transactions/${transactionId}/payout-assignment`, {
+      context: this.context,
+      body: { reason }
+    });
   }
 
   /**
    * Reverse payout confirmation (state management).
-   * DELETE /v1/remittances/:tenant/:vendor/transactions/:id/payout-confirmation
+   * DELETE /remittances/:vendor/transactions/:id/payout-confirmation
    */
   reversePayoutConfirmation(vendor: string, transactionId: string, reason: string): Observable<any> {
-    return this.http.request(
-      'DELETE',
-      `${this.baseUrl}/remittances/${this.tenant}/${vendor}/transactions/${transactionId}/payout-confirmation`,
-      {
-        headers: this.getHeaders(),
-        body: { reason }
-      }
-    );
+    return this.http.request('DELETE', `/remittances/${vendor}/transactions/${transactionId}/payout-confirmation`, {
+      context: this.context,
+      body: { reason }
+    });
   }
 }

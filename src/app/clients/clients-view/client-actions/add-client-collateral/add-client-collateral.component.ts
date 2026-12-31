@@ -6,10 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { EMPTY, catchError, switchMap, tap } from 'rxjs';
 
 /**
  * Custom Services
@@ -37,6 +38,7 @@ export class AddClientCollateralComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly notifier = inject(ClientActionNotifierService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Client Collateral Form */
   clientCollateralForm: FormGroup;
@@ -44,7 +46,7 @@ export class AddClientCollateralComponent implements OnInit {
   clientCollateralOptions: any;
   /** Client Id */
   clientId: any;
-  /** Collateral Details */
+  /** Collateral Details, not set until the selected collateral is loaded */
   collateralDetails: any;
 
   /**
@@ -70,27 +72,45 @@ export class AddClientCollateralComponent implements OnInit {
    */
   buildDependencies() {
     this.clientCollateralForm.controls.collateralId.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((collateralId) => {
-        this.productsService.getCollateral(collateralId).subscribe((data: any) => {
-          this.collateralDetails = data;
-          this.clientCollateralForm.patchValue({
-            name: data.name,
-            quality: data.quality,
-            unitType: data.unitType,
-            basePrice: this.collateralDetails.basePrice,
-            pctToBase: this.collateralDetails.pctToBase
-          });
+      .pipe(
+        // Hides the details of the previous collateral, and disables Submit until the new ones are loaded.
+        tap(() => (this.collateralDetails = null)),
+        // A late answer for the previous collateral must not replace the details of this one.
+        switchMap((collateralId) => this.productsService.getCollateral(collateralId).pipe(catchError(() => EMPTY))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((data: any) => {
+        this.collateralDetails = data;
+        this.clientCollateralForm.patchValue({
+          name: data.name,
+          quality: data.quality,
+          unitType: data.unitType,
+          basePrice: data.basePrice,
+          pctToBase: data.pctToBase
         });
+        if (this.clientCollateralForm.controls.quantity.value) {
+          this.updateTotals();
+        }
+        this.cdr.markForCheck();
       });
+
     this.clientCollateralForm.controls.quantity.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((quantity: any) => {
-        this.clientCollateralForm.patchValue({
-          totalValue: this.collateralDetails.basePrice * quantity,
-          totalCollateralValue: (this.collateralDetails.basePrice * this.collateralDetails.pctToBase * quantity) / 100
-        });
-      });
+      .subscribe(() => this.updateTotals());
+  }
+
+  /**
+   * Calculates the totals for the selected collateral and the quantity.
+   */
+  private updateTotals() {
+    if (!this.collateralDetails) {
+      return;
+    }
+    const quantity = this.clientCollateralForm.controls.quantity.value;
+    this.clientCollateralForm.patchValue({
+      totalValue: this.collateralDetails.basePrice * quantity,
+      totalCollateralValue: (this.collateralDetails.basePrice * this.collateralDetails.pctToBase * quantity) / 100
+    });
   }
 
   /**

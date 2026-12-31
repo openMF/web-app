@@ -1,0 +1,149 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="origination-file-title" class="file-index-card">
+  <mat-card-content>
+    <div class="panel-header">
+      <h3 id="origination-file-title">{{ 'creditOrigination.fileIndex.title' | translate }}</h3>
+      @if (counts(); as current) {
+        <span class="pill" [class]="'co-status-' + badge().status">{{
+          badge().label | translate: { count: current.missingCount }
+        }}</span>
+      }
+    </div>
+    <p class="note">{{ 'creditOrigination.fileIndex.description' | translate }}</p>
+
+    @if (counts(); as current) {
+      @if (current.requiredCount !== null && current.indexedCount !== null) {
+        <p class="counts">
+          {{
+            'creditOrigination.fileIndex.counts'
+              | translate: { indexed: current.indexedCount, required: current.requiredCount }
+          }}
+        </p>
+      } @else {
+        <p class="counts">{{ 'creditOrigination.fileIndex.unknown' | translate }}</p>
+      }
+      <div class="open-index">
+        <button
+          mat-stroked-button
+          color="primary"
+          type="button"
+          aria-controls="origination-file-details"
+          aria-describedby="origination-file-audit"
+          [attr.aria-expanded]="open()"
+          (click)="toggle()"
+        >
+          <mat-icon>{{ open() ? 'visibility_off' : 'visibility' }}</mat-icon
+          >{{ (open() ? 'creditOrigination.fileIndex.hide' : 'creditOrigination.fileIndex.open') | translate }}
+        </button>
+        <span class="note" id="origination-file-audit">{{ 'creditOrigination.fileIndex.audited' | translate }}</span>
+      </div>
+    } @else {
+      <p class="unavailable-note">{{ 'creditOrigination.fileIndex.unavailable' | translate }}</p>
+    }
+
+    <div id="origination-file-details">
+      @let details = view();
+      @switch (details.kind) {
+        @case ('loading') {
+          <div class="details-message" role="status">
+            <mat-spinner diameter="24"></mat-spinner>
+            <span>{{ 'creditOrigination.fileIndex.loading' | translate }}</span>
+          </div>
+        }
+        @case ('error') {
+          <div class="details-message" role="alert">
+            <mat-icon color="warn" aria-hidden="true">error_outline</mat-icon>
+            <span>{{ details.message | translate }}</span>
+          </div>
+        }
+        @case ('open') {
+          @if (details.index.entries; as entries) {
+            <table mat-table role="table" aria-labelledby="origination-file-title" [dataSource]="entries">
+              <ng-container matColumnDef="document">
+                <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.fileIndex.document' | translate }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  <strong>{{ fileDocumentLabel(entry.document) | translate }}</strong>
+                  @if (entry.stage) {
+                    <span class="note">{{ stageLabel(entry.stage) | translate }}</span>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="system">
+                <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.fileIndex.system' | translate }}</th>
+                <td
+                  mat-cell
+                  *matCellDef="let entry"
+                  [attr.data-label]="'creditOrigination.fileIndex.system' | translate"
+                >
+                  {{ fileSystemLabel(entry.system) || 'creditOrigination.unavailable' | translate }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="externalId">
+                <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.fileIndex.externalId' | translate }}</th>
+                <td
+                  mat-cell
+                  *matCellDef="let entry"
+                  class="external-id"
+                  [attr.data-label]="'creditOrigination.fileIndex.externalId' | translate"
+                >
+                  {{ entry.externalId || ('creditOrigination.unavailable' | translate) }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="custodian">
+                <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.fileIndex.custodian' | translate }}</th>
+                <td
+                  mat-cell
+                  *matCellDef="let entry"
+                  [attr.data-label]="'creditOrigination.fileIndex.custodian' | translate"
+                >
+                  {{
+                    (fileSystemLabel(entry.custodian) | translate) ||
+                      entry.custodian ||
+                      ('creditOrigination.unavailable' | translate)
+                  }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.scoring.columns.status' | translate }}</th>
+                <td
+                  mat-cell
+                  *matCellDef="let entry"
+                  [attr.data-label]="'creditOrigination.scoring.columns.status' | translate"
+                >
+                  @let state = fileStatusBadge(entry.status);
+                  <span class="pill" [class]="'co-status-' + state.status">{{ state.label | translate }}</span>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns"></tr>
+            </table>
+          } @else {
+            <p class="unavailable-note">{{ 'creditOrigination.fileIndex.unknown' | translate }}</p>
+          }
+
+          @if (details.index.accessLog; as accessLog) {
+            <h4 id="origination-file-access">{{ 'creditOrigination.fileIndex.accessLog' | translate }}</h4>
+            <ul class="access-log" aria-labelledby="origination-file-access">
+              @for (access of accessLog; track $index) {
+                <li>
+                  <strong>{{ access.user }}</strong>
+                  @if (access.role) {
+                    · {{ access.role }}
+                  }
+                  <span class="note">{{ access.accessedAt | datetimeFormat }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

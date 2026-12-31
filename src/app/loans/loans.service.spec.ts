@@ -115,6 +115,21 @@ describe('LoansService - Working Capital transaction template', () => {
     req.flush({});
   });
 
+  it('opens the audited file index by loan or by CRM Application ID, always from the server', () => {
+    service.getCreditOriginationFileIndex(87).subscribe();
+    service.getCreditProspectFileIndex('CRM 42/A').subscribe();
+    for (const url of [
+      '/v2/credit-applications/87/origination-board/file-index',
+      '/v2/credit-applications/prospects/CRM%2042%2FA/origination-board/file-index'
+    ]) {
+      const req = httpMock.expectOne(url);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+      req.flush({});
+    }
+  });
+
   it('omits unselected dashboard filters and sends the default paging', () => {
     service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
@@ -275,6 +290,56 @@ describe('LoansService - loan request payload', () => {
 
     expect(payload.principal).toBe(1500.75);
     expect(payload.principalAmount).toBeUndefined();
+  });
+
+  it('sends every charge and the loan charge id of the saved ones', () => {
+    const payload = service.buildLoanRequestPayload(
+      {
+        principalAmount: 10000,
+        disbursementData: [],
+        charges: [
+          { id: 4, chargeId: 4, amount: 50 },
+          { id: 22, chargeId: 4, amount: 50 },
+          { chargeId: 4, amount: 60 }
+        ]
+      },
+      { clientId: 1 },
+      [],
+      'en',
+      'dd MMMM yyyy'
+    );
+
+    expect(payload.charges).toEqual([
+      { id: 4, chargeId: 4, amount: 50 },
+      { id: 22, chargeId: 4, amount: 50 },
+      { chargeId: 4, amount: 60 }
+    ]);
+  });
+
+  it('sends the id and the loan charge of a saved tranche', () => {
+    const payload = service.buildLoanRequestPayload(
+      {
+        principalAmount: 10000,
+        multiDisburseLoan: true,
+        disbursementData: [
+          { id: 1, loanChargeId: '21', expectedDisbursementDate: [
+              2026,
+              2,
+              1
+            ], principal: 6000 },
+          { expectedDisbursementDate: new Date(), principal: 4000 }
+        ]
+      },
+      { clientId: 1 },
+      [],
+      'en',
+      'dd MMMM yyyy'
+    );
+
+    expect(payload.disbursementData).toEqual([
+      { id: 1, loanChargeId: '21', expectedDisbursementDate: '06 October 2026', principal: 6000 },
+      { expectedDisbursementDate: '06 October 2026', principal: 4000 }
+    ]);
   });
 });
 
@@ -502,5 +567,174 @@ describe('LoansService - JLG loan application', () => {
     expect(build({ clientId: 1 }).groupId).toBeUndefined();
     expect(build({ group: { id: 2 } }).loanType).toBe('group');
     expect(build({ group: { id: 2 } }).clientId).toBeUndefined();
+  });
+});
+
+describe('LoansService - post-dated checks', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('reads the checks of a loan', () => {
+    service.getPostDatedChecks('7').subscribe();
+
+    const req = httpMock.expectOne('/loans/7/postdatedchecks');
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
+  it('updates a check with editType=update', () => {
+    const body = { name: 'Bank', accountNo: 12, amount: 50, locale: 'en' };
+    service.updatePostDatedCheck('7', 3, body).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/7/postdatedchecks/3');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.params.get('editType')).toBe('update');
+    expect(req.request.body).toEqual(body);
+    req.flush({});
+  });
+
+  it('bounces a check with editType=bounced and the replacement check', () => {
+    const body = { installmentId: 2, name: 'Bank', accountNo: 12, checkNo: 99, amount: 50, locale: 'en' };
+    service.bouncePostDatedCheck('7', 3, body).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/7/postdatedchecks/3');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.params.get('editType')).toBe('bounced');
+    expect(req.request.body).toEqual(body);
+    req.flush({});
+  });
+
+  it('deletes a check', () => {
+    service.deletePostDatedCheck('7', 3).subscribe();
+
+    const req = httpMock.expectOne('/loans/7/postdatedchecks/3');
+    expect(req.request.method).toBe('DELETE');
+    req.flush({});
+  });
+});
+
+describe('LoansService.deleteGuarantor', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: () => '23 December 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('names the active pledge of a guarantor who pledged savings', () => {
+    const guarantor = {
+      id: 5,
+      guarantorFundingDetails: [
+        { id: 2, status: { id: 300, code: 'guarantorFundStatusType.withdrawn', value: 'WITHDRAWN' } },
+        { id: 3, status: { id: 100, code: 'guarantorFundStatusType.active', value: 'ACTIVE' } }
+      ]
+    };
+
+    service.deleteGuarantor('39', guarantor).subscribe();
+
+    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url === '/loans/39/guarantors/5');
+    expect(req.request.params.get('guarantorFundingId')).toBe('3');
+    req.flush({ loanId: 39, resourceId: 5, subResourceId: 3 });
+  });
+
+  it('sends no pledge when no pledge of the guarantor is active', () => {
+    const guarantor = {
+      id: 7,
+      guarantorFundingDetails: [
+        { id: 4, status: { id: 300, code: 'guarantorFundStatusType.withdrawn', value: 'WITHDRAWN' } }
+      ]
+    };
+
+    service.deleteGuarantor('39', guarantor).subscribe();
+
+    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url === '/loans/39/guarantors/7');
+    expect(req.request.params.keys()).toEqual([]);
+    req.flush({ loanId: 39, resourceId: 7 });
+  });
+
+  it('sends no pledge for a guarantor without one', () => {
+    service.deleteGuarantor('39', { id: 6 }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url === '/loans/39/guarantors/6');
+    expect(req.request.params.keys()).toEqual([]);
+    req.flush({ loanId: 39, resourceId: 6 });
+  });
+});
+
+describe('LoansService - loan at a date', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: jest.fn(() => '15 November 2026') } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('reads the loan on the date and leaves its errors to the caller', () => {
+    const date = new Date(2026, 10, 15);
+    let result: unknown;
+    service.getLoanAtDate(7, date).subscribe((loan) => (result = loan));
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/at-date/7');
+    expect(req.request.method).toBe('GET');
+    expect(TestBed.inject(Dates).formatDate).toHaveBeenCalledWith(date, 'dd MMMM yyyy');
+    expect(req.request.params.get('date')).toBe('15 November 2026');
+    expect(req.request.params.get('dateFormat')).toBe('dd MMMM yyyy');
+    expect(req.request.params.get('locale')).toBe('en');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({ id: 7 });
+    expect(result).toEqual({ id: 7 });
+  });
+
+  it('reads the current balances past the cache and leaves its errors to the caller', () => {
+    service.getCurrentLoanBalance(7).subscribe();
+
+    const req = httpMock.expectOne('/loans/7');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({});
   });
 });

@@ -819,6 +819,43 @@ describe('LoanProductWizardComponent', () => {
     expect(payload.supportedInterestRefundTypes).toEqual(['MERCHANT_ISSUED_REFUND']);
   });
 
+  it('previews and submits the charge amortization flag of a progressive product', () => {
+    const component = createComponent();
+    component.profileMode = 'custom-advanced';
+    component.loanProductsTemplate = { currencyOptions: [{ code: 'INR' }], enableChargeAmortization: false };
+    component.ngOnInit();
+    component.loanProductAccountingStep = { loanProductAccounting: { accountingRule: 1 } } as any;
+    component.onClassicAdvancePaymentStrategy(LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY);
+    expect(component.deferredIncomeRecognition.chargeAmortization).toEqual({ enableChargeAmortization: false });
+
+    component.setDeferredIncomeRecognitionForm(
+      new FormGroup({
+        enableIncomeCapitalization: new UntypedFormControl(false),
+        enableBuyDownFee: new UntypedFormControl(false),
+        enableChargeAmortization: new UntypedFormControl(true)
+      })
+    );
+    expect(component.classicPreviewProduct.enableChargeAmortization).toBe(true);
+    expect(component.buildPayloadForSubmit().enableChargeAmortization).toBe(true);
+
+    component.onClassicAdvancePaymentStrategy('mifos-standard-strategy');
+    expect(component.deferredIncomeRecognition).toEqual({});
+    expect(component.buildPayloadForSubmit()).not.toHaveProperty('enableChargeAmortization');
+  });
+
+  it('sends no charge amortization flag to a server that does not return it', () => {
+    const component = createComponent();
+    component.profileMode = 'custom-advanced';
+    component.loanProductsTemplate = { currencyOptions: [{ code: 'INR' }] };
+    component.ngOnInit();
+    component.loanProductAccountingStep = { loanProductAccounting: { accountingRule: 1 } } as any;
+
+    component.onClassicAdvancePaymentStrategy(LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY);
+
+    expect(component.deferredIncomeRecognition).not.toHaveProperty('chargeAmortization');
+    expect(component.buildPayloadForSubmit()).not.toHaveProperty('enableChargeAmortization');
+  });
+
   it('adds the advanced-allocation extras once the Classic Settings step reports that strategy', () => {
     const component = createComponent();
     component.profileMode = 'custom-advanced';
@@ -1366,6 +1403,16 @@ describe('LoanProductWizardComponent', () => {
       ]);
     });
 
+    it('reports and submits the charge amortization flag of a guided progressive product', () => {
+      const component = bnplComponent();
+      component.deferredIncomeRecognition = { chargeAmortization: { enableChargeAmortization: true } };
+
+      expect(section(component, 'labels.heading.Deferred Income Recognition')?.rows).toEqual([
+        { label: 'labels.inputs.Enable charge amortization', display: 'Yes' }
+      ]);
+      expect(component.buildPayloadForSubmit().enableChargeAmortization).toBe(true);
+    });
+
     it('lists each loan-cycle variation with its condition and bounds', () => {
       const component = jlgComponent();
       component.setBorrowerCycleVariations({
@@ -1567,6 +1614,61 @@ describe('LoanProductWizardComponent', () => {
         disbursedAmountPercentageForDownPayment: 35,
         currencyCode: 'INR'
       });
+    });
+  });
+
+  describe('due date in shorter months', () => {
+    const OPTIONS = [
+      { id: 'LAST_DAY_OF_MONTH', value: 'Last day of month' },
+      { id: 'FIRST_DAY_OF_NEXT_MONTH', value: 'First day of next month' }
+    ];
+
+    function personalComponent(template: Record<string, unknown>): LoanProductWizardComponent {
+      const component = createComponent();
+      component.profileMode = 'personal';
+      component.loanProductsTemplate = {
+        currencyOptions: [{ code: 'INR' }],
+        transactionProcessingStrategyOptions: [{ code: LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY, name: 'x' }],
+        ...template
+      };
+      component.ngOnInit();
+      return component;
+    }
+
+    const shownField = (component: LoanProductWizardComponent) =>
+      component.steps
+        .flatMap((step) => component.visibleFields(step))
+        .find((field) => field.key === 'monthEndDueDateStrategy');
+
+    it('offers the choices of the server, reviews the selected one and sends it', () => {
+      const component = personalComponent({ monthEndDueDateStrategyOptions: OPTIONS });
+      expect(shownField(component)?.options).toEqual([
+        { value: 'LAST_DAY_OF_MONTH', label: 'Last day of month' },
+        { value: 'FIRST_DAY_OF_NEXT_MONTH', label: 'First day of next month' }
+      ]);
+      expect(component.buildPayloadForSubmit().monthEndDueDateStrategy).toBe('LAST_DAY_OF_MONTH');
+
+      component.form.patchValue({ monthEndDueDateStrategy: 'FIRST_DAY_OF_NEXT_MONTH' });
+      expect(component.buildPayloadForSubmit().monthEndDueDateStrategy).toBe('FIRST_DAY_OF_NEXT_MONTH');
+      expect(component.reviewGroups.flatMap((group) => group.rows)).toContainEqual({
+        label: 'labels.inputs.Due date in shorter months',
+        display: 'First day of next month'
+      });
+    });
+
+    it('is neither shown nor sent for another frequency', () => {
+      const component = personalComponent({ monthEndDueDateStrategyOptions: OPTIONS });
+      component.form.patchValue({ repaymentFrequencyType: 1 });
+
+      expect(shownField(component)).toBeUndefined();
+      expect(component.buildPayloadForSubmit()).not.toHaveProperty('monthEndDueDateStrategy');
+    });
+
+    it('is neither shown nor sent when the server does not have the setting', () => {
+      const component = personalComponent({});
+
+      expect(shownField(component)).toBeUndefined();
+      expect(component.buildPayloadForSubmit()).not.toHaveProperty('monthEndDueDateStrategy');
     });
   });
 
@@ -2005,10 +2107,16 @@ describe('LoanProductWizardComponent', () => {
           { code: LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY, name: 'Advanced Payment Allocation' }
         ],
         accountingMappingOptions: {
-          assetAccountOptions: [{ id: 4, name: 'Fund', glCode: '1001' }],
+          assetAccountOptions: [
+            { id: 4, name: 'Fund', glCode: '1001' },
+            { id: 21, name: 'Deferred Income Asset', glCode: '112610' }
+          ],
           incomeAccountOptions: [{ id: 7, name: 'Interest income', glCode: '4001' }],
           expenseAccountOptions: [{ id: 9, name: 'Write off', glCode: '5001' }],
-          liabilityAccountOptions: [{ id: 12, name: 'Overpayment', glCode: '2001' }]
+          liabilityAccountOptions: [
+            { id: 12, name: 'Overpayment', glCode: '2001' },
+            { id: 22, name: 'Deferred Capitalized Income', glCode: '2002' }
+          ]
         }
       };
       component.ngOnInit();
@@ -2086,6 +2194,46 @@ describe('LoanProductWizardComponent', () => {
 
       expect(review?.ruleLabel).toBe('None');
       expect(review?.accounts).toEqual([]);
+    });
+
+    it('shows an Asset deferred income account in the Review', () => {
+      const component = personalComponent();
+      component.loanProductAccountingStep = accountingStepStub({
+        accountingRule: 3,
+        deferredIncomeLiabilityAccountId: 21
+      });
+
+      const review = component.accountingReview;
+
+      expect(review?.accounts).toEqual([
+        { title: 'Deferred income', glAccount: { id: 21, name: 'Deferred Income Asset', glCode: '112610' } }
+      ]);
+    });
+
+    it('shows a Liability deferred income account in the Review', () => {
+      const component = personalComponent();
+      component.loanProductAccountingStep = accountingStepStub({
+        accountingRule: 3,
+        deferredIncomeLiabilityAccountId: 22
+      });
+
+      const review = component.accountingReview;
+
+      expect(review?.accounts).toEqual([
+        { title: 'Deferred income', glAccount: { id: 22, name: 'Deferred Capitalized Income', glCode: '2002' } }
+      ]);
+    });
+
+    it('keeps an Asset deferred income account id in the submit payload', () => {
+      const component = personalComponent();
+      component.loanProductAccountingStep = accountingStepStub({
+        accountingRule: 3,
+        deferredIncomeLiabilityAccountId: 21
+      });
+
+      const payload = component.buildPayloadForSubmit();
+
+      expect(payload.deferredIncomeLiabilityAccountId).toBe(21);
     });
   });
   describe('Home and Mortgage profiles (spreadsheet-driven, Classic-parity conditionals)', () => {

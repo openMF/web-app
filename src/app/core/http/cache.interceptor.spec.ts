@@ -8,7 +8,7 @@
 
 import { HttpContext, HttpErrorResponse, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
 import { Observable, of, Subject, throwError } from 'rxjs';
-import { BYPASS_HTTP_CACHE, CacheInterceptor, cacheKey } from './cache.interceptor';
+import { BYPASS_HTTP_CACHE, CacheInterceptor, READ_ONLY_REQUEST, cacheKey } from './cache.interceptor';
 import { HttpCacheService } from './http-cache.service';
 import { nextSessionEpoch } from '../authentication/session-epoch';
 import { environment } from '../../../environments/environment';
@@ -228,6 +228,37 @@ describe('CacheInterceptor', () => {
     subscription.unsubscribe();
 
     expect(cleanCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the cache, and the reads in flight, after a POST that only reads data', () => {
+    const cached = new HttpRequest('GET', '/api/v1/clients/1');
+    const pending = new HttpRequest('GET', '/api/v1/clients/2');
+    const response = new HttpResponse({ body: {}, status: 200 });
+    const pendingResponse = new Subject<HttpResponse<unknown>>();
+    const search = new HttpRequest(
+      'POST',
+      '/api/v1/search',
+      {},
+      { context: new HttpContext().set(READ_ONLY_REQUEST, true) }
+    );
+    httpCacheService.setCacheData(cacheKey(cached), response);
+    nextHandler.handle.mockReturnValueOnce(pendingResponse);
+    interceptor.intercept(pending, nextHandler as any).subscribe();
+
+    nextHandler.handle.mockReturnValueOnce(of(response));
+    interceptor.intercept(search, nextHandler as any).subscribe();
+    nextHandler.handle.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
+    interceptor.intercept(search, nextHandler as any).subscribe({ error: () => {} });
+    nextHandler.handle.mockReturnValueOnce(new Subject());
+    interceptor
+      .intercept(search, nextHandler as any)
+      .subscribe()
+      .unsubscribe();
+    pendingResponse.next(response);
+
+    expect(httpCacheService.getCacheData(cacheKey(cached))).toBe(response);
+    expect(httpCacheService.getCacheData(cacheKey(pending))).toBe(response);
+    expect(httpCacheService.getCacheData(cacheKey(search))).toBeNull();
   });
 
   it('keeps the cache while a write is still in flight', () => {

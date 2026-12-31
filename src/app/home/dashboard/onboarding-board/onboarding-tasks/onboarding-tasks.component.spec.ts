@@ -174,6 +174,30 @@ describe('OnboardingTasksComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('a')).toHaveLength(0);
   });
 
+  it('excludes active and closed savings accounts from pending tasks', () => {
+    tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(
+      of({
+        pageItems: [
+          {
+            id: 4,
+            clientId: 2,
+            clientName: 'Approved Savings',
+            accountNo: 'S-1',
+            officeName: 'HQ',
+            status: { id: 200 }
+          },
+          { id: 5, clientId: 2, clientName: 'Active Savings', accountNo: 'S-2', officeName: 'HQ', status: { id: 300 } },
+          { id: 6, clientId: 2, clientName: 'Closed Savings', accountNo: 'S-3', officeName: 'HQ', status: { id: 600 } }
+        ]
+      })
+    );
+    createComponent();
+    expect(component.tasks.map((task) => task.reference)).toEqual([
+      'S-1'
+    ]);
+  });
+
   it('shows the empty state', () => {
     tasksService.getGroupedClientsData.mockReturnValue(of({ pageItems: [] }));
     tasksService.getAllSavingsToBeApproved.mockReturnValue(of({ pageItems: [] }));
@@ -267,5 +291,47 @@ describe('OnboardingTasksComponent', () => {
     expect(tasksService.getGroupedClientsData).not.toHaveBeenCalled();
     expect(tasksService.getAllLoansToBeApproved).not.toHaveBeenCalled();
     expect(tasksService.getAllSavingsToBeApproved).not.toHaveBeenCalled();
+  });
+
+  it('renders pending clients immediately while savings are still loading', () => {
+    const savings$ = new Subject<any>();
+    tasksService.getGroupedClientsData.mockReturnValue(
+      of({
+        pageItems: [
+          { id: 7, displayName: 'Amina Yusuf', accountNo: '000007', officeName: 'North', status: { id: 100 } }
+        ]
+      })
+    );
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(savings$);
+
+    createComponent();
+
+    expect(component.loading).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Amina Yusuf');
+    expect(fixture.nativeElement.querySelector('mat-spinner')).toBeNull();
+  });
+
+  it('retains loaded pending clients and shows retry when savings fail to load', () => {
+    tasksService.getGroupedClientsData.mockReturnValue(
+      of({
+        pageItems: [
+          { id: 7, displayName: 'Amina Yusuf', accountNo: '000007', officeName: 'North', status: { id: 100 } }
+        ]
+      })
+    );
+    tasksService.getAllSavingsToBeApproved.mockReturnValue(throwError(() => new Error('Network error')));
+
+    createComponent();
+
+    expect(component.loading).toBe(false);
+    expect(component.loadError).toBe(false);
+    expect(component.partialLoadError).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Amina Yusuf');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
+
+    component.searchControl.setValue('nonexistent');
+    fixture.detectChanges();
+    expect(component.filteredTasks).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
   });
 });

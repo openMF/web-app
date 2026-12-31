@@ -21,8 +21,16 @@ describe('ApplyAnnualFeesSavingsAccountComponent', () => {
   let savingsService: { executeSavingsAccountChargesCommand: jest.Mock };
   let router: { navigate: jest.Mock };
   let cdr: { markForCheck: jest.Mock };
+  const annualFee = {
+    id: 42,
+    name: 'Annual fee - INR',
+    amount: 150,
+    chargeTimeType: { code: 'chargeTimeType.annualFee' }
+  };
 
-  function createComponent(): ApplyAnnualFeesSavingsAccountComponent {
+  function createComponent(
+    savingsAccountActionData: any = { charges: [annualFee] }
+  ): ApplyAnnualFeesSavingsAccountComponent {
     savingsService = { executeSavingsAccountChargesCommand: jest.fn(() => of({})) };
     router = { navigate: jest.fn() };
     cdr = { markForCheck: jest.fn() };
@@ -35,11 +43,7 @@ describe('ApplyAnnualFeesSavingsAccountComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: { params: { savingAccountId: '8' } },
-            data: of({
-              savingsAccountActionData: {
-                charges: [{ id: 42, name: 'Annual fee - INR', amount: 150 }]
-              }
-            })
+            data: of({ savingsAccountActionData })
           }
         },
         { provide: Router, useValue: router },
@@ -121,5 +125,28 @@ describe('ApplyAnnualFeesSavingsAccountComponent', () => {
 
     expect(savingsService.executeSavingsAccountChargesCommand).not.toHaveBeenCalled();
     expect(component.isSubmitting).toBe(false);
+  });
+
+  it('takes the charge and amount from the annual fee charge, whatever its name', () => {
+    const monthlyFee = { id: 3, name: 'Monthly Fee', amount: 5, chargeTimeType: { code: 'chargeTimeType.monthlyFee' } };
+    const renamedAnnualFee = { ...annualFee, id: 7, name: 'Cuota anual - MXN', amount: 25 };
+
+    const component = createComponent({ charges: [
+        monthlyFee,
+        renamedAnnualFee
+      ] });
+
+    expect(component.chargeId).toBe(7);
+    expect(component.applyAnnualFeesForm.value.amount).toBe(25);
+  });
+
+  it('opens without an error and sends nothing when the account has no charges', () => {
+    const component = createComponent({});
+    component.applyAnnualFeesForm.patchValue({ dueDate: businessDate, amount: 25 });
+
+    component.submit();
+
+    expect(component.chargeId).toBeUndefined();
+    expect(savingsService.executeSavingsAccountChargesCommand).not.toHaveBeenCalled();
   });
 });

@@ -85,8 +85,8 @@
             <mat-label>{{ 'transactionHistory.fields.status' | translate }}</mat-label>
             <mat-select formControlName="status">
               <mat-option value="">{{ 'transactionHistory.fields.all' | translate }}</mat-option>
-              @for (status of context?.statuses ?? []; track status.code) {
-                <mat-option [value]="status.code">{{ status.label }}</mat-option>
+              @for (status of options('status'); track status.code) {
+                <mat-option [value]="status.code">{{ codeLabel('status', status.code) }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
@@ -95,8 +95,8 @@
             <mat-label>{{ 'transactionHistory.fields.type' | translate }}</mat-label>
             <mat-select formControlName="type">
               <mat-option value="">{{ 'transactionHistory.fields.all' | translate }}</mat-option>
-              @for (type of context?.types ?? []; track type.code) {
-                <mat-option [value]="type.code">{{ type.label }}</mat-option>
+              @for (type of options('type'); track type.code) {
+                <mat-option [value]="type.code">{{ codeLabel('type', type.code) }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
@@ -105,8 +105,8 @@
             <mat-label>{{ 'transactionHistory.fields.operation' | translate }}</mat-label>
             <mat-select formControlName="operation">
               <mat-option value="">{{ 'transactionHistory.fields.all' | translate }}</mat-option>
-              @for (operation of context?.operations ?? []; track operation.code) {
-                <mat-option [value]="operation.code">{{ operation.label }}</mat-option>
+              @for (operation of options('operation'); track operation.code) {
+                <mat-option [value]="operation.code">{{ codeLabel('operation', operation.code) }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
@@ -115,8 +115,8 @@
             <mat-label>{{ 'transactionHistory.fields.concept' | translate }}</mat-label>
             <mat-select formControlName="concept">
               <mat-option value="">{{ 'transactionHistory.fields.all' | translate }}</mat-option>
-              @for (concept of context?.concepts ?? []; track concept.code) {
-                <mat-option [value]="concept.code">{{ concept.label }}</mat-option>
+              @for (concept of options('concept'); track concept.code) {
+                <mat-option [value]="concept.code">{{ codeLabel('concept', concept.code) }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
@@ -179,20 +179,20 @@
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.date' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ row.transactionDate | date: 'medium' }}</td>
+                <td mat-cell *matCellDef="let row">{{ row.transactionDate | date: 'medium' : undefined : locale }}</td>
               </ng-container>
               <ng-container matColumnDef="operation">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.operation' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ optionLabel(context?.operations, row.operation) }}</td>
+                <td mat-cell *matCellDef="let row">{{ codeLabel('operation', row.operation) }}</td>
               </ng-container>
               <ng-container matColumnDef="inflow">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.inflows' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let row" class="amount">
-                  {{ row.inflow | number: digitsInfo(row.decimalPlaces) }} {{ row.currencyCode }}
+                  {{ amount(row.inflow, row.currencyCode, row.decimalPlaces) }}
                 </td>
               </ng-container>
               <ng-container matColumnDef="outflow">
@@ -200,32 +200,32 @@
                   {{ 'transactionHistory.fields.outflows' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let row" class="amount">
-                  {{ row.outflow | number: digitsInfo(row.decimalPlaces) }} {{ row.currencyCode }}
+                  {{ amount(row.outflow, row.currencyCode, row.decimalPlaces) }}
                 </td>
               </ng-container>
               <ng-container matColumnDef="currencyCode">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.currency' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ row.currencyCode }}</td>
+                <td mat-cell *matCellDef="let row">{{ currencyLabel(row.currencyCode) }}</td>
               </ng-container>
               <ng-container matColumnDef="concept">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.concept' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ optionLabel(context?.concepts, row.concept) }}</td>
+                <td mat-cell *matCellDef="let row">{{ codeLabel('concept', row.concept) }}</td>
               </ng-container>
               <ng-container matColumnDef="status">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.status' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ optionLabel(context?.statuses, row.status) }}</td>
+                <td mat-cell *matCellDef="let row">{{ codeLabel('status', row.status) }}</td>
               </ng-container>
               <ng-container matColumnDef="reference">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.reference' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ row.reference }}</td>
+                <td mat-cell *matCellDef="let row" class="wrap">{{ row.reference }}</td>
               </ng-container>
               <ng-container matColumnDef="teller">
                 <th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.teller' | translate }}</th>
@@ -237,7 +237,7 @@
                   <button
                     mat-icon-button
                     type="button"
-                    [attr.aria-label]="'transactionHistory.actions.viewDetails' | translate"
+                    [attr.aria-label]="('transactionHistory.actions.viewDetails' | translate) + ' ' + row.reference"
                     (click)="openDetail(row)"
                   >
                     <mat-icon aria-hidden="true">visibility</mat-icon>
@@ -245,7 +245,13 @@
                 </td>
               </ng-container>
               <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns" (dblclick)="openDetail(row)"></tr>
+              <tr
+                mat-row
+                *matRowDef="let row; columns: displayedColumns"
+                [class.selected-row]="row.historyId === selectedItem?.historyId"
+                [attr.aria-current]="row.historyId === selectedItem?.historyId ? 'true' : null"
+                (dblclick)="openDetail(row)"
+              ></tr>
             </table>
           </div>
           <mat-paginator
@@ -270,19 +276,15 @@
                   <dl>
                     <div>
                       <dt>{{ 'transactionHistory.fields.totalInflows' | translate }}</dt>
-                      <dd>
-                        {{ total.totalInflows | number: digitsInfo(total.decimalPlaces) }} {{ total.currencyCode }}
-                      </dd>
+                      <dd>{{ amount(total.totalInflows, total.currencyCode, total.decimalPlaces) }}</dd>
                     </div>
                     <div>
                       <dt>{{ 'transactionHistory.fields.totalOutflows' | translate }}</dt>
-                      <dd>
-                        {{ total.totalOutflows | number: digitsInfo(total.decimalPlaces) }} {{ total.currencyCode }}
-                      </dd>
+                      <dd>{{ amount(total.totalOutflows, total.currencyCode, total.decimalPlaces) }}</dd>
                     </div>
                     <div>
                       <dt>{{ 'transactionHistory.fields.total' | translate }}</dt>
-                      <dd>{{ total.total | number: digitsInfo(total.decimalPlaces) }} {{ total.currencyCode }}</dd>
+                      <dd>{{ amount(total.total, total.currencyCode, total.decimalPlaces) }}</dd>
                     </div>
                   </dl>
                 </mat-card-content>
@@ -292,7 +294,7 @@
         </section>
       }
 
-      <section aria-labelledby="transaction-detail-heading">
+      <section #detailSection aria-labelledby="transaction-detail-heading" [attr.aria-busy]="detailLoading">
         <h3 id="transaction-detail-heading">{{ 'transactionHistory.sections.details' | translate }}</h3>
         @if (detailLoading) {
           <div class="loading-state" role="status" aria-live="polite">
@@ -301,7 +303,14 @@
           </div>
         }
         @if (detailError) {
-          <div class="message error-state" role="alert">{{ detailError | translate }}</div>
+          <div class="message error-state" role="alert">
+            <span>{{ detailError | translate }}</span>
+            @if (selectedItem; as item) {
+              <button mat-button type="button" (click)="openDetail(item)">
+                {{ 'transactionHistory.actions.retry' | translate }}
+              </button>
+            }
+          </div>
         }
         @if (!detailLoading && !detail && !detailError) {
           <div class="message empty-state">{{ 'transactionHistory.states.selectTransaction' | translate }}</div>
@@ -311,7 +320,7 @@
             <dl class="detail-grid">
               <div>
                 <dt>{{ 'transactionHistory.fields.transactionDate' | translate }}</dt>
-                <dd>{{ detail.transactionDate | date: 'medium' }}</dd>
+                <dd>{{ detail.transactionDate | date: 'medium' : undefined : locale }}</dd>
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.client' | translate }}</dt>
@@ -323,11 +332,11 @@
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.operation' | translate }}</dt>
-                <dd>{{ optionLabel(context?.operations, detail.operation) }}</dd>
+                <dd>{{ codeLabel('operation', detail.operation) }}</dd>
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.concept' | translate }}</dt>
-                <dd>{{ optionLabel(context?.concepts, detail.concept) }}</dd>
+                <dd>{{ codeLabel('concept', detail.concept) }}</dd>
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.reference' | translate }}</dt>
@@ -345,46 +354,41 @@
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.status' | translate }}</dt>
-                <dd>{{ optionLabel(context?.statuses, detail.status) }}</dd>
+                <dd>{{ codeLabel('status', detail.status) }}</dd>
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.currency' | translate }}</dt>
-                <dd>{{ detail.currencyCode }}</dd>
+                <dd>{{ currencyLabel(detail.currencyCode) }}</dd>
               </div>
-              @if (detail.cashReceived !== null) {
-                <div>
-                  <dt>{{ 'transactionHistory.fields.cashReceived' | translate }}</dt>
-                  <dd>
-                    {{ detail.cashReceived | number: digitsInfo(detail.decimalPlaces) }} {{ detail.currencyCode }}
-                  </dd>
-                </div>
-              }
-              @if (detail.checksReceived !== null) {
-                <div>
-                  <dt>{{ 'transactionHistory.fields.checksReceived' | translate }}</dt>
-                  <dd>
-                    {{ detail.checksReceived | number: digitsInfo(detail.decimalPlaces) }} {{ detail.currencyCode }}
-                  </dd>
-                </div>
-              }
-              @if (detail.change !== null) {
-                <div>
-                  <dt>{{ 'transactionHistory.fields.change' | translate }}</dt>
-                  <dd>{{ detail.change | number: digitsInfo(detail.decimalPlaces) }} {{ detail.currencyCode }}</dd>
-                </div>
-              }
-              @if (detail.adjustment !== null) {
-                <div>
-                  <dt>{{ 'transactionHistory.fields.adjustment' | translate }}</dt>
-                  <dd>{{ detail.adjustment | number: digitsInfo(detail.decimalPlaces) }} {{ detail.currencyCode }}</dd>
-                </div>
-              }
-              @if (detail.total !== null) {
-                <div>
-                  <dt>{{ 'transactionHistory.fields.total' | translate }}</dt>
-                  <dd>{{ detail.total | number: digitsInfo(detail.decimalPlaces) }} {{ detail.currencyCode }}</dd>
-                </div>
-              }
+              <div>
+                <dt>{{ 'transactionHistory.fields.cashReceived' | translate }}</dt>
+                <dd>{{ amount(detail.cashReceived, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'transactionHistory.fields.checksReceived' | translate }}</dt>
+                <dd>{{ amount(detail.checksReceived, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'transactionHistory.fields.change' | translate }}</dt>
+                <dd>{{ amount(detail.change, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'transactionHistory.fields.adjustment' | translate }}</dt>
+                <dd>{{ amount(detail.adjustment, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'transactionHistory.fields.total' | translate }}</dt>
+                <dd>
+                  {{
+                    amount(
+                      detail.total,
+                      detail.currencyCode,
+                      detail.decimalPlaces,
+                      detail.currencyCode ? 'unavailable' : 'notApplicable'
+                    )
+                  }}
+                </dd>
+              </div>
             </dl>
 
             @if (detail.cancellation) {
@@ -400,7 +404,7 @@
                 </div>
                 <div>
                   <dt>{{ 'transactionHistory.fields.date' | translate }}</dt>
-                  <dd>{{ detail.cancellation.date | date: 'medium' }}</dd>
+                  <dd>{{ detail.cancellation.date | date: 'medium' : undefined : locale }}</dd>
                 </div>
               </dl>
             }
@@ -419,10 +423,23 @@
                   <mat-icon aria-hidden="true">print</mat-icon>
                   {{ 'transactionHistory.actions.reprintReceipt' | translate }}
                 </button>
+              } @else {
+                <button
+                  mat-raised-button
+                  type="button"
+                  [disabled]="receiptLoading || !!printMode"
+                  (click)="printSummary()"
+                >
+                  <mat-icon aria-hidden="true">print</mat-icon>
+                  {{ 'transactionHistory.actions.printSummary' | translate }}
+                </button>
               }
             </div>
             @if (!detail.receiptSupported) {
-              <div class="message empty-state">{{ 'transactionHistory.errors.receiptUnavailable' | translate }}</div>
+              <p class="empty-state">
+                {{ 'transactionHistory.errors.receiptUnavailable' | translate }}
+                {{ 'transactionHistory.receipt.summaryHint' | translate }}
+              </p>
             }
             @if (receiptError) {
               <div class="message error-state" role="alert">{{ receiptError | translate }}</div>
@@ -449,97 +466,57 @@
             </div>
           }
           @if (denominations) {
-            <h4>{{ 'transactionHistory.sections.operationDenominations' | translate }}</h4>
-            @if (!denominationLines('operation').length) {
-              <div class="message empty-state">{{ 'transactionHistory.states.noDenominations' | translate }}</div>
+            @if (denominationNote(); as note) {
+              <div class="message empty-state" role="status">{{ note | translate }}</div>
             }
-            @for (currency of denominationCurrencies('operation'); track currency) {
-              <h5>{{ currency }}</h5>
-              <div class="table-wrapper denomination-table">
-                <table mat-table [dataSource]="denominationLines('operation', currency)">
-                  <ng-container matColumnDef="currency"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.currency' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">{{ line.currencyCode }}</td></ng-container
-                  >
-                  <ng-container matColumnDef="type"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.type' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">
-                      {{
-                        line.denominationType
-                          ? ('transactionHistory.denominationTypes.' + line.denominationType | translate)
-                          : ('transactionHistory.fields.notApplicable' | translate)
-                      }}
-                    </td></ng-container
-                  >
-                  <ng-container matColumnDef="denomination"
-                    ><th mat-header-cell *matHeaderCellDef>
-                      {{ 'transactionHistory.fields.denomination' | translate }}
-                    </th>
-                    <td mat-cell *matCellDef="let line">
-                      {{ line.denominationValue | number }} ({{ line.denominationId }})
-                    </td></ng-container
-                  >
-                  <ng-container matColumnDef="quantity"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.quantity' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">{{ line.quantity }}</td></ng-container
-                  >
-                  <ng-container matColumnDef="amount"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.amount' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">
-                      {{ line.amount | number }} {{ line.currencyCode }}
-                    </td></ng-container
-                  >
-                  <tr mat-header-row *matHeaderRowDef="denominationColumns"></tr>
-                  <tr mat-row *matRowDef="let row; columns: denominationColumns"></tr>
-                </table>
-              </div>
-            }
-          }
-          @if (denominations) {
-            <h4>{{ 'transactionHistory.sections.changeGiven' | translate }}</h4>
-            @if (!denominationLines('change').length) {
-              <div class="message empty-state">{{ 'transactionHistory.states.noDenominations' | translate }}</div>
-            }
-            @for (currency of denominationCurrencies('change'); track currency) {
-              <h5>{{ currency }}</h5>
-              <div class="table-wrapper denomination-table">
-                <table mat-table [dataSource]="denominationLines('change', currency)">
-                  <ng-container matColumnDef="currency"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.currency' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">{{ line.currencyCode }}</td></ng-container
-                  >
-                  <ng-container matColumnDef="type"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.type' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">
-                      {{
-                        line.denominationType
-                          ? ('transactionHistory.denominationTypes.' + line.denominationType | translate)
-                          : ('transactionHistory.fields.notApplicable' | translate)
-                      }}
-                    </td></ng-container
-                  >
-                  <ng-container matColumnDef="denomination"
-                    ><th mat-header-cell *matHeaderCellDef>
-                      {{ 'transactionHistory.fields.denomination' | translate }}
-                    </th>
-                    <td mat-cell *matCellDef="let line">
-                      {{ line.denominationValue | number }} ({{ line.denominationId }})
-                    </td></ng-container
-                  >
-                  <ng-container matColumnDef="quantity"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.quantity' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">{{ line.quantity }}</td></ng-container
-                  >
-                  <ng-container matColumnDef="amount"
-                    ><th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.amount' | translate }}</th>
-                    <td mat-cell *matCellDef="let line">
-                      {{ line.amount | number }} {{ line.currencyCode }}
-                    </td></ng-container
-                  >
-                  <tr mat-header-row *matHeaderRowDef="denominationColumns"></tr>
-                  <tr mat-row *matRowDef="let row; columns: denominationColumns"></tr>
-                </table>
-              </div>
+            @for (kind of denominationKinds; track kind) {
+              @if (denominationLines(kind).length || (kind === 'change' && changeNote())) {
+                <h4>{{ denominationHeadings[kind] | translate }}</h4>
+              }
+              @if (kind === 'change' && changeNote(); as note) {
+                <div class="message empty-state">{{ note | translate }}</div>
+              }
+              @for (currency of denominationCurrencies(kind); track currency) {
+                <h5>{{ currency }}</h5>
+                <div class="table-wrapper denomination-table">
+                  <table mat-table [dataSource]="denominationLines(kind, currency)">
+                    <ng-container matColumnDef="denomination">
+                      <th mat-header-cell *matHeaderCellDef class="amount">
+                        {{ 'transactionHistory.fields.denomination' | translate }}
+                      </th>
+                      <td mat-cell *matCellDef="let line" class="amount">
+                        {{ amount(line.denominationValue, line.currencyCode) }}
+                        <small class="denomination-id">{{ line.denominationId }}</small>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="type">
+                      <th mat-header-cell *matHeaderCellDef>{{ 'transactionHistory.fields.type' | translate }}</th>
+                      <td mat-cell *matCellDef="let line">
+                        {{
+                          denominationTypeKey(line.denominationType) ?? 'transactionHistory.fields.unavailable'
+                            | translate
+                        }}
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="quantity">
+                      <th mat-header-cell *matHeaderCellDef class="amount">
+                        {{ 'transactionHistory.fields.quantity' | translate }}
+                      </th>
+                      <td mat-cell *matCellDef="let line" class="amount">{{ line.quantity }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="amount">
+                      <th mat-header-cell *matHeaderCellDef class="amount">
+                        {{ 'transactionHistory.fields.amount' | translate }}
+                      </th>
+                      <td mat-cell *matCellDef="let line" class="amount">
+                        {{ amount(line.amount, line.currencyCode) }}
+                      </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="denominationColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: denominationColumns"></tr>
+                  </table>
+                </div>
+              }
             }
           }
         </section>
@@ -567,7 +544,10 @@
 @if (report && printMode === 'report') {
   <section class="print-only report-print" aria-label="{{ 'transactionHistory.sections.report' | translate }}">
     <h1>{{ 'transactionHistory.title' | translate }}</h1>
-    <p>{{ 'transactionHistory.fields.generatedAt' | translate }}: {{ report.generatedAt | date: 'medium' }}</p>
+    <p>
+      {{ 'transactionHistory.fields.generatedAt' | translate }}:
+      {{ report.generatedAt | date: 'medium' : undefined : locale }}
+    </p>
     <p>{{ 'transactionHistory.fields.totalRecords' | translate }}: {{ report.totalFilteredRecords }}</p>
     <table>
       <thead>
@@ -585,13 +565,13 @@
       <tbody>
         @for (row of report.items; track row.historyId) {
           <tr>
-            <td>{{ row.transactionDate | date: 'short' }}</td>
-            <td>{{ optionLabel(context?.operations, row.operation) }}</td>
-            <td>{{ row.inflow | number: digitsInfo(row.decimalPlaces) }}</td>
-            <td>{{ row.outflow | number: digitsInfo(row.decimalPlaces) }}</td>
-            <td>{{ row.currencyCode }}</td>
-            <td>{{ optionLabel(context?.concepts, row.concept) }}</td>
-            <td>{{ optionLabel(context?.statuses, row.status) }}</td>
+            <td>{{ row.transactionDate | date: 'short' : undefined : locale }}</td>
+            <td>{{ codeLabel('operation', row.operation) }}</td>
+            <td class="numeric">{{ amount(row.inflow, row.currencyCode, row.decimalPlaces) }}</td>
+            <td class="numeric">{{ amount(row.outflow, row.currencyCode, row.decimalPlaces) }}</td>
+            <td>{{ currencyLabel(row.currencyCode) }}</td>
+            <td>{{ codeLabel('concept', row.concept) }}</td>
+            <td>{{ codeLabel('status', row.status) }}</td>
             <td>{{ row.reference }}</td>
           </tr>
         }
@@ -601,11 +581,11 @@
       @for (total of report.totalsByCurrency; track total.currencyCode) {
         <p>
           <strong>{{ total.currencyCode }}</strong> · {{ 'transactionHistory.fields.totalInflows' | translate }}:
-          {{ total.totalInflows | number: digitsInfo(total.decimalPlaces) }} ·
+          {{ amount(total.totalInflows, total.currencyCode, total.decimalPlaces) }} ·
           {{ 'transactionHistory.fields.totalOutflows' | translate }}:
-          {{ total.totalOutflows | number: digitsInfo(total.decimalPlaces) }} ·
+          {{ amount(total.totalOutflows, total.currencyCode, total.decimalPlaces) }} ·
           {{ 'transactionHistory.fields.total' | translate }}:
-          {{ total.total | number: digitsInfo(total.decimalPlaces) }}
+          {{ amount(total.total, total.currencyCode, total.decimalPlaces) }}
         </p>
       }
     </div>

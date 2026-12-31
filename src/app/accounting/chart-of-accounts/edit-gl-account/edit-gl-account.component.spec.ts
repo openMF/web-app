@@ -92,4 +92,13 @@ describe('EditGlAccountComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('labels.inputs.Account Type');
     expect(fixture.nativeElement.textContent).toContain('labels.buttons.Cancel');
   });
+
+  it('keeps the form valid when manual entries are not allowed', async () => {
+    const { component } = await renderWithTemplate({
+      ...baseTemplate,
+      manualEntriesAllowed: false
+    });
+
+    expect(component.glAccountForm.valid).toBe(true);
+  });
 });

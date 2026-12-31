@@ -8,6 +8,13 @@
 
 import { expect, Locator, Page, test } from '@playwright/test';
 import type { AcquisitionBoard, AcquisitionStage } from '../../../src/app/savings/models/acquisition-board.model';
+import {
+  boardOf,
+  completedDashboard,
+  pendingDashboard,
+  pendingFileIndex,
+  withoutCrm
+} from '../../../src/app/savings/savings-account-view/acquisition-status/acquisition-dashboard.fixtures';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -95,6 +102,7 @@ async function mockAccount(
   let board: AcquisitionBoard = withdrawalPending;
   let error = 0;
   const reads: URL[] = [];
+  const fileIndexReads: URL[] = [];
   const writes: string[] = [];
 
   await page.addInitScript(
@@ -117,6 +125,13 @@ async function mockAccount(
       localStorage.setItem('mifosXServerDate', '2026-12-16');
       localStorage.setItem('mifosXLanguage', JSON.stringify(language));
       localStorage.setItem('mifosXThemeDarkEnabled', JSON.stringify(dark));
+      // Global alerts close themselves after two seconds, so record every one the page shows.
+      const shown = new Set<Element>();
+      new MutationObserver(() =>
+        document.querySelectorAll('mat-snack-bar-container').forEach((alert) => shown.add(alert))
+      ).observe(document, { childList: true, subtree: true });
+      (window as unknown as { shownGlobalAlerts: () => string[] }).shownGlobalAlerts = () =>
+        Array.from(shown, (alert) => alert.textContent?.trim() ?? '');
     },
     { permissions, dark, language }
   );
@@ -140,6 +155,31 @@ async function mockAccount(
       reads.push(url);
       if (error) return route.fulfill({ status: error, json: { developerMessage: 'Private backend details' } });
       json = board;
+    } else if (path === '/onboarding/cases/90/accounts/87/acquisition-board/file-index') {
+      fileIndexReads.push(url);
+      json = pendingFileIndex;
+    } else if (path === '/fixeddepositaccounts/87') {
+      json = {
+        id: 87,
+        accountNo: '000000047',
+        clientId: 90,
+        clientName: 'Alejandro Domínguez',
+        clientAccountNo: 'C000090',
+        depositProductId: 3,
+        depositProductName: 'UltraTasas',
+        depositAmount: 50000,
+        status: {
+          id: 100,
+          code: 'savingsAccountStatusType.submitted.and.pending.approval',
+          value: 'Submitted and pending approval',
+          submittedAndPendingApproval: true
+        },
+        currency: { code: 'MXN', name: 'Mexican Peso', decimalPlaces: 2, displaySymbol: '$', nameCode: 'currency.MXN' },
+        summary: { accountBalance: 0 },
+        timeline: {},
+        charges: [],
+        transactions: []
+      };
     } else if (path === '/savingsaccounts/87') {
       json = {
         id: 87,
@@ -184,6 +224,7 @@ async function mockAccount(
 
   return {
     reads,
+    fileIndexReads,
     writes,
     setBoard: (value: AcquisitionBoard) => {
       board = value;
@@ -194,13 +235,19 @@ async function mockAccount(
   };
 }
 
+const shownGlobalAlerts = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shownGlobalAlerts: () => string[] }).shownGlobalAlerts());
+
 const acquisitionRegion = (page: Page, name = 'Acquisition Status') => page.getByRole('region', { name, exact: true });
 const journey = (region: Locator, name = 'Acquisition journey') => region.getByRole('list', { name, exact: true });
 
 async function capture(page: Page, region: Locator, path: string) {
   // The account view scrolls inside the app shell, so a full-page screenshot alone would clip the journey.
   const viewport = page.viewportSize()!;
-  const bottom = await region.evaluate((element) => Math.ceil(element.getBoundingClientRect().bottom));
+  const bottom = await region.evaluate((element) => {
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) parent.scrollTop = 0;
+    return Math.ceil(element.getBoundingClientRect().bottom);
+  });
   await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, bottom + 32) });
   await page.waitForFunction(() =>
     document
@@ -281,6 +328,8 @@ test('opens the read-only acquisition tab and renders the connected six-stage jo
   expect(boxes.map((box) => box.x)).toEqual([...boxes.map((box) => box.x)].sort((a, b) => a - b));
   expect(await fitsHorizontally(region)).toBe(true);
 
+  // An older plugin sends no v1.3 data: its journey is shown, but not as evidence of Twenty CRM.
+  await expect(region.getByRole('note')).toContainText('Twenty CRM');
   await expect(region.getByRole('button')).toHaveCount(0);
   expect(writes).toEqual([]);
   expect(reads).toHaveLength(1);
@@ -354,6 +403,8 @@ test('recovers from a failed read with Retry and keeps backend details private',
   await expect(journey(region).locator(':scope > li')).toHaveCount(6);
   await expect(region.getByRole('alert')).toHaveCount(0);
   expect(reads).toHaveLength(2);
+  // The tab explained the failure itself, so no global alert may repeat it.
+  expect(await shownGlobalAlerts(page)).toEqual([]);
 });
 
 test('shows a forbidden answer without offering a retry', async ({ page }) => {
@@ -379,4 +430,115 @@ test('hides the tab and guards direct access without READ_ENROLLMENT_STATUS', as
   await expect(page).not.toHaveURL(/\/acquisition-status$/);
   await expect(acquisitionRegion(page)).toHaveCount(0);
   expect(reads).toHaveLength(0);
+});
+
+test.describe('v1.3 journey', () => {
+  const track = (region: Locator, name = 'Acquisition journey') => region.getByRole('list', { name, exact: true });
+
+  test('shows a pending investment on a fixed deposit account and opens its file index once', async ({
+    page
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.clock.install();
+    const { reads, fileIndexReads, writes, setBoard } = await mockAccount(page);
+    setBoard(boardOf(pendingDashboard));
+    await page.goto('/#/clients/90/fixed-deposits-accounts/87/interest-rate-chart');
+    const tab = page.getByRole('tab', { name: 'Acquisition Status' });
+    await expect(tab).toHaveCount(1);
+    await tab.click();
+    await expect(page).toHaveURL(/\/fixed-deposits-accounts\/87\/acquisition-status$/);
+
+    const region = acquisitionRegion(page);
+    await expect(region.getByRole('status').first()).toContainText(
+      'Proof of address is 5 months old; the maximum is 3'
+    );
+    const stages = track(region).locator(':scope > li');
+    expect(await stages.evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.stage))).toEqual(
+      stageOrder
+    );
+    await expect(track(region).locator('[aria-current="step"]')).toHaveAttribute('data-stage', 'COMPLIANCE');
+    await expect(track(region).locator('[aria-current="step"]')).toHaveAttribute('data-tone', 'orange');
+    await expect(region.locator('[data-requirement="BANK_STATEMENTS"]')).toContainText('Optional');
+    await expect(region.getByRole('region', { name: 'Application and account' })).toContainText('SOL-26-05031');
+
+    // The index is read only when a user opens it, with the keyboard too, and never by the automatic refresh.
+    const readsBefore = reads.length;
+    await page.clock.runFor(31_000);
+    await expect.poll(() => reads.length).toBe(readsBefore + 1);
+    expect(fileIndexReads).toHaveLength(0);
+    const toggle = region.getByRole('button');
+    await expect(toggle).toHaveCount(1);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    const table = region.getByRole('table', { name: 'File index' });
+    await expect(table.getByRole('row')).toHaveCount(pendingFileIndex.entries!.length + 1);
+    await expect(table.getByRole('row', { name: /Proof of address/ })).toContainText('Missing');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await page.clock.runFor(31_000);
+    await expect.poll(() => reads.length).toBe(readsBefore + 2);
+    await expect(table).toBeVisible();
+    expect(fileIndexReads).toHaveLength(1);
+    expect(writes).toEqual([]);
+
+    expect(await fitsHorizontally(region)).toBe(true);
+    await capture(page, region, testInfo.outputPath('acquisition-v13-pending-desktop.png'));
+
+    // Another Opportunity closes the index of the previous one.
+    setBoard(boardOf(completedDashboard));
+    await page.clock.runFor(31_000);
+    await expect(region).toContainText('SOL-26-04702');
+    await expect(table).toHaveCount(0);
+    expect(fileIndexReads).toHaveLength(1);
+  });
+
+  for (const { width, height, dark } of [
+    { width: 390, height: 844, dark: true },
+    { width: 820, height: 1180, dark: false }
+  ]) {
+    test(`shows a completed Wallet in Mexican Spanish at ${width} px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height });
+      const { setBoard } = await mockAccount(page, { dark, language: { code: 'es', name: 'es-MX' } });
+      setBoard(boardOf(completedDashboard));
+      await page.goto(`${account}/acquisition-status`);
+
+      const region = acquisitionRegion(page, 'Estado de adquisición');
+      const stages = track(region, 'Proceso de adquisición');
+      await expect(stages.locator('.track-label')).toHaveText([
+        'Alta comercial',
+        'Expediente',
+        'Aprobación / Control interno',
+        'Activación',
+        'Primer depósito',
+        'Retiro'
+      ]);
+      await expect(stages.locator('[data-status="COMPLETED"]')).toHaveCount(6);
+      await expect(stages.locator('[aria-current="step"]')).toHaveCount(0);
+      const operations = region.locator('[data-transaction="501"]');
+      await expect(operations).toContainText('MXN 20,000.00');
+      await expect(operations.getByRole('link')).toHaveAttribute(
+        'href',
+        '#/clients/90/savings-accounts/87/transactions/501'
+      );
+      await expect(region.getByRole('heading', { name: 'Índice del expediente' })).toBeVisible();
+      await expect(region).not.toContainText('acquisition.');
+      expect(await fitsHorizontally(region)).toBe(true);
+      await capture(page, region, testInfo.outputPath(`acquisition-v13-completed-es-${width}.png`));
+    });
+  }
+
+  test('keeps the account and its transactions while Twenty CRM is unavailable', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const { setBoard } = await mockAccount(page, { dark: true });
+    setBoard(boardOf(withoutCrm('UNAVAILABLE')));
+    await page.goto(`${account}/acquisition-status`);
+
+    const region = acquisitionRegion(page);
+    await expect(region.getByRole('status').first()).toContainText('Twenty CRM is not available');
+    await expect(track(region).locator('[data-stage="COMPLIANCE"]')).toHaveAttribute('data-status', 'UNAVAILABLE');
+    await expect(track(region).locator('[data-stage="DEPOSIT"]')).toHaveAttribute('data-status', 'COMPLETED');
+    await expect(region.locator('[data-transaction]')).toHaveCount(2);
+    await expect(region.getByRole('button')).toHaveCount(0);
+    await capture(page, region, testInfo.outputPath('acquisition-v13-crm-unavailable-dark.png'));
+  });
 });

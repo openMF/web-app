@@ -69,11 +69,17 @@ export class LanguageSelectorComponent {
 
   /**
    * Sets a new language to be used by the application.
-   * @param {string} language New language.
    */
   setLanguage() {
-    this.translateService.use(this.languageSelector.value);
-    this.settingsService.setLanguage({ name: '', code: this.languageSelector.value.substring(0, 2) });
+    const selectedLanguage: string = this.languageSelector.value;
+    if (!selectedLanguage) {
+      return;
+    }
+    this.translateService.use(selectedLanguage);
+    const shortCode = selectedLanguage.includes('-')
+      ? selectedLanguage.split('-')[0]
+      : selectedLanguage.substring(0, 2);
+    this.settingsService.setLanguage({ name: selectedLanguage, code: shortCode });
   }
 
   /**

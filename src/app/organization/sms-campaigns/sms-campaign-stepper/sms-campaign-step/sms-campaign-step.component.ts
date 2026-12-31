@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnInit,
   Input,
@@ -20,7 +21,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { take } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
@@ -56,6 +57,8 @@ export class SmsCampaignStepComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private reportService = inject(ReportsService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
+  private paramsRequest: Subscription;
 
   /** SMS Campaign Template */
   @Input() smsCampaignTemplate: any;
@@ -183,13 +186,16 @@ export class SmsCampaignStepComponent implements OnInit {
       .get('runReportId')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value: number) => {
+        // Only the parameters of the last selected business rule are shown.
+        this.paramsRequest?.unsubscribe();
         if (value) {
           const report = this.businessRules.find((rule: any) => rule.reportId === value);
-          this.reportService
+          this.paramsRequest = this.reportService
             .getReportParams(report.reportName)
-            .pipe(take(1))
+            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
             .subscribe((response: ReportParameter[]) => {
               this.paramData = { response, reportName: report.reportName };
+              this.cdr.markForCheck();
             });
         }
       });

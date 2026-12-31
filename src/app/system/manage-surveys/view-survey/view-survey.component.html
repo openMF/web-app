@@ -6,116 +6,86 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="layout-row align-end gap-2px responsive-column container m-b-20">
-  <button mat-raised-button color="primary" *mifosxHasPermission="'UPDATE_REPORT'" (click)="onEdit()">
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>
-    {{ 'labels.buttons.Edit' | translate }}
-  </button>
-</div>
-
-<div class="container m-b-20">
-  <mat-card>
-    <mat-card-header class="layout-column">
-      <mat-card-title>{{ 'labels.buttons.Survey' | translate }}</mat-card-title>
-      <mat-divider [inset]="true"></mat-divider>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="layout-row-wrap">
-        <div class="flex-40 flex-lt-md-50 header">
-          <b>{{ 'labels.inputs.Key' | translate }}:</b>
-        </div>
-
-        <div class="flex-60 flex-lt-md-50">
-          {{ surveyData.key }}
-        </div>
-
-        <div class="flex-40 flex-lt-md-50 header">
-          <b>{{ 'labels.inputs.Name' | translate }}:</b>
-        </div>
-
-        <div class="flex-60 flex-lt-md-50">
-          {{ surveyData.name }}
-        </div>
-
-        <div class="flex-40 flex-lt-md-50 header">
-          <b>{{ 'labels.inputs.Country Code' | translate }}:</b>
-        </div>
-
-        <div class="flex-60 flex-lt-md-50">
-          {{ surveyData.countryCode }}
-        </div>
-
-        <div class="flex-40 flex-lt-md-50 header">
-          <b>{{ 'labels.inputs.Description' | translate }}:</b>
-        </div>
-
-        <div class="flex-60 flex-lt-md-50">
-          {{ surveyData.description }}
-        </div>
-      </div>
-    </mat-card-content>
-  </mat-card>
-</div>
-
-<div class="container m-b-20">
-  <mat-card class="questions">
-    <mat-card-header class="layout-column">
-      <mat-card-title>{{ 'labels.inputs.Questions' | translate }}</mat-card-title>
-      <mat-divider [inset]="true"></mat-divider>
-    </mat-card-header>
-    <mat-card-content>
-      @for (questionData of surveyData.questionDatas; track questionData; let i = $index) {
-        <div class="survey-questions">
-          <mat-card>
-            <mat-card-content>
-              <div>{{ 'labels.heading.Question' | translate }}: {{ i + 1 }}</div>
-              <div class="layout-row" id="key-text">
-                <div class="flex-25 header">
-                  <b>{{ 'labels.inputs.Key' | translate }}:</b>
-                </div>
-                <div class="flex-40 flex-50-lt-md">
-                  {{ questionData.key }}
-                </div>
-                <div class="flex-40 flex-lt-md-50 header">
-                  <b>{{ 'labels.inputs.Text' | translate }}:</b>
-                </div>
-                <div class="flex-40 flex-50-lt-md">
-                  {{ questionData.text }}
-                </div>
-              </div>
-              <div class="layout-row" id="description">
-                <div class="flex-20 flex-50-lt-md header">
-                  <b>{{ 'labels.inputs.Description' | translate }}:</b>
-                </div>
-                <div class="flex-40 flex-50-lt-md">
-                  {{ questionData.description }}
-                </div>
-              </div>
-              <div class="layout-column" id="questionaire">
-                <div>
-                  <b>{{ 'labels.inputs.Option' | translate }}: </b>
-                </div>
-                <table id="response">
-                  <tr>
-                    @for (column of displayedColumns; track column) {
-                      <th>{{ column | titlecase }}</th>
-                    }
-                  </tr>
-                  @for (row of questionData.responseDatas; track row) {
-                    <tr>
-                      @for (column of displayedColumns; track column) {
-                        <td>
-                          {{ row[column] }}
-                        </td>
-                      }
-                    </tr>
-                  }
-                </table>
-              </div>
-            </mat-card-content>
-          </mat-card>
-        </div>
+<div class="view">
+  <!-- Summary -->
+  <section class="view-summary">
+    <div class="view-summary-text">
+      <h2 class="view-title">
+        {{ survey.name }}
+        <span class="view-status" [class.view-status-active]="active">
+          {{ (active ? 'labels.inputs.Active' : 'labels.inputs.Inactive') | translate }}
+        </span>
+      </h2>
+      @if (survey.description) {
+        <p class="view-secondary">{{ survey.description }}</p>
       }
-    </mat-card-content>
-  </mat-card>
+    </div>
+    <button
+      mat-raised-button
+      color="primary"
+      type="button"
+      *mifosxHasPermission="'UPDATE_REPORT'"
+      [routerLink]="['edit']"
+    >
+      <fa-icon icon="edit" class="view-icon-start"></fa-icon>
+      {{ 'labels.buttons.Edit' | translate }}
+    </button>
+
+    <dl class="view-figures">
+      <div>
+        <dt>{{ 'labels.inputs.Key' | translate }}</dt>
+        <dd>{{ survey.key }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Country Code' | translate }}</dt>
+        <dd>{{ survey.countryCode }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Questions' | translate }}</dt>
+        <dd>{{ questions.length }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Score' | translate }}</dt>
+        <dd>{{ range.min }} – {{ range.max }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="view-body">
+    <!-- Questions with the points of their answers -->
+    <ol class="view-questions" [attr.aria-label]="'labels.inputs.Questions' | translate">
+      @for (question of questions; track question.id; let index = $index) {
+        <li class="view-question">
+          <header class="view-question-header">
+            <span class="view-number" aria-hidden="true">{{ index + 1 }}</span>
+            <div class="view-question-text">
+              <h3>{{ question.text }}</h3>
+              <p class="view-secondary">{{ 'labels.inputs.Key' | translate }}: {{ question.key }}</p>
+              @if (question.description) {
+                <p class="view-secondary">{{ question.description }}</p>
+              }
+            </div>
+          </header>
+          <ul class="view-options">
+            @for (option of question.options; track option.id) {
+              <li class="view-option">
+                <span class="view-option-text">{{ option.text }}</span>
+                <span class="view-bar" aria-hidden="true"><span [style.width.%]="option.bar"></span></span>
+                <strong class="view-points">{{ option.value }}</strong>
+              </li>
+            }
+          </ul>
+        </li>
+      } @empty {
+        <li class="view-question view-secondary">{{ 'labels.text.No data found' | translate }}</li>
+      }
+    </ol>
+
+    <mifosx-survey-preview
+      class="view-preview"
+      [name]="survey.name"
+      [description]="survey.description"
+      [questions]="previewQuestions"
+    ></mifosx-survey-preview>
+  </div>
 </div>

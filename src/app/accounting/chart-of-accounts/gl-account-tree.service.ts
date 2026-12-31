@@ -72,13 +72,19 @@ export class GlAccountTreeService {
     }
     const glAccountTree = Array.from(typeGroups.values());
 
-    // Create a node for each gl account, indexed by its id
-    const glAccounts = new Map<number, GLAccountNode>();
-    for (const glAccount of glAccountData || []) {
+    const accounts = Array.isArray(glAccountData) ? glAccountData : [];
+
+    // Create one unique node per valid gl account, indexed by its id
+    const glAccounts = new Map<number, { account: GLAccount; node: GLAccountNode }>();
+    for (const glAccount of accounts) {
+      if (!glAccount || glAccount.id === null || glAccount.id === undefined || glAccounts.has(glAccount.id)) {
+        continue;
+      }
+      const normalizedType = typeof glAccount.type?.value === 'string' ? glAccount.type.value.trim().toUpperCase() : '';
       const node = new GLAccountNode(
         glAccount.name,
         glAccount.glCode,
-        glAccount.type?.value,
+        normalizedType,
         glAccount.usage?.value,
         glAccount.manualEntriesAllowed,
         glAccount.description
@@ -87,14 +93,16 @@ export class GlAccountTreeService {
       node.typeId = glAccount.type?.id;
       node.disabled = !!glAccount.disabled;
       node.tagName = glAccount.tagId?.name || '';
-      glAccounts.set(glAccount.id, node);
+      glAccounts.set(glAccount.id, { account: glAccount, node });
     }
 
-    // Add each gl account to its parent account, or to its account type if it has no parent
-    for (const glAccount of glAccountData || []) {
-      const node = glAccounts.get(glAccount.id);
-      const parent = glAccount.parentId ? glAccounts.get(glAccount.parentId) : undefined;
-      if (parent && parent !== node) {
+    // Add each gl account to its parent account (without creating cycles), or to its account type group
+    for (const { account, node } of glAccounts.values()) {
+      const parent =
+        account.parentId !== null && account.parentId !== undefined
+          ? glAccounts.get(account.parentId)?.node
+          : undefined;
+      if (parent && parent !== node && !this.createsCycle(node, parent)) {
         node.parent = parent;
         parent.children.push(node);
       } else {
@@ -103,5 +111,18 @@ export class GlAccountTreeService {
     }
 
     return glAccountTree;
+  }
+
+  private createsCycle(node: GLAccountNode, candidateParent: GLAccountNode): boolean {
+    const visited = new Set<GLAccountNode>();
+    let current: GLAccountNode | undefined = candidateParent;
+    while (current) {
+      if (current === node || visited.has(current)) {
+        return true;
+      }
+      visited.add(current);
+      current = current.parent;
+    }
+    return false;
   }
 }

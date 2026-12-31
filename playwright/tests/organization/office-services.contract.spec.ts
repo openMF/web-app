@@ -116,6 +116,10 @@ async function mockServices(
         services = services.filter((service) => service.id !== Number(path.split('/').pop()));
         body = { entityId: 82 };
       } else body = services;
+    } else if (path.startsWith('/v2/service-catalog')) {
+      // A server without a catalog: services are typed in by hand.
+      await route.fulfill({ status: 404, json: { error: 'Not Found' } });
+      return;
     } else if (path.includes('/notifications')) body = { pageItems: [], totalFilteredRecords: 0 };
     await route.fulfill({ json: body });
   });

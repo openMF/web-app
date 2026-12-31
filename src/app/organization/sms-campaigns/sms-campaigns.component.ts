@@ -7,128 +7,125 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatTooltip } from '@angular/material/tooltip';
-import { TitleCasePipe } from '@angular/common';
-import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+/** rxjs Imports */
+import { map } from 'rxjs/operators';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListBadge, ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { OrganizationService } from '../organization.service';
+
+interface SmsCampaign extends ListItem {
+  campaignName: string;
+  campaignMessage?: string;
+  campaignType?: { value: string };
+  triggerType?: { value: string };
+  campaignStatus?: { code: string; value: string };
+  reportName?: string;
+  smsCampaignTimeLine?: { submittedByUsername?: string; submittedOnDate?: string | number[] };
+}
+
+const ACTIVE = 'smsCampaignStatus.active';
+
+const STATUSES: Record<string, { label: string; badge: ListBadge }> = {
+  [ACTIVE]: { label: 'labels.inputs.Active', badge: 'active' },
+  'smsCampaignStatus.pending': { label: 'labels.status.Pending', badge: 'pending' },
+  'smsCampaignStatus.closed': { label: 'labels.status.Closed', badge: 'inactive' }
+};
 
 /**
  * SMS Campaigns component.
  */
 @Component({
   selector: 'mifosx-sms-campaigns',
-  templateUrl: './sms-campaigns.component.html',
-  styleUrls: ['./sms-campaigns.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatTooltip,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-    TitleCasePipe,
-    StatusLookupPipe
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SmsCampaignsComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private destroyRef = inject(DestroyRef);
+export class SmsCampaignsComponent {
+  private organizationService = inject(OrganizationService);
+  private format = inject(ListPageFormat);
 
-  /** SMS Campaigns data. */
-  smsCampaignsData: any;
-  /** Columns to be displayed in sms campaigns table. */
-  displayedColumns: string[] = [
-    'campaignName',
-    'campaignMessage',
-    'campaignType.value',
-    'triggerType.value',
-    'campaignStatus.value',
-    'smsCampaignTimeLine.submittedByUsername'
-  ];
-  /** Data source for SMS campaigns table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for SMS campaigns table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for SMS campaigns table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the SMS campaigns data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { smsCampaigns: any }) => {
-      this.smsCampaignsData = data.smsCampaigns.pageItems;
-    });
-  }
-
-  /**
-   * Filters data in SMS campaigns table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the SMS campaigns table.
-   */
-  ngOnInit() {
-    this.setSmsCampaigns();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for SMS campaigns table.
-   */
-  setSmsCampaigns() {
-    this.dataSource = new MatTableDataSource(this.smsCampaignsData);
-    this.dataSource.sortingDataAccessor = (item, property) => {
-      switch (property) {
-        case 'campaignType.value':
-          return item.campaignType.value;
-        case 'triggerType.value':
-          return item.triggerType.value;
-        case 'campaignStatus.value':
-          return item.campaignStatus.value;
-        case 'smsCampaignTimeLine.submittedByUsername':
-          return item.smsCampaignTimeLine.submittedByUsername;
-        default:
-          return item[property];
+  readonly config: ListPageConfig<SmsCampaign> = {
+    title: 'labels.heading.SMS Campaigns',
+    icon: 'comment-alt',
+    load: () =>
+      this.organizationService.getSmsCampaigns().pipe(map((page: { pageItems: SmsCampaign[] }) => page.pageItems)),
+    create: { label: 'labels.buttons.Create SMS Campaign', permission: 'CREATE_SMSCAMPAIGN' },
+    editPermission: 'UPDATE_SMSCAMPAIGN',
+    canEdit: (campaign) => campaign.campaignStatus?.code !== ACTIVE,
+    columns: [
+      { id: 'campaignName', label: 'labels.inputs.name', value: (campaign) => campaign.campaignName },
+      {
+        id: 'campaignMessage',
+        label: 'labels.inputs.Template Message',
+        value: (campaign) => campaign.campaignMessage ?? '',
+        hideWithDetails: true
+      },
+      {
+        id: 'campaignType',
+        label: 'labels.inputs.Campaign Type',
+        value: (campaign) => campaign.campaignType?.value ?? '',
+        hideWithDetails: true
+      },
+      {
+        id: 'triggerType',
+        label: 'labels.inputs.Trigger Type',
+        value: (campaign) => campaign.triggerType?.value ?? ''
+      },
+      {
+        id: 'status',
+        label: 'labels.inputs.Status',
+        value: (campaign) => this.statusName(campaign.campaignStatus?.code) || (campaign.campaignStatus?.value ?? ''),
+        badge: (campaign) => STATUSES[campaign.campaignStatus?.code ?? '']?.badge ?? 'inactive'
+      },
+      {
+        id: 'createdBy',
+        label: 'labels.inputs.Created By',
+        value: (campaign) => campaign.smsCampaignTimeLine?.submittedByUsername ?? '',
+        hideWithDetails: true
       }
-    };
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    ],
+    filters: [
+      {
+        id: 'triggerType',
+        label: 'labels.inputs.Trigger Type',
+        kind: 'select',
+        value: (campaign) => campaign.triggerType?.value ?? ''
+      },
+      {
+        id: 'status',
+        label: 'labels.inputs.Status',
+        kind: 'chips',
+        value: (campaign) => campaign.campaignStatus?.code ?? '',
+        optionLabel: (code) => this.statusName(code),
+        options: Object.keys(STATUSES)
+      }
+    ],
+    details: (campaign) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Template Message', value: campaign.campaignMessage },
+          { label: 'labels.inputs.Campaign Type', value: campaign.campaignType?.value },
+          { label: 'labels.inputs.Trigger Type', value: campaign.triggerType?.value },
+          { label: 'labels.inputs.Report Name', value: campaign.reportName },
+          { label: 'labels.inputs.Created By', value: campaign.smsCampaignTimeLine?.submittedByUsername },
+          {
+            label: 'labels.inputs.Submitted on',
+            value: this.format.date(campaign.smsCampaignTimeLine?.submittedOnDate)
+          }
+        ]
+      }
+    ]
+  };
+
+  private statusName(code: string | undefined): string {
+    const label = STATUSES[code ?? '']?.label;
+    return label ? this.format.translate(label) : '';
   }
 }

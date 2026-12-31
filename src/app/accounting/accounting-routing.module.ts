@@ -57,7 +57,6 @@ import { FinancialActivityMappingAndTemplateResolver } from './financial-activit
 import { ChartOfAccountsResolver } from './chart-of-accounts/chart-of-accounts.resolver';
 import { ChartOfAccountsTemplateResolver } from './chart-of-accounts/create-gl-account/chart-of-accounts-template.resolver';
 import { GlAccountAndChartOfAccountsTemplateResolver } from './chart-of-accounts/gl-account-and-chart-of-accounts-template.resolver';
-import { ClosingEntriesResolver } from './closing-entries/closing-entries.resolver';
 import { ClosingEntryResolver } from './closing-entries/closing-entry.resolver';
 import { AccountingRulesResolver } from './accounting-rules/accounting-rules.resolver';
 import { AccountingRulesTemplateResolver } from './accounting-rules/accounting-rules-template.resolver';
@@ -144,7 +143,8 @@ const routes: Routes = [
               path: '',
               component: FinancialActivityMappingsComponent,
               resolve: {
-                financialActivityAccounts: FinancialActivityMappingsResolver
+                financialActivityAccounts: FinancialActivityMappingsResolver,
+                financialActivityAccountsTemplate: FinancialActivityMappingsTemplateResolver
               }
             },
             {
@@ -241,11 +241,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: ClosingEntriesComponent,
-              resolve: {
-                offices: OfficesResolver,
-                glAccountClosures: ClosingEntriesResolver
-              }
+              component: ClosingEntriesComponent
             },
             {
               path: 'create',
@@ -420,7 +416,6 @@ const routes: Routes = [
     ChartOfAccountsResolver,
     ChartOfAccountsTemplateResolver,
     GlAccountAndChartOfAccountsTemplateResolver,
-    ClosingEntriesResolver,
     ClosingEntryResolver,
     AccountingRulesResolver,
     AccountingRulesTemplateResolver,

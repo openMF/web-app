@@ -9,11 +9,11 @@
 /** Angular Imports */
 import { Injectable, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpClient, HttpErrorResponse, HttpParams, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 /** rxjs Imports */
 import { BehaviorSubject, Observable, of, from } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
 
 /** 3rd party Imports */
 import { OAuthService } from 'angular-oauth2-oidc';
@@ -23,6 +23,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 /** Custom Interceptors */
 import { AuthenticationInterceptor } from './authentication.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY } from '../http/error-handler.interceptor';
 import { SessionSyncService } from './session-sync.service';
 import { currentSessionEpoch, nextSessionEpoch } from './session-epoch';
 
@@ -32,6 +33,7 @@ import { environment } from '../../../environments/environment';
 /** Custom Models */
 import { LoginContext } from './login-context.model';
 import { Credentials } from './credentials.model';
+import { PasswordChangeRequest } from './password-change-request.model';
 import { getOAuthConfig, getActiveAuthMode, AuthMode } from './oauth.config';
 import {
   TENANT_MASTER_CREDENTIALS_KEY,
@@ -78,6 +80,80 @@ export class AuthenticationService {
    */
   changePassword(userId: string, passwordObj: any) {
     return this.http.put(`/users/${userId}`, passwordObj);
+  }
+
+  /**
+   * Changes the password of the signed-in user, then ends the session so they sign in again
+   * with the new password.
+   * @param {string | number} userId Identifier of the signed-in user.
+   * @param {PasswordChangeRequest} passwordObj Payload containing the new password fields.
+   * @returns Observable that emits once the password has been changed.
+   */
+  changeOwnPassword(userId: string | number, passwordObj: PasswordChangeRequest): Observable<unknown> {
+    return this.http.put(`/users/${userId}`, passwordObj).pipe(
+      tap(() => {
+        this.alertService.alert({
+          type: this.translateService.instant('errors.auth.passwordReset.type'),
+          message: this.translateService.instant('errors.auth.passwordReset.message')
+        });
+        if (this.authMode === AuthMode.Basic) {
+          this.invalidateTwoFactorTokenAfterPasswordChange(passwordObj.password);
+        }
+        this.logout().subscribe();
+        // OIDC and OAuth2 logouts redirect to the login page themselves.
+        if (this.authMode === AuthMode.Basic) {
+          this.router.navigate(['/login'], { replaceUrl: true });
+        }
+      })
+    );
+  }
+
+  /**
+   * Invalidates the two-factor token once the password has changed under Basic authentication.
+   *
+   * The stored key still holds the old password, so the request is signed with a key for the new
+   * one. Its errors are handled here, so a rejected request can't show a session-expired alert.
+   * @param {string} newPassword The password that was just set.
+   */
+  /**
+   * Parses a JSON value from storage, returning null when absent or malformed.
+   */
+  private readStoredJson<T>(storage: Storage, key: string): T | null {
+    const raw = storage.getItem(key);
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  private invalidateTwoFactorTokenAfterPasswordChange(newPassword: string): void {
+    const twoFactorToken = this.readStoredJson<{ token: string }>(
+      this.storage,
+      this.twoFactorAuthenticationTokenStorageKey
+    );
+    const username = this.getCredentials()?.username;
+    if (!twoFactorToken || !username) {
+      return;
+    }
+    const authenticationKey = btoa(String.fromCharCode(...new TextEncoder().encode(`${username}:${newPassword}`)));
+    this.authenticationInterceptor.removeAuthorization();
+    this.http
+      .post(
+        '/twofactor/invalidate',
+        { token: twoFactorToken.token },
+        {
+          headers: new HttpHeaders({ Authorization: `Basic ${authenticationKey}` }),
+          context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+        }
+      )
+      .subscribe({ error: () => undefined });
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
+    // logout() then has no token left to invalidate with the old key.
+    this.storage.removeItem(this.twoFactorAuthenticationTokenStorageKey);
   }
 
   private userLoggedIn$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
@@ -257,7 +333,10 @@ export class AuthenticationService {
       // Basic Auth
       this.authenticationInterceptor.setAuthorizationToken(savedCredentials.base64EncodedAuthenticationKey);
 
-      const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+      const twoFactorToken = this.readStoredJson<{ token: string }>(
+        this.storage,
+        this.twoFactorAuthenticationTokenStorageKey
+      );
       if (twoFactorToken) {
         this.authenticationInterceptor.setTwoFactorAccessToken(twoFactorToken.token);
       }
@@ -370,12 +449,12 @@ export class AuthenticationService {
    */
   private getSavedCredentials(sourceStorage?: Storage): Credentials | null {
     if (sourceStorage) {
-      const stored = sourceStorage.getItem(this.credentialsStorageKey);
-      return stored ? JSON.parse(stored) : null;
+      return this.readStoredJson<Credentials>(sourceStorage, this.credentialsStorageKey);
     }
-    const stored =
-      sessionStorage.getItem(this.credentialsStorageKey) || localStorage.getItem(this.credentialsStorageKey);
-    return stored ? JSON.parse(stored) : null;
+    return (
+      this.readStoredJson<Credentials>(sessionStorage, this.credentialsStorageKey) ??
+      this.readStoredJson<Credentials>(localStorage, this.credentialsStorageKey)
+    );
   }
 
   /**
@@ -585,11 +664,14 @@ export class AuthenticationService {
    * @returns {Observable<boolean>} True if the user was logged out successfully.
    */
   logout(returnUrl?: string): Observable<boolean> {
-    const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+    const twoFactorToken = this.readStoredJson<{ token: string }>(
+      this.storage,
+      this.twoFactorAuthenticationTokenStorageKey
+    );
     if (twoFactorToken) {
       this.http.post('/twofactor/invalidate', { token: twoFactorToken.token }).subscribe();
-      this.authenticationInterceptor.removeTwoFactorAuthorization();
     }
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
 
     // Clear any pending OAuth callback data
     sessionStorage.removeItem('oauth_callback_query');
@@ -859,7 +941,10 @@ export class AuthenticationService {
    * @returns {boolean} True if the two factor access token is valid or two factor authentication is not required.
    */
   twoFactorAccessTokenIsValid(): boolean {
-    const twoFactorAccessToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+    const twoFactorAccessToken = this.readStoredJson<{ validTo: number }>(
+      this.storage,
+      this.twoFactorAuthenticationTokenStorageKey
+    );
     if (twoFactorAccessToken) {
       return new Date().getTime() < twoFactorAccessToken.validTo;
     }
@@ -882,7 +967,7 @@ export class AuthenticationService {
    * @returns {Credentials} The user credentials if the user is authenticated otherwise null.
    */
   getCredentials(): Credentials | null {
-    return JSON.parse(this.storage.getItem(this.credentialsStorageKey));
+    return this.readStoredJson<Credentials>(this.storage, this.credentialsStorageKey);
   }
 
   /**

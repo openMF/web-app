@@ -318,6 +318,22 @@ describe('ServicePaymentComponent', () => {
     pending.complete();
   });
 
+  it('only replays the unchanged uncertain payment at a disabled branch', () => {
+    prepareNonClientPayment();
+    const blocked = jest.fn(() => true);
+    Object.assign(component, { branchStatus: () => ({ blocked }) });
+    component.finalizePayment();
+    expect(service.createServicePayment).not.toHaveBeenCalled();
+    blocked.mockReturnValue(false);
+    service.createServicePayment.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+    component.finalizePayment();
+    blocked.mockReturnValue(true);
+    expect(component.canReplayPayment()).toBe(true);
+    component.finalizePayment();
+    expect(service.createServicePayment.mock.calls[1][0]).toEqual(service.createServicePayment.mock.calls[0][0]);
+    expect(component.canReplayPayment()).toBe(false);
+  });
+
   it('surfaces a safe backend payment error and permits retry with the same key', () => {
     service.createServicePayment.mockReturnValueOnce(
       throwError(() => ({ error: { defaultUserMessage: 'Accounting configuration is incomplete.' } }))

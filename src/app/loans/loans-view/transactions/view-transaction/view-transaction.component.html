@@ -242,6 +242,16 @@
           </div>
         }
 
+        @for (transactionNote of transactionNotes; track transactionNote.id) {
+          <div class="flex-50 mat-body-strong">
+            {{ 'labels.inputs.Note' | translate }}
+          </div>
+
+          <div class="flex-50">
+            {{ transactionNote.note }}
+          </div>
+        }
+
         @if (existTransactionRelations) {
           <mat-divider [inset]="true"></mat-divider>
         }

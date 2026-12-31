@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,9 +20,12 @@ import { ToggleWithholdTaxDialogComponent } from './custom-dialogs/toggle-withho
 
 /** Custom Buttons Configuration */
 import { SavingsButtonsConfiguration } from './savings-buttons.config';
+import { canViewAcquisitionBoard } from './acquisition-status/acquisition-status.guard';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SavingsService } from '../savings.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { Currency } from 'app/shared/models/general.model';
+import { ChargeAppliesToCode } from 'app/products/charges/models/charge.model';
 import { TranslateService } from '@ngx-translate/core';
 
 /** Environment Configuration */
@@ -82,11 +85,12 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SavingsAccountViewComponent implements OnInit {
+export class SavingsAccountViewComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);
   private translateService = inject(TranslateService);
+  private authentication = inject(AuthenticationService);
   dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
 
@@ -100,6 +104,8 @@ export class SavingsAccountViewComponent implements OnInit {
   entityType: string;
 
   isActive = false;
+  /** Also before the activation, which is one of the stages that the tab follows. */
+  showAcquisitionStatus = false;
   currency: Currency;
 
   /**
@@ -115,6 +121,8 @@ export class SavingsAccountViewComponent implements OnInit {
         this.savingsAccountData = data.savingsAccountData;
         this.currency = this.savingsAccountData.currency;
         this.savingsDatatables = data.savingsDatatables;
+        // The router reuses this component for another account, whose tabs and actions may differ.
+        this.setConditionalButtons();
       });
     if (this.router.url.includes('clients')) {
       this.entityType = 'Client';
@@ -125,16 +133,13 @@ export class SavingsAccountViewComponent implements OnInit {
     }
   }
 
-  ngOnInit() {
-    this.setConditionalButtons();
-  }
-
   /**
    * Adds options to button config. conditionaly.
    */
   setConditionalButtons() {
     const status = this.savingsAccountData.status.value;
     this.isActive = status === 'Active';
+    this.showAcquisitionStatus = !!this.savingsAccountData.clientId && canViewAcquisitionBoard(this.authentication);
     const subStatus = this.savingsAccountData.subStatus;
     this.buttonConfig = new SavingsButtonsConfiguration(status, subStatus);
     if (this.savingsAccountData.clientId) {
@@ -166,15 +171,15 @@ export class SavingsAccountViewComponent implements OnInit {
         taskPermissionName: 'CREATE_ACCOUNTTRANSFER'
       });
     }
-    if (this.savingsAccountData.charges) {
-      const charges: any[] = this.savingsAccountData.charges;
-      charges.forEach((charge: any) => {
-        if (charge.name === 'Annual fee - INR') {
-          this.buttonConfig.addOption({
-            name: 'Apply Annual Fees',
-            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-          });
-        }
+    const charges: any[] = this.savingsAccountData.charges ?? [];
+    if (
+      charges.some(
+        (charge: any) => charge.isActive && charge.chargeTimeType?.code === ChargeAppliesToCode.ChargeTimeTypeAnnualFee
+      )
+    ) {
+      this.buttonConfig.addOption({
+        name: 'Apply Annual Fees',
+        taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
       });
     }
     if (this.savingsAccountData.taxGroup) {
@@ -202,7 +207,7 @@ export class SavingsAccountViewComponent implements OnInit {
       0,
       this.router.url.indexOf('savings-accounts') + 'savings-accounts'.length
     );
-    this.router.navigateByUrl(refreshUrl, { skipLocationChange: true }).then(() => this.router.navigate([url]));
+    this.router.navigateByUrl(refreshUrl, { skipLocationChange: true }).then(() => this.router.navigateByUrl(url));
   }
 
   /**
@@ -267,7 +272,7 @@ export class SavingsAccountViewComponent implements OnInit {
         this.router.navigate(['transfer-funds/make-account-transfer'], {
           relativeTo: this.route,
           queryParams: queryParams,
-          state: { balance: this.savingsAccountData.summary.availableBalance }
+          state: { balance: this.transferableBalance }
         });
         break;
       case 'Interbank Transfer': {
@@ -275,7 +280,7 @@ export class SavingsAccountViewComponent implements OnInit {
         this.router.navigate(['transfer-funds/make-account-transfer'], {
           relativeTo: this.route,
           queryParams: queryParams,
-          state: { balance: this.savingsAccountData.summary.availableBalance }
+          state: { balance: this.transferableBalance }
         });
         break;
       }
@@ -285,6 +290,33 @@ export class SavingsAccountViewComponent implements OnInit {
         this.unblockSavingsAccount(name);
         break;
     }
+  }
+
+  /**
+   * What a transfer can take: as for a withdrawal, Fineract keeps back an enforced minimum balance
+   * and lets it use the unused overdraft.
+   */
+  private get transferableBalance(): number | undefined {
+    const {
+      summary,
+      allowOverdraft,
+      overdraftLimit,
+      enforceMinRequiredBalance,
+      minRequiredBalance,
+      savingsAmountOnHold,
+      currency
+    } = this.savingsAccountData;
+    // Without an available balance the transfer page falls back to its template, as before.
+    if (typeof summary.availableBalance !== 'number') {
+      return undefined;
+    }
+    // While an amount is on hold, Fineract ignores the overdraft unless the minimum balance is enforced.
+    const overdraftUsable = allowOverdraft && (enforceMinRequiredBalance || !(savingsAmountOnHold > 0));
+    // The available balance from Fineract does not take off the minimum balance, so it comes off here.
+    const minimumBalance = enforceMinRequiredBalance ? (minRequiredBalance ?? 0) : 0;
+    const balance = summary.availableBalance - minimumBalance + (overdraftUsable ? (overdraftLimit ?? 0) : 0);
+    // Rounded to the currency, so that 100.1 + 200.2 allows a transfer of 300.30.
+    return Number(balance.toFixed(currency?.decimalPlaces ?? 2));
   }
 
   /**

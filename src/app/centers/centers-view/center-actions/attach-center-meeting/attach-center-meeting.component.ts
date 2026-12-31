@@ -7,26 +7,17 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import {
-  UntypedFormGroup,
-  UntypedFormBuilder,
-  Validators,
-  UntypedFormControl,
-  ReactiveFormsModule
-} from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
 import { CentersService } from 'app/centers/centers.service';
-import { Dates } from 'app/core/utils/dates';
-import { SettingsService } from 'app/settings/settings.service';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { MeetingScheduleFormComponent } from 'app/shared/meeting-schedule/meeting-schedule-form.component';
+import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
- * Center Meetings Component
+ * Attach Center Meeting Component
  */
 @Component({
   selector: 'mifosx-attach-center-meeting',
@@ -34,155 +25,42 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
   styleUrls: ['./attach-center-meeting.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatCheckbox
+    MeetingScheduleFormComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AttachCenterMeetingComponent implements OnInit {
-  private formBuilder = inject(UntypedFormBuilder);
+export class AttachCenterMeetingComponent {
   private centersService = inject(CentersService);
-  private settingsService = inject(SettingsService);
-  private dateUtils = inject(Dates);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private pendingApproval = inject(PendingApprovalService);
 
-  /** Minimum date allowed. */
-  minDate = new Date(2000, 0, 1);
-  /** Maximum date allowed. */
-  maxDate = new Date();
-  /** Center Meeting form. */
-  centerMeetingForm: UntypedFormGroup;
-  /** Calnedar Template Data */
+  /** Form with the schedule of the meeting. */
+  readonly schedule = viewChild.required(MeetingScheduleFormComponent);
+
+  /** Calendar Template Data */
   calendarTemplate: any;
   /** Center Id */
   centerId: any;
-  /** Repetition Intervals */
-  repetitionIntervals: any[];
-  /** Frequency Options */
-  frequencyOptions: any;
-  /** Repetition Days Data */
-  repeatsOnDays: any;
 
   /**
    * Fetches Calendar Template from `resolve`
-   * @param {FormBuilder} formBuilder Form Builder
-   * @param {CentersService} centersService Shares Service
-   * @param {SettingsService} settingsService Settings Service.
-   * @param {Dates} dateUtils Date Utils
-   * @param {ActivatedRoute} route Activated Route
-   * @param {Router} router Router
    */
   constructor() {
     this.route.data.subscribe((data: { centersActionData: any }) => {
       this.calendarTemplate = data.centersActionData;
-      this.frequencyOptions = this.calendarTemplate.frequencyOptions;
-      this.repeatsOnDays = this.calendarTemplate.repeatsOnDayOptions;
     });
     this.centerId = this.route.parent.snapshot.params['centerId'];
   }
 
-  ngOnInit() {
-    this.maxDate = this.settingsService.businessDate;
-    this.createCenterMeetingForm();
-    this.buildDependencies();
-  }
-
   /**
-   * Creates the Center Meeting form.
-   */
-  createCenterMeetingForm() {
-    this.centerMeetingForm = this.formBuilder.group({
-      startDate: [
-        '',
-        Validators.required
-      ],
-      repeating: [false]
-    });
-  }
-
-  /**
-   * Subscribes to value changes of controls.
-   */
-  buildDependencies() {
-    this.centerMeetingForm.get('repeating').valueChanges.subscribe((value: boolean) => {
-      if (value) {
-        this.centerMeetingForm.addControl('frequency', new UntypedFormControl());
-        this.centerMeetingForm.addControl('interval', new UntypedFormControl());
-        this.centerMeetingForm.get('frequency').valueChanges.subscribe((frequency: any) => {
-          this.centerMeetingForm.removeControl('repeatsOnDay');
-          switch (frequency) {
-            case 1: // Daily
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3'
-              ];
-              break;
-            case 2: // Weekly
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3'
-              ];
-              this.centerMeetingForm.addControl('repeatsOnDay', new UntypedFormControl('', Validators.required));
-              break;
-            case 3: // Monthly
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5',
-                '6',
-                '7',
-                '8',
-                '9',
-                '10',
-                '11'
-              ];
-              break;
-            case 4: // Yearly
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5'
-              ];
-              break;
-          }
-        });
-        this.centerMeetingForm.patchValue({
-          frequency: 1,
-          interval: '1'
-        });
-      } else {
-        this.centerMeetingForm.removeControl('frequency');
-        this.centerMeetingForm.removeControl('interval');
-      }
-    });
-  }
-
-  /**
-   * Submits the form and attatches the meeting.
+   * Submits the form and attaches the meeting.
    */
   submit() {
-    const centerMeetingFormData = this.centerMeetingForm.value;
-    const locale = this.settingsService.language.code;
-    const dateFormat = this.settingsService.dateFormat;
-    const title = `centers_${this.centerId}_CollectionMeeting`;
-    const typeId = '1';
-    const prevStartDate: Date = this.centerMeetingForm.value.startDate;
-    if (centerMeetingFormData.startDate instanceof Date) {
-      centerMeetingFormData.startDate = this.dateUtils.formatDate(prevStartDate, dateFormat);
-    }
     const data = {
-      ...centerMeetingFormData,
-      title,
-      typeId,
-      dateFormat,
-      locale
+      ...this.schedule().scheduleData,
+      title: `centers_${this.centerId}_CollectionMeeting`,
+      typeId: '1'
     };
     this.centersService.createCenterMeeting(this.centerId, data).subscribe((response: any) => {
       this.pendingApproval.handle(response);

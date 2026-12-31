@@ -26,6 +26,13 @@ export class Datatables {
   private settingsService = inject(SettingsService);
   private translateService = inject(TranslateService, { optional: true });
 
+  /**
+   * Locale sent with data table values. Fineract reads data table values as text and parses numbers with the locale
+   * of the request, so 10.5 sent with de is stored as 105. The dates sent with it use yyyy-MM-dd or yyyy-MM-dd HH:mm,
+   * without month names.
+   */
+  public static readonly LOCALE = 'en';
+
   systemFields: string[] = [
     'id',
     'created_at',

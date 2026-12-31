@@ -33,29 +33,33 @@ class DeferredLoader implements TranslateLoader {
   }
 }
 
-const ENGLISH = { languages: { 'en-US': 'English', 'fr-FR': 'French' } };
-const FRENCH = { languages: { 'en-US': 'Anglais', 'fr-FR': 'Français' } };
+const ENGLISH = { languages: { 'en-US': 'English', 'fr-FR': 'French', 'es-CL': 'Spanish (Chile)' } };
+const FRENCH = { languages: { 'en-US': 'Anglais', 'fr-FR': 'Français', 'es-CL': 'Espagnol (Chili)' } };
+const SPANISH_CHILE = { languages: { 'en-US': 'Inglés', 'fr-FR': 'Francés', 'es-CL': 'Español (Chile)' } };
 
 describe('LanguageSelectorComponent', () => {
   let loader: DeferredLoader;
   let translateService: TranslateService;
+  let settingsService: { setLanguage: jest.Mock };
 
   beforeEach(async () => {
     TestBed.resetTestingModule();
     loader = new DeferredLoader();
+    settingsService = { setLanguage: jest.fn() };
     await TestBed.configureTestingModule({
       imports: [
         LanguageSelectorComponent,
         NoopAnimationsModule,
         TranslateModule.forRoot({ loader: { provide: TranslateLoader, useValue: loader } })
       ],
-      providers: [{ provide: SettingsService, useValue: { setLanguage: jest.fn() } }]
+      providers: [{ provide: SettingsService, useValue: settingsService }]
     }).compileComponents();
 
     translateService = TestBed.inject(TranslateService);
     translateService.addLangs([
       'en-US',
-      'fr-FR'
+      'fr-FR',
+      'es-CL'
     ]);
   });
 
@@ -90,5 +94,21 @@ describe('LanguageSelectorComponent', () => {
     fixture.detectChanges();
 
     expect(displayedLanguage(fixture)).toBe('Français');
+    expect(settingsService.setLanguage).toHaveBeenCalledWith({ name: 'fr-FR', code: 'fr' });
+  });
+
+  it('preserves the full locale code alongside the short API code when selecting es-CL', () => {
+    translateService.use('en-US');
+    loader.release('en-US', ENGLISH);
+    const fixture = TestBed.createComponent(LanguageSelectorComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.languageSelector.setValue('es-CL');
+    fixture.componentInstance.setLanguage();
+    loader.release('es-CL', SPANISH_CHILE);
+    fixture.detectChanges();
+
+    expect(displayedLanguage(fixture)).toBe('Español (Chile)');
+    expect(settingsService.setLanguage).toHaveBeenCalledWith({ name: 'es-CL', code: 'es' });
   });
 });

@@ -13,6 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -23,7 +24,7 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 
 /** Custom Models */
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { loanChargeAmountField } from '../loan-charge-amount-field';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
@@ -31,7 +32,10 @@ import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
+import { ChargeAmortizationDetailsComponent } from 'app/products/charges/charge-amortization-details/charge-amortization-details.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { REFUND_LOAN_CHARGE_PERMISSION } from 'app/loans/models/loan-charge-refund.model';
+import { chargeRefundOptions, loanAllowsChargeRefund } from '../loan-account-actions/refund-loan-charge/charge-refund';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
 
 /**
@@ -45,6 +49,7 @@ import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component'
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     NgClass,
+    ChargeAmortizationDetailsComponent,
     DateFormatPipe,
     FormatNumberPipe
   ],
@@ -56,6 +61,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private translateService = inject(TranslateService);
+  private pendingApprovalService = inject(PendingApprovalService);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
 
@@ -65,6 +71,9 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   loansAccountData: any;
   allowPayCharge = true;
   allowWaive = true;
+  /** Whether part of what was paid on the charge can still be refunded. */
+  allowRefund = false;
+  readonly refundPermission = REFUND_LOAN_CHARGE_PERMISSION;
 
   /**
    * Retrieves the Charge data from `resolve`.
@@ -85,6 +94,11 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
         // Working Capital loans do not support the waive charge command.
         this.allowWaive = !this.chargeData.chargeTimeType.waived && !this.loanProductService.isWorkingCapital;
         this.loansAccountData = data.loanDetailsData;
+        // Working Capital loans have no charge refund command.
+        this.allowRefund =
+          !this.loanProductService.isWorkingCapital &&
+          loanAllowsChargeRefund(this.loansAccountData) &&
+          chargeRefundOptions(this.chargeData, this.loansAccountData).refundable > 0;
       });
   }
 
@@ -125,9 +139,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             dataObject,
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -155,9 +167,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             {},
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -167,13 +177,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
    */
   editCharge() {
     const formfields: FormfieldBase[] = [
-      new InputBase({
-        controlName: 'amount',
-        label: 'Amount',
-        value: this.chargeData.amount || this.chargeData.amountOrPercentage,
-        type: 'number',
-        required: true
-      }),
+      loanChargeAmountField(this.chargeData, this.translateService),
       new DatepickerBase({
         controlName: 'dueDate',
         label: 'Due Date',
@@ -208,9 +212,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             dataObject,
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -230,11 +232,16 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             this.loansAccountData.id,
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
+  }
+
+  /** Shows the changed charge, unless a checker has to approve the change first. */
+  private finishRequest(result: unknown): void {
+    if (!this.pendingApprovalService.handle(result)) {
+      this.reload();
+    }
   }
 
   loanChargeColor(): string {
@@ -242,7 +249,15 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   }
 
   adjustmentCharge(): void {
-    this.router.navigate(['adjustment'], {
+    this.openChargeForm('adjustment');
+  }
+
+  refundCharge(): void {
+    this.openChargeForm('refund');
+  }
+
+  private openChargeForm(path: 'adjustment' | 'refund'): void {
+    this.router.navigate([path], {
       queryParams: {
         productType: this.loanProductService.productType.value
       },

@@ -13,7 +13,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -36,17 +36,10 @@ describe('Cashier TransactionsComponent', () => {
     sumOutwardCash: 0,
     sumCashSettlement: 300,
     cashierTransactions: {
+      totalFilteredRecords: 2,
       pageItems: [
-        { txnDate: [
-            2026,
-            12,
-            1
-          ], txnType: { value: 'Allocate Cash' }, txnAmount: 1000 },
-        { txnDate: [
-            2026,
-            12,
-            2
-          ], txnType: { value: 'Settle Cash' }, txnAmount: 300 }
+        { txnDate: '2026-12-01', txnType: { value: 'Allocate Cash' }, txnAmount: 1000 },
+        { txnDate: '2026-12-02', txnType: { value: 'Settle Cash' }, txnAmount: 300 }
       ]
     }
   };
@@ -102,7 +95,7 @@ describe('Cashier TransactionsComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(organizationService.getCashierSummaryAndTransactions).toHaveBeenCalledWith('2', '5', 'USD');
+    expect(organizationService.getCashierSummaryAndTransactions).toHaveBeenCalledWith('2', '5', 'USD', 0, 100);
     const page: HTMLElement = fixture.nativeElement;
     expect(page.textContent).toContain('Synthetic Cashier');
     const rows = Array.from(page.querySelectorAll('tr.mat-mdc-row')).map((row) => row.textContent);
@@ -112,16 +105,112 @@ describe('Cashier TransactionsComponent', () => {
     expect(page.querySelector('mat-paginator').textContent).toContain('1 – 2 of 2');
   });
 
-  it('sorts the rows by date when the Date header is clicked', async () => {
+  const allocation = (txnDate: string, txnAmount: number) => ({
+    txnDate,
+    txnType: { value: 'Allocate Cash' },
+    txnAmount
+  });
+  const answer = (pageItems: any[], totalFilteredRecords: number) =>
+    of({ ...cashierSummary, cashierTransactions: { totalFilteredRecords, pageItems } });
+  // Fineract develop returns at most 100 transactions per request.
+  const fullPage = Array.from({ length: 100 }, (_, index) => allocation('2026-12-01', index + 1));
+  const lastPage = [
+    allocation('2026-12-02', 101),
+    allocation('2026-12-03', 102)
+  ];
+
+  async function chooseCurrency(currencyCode: string) {
+    fixture.componentInstance.currencySelector.setValue(currencyCode);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('loads every page of transactions, so the newest ones are not left out', async () => {
+    organizationService.getCashierSummaryAndTransactions
+      .mockReturnValueOnce(answer(fullPage, 102))
+      .mockReturnValueOnce(answer(lastPage, 102));
+
+    await chooseCurrency('USD');
+
+    expect(organizationService.getCashierSummaryAndTransactions).toHaveBeenNthCalledWith(1, '2', '5', 'USD', 0, 100);
+    expect(organizationService.getCashierSummaryAndTransactions).toHaveBeenNthCalledWith(2, '2', '5', 'USD', 100, 100);
+    expect(fixture.componentInstance.dataSource.data).toHaveLength(102);
+    expect(fixture.nativeElement.querySelector('mat-paginator').textContent).toContain('of 102');
+  });
+
+  it('keeps loading after a full page, because on MySQL the total is the size of the page', async () => {
+    organizationService.getCashierSummaryAndTransactions
+      .mockReturnValueOnce(answer(fullPage, 100))
+      .mockReturnValueOnce(answer(lastPage, 2));
+
+    await chooseCurrency('USD');
+
+    expect(organizationService.getCashierSummaryAndTransactions).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.dataSource.data).toHaveLength(102);
+  });
+
+  it('drops the pages of a currency that is no longer chosen', async () => {
+    const usd$ = new Subject<any>();
+    organizationService.getCashierSummaryAndTransactions.mockReturnValueOnce(usd$).mockReturnValueOnce(
+      of({
+        ...cashierSummary,
+        netCash: 50,
+        cashierTransactions: { totalFilteredRecords: 1, pageItems: [allocation('2026-12-05', 50)] }
+      })
+    );
+
+    fixture.componentInstance.currencySelector.setValue('USD');
+    await chooseCurrency('EUR');
+    usd$.next({ ...cashierSummary, cashierTransactions: { totalFilteredRecords: 2, pageItems: lastPage } });
+    fixture.detectChanges();
+
+    expect(organizationService.getCashierSummaryAndTransactions).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.cashierData.netCash).toBe(50);
+    expect(fixture.componentInstance.dataSource.data).toHaveLength(1);
+  });
+
+  it('does not show the previous currency when the next one fails to load', async () => {
+    organizationService.getCashierSummaryAndTransactions
+      .mockReturnValueOnce(answer(lastPage, 2))
+      .mockReturnValueOnce(throwError(() => new Error('500')));
+
+    await chooseCurrency('USD');
+    expect(fixture.componentInstance.dataSource.data).toHaveLength(2);
+    await chooseCurrency('EUR');
+
+    expect(fixture.componentInstance.cashierData).toBeNull();
+    expect(fixture.componentInstance.dataSource.data).toEqual([]);
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+  });
+
+  it.each([
+    { format: 'the text dates Fineract sends', first: '2026-12-01', second: '2026-12-02' },
+    { format: 'the [year, month, day] arrays of Fineract 1.10 and older', first: [
+        2026,
+        12,
+        1
+      ], second: [
+        2026,
+        12,
+        2
+      ] }
+  ])('sorts the rows by date with $format when the Date header is clicked', async ({ first, second }) => {
     const [
-      first,
-      second
+      allocate,
+      settle
     ] = cashierSummary.cashierTransactions.pageItems;
     fixture.componentInstance.currencySelector.setValue('USD');
-    summary$.next({ ...cashierSummary, cashierTransactions: { pageItems: [
-          second,
-          first
-        ] } });
+    summary$.next({
+      ...cashierSummary,
+      cashierTransactions: {
+        totalFilteredRecords: 2,
+        pageItems: [
+          { ...settle, txnDate: second },
+          { ...allocate, txnDate: first }
+        ]
+      }
+    });
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();

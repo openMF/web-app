@@ -12,6 +12,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { of, throwError, BehaviorSubject } from 'rxjs';
 import { ViewCollateralComponent } from './view-collateral.component';
 import { ProductsService } from 'app/products/products.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { provideNativeDateAdapter } from '@angular/material/core';
@@ -932,5 +933,41 @@ describe('ViewCollateralComponent - Integration Tests', () => {
 
       expect(mockDialog.open).toHaveBeenCalledTimes(3);
     });
+  });
+});
+
+describe('ViewCollateralComponent with maker-checker', () => {
+  let navigate: jest.Mock;
+  let handle: jest.Mock;
+
+  function confirmDelete(response: any) {
+    navigate = jest.fn();
+    handle = jest.fn((body: any) => body.rollbackTransaction === true);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: { data: of({ collateral: { id: 5 } }) } },
+        { provide: Router, useValue: { navigate } },
+        { provide: ProductsService, useValue: { deleteCollateral: () => of(response) } },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of({ delete: true }) }) } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: PendingApprovalService, useValue: { handle } }
+      ]
+    });
+    TestBed.runInInjectionContext(() => new ViewCollateralComponent()).deleteCollateral();
+  }
+
+  it('leaves the page after the collateral is deleted', () => {
+    confirmDelete({ resourceId: 5 });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][0]).toEqual(['/products/collaterals']);
+  });
+
+  it('stays on the collateral when the delete waits for approval', () => {
+    const held = { commandId: 9, rollbackTransaction: true };
+    confirmDelete(held);
+
+    expect(handle).toHaveBeenCalledWith(held);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

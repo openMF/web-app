@@ -57,6 +57,8 @@ export class InvestmentFundingContextComponent {
   readonly currencyCode = input<string | null>(null);
   /** Compact variant for the results step: assessment only, no account details. */
   readonly compact = input(false);
+  /** Contracting shows the full number of the account that will be debited. */
+  readonly showAccountNumber = input(false);
   readonly retry = output<void>();
   readonly headingId = 'investment-funding-context-' + nextFundingId++;
   readonly balance = computed(() => fundingBalance(this.state()));

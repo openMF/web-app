@@ -28,6 +28,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { SystemService } from 'app/system/system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Datatables } from 'app/core/utils/datatables';
 
 /** Custom Components */
@@ -70,6 +71,7 @@ export class ViewDataTableComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
   public datatables = inject(Datatables);
 
   /** Data Table Data */
@@ -145,8 +147,10 @@ export class ViewDataTableComponent implements OnInit {
       }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.systemService.deleteDataTable(this.dataTableData.registeredTableName).subscribe(() => {
+      if (response?.delete) {
+        this.systemService.deleteDataTable(this.dataTableData.registeredTableName).subscribe((deleteResponse: any) => {
+          // With maker-checker on, the data table is still there, so say the request went for approval.
+          this.pendingApproval.handle(deleteResponse);
           this.router.navigate(['/system/data-tables'], { relativeTo: this.route });
         });
       }

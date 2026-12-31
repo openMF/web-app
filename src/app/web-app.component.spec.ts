@@ -192,6 +192,47 @@ describe('WebAppComponent', () => {
     jest.useRealTimers();
   });
 
+  describe('alert duration', () => {
+    let container: HTMLElement;
+    let dismiss: jest.Mock;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      container = document.createElement('div');
+      container.className = 'mat-mdc-snack-bar-container';
+      document.body.appendChild(container);
+      dismiss = jest.fn();
+      mockSnackBar.open.mockReturnValue({ afterOpened: () => of(undefined), onAction: () => of(), dismiss });
+    });
+
+    afterEach(() => {
+      container.remove();
+      jest.useRealTimers();
+    });
+
+    it('closes a plain alert after 2 seconds', () => {
+      mockAlertService.alertEvent.next({ type: 'Test', message: 'Saved' });
+
+      jest.advanceTimersByTime(1999);
+      expect(dismiss).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(1);
+      expect(dismiss).toHaveBeenCalled();
+    });
+
+    it('keeps an alert with an action open for 10 seconds', () => {
+      mockAlertService.alertEvent.next({
+        type: 'Pending Approval',
+        message: 'Sent for approval',
+        action: { label: 'View My Requests', commands: ['/system/audit-trails'] }
+      });
+
+      jest.advanceTimersByTime(9999);
+      expect(dismiss).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(1);
+      expect(dismiss).toHaveBeenCalled();
+    });
+  });
+
   describe('idle timeout warning', () => {
     let beforeClosed$: Subject<string | undefined>;
     let close: jest.Mock;

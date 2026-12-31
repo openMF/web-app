@@ -29,6 +29,7 @@ import {
 
 /** Custom Services */
 import { SystemService } from 'app/system/system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { ReportParameterDialogComponent } from '../report-parameter-dialog/report-parameter-dialog.component';
@@ -74,6 +75,7 @@ export class EditReportComponent implements OnInit {
   private router = inject(Router);
   private systemService = inject(SystemService);
   private dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Report Data. */
   reportData: any;
@@ -203,7 +205,7 @@ export class EditReportComponent implements OnInit {
       data: this.dataForDialog
     });
     addReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== '') {
+      if (response) {
         this.reportParametersData.push({
           id: '',
           parameterName: this.reportTemplateData.allowedParameters.find(
@@ -212,7 +214,7 @@ export class EditReportComponent implements OnInit {
           parameterId: response.parameterName,
           reportParameterName: response.reportParameterName ? response.reportParameterName : undefined
         });
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
         this.isReportParametersChanged = true;
       }
     });
@@ -229,7 +231,7 @@ export class EditReportComponent implements OnInit {
       data: this.dataForDialog
     });
     editReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== '') {
+      if (response) {
         this.reportParametersData[this.reportParametersData.indexOf(reportParameter)] = {
           id: reportParameter.id,
           parameterName: this.reportTemplateData.allowedParameters.find(
@@ -238,7 +240,7 @@ export class EditReportComponent implements OnInit {
           parameterId: response.parameterName,
           reportParameterName: response.reportParameterName
         };
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
         this.isReportParametersChanged = true;
       }
     });
@@ -253,9 +255,9 @@ export class EditReportComponent implements OnInit {
       data: { deleteContext: `report parameter ${reportParameter.parameterName}` }
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.reportParametersData.splice(this.reportParametersData.indexOf(reportParameter), 1);
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
         this.isReportParametersChanged = true;
       }
     });
@@ -297,7 +299,9 @@ export class EditReportComponent implements OnInit {
         return reportParameter;
       });
     }
-    this.systemService.updateReport(this.reportData.id, this.reportForm.value).subscribe(() => {
+    this.systemService.updateReport(this.reportData.id, this.reportForm.value).subscribe((response: any) => {
+      // With maker-checker on, nothing is saved yet, so say the request went for approval.
+      this.pendingApproval.handle(response);
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }

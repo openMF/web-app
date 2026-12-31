@@ -41,14 +41,14 @@ const context = {
         {
           denominationId: 'mxn-500',
           currencyCode: 'MXN',
-          denominationValue: '500.00',
+          denominationValue: '500.000000',
           denominationType: 'BANKNOTE',
           availableQuantity: 4
         },
         {
           denominationId: 'mxn-10',
           currencyCode: 'MXN',
-          denominationValue: '10.00',
+          denominationValue: '10.000000',
           denominationType: 'COIN',
           availableQuantity: 20
         }
@@ -106,6 +106,15 @@ const sourceFailure = (code: 'source.forbidden' | 'source.assignment') => ({
     errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.cash.transfer.' + code }]
   }
 });
+/** Fineract answers a broken business rule with 403 as well; the reason is only in the entry. */
+const refusal = (code: string) => ({
+  status: 403,
+  json: {
+    httpStatusCode: '403',
+    userMessageGlobalisationCode: 'validation.msg.domain.rule.violation',
+    errors: [{ userMessageGlobalisationCode: code }]
+  }
+});
 const admin = ['ALL_FUNCTIONS'];
 const teller = [
   'READ_BASE_TELLER_CASH_TRANSFER',
@@ -117,6 +126,8 @@ const teller = [
 
 let contexts: object[];
 let posts: { path: string; body: Record<string, unknown> }[];
+/** Answers for the transfer request itself, in order; `lost` drops the connection. Completes once they run out. */
+let answers: ('lost' | ReturnType<typeof refusal>)[];
 
 /** Opens the screen; each context request consumes the next synthetic response and the last one is repeated. */
 async function open(page: Page, permissions: string[], ...responses: object[]) {
@@ -145,6 +156,7 @@ async function open(page: Page, permissions: string[], ...responses: object[]) {
 
 test.beforeEach(async ({ page }) => {
   posts = [];
+  answers = [];
   await page.route('**/fineract-provider/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -153,6 +165,9 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill('status' in next ? (next as ReturnType<typeof sourceFailure>) : { json: next });
     } else if (request.method() === 'POST' && path.includes('/cash-transfers')) {
       posts.push({ path, body: request.postDataJSON() });
+      const answer = path.endsWith('/preview') ? undefined : answers.shift();
+      if (answer === 'lost') return route.abort('connectionreset');
+      if (answer) return route.fulfill(answer);
       await route.fulfill({ json: path.endsWith('/preview') ? preview : completed });
     } else if (path.endsWith('/cash-transfers/9/receipt')) {
       await route.fulfill({ json: completed });
@@ -246,7 +261,9 @@ test('C: Refresh recovers after configuration and the normal transfer completes'
   await page.screenshot({ path: testInfo.outputPath('c-recovered.png'), fullPage: true });
   await next.click();
   await page.locator('[data-denomination="mxn-500"]').fill('2');
-  await expect(page.getByText('Total Cash: MXN 1000.00')).toBeVisible();
+  await expect(page.getByRole('cell', { name: '500.00', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Quantity to Transfer · MXN 10.00')).toBeVisible();
+  await expect(page.getByText('Total Cash: MXN 1,000.00')).toBeVisible();
   await page.getByRole('button', { name: 'Continue to Confirmation' }).click();
   await expect(page.getByRole('heading', { name: 'General Transaction' })).toBeVisible();
   expect(posts.map((post) => post.path.split('/').pop())).toEqual(['preview']);
@@ -272,5 +289,75 @@ test('D: users without transfer creation cannot start a transfer once the drawer
   await page.locator('mat-select[formcontrolname="destinationCashierId"]').click();
   await page.getByRole('option', { name: /Synthetic Destination/ }).click();
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await expect(page.getByText('requires the permission CREATE_BASE_TELLER_CASH_TRANSFER')).toBeVisible();
   expect(posts).toEqual([]);
+});
+
+/** Selects the destination and two 500 notes, and stops at the confirmation. */
+async function confirmation(page: Page) {
+  await page.locator('mat-select[formcontrolname="destinationCashierId"]').click();
+  await page.getByRole('option', { name: /Synthetic Destination/ }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.locator('[data-denomination="mxn-500"]').fill('2');
+  await page.getByRole('button', { name: 'Continue to Confirmation' }).click();
+  await expect(page.getByRole('heading', { name: 'General Transaction' })).toBeVisible();
+}
+const transfers = () => posts.filter((post) => !post.path.endsWith('/preview')).map((post) => post.body.idempotencyKey);
+
+test('E: a business refusal is explained, moves nothing and keeps the selection', async ({ page }, testInfo) => {
+  await open(page, admin, context, {
+    ...context,
+    currencies: [
+      {
+        ...context.currencies[0],
+        denominations: [
+          { ...context.currencies[0].denominations[0], availableQuantity: 1 },
+          context.currencies[0].denominations[1]
+        ]
+      }
+    ]
+  });
+  await confirmation(page);
+  answers = [refusal('cashier.insufficient.amount.exception')];
+  await page.getByRole('button', { name: 'Confirm Transfer' }).click();
+  const alert = page.locator('.error-panel');
+  await expect(alert).toContainText('Your cash balance in the system is lower than this amount');
+  await expect(alert).toContainText('No cash was moved.');
+  await expect(alert).toContainText('MXN 500.00 · Quantity to Transfer: 2 · Available: 1');
+  await expect(page.getByText('You do not have permission')).toHaveCount(0);
+  await expect(page.locator('[data-denomination="mxn-500"]')).toHaveValue('2');
+  await expect(page.locator('mat-select[formcontrolname="destinationCashierId"]')).toContainText(
+    'Synthetic Destination'
+  );
+  await expect(page.getByRole('button', { name: 'Continue to Confirmation' })).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('e-refused.png'), fullPage: true });
+  await page.locator('[data-denomination="mxn-500"]').fill('1');
+  await expect(alert).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Continue to Confirmation' })).toBeEnabled();
+  expect(transfers()).toHaveLength(1);
+});
+
+test('F: a lost answer is retried with the same request, even after a refusal and a page reload', async ({
+  page
+}, testInfo) => {
+  await open(page, admin, context);
+  await confirmation(page);
+  answers = [
+    'lost',
+    refusal('error.msg.not.authorized')
+  ];
+  await page.getByRole('button', { name: 'Confirm Transfer' }).click();
+  await expect(page.getByText('The transfer result could not be confirmed.')).toBeVisible();
+  await expect(page.getByText('No cash was moved.')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByText('You do not have permission to perform this action.')).toBeVisible();
+  await expect(page.getByText('No cash was moved.')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Discard and start over' })).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('f-review.png'), fullPage: true });
+  await page.reload();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByRole('heading', { name: 'Transfer Completed Successfully' })).toBeVisible();
+  expect(transfers()).toHaveLength(3);
+  expect(new Set(transfers()).size).toBe(1);
 });

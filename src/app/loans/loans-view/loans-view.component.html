@@ -413,6 +413,20 @@
             {{ 'labels.inputs.Repayment Schedule' | translate }}
           </a>
         }
+        @if (loanProductService.isLoanProduct && loanDetailsData.timeline?.actualDisbursementDate) {
+          <a
+            mat-tab-link
+            [routerLink]="['./balance-on-date']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #balanceOnDate="routerLinkActive"
+            [active]="balanceOnDate.isActive"
+          >
+            {{ 'labels.heading.Balance on Date' | translate }}
+          </a>
+        }
         @if (loanProductService.isWorkingCapital) {
           <a
             mat-tab-link
@@ -576,6 +590,20 @@
             [active]="guarantors.isActive"
           >
             {{ 'labels.heading.Guarantors' | translate }}
+          </a>
+        }
+        @if (loanProductService.isLoanProduct && loanDetailsData.timeline?.actualDisbursementDate) {
+          <a
+            mat-tab-link
+            [routerLink]="['./post-dated-checks']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #postDatedChecks="routerLinkActive"
+            [active]="postDatedChecks.isActive"
+          >
+            {{ 'labels.heading.Post-Dated Checks' | translate }}
           </a>
         }
         @if (loanProductService.isLoanProduct && loanDetailsData.multiDisburseLoan) {

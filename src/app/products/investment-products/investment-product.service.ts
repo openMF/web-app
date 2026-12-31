@@ -8,7 +8,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams, HttpContext } from '@angular/common/http';
-import { Observable, catchError, from, map, mergeMap, of, switchMap, toArray } from 'rxjs';
+import { catchError, from, map, mergeMap, Observable, of, switchMap, throwError, toArray } from 'rxjs';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { ProductsService } from '../products.service';
 import { InvestmentAccessService } from './investment-access.service';
@@ -185,11 +185,33 @@ export class InvestmentProductService {
         )
           return of(entry);
         return this.getCurrentRate(native.id).pipe(
-          map((rate): CatalogEntry => ({ ...entry, rateStatus: rate?.status ?? 'NO_APPLICABLE_RATE' })),
+          // The policy of this product was just read, so "not found" means that no rate applies today.
+          catchError((error) => (error.status === 404 ? of(null) : throwError(() => error))),
+          switchMap((rate): Observable<CatalogEntry> =>
+            rate?.status === 'APPROVED_EFFECTIVE'
+              ? of({ ...entry, rateStatus: rate.status })
+              : this.scheduledFrom(native.id).pipe(
+                  map((rateScheduledFrom) => ({
+                    ...entry,
+                    rateStatus: rate?.status ?? 'NO_APPLICABLE_RATE',
+                    rateScheduledFrom
+                  }))
+                )
+          ),
           catchError((error) => of({ ...entry, rateError: investmentError(error) }))
         );
       }),
       catchError((error) => of({ native, error: investmentError(error) }))
+    );
+  }
+  /** Tells a rate that starts later from no rate at all; not knowing the date never hides the missing rate. */
+  private scheduledFrom(id: number): Observable<string | null> {
+    return this.getRateSchedule(id).pipe(
+      map((versions) => {
+        const dates = (versions ?? []).map((version) => version.effectiveDate).filter((date) => !!date);
+        return dates.sort()[0] ?? null;
+      }),
+      catchError((): Observable<string | null> => of(null))
     );
   }
 }

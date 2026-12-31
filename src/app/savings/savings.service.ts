@@ -9,12 +9,15 @@
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
-import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { BYPASS_HTTP_CACHE, READ_ONLY_REQUEST } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable, map, switchMap } from 'rxjs';
 
-import { AcquisitionBoard } from './models/acquisition-board.model';
+import { AcquisitionBoard, AcquisitionFileIndex } from './models/acquisition-board.model';
+import { OnHoldFundsPage } from './models/on-hold-fund.model';
+import { SavingsTransactionsPage, SavingsTransactionsSearch } from './models/savings-transactions-search.model';
 
 export interface SinpeSubscriptionPayload {
   clientId: string | number;
@@ -79,12 +82,125 @@ export class SavingsService {
   }
 
   /**
+   * Returns the account with its charges, but without its transactions: that list grows with every
+   * transaction, so read it one page at a time with `searchSavingsTransactions`.
    * @param accountId Savings Account Id of account to get data for.
    * @returns {Observable<any>} Savings data.
    */
   getSavingsAccountData(accountId: string): Observable<any> {
-    const httpParams = new HttpParams().set('associations', 'all');
+    const httpParams = new HttpParams().set('associations', 'charges');
     return this.http.get(`/savingsaccounts/${accountId}`, { params: httpParams });
+  }
+
+  /**
+   * Returns one page of the transactions that match the filters.
+   * @param {string | number} accountId Savings account id.
+   * @param {SavingsTransactionsSearch} search Page, sort order and filters.
+   * @returns {Observable<SavingsTransactionsPage>}
+   */
+  searchSavingsTransactions(
+    accountId: string | number,
+    search: SavingsTransactionsSearch
+  ): Observable<SavingsTransactionsPage> {
+    // Fineract reads offset as a page number here, not as a number of rows to skip.
+    let params = new HttpParams()
+      .set('offset', search.pageIndex)
+      .set('limit', search.pageSize)
+      .set('locale', 'en')
+      .set('dateFormat', 'yyyy-MM-dd');
+    if (search.sortOrder === 'asc') {
+      // The default order is newest first. Transactions of the same day need the id to keep a fixed order.
+      params = params.set('orderBy', 'transactionDate,id').set('sortOrder', 'ASC');
+    }
+    if (search.fromDate) {
+      params = params.set('fromDate', search.fromDate);
+    }
+    if (search.toDate) {
+      params = params.set('toDate', search.toDate);
+    }
+    if (search.fromAmount != null) {
+      params = params.set('fromAmount', search.fromAmount);
+    }
+    if (search.toAmount != null) {
+      params = params.set('toAmount', search.toAmount);
+    }
+    if (search.types?.length) {
+      params = params.set('types', search.types.join(','));
+    }
+    if (search.entryType) {
+      params = params.set(search.entryType, true);
+    }
+    return this.http.get<SavingsTransactionsPage>(`/savingsaccounts/${accountId}/transactions/search`, { params });
+  }
+
+  /**
+   * Returns one page of the holds and releases of savings that guarantee loans, newest first.
+   * The page that asks for them shows its own error, so no alert is shown.
+   * @param {string | number} accountId Savings account id.
+   * @param {number} pageIndex Zero-based page number.
+   * @param {number} pageSize Rows per page.
+   * @returns {Observable<OnHoldFundsPage>}
+   */
+  getOnHoldFunds(accountId: string | number, pageIndex: number, pageSize: number): Observable<OnHoldFundsPage> {
+    // Without an order the rows come back in any order, so a page could repeat or miss some.
+    const params = new HttpParams()
+      .set('offset', pageIndex * pageSize)
+      .set('limit', pageSize)
+      .set('orderBy', 'tr.id')
+      .set('sortOrder', 'DESC');
+    return this.http.get<OnHoldFundsPage>(`/savingsaccounts/${accountId}/onholdtransactions`, {
+      params,
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
+  }
+
+  /**
+   * Returns the external ids of some transactions, by transaction id. The transactions search leaves them out.
+   * No alert is shown when the request fails, since the list can be used without them.
+   * @param {string | number} accountId Savings account id.
+   * @param {number[]} transactionIds Transactions to look up.
+   * @returns {Observable<Map<number, string>>}
+   */
+  getSavingsTransactionExternalIds(
+    accountId: string | number,
+    transactionIds: number[]
+  ): Observable<Map<number, string>> {
+    const query = {
+      request: {
+        baseQuery: {
+          columnFilters: [{ column: 'id', filters: [{ operator: 'IN', values: transactionIds.map(String) }] }],
+          resultColumns: [
+            'id',
+            'external_id'
+          ]
+        }
+      },
+      page: 0,
+      size: transactionIds.length,
+      locale: 'en',
+      dateFormat: 'yyyy-MM-dd'
+    };
+    return this.http
+      .post<{
+        content: { id: number; external_id?: string }[];
+      }>(`/savingsaccounts/${accountId}/transactions/query`, query, {
+        context: new HttpContext().set(READ_ONLY_REQUEST, true).set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(
+        map(
+          (page) =>
+            new Map(
+              page.content
+                .filter((row) => row.external_id)
+                .map(
+                  (row) => [
+                      row.id,
+                      row.external_id
+                    ] as const
+                )
+            )
+        )
+      );
   }
 
   /**
@@ -95,12 +211,38 @@ export class SavingsService {
    * @returns Acquisition board returned by the savings plugin.
    */
   getAcquisitionBoard(clientId: string | number, savingsAccountId: string | number): Observable<AcquisitionBoard> {
+    return this.readAcquisition<AcquisitionBoard>(clientId, savingsAccountId, 'acquisition-board');
+  }
+
+  /**
+   * Every successful call is logged by the backend as an access to the file of the customer, so call it only when
+   * the user asks for the index.
+   *
+   * @param clientId Client id that owns the savings account.
+   * @param savingsAccountId Savings account id.
+   * @returns System, external ID and custodian of each document, never the documents.
+   */
+  getAcquisitionFileIndex(
+    clientId: string | number,
+    savingsAccountId: string | number
+  ): Observable<AcquisitionFileIndex> {
+    return this.readAcquisition<AcquisitionFileIndex>(clientId, savingsAccountId, 'acquisition-board/file-index');
+  }
+
+  /**
+   * The tab shows every failure itself, also those of its automatic refresh, so none may raise a global alert.
+   * `skipErrorHandler` leaves out only one of the two registrations of the error handler; the context silences the
+   * other. An expired session is still handled as usual.
+   */
+  private readAcquisition<T>(clientId: string | number, savingsAccountId: string | number, resource: string) {
     const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
     const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
-    return http.get<AcquisitionBoard>(
-      `/v2/onboarding/cases/${clientId}/accounts/${savingsAccountId}/acquisition-board`,
-      { context: new HttpContext().set(BYPASS_HTTP_CACHE, true) }
-    );
+    return http.get<T>(`/v2/onboarding/cases/${clientId}/accounts/${savingsAccountId}/${resource}`, {
+      context: new HttpContext()
+        .set(BYPASS_HTTP_CACHE, true)
+        .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+        .set(HANDLE_SESSION_EXPIRY, true)
+    });
   }
 
   /**
@@ -404,15 +546,6 @@ export class SavingsService {
    */
   deleteSavingsAccountCharge(accountId: string, chargeId: any): Observable<any> {
     return this.http.delete(`/savingsaccounts/${accountId}/charges/${chargeId}`);
-  }
-
-  /**
-   * @param savingAccountId GSIM Account Id of account to get data for.
-   * @returns {Observable<any>} Savings data.
-   */
-  getGSIMAccountData(savingAccountId: string, groupId: string): Observable<any> {
-    const httpParams = new HttpParams().set('parentGSIMAccountNo', savingAccountId);
-    return this.http.get(`/groups/${groupId}/gsimaccounts`, { params: httpParams });
   }
 
   /**

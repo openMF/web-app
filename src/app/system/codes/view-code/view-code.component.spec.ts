@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, of, Subject } from 'rxjs';
+import { AlertService } from 'app/core/alert/alert.service';
 import { SystemService } from 'app/system/system.service';
 import { ViewCodeComponent } from './view-code.component';
 
@@ -20,19 +21,27 @@ describe('ViewCodeComponent code value rows', () => {
   let component: ViewCodeComponent;
   let routeData: Subject<any>;
   let markForCheck: jest.Mock;
+  let alert: jest.Mock;
+  let navigate: jest.Mock;
+  /** Fineract's answer when maker-checker holds the request. */
+  const held = { commandId: 42, rollbackTransaction: true };
   let service: {
     createCodeValue: jest.Mock;
     updateCodeValue: jest.Mock;
     deleteCodeValue: jest.Mock;
+    deleteCode: jest.Mock;
   };
 
   beforeEach(() => {
     routeData = new Subject();
     markForCheck = jest.fn();
+    alert = jest.fn();
+    navigate = jest.fn();
     service = {
       createCodeValue: jest.fn(),
       updateCodeValue: jest.fn(() => of({})),
-      deleteCodeValue: jest.fn(() => of({}))
+      deleteCodeValue: jest.fn(() => of({})),
+      deleteCode: jest.fn(() => of({}))
     };
     TestBed.configureTestingModule({
       providers: [
@@ -49,9 +58,10 @@ describe('ViewCodeComponent code value rows', () => {
           }
         },
         { provide: SystemService, useValue: service },
-        { provide: Router, useValue: {} },
-        { provide: MatDialog, useValue: {} },
-        { provide: TranslateService, useValue: {} },
+        { provide: Router, useValue: { navigate } },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of({ delete: true }) }) } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: AlertService, useValue: { alert } },
         { provide: UntypedFormBuilder, useValue: new UntypedFormBuilder() },
         { provide: ChangeDetectorRef, useValue: { markForCheck } }
       ]
@@ -191,5 +201,71 @@ describe('ViewCodeComponent code value rows', () => {
     expect(component.isRowPending(0)).toBe(true);
     response.complete();
     expect(component.isRowPending(0)).toBe(false);
+  });
+
+  describe('when maker-checker holds the request', () => {
+    afterEach(() => {
+      expect(alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    });
+
+    it('removes a new value, which has no ID until it is approved', () => {
+      service.createCodeValue.mockReturnValue(of(held));
+      component.addCodeValueRow();
+      component.codeValues.at(1).patchValue({ name: 'New', position: 1 });
+      component.addCodeValue(1);
+      expect(component.codeValues.length).toBe(1);
+      expect(component.codeValuesData.map((value) => value.id)).toEqual([1]);
+      expect(component.codeValueRowStatus).toEqual(['disabled']);
+    });
+
+    it('removes a new value that was edited while the request was running, so it is not sent twice', () => {
+      const response = new Subject<any>();
+      service.createCodeValue.mockReturnValue(response);
+      component.addCodeValueRow();
+      component.codeValues.at(1).patchValue({ name: 'New', position: 1 });
+      component.addCodeValue(1);
+      component.codeValues.at(1).patchValue({ name: 'Newer edit' });
+      response.next(held);
+      response.complete();
+      expect(component.codeValues.length).toBe(1);
+      expect(component.codeValueRowStatus).toEqual(['disabled']);
+    });
+
+    it('shows the saved value again after an update', () => {
+      service.updateCodeValue.mockReturnValue(of({ ...held, resourceId: 7 }));
+      component.enableRow(0);
+      component.codeValues.at(0).patchValue({ name: 'Changed' });
+      component.updateCodeValue(0);
+      expect(component.codeValues.at(0).getRawValue().name).toBe('Original');
+      expect(component.codeValuesData[0].name).toBe('Original');
+      expect(component.codeValueRowStatus).toEqual(['disabled']);
+    });
+
+    it('keeps edits made while the update was pending', () => {
+      const response = new Subject<any>();
+      service.updateCodeValue.mockReturnValue(response);
+      component.enableRow(0);
+      component.codeValues.at(0).patchValue({ name: 'Submitted' });
+      component.updateCodeValue(0);
+      component.codeValues.at(0).patchValue({ name: 'Newer edit' });
+      response.next(held);
+      response.complete();
+      expect(component.codeValues.at(0).getRawValue().name).toBe('Newer edit');
+      expect(component.codeValueRowStatus).toEqual(['edit']);
+      expect(component.codeValuesData[0].name).toBe('Original');
+    });
+
+    it('keeps a value whose delete is waiting', () => {
+      service.deleteCodeValue.mockReturnValue(of(held));
+      component.deleteCodeValue(0);
+      expect(component.codeValuesData.map((value) => value.id)).toEqual([1]);
+      expect(component.codeValues.length).toBe(1);
+    });
+
+    it('stays on the code whose delete is waiting', () => {
+      service.deleteCode.mockReturnValue(of(held));
+      component.delete();
+      expect(navigate).not.toHaveBeenCalled();
+    });
   });
 });

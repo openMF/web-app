@@ -193,7 +193,7 @@ export class CreateFloatingRateComponent implements OnInit {
     floatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
         this.floatingRatePeriodsData.push({
-          fromDate: this.dateUtils.formatDate(response.fromDate, this.dateFormat),
+          fromDate: response.fromDate,
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
@@ -221,7 +221,7 @@ export class CreateFloatingRateComponent implements OnInit {
     editFloatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
         this.floatingRatePeriodsData[this.floatingRatePeriodsData.indexOf(ratePeriod)] = {
-          fromDate: this.dateUtils.formatDate(response.fromDate, this.dateFormat),
+          fromDate: response.fromDate,
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
@@ -242,11 +242,11 @@ export class CreateFloatingRateComponent implements OnInit {
         deleteContext:
           this.translateService.instant('labels.inputs.floating rate period with from date as') +
           ' ' +
-          ratePeriod.fromDate
+          this.dateUtils.formatDate(ratePeriod.fromDate, this.dateFormat)
       }
     });
     deleteFloatingRatePeriodRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.floatingRatePeriodsData.splice(this.floatingRatePeriodsData.indexOf(ratePeriod), 1);
         this.dataSource.connect().next(this.floatingRatePeriodsData);
         this.changeDetector.markForCheck();
@@ -259,7 +259,13 @@ export class CreateFloatingRateComponent implements OnInit {
    * if successful redirects to view created floating rate.
    */
   submit() {
-    this.floatingRateForm.value.ratePeriods = this.floatingRatePeriodsData;
+    // The rows keep the picked date, so the table and the period dialog read it right. Only the request gets it
+    // formatted.
+    this.floatingRateForm.value.ratePeriods = this.floatingRatePeriodsData.map((ratePeriod: any) => ({
+      ...ratePeriod,
+      fromDate: this.dateUtils.formatDate(ratePeriod.fromDate, this.dateFormat),
+      locale: this.settingsService.language.code
+    }));
     this.productsService.createFloatingRate(this.floatingRateForm.value).subscribe((response: any) => {
       if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
         return;

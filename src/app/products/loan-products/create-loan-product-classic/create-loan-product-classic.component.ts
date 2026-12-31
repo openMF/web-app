@@ -48,6 +48,7 @@ import { LoanProductPaymentStrategyStepComponent } from '../loan-product-stepper
 import { StepperButtonsComponent } from '../../../shared/steppers/stepper-buttons/stepper-buttons.component';
 import { LoanProductPreviewStepComponent } from '../loan-product-stepper/loan-product-preview-step/loan-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { chargeAmortizationFlagPayload, readChargeAmortization } from '../models/charge-amortization-flag';
 import { LoanProductBaseComponent } from '../common/loan-product-base.component';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
@@ -201,6 +202,10 @@ export class CreateLoanProductClassicComponent extends LoanProductBaseComponent 
           enableBuyDownFee: false
         };
       }
+      Object.assign(this.deferredIncomeRecognition, readChargeAmortization(this.loanProductsTemplate));
+    } else {
+      // Only progressive loans defer income, so the accounting step must stop asking for its accounts.
+      this.deferredIncomeRecognition = {};
     }
   }
 
@@ -255,7 +260,8 @@ export class CreateLoanProductClassicComponent extends LoanProductBaseComponent 
       : { enableBuyDownFee: false };
     this.setDeferredIncomeRecognition({
       capitalizedIncome: capitalizedIncome,
-      buyDownFee: buyDownFee
+      buyDownFee: buyDownFee,
+      ...readChargeAmortization(formValues)
     });
   }
 
@@ -336,6 +342,7 @@ export class CreateLoanProductClassicComponent extends LoanProductBaseComponent 
             loanProduct['merchantBuyDownFee'] = this.deferredIncomeRecognition.buyDownFee.merchantBuyDownFee;
           }
         }
+        Object.assign(loanProduct, chargeAmortizationFlagPayload(this.deferredIncomeRecognition));
       }
       return loanProduct;
     } else {

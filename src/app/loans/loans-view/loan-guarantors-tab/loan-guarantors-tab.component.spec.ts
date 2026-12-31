@@ -42,6 +42,8 @@ describe('LoanGuarantorsTabComponent', () => {
     getLoanDelinquencyDataForTemplate: jest.Mock;
     getGuarantors: jest.Mock;
     deleteGuarantor: jest.Mock;
+    getGuarantorTemplate: jest.Mock;
+    updateGuarantor: jest.Mock;
   };
   let dialogStub: { open: jest.Mock };
   let cdrStub: { markForCheck: jest.Mock };
@@ -79,7 +81,9 @@ describe('LoanGuarantorsTabComponent', () => {
     loansServiceStub = {
       getLoanDelinquencyDataForTemplate: jest.fn(() => of({})),
       getGuarantors: jest.fn(() => of(resolvedGuarantors)),
-      deleteGuarantor: jest.fn(() => of({}))
+      deleteGuarantor: jest.fn(() => of({})),
+      getGuarantorTemplate: jest.fn(() => of({ allowedClientRelationshipTypes: [] })),
+      updateGuarantor: jest.fn(() => of({}))
     };
     dialogStub = { open: jest.fn(() => ({ afterClosed: () => of(undefined) })) };
     cdrStub = { markForCheck: jest.fn() };
@@ -140,9 +144,9 @@ describe('LoanGuarantorsTabComponent', () => {
     loansServiceStub.getGuarantors.mockReturnValue(of(remainingGuarantors));
     const component = createComponent();
 
-    component.deleteGuarantor(1);
+    component.deleteGuarantor(resolvedGuarantors[0]);
 
-    expect(loansServiceStub.deleteGuarantor).toHaveBeenCalledWith(LOAN_ID, 1);
+    expect(loansServiceStub.deleteGuarantor).toHaveBeenCalledWith(LOAN_ID, resolvedGuarantors[0]);
     expect(loansServiceStub.getGuarantors).toHaveBeenCalledWith(LOAN_ID);
     expect(component.guarantors).toBe(remainingGuarantors);
     // OnPush: state arriving from an async callback must be flagged for change detection.
@@ -152,7 +156,7 @@ describe('LoanGuarantorsTabComponent', () => {
   it('asks for delete confirmation with translated copy', () => {
     const component = createComponent();
 
-    component.deleteGuarantor(7);
+    component.deleteGuarantor(guarantor(7, 'Grace', 'Hopper'));
 
     expect(dialogStub.open).toHaveBeenCalledWith(DeleteDialogComponent, {
       data: { deleteContext: 'Guarantor ID: 7' }
@@ -162,10 +166,86 @@ describe('LoanGuarantorsTabComponent', () => {
   it('does not delete when the confirmation dialog is dismissed', () => {
     const component = createComponent();
 
-    component.deleteGuarantor(1);
+    component.deleteGuarantor(resolvedGuarantors[0]);
 
     expect(loansServiceStub.deleteGuarantor).not.toHaveBeenCalled();
     expect(loansServiceStub.getGuarantors).not.toHaveBeenCalled();
     expect(component.guarantors).toBe(resolvedGuarantors);
+  });
+
+  describe('editing a guarantor', () => {
+    const edited = {
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      clientRelationshipTypeId: 1,
+      addressLine1: '12 Byron Road',
+      addressLine2: '',
+      city: '',
+      zip: '',
+      mobileNumber: '',
+      housePhoneNumber: '5550100'
+    };
+
+    /** A guarantor that has every address and phone field saved. */
+    const savedGuarantor = {
+      ...resolvedGuarantors[0],
+      addressLine1: '12 Byron Road',
+      addressLine2: 'Flat 4',
+      city: 'London',
+      zip: 'N1 9GU',
+      mobileNumber: '5550199',
+      housePhoneNumber: '5550100'
+    };
+
+    function submitEdit(result: any, guarantorData: any = savedGuarantor) {
+      dialogStub.open.mockReturnValue({ afterClosed: () => of(result) });
+      const component = createComponent();
+      component.editGuarantor(guarantorData);
+      return loansServiceStub.updateGuarantor.mock.calls[0]?.[2];
+    }
+
+    // Fineract only changes the fields that are in the request, so a cleared field has to go as an empty string.
+    it('sends the address and phone fields the user cleared as empty strings', () => {
+      const payload = submitEdit(edited);
+
+      expect(loansServiceStub.updateGuarantor).toHaveBeenCalledWith(LOAN_ID, 1, payload);
+      expect(payload).toEqual({ ...edited, guarantorTypeId: 3 });
+    });
+
+    it('still leaves out an empty name or relationship', () => {
+      const payload = submitEdit({ ...edited, firstname: '', lastname: '', clientRelationshipTypeId: '' });
+
+      expect(payload).not.toHaveProperty('firstname');
+      expect(payload).not.toHaveProperty('lastname');
+      expect(payload).not.toHaveProperty('clientRelationshipTypeId');
+      expect(payload.city).toBe('');
+    });
+
+    it('sends every address and phone field as an empty string when all are cleared', () => {
+      const cleared = { addressLine1: '', addressLine2: '', city: '', zip: '', mobileNumber: '', housePhoneNumber: '' };
+      const payload = submitEdit({ ...edited, ...cleared });
+
+      expect(payload).toEqual({ ...edited, ...cleared, guarantorTypeId: 3 });
+    });
+
+    // Sending an empty string for a field that was already empty could wipe a value someone else saved meanwhile.
+    it('leaves out an empty field that had no saved value', () => {
+      const payload = submitEdit(edited, resolvedGuarantors[0]);
+
+      expect(payload).toEqual({
+        firstname: 'Ada',
+        lastname: 'Lovelace',
+        clientRelationshipTypeId: 1,
+        addressLine1: '12 Byron Road',
+        housePhoneNumber: '5550100',
+        guarantorTypeId: 3
+      });
+    });
+
+    it('does not call the API when the dialog is dismissed', () => {
+      submitEdit(undefined);
+
+      expect(loansServiceStub.updateGuarantor).not.toHaveBeenCalled();
+    });
   });
 });

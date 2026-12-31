@@ -234,6 +234,12 @@
           >
         </div>
       }
+      @if (loanProduct.rates?.length) {
+        <div class="flex-fill layout-row">
+          <span class="flex-40">{{ 'labels.heading.Loan Rates' | translate }}:</span>
+          <mifosx-loan-rates-list class="flex-60" [rates]="loanProduct.rates"></mifosx-loan-rates-list>
+        </div>
+      }
       @if (loanProduct.isLinkedToFloatingInterestRates) {
         <div>
           <div class="flex-fill layout-row-wrap responsive-column">
@@ -416,6 +422,12 @@
       <div class="flex-fill layout-row">
         <span class="flex-40">{{ 'labels.inputs.Second repayment day of month' | translate }}:</span>
         <span class="flex-60">{{ loanProduct.secondRepaymentDayOfMonth | semiMonthlyDay }}</span>
+      </div>
+    }
+    @if (monthEndDueDateLabel(loanProduct); as strategy) {
+      <div class="flex-fill layout-row">
+        <span class="flex-40">{{ 'labels.inputs.Due date in shorter months' | translate }}:</span>
+        <span class="flex-60">{{ strategy | translateKey: 'catalogs' }}</span>
       </div>
     }
     @if (loanProduct.fixedLength) {
@@ -1164,6 +1176,16 @@
           </div>
         }
       </div>
+      @if (showChargeAmortization) {
+        <div class="flex-100 layout-row-wrap responsive-column">
+          <h3 class="mat-h3 flex-100">{{ 'labels.heading.Charge Amortization' | translate }}</h3>
+          <mat-divider [inset]="true"></mat-divider>
+          <div class="flex-100 layout-row">
+            <span class="flex-40">{{ 'labels.inputs.Enable charge amortization' | translate }}:</span>
+            <span class="flex-60">{{ loanProduct.enableChargeAmortization | yesNo }}</span>
+          </div>
+        </div>
+      }
     }
     <h3 class="mat-h3 flex-100">{{ 'labels.heading.Accounting' | translate }}</h3>
     <mat-divider [inset]="true"></mat-divider>
@@ -1198,6 +1220,15 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
+          @if (loanProductService.isLoanProduct && accountingMappings.deferredIncomeLiabilityAccount) {
+            <mifosx-gl-account-display
+              class="flex-100"
+              [accountTitle]="'Deferred income'"
+              [glAccount]="accountingMappings.deferredIncomeLiabilityAccount"
+              [withTitle]="'47%'"
+            >
+            </mifosx-gl-account-display>
+          }
         </div>
         <h4 class="mat-h4 flex-100">{{ 'labels.heading.Assets' | translate }}</h4>
         <div class="flex-100 layout-row-wrap responsive-column">
@@ -1407,7 +1438,7 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
-          @if (accountingMappings.deferredIncomeLiabilityAccount) {
+          @if (loanProductService.isWorkingCapital && accountingMappings.deferredIncomeLiabilityAccount) {
             <mifosx-gl-account-display
               class="flex-100"
               [accountTitle]="'Deferred income'"

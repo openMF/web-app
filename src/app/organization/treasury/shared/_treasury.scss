@@ -1,0 +1,223 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Building blocks shared by the treasury screens. */
+
+@mixin panel {
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-text-1);
+  box-shadow: none;
+}
+
+@mixin heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+
+  h2,
+  h3 {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--ds-text-2);
+  }
+}
+
+@mixin message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-text-1);
+  background: var(--ds-surface-alt);
+
+  > span,
+  > p {
+    flex: 1 1 240px;
+    margin: 0;
+  }
+
+  &.success {
+    color: var(--ds-paid);
+    background: var(--ds-paid-bg);
+  }
+
+  &.warning {
+    background: var(--ds-partial-bg);
+
+    > mat-icon {
+      color: var(--ds-partial);
+    }
+  }
+
+  &.error {
+    color: var(--ds-alert);
+    background: var(--ds-alert-bg);
+  }
+}
+
+/* As many equal columns as fit, one on a phone. */
+@mixin columns($min-width) {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fractional tracks keep the grid fluid. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, #{$min-width}), 1fr));
+  gap: 16px;
+}
+
+/* Name and value pairs. */
+@mixin facts {
+  @include columns(176px);
+
+  margin: 0;
+
+  div {
+    min-width: 0;
+  }
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A table that scrolls inside its panel, and becomes one card per row on a phone. */
+@mixin table($min-width) {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+    outline-offset: 2px;
+  }
+
+  table {
+    width: 100%;
+    min-width: $min-width;
+    background: transparent;
+  }
+
+  th,
+  td {
+    padding: 8px;
+    color: var(--ds-text-1);
+    border-bottom-color: var(--ds-border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  th {
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  td > a:not([mat-button], [mat-stroked-button]) {
+    @include link;
+
+    white-space: nowrap;
+  }
+
+  .number {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .secondary {
+    display: block;
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  /* Only the rows and cells belong to our templates; Material owns the parts of the table around them. */
+  @media (width <= 720px) {
+    table {
+      min-width: 0;
+      table-layout: fixed;
+    }
+
+    .mat-mdc-header-row {
+      display: none;
+    }
+
+    .mat-mdc-row {
+      display: block;
+      height: auto;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--ds-border);
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: 40% minmax(0, calc(60% - 8px));
+      gap: 0 8px;
+      padding: 4px 8px;
+      border: 0;
+      overflow-wrap: anywhere;
+
+      &::before {
+        grid-row: 1 / span 4;
+        content: attr(data-label);
+        color: var(--ds-text-2);
+        font-size: 0.8125rem;
+      }
+
+      > a,
+      > span,
+      > strong,
+      > mifosx-treasury-status,
+      > mifosx-treasury-limit-reasons,
+      > mifosx-treasury-user {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+
+    .number {
+      text-align: start;
+      white-space: normal;
+    }
+  }
+}
+
+@mixin filters {
+  @include columns(192px);
+
+  gap: 8px 16px;
+  align-items: center;
+}
+
+@mixin link {
+  color: var(--ds-blue-700);
+  font-weight: 500;
+}
+
+@mixin empty {
+  margin: 0;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--ds-text-2);
+}

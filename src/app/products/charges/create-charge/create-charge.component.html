@@ -266,6 +266,14 @@
                   </mat-select>
                 </mat-form-field>
               }
+              @if (withdrawalFeeRulesForm; as withdrawalFeeRulesForm) {
+                <mifosx-withdrawal-fee-rules-fields [form]="withdrawalFeeRulesForm">
+                </mifosx-withdrawal-fee-rules-fields>
+              }
+              @if (amortizationForm; as amortizationForm) {
+                <mifosx-charge-amortization-fields [form]="amortizationForm" [template]="chargesTemplateData">
+                </mifosx-charge-amortization-fields>
+              }
               <div class="flex-48 layout-row gap-2percent layout-lt-md-column">
                 <div class="flex-50 active-wrapper">
                   <mat-checkbox labelPosition="before" formControlName="active">

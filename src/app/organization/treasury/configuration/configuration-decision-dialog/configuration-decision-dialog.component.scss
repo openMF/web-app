@@ -1,0 +1,32 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../../shared/treasury';
+
+mat-dialog-content {
+  /* A dialog has a lighter surface than a panel in the dark theme. */
+  --ds-text-2: currentcolor;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  @include treasury.message;
+}
+
+.approve:not(:disabled) {
+  color: var(--ds-action-on-fill);
+  background: var(--ds-action-approve);
+}
+
+.reject:not(:disabled) {
+  color: var(--ds-action-on-fill);
+  background: var(--ds-action-reject);
+}

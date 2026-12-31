@@ -20,7 +20,9 @@
               <td class="flex-25 left">
                 <div [ngClass]="itemStatus(activeTransferData.status)">
                   <fa-icon icon="stop"></fa-icon>
-                  <span class="m-l-10 external-asset-owner-status">{{ activeTransferData.status }}</span>
+                  <span class="m-l-10 external-asset-owner-status">{{
+                    statusLabel(activeTransferData) | translate
+                  }}</span>
                 </div>
               </td>
               <td class="flex-25">
@@ -111,50 +113,52 @@
   }
 
   <div class="layout-row align-start-center">
-    <h3 class="flex-90">{{ 'labels.heading.External Asset Owner' | translate }}</h3>
+    <h3 class="flex-fill">{{ 'labels.heading.External Asset Owner' | translate }}</h3>
 
-    @if (canBeSold()) {
-      <div class="flex-10">
+    <div class="transfer-actions">
+      @if (accepts('intermediarySale')) {
         <button
           mat-raised-button
-          class="f-right"
           color="primary"
-          (click)="saleLoan()"
-          *mifosxHasPermission="'SALE_LOAN'"
+          (click)="sellToIntermediary()"
+          *mifosxHasPermission="permissions.intermediarySale"
         >
-          <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon>{{ 'labels.buttons.Sell Loan' | translate }}
+          <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon>{{ 'labels.buttons.Sell to Intermediary' | translate }}
         </button>
-      </div>
-    }
-
-    @if (canBeCancelled()) {
-      <div class="flex-10">
-        <button
-          mat-raised-button
-          class="f-right"
-          color="warn"
-          (click)="cancelSaleLoan()"
-          *mifosxHasPermission="'SALE_LOAN'"
-        >
-          <fa-icon icon="trash" class="m-r-10"></fa-icon>{{ 'labels.buttons.Cancel Sell Loan' | translate }}
+      }
+      @if (accepts('sale')) {
+        <button mat-raised-button color="primary" (click)="saleLoan()" *mifosxHasPermission="permissions.sale">
+          <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon
+          >{{
+            (transferState.delayedSettlement ? 'assetOwner.buttons.sellToInvestor' : 'labels.buttons.Sell Loan')
+              | translate
+          }}
         </button>
-      </div>
-    }
-
-    @if (canBeBuyed()) {
-      <div class="flex-10">
-        <button
-          mat-raised-button
-          class="f-right"
-          color="primary"
-          (click)="buyBackLoan()"
-          *mifosxHasPermission="'SALE_LOAN'"
-        >
+      }
+      @if (accepts('buyback')) {
+        <button mat-raised-button color="primary" (click)="buyBackLoan()" *mifosxHasPermission="permissions.buyback">
           <fa-icon icon="dollar-sign" class="m-r-10"></fa-icon>{{ 'labels.buttons.Buy Back Loan' | translate }}
         </button>
-      </div>
-    }
+      }
+      @if (accepts('cancel')) {
+        <button mat-raised-button color="warn" (click)="cancelSaleLoan()" *mifosxHasPermission="permissions.cancel">
+          <fa-icon icon="trash" class="m-r-10"></fa-icon
+          >{{ (isBuyBackWaiting ? 'assetOwner.buttons.cancelBuyBack' : 'labels.buttons.Cancel Sell Loan') | translate }}
+        </button>
+      }
+    </div>
   </div>
+
+  @if (loadProblem; as problem) {
+    <p role="status">{{ problem | translate }}</p>
+    <button type="button" mat-raised-button (click)="reload()">{{ 'labels.buttons.Retry' | translate }}</button>
+  }
+  @if (transferState?.delayedSettlement) {
+    <p>{{ 'assetOwner.hints.delayedSettlement' | translate }}</p>
+  }
+  @if (transferState?.waitingWithoutCancel) {
+    <p>{{ 'assetOwner.hints.waitingWithoutCancel' | translate }}</p>
+  }
 
   @if (loanTransfersData.length > 0) {
     <table mat-table mat-sort [dataSource]="loanTransfersData">
@@ -164,7 +168,7 @@
           <div [ngClass]="itemStatus(item.status)">
             <fa-icon icon="stop"></fa-icon>
             <span class="m-l-10 status">
-              {{ itemCurrentStatus(item) | translate }}
+              {{ statusLabel(item) | translate }}
             </span>
           </div>
         </td>
@@ -196,7 +200,7 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell class="center" *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
         <td mat-cell *matCellDef="let item" class="center td-min-space">
-          @if (!isPendingOrCanceled(item)) {
+          @if (!hasNoJournalEntries(item)) {
             <button
               class="account-action-button"
               mat-raised-button

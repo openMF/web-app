@@ -12,6 +12,7 @@ import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule }
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { SystemService } from '../../system.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -37,6 +38,7 @@ export class EditRoleComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private pendingApprovalService = inject(PendingApprovalService);
 
   /** Role Form */
   roleForm: UntypedFormGroup;
@@ -84,7 +86,9 @@ export class EditRoleComponent implements OnInit {
    * if successful redirects to view updated roles and permissions.
    */
   submit() {
-    this.systemService.updateRole(this.roleForm.value, this.roleData.id).subscribe(() => {
+    this.systemService.updateRole(this.roleForm.value, this.roleData.id).subscribe((response: any) => {
+      // Nothing is saved until a checker approves it, so leave the identity provider as it is too.
+      if (this.pendingApprovalService.handle(response, ['../../'], { relativeTo: this.route })) return;
       if (environment.OIDC.oidcServerEnabled) {
         this.authService.updateRole(
           this.roleData.id,

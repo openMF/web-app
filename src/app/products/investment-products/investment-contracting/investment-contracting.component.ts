@@ -12,6 +12,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -32,6 +34,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/rout
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, catchError, filter, finalize, map, of, switchMap, take } from 'rxjs';
 import { environment } from 'environments/environment';
+import { MainAccountCandidatesComponent } from 'app/clients/clients-view/account-management/main-account-candidates.component';
 import { positiveId } from 'app/clients/clients-view/account-management/account-management.state';
 import {
   InvestmentAccessService,
@@ -40,6 +43,7 @@ import {
   confirmInvestmentDiscard
 } from '../investment-access.service';
 import { InvestmentCodePipe, InvestmentFeedbackComponent } from '../investment-feedback.component';
+import { InvestmentProductAvailabilityComponent } from '../investment-product-availability.component';
 import { InvestmentProductService, investmentError } from '../investment-product.service';
 import { CatalogEntry } from '../investment-product.models';
 import { InvestmentFundingContextComponent } from '../investment-simulator/investment-funding-context.component';
@@ -59,10 +63,12 @@ import {
 import { InvestmentBeneficiariesComponent } from './investment-beneficiaries.component';
 import { InvestmentContractFactsComponent } from './investment-contract-facts.component';
 import { InvestmentContractReviewComponent } from './investment-contract-review.component';
+import { InvestmentContractingBlockersComponent } from './investment-contracting-blockers.component';
 import { InvestmentReadinessComponent } from './investment-readiness.component';
-import { InvestmentReferenceStore } from '../investment-management/investment-reference.store';
 import { ApplicationInput, InvestmentApplication } from './investment-contracting.models';
 import { InvestmentContractingState } from './investment-contracting.state';
+import { InvestmentEntriesStore } from './investment-entries.store';
+import { InvestmentUnfinishedComponent } from './investment-unfinished.component';
 import {
   APPLICATION_HORIZON_DAYS,
   fundingIssue,
@@ -97,8 +103,12 @@ interface ContractingNavigationInfo {
     InvestmentSimulationResultComponent,
     InvestmentBeneficiariesComponent,
     InvestmentContractReviewComponent,
+    InvestmentContractingBlockersComponent,
     InvestmentReadinessComponent,
     InvestmentContractFactsComponent,
+    InvestmentProductAvailabilityComponent,
+    InvestmentUnfinishedComponent,
+    MainAccountCandidatesComponent,
     SimulationMoneyPipe
   ],
   providers: [InvestmentContractingState],
@@ -117,7 +127,8 @@ export class InvestmentContractingComponent {
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly references = inject(InvestmentReferenceStore);
+  private readonly injector = inject(Injector);
+  private readonly entries = inject(InvestmentEntriesStore);
   private readonly beneficiaries = viewChild(InvestmentBeneficiariesComponent);
   private readonly stepper = viewChild(MatStepper);
 
@@ -162,9 +173,11 @@ export class InvestmentContractingComponent {
   private fundingRead?: Subscription;
   private dateRead?: Subscription;
   private quoteInvalidated = false;
+  /** False until an opened application was shown at the first step that still needs work. */
+  readonly landed = signal(true);
 
   readonly form;
-  readonly resumeId;
+  private readonly edited = signal(false);
   readonly value;
   readonly selected = computed(() => this.catalog().find((entry) => entry.native.id === this.value().productId));
   readonly rules = computed(() => productRules(this.selected()?.configuration));
@@ -189,6 +202,7 @@ export class InvestmentContractingComponent {
     () =>
       !!this.customer()?.active &&
       this.canDiscover &&
+      this.workflow.editable() &&
       (this.workflow.application() ? this.workflow.canUpdate : this.workflow.canCreate)
   );
   readonly writesBlocked = computed(
@@ -233,6 +247,57 @@ export class InvestmentContractingComponent {
       state.account.id === this.value().fundingAccountId
     );
   });
+  /** Products with a validated policy; without a published rate there is nothing to select. */
+  readonly selectable = computed(() =>
+    this.catalog().filter(
+      (entry) =>
+        entry.native.id === this.workflow.application()?.request.productId ||
+        (!!productRules(entry.configuration) &&
+          entry.configuration?.validation?.policyValidated &&
+          (entry.rateStatus === undefined || entry.rateStatus === 'APPROVED_EFFECTIVE'))
+    )
+  );
+  /** The saved terms no longer match the product; saving them again applies the current rate and rules. */
+  readonly termsOutdated = computed(
+    () =>
+      this.workflow.editable() &&
+      !!this.workflow
+        .readiness()
+        ?.submissionBlockers.some(
+          (code) => code === 'RATE_SELECTION_CHANGED' || code === 'PRODUCT_CONFIGURATION_CHANGED'
+        )
+  );
+  readonly canSave = computed(
+    () => this.saveEnabled() && (!this.workflow.application() || this.edited() || this.termsOutdated())
+  );
+  /** Shown until the account is linked, and for a linked account that cannot fund the investment. */
+  readonly needsMainAccount = computed(() => {
+    const funding = this.funding();
+    return funding.kind === 'NO_MAIN_ACCOUNT' || (funding.kind === 'AVAILABLE' && !!this.fundingBlocker());
+  });
+  readonly beneficiariesDone = computed(
+    () => !this.workflow.editable() || this.cleared('BENEFICIARIES_REQUIRED', 'BENEFICIARY_ALLOCATION_INCOMPLETE')
+  );
+  readonly contractDone = computed(
+    () =>
+      !this.workflow.editable() ||
+      (this.beneficiariesDone() &&
+        this.cleared(
+          'CONTRACTING_PREREQUISITES_UNAVAILABLE',
+          'CONTRACT_REQUIRED',
+          'CONTRACT_STALE',
+          'CONTRACT_DOCUMENT_REQUIRED'
+        ))
+  );
+  /** Steps stay locked while their details are unknown, so a failed read is reported and retried outside them. */
+  readonly detailsError = computed(() =>
+    this.workflow.application() && !this.workflow.issue()
+      ? this.workflow.readinessError() ||
+        this.workflow.investmentError() ||
+        this.workflow.allocationError() ||
+        this.workflow.contractError()
+      : ''
+  );
   readonly confirmedQuote = computed(() => (this.quoteState() === 'current' ? this.quotation() : null));
   readonly productName = computed(() => {
     const productId = this.workflow.application()?.request.productId;
@@ -250,11 +315,11 @@ export class InvestmentContractingComponent {
       requestedReinvestmentCount: fb.control<number | null>(0),
       fundingAccountId: fb.control<number | null>(null, Validators.required)
     });
-    this.resumeId = fb.nonNullable.control('');
     this.value = signal(this.form.getRawValue());
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       const previousProduct = this.value().productId;
       this.syncForm();
+      this.edited.set(this.form.dirty);
       if (this.value().productId !== previousProduct) this.loadBusinessDate();
       const quote = this.quotation();
       const input = this.investmentInput();
@@ -279,7 +344,13 @@ export class InvestmentContractingComponent {
         this.quotation.set(null);
         this.quoteState.set('stale');
       }
-      if (this.applicationFields.some((field) => errors[field])) this.step.set(0);
+      if (this.applicationFields.some((field) => errors[field])) this.goTo(0);
+    });
+    effect(() => {
+      const application = this.workflow.application();
+      if (this.landed() || !application || !(this.workflow.readiness() || this.workflow.readinessError())) return;
+      this.landed.set(true);
+      this.goTo(this.firstOpenStep());
     });
     this.enter();
     this.router.events
@@ -305,19 +376,33 @@ export class InvestmentContractingComponent {
     if (this.dirty || this.busy) event.preventDefault();
   }
 
-  resume(): void {
-    const id = this.resumeId.value.trim();
-    if (isSimulationId(id) && !this.busy) {
-      void this.router.navigate([
-        '/clients',
-        this.customer()?.id,
-        'investment-contracting',
-        id
-      ]);
-    } else {
-      this.resumeId.setErrors({ invalidId: true });
-      this.resumeId.markAsTouched();
-    }
+  /** Moves the stepper after the change that unlocked the step has been rendered. */
+  goTo(step: number): void {
+    this.step.set(step);
+    afterNextRender(
+      () => {
+        const stepper = this.stepper();
+        if (!stepper) return;
+        stepper.selectedIndex = step;
+        // A step whose prerequisites are not met stays locked.
+        this.step.set(stepper.selectedIndex);
+      },
+      { injector: this.injector }
+    );
+  }
+
+  /** Called when a link leads to another screen: the entries of an unsaved application wait for the user's return. */
+  keepEntries(): void {
+    const customer = this.customer();
+    if (!customer || this.workflow.application() || !this.form.dirty) return;
+    const { fundingAccountId: _, ...entries } = this.form.getRawValue();
+    this.entries.keep(customer.id, entries);
+    this.form.markAsPristine();
+  }
+
+  mainAccountLinked(): void {
+    this.form.controls.fundingAccountId.reset();
+    this.loadFunding();
   }
 
   retryInitialization(): void {
@@ -361,9 +446,14 @@ export class InvestmentContractingComponent {
     this.fundingRead?.unsubscribe();
     const client = this.customer();
     if (client)
-      this.fundingRead = this.workflow
-        .inScope(this.simulator.fundingContext(client.id))
-        .subscribe((funding) => this.funding.set(funding));
+      this.fundingRead = this.workflow.inScope(this.simulator.fundingContext(client.id)).subscribe((funding) => {
+        this.funding.set(funding);
+        // A customer has one Main Account, so the verified one is the only possible source.
+        if (funding.kind === 'AVAILABLE' && !this.fundingBlocker() && !this.workflow.application()) {
+          this.form.controls.fundingAccountId.setValue(funding.account.id, { emitEvent: false });
+          this.syncForm();
+        }
+      });
   }
 
   save(): void {
@@ -371,14 +461,7 @@ export class InvestmentContractingComponent {
     const customer = this.customer();
     const input = this.investmentInput();
     const state = this.safeFunding();
-    if (
-      !customer ||
-      !input ||
-      !this.saveEnabled() ||
-      state.kind !== 'AVAILABLE' ||
-      (this.workflow.application() && !this.form.dirty)
-    )
-      return;
+    if (!customer || !input || !this.saveEnabled() || state.kind !== 'AVAILABLE' || !this.canSave()) return;
     const quote = this.confirmedQuote();
     this.workflow.save(
       {
@@ -419,6 +502,7 @@ export class InvestmentContractingComponent {
     this.quotation.set(null);
     this.quoteState.set('none');
     this.form.markAsDirty();
+    this.edited.set(true);
     this.syncForm();
   }
 
@@ -446,13 +530,14 @@ export class InvestmentContractingComponent {
     this.quoteId = null;
     this.quoteInvalidated = false;
     this.form.reset(undefined, { emitEvent: false });
-    this.resumeId.reset();
+    this.edited.set(false);
     this.beneficiaries()?.discard();
     this.syncForm();
     const info = this.router.currentNavigation()?.extras.info as ContractingNavigationInfo | undefined;
     this.bannerMessage.set(info?.draftSaved ? 'Investment.contracting.draftSaved' : '');
-    this.step.set(info?.draftSaved ? 2 : 0);
-    if (this.stepper()) this.stepper()!.selectedIndex = this.step();
+    this.step.set(0);
+    if (this.stepper()) this.stepper()!.selectedIndex = 0;
+    this.landed.set(!applicationId);
     if (!positiveId(id) || client?.id !== id) {
       this.routeError.set('Investment.simulator.customerUnverified');
       return;
@@ -477,7 +562,28 @@ export class InvestmentContractingComponent {
     const quote = info?.quotation;
     if (!applicationId && this.canQuote && quote?.clientId === id && isSimulationId(quote.simulationId)) {
       this.loadQuote(quote.simulationId, true);
+      return;
     }
+    const kept = applicationId ? null : this.entries.take(id);
+    if (kept) {
+      this.form.patchValue(kept, { emitEvent: false });
+      this.form.markAsDirty();
+      this.edited.set(true);
+      this.syncForm();
+      this.loadBusinessDate();
+      this.bannerMessage.set('Investment.contracting.entriesRestored');
+    }
+  }
+
+  private cleared(...codes: string[]): boolean {
+    const blockers = this.workflow.readiness()?.submissionBlockers;
+    return !!blockers && !codes.some((code) => blockers.includes(code));
+  }
+
+  private firstOpenStep(): number {
+    if (!this.workflow.editable()) return 4;
+    if (!this.beneficiariesDone()) return 2;
+    return this.contractDone() ? 4 : 3;
   }
 
   private syncForm(): void {
@@ -616,10 +722,6 @@ export class InvestmentContractingComponent {
   }
 
   private applyApplication(application: InvestmentApplication): void {
-    // A draft verified for this customer becomes discoverable from the FE-04 portfolio.
-    const customer = this.customer();
-    if (customer && application.request.clientId === customer.id)
-      this.references.remember(customer.id, application.applicationId);
     const {
       productId,
       termDays,
@@ -642,6 +744,7 @@ export class InvestmentContractingComponent {
       },
       { emitEvent: false }
     );
+    this.edited.set(false);
     this.syncForm();
     this.loadBusinessDate();
     if (this.canQuote && isSimulationId(simulationId)) this.loadQuote(simulationId, false);
@@ -655,9 +758,10 @@ export class InvestmentContractingComponent {
 
   private acceptSave(application: InvestmentApplication): void {
     this.form.markAsPristine();
+    this.edited.set(false);
     if (this.requestedApplication()) {
       this.applyApplication(application);
-      this.goToBeneficiaries();
+      this.goTo(2);
       return;
     }
     this.workflow.application.set(application);
@@ -666,7 +770,7 @@ export class InvestmentContractingComponent {
       if (this.workflow.application() !== application) return;
       this.requestedApplication.set(application.applicationId);
       this.applyApplication(application);
-      this.goToBeneficiaries();
+      this.goTo(2);
     };
     void this.router
       .navigate(
@@ -684,10 +788,5 @@ export class InvestmentContractingComponent {
       .then((navigated) => {
         if (!navigated) continueInPlace();
       }, continueInPlace);
-  }
-
-  private goToBeneficiaries(): void {
-    this.step.set(2);
-    if (this.stepper()) this.stepper()!.selectedIndex = 2;
   }
 }

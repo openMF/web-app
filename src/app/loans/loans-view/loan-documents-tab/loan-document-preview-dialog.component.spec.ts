@@ -86,6 +86,19 @@ describe('loan document preview', () => {
     expect(fixture.nativeElement.querySelector('img').alt).not.toContain('TEST900101');
     fixture.destroy();
   });
+  it('plays a video attachment', async () => {
+    data.document = presentDocument({ id: 7, fileName: 'visit.mov' });
+    previews.resolvePreviewUrl.mockResolvedValue({ url: 'blob:synthetic', type: 'video' });
+    const fixture = TestBed.createComponent(LoanDocumentPreviewDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('video').getAttribute('src')).toBe('blob:synthetic');
+    expect(fixture.componentInstance.failed).toBe(false);
+    fixture.destroy();
+  });
   it('reuses the upstream spreadsheet reader for existing CSV attachments', async () => {
     data.document = presentDocument({ id: 7, fileName: 'synthetic.csv' });
     const fixture = TestBed.createComponent(LoanDocumentPreviewDialogComponent);

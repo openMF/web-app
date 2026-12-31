@@ -77,7 +77,7 @@
         <button type="button" mat-raised-button [routerLink]="['../../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!clientCollateralForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!clientCollateralForm.valid || !collateralDetails">
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>

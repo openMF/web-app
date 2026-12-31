@@ -111,6 +111,7 @@ export function batchOutcome(responses: unknown, requestId: number): CommandOutc
       return 'uncertain';
     }
   }
-  if (body?.commandId && !body?.resourceId) return 'uncertain';
+  // A checker-held command is rolled back, even when Fineract echoes the client ID.
+  if ((body?.commandId && !body?.resourceId) || body?.rollbackTransaction === true) return 'uncertain';
   return 'succeeded';
 }

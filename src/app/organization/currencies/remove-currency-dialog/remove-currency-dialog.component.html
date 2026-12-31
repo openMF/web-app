@@ -1,0 +1,95 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title class="remove-title">{{ 'labels.buttons.Remove' | translate }} {{ data.currency.code }}</h2>
+
+<mat-dialog-content class="remove-content">
+  <div class="remove-currency">
+    <span class="remove-code" aria-hidden="true">
+      <span class="remove-code-symbol">{{ data.symbol || data.currency.code }}</span>
+    </span>
+    <span class="remove-currency-text">
+      <strong>{{ data.name }}</strong>
+      <span class="remove-secondary">
+        {{ data.currency.code }} · {{ data.currency.decimalPlaces }} {{ 'labels.commons.decimal places' | translate }}
+      </span>
+    </span>
+  </div>
+
+  <p class="remove-question">
+    {{ 'labels.text.Are you sure you want to' | translate }} {{ 'labels.buttons.Remove' | translate | lowercase }}
+    <strong>{{ data.currency.code }}</strong
+    >?
+  </p>
+
+  @if (data.loading()) {
+    <section aria-busy="true" [attr.aria-label]="'labels.inputs.Usage' | translate">
+      <mifosx-currency-usage-bar [usage]="data.usage()" [loading]="true"></mifosx-currency-usage-bar>
+    </section>
+  } @else if (data.usage().total) {
+    <section class="remove-usage" role="note">
+      <h3 class="remove-usage-title">
+        <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+        {{ 'labels.text.Used by' | translate }}
+        <span class="remove-usage-total">{{ data.usage().total }}</span>
+      </h3>
+      <mifosx-currency-usage-bar [usage]="data.usage()"></mifosx-currency-usage-bar>
+      <ul class="remove-kinds">
+        @for (entry of kinds(); track entry.kind) {
+          <li class="remove-kind">
+            <fa-icon [icon]="kindIcons[entry.kind]" class="remove-kind-icon" aria-hidden="true"></fa-icon>
+            <span class="remove-kind-text">
+              <span class="remove-kind-label">
+                {{ kindLabels[entry.kind] | translate }}
+                <span class="remove-kind-count">{{ entry.count }}</span>
+              </span>
+              <span class="remove-secondary">
+                {{ entry.names.join(', ') }}
+                @if (entry.more) {
+                  <span class="remove-more">+{{ entry.more }}</span>
+                }
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else if (!data.failedKinds().length) {
+    <p class="remove-unused">
+      <fa-icon icon="check-circle" aria-hidden="true"></fa-icon>
+      {{ 'labels.text.Not used' | translate }}
+    </p>
+  }
+
+  @if (data.failedKinds().length) {
+    <p class="remove-unknown" role="status">
+      <fa-icon icon="info-circle" aria-hidden="true"></fa-icon>
+      <span>
+        {{ 'labels.text.Failed to load' | translate }}:
+        @for (kind of data.failedKinds(); track kind; let last = $last) {
+          {{ kindLabels[kind] | translate }}{{ last ? '' : ', ' }}
+        }
+      </span>
+    </p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
+  <button
+    mat-raised-button
+    color="warn"
+    type="button"
+    [mat-dialog-close]="{ remove: true }"
+    [disabled]="data.loading()"
+    cdkFocusInitial
+  >
+    <fa-icon icon="trash" class="remove-icon-start"></fa-icon>
+    {{ 'labels.buttons.Remove' | translate }}
+  </button>
+</mat-dialog-actions>

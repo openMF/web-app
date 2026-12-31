@@ -6,186 +6,273 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
-import { InvestmentProductService } from '../investment-product.service';
+import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
+import { Investment, InvestmentPage, InvestmentQuery } from '../investment-contracting/investment-contracting.models';
+import { InvestmentContractingService } from '../investment-contracting/investment-contracting.service';
 import {
   otherServicingId,
-  servicingAccount,
-  servicingApplication,
   servicingClientId,
   servicingId,
-  servicingReadiness,
-  servicingRenewal
+  servicingInvestment
 } from './investment-management.fixtures';
 import { InvestmentManagementService, ServicingPermission } from './investment-management.service';
-import { InvestmentPortfolioComponent } from './investment-portfolio.component';
-import { InvestmentReferenceStore } from './investment-reference.store';
+import { InvestmentPortfolioComponent, PORTFOLIO_FILTER_DELAY } from './investment-portfolio.component';
 
-const cede = { ...servicingApplication, applicationId: otherServicingId, investmentType: 'CEDE' as const };
+const draft: Investment = {
+  ...servicingInvestment,
+  applicationId: otherServicingId,
+  productId: 42,
+  productName: 'Synthetic CEDE',
+  investmentType: 'CEDE',
+  lifecycle: 'DRAFT',
+  applicationStatus: 'DRAFT',
+  fundingStatus: 'NOT_STARTED',
+  openingDate: null,
+  maturityDate: null,
+  nativeAccountId: null,
+  nativeAccountNo: null,
+  nativeAccountStatus: null,
+  fundingTransferId: null
+};
+const products = [
+  { productId: 41, productName: 'Synthetic Note' },
+  { productId: 42, productName: 'Synthetic CEDE' }
+];
 
 describe('InvestmentPortfolioComponent', () => {
-  let stored: string[];
   let denied: Set<ServicingPermission>;
-  let api: Record<string, jest.Mock | ((permission: ServicingPermission) => boolean)>;
+  let list: jest.Mock<Observable<InvestmentPage>, [InvestmentQuery]>;
   let routeData: BehaviorSubject<object>;
+  let clientId: number;
   let clientViewData: { id: number; displayName: string };
+  let compact: boolean;
+  let fixture: ComponentFixture<InvestmentPortfolioComponent>;
+
+  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  const links = () =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('td a, li a'));
+  const lastQuery = () => list.mock.calls[list.mock.calls.length - 1][0];
+  const page = (pageItems: Investment[], totalFilteredRecords = pageItems.length): InvestmentPage => ({
+    totalFilteredRecords,
+    pageItems,
+    products
+  });
 
   function setup() {
     routeData = new BehaviorSubject({});
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: {
             data: routeData,
             get snapshot() {
-              return {
-                paramMap: convertToParamMap({ clientId: String(servicingClientId) }),
-                data: { clientViewData }
-              };
+              return { paramMap: convertToParamMap({ clientId: String(clientId) }), data: { clientViewData } };
             }
           }
         },
-        { provide: InvestmentManagementService, useValue: api },
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: compact }) } },
         {
-          provide: InvestmentProductService,
-          useValue: { getNativeFixedDepositProducts: () => of([{ id: 41, name: 'Synthetic Note' }]) }
+          provide: InvestmentManagementService,
+          useValue: { can: (permission: ServicingPermission) => !denied.has(permission) }
         },
-        {
-          provide: InvestmentReferenceStore,
-          useValue: {
-            list: () => [...stored],
-            remember: (_: number, id: string) => (stored = [
-                id,
-                ...stored.filter((value) => value !== id)
-              ]),
-            forget: (_: number, id: string) => (stored = stored.filter((value) => value !== id))
-          }
-        }
+        { provide: InvestmentContractingService, useValue: { list } }
       ]
     });
-    TestBed.overrideComponent(InvestmentPortfolioComponent, { set: { template: '' } });
-    return TestBed.createComponent(InvestmentPortfolioComponent).componentInstance;
+    fixture = TestBed.createComponent(InvestmentPortfolioComponent);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+  function settle() {
+    tick(PORTFOLIO_FILTER_DELAY);
+    fixture.detectChanges();
   }
 
   beforeEach(() => {
-    stored = [servicingId];
     denied = new Set();
+    compact = false;
+    clientId = servicingClientId;
     clientViewData = { id: servicingClientId, displayName: 'Synthetic customer' };
-    const applications: Record<string, typeof servicingApplication> = {
-      [servicingId]: servicingApplication,
-      [otherServicingId]: cede
-    };
-    api = {
-      can: (permission: ServicingPermission) => !denied.has(permission),
-      application: jest.fn((id: string, clientId: number) =>
-        applications[id] && clientId === servicingClientId
-          ? of(applications[id])
-          : throwError(() => new Error('Investment.contracting.wrongApplication'))
-      ),
-      interestReadiness: jest.fn((id: string) => of({ ...servicingReadiness, applicationId: id })),
-      renewal: jest.fn((id: string) => of({ ...servicingRenewal, applicationId: id })),
-      nativeDeposits: jest.fn(() =>
-        of([
-          { id: 55, accountNo: '000055', productName: 'Synthetic FD', status: 'Active' },
-          { id: 60, accountNo: '000060', productName: 'Other FD', status: 'Active' }
+    list = jest.fn((_: InvestmentQuery) =>
+      of(
+        page([
+          servicingInvestment,
+          draft
         ])
       )
-    };
+    );
   });
 
-  it('lists only verified references and counts unlinked native deposits without classifying them', () => {
+  it('lists the customer investments from the backend without any reference entry', () => {
     const component = setup();
-    expect(component.entries()).toHaveLength(1);
-    const [entry] = component.entries();
-    expect(entry.state).toBe('ready');
-    expect(entry.rate).toBe('7.125');
-    expect(entry.nativeAccount?.id).toBe(servicingAccount.id);
-    expect(component.nativeOwned(entry)).toBe(true);
-    expect(component.unclassifiedDeposits()).toBe(1);
-    expect(component.productName(entry)).toBe('Synthetic Note');
-  });
-
-  it('tracks a reference only after the backend verifies it belongs to the customer', () => {
-    stored = [];
-    const component = setup();
-    component.referenceInput.setValue('not-a-uuid');
-    component.track();
-    expect(component.referenceInput.hasError('invalidId')).toBe(true);
-    expect(api.application).not.toHaveBeenCalled();
-
-    component.referenceInput.setValue('9d9d9d9d-0000-4000-8000-000000000000');
-    component.track();
-    expect(component.trackError()).toBe('Investment.management.wrongCustomer');
-    expect(stored).toEqual([]);
-
-    component.referenceInput.setValue(otherServicingId.toUpperCase());
-    component.track();
-    expect(component.trackMessage()).toBe('Investment.management.portfolio.tracked');
-    expect(stored).toEqual([otherServicingId]);
-    expect(component.entries().map((row) => row.applicationId)).toEqual([otherServicingId]);
-
-    component.referenceInput.setValue(otherServicingId);
-    component.track();
-    expect(component.trackMessage()).toBe('Investment.management.portfolio.alreadyTracked');
-  });
-
-  it('searches, filters and sorts without browser arithmetic', () => {
-    stored = [
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(lastQuery()).toEqual({
+      clientId: servicingClientId,
+      search: '',
+      maturityFrom: '',
+      maturityTo: '',
+      orderBy: 'createdAtUtc',
+      sortOrder: 'DESC',
+      offset: 0,
+      limit: 10
+    });
+    expect(component.total()).toBe(2);
+    expect(component.products()).toEqual(products);
+    const [
+      opened,
+      unopened
+    ] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('tr.mat-mdc-row'));
+    for (const value of [
       servicingId,
-      otherServicingId
-    ];
-    const component = setup();
-    expect(component.filtered()).toHaveLength(2);
-    component.filters.controls.type.setValue('CEDE');
-    expect(component.filtered().map((row) => row.applicationId)).toEqual([otherServicingId]);
-    component.filters.controls.type.setValue('');
-    component.filters.controls.search.setValue('synthetic note');
-    expect(component.filtered()).toHaveLength(2);
-    component.filters.controls.search.setValue('10000.015');
-    expect(component.filtered()).toHaveLength(2);
-    component.filters.controls.search.setValue('no-match');
-    expect(component.filtered()).toEqual([]);
-    component.filters.controls.search.setValue('');
-    component.filters.controls.status.setValue('ACTIVE');
-    expect(component.filtered()).toHaveLength(2);
-    component.onSort({ active: 'type', direction: 'asc' });
-    expect(component.filtered()[0].applicationId).toBe(otherServicingId);
-    expect(component.statuses()).toEqual([
-      'DRAFT',
-      'ACTIVE'
+      'Synthetic Note',
+      '10,000.015 USD',
+      '7.125 %',
+      '2026-11-19',
+      '2027-02-17',
+      '000000018'
+    ]) expect(opened.textContent).toContain(value);
+    expect(unopened.textContent).toContain(otherServicingId);
+    expect(fixture.nativeElement.querySelector('input[formcontrolname="reference"]')).toBeNull();
+  });
+
+  it('resumes drafts, reviews submitted applications and opens the investment account', () => {
+    list.mockReturnValue(
+      of(
+        page([
+          servicingInvestment,
+          draft,
+          { ...draft, lifecycle: 'PENDING_AUTHORIZATION', applicationStatus: 'PENDING_AUTHORIZATION' }
+        ])
+      )
+    );
+    setup();
+    expect(
+      links().map((link) => [
+        link.getAttribute('href'),
+        link.textContent?.trim()
+      ])
+    ).toEqual([
+      [
+        `/clients/7/investments/${servicingId}`,
+        'Investment.management.portfolio.open'
+      ],
+      [
+        `/clients/7/investment-contracting/${otherServicingId}`,
+        'Investment.contracting.resume'
+      ],
+      [
+        `/clients/7/investment-contracting/${otherServicingId}`,
+        'Investment.contracting.review'
+      ]
     ]);
   });
 
-  it('keeps an entry usable when optional servicing evidence is unavailable', () => {
-    (api['renewal'] as jest.Mock).mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
-    denied.add('interest');
+  it('sends every filter to the backend once the entries settle and returns to the first page', fakeAsync(() => {
     const component = setup();
-    const [entry] = component.entries();
-    expect(entry.state).toBe('ready');
-    expect(entry.rate).toBeNull();
-    expect(entry.evidenceError).toBe('Investment.unavailable');
-    expect(api.interestReadiness).not.toHaveBeenCalled();
+    component.onPage({ pageIndex: 2, pageSize: 5, length: 20 });
+    fixture.detectChanges();
+    expect(lastQuery()).toMatchObject({ offset: 10, limit: 5 });
+
+    const calls = list.mock.calls.length;
+    component.filters.controls.search.setValue(' 0000 ');
+    component.filters.patchValue({
+      type: 'CEDE',
+      status: 'DRAFT',
+      product: 42,
+      from: '2027-01-01',
+      through: '2027-12-31'
+    });
+    expect(list).toHaveBeenCalledTimes(calls);
+    settle();
+    expect(list).toHaveBeenCalledTimes(calls + 1);
+    expect(lastQuery()).toMatchObject({
+      search: '0000',
+      investmentType: 'CEDE',
+      status: ['DRAFT'],
+      productId: 42,
+      maturityFrom: '2027-01-01',
+      maturityTo: '2027-12-31',
+      offset: 0,
+      limit: 5
+    });
+  }));
+
+  it('does not query an inverted maturity range', fakeAsync(() => {
+    const component = setup();
+    component.filters.patchValue({ from: '2027-12-31', through: '2027-01-01' });
+    settle();
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(text()).toContain('Investment.management.portfolio.rangeInvalid');
+    expect(text()).not.toContain('Investment.management.portfolio.noMatches');
+  }));
+
+  it('sorts through the backend from the table and the card layout', () => {
+    const component = setup();
+    component.onSort({ active: 'maturityDate', direction: 'asc' });
+    fixture.detectChanges();
+    expect(lastQuery()).toMatchObject({ orderBy: 'maturityDate', sortOrder: 'ASC' });
+    component.compactSort('productName', '');
+    expect(component.sort()).toEqual({ active: 'productName', direction: 'asc' });
+    component.compactSort('productName', 'desc');
+    fixture.detectChanges();
+    expect(lastQuery()).toMatchObject({ orderBy: 'productName', sortOrder: 'DESC' });
+    component.compactSort('', 'desc');
+    fixture.detectChanges();
+    expect(component.sort()).toEqual({ active: '', direction: '' });
+    expect(lastQuery()).toMatchObject({ orderBy: 'createdAtUtc', sortOrder: 'DESC' });
   });
 
-  it('removes an untracked reference from storage and the list', () => {
+  it('distinguishes no investments, no matches and a failed read', fakeAsync(() => {
+    list.mockReturnValue(of(page([])));
     const component = setup();
-    component.untrack(component.entries()[0]);
-    expect(stored).toEqual([]);
-    expect(component.entries()).toEqual([]);
+    expect(text()).toContain('Investment.management.portfolio.empty');
+
+    component.filters.controls.search.setValue('nothing');
+    settle();
+    expect(text()).toContain('Investment.management.portfolio.noMatches');
+
+    list.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    component.refresh();
+    fixture.detectChanges();
+    expect(text()).toContain('Investment.unavailable');
+    expect(text()).not.toContain('Investment.management.portfolio.noMatches');
+    expect(text()).not.toContain('Investment.management.portfolio.empty');
+
+    list.mockReturnValue(of(page([servicingInvestment])));
+    component.refresh();
+    fixture.detectChanges();
+    expect(text()).toContain(servicingId);
+  }));
+
+  it('does not call the portfolio empty before the backend answered', () => {
+    const answers = new Subject<InvestmentPage>();
+    list.mockReturnValue(answers);
+    const component = setup();
+    expect(text()).not.toContain('Investment.management.portfolio.empty');
+    answers.next(page([]));
+    fixture.detectChanges();
+    expect(text()).toContain('Investment.management.portfolio.empty');
+
+    list.mockReturnValue(new Subject<InvestmentPage>());
+    component.refresh();
+    fixture.detectChanges();
+    expect(text()).not.toContain('Investment.management.portfolio.empty');
+    expect((fixture.nativeElement as HTMLElement).querySelector('table')).toBeNull();
   });
 
-  it('refuses the page without the application permission', () => {
+  it('reports a missing permission as such, never as an empty portfolio', () => {
     denied.add('application');
     const component = setup();
     expect(component.routeError()).toBe('Investment.forbidden');
-    expect(api.application).not.toHaveBeenCalled();
-    expect(api.nativeDeposits).not.toHaveBeenCalled();
+    expect(list).not.toHaveBeenCalled();
+    expect(text()).not.toContain('Investment.management.portfolio.empty');
   });
 
   it('refuses a route whose customer does not match the resolved customer', () => {
@@ -193,54 +280,53 @@ describe('InvestmentPortfolioComponent', () => {
     const component = setup();
     expect(component.routeError()).toBe('Investment.simulator.customerUnverified');
     expect(component.customer()).toBeNull();
-    expect(api.application).not.toHaveBeenCalled();
+    expect(list).not.toHaveBeenCalled();
   });
 
-  it('keeps a valid page after removal and clamps one that no longer exists', () => {
-    stored = Array.from({ length: 3 }, (_, index) => '0b8f8c1e-6a3b-4f61-9d0e-' + String(index).padStart(12, '0'));
-    (api['application'] as jest.Mock).mockImplementation((id: string) =>
-      of({ ...servicingApplication, applicationId: id })
-    );
+  it('drops a late answer for the previous customer', () => {
+    const late = new Subject<InvestmentPage>();
+    list.mockReturnValue(late);
     const component = setup();
-    component.onPage({ pageIndex: 1, pageSize: 1, length: 3 });
-    component.untrack(component.entries()[2]);
-    expect(component.pageIndex()).toBe(1);
-    expect(component.page().map((row) => row.applicationId)).toEqual([stored[1]]);
-    component.untrack(component.entries()[1]);
-    expect(component.pageIndex()).toBe(0);
-    expect(component.page().map((row) => row.applicationId)).toEqual([stored[0]]);
-  });
-
-  it('sorts the card layout through the same sort state as the table', () => {
-    const component = setup();
-    component.compactSort('principal', '');
-    expect(component.sort()).toEqual({ active: 'principal', direction: 'asc' });
-    component.compactSort('principal', 'desc');
-    expect(component.sort()).toEqual({ active: 'principal', direction: 'desc' });
-    component.compactSort('', 'desc');
-    expect(component.sort()).toEqual({ active: '', direction: '' });
-  });
-
-  it('drops buffered reference loads when the customer scope ends', () => {
-    stored = Array.from({ length: 5 }, (_, index) => '0b8f8c1e-6a3b-4f61-9d0e-' + String(index).padStart(12, '0'));
-    (api['application'] as jest.Mock).mockImplementation(() => new Subject());
-    setup();
-    // Three in flight (the concurrency limit), two buffered.
-    expect(api.application).toHaveBeenCalledTimes(3);
+    list.mockReturnValue(of(page([])));
+    clientId = 8;
+    clientViewData = { id: 8, displayName: 'Another customer' };
     routeData.next({});
-    // Only the new scope's first three start; the previous scope's buffered references never do.
-    expect(api.application).toHaveBeenCalledTimes(6);
+    fixture.detectChanges();
+    late.next(page([servicingInvestment]));
+    fixture.detectChanges();
+    expect(lastQuery().clientId).toBe(8);
+    expect(component.rows()).toEqual([]);
+    expect(text()).not.toContain(servicingId);
   });
 
-  it('paginates the filtered list and resets to the first page on filter changes', () => {
-    stored = [
-      servicingId,
-      otherServicingId
-    ];
+  it('goes back to the last existing page when the open one was emptied', () => {
     const component = setup();
-    component.onPage({ pageIndex: 1, pageSize: 1, length: 2 });
-    expect(component.page().map((row) => row.applicationId)).toEqual([otherServicingId]);
-    component.filters.controls.search.setValue('a');
+    list.mockImplementation(({ offset }) => of(page(offset ? [] : [servicingInvestment], 1)));
+    component.onPage({ pageIndex: 1, pageSize: 10, length: 11 });
+    fixture.detectChanges();
+    fixture.detectChanges();
     expect(component.pageIndex()).toBe(0);
+    expect(component.rows()).toEqual([servicingInvestment]);
+  });
+
+  it('shows the same facts and actions as cards on narrow screens', () => {
+    compact = true;
+    setup();
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    const card = (fixture.nativeElement as HTMLElement).querySelector('li')?.textContent;
+    for (const value of [
+      servicingId,
+      'Synthetic Note',
+      '10,000.015 USD',
+      '000000055',
+      '000000018'
+    ]) expect(card).toContain(value);
+    expect(links()).toHaveLength(2);
+  });
+
+  it('offers preparation only to users who may create applications', () => {
+    denied.add('createApplication');
+    setup();
+    expect(text()).not.toContain('Investment.management.portfolio.prepare');
   });
 });

@@ -285,6 +285,18 @@
                 </td>
               </tr>
             }
+            @if (savingsAccountData.lienAllowed) {
+              <tr>
+                <td>{{ 'labels.inputs.Allow Lien' | translate }}</td>
+                <td>{{ savingsAccountData.lienAllowed | yesNo }}</td>
+              </tr>
+              <tr>
+                <td>{{ 'labels.inputs.Maximum Lien Limit' | translate }}</td>
+                <td class="r-amount">
+                  {{ savingsAccountData.maxAllowedLienLimit | currency: currency.code : 'symbol-narrow' : '1.2-10' }}
+                </td>
+              </tr>
+            }
             @if (savingsAccountData.minBalanceForInterestCalculation) {
               <tr>
                 <td>{{ 'labels.inputs.Min Balance Required for Interest Calculation' | translate }}</td>
@@ -313,7 +325,7 @@
               <tr>
                 <td>{{ 'labels.inputs.On Hold Funds' | translate }}</td>
                 <td>
-                  <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'">{{
+                  <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'" [routerLink]="['../on-hold-funds']">{{
                     savingsAccountData.onHoldFunds | currency: currency.code : 'symbol-narrow' : '1.2-2'
                   }}</a>
                 </td>

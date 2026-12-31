@@ -116,6 +116,13 @@ export class EditUserComponent implements OnInit {
         Validators.required
       ]
     });
+    // Create User allows a user without an email when the password is typed in, so only a user who has an email
+    // needs one here.
+    if (!this.userData.email) {
+      const email = this.editUserForm.get('email');
+      email.removeValidators(Validators.required);
+      email.updateValueAndValidity();
+    }
   }
 
   /**
@@ -148,7 +155,11 @@ export class EditUserComponent implements OnInit {
    * if successful redirects to the updated user.
    */
   submit() {
-    const editedUser = this.editUserForm.value;
+    const editedUser = { ...this.editUserForm.value };
+    // Fineract refuses a blank email on update.
+    if (!editedUser.email) {
+      delete editedUser.email;
+    }
     this.usersService.editUser(this.userData.id, editedUser).subscribe((response: any) => {
       if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
         return;

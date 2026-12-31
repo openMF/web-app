@@ -39,6 +39,7 @@ import { FormGroup, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 /** Custom Imports */
 import { OrganizationService } from '../../organization.service';
 import { BulkImports } from './bulk-imports';
+import { downloadBlob } from 'app/core/utils/file-download.utils';
 import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { FileUploadComponent } from '../../../shared/file-upload/file-upload.component';
@@ -237,10 +238,15 @@ export class ViewBulkImportComponent implements OnInit {
       .getImportTemplate(this.bulkImport.urlSuffix, officeId, staffId, legalFormType)
       .pipe(take(1))
       .subscribe((res: any) => {
-        const contentType = res.headers.get('Content-Type');
+        if (!res?.body) {
+          return;
+        }
+        const contentType = res.headers?.get('Content-Type') ?? '';
         const blob = new Blob([res.body], { type: contentType });
-        const fileOfBlob = new File([blob], 'template.xls', { type: contentType });
-        window.open(window.URL.createObjectURL(fileOfBlob));
+        if (blob.size === 0) {
+          return;
+        }
+        downloadBlob(blob, 'template.xls');
       });
   }
 
@@ -297,10 +303,15 @@ export class ViewBulkImportComponent implements OnInit {
       .getImportDocument(id)
       .pipe(take(1))
       .subscribe((res: any) => {
-        const contentType = res.headers.get('Content-Type');
+        if (!res?.body) {
+          return;
+        }
+        const contentType = res.headers?.get('Content-Type') ?? '';
         const blob = new Blob([res.body], { type: contentType });
-        const fileOfBlob = new File([blob], name, { type: contentType });
-        window.open(window.URL.createObjectURL(fileOfBlob));
+        if (blob.size === 0) {
+          return;
+        }
+        downloadBlob(blob, name);
       });
   }
 }

@@ -238,10 +238,17 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Stores top 100 user activites as local storage object.
     let activities: string[] = [];
-    if (localStorage.getItem('mifosXLocation')) {
-      const activitiesArray: string[] = JSON.parse(localStorage.getItem('mifosXLocation'));
-      const length = activitiesArray.length;
-      activities = length > 100 ? activitiesArray.slice(length - 100) : activitiesArray;
+    const storedLocation = localStorage.getItem('mifosXLocation');
+    if (storedLocation) {
+      try {
+        const activitiesArray = JSON.parse(storedLocation);
+        if (Array.isArray(activitiesArray)) {
+          const length = activitiesArray.length;
+          activities = length > 100 ? activitiesArray.slice(length - 100) : activitiesArray;
+        }
+      } catch {
+        activities = [];
+      }
     }
     // Store route URLs array in local storage on navigation end.
     onNavigationEnd.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -251,17 +258,23 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Setup alerts with hover behavior
     this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
+      const action = alertEvent.action;
       const snackBarRef = this.snackBar.open(
         `${alertEvent.message}`,
-        this.translateService.instant('labels.buttons.Close'),
+        action ? action.label : this.translateService.instant('labels.buttons.Close'),
         {
           duration: 0, // Set to 0 - no auto-dismiss initially
           horizontalPosition: 'right',
           verticalPosition: 'top'
         }
       );
-      // Handle hover behavior
-      this.handleSnackbarHover(snackBarRef, 2000);
+      if (action) {
+        snackBarRef
+          .onAction()
+          .subscribe(() => this.router.navigate(action.commands, { queryParams: action.queryParams }));
+      }
+      // Handle hover behavior. An alert with a button to click needs more time than one that is only read.
+      this.handleSnackbarHover(snackBarRef, action ? 10000 : 2000);
     });
 
     this.buttonConfig = new KeyboardShortcutsConfiguration();

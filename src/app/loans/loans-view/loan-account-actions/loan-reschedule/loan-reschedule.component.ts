@@ -16,6 +16,9 @@ import { PenaltyManagementService } from 'app/loans/services/penalty-management.
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+import { AlertService } from 'app/core/alert/alert.service';
+import { isPendingApproval } from 'app/core/maker-checker/pending-approval.service';
 import { RepaymentSchedulePeriod } from 'app/loans/models/loan-account.model';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
 
@@ -35,6 +38,8 @@ export class LoanRescheduleComponent extends LoanAccountActionsBaseComponent imp
   private dateUtils = inject(Dates);
   private penaltyManagementService = inject(PenaltyManagementService);
   private destroyRef = inject(DestroyRef);
+  private alertService = inject(AlertService);
+  private translateService = inject(TranslateService);
 
   rescheduleLoanForm: UntypedFormGroup;
 
@@ -168,30 +173,33 @@ export class LoanRescheduleComponent extends LoanAccountActionsBaseComponent imp
     };
     data.loanId = this.loanId;
 
-    // Waive penalties first if selected, then submit reschedule
-    if (this.waivePenalties.value && this.selectedPenalties.length > 0) {
-      this.penaltyManagementService
-        .waivePenalties(this.loanProductService.loanAccountPath, this.loanId, this.selectedPenalties)
-        .subscribe({
-          next: () => {
-            this.submitReschedule(data);
-          },
-          error: (error: any) => {
-            console.error('Error waiving penalties:', error);
-            // Continue with reschedule even if waive fails
-            this.submitReschedule(data);
-          }
-        });
-    } else {
-      this.submitReschedule(data);
-    }
+    // The boxes and the loan view stay usable while the request is pending, so keep the values from submit.
+    const penaltiesToWaive = this.waivePenalties.value ? this.selectedPenalties : [];
+    const loanAccountPath = this.loanProductService.loanAccountPath;
+    this.loanService.submitRescheduleData(data).subscribe((response: any) => {
+      if (penaltiesToWaive.length === 0) {
+        this.gotoLoanDefaultView(response);
+        return;
+      }
+      // A held request has not run, so its penalties must stay until a checker accepts it.
+      if (isPendingApproval(response)) {
+        this.leaveWithPenaltiesNotWaived();
+        return;
+      }
+      this.penaltyManagementService.waivePenalties(loanAccountPath, this.loanId, penaltiesToWaive).subscribe({
+        next: (waivers: any[]) => this.gotoLoanDefaultView(waivers.find(isPendingApproval) ?? response),
+        error: () => this.leaveWithPenaltiesNotWaived()
+      });
+    });
   }
 
-  /** Submit the reschedule after penalties are waived */
-  private submitReschedule(data: any) {
-    this.loanService.submitRescheduleData(data).subscribe((response: any) => {
-      this.gotoLoanDefaultView(response);
+  /** The request already exists, so go back to the loan instead of leaving a form that would send it again. */
+  private leaveWithPenaltiesNotWaived() {
+    this.alertService.alert({
+      type: 'Warning',
+      message: this.translateService.instant('labels.text.Reschedule sent but penalties not waived')
     });
+    this.gotoLoanDefaultView();
   }
 
   /**

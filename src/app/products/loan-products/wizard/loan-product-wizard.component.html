@@ -150,13 +150,22 @@
                 <mat-label>{{ field.label | translate }}</mat-label>
 
                 <input
-                  *ngIf="field.type === 'text' || field.type === 'number'"
+                  *ngIf="field.type === 'text'"
                   matInput
-                  [type]="field.type"
+                  type="text"
                   [formControlName]="field.key"
                   [placeholder]="field.placeholder | translate"
                   [required]="!!field.required"
                   [attr.maxlength]="field.maxLength || null"
+                />
+                <input
+                  *ngIf="field.type === 'number'"
+                  matInput
+                  type="number"
+                  mifosxPositiveNumber
+                  [formControlName]="field.key"
+                  [placeholder]="field.placeholder | translate"
+                  [required]="!!field.required"
                   [attr.min]="field.min ?? null"
                   [attr.max]="field.max ?? null"
                 />

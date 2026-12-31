@@ -1,0 +1,134 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="matrix-pager">
+  <span class="matrix-pager-count" aria-live="polite">
+    {{ firstColumn() }}–{{ lastColumn() }} / {{ columns().length }}
+  </span>
+  <button
+    type="button"
+    mat-icon-button
+    (click)="showPreviousColumns()"
+    [disabled]="firstColumn() <= 1"
+    [attr.aria-label]="'labels.buttons.Previous' | translate"
+  >
+    <fa-icon icon="chevron-left" class="matrix-pager-icon"></fa-icon>
+  </button>
+  <button
+    type="button"
+    mat-icon-button
+    (click)="showNextColumns()"
+    [disabled]="lastColumn() >= columns().length"
+    [attr.aria-label]="'labels.buttons.Next' | translate"
+  >
+    <fa-icon icon="chevron-right" class="matrix-pager-icon"></fa-icon>
+  </button>
+</div>
+
+<div class="matrix-scroller" #scroller>
+  <table class="matrix-table" [class.matrix-editing]="editing()">
+    <thead>
+      <tr>
+        <th scope="col" class="matrix-corner">{{ rowsLabel() | translate }}</th>
+        @for (head of heads(); track head.column.id) {
+          <th scope="col" class="matrix-head" [class.matrix-head-selected]="isColumnSelected(head.column)">
+            <button type="button" class="matrix-head-button" (click)="columnClick.emit(head.column)">
+              <span class="matrix-head-name" [title]="head.column.name">{{ head.column.name }}</span>
+              <span class="matrix-head-count" [class.matrix-head-open]="head.open">
+                @if (head.open) {
+                  {{ stateLabels().open | translate }}
+                } @else {
+                  {{ stateLabels().linked | translate }}: {{ head.holders }}
+                }
+              </span>
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of lines(); track line.row.id; let rowIndex = $index) {
+        <tr>
+          <th scope="row" class="matrix-name" [class.matrix-name-selected]="isRowSelected(line.row)">
+            <div class="matrix-name-content" [style.padding-inline-start.px]="line.row.level * 16">
+              @if (line.row.hasChildren && !searching()) {
+                <button
+                  type="button"
+                  class="matrix-toggle"
+                  (click)="toggleRow(line.row)"
+                  [attr.aria-expanded]="!line.collapsed"
+                  [attr.aria-label]="
+                    ((line.collapsed ? 'labels.buttons.Expand' : 'labels.buttons.Collapse') | translate) +
+                    ' ' +
+                    line.row.name
+                  "
+                >
+                  <fa-icon [icon]="line.collapsed ? 'chevron-right' : 'chevron-down'"></fa-icon>
+                </button>
+              } @else {
+                <span class="matrix-toggle" aria-hidden="true"></span>
+              }
+              <button
+                type="button"
+                class="matrix-name-button"
+                [title]="line.row.name"
+                (click)="rowClick.emit(line.row)"
+              >
+                {{ line.row.name }}
+              </button>
+            </div>
+          </th>
+          @for (cell of line.cells; track cell.column.id; let columnIndex = $index) {
+            <td class="matrix-cell">
+              <button
+                type="button"
+                class="matrix-cell-button matrix-{{ cell.state }}"
+                [class.matrix-add]="cell.change === 'add'"
+                [class.matrix-remove]="cell.change === 'remove'"
+                [class.matrix-selected]="isSelected(line.row, cell.column)"
+                [attr.data-cell]="rowIndex + '-' + columnIndex"
+                [attr.tabindex]="tabStop().row === rowIndex && tabStop().column === columnIndex ? 0 : -1"
+                [attr.aria-pressed]="editing() ? cell.state === 'linked' : null"
+                [attr.aria-label]="
+                  line.row.name +
+                  ', ' +
+                  cell.column.name +
+                  ': ' +
+                  (stateLabels()[cell.state] | translate) +
+                  (cell.period && !cell.change
+                    ? ', ' +
+                      ((cell.period === 'expired' ? 'labels.inputs.Expired' : 'labels.text.Upcoming') | translate)
+                    : '')
+                "
+                [title]="stateLabels()[cell.state] | translate"
+                (focus)="focusOn(rowIndex, columnIndex)"
+                (keydown)="move($event, rowIndex, columnIndex)"
+                (click)="cellClick.emit({ row: line.row, column: cell.column })"
+              >
+                <span class="matrix-mark">
+                  <fa-icon
+                    [icon]="cell.change === 'add' ? 'plus' : cell.change === 'remove' ? 'times' : icons[cell.state]"
+                  ></fa-icon>
+                  @if (cell.period && !cell.change) {
+                    <fa-icon icon="clock" class="matrix-period"></fa-icon>
+                  }
+                </span>
+              </button>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (hasMoreRows()) {
+  <div class="matrix-more">
+    <button type="button" mat-button (click)="showMoreRows()">{{ 'labels.buttons.Show more' | translate }}</button>
+  </div>
+}

@@ -8,9 +8,10 @@
 
 import { ChangeDetectorRef, Component, DestroyRef, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { CashDrawerPickupService } from './cash-drawer-pickup.service';
 import { PickupRecord, PickupRequest } from './cash-drawer-pickup.models';
@@ -24,10 +25,17 @@ import { pickupError } from './pickup-error';
     MatDialogModule,
     PickupSummaryComponent
   ],
-  templateUrl: './pickup-confirm-dialog.component.html'
+  templateUrl: './pickup-confirm-dialog.component.html',
+  styleUrls: ['./pickup-confirm-dialog.component.scss']
 })
 export class PickupConfirmDialogComponent implements OnDestroy {
-  readonly data = inject<{ request: PickupRequest; preview: PickupRecord; uncertain?: boolean }>(MAT_DIALOG_DATA);
+  readonly data = inject<{
+    request: PickupRequest;
+    preview: PickupRecord;
+    branchMessage?: () => string;
+    blocked?: () => boolean;
+    uncertain?: boolean;
+  }>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<PickupConfirmDialogComponent>);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly service = inject(CashDrawerPickupService);
@@ -39,15 +47,27 @@ export class PickupConfirmDialogComponent implements OnDestroy {
   error = '';
   constructor() {
     const fb = inject(FormBuilder);
+    const signedInUser = inject(AuthenticationService).getCredentials()?.username;
+    // The server enforces this too, but answers every refusal alike.
+    const anotherUser = (control: AbstractControl<string>): ValidationErrors | null =>
+      signedInUser && control.value.trim() === signedInUser ? { selfAuthorization: true } : null;
     this.form = fb.nonNullable.group({ username: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          anotherUser
+        ]
       ], credential: [
         '',
         Validators.required
       ] });
   }
+  // Recovery reuses the original request and idempotency key.
+  get branchBlocked(): boolean {
+    return !this.uncertain && !!this.data.blocked?.();
+  }
   confirm(): void {
+    if (this.branchBlocked) return;
     if (this.busy || this.form.invalid || this.stale) return;
     this.busy = true;
     this.error = '';
@@ -55,7 +75,7 @@ export class PickupConfirmDialogComponent implements OnDestroy {
     // The credential exists only in the in-flight HTTP body; never keep it for retry.
     const operation = this.service.create(
       this.data.request,
-      this.form.controls.username.value,
+      this.form.controls.username.value.trim(),
       this.form.controls.credential.value
     );
     this.form.controls.credential.reset('');
@@ -87,7 +107,8 @@ export class PickupConfirmDialogComponent implements OnDestroy {
   cancel(): void {
     if (this.busy) return;
     this.form.reset();
-    this.ref.close(this.uncertain ? 'pending' : undefined);
+    // A stale selection must be reloaded; an unauthorized one is still valid and is kept.
+    this.ref.close(this.uncertain ? 'pending' : this.stale ? undefined : 'unauthorized');
   }
   ngOnDestroy(): void {
     this.form.reset();

@@ -24,6 +24,10 @@ import { SettingsService } from 'app/settings/settings.service';
 import { TransactionsTabComponent } from './transactions-tab.component';
 
 describe('TransactionsTabComponent', () => {
+  let alertServiceStub: { alert: jest.Mock };
+  /** Fineract's answer when maker-checker stores the command for a checker. */
+  const heldResponse = { commandId: 31, resourceId: 1, rollbackTransaction: true };
+
   let loansServiceStub: any;
   let accountTransfersServiceStub: any;
   let dialogStub: any;
@@ -90,7 +94,7 @@ describe('TransactionsTabComponent', () => {
         { provide: AccountTransfersService, useValue: accountTransfersServiceStub },
         { provide: MatDialog, useValue: dialogStub },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
-        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: AlertService, useValue: alertServiceStub },
         {
           provide: LoanProductService,
           useValue: {
@@ -114,6 +118,7 @@ describe('TransactionsTabComponent', () => {
   }
 
   beforeEach(() => {
+    alertServiceStub = { alert: jest.fn() };
     dialogResult = { data: { value: { note: ' Wrong amount ', reversalExternalId: ' rev-1 ' } } };
     loansServiceStub = {
       executeLoansAccountTransactionsCommand: jest.fn().mockReturnValue(of({ resourceId: 77 }))
@@ -137,6 +142,42 @@ describe('TransactionsTabComponent', () => {
       component.sort.ngOnInit();
       component.ngOnInit();
     }
+
+    describe('Deferred charge transactions', () => {
+      const deferredCharge = transaction(50, { type: { id: 50, code: 'loanTransactionType.deferredCharge' } });
+      const amortization = transaction(51, {
+        type: { id: 51, code: 'loanTransactionType.deferredChargeAmortization' }
+      });
+      const adjustment = transaction(52, {
+        type: { id: 52, code: 'loanTransactionType.deferredChargeAmortizationAdjustment' }
+      });
+
+      it('can be opened from the list', () => {
+        const component = createComponent();
+
+        [
+          deferredCharge,
+          amortization,
+          adjustment
+        ].forEach((row) => expect(component.showTransaction(row)).toBe(true));
+      });
+
+      it('hides the amortization, but not the deferred charge, together with the accruals', () => {
+        const component = createComponent(false, undefined, undefined, {
+          transactions: [
+            deferredCharge,
+            amortization,
+            adjustment
+          ]
+        });
+        startTable(component);
+        expect(component.dataSource.data).toEqual([deferredCharge]);
+
+        component.hideAccrualsParam.setValue(false);
+        component.onFilterChange();
+        expect(component.dataSource.data).toHaveLength(3);
+      });
+    });
 
     it('hides accruals and accrual-like transactions on the first render, keeping repayments and disbursements', () => {
       const disbursement = transaction(1);
@@ -340,7 +381,10 @@ describe('TransactionsTabComponent', () => {
         17,
         19,
         33,
-        49
+        49,
+        50,
+        51,
+        52
       ].forEach((typeId) => {
         expect(component.allowUndoTransaction(transaction(typeId))).toBe(false);
         expect(component.allowAdjustTransaction(transaction(typeId))).toBe(false);
@@ -484,6 +528,31 @@ describe('TransactionsTabComponent', () => {
       component.undoTransaction(transaction(2), { stopPropagation: jest.fn() } as unknown as MouseEvent);
 
       expect(loansServiceStub.executeLoansAccountTransactionsCommand).not.toHaveBeenCalled();
+    });
+
+    it('marks the row reversed and reloads once the reversal ran', () => {
+      const component = createComponent();
+      const row = transaction(2);
+
+      component.undoTransaction(row, { stopPropagation: jest.fn() } as unknown as MouseEvent);
+
+      expect(row.manuallyReversed).toBe(true);
+      expect(routerStub.navigateByUrl).toHaveBeenCalled();
+      expect(alertServiceStub.alert).not.toHaveBeenCalled();
+    });
+
+    it('keeps the row and says the reversal was sent for approval when maker-checker holds it', () => {
+      loansServiceStub.executeLoansAccountTransactionsCommand.mockReturnValue(of(heldResponse));
+      const component = createComponent();
+      const row = transaction(2);
+
+      component.undoTransaction(row, { stopPropagation: jest.fn() } as unknown as MouseEvent);
+
+      expect(row.manuallyReversed).toBe(false);
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'Pending Approval', message: 'labels.text.Request sent for approval' })
+      );
     });
   });
 
@@ -688,6 +757,14 @@ describe('TransactionsTabComponent', () => {
       expect(component.allowUndoAccountTransfer(disbursement)).toBe(false);
     });
 
+    it('opens a refund of an advance payment but offers no undo for it', () => {
+      const component = createComponent();
+
+      expect(component.showTransaction(transaction(18))).toBe(true);
+      expect(component.allowUndoTransaction(transaction(18))).toBe(false);
+      expect(component.allowUndoAccountTransfer(transaction(18, { transfer }))).toBe(false);
+    });
+
     it('opens the account transfer when a transfer row is clicked', () => {
       const component = createComponent();
 
@@ -725,6 +802,17 @@ describe('TransactionsTabComponent', () => {
       expect(accountTransfersServiceStub.undoAccountTransfer).toHaveBeenCalledWith(9);
       expect(loansServiceStub.executeLoansAccountTransactionsCommand).not.toHaveBeenCalled();
       expect(routerStub.navigateByUrl).toHaveBeenCalled();
+    });
+
+    it('says the transfer undo was sent for approval and keeps the loan when maker-checker holds it', () => {
+      dialogResult = { confirm: true };
+      accountTransfersServiceStub.undoAccountTransfer.mockReturnValue(of(heldResponse));
+      const component = createComponent();
+
+      component.undoAccountTransfer(transaction(2, { transfer }), clickEvent());
+
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
     });
 
     it('does nothing when the confirmation is dismissed', () => {

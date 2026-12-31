@@ -6,32 +6,441 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.handover {
+  --handover-accent: var(--brand-primary-500, #1074b9);
+  --handover-active: #2e7d32;
+  --handover-pending: #9a5b00;
+  --handover-arrears: #c62828;
+
   display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+
+  .mat-mdc-form-field {
+    margin: 0;
+  }
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .handover {
+  --handover-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --handover-active: #81c784;
+  --handover-pending: #ffb74d;
+  --handover-arrears: #ef9a9a;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .handover-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.handover-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.handover-currency {
+  margin-inline-start: 4px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+// ===== Office and date =====
+.handover-setup,
+.handover-side,
+.handover-footer {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.handover-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+
+  .mat-mdc-form-field {
+    flex: 0 1 320px;
+  }
+
+  // Without the global margin of inputs, the date field is as tall as the office field.
+  .mat-mdc-input-element {
+    margin: 0;
+  }
+}
+
+// ===== The two officers =====
+.handover-board {
+  display: flex;
+  gap: 16px;
+}
+
+.handover-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.handover-officer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+
+  .mat-mdc-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.handover-avatar,
+.handover-arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
   justify-content: center;
-  padding: 16px 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
 }
 
-.container > mat-card {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  border-radius: 4px;
-  padding: 16px 20px;
-  box-shadow:
-    0 1px 3px rgb(16 24 40 / 10%),
-    0 1px 2px rgb(16 24 40 / 6%);
+.handover-avatar {
+  color: var(--handover-accent);
+  background-color: color-mix(in srgb, var(--handover-accent) 12%, transparent);
+  font-weight: 500;
 }
 
-mat-form-field {
-  width: 100%;
+.handover-arrow {
+  align-self: start;
+  margin-top: 16px;
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-3);
+  background-color: var(--ds-surface);
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
 }
 
-.flex-48 {
-  flex: 1 1 100%;
-  min-width: 100%;
+.handover-arrow-ready {
+  border-color: var(--handover-accent);
+  color: var(--ds-surface);
+  background-color: var(--handover-accent);
 }
 
-table {
-  width: 100%;
+// ===== Workload =====
+.handover-workload {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px;
+  margin: 0;
+  border-top: 1px solid var(--ds-border);
+  background-color: var(--ds-surface-alt);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+}
+
+.handover-figure {
+  min-width: 72px;
+}
+
+.handover-before {
+  color: var(--ds-text-2);
+}
+
+.handover-figure-arrow {
+  margin: 0 4px;
+  color: var(--ds-text-3);
+  font-size: 12px;
+}
+
+.handover-after {
+  color: var(--handover-accent);
+}
+
+// ===== Search and filters =====
+.handover-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.handover-search {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.handover-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.handover-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--handover-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--handover-accent);
+  }
+}
+
+.handover-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Loans =====
+.handover-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 16px 0 8px;
+  border-block: 1px solid var(--ds-border);
+
+  > span {
+    padding-inline-start: 8px;
+  }
+}
+
+.handover-count {
+  margin-inline-start: 8px;
+  color: var(--handover-accent);
+}
+
+.handover-list {
+  max-height: 480px;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+// An officer can have hundreds of loans, so the browser skips those that are scrolled out of view.
+.handover-loan {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--ds-border);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.handover-loan:not(.handover-loan-blocked):hover {
+  background-color: color-mix(in srgb, var(--handover-accent) 6%, transparent);
+}
+
+.handover-loan.handover-loan-picked {
+  background-color: color-mix(in srgb, var(--handover-accent) 12%, transparent);
+  box-shadow: inset 4px 0 0 var(--handover-accent);
+}
+
+.handover-loan-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 8px;
+}
+
+label.handover-loan-label {
+  cursor: pointer;
+}
+
+.handover-loan-blocked label.handover-loan-label {
+  cursor: not-allowed;
+}
+
+.handover-loan-main,
+.handover-loan-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.handover-loan-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.handover-loan-side {
+  flex: none;
+  align-items: flex-end;
+}
+
+.handover-borrower,
+.handover-balance {
+  font-weight: 500;
+}
+
+.handover-balance {
+  font-variant-numeric: tabular-nums;
+}
+
+.handover-loan-blocked .handover-borrower {
+  color: var(--ds-text-2);
+}
+
+.handover-blocked-reason {
+  color: var(--handover-pending);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.handover-remove {
+  --mat-icon-button-icon-size: 16px;
+
+  flex: none;
+}
+
+.handover-badge {
+  --handover-badge-tone: var(--ds-text-2);
+
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--handover-badge-tone);
+  background-color: color-mix(in srgb, var(--handover-badge-tone) 12%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.handover-badge-active {
+  --handover-badge-tone: var(--handover-active);
+}
+
+.handover-badge-pending {
+  --handover-badge-tone: var(--handover-pending);
+}
+
+.handover-badge-arrears {
+  --handover-badge-tone: var(--handover-arrears);
+}
+
+// ===== Empty states =====
+.handover-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.handover-drop {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  margin: 16px;
+  border: 2px dashed var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: var(--ds-text-3);
+}
+
+// ===== What is about to be sent =====
+.handover-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 24px;
+  box-shadow: 0 -4px 16px rgb(16 24 40 / 8%);
+}
+
+.handover-recap {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.handover-recap-officers {
+  color: var(--ds-text-2);
+}
+
+// ===== Narrow screens: the officers are stacked =====
+@media (width <= 960px) {
+  .handover-board {
+    flex-direction: column;
+  }
+
+  .handover-side {
+    flex-basis: auto;
+  }
+
+  .handover-arrow {
+    align-self: center;
+    margin: 0;
+    transform: rotate(90deg);
+  }
+
+  .handover-list {
+    max-height: 400px;
+  }
+}
+
+@media (width <= 600px) {
+  .handover {
+    padding: 16px 0;
+  }
+
+  .handover-setup .mat-mdc-form-field,
+  .handover-recap {
+    flex: 1 1 100%;
+  }
 }

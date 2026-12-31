@@ -67,7 +67,7 @@ export class ViewHookComponent {
       data: { deleteContext: this.translateService.instant('labels.inputs.hook') + ' ' + this.hookData.id }
     });
     deleteHookDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.systemService.deleteHook(this.hookData.id).subscribe(() => {
           this.router.navigate(['/system/hooks']);
         });

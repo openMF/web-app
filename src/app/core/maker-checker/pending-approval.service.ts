@@ -15,6 +15,12 @@ import { TranslateService } from '@ngx-translate/core';
 
 /** Custom Services */
 import { AlertService } from '../alert/alert.service';
+import { Alert } from '../alert/alert.model';
+import { AuthenticationService } from '../authentication/authentication.service';
+import { canReadAudit } from 'app/system/audit-trails/audit-presentation';
+
+/** Fineract CommandProcessingResultType.AWAITING_APPROVAL, the audit status of a held command. */
+const AWAITING_APPROVAL = '2';
 
 /** The fields of a Fineract command response that tell whether the command ran. */
 export interface CommandResponse {
@@ -73,6 +79,7 @@ export class PendingApprovalService {
 
   /**
    * Tells the user that the command was sent for approval, with its request number when known.
+   * Users who can read audit trails also get a button that lists their requests awaiting approval.
    * @param response Response body of the queued command.
    */
   notify(response: unknown): void {
@@ -82,6 +89,16 @@ export class PendingApprovalService {
       commandId != null
         ? translateService.instant('labels.text.Request sent for approval', { commandId })
         : translateService.instant('labels.text.Sent for approval');
-    this.injector.get(AlertService).alert({ type: 'Pending Approval', message });
+    const alert: Alert = { type: 'Pending Approval', message };
+    // The link is an extra: the message must show even where no authentication service is provided.
+    const credentials = this.injector.get(AuthenticationService, null)?.getCredentials();
+    if (credentials?.userId != null && canReadAudit(credentials)) {
+      alert.action = {
+        label: translateService.instant('labels.buttons.View My Requests'),
+        commands: ['/system/audit-trails'],
+        queryParams: { makerId: String(credentials.userId), status: AWAITING_APPROVAL }
+      };
+    }
+    this.injector.get(AlertService).alert(alert);
   }
 }

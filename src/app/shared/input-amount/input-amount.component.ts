@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, LOCALE_ID, OnInit, inject } from '@angular/core';
 import { Currency } from '../models/general.model';
 import { UntypedFormControl } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
@@ -14,6 +14,7 @@ import { MatHint } from '@angular/material/form-field';
 import { FormatAmountDirective } from '../../directives/format-amount.directive';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { amountValueValidator } from '../validators/amount-value.validator';
+import { NumberRange, outOfRangeMessageKey } from '../validators/within-range.validator';
 
 @Component({
   selector: 'mifosx-input-amount',
@@ -42,11 +43,30 @@ export class InputAmountComponent implements OnInit {
 
   displayHint = false;
 
+  /** Formats range limits like the amount hint under the field. */
+  private readonly currencyPipe = new CurrencyPipe(inject(LOCALE_ID));
+
   constructor() {}
 
   ngOnInit(): void {
     this.inputFormControl.addValidators(amountValueValidator(this.allowNegative));
     this.inputFormControl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /** Translation key of the message shown when the amount is outside the allowed range. */
+  outOfRangeMessageKey(range: NumberRange): string {
+    return outOfRangeMessageKey(range);
+  }
+
+  /**
+   * Shows a range limit the way the field shows its amount: in the field's currency when it has one.
+   * @param limit Limit to show
+   */
+  formatLimit(limit: number | null | undefined): string | number | null {
+    if (limit === null || limit === undefined || !this.currency) {
+      return limit ?? null;
+    }
+    return this.currencyPipe.transform(limit, this.currency.code, this.currency.displaySymbol, '1.2-10');
   }
 
   numberOnly(event: KeyboardEvent): boolean {

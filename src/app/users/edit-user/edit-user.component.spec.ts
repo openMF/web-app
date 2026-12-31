@@ -177,3 +177,50 @@ describe('EditUserComponent office and staff', () => {
     );
   });
 });
+
+describe('EditUserComponent email', () => {
+  let fixture: ComponentFixture<EditUserComponent>;
+  let editUser: jest.Mock;
+
+  /** Opens Edit User on the user as Fineract answers it. Create User leaves the email blank when it is not given. */
+  async function openEdit(email: string) {
+    editUser = jest.fn((_id: number, _user: any) => of({ resourceId: 5 }));
+    await TestBed.configureTestingModule({
+      imports: [
+        EditUserComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        provideAnimationsAsync(),
+        { provide: UsersService, useValue: { getStaff: () => of(HEAD_OFFICE_STAFF), editUser } },
+        { provide: ActivatedRoute, useValue: { data: of({ user: { ...userData, email }, usersTemplate }) } }
+      ]
+    }).compileComponents();
+    jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(EditUserComponent);
+    fixture.detectChanges();
+  }
+
+  const emailInput = (): HTMLInputElement => fixture.nativeElement.querySelector('input[formcontrolname=email]');
+
+  it('saves a user created without an email and sends no email', async () => {
+    await openEdit('');
+    const form = fixture.componentInstance.editUserForm;
+    form.patchValue({ passwordNeverExpires: true });
+
+    expect(form.valid).toBe(true);
+    expect(emailInput().getAttribute('aria-required')).toBe('false');
+    fixture.componentInstance.submit();
+    expect(editUser.mock.calls[0][1]).toMatchObject({ passwordNeverExpires: true });
+    expect(editUser.mock.calls[0][1]).not.toHaveProperty('email');
+  });
+
+  it('still needs the email of a user who has one', async () => {
+    await openEdit('ada@example.org');
+    expect(emailInput().getAttribute('aria-required')).toBe('true');
+    fixture.componentInstance.editUserForm.patchValue({ email: '' });
+
+    expect(fixture.componentInstance.editUserForm.valid).toBe(false);
+  });
+});

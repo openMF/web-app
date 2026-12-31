@@ -14,7 +14,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
 /** rxjs Imports */
 import { EMPTY } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SavingsService } from '../../savings.service';
@@ -55,11 +55,13 @@ export class AddChargeSavingsAccountComponent implements OnInit {
   maxDate = new Date();
   /** Add Savings Charge form. */
   savingsChargeForm: FormGroup;
+  /** True while the charge is being added, so a second click can't add it again. */
+  isSubmitting = false;
   /** savings charge options. */
   savingsChargeOptions: any;
   /** savings Id of the savings account. */
   savingAccountId: string;
-  /** charge details */
+  /** Details of the selected charge; null until they have loaded. */
   chargeDetails: any;
 
   /**
@@ -90,6 +92,11 @@ export class AddChargeSavingsAccountComponent implements OnInit {
   buildDependencies() {
     this.savingsChargeForm.controls.chargeId.valueChanges
       .pipe(
+        // The previous charge's details must not be shown or sent with this one.
+        tap(() => {
+          this.chargeDetails = null;
+          this.changeDetectorRef.markForCheck();
+        }),
         switchMap((chargeId) => this.savingsService.getChargeTemplate(chargeId).pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -157,7 +164,11 @@ export class AddChargeSavingsAccountComponent implements OnInit {
    * Submits savings charge.
    */
   submit() {
-    const savingsCharge = this.savingsChargeForm.value;
+    // The fields to send depend on the selected charge's details, so wait until they have loaded.
+    if (this.isSubmitting || !this.chargeDetails) {
+      return;
+    }
+    const savingsCharge = { ...this.savingsChargeForm.value };
     savingsCharge.locale = this.settingsService.language.code;
     if (!savingsCharge.feeInterval) {
       savingsCharge.feeInterval = this.chargeDetails.feeInterval;
@@ -179,11 +190,17 @@ export class AddChargeSavingsAccountComponent implements OnInit {
         }
       }
     }
-    this.savingsService
-      .createSavingsCharge(this.savingAccountId, 'charges', savingsCharge)
-      .subscribe((response: any) => {
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.savingsService.createSavingsCharge(this.savingAccountId, 'charges', savingsCharge).subscribe({
+      next: (response: any) => {
         this.pendingApproval.handle(response);
         this.router.navigate(['../../transactions'], { relativeTo: this.route });
-      });
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
+    });
   }
 }

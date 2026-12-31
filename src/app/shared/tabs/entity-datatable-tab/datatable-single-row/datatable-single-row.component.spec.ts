@@ -19,7 +19,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faEdit, faEye, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -282,6 +282,79 @@ describe('DatatableSingleRowComponent', () => {
         title: 'Agregar Client extra data para Cliente'
       }),
       width: '50rem'
+    });
+  });
+
+  it('adds data table values with locale en when the app is in German', () => {
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    const systemService: any = TestBed.inject(SystemService);
+    systemService.addEntityDatatableEntry = jest.fn(() => of({}));
+    systemService.getEntityDatatable.mockReturnValue(of(createDataObject()));
+    setDataObject({
+      columnHeaders: [
+        { columnName: 'id', columnDisplayType: 'INTEGER', isColumnNullable: false },
+        { columnName: 'amount', columnDisplayType: 'DECIMAL', isColumnNullable: true },
+        { columnName: 'visit_date', columnDisplayType: 'DATE', isColumnNullable: true }
+      ],
+      data: []
+    });
+    matDialog.open.mockReturnValue({
+      afterClosed: () => of({ data: { value: { amount: 10.5, visit_date: new Date(2027, 1, 5) } } })
+    });
+
+    component.add();
+
+    expect(systemService.addEntityDatatableEntry).toHaveBeenCalledWith('99', 'client_extra_data', {
+      amount: 10.5,
+      visit_date: '2027-02-05',
+      dateFormat: 'yyyy-MM-dd',
+      locale: 'en'
+    });
+  });
+
+  it('shows the saved date time in the edit box and saves the same date time when it is not changed', () => {
+    const systemService: any = TestBed.inject(SystemService);
+    systemService.editEntityDatatableEntry = jest.fn(() => of({}));
+    systemService.getEntityDatatable.mockReturnValue(of(createDataObject()));
+    setDataObject({
+      columnHeaders: [
+        { columnName: 'id', columnDisplayType: 'INTEGER' },
+        { columnName: 'visit_time', columnDisplayType: 'DATETIME', isColumnNullable: true },
+        { columnName: 'next_visit', columnDisplayType: 'DATETIME', isColumnNullable: true }
+      ],
+      data: [{ row: [
+            7,
+            [
+              2025,
+              12,
+              10,
+              9,
+              30,
+              0
+            ],
+            null
+          ] }]
+    });
+    const dialogClosed = new Subject<any>();
+    matDialog.open.mockReturnValue({ afterClosed: () => dialogClosed });
+
+    component.edit();
+
+    const dialog = TestBed.createComponent(FormDialogComponent);
+    dialog.detectChanges();
+    const boxes: HTMLInputElement[] = Array.from(dialog.nativeElement.querySelectorAll('input[type="datetime-local"]'));
+    expect(boxes.map((box) => box.value)).toEqual([
+      '2025-12-10T09:30',
+      ''
+    ]);
+
+    dialogClosed.next({ data: dialog.componentInstance.form });
+
+    expect(systemService.editEntityDatatableEntry).toHaveBeenCalledWith('99', 'client_extra_data', {
+      visit_time: '2025-12-10 09:30',
+      next_visit: null,
+      dateFormat: 'yyyy-MM-dd HH:mm',
+      locale: 'en'
     });
   });
 });

@@ -7,11 +7,14 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, inject, DestroyRef, ChangeDetectorRef } from '@angular/core';
+import { signal, ChangeDetectionStrategy, Component, inject, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { Subject, switchMap, catchError, EMPTY } from 'rxjs';
+import { OrganizationService } from '../../organization.service';
+import { Profile, branchError } from '../branch';
 import { OfficeDetailsSummary } from './office-details-summary';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { canReadOfficeAudit } from './change-history-tab/office-audit';
@@ -48,6 +51,28 @@ export class ViewOfficeComponent {
 
   readonly summary = inject(OfficeDetailsSummary);
   officeData: any;
+  profile = signal<Profile | null>(null);
+  profileError = signal('');
+  private api = inject(OrganizationService);
+  private profileRequests = new Subject<number>();
+  private profileSubscription = this.profileRequests
+    .pipe(
+      switchMap((id) => {
+        this.profile.set(null);
+        this.profileError.set('');
+        return this.api.getOfficeProfile(id).pipe(
+          catchError((e) => {
+            this.profileError.set(branchError(e));
+            return EMPTY;
+          })
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    )
+    .subscribe((p) => this.profile.set(p));
+  refreshProfile() {
+    this.profileRequests.next(this.officeData.id);
+  }
 
   /** Office datatables data */
   officeDatatables: any;
@@ -64,6 +89,7 @@ export class ViewOfficeComponent {
           this.summary.reset();
         }
         this.officeData = data.office;
+        this.refreshProfile();
         this.officeDatatables = data.officeDatatables;
         this.changeDetectorRef.markForCheck();
       });

@@ -1,0 +1,312 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="list-page">
+  <!-- Summary -->
+  <section class="list-page-summary">
+    <span class="list-page-summary-icon" aria-hidden="true">
+      <fa-icon [icon]="config().icon"></fa-icon>
+    </span>
+    <div class="list-page-summary-text">
+      <h2 class="list-page-summary-title">{{ config().title | translate }}</h2>
+      <p class="list-page-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ loading() || failed() ? '–' : items().length }}</strong>
+      </p>
+      @if (config().description; as description) {
+        <p class="list-page-summary-description">{{ description | translate }}</p>
+      }
+    </div>
+    <div #createButton>
+      <ng-template
+        [ngTemplateOutlet]="ifAllowed"
+        [ngTemplateOutletContext]="{ permission: config().create.permission, content: create }"
+      ></ng-template>
+      <ng-template #create>
+        <button mat-raised-button color="primary" [routerLink]="['create']">
+          <fa-icon icon="plus" class="list-page-icon-start"></fa-icon>
+          {{ config().create.label | translate }}
+        </button>
+      </ng-template>
+    </div>
+  </section>
+
+  <div class="list-page-body">
+    <div class="list-page-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div #toolbar class="list-page-toolbar">
+        <div class="list-page-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="list-page-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
+
+        @for (filter of filters(); track filter.id) {
+          @if (filter.kind === 'select') {
+            <div class="list-page-select">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ filter.label | translate }}</mat-label>
+                <mat-select [formControl]="filter.control">
+                  <mat-option [value]="any">{{ 'labels.text.All' | translate }}</mat-option>
+                  @for (option of filter.options; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          } @else {
+            <mat-chip-listbox
+              class="list-page-chips"
+              [formControl]="filter.control"
+              [attr.aria-label]="filter.label | translate"
+              hideSingleSelectionIndicator
+              required
+            >
+              <mat-chip-option [value]="any">
+                {{ 'labels.text.All' | translate }}
+                <span class="list-page-chip-count">{{ filter.total }}</span>
+              </mat-chip-option>
+              @for (option of filter.options; track option.value) {
+                <mat-chip-option [value]="option.value">
+                  {{ option.label }}
+                  <span class="list-page-chip-count">{{ option.count }}</span>
+                </mat-chip-option>
+              }
+            </mat-chip-listbox>
+          }
+        }
+      </div>
+
+      <div class="list-page-progress">
+        @if (loading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading data' | translate"
+          ></mat-progress-bar>
+        }
+      </div>
+
+      <div #table class="list-page-table-wrapper">
+        <table
+          mat-table
+          class="list-page-table"
+          tabindex="-1"
+          [class.list-page-table-compact]="selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          [attr.aria-label]="config().title | translate"
+        >
+          @for (column of config().columns; track column.id) {
+            <ng-container [matColumnDef]="column.id">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                [class.list-page-hide-with-details]="column.hideWithDetails"
+              >
+                {{ column.label | translate }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let row"
+                [class.list-page-name-cell]="$first"
+                [class.list-page-hide-with-details]="column.hideWithDetails"
+              >
+                @let cell = row.cells[column.id];
+                @if (cell.badge) {
+                  <span class="list-page-badge" [class]="'list-page-badge-' + cell.badge">{{ cell.value }}</span>
+                } @else if (cell.value) {
+                  <span class="list-page-value">{{ cell.value }}</span>
+                } @else {
+                  <span class="list-page-empty" aria-hidden="true">–</span>
+                }
+                @if (cell.secondary) {
+                  <span class="list-page-secondary">{{ cell.secondary }}</span>
+                }
+              </td>
+            </ng-container>
+          }
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="list-page-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="list-page-actions-cell">
+              @for (link of row.links; track link.label) {
+                <ng-template
+                  [ngTemplateOutlet]="ifAllowed"
+                  [ngTemplateOutletContext]="{ permission: link.permission, content: rowLink }"
+                ></ng-template>
+                <ng-template #rowLink>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [routerLink]="link.path"
+                    (click)="$event.stopPropagation()"
+                    (keydown.enter)="$event.stopPropagation()"
+                    (keydown.space)="$event.stopPropagation()"
+                    [matTooltip]="link.label | translate"
+                    [attr.aria-label]="(link.label | translate) + ' ' + row.name"
+                  >
+                    <fa-icon [icon]="link.icon"></fa-icon>
+                  </button>
+                </ng-template>
+              }
+              @if (config().delete; as deletion) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  *mifosxHasPermission="deletion.permission"
+                  (click)="deleteItem(row); $event.stopPropagation()"
+                  (keydown.enter)="$event.stopPropagation()"
+                  (keydown.space)="$event.stopPropagation()"
+                  [matTooltip]="'labels.buttons.Delete' | translate"
+                  [attr.aria-label]="('labels.buttons.Delete' | translate) + ' ' + row.name"
+                >
+                  <fa-icon icon="trash"></fa-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns()"
+            class="list-page-row"
+            [class.list-page-row-selected]="row.item.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.item.id === selectedId()"
+            (click)="toggleDetails(row.item.id)"
+            (keydown.enter)="toggleDetails(row.item.id)"
+            (keydown.space)="toggleDetails(row.item.id); $event.preventDefault()"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns().length">
+              @if (failed()) {
+                <div class="list-page-message" role="alert">
+                  <fa-icon icon="exclamation-triangle" size="2x"></fa-icon>
+                  <p>{{ 'labels.text.Failed to load' | translate }}</p>
+                  <button mat-stroked-button type="button" (click)="fetchItems()">
+                    {{ 'labels.buttons.Retry' | translate }}
+                  </button>
+                </div>
+              } @else if (!loading()) {
+                <div class="list-page-message">
+                  <fa-icon icon="search" size="2x"></fa-icon>
+                  <p>
+                    {{
+                      (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                        | translate
+                    }}
+                  </p>
+                  @if (hasFilters) {
+                    <button mat-stroked-button type="button" (click)="clearFilters()">
+                      {{ 'labels.buttons.Clear filters' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="25" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected item -->
+    @if (selectedRow(); as row) {
+      <aside #detailPanel class="list-page-detail mat-elevation-z2" [attr.aria-label]="row.name">
+        <header class="list-page-detail-header">
+          <h3 class="list-page-detail-title">{{ row.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        @for (column of config().columns; track column.id) {
+          @if (row.cells[column.id].badge; as badge) {
+            <span class="list-page-badge" [class]="'list-page-badge-' + badge">{{ row.cells[column.id].value }}</span>
+          }
+        }
+
+        @for (section of row.details; track $index) {
+          <h4 class="list-page-detail-subtitle">{{ section.title | translate }}</h4>
+          <dl class="list-page-detail-list">
+            @for (fact of section.items; track $index) {
+              <dt>{{ fact.label | translate }}</dt>
+              <dd>
+                @if (fact.copy) {
+                  <mifosx-external-identifier [externalId]="fact.value" [completed]="true"></mifosx-external-identifier>
+                } @else {
+                  {{ fact.value }}
+                }
+              </dd>
+            }
+          </dl>
+        }
+
+        <div class="list-page-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="row.path" [queryParams]="row.queryParams">
+            <fa-icon icon="eye" class="list-page-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          @for (link of row.links; track link.label) {
+            <ng-template
+              [ngTemplateOutlet]="ifAllowed"
+              [ngTemplateOutletContext]="{ permission: link.permission, content: panelLink }"
+            ></ng-template>
+            <ng-template #panelLink>
+              <button mat-raised-button color="primary" type="button" [routerLink]="link.path">
+                <fa-icon [icon]="link.icon" class="list-page-icon-start"></fa-icon>
+                {{ link.label | translate }}
+              </button>
+            </ng-template>
+          }
+          @if (config().delete; as deletion) {
+            <button
+              mat-raised-button
+              color="warn"
+              type="button"
+              *mifosxHasPermission="deletion.permission"
+              (click)="deleteItem(row)"
+            >
+              <fa-icon icon="trash" class="list-page-icon-start"></fa-icon>
+              {{ 'labels.buttons.Delete' | translate }}
+            </button>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+</div>
+
+<!-- Shows the content to users with the permission, or to everyone when it needs none -->
+<ng-template #ifAllowed let-permission="permission" let-content="content">
+  @if (permission) {
+    <ng-container *mifosxHasPermission="permission">
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+    </ng-container>
+  } @else {
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  }
+</ng-template>

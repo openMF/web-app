@@ -36,6 +36,7 @@ describe('MakeRepaymentComponent', () => {
   };
 
   let loansServiceStub: any;
+  let penaltyServiceProvider: any;
 
   /**
    * Builds the component against stubbed collaborators and runs ngOnInit, without rendering the template.
@@ -57,6 +58,7 @@ describe('MakeRepaymentComponent', () => {
           useValue: {
             isLoanProduct: !isWorkingCapital,
             isWorkingCapital,
+            loanAccountPath: 'loans',
             productType: { value: isWorkingCapital ? 'workingCapital' : 'loan' }
           }
         },
@@ -71,7 +73,7 @@ describe('MakeRepaymentComponent', () => {
               date instanceof Date ? `${date.getDate()} January ${date.getFullYear()}` : String(date)
           }
         },
-        { provide: PenaltyManagementService, useValue: { loadPenalties: jest.fn(() => of([])) } },
+        penaltyServiceProvider,
         { provide: AlertService, useValue: { alert: jest.fn() } },
         { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
@@ -87,6 +89,7 @@ describe('MakeRepaymentComponent', () => {
     loansServiceStub = {
       getWorkingCapitalLoanTransactionTemplate: jest.fn().mockReturnValue(of({ ...template, expectedAmount: 9000 }))
     };
+    penaltyServiceProvider = { provide: PenaltyManagementService, useValue: { loadPenalties: jest.fn(() => of([])) } };
   });
 
   it('re-quotes the amount for Working Capital when the transaction date changes', () => {
@@ -232,5 +235,70 @@ describe('MakeRepaymentComponent', () => {
     const payload = loansServiceStub.submitLoanActionButton.mock.calls[0][1];
     expect(payload).not.toHaveProperty('feeRefundCalculation');
     expect(payload).not.toHaveProperty('skipFeeRefund');
+  });
+
+  describe('waiving penalties with a repayment', () => {
+    /**
+     * Builds a term loan repayment with the real penalty service, the given penalties selected for waiving.
+     * @param penaltyIds The penalty charges on the loan, all of them selected.
+     * @returns The initialised component.
+     */
+    function createRepaymentWithPenalties(penaltyIds: number[]): MakeRepaymentComponent {
+      loansServiceStub.getLoanCharges = jest.fn(() =>
+        of(penaltyIds.map((id: number) => ({ id, name: 'Late fee', penalty: true, amountOutstanding: 25 })))
+      );
+      loansServiceStub.executeLoansAccountChargesCommand = jest.fn(() => of({}));
+      loansServiceStub.submitLoanActionButton = jest.fn(() => of({ resourceId: 9 }));
+      penaltyServiceProvider = PenaltyManagementService;
+      const component = createComponent(false, { ...template, amount: 100 });
+      component.toggleWaivePenalties();
+      component.toggleSelectAllPenalties();
+      return component;
+    }
+
+    it('does not waive a penalty again when Submit is pressed after a refused repayment', () => {
+      const component = createRepaymentWithPenalties([3]);
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+
+      component.submit();
+      expect(component.isSubmitting).toBe(false);
+      component.submit();
+
+      expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledTimes(1);
+      expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledWith('loans', '1', 'waive', {}, 3);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(2);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenLastCalledWith(
+        '1',
+        expect.objectContaining({ transactionAmount: 75 }),
+        'repayment'
+      );
+    });
+
+    it('waives only the penalties that are left when one waive of several was refused', () => {
+      const component = createRepaymentWithPenalties([
+        3,
+        4
+      ]);
+      loansServiceStub.executeLoansAccountChargesCommand
+        .mockReturnValueOnce(of({}))
+        .mockReturnValueOnce(throwError(() => ({ status: 403 })));
+
+      component.submit();
+      expect(loansServiceStub.submitLoanActionButton).not.toHaveBeenCalled();
+      component.submit();
+
+      const waivedIds = loansServiceStub.executeLoansAccountChargesCommand.mock.calls.map((call: any[]) => call[4]);
+      expect(waivedIds).toEqual([
+        3,
+        4,
+        4
+      ]);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(1);
+      expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledWith(
+        '1',
+        expect.objectContaining({ transactionAmount: 50 }),
+        'repayment'
+      );
+    });
   });
 });

@@ -143,13 +143,8 @@ export const environment = {
   copilotHistoryDatatable: loadedEnv['copilotHistoryDatatable'] || 'copilot_conversation',
 
   /** Remittance Module Integration */
-  mifosRemittanceApiUrl: loadedEnv['mifosRemittanceApiClientUrl'] || '',
-  mifosRemittanceApiProvider: loadedEnv['mifosRemittanceApiProvider'] || '',
-  mifosRemittanceApiVersion: loadedEnv['mifosRemittanceApiVersion'] || '',
   mifosRemittanceEnabled:
     loadedEnv['mifosRemittanceEnabled'] !== 'false' && loadedEnv['mifosRemittanceEnabled'] !== false,
-  mifosRemittanceApiHeader: loadedEnv['mifosRemittanceApiClientHeader'] || '',
-  mifosRemittanceApiKey: loadedEnv['mifosRemittanceApiClientKey'] || '',
 
   /**
    * Postal Code Lookup — auto-fill city/state/country from postal code.
@@ -166,6 +161,9 @@ export const environment = {
 
   enableNpaAccounting: loadedEnv['enableNpaAccounting'] === 'true' || loadedEnv['enableNpaAccounting'] === true,
 
+  /** Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab. Off by default. */
+  enableMxIva: loadedEnv['enableMxIva'] === 'true' || loadedEnv['enableMxIva'] === true,
+
   minPasswordLength: resolvedMinPasswordLength,
   passwordRegex:
     loadedEnv.passwordRegex ||
@@ -176,9 +174,6 @@ export const environment = {
     loadedEnv['enableExternalNationalIdSystem'] === 'true' ||
     loadedEnv['enableExternalNationalIdSystem'] === true ||
     false,
-  externalNationalIdSystemUrl: loadedEnv['externalNationalIdSystemUrl'] || '',
-  externalNationalIdSystemApiHeader: loadedEnv['externalNationalIdSystemApiHeader'] || '',
-  externalNationalIdSystemApiKey: loadedEnv['externalNationalIdSystemApiKey'] || '',
   externalNationalIdRegex: loadedEnv['externalNationalIdRegex'] || '',
 
   /** Email format validation regex, overridable per deployment. */

@@ -39,7 +39,13 @@
   }
 
   .error {
-    color: var(--mat-sys-error);
+    color: var(--ds-alert);
+  }
+
+  .awaiting-authorization {
+    padding: 8px 16px;
+    border: 1px solid var(--ds-border-strong);
+    border-radius: 4px;
   }
 
   // Configuration guidance: a warning accent for readiness, the error accent when the context failed.
@@ -84,7 +90,7 @@
     padding: 16px 0;
     position: sticky;
     bottom: 0;
-    background: var(--mat-sys-surface, white);
+    background: var(--mat-card-elevated-container-color, var(--mat-sys-surface, white));
     z-index: 1;
   }
 

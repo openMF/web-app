@@ -18,6 +18,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { _ as extract, TranslateService } from '@ngx-translate/core';
+import { DateFormatPipe } from '@pipes/date-format.pipe';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import {
   EMPTY,
@@ -48,21 +49,27 @@ import {
   CREDIT_ORIGINATION_SCORE_WEIGHTS,
   CREDIT_ORIGINATION_TERMINAL_STATUSES,
   CreditOriginationBoard,
+  CreditOriginationDecision,
   CreditOriginationScoreComponent,
   CreditOriginationStage,
+  CreditScoreOutcome,
   isApplicationId,
   normalizeCreditOriginationBoard
 } from '../../models/credit-origination-board.model';
 import { LoansService } from '../../loans.service';
 import {
   AGING_LABELS,
+  APPLICATION_TYPE_LABELS,
   CRM_SYNC_LABELS,
   CUSTOMER_PROFILE_LABELS,
   DECISION_LABELS,
   SCORE_OUTCOME_LABELS,
-  COMPONENT_LABELS,
+  SCORE_RULE_LABELS,
   COMPONENT_STATUS_LABELS,
   ENTRY_SOURCE_LABELS,
+  bureauBadge,
+  bureauReasonLabel,
+  componentLabel,
   evidenceSourceLabel,
   loanStatusLabel,
   sourceStatusLabel,
@@ -70,6 +77,20 @@ import {
   stageStatusLabel,
   statusClass
 } from './credit-origination-labels';
+import { CreditOriginationFileIndexComponent } from './credit-origination-file-index.component';
+import { CreditOriginationProjectionComponent } from './credit-origination-projection.component';
+import { CreditOriginationRegulatoryComponent } from './credit-origination-regulatory.component';
+import {
+  CreditOriginationTimelineComponent,
+  CreditOriginationTimelineEntry
+} from './credit-origination-timeline.component';
+import { CreditOriginationMomentPipe, isDateSource } from './credit-origination-moment.pipe';
+
+function decisionStage(decision: CreditOriginationDecision): string | null {
+  return (
+    decision.stage ?? (Object.hasOwn(DECISION_LABELS, decision.type) ? DECISION_LABELS[decision.type].stage : null)
+  );
+}
 
 export type CreditOriginationError =
   'unauthorized' | 'forbidden' | 'not-found' | 'crm-unavailable' | 'network' | 'invalid' | 'generic';
@@ -93,22 +114,25 @@ export interface CreditOriginationWorkflowLink {
   relative: boolean;
 }
 
-interface TimelineEntry {
-  on: string;
-  kind: string;
-  stage: string;
-  source?: string | null;
-  actor?: string | number | null;
-  decision?: string | null;
-  humanDecision?: boolean;
-}
+type TimelineEntry = CreditOriginationTimelineEntry & { on: string };
+
+/** A condition of the application that needs attention, from what the backend reports. */
+type CreditOriginationAlert = 'bureau' | 'inactivity' | 'evaluation' | 'regulatory' | 'stale' | 'offline';
 
 @Component({
   selector: 'mifosx-credit-origination-status',
   templateUrl: './credit-origination-status.component.html',
-  styleUrls: ['./credit-origination-status.component.scss'],
+  styleUrls: [
+    './credit-origination-panel.scss',
+    './credit-origination-status.component.scss'
+  ],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    CreditOriginationFileIndexComponent,
+    CreditOriginationProjectionComponent,
+    CreditOriginationRegulatoryComponent,
+    CreditOriginationTimelineComponent,
+    CreditOriginationMomentPipe,
     DatetimeFormatPipe,
     MatButton,
     MatCard,
@@ -120,6 +144,10 @@ interface TimelineEntry {
     NgClass,
     NgTemplateOutlet,
     RouterLink
+  ],
+  providers: [
+    DateFormatPipe,
+    DatetimeFormatPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -138,6 +166,7 @@ export class CreditOriginationStatusComponent implements OnInit {
   );
 
   readonly evidenceSourceLabel = evidenceSourceLabel;
+  readonly isDateSource = isDateSource;
   readonly loanStatusLabel = loanStatusLabel;
   readonly sourceStatusLabel = sourceStatusLabel;
   readonly stageLabel = stageLabel;
@@ -145,6 +174,10 @@ export class CreditOriginationStatusComponent implements OnInit {
   readonly statusClass = statusClass;
   readonly profileLabels = CUSTOMER_PROFILE_LABELS;
   readonly outcomeLabels = SCORE_OUTCOME_LABELS;
+  readonly ruleLabels = SCORE_RULE_LABELS;
+  readonly bureauBadge = bureauBadge;
+  readonly bureauReasonLabel = bureauReasonLabel;
+  readonly componentLabel = componentLabel;
   readonly weights = CREDIT_ORIGINATION_SCORE_WEIGHTS;
   readonly mandatoryCodes = [
     'IDENTITY',
@@ -167,6 +200,7 @@ export class CreditOriginationStatusComponent implements OnInit {
   scoreComponents: CreditOriginationScoreComponent[] | null = null;
   pendingScoreRequirements: string[] = [];
   timeline: TimelineEntry[] = [];
+  alerts: CreditOriginationAlert[] = [];
   completedCount = 0;
 
   ngOnInit(): void {
@@ -244,20 +278,68 @@ export class CreditOriginationStatusComponent implements OnInit {
     this.reload.next();
   }
 
+  /** A stage is entered when an earlier one completes, so it was entered on a date if that completion is one. */
+  enteredOnIsDate(enteredOn: string): boolean {
+    return !!this.board?.stages.some((stage) => stage.completedOn === enteredOn && isDateSource(stage.details?.source));
+  }
+
   formatCount(value: number): string {
     return this.numberFormat().format(value);
   }
 
   get productName(): string | null {
     const loan = this.route.parent?.snapshot?.data['loanDetailsData'];
-    return loan?.loanProductName || loan?.product?.name || null;
+    return this.board?.application?.productName || loan?.loanProductName || loan?.product?.name || null;
   }
 
   get branchName(): string | null {
     const client = this.route.pathFromRoot?.find((route) => route.snapshot.data['clientViewData'])?.snapshot.data[
       'clientViewData'
     ];
-    return client?.officeId === this.board?.officeId ? (client?.officeName ?? null) : null;
+    return (
+      this.board?.application?.officeName ||
+      (client?.officeId === this.board?.officeId ? (client?.officeName ?? null) : null)
+    );
+  }
+
+  get typeLabel(): string | null {
+    const type = this.board?.application?.type;
+    return type && Object.hasOwn(APPLICATION_TYPE_LABELS, type) ? APPLICATION_TYPE_LABELS[type] : null;
+  }
+
+  /** The loan that a renewal or restructuring replaces, linked only when it is a loan of this client. */
+  get previousLoan(): { label: string; route: (string | number)[] | null } | null {
+    const previous = this.board?.application?.previousLoan;
+    const label = previous && (previous.accountNo || previous.reference || (previous.loanId && `#${previous.loanId}`));
+    if (!label) return null;
+    const clientId = this.board?.clientId;
+    return {
+      label,
+      route: clientId && previous.loanId ? [
+              '/clients',
+              clientId,
+              'loans-accounts',
+              previous.loanId,
+              'general'
+            ] : null
+    };
+  }
+
+  /** Position of the authoritative current stage, starting at one. */
+  get currentPosition(): number | null {
+    return this.sequence.currentIndex === null ? null : this.sequence.currentIndex + 1;
+  }
+
+  /** Days since the last recorded action. Null while the backend does not report them, never zero. */
+  get inactiveDays(): number | null {
+    const aging = this.board?.currentStageAging;
+    return this.hasInactivityMetric(aging?.trafficLight) ? (aging?.daysSinceLastAction ?? null) : null;
+  }
+
+  /** The outcome that the evaluated blocks already secure, or null while a filter keeps the points hypothetical. */
+  get securedOutcome(): CreditScoreOutcome | null {
+    const projection = this.board?.parametricScore?.projection;
+    return projection && !projection.provisional ? projection.guaranteedOutcome : null;
   }
 
   scoreComponent(code: string): CreditOriginationScoreComponent | undefined {
@@ -282,6 +364,17 @@ export class CreditOriginationStatusComponent implements OnInit {
 
   guidance(code: string): CreditOriginationStageGuidance | null {
     return stageGuidance(code);
+  }
+
+  /** Human decisions recorded on a stage, with their reasons. */
+  decisionsFor(code: string): CreditOriginationDecision[] {
+    return (this.board?.humanDecisions ?? []).filter((decision) => decisionStage(decision) === code);
+  }
+
+  decisionLabel(type: string): string {
+    return Object.hasOwn(DECISION_LABELS, type)
+      ? DECISION_LABELS[type].label
+      : extract('creditOrigination.timeline.humanDecision');
   }
 
   /** Server-reported pending requirements; null when the backend has no requirement model for the stage. */
@@ -364,10 +457,32 @@ export class CreditOriginationStatusComponent implements OnInit {
         ] : null;
   }
 
-  componentLabel(code: string): string {
-    return Object.hasOwn(COMPONENT_LABELS, code)
-      ? COMPONENT_LABELS[code]
-      : extract('creditOrigination.scoring.unknownComponent');
+  /** Who a pending requirement waits for, since when and why, as far as the backend records it. */
+  pendingRequirement(code: string): {
+    officer: string | null;
+    since: string | null;
+    sinceDate: boolean;
+    reason: string | null;
+    reasonLabel: string | null;
+  } {
+    const board = this.board;
+    const bureau = code === 'UPDATED_BUREAU' ? board?.regulatory?.updatedBureau : null;
+    const component = this.scoreComponent(code);
+    const enteredOn = board?.currentStageAging?.enteredOn ?? null;
+    return {
+      officer: bureau?.responsibleOfficer ?? board?.responsibleStaffName ?? board?.responsibleParty ?? null,
+      // Without a record of its own, a requirement has been pending since its stage started.
+      since: component?.occurredOn ?? enteredOn,
+      sinceDate: !component?.occurredOn && !!enteredOn && this.enteredOnIsDate(enteredOn),
+      reason: component?.reason ?? null,
+      reasonLabel: bureau ? bureauReasonLabel(bureau.reason) : null
+    };
+  }
+
+  /** The payment capacity is a percentage; the other blocks are measured in their own units. */
+  measuredValue(code: string, value: number): string {
+    const formatted = this.numberFormat().format(value);
+    return code === 'PAYMENT_CAPACITY' ? `${formatted}%` : formatted;
   }
 
   componentStatusLabel(status: string | null): string {
@@ -465,14 +580,20 @@ export class CreditOriginationStatusComponent implements OnInit {
       const lastUpdatedOn = stage.lastUpdatedOn;
       const updatedOn =
         lastUpdatedOn && (!completedOn || Date.parse(lastUpdatedOn) !== Date.parse(completedOn)) ? lastUpdatedOn : null;
+      const isDate = isDateSource(stage.details?.source);
       return [
-        { on: stage.enteredOn, kind: extract('creditOrigination.timeline.entered') },
+        {
+          on: stage.enteredOn,
+          isDate: !!stage.enteredOn && this.enteredOnIsDate(stage.enteredOn),
+          kind: extract('creditOrigination.timeline.entered')
+        },
         {
           on: stage.completedOn,
+          isDate,
           kind: extract('creditOrigination.timeline.completed'),
           actor: updatedOn ? null : actor
         },
-        { on: updatedOn, kind: extract('creditOrigination.timeline.updated'), actor }
+        { on: updatedOn, isDate, kind: extract('creditOrigination.timeline.updated'), actor }
       ].flatMap(({ on, ...event }) =>
         on
           ? [
@@ -490,18 +611,38 @@ export class CreditOriginationStatusComponent implements OnInit {
       const type = Object.hasOwn(DECISION_LABELS, decision.type) ? DECISION_LABELS[decision.type] : null;
       return {
         on: decision.decidedAt,
-        stage: type?.stage ?? '',
+        stage: decisionStage(decision) ?? '',
         kind: type?.label ?? extract('creditOrigination.timeline.humanDecision'),
         actor: decision.responsibleUser,
         source: decision.source,
         decision: decision.decision,
+        reason: decision.reason,
         humanDecision: true
       };
     });
+    this.alerts = this.alertsFor(board);
     this.timeline = [
       ...stageTimeline,
       ...decisionTimeline
     ].sort((left, right) => Date.parse(right.on) - Date.parse(left.on));
+  }
+
+  private alertsFor(board: CreditOriginationBoard | null): CreditOriginationAlert[] {
+    if (!board || this.sequence.terminal) return [];
+    const alerts: CreditOriginationAlert[] = [];
+    if (board.regulatory?.updatedBureau?.blocks) alerts.push('bureau');
+    const light = board.currentStageAging?.trafficLight;
+    if (light === 'ORANGE' || light === 'RED') alerts.push('inactivity');
+    else if (board.currentStage === 'PARAMETRIC_SCORE' && this.pendingScoreRequirements.length) {
+      alerts.push('evaluation');
+    }
+    if (board.regulatory?.c0441?.blocks || board.regulatory?.microcredit?.status === 'INCOMPLETE') {
+      alerts.push('regulatory');
+    }
+    if (board.crmSync?.status === 'STALE') alerts.push('stale');
+    // Without the CRM only Mifos X evidence remains, so the application can seem to be at an earlier stage.
+    if (board.crmSync?.status === 'UNAVAILABLE') alerts.push('offline');
+    return alerts;
   }
 
   private showUnavailable(): void {

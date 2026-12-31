@@ -65,4 +65,13 @@ describe('SystemService datatable entries', () => {
     expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush({ isCatchUpRunning: false });
   });
+
+  it('reads the external events fresh every time', () => {
+    service.getExternalEventConfiguration().subscribe();
+
+    const req = httpMock.expectOne('/externalevents/configuration');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({ externalEventConfiguration: [] });
+  });
 });

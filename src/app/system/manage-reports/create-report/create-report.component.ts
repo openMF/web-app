@@ -181,7 +181,7 @@ export class CreateReportComponent implements OnInit {
       width: '25rem'
     });
     addReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== '') {
+      if (response) {
         this.reportParametersData.push({
           id: '',
           parameterName: this.reportTemplateData.allowedParameters.find(
@@ -190,7 +190,7 @@ export class CreateReportComponent implements OnInit {
           parameterId: response.parameterName,
           reportParameterName: response.reportParameterName
         });
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
       }
     });
   }
@@ -206,7 +206,7 @@ export class CreateReportComponent implements OnInit {
       data: this.dataForDialog
     });
     editReportParameterDialogRef.afterClosed().subscribe((response: any) => {
-      if (response !== '') {
+      if (response) {
         this.reportParametersData[this.reportParametersData.indexOf(reportParameter)] = {
           id: '',
           parameterName: this.reportTemplateData.allowedParameters.find(
@@ -215,7 +215,7 @@ export class CreateReportComponent implements OnInit {
           parameterId: response.parameterName,
           reportParameterName: response.reportParameterName
         };
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
       }
     });
   }
@@ -232,9 +232,9 @@ export class CreateReportComponent implements OnInit {
       }
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.reportParametersData.splice(this.reportParametersData.indexOf(reportParameter), 1);
-        this.dataSource.connect().next(this.reportParametersData);
+        this.dataSource.data = this.reportParametersData;
       }
     });
   }

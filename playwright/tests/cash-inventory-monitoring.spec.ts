@@ -213,6 +213,9 @@ test.beforeEach(async ({ page }) => {
       inventoryRequests.push(filters);
       const result = inventoryFailure ?? inventory(filters);
       await route.fulfill(Array.isArray(result) ? { json: result } : { status: result.status, json: result.body });
+    } else if (path.endsWith('/notifications')) {
+      // The toolbar's notification tray expects a page; an array breaks every later rendering pass of the shell.
+      await route.fulfill({ json: { pageItems: [], totalFilteredRecords: 0 } });
     } else {
       await route.fulfill({ json: [] });
     }
@@ -259,7 +262,7 @@ const message = (page: Page) => page.locator('mifosx-cash-inventory .message.err
 const shownAlerts = (page: Page) =>
   page.evaluate(() => (window as unknown as { shownGlobalAlerts: () => string[] }).shownGlobalAlerts());
 const COLUMNS = [
-  'User / Custodian',
+  'User',
   'Name',
   'Type',
   'Currency',
@@ -291,15 +294,15 @@ test('shows the backend balances and narrows them with combined filters', async 
   await expect(page.getByRole('columnheader')).toHaveText(COLUMNS);
   await expect(dataRows(page)).toHaveCount(3);
   await expect(dataRows(page).locator('.balance-cell strong')).toHaveText([
-    '3,000.00 MXN',
-    '2,000.00 MXN',
-    '0.00 MXN'
+    '3,000.00',
+    '2,000.00',
+    '0.00'
   ]);
   await expect(page.locator('mifosx-cash-inventory .as-of')).toContainText('Last Updated');
   // No cut-off details unless they are requested.
   await expect(page.locator('mifosx-cash-inventory .balance-cell small')).toHaveCount(0);
 
-  await choose(page, 'User / Custodian', 'WEB-1498 Operational Teller');
+  await choose(page, 'User', 'WEB-1498 Operational Teller');
   await choose(page, 'Transaction Type', 'Cash');
   await choose(page, 'Currency', 'MXN — Mexican Peso');
   await page.getByRole('checkbox', { name: 'Show Last Cut-off' }).check();
@@ -307,9 +310,9 @@ test('shows the backend balances and narrows them with combined filters', async 
 
   await expect(dataRows(page)).toHaveCount(1);
   await expect(dataRows(page)).toContainText('WEB-1498 Operational Teller');
-  await expect(dataRows(page).locator('.balance-cell strong')).toHaveText('0.00 MXN');
+  await expect(dataRows(page).locator('.balance-cell strong')).toHaveText('0.00');
   await expect(dataRows(page).locator('.balance-cell small')).toHaveText(
-    /Last Cut-off: 12\/4\/26, 6:19 PM\s*·\s*1,000\.00 MXN/
+    /^\s*Last Cut-off: 12\/4\/26, 6:19 PM\s*·\s*1,000\.00\s*$/
   );
   expect(inventoryRequests.at(-1)).toEqual({
     custodianKey: 'TELLER:2',
@@ -319,7 +322,7 @@ test('shows the backend balances and narrows them with combined filters', async 
   });
 
   // An idle custodian has nothing on the business date: the headings stay and the filters are named as the cause.
-  await choose(page, 'User / Custodian', 'WEB-1498 Idle Teller');
+  await choose(page, 'User', 'WEB-1498 Idle Teller');
   await apply(page);
   await expect(page.getByRole('columnheader')).toHaveText(COLUMNS);
   await expect(dataRows(page)).toHaveCount(0);
@@ -327,7 +330,7 @@ test('shows the backend balances and narrows them with combined filters', async 
     'Nothing matches the selected filters. Select All in a filter to include more records.'
   );
 
-  await choose(page, 'User / Custodian', 'All');
+  await choose(page, 'User', 'All');
   await choose(page, 'Transaction Type', 'All');
   await choose(page, 'Currency', 'All');
   await apply(page);
@@ -342,16 +345,16 @@ test('explains rejected filters without reporting a permission failure or raisin
   await open(page);
   await expect(dataRows(page)).toHaveCount(3);
 
-  await choose(page, 'User / Custodian', 'WEB-1498 Idle Teller');
+  await choose(page, 'User', 'WEB-1498 Idle Teller');
   await apply(page);
   await expect(message(page)).toHaveText(
-    'The selected custodian does not exist or is outside your access scope. Choose another custodian or select All.'
+    'The selected user does not exist or is outside your access scope. Choose another user or select All.'
   );
   expect(await shownAlerts(page)).toEqual([]);
   await expect(message(page).getByRole('button', { name: 'Retry' })).toHaveCount(0);
   await expect(page.getByRole('columnheader')).toHaveCount(0);
 
-  await choose(page, 'User / Custodian', 'All');
+  await choose(page, 'User', 'All');
   await choose(page, 'Currency', 'USD — US Dollar');
   await apply(page);
   await expect(message(page)).toHaveText(
@@ -402,4 +405,106 @@ test('offers a retry after a server failure and then shows the inventory', async
   await message(page).getByRole('button', { name: 'Retry' }).click();
   await expect(dataRows(page)).toHaveCount(3);
   await expect(message(page)).toHaveCount(0);
+});
+
+test('shows each currency code once, in the Currency column, at the precision of that currency', async ({ page }) => {
+  rows = [
+    cash(
+      'TELLER:2',
+      'WEB-1498 Operational Teller',
+      [
+        10000,
+        0,
+        8000,
+        0,
+        2000
+      ]
+    ),
+    {
+      ...cash(
+        'TELLER:1',
+        'WEB-1498 Head Cashier',
+        [
+          1234567.5,
+          0,
+          -250.25,
+          0,
+          -1234567.89
+        ]
+      ),
+      inventoryType: 'CHECK',
+      currencyCode: 'USD'
+    },
+    {
+      ...cash(
+        'VAULT:2',
+        'Safe/Vault - WEB-1498 Branch',
+        [
+          10000,
+          500,
+          0,
+          0,
+          10500
+        ]
+      ),
+      currencyCode: 'JPY',
+      decimalPlaces: 0
+    }
+  ];
+  await open(page);
+
+  await expect(dataRows(page)).toHaveCount(3);
+  await expect(dataRows(page).nth(0).locator('td')).toHaveText([
+    '2',
+    'WEB-1498 Operational Teller',
+    'Cash',
+    'MXN',
+    '10,000.00',
+    '0.00',
+    '8,000.00',
+    '0.00',
+    '2,000.00'
+  ]);
+  await expect(dataRows(page).nth(1).locator('td')).toHaveText([
+    '1',
+    'WEB-1498 Head Cashier',
+    'Check',
+    'USD',
+    '1,234,567.50',
+    '0.00',
+    '-250.25',
+    '0.00',
+    '-1,234,567.89'
+  ]);
+  await expect(dataRows(page).nth(2).locator('td')).toHaveText([
+    '2',
+    'Safe/Vault - WEB-1498 Branch',
+    'Cash',
+    'JPY',
+    '10,000',
+    '500',
+    '0',
+    '0',
+    '10,500'
+  ]);
+  // The available balance stays bold.
+  const weight = await dataRows(page)
+    .first()
+    .locator('.balance-cell strong')
+    .evaluate((element) => Number(getComputedStyle(element).fontWeight));
+  expect(weight).toBeGreaterThanOrEqual(600);
+});
+
+test('labels the user filter and column in Spanish', async ({ page }) => {
+  await open(page);
+  await page.locator('mifosx-toolbar mifosx-language-selector mat-select').first().click();
+  await page.getByRole('option', { name: 'Español (Spanish)', exact: true }).click();
+
+  await expect(page.getByRole('columnheader').first()).toHaveText('Usuario');
+  await expect(page.getByRole('combobox', { name: 'Usuario' })).toBeVisible();
+  await expect(page.locator('mifosx-cash-inventory header p').first()).toHaveText(
+    'Revise el inventario de efectivo y cheques por usuario, tipo de transacción y moneda.'
+  );
+  await expect(page.getByText(/Custodio/)).toHaveCount(0);
+  await expect(dataRows(page).first().locator('.balance-cell strong')).toHaveText('3,000.00');
 });

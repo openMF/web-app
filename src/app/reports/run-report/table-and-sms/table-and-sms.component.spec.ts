@@ -10,6 +10,7 @@ import { DecimalPipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
+import * as ExcelJS from 'exceljs';
 import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { EMPTY } from 'rxjs';
@@ -132,5 +133,55 @@ describe('TableAndSmsComponent CSV export', () => {
     const exportButton: HTMLButtonElement = dialog.nativeElement.querySelectorAll('mat-dialog-actions button')[1];
     expect(dialog.componentInstance.form.value).toEqual({ delimiter: ',', fileName: 'Client Listing.csv' });
     expect(exportButton.disabled).toBe(false);
+  });
+
+  /** Trial Balance Table rows as Fineract returns them: the amounts are numbers. */
+  const trialBalance = () => {
+    const reportRow = (...row: any[]) => ({ row });
+    component.displayedColumns = [
+      'account',
+      'debit'
+    ];
+    component.csvData = [
+      reportRow('Vault', -780),
+      reportRow('=cmd', 175)
+    ];
+  };
+
+  it('writes amounts as numbers in the CSV file and still guards text', async () => {
+    trialBalance();
+    component.downloadCSV('Trial Balance Table.csv', ',');
+
+    expect((await savedFile('Trial Balance Table.csv')).split('\r\n')).toEqual([
+      '"account","debit"',
+      '"Vault","-780"',
+      '"\'=cmd","175"'
+    ]);
+  });
+
+  it('writes amounts as number cells in the Excel file and still guards text', async () => {
+    const rows: any[][] = [];
+    (ExcelJS.Workbook as unknown as jest.Mock).mockImplementationOnce(() => ({
+      addWorksheet: () => ({ addRow: (row: any[]) => rows.push(row) }),
+      xlsx: { writeBuffer: async () => new ArrayBuffer(0) }
+    }));
+    trialBalance();
+    component.dataObject = { report: { name: 'Trial Balance Table' } };
+    await component.exportToXLS();
+
+    expect(rows).toEqual([
+      [
+        'account',
+        'debit'
+      ],
+      [
+        'Vault',
+        -780
+      ],
+      [
+        "'=cmd",
+        175
+      ]
+    ]);
   });
 });

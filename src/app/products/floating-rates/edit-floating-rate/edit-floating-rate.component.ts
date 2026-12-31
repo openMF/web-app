@@ -181,6 +181,9 @@ export class EditFloatingRateComponent implements OnInit {
    */
   setFloatingRates() {
     this.dataSource = new MatTableDataSource(this.floatingRatePeriodsData);
+    // Saved rows have the date from Fineract and new rows have the picked Date, so sort both by the day.
+    this.dataSource.sortingDataAccessor = (row: any, column: string) =>
+      column === 'fromDate' ? this.dateUtils.parseDate(row.fromDate).getTime() : row[column];
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
@@ -195,7 +198,7 @@ export class EditFloatingRateComponent implements OnInit {
     floatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
         this.floatingRatePeriodsData.push({
-          fromDate: this.dateUtils.formatDate(response.fromDate, this.dateFormat),
+          fromDate: response.fromDate,
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
@@ -224,7 +227,7 @@ export class EditFloatingRateComponent implements OnInit {
     editFloatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
         this.floatingRatePeriodsData[this.floatingRatePeriodsData.indexOf(ratePeriod)] = {
-          fromDate: this.dateUtils.formatDate(response.fromDate, this.dateFormat),
+          fromDate: response.fromDate,
           interestRate: response.interestRate,
           isDifferentialToBaseLendingRate: response.isDifferentialToBaseLendingRate,
           locale: this.settingsService.language.code,
@@ -246,11 +249,11 @@ export class EditFloatingRateComponent implements OnInit {
         deleteContext:
           this.translateService.instant('labels.inputs.floating rate period with from date as') +
           ' ' +
-          ratePeriod.fromDate
+          this.dateUtils.formatDate(ratePeriod.fromDate, this.dateFormat)
       }
     });
     deleteFloatingRatePeriodRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.floatingRatePeriodsData.splice(this.floatingRatePeriodsData.indexOf(ratePeriod), 1);
         this.dataSource.connect().next(this.floatingRatePeriodsData);
         this.changeDetector.markForCheck();
@@ -273,10 +276,15 @@ export class EditFloatingRateComponent implements OnInit {
       floatingRatePeriod.isActive = undefined;
       floatingRatePeriod.locale = this.settingsService.language.code;
       floatingRatePeriod.dateFormat = this.dateFormat;
-      floatingRatePeriod.fromDate = this.dateUtils.formatDate(floatingRatePeriod.fromDate, this.dateFormat);
     });
+    // The rows keep their date because the page and the rate view read them. Only the request gets it formatted.
     this.floatingRateForm.value.ratePeriods =
-      this.floatingRatePeriodsData.length > 0 ? this.floatingRatePeriodsData : undefined;
+      this.floatingRatePeriodsData.length > 0
+        ? this.floatingRatePeriodsData.map((floatingRatePeriod) => ({
+            ...floatingRatePeriod,
+            fromDate: this.dateUtils.formatDate(floatingRatePeriod.fromDate, this.dateFormat)
+          }))
+        : undefined;
     this.productsService
       .updateFloatingRate(this.route.snapshot.paramMap.get('id'), this.floatingRateForm.value)
       .subscribe((response: any) => {

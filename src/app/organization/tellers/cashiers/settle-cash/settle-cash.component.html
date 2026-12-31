@@ -70,12 +70,15 @@
 
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.Amount' | translate }}</mat-label>
-            <input matInput required formControlName="txnAmount" />
+            <input type="number" step="any" matInput required formControlName="txnAmount" />
             @if (settleCashForm.controls.txnAmount.hasError('required')) {
               <mat-error>
                 {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
                 <strong>{{ 'labels.commons.required' | translate }}</strong>
               </mat-error>
+            }
+            @if (settleCashForm.controls.txnAmount.hasError('positiveAmount')) {
+              <mat-error>{{ 'labels.text.Amount must be greater than zero' | translate }}</mat-error>
             }
           </mat-form-field>
 
@@ -99,7 +102,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="!settleCashForm.valid"
+          [disabled]="!settleCashForm.valid || isSubmitting"
           *mifosxHasPermission="'SETTLECASHFROMCASHIER_TELLER'"
         >
           {{ 'labels.buttons.Settle Cash' | translate }}

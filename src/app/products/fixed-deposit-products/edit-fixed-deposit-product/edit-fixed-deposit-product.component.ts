@@ -22,6 +22,7 @@ import { FixedDepositProductAccountingStepComponent } from '../fixed-deposit-pro
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { addDeletedChartSlabs } from 'app/products/deposit-product-interest-rate-chart.util';
 import { Accounting } from 'app/core/utils/accounting';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -161,8 +162,14 @@ export class EditFixedDepositProductComponent {
       }
       charts.push(chart);
     });
-    fixedDepositProduct.charts = charts;
+    fixedDepositProduct.charts = addDeletedChartSlabs(charts, this.fixedDepositProductsTemplate.activeChart);
 
+    // Fineract keeps the old rules when the lists are not sent, so send them empty to remove the rules.
+    if (!fixedDepositProduct.advancedAccountingRules) {
+      fixedDepositProduct.paymentChannelToFundSourceMappings = [];
+      fixedDepositProduct.feeToIncomeAccountMappings = [];
+      fixedDepositProduct.penaltyToIncomeAccountMappings = [];
+    }
     delete fixedDepositProduct.advancedAccountingRules;
     this.productsService
       .updateFixedDepositProduct(this.fixedDepositProductsTemplate.id, fixedDepositProduct)

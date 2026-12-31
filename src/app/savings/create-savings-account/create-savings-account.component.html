@@ -63,6 +63,13 @@
       </mifosx-savings-account-charges-step>
     </mat-step>
 
+    @for (datatable of savingsAccountProductTemplate?.datatables; track datatable) {
+      <mat-step>
+        <ng-template matStepLabel>{{ datatable.registeredTableName }}</ng-template>
+        <mifosx-client-datatable-step [datatableData]="datatable" #dtsavings></mifosx-client-datatable-step>
+      </mat-step>
+    }
+
     @if (savingsAccountFormValid) {
       <mat-step completed>
         <ng-template matStepLabel>{{ 'labels.inputs.PREVIEW' | translate }}</ng-template>

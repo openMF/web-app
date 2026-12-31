@@ -83,7 +83,7 @@ export class ViewCollateralComponent {
       data: { deleteContext: `collateral ${this.clientCollateralData.id}` }
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.collateralsService
           .deleteCollateral(this.clientCollateralData.clientId, this.clientCollateralData.id)
           .subscribe(() => {

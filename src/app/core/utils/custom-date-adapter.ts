@@ -123,14 +123,92 @@ export class CustomDateAdapter extends NativeDateAdapter {
       return this.parseSeparatedNumeric(trimmed) ?? this.invalid();
     }
 
-    // 3. Non-numeric input (contains letters, e.g., "April 6, 2006", "6 April 2006")
+    // 3. Text written the way the field shows dates, e.g. "16 décembre 2026" in French.
+    //    The native parser below only knows English month names.
+    const localizedResult = this.parseLocalizedText(trimmed);
+    if (localizedResult) {
+      return localizedResult;
+    }
+
+    // 4. Other non-numeric input (contains letters, e.g., "April 6, 2006", "6 April 2006")
     //    Let the native parser handle these.
     const nativeResult = super.parse(value);
-    if (nativeResult && !isNaN(nativeResult.getTime())) {
-      return nativeResult;
+    if (nativeResult && this.isValid(nativeResult) && this.isImpossibleDay(trimmed, nativeResult)) {
+      return this.invalid();
     }
 
     return nativeResult;
+  }
+
+  /**
+   * Checks if a text names a day that its month does not have, e.g. "31 February 2026".
+   * The native parser accepts such a text and moves on to the next month.
+   *
+   * To find the day in the text, each number that can be a missing day is replaced by 15 and the
+   * native parser reads the text again. If the date moves by as many days, the number is the day,
+   * and the new date is in the month that the text names.
+   *
+   * @param value Text the native parser has read
+   * @param parsed The date the native parser made of it
+   * @returns true if the day in the text does not exist
+   */
+  private isImpossibleDay(value: string, parsed: Date): boolean {
+    const dayInMilliseconds = 24 * 60 * 60 * 1000;
+    // The native parser ignores text in parentheses
+    const text = value.replace(/\([^()]*(?:\)|$)/g, ' ');
+
+    for (const match of text.matchAll(/\d+/g)) {
+      const day = Number(match[0]);
+      if (day < 29 || day > 31) {
+        continue;
+      }
+      const end = match.index + match[0].length;
+      const midMonthText = text.slice(0, match.index) + '15'.padStart(match[0].length, '0') + text.slice(end);
+      const midMonth = new Date(midMonthText);
+      // Rounded, because the clock can change between the two dates
+      if (Math.round((parsed.getTime() - midMonth.getTime()) / dayInMilliseconds) === day - 15) {
+        return day > this.getNumDaysInMonth(midMonth);
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Reads back a date written in the configured date format and language, with month names.
+   * The numbers in the text give the possible days and years; the date is the one that `format`
+   * writes as this text. Letter case and leading zeros are ignored.
+   * A text with more or fewer numbers than a formatted date has is not searched, so that a long
+   * pasted text does not block the page.
+   *
+   * @param value Text with month names, e.g. "16 décembre 2026"
+   * @returns The date, or null if no date is written this way
+   */
+  private parseLocalizedText(value: string): Date | null {
+    const normalize = (text: string) => text.toLowerCase().replace(/\b0+(?=\d)/g, '');
+    const text = normalize(value);
+    const findNumbers = (dateText: string) => dateText.match(/\d+/g) ?? [];
+    const found = findNumbers(value);
+    // Counted on a real date, because month names can have a number too, e.g. "12월" in Korean
+    if (found.length !== findNumbers(this.format(this.today(), {})).length) {
+      return null;
+    }
+
+    const numbers = [...new Set(found.map(Number))];
+    const days = numbers.filter((n) => n >= 1 && n <= 31);
+    const years = numbers.filter((n) => n < 100 || (n >= 1000 && n <= 9999));
+
+    for (const yearNumber of years) {
+      const year = yearNumber >= 100 ? yearNumber : yearNumber + (yearNumber < 50 ? 2000 : 1900);
+      for (const day of days) {
+        for (let month = 0; month < 12; month++) {
+          const date = new Date(year, month, day);
+          if (date.getMonth() === month && normalize(this.format(date, {})) === text) {
+            return date;
+          }
+        }
+      }
+    }
+    return null;
   }
 
   /**
@@ -231,6 +309,10 @@ export class CustomDateAdapter extends NativeDateAdapter {
    */
   private parseCompactNumeric(digits: string): Date | null {
     const dateFormat = this.settingsService.dateFormat;
+    if (!dateFormat) {
+      return null;
+    }
+
     const order = getComponentOrder(dateFormat);
 
     // Determine expected digit length

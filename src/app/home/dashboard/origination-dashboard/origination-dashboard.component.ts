@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DOCUMENT, DecimalPipe, NgClass } from '@angular/common';
+import { DOCUMENT, DecimalPipe, NgClass, PercentPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -25,7 +25,9 @@ import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/pag
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateService, _ as extract } from '@ngx-translate/core';
+import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { Subject, TimeoutError, catchError, filter, map, merge, of, startWith, switchMap, tap, timeout } from 'rxjs';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -33,6 +35,7 @@ import { MifosxPaginatorIntl } from 'app/core/i18n/mifosx-paginator-intl';
 import { LoansService } from 'app/loans/loans.service';
 import { hasCreditOriginationBoardPermission } from 'app/loans/loans-view/credit-origination-status/credit-origination-status.guard';
 import {
+  CRM_SYNC_LABELS,
   CUSTOMER_PROFILE_LABELS,
   SCORE_OUTCOME_LABELS,
   stageLabel,
@@ -111,13 +114,15 @@ class RedStalledPaginatorIntl extends MifosxPaginatorIntl {
   providers: [{ provide: MatPaginatorIntl, useClass: RedStalledPaginatorIntl }],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    DatetimeFormatPipe,
     DecimalPipe,
     MatIcon,
     MatPaginator,
     MatProgressBar,
     MatProgressSpinner,
     MatTableModule,
-    NgClass
+    NgClass,
+    PercentPipe
   ],
   templateUrl: './origination-dashboard.component.html',
   styleUrls: ['./origination-dashboard.component.scss'],
@@ -131,6 +136,10 @@ export class OriginationDashboardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly requests = new Subject<RequestCause>();
+  private readonly route = inject(ActivatedRoute, { optional: true });
+
+  /** True on its own page, which the side menu opens; false inside the dashboard tabs. */
+  readonly standalonePage = this.route?.component === OriginationDashboardComponent;
 
   officeOptions: OriginationFilterOption[] = [];
   productOptions: OriginationFilterOption[] = [];
@@ -150,6 +159,7 @@ export class OriginationDashboardComponent implements OnInit {
   readonly profileOptions = CREDIT_CUSTOMER_PROFILES;
   readonly profileLabels = CUSTOMER_PROFILE_LABELS;
   readonly scoreOutcomeLabels = SCORE_OUTCOME_LABELS;
+  readonly syncLabels = CRM_SYNC_LABELS;
   readonly pageSizeOptions = [
     10,
     25,
@@ -194,6 +204,11 @@ export class OriginationDashboardComponent implements OnInit {
         permissions.includes('ALL_FUNCTIONS_READ') ||
         permissions.includes('READ_CLIENT')
     );
+    if (this.standalonePage) {
+      const { offices, products } = this.route?.snapshot.data ?? {};
+      this.offices = offices;
+      this.products = products;
+    }
     if (!this.canRead) return;
 
     merge(

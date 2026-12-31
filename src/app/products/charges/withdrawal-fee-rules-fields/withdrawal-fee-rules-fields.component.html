@@ -1,0 +1,99 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<ng-container [formGroup]="form">
+  <div class="flex-48 rule-switch">
+    <mat-checkbox labelPosition="before" formControlName="freeWithdrawals">
+      {{ 'labels.inputs.Allow free withdrawals' | translate }}
+    </mat-checkbox>
+  </div>
+  @if (form.controls.freeWithdrawals.value) {
+    <mat-form-field class="flex-48">
+      <mat-label>{{ 'labels.inputs.Number of free withdrawals' | translate }}</mat-label>
+      <input matInput required inputmode="numeric" formControlName="freeWithdrawalCount" />
+      @if (form.controls.freeWithdrawalCount.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Number of free withdrawals' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+      @if (
+        form.controls.freeWithdrawalCount.hasError('max') && !form.controls.freeWithdrawalCount.hasError('pattern')
+      ) {
+        <mat-error>{{ 'labels.payoffCalculator.periodRange' | translate: { max: maxRuleNumber } }}</mat-error>
+      }
+      @if (form.controls.freeWithdrawalCount.hasError('pattern')) {
+        <mat-error>
+          {{ 'labels.inputs.Number of free withdrawals' | translate }}
+          <strong>{{ 'labels.commons.must be a positive integer' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field class="flex-48">
+      <mat-label>{{ 'labels.inputs.Count starts again every' | translate }}</mat-label>
+      <input matInput required inputmode="numeric" formControlName="restartEvery" />
+      @if (form.controls.restartEvery.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Count starts again every' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+      @if (form.controls.restartEvery.hasError('max') && !form.controls.restartEvery.hasError('pattern')) {
+        <mat-error>{{ 'labels.payoffCalculator.periodRange' | translate: { max: maxRuleNumber } }}</mat-error>
+      }
+      @if (form.controls.restartEvery.hasError('pattern')) {
+        <mat-error>
+          {{ 'labels.inputs.Count starts again every' | translate }}
+          <strong>{{ 'labels.commons.must be a positive integer' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field class="flex-48">
+      <mat-label>{{ 'labels.inputs.Period' | translate }}</mat-label>
+      <mat-select required formControlName="restartPeriod">
+        @for (option of restartPeriods; track option.id) {
+          <mat-option [value]="option.id">
+            {{ option.value | translateKey: 'catalogs' }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (form.controls.restartPeriod.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Period' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
+  }
+  <div class="flex-48 rule-switch">
+    <mat-checkbox labelPosition="before" formControlName="onlyPaymentType">
+      {{ 'labels.inputs.Charge only for one payment type' | translate }}
+    </mat-checkbox>
+  </div>
+  @if (form.controls.onlyPaymentType.value) {
+    <mat-form-field class="flex-48">
+      <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
+      <mat-select required formControlName="paymentTypeId">
+        @for (option of paymentTypeOptions; track option.id) {
+          <mat-option [value]="option.id">
+            {{ option.name }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (paymentTypesFailed()) {
+        <mat-hint>{{ 'labels.text.Payment types could not be loaded' | translate }}</mat-hint>
+      }
+      @if (form.controls.paymentTypeId.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Payment Type' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
+  }
+</ng-container>

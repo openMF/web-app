@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Statuss",
+    "type": "Filiāles veids",
+    "ACTIVE": "Aktīva",
+    "DISABLED": "Atspējota",
+    "FIXED": "Stacionāra",
+    "MOBILE": "Mobila",
+    "all": "Visas",
+    "enable": "Iespējot filiāli",
+    "disable": "Atspējot filiāli",
+    "reason": "Iemesls",
+    "note": "Piezīme",
+    "effective": "Spēkā stāšanās datums",
+    "reopen": "Plānotais atkārtotas atvēršanas datums",
+    "dates": "Atkārtotai atvēršanai jābūt pēc spēkā stāšanās datuma.",
+    "disabled": "Filiāle atspējota",
+    "history": "Statusa izmaiņas",
+    "route": "Maršruts un pieturas",
+    "stopName": "Pieturas nosaukums",
+    "address": "Adrese",
+    "latitude": "Platums",
+    "longitude": "Garums",
+    "weekday": "Nedēļas diena",
+    "arrivalTime": "Ierašanās laiks",
+    "departureTime": "Izbraukšanas laiks",
+    "location": "Ievadiet adresi vai abas koordinātas.",
+    "time": "Izbraukšanai jābūt pēc ierašanās.",
+    "add": "Pievienot pieturu",
+    "overlap": "Laiks pārklājas ar citu aktīvu pieturu.",
+    "confirmDelete": "Apstiprināt dzēšanu",
+    "unavailable": "Filiāļu pārvaldībai nepieciešams spraudnis Savings.",
+    "error": "Filiāles pieprasījumu neizdevās izpildīt.",
+    "created": "Filiāle izveidota. Mēģiniet vēlreiz saglabāt veidu.",
+    "MONDAY": "Pirmdiena",
+    "TUESDAY": "Otrdiena",
+    "WEDNESDAY": "Trešdiena",
+    "THURSDAY": "Ceturtdiena",
+    "FRIDAY": "Piektdiena",
+    "SATURDAY": "Sestdiena",
+    "SUNDAY": "Svētdiena",
+    "Seasonal closure": "Sezonāla slēgšana",
+    "Maintenance": "Apkope",
+    "Relocation": "Pārcelšanās",
+    "Other": "Cits",
+    "confirmFixed": "Apstiprinu, ka pāreja uz stacionāru filiāli atspējos visas pieturas.",
+    "saved": "Dati saglabāti. Mēģiniet vēlreiz saglabāt veidu.",
+    "nameLimit": "Ievadiet pieturas nosaukumu ar 1–255 rakstzīmēm.",
+    "latitudeLimit": "Ievadiet platumu no −90 līdz 90 ar ne vairāk kā 13 cipariem aiz komata.",
+    "longitudeLimit": "Ievadiet garumu no −180 līdz 180 ar ne vairāk kā 13 cipariem aiz komata.",
+    "mobileOnly": "Maršruti un pieturas ir pieejami tikai mobilajām filiālēm."
+  },
   "tellerAml": {
     "title": "AML pārbaude reāllaikā",
     "idle": "Aizpildiet darījuma informāciju.",
@@ -150,14 +201,14 @@
   },
   "cashInventory": {
     "title": "Kases inventāra uzraudzība",
-    "description": "Pārskatiet skaidras naudas un čeku inventāru pēc glabātāja, darījuma veida un valūtas.",
+    "description": "Pārskatiet skaidras naudas un čeku inventāru pēc lietotāja, darījuma veida un valūtas.",
     "all": "Visi",
     "apply": "Lietot filtrus",
     "retry": "Mēģināt vēlreiz",
     "lastUpdated": "Pēdējoreiz atjaunināts",
     "lastCutOff": "Pēdējā slēgšana",
     "filters": {
-      "custodian": "Lietotājs / Glabātājs",
+      "custodian": "Lietotājs",
       "transactionType": "Darījuma veids",
       "currency": "Valūta",
       "showLastCutOff": "Rādīt pēdējo slēgšanu"
@@ -167,7 +218,7 @@
       "CHECK": "Čeks"
     },
     "columns": {
-      "user": "Lietotājs / Glabātājs",
+      "user": "Lietotājs",
       "name": "Nosaukums",
       "type": "Veids",
       "currency": "Valūta",
@@ -188,7 +239,7 @@
       "context": "Neizdevās ielādēt kases inventāra filtrus.",
       "inventory": "Neizdevās ielādēt kases inventāru.",
       "forbidden": "Jums nav atļaujas skatīt kases inventāru.",
-      "custodianUnavailable": "Atlasītais glabātājs neeksistē vai ir ārpus jūsu piekļuves tvēruma. Izvēlieties citu glabātāju vai atlasiet Visi.",
+      "custodianUnavailable": "Atlasītais lietotājs neeksistē vai ir ārpus jūsu piekļuves tvēruma. Izvēlieties citu lietotāju vai atlasiet Visi.",
       "currencyUnsupported": "Atlasītā valūta nav iespējota. Izvēlieties citu valūtu vai atlasiet Visi.",
       "transactionTypeInvalid": "Atlasītais darījuma veids netiek atbalstīts. Izvēlieties Skaidra nauda, Čeks vai Visi.",
       "invalidFilters": "Atlasītie filtri tika noraidīti. Pārskatiet tos un lietojiet filtrus vēlreiz."
@@ -376,10 +427,14 @@
       "confirmPost": "Apstiprināt un iegrāmatot",
       "newOperation": "Jauna operācija",
       "preview": "Darījuma priekšskatījums",
+      "resolvePreviousClosing": "Atrisināt iepriekšējo slēgšanu",
       "printReceipt": "Drukāt kvīti",
       "reprintReceipt": "Atkārtoti drukāt kvīti",
       "retrySameTransaction": "Atkārtot to pašu darījumu",
-      "configureDenominations": "Konfigurēt nominālus"
+      "configureDenominations": "Konfigurēt nominālus",
+      "standardFund": "Izmantot standarta fondu · {{amount}}",
+      "clear": "Notīrīt",
+      "review": "Pārskatīt un apstiprināt"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -408,12 +463,21 @@
       "configuration": "Valūtas vai nominālu konfigurācija nav derīga. Lūdziet pilnvarotam administratoram pārbaudīt katalogu un valūtas precizitāti.",
       "alreadyOpened": "Atvēršana šim saņēmējam, darba dienai un valūtai jau ir pabeigta. Papildu līdzekļiem izmantojiet atļautu skaidras naudas pārvedumu.",
       "drawerClosed": "Šī kase ir saskaņota. Skaidras naudas piešķiršana nav pieejama.",
+      "previousClosingRequired": "Pirms atkārtotas kases atvēršanas pabeidziet darba datuma {{date}} kases slēgšanu.",
       "insufficientSource": "Piešķīrums pārsniedz pieejamo avota skaidras naudas atlikumu. Priekšskatījums nav pieejams; pārbaudiet oficiālo atlikumu un summu.",
       "sourceCashier": "Kā avotu izvēlieties piemērotu galveno kasieri ar līdzekļiem.",
       "cashier": "Šai filiālei un darba dienai nav pieejams piemērots kasiera norīkojums.",
       "businessDate": "Darba diena ir mainījusies. Pārlādējiet lapu, lai saņemtu pašreizējo kontekstu.",
       "accounting": "Trūkst obligāto grāmatvedības piesaistījumu. Lūdziet pilnvarotam administratoram pārbaudīt seifa, kases un sākuma atlikuma korespondējošo kontu piesaistījumus.",
-      "accountingMapping": "Finanšu darbībai {{mapping}} nav piesaistīts neviens VG konts, tāpēc šo darījumu nevar iegrāmatot. Nekas netika iegrāmatots."
+      "accountingMapping": "Finanšu darbībai {{mapping}} nav piesaistīts neviens VG konts, tāpēc šo darījumu nevar iegrāmatot. Nekas netika iegrāmatots.",
+      "signatureRequired": "Šo sadali jāparaksta otrai personai.",
+      "signatureInvalid": "Paraksts šai sadalei nav derīgs vai tam beidzies termiņš. Pieprasiet vēlreiz.",
+      "signatureSelf": "Jāparaksta citai personai.",
+      "signatureScope": "Filiāle ir ārpus parakstītāja hierarhijas.",
+      "signatureReceiver": "Šo apgādi var parakstīt tikai saņēmējs kasieris.",
+      "signatureSigner": "Izvēlieties aktīvu lietotāju, kurš drīkst parakstīt skaidrās naudas sadales.",
+      "signatureInitiator": "Lietotājs, kas sagatavo sadali, nav aktīvs.",
+      "signatureClosed": "Pieprasījums vairs nav atvērts: izlemts, atsaukts vai beidzies."
     },
     "labels": {
       "businessDate": "Darba datums",
@@ -437,7 +501,11 @@
       "type": "Tips",
       "vaultBalance": "Seifa atlikums",
       "vouchersInflow": "Kuponu ieplūde",
-      "vouchersOutflow": "Kuponu aizplūde"
+      "vouchersOutflow": "Kuponu aizplūde",
+      "vault": "Glabātuve",
+      "fundingSource": "Līdzekļu avots",
+      "openingBalances": "Sākuma atlikumi (grāmatvedības piesaiste)",
+      "availableToTransfer": "Pieejams pārskaitīšanai"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Galvenā kasiera nodrošināšana",
@@ -455,7 +523,12 @@
       "sourceAfter": "Avota atlikums pēc darījuma",
       "sourceBefore": "Avota atlikums pirms darījuma",
       "status": "Statuss",
-      "title": "Skaidras naudas piešķīruma kvīts"
+      "title": "Skaidras naudas piešķīruma kvīts",
+      "roles": {
+        "CUSTODIAN": "Glabātājs",
+        "DELIVERER": "Nodod",
+        "RECEIVER": "Saņem"
+      }
     },
     "status": {
       "loading": "Notiek skaidras naudas piešķīruma konfigurācijas ielāde...",
@@ -478,6 +551,126 @@
       "storage": "Neizdevās piekļūt skaidras naudas piešķīruma atkopšanas datiem. Pārbaudiet sesijas krātuvi un mēģiniet vēlreiz.",
       "scope": "Šis piešķīrums pieder citam serverim, nomniekam, lietotājam vai filiālei. Atkopšanai atgriezieties sākotnējā pieteikšanās tvērumā.",
       "changed": "Atkopšanas dati vai pieteikšanās tvērums ir mainījies. Pārlādējiet, lai atkoptu pašreizējo pieprasījumu."
+    },
+    "progress": {
+      "label": "Progress",
+      "step1": "Operācija",
+      "step2": "Skaitīšana",
+      "step3": "Apstiprinājums"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Kases / glabātuves atvēršana",
+        "description": "Dienas sākuma fonds. Reizi datumā un valūtā."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Galvenā kasiera apgāde",
+        "description": "Glabātuve → galvenais kasieris."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Operatīvā kasiera apgāde",
+        "description": "Galvenais kasieris → operatīvais kasieris."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Glabātuves papildināšana",
+        "description": "No bankas saņemta skaidra nauda."
+      },
+      "doneToday": "Šodien jau reģistrēts {{currency}}",
+      "suppliedToday": "Šodien izdarīts · {{amount}} {{currency}}",
+      "requiresOpenVault": "Nepieciešama atvērta glabātuve",
+      "requiresHeadCashier": "Nepieciešams apgādāts galvenais kasieris",
+      "noVaultPermission": "Nepieciešama glabātuves atļauja",
+      "previewOnly": "Tikai priekšskatījums"
+    },
+    "vault": {
+      "open": "Atvērta",
+      "closed": "Slēgta"
+    },
+    "count": {
+      "openingTitle": "Sākuma skaidrās naudas skaitīšana",
+      "openingHint": "Ierakstiet, cik katras nominālvērtības vienību nonāk glabātuvē.",
+      "supplyHint": "Saskaitiet vienības, kas atstāj avotu. Katra nominālvērtība rāda starpsummu.",
+      "billsHeading": "Banknotes",
+      "coinsHeading": "Monētas",
+      "bills": "Banknotes",
+      "coins": "Monētas",
+      "pieces": "Vienības",
+      "openingAmount": "Atvēršanas summa",
+      "transferAmount": "Pārskaitāmā summa",
+      "decrease": "Noņemt vienu {{value}}",
+      "increase": "Pievienot vienu {{value}}",
+      "quantityOf": "{{value}} daudzums"
+    },
+    "summary": {
+      "title": "Kopsavilkums",
+      "vaultBalance": "Glabātuves atlikums",
+      "sourceBalance": "Avota atlikums",
+      "afterOpening": "Pēc atvēršanas",
+      "afterTransfer": "Pēc pārskaitījuma",
+      "vaultLimit": "Glabātuves limits {{amount}}",
+      "sourceUsage": "Avota atlikuma izmantojums",
+      "custodians": "Glabātāji",
+      "signatures": "Paraksti",
+      "you": "Jūs · {{role}}",
+      "roleCustodian": "glabātājs",
+      "roleDeliverer": "nodod",
+      "secondCustodian": "Otrais glabātājs",
+      "receiver": "Saņēmējs kasieris",
+      "requiredOpening": "Obligāts glabātuves atvēršanai",
+      "requiredSupply": "Obligāts skaidrās naudas nodošanai",
+      "optional": "Neobligāts"
+    },
+    "checks": {
+      "noOpeningToday": "Šodien nav reģistrēta atvēršana {{currency}}",
+      "openedToday": "Šodien jau reģistrēta atvēršana {{currency}}",
+      "withinSource": "Summa nepārsniedz avota atlikumu",
+      "overSource": "Summa pārsniedz avota atlikumu",
+      "denominations": "{{currency}} nominālvērtības iestatītas",
+      "noDenominations": "{{currency}} nominālvērtības nav iestatītas",
+      "withinLimit": "Glabātuves limita robežās",
+      "overLimit": "Pārsniedz glabātuves limitu",
+      "custodianMissing": "Trūkst otrā glabātāja",
+      "receiverMissing": "Trūkst saņēmēja apstiprinājuma",
+      "custodianSigned": "Otrais glabātājs parakstīja",
+      "receiverSigned": "Saņēmējs kasieris parakstīja",
+      "signaturePending": "Gaida otro parakstu"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Atvēršana notiek tikai reizi datumā un valūtā. Skaidrā nauda, ko glabātuvei pievieno vēlāk, iet caur <strong>{{restock}}</strong>: tur var priekšskatīt iemaksu, bet to vēl nevar reģistrēt.",
+      "HEAD_CASHIER_ALLOCATION": "Apgāde pārvieto skaidru naudu no atvērtas glabātuves uz kasi. Dienas pirmā apgāde atver kasi, nākamās pievieno skaidru naudu.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operatīvās kases apgādā galvenais kasieris, nevis glabātuve. Ja galvenajam kasierim nepietiek, vispirms izmantojiet <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Atvērt glabātuvi ar",
+      "transfer": "Pārskaitīt"
+    },
+    "signature": {
+      "chooseCustodian": "Izvēlieties otro glabātāju",
+      "ask": "Pieprasīt parakstu",
+      "askAgain": "Pieprasīt vēlreiz",
+      "withdraw": "Atsaukt pieprasījumu",
+      "withdrawFailed": "Atsaukto pieprasījumu neizdevās atcelt, tāpēc otrā persona to joprojām var parakstīt.",
+      "retryWithdraw": "Atsaukt vēlreiz",
+      "ownSession": "Paraksta savā sesijā.",
+      "waiting": "Gaida {{name}} parakstu",
+      "approved": "Parakstīts",
+      "rejected": "{{name}} atteicās parakstīt",
+      "expired": "Pieprasījumam beidzies termiņš",
+      "cancelled": "Pieprasījums atsaukts",
+      "changed": "Sadale mainījās pēc pieprasījuma. Pieprasiet parakstu vēlreiz.",
+      "noCustodians": "Šajā filiālē neviens cits glabātājs nevar parakstīt.",
+      "error": "Neizdevās nosūtīt paraksta pieprasījumu.",
+      "reviewLocked": "Pārskatīt varēs, kad otrā persona parakstīs."
+    },
+    "inbox": {
+      "title": "Paraksti, kas gaida jūs",
+      "asks": "{{name}} lūdz jūsu parakstu",
+      "approve": "Parakstīt",
+      "reject": "Noraidīt",
+      "expires": "Beidzas {{time}}",
+      "pieces": "{{count}} gab.",
+      "to": "Kam: {{name}}",
+      "error": "Neizdevās izlemt pieprasījumu."
     }
   },
   "denominationCatalog": {
@@ -742,7 +935,8 @@
       "evidenceReference": "Pierādījuma atsauce",
       "evidenceSource": "Pierādījuma avots",
       "lastUpdatedOn": "Pēdējoreiz atjaunināts",
-      "occurredOn": "Pierādījuma datums"
+      "occurredOn": "Pierādījuma datums",
+      "notRecorded": "Nav reģistrēts"
     },
     "actions": {
       "account": "Konta informācija",
@@ -825,7 +1019,9 @@
         "stalled": "Iestrēguši ilgāk par {{days}} dienām",
         "unknownAging": "{{count}} pieteikumi ar nezināmu ilgumu netiek uzskatīti par laikā esošiem.",
         "scoreDistribution": "Vērtējumu sadalījums",
-        "slaCompliance": "SLA ievērošana"
+        "slaCompliance": "SLA ievērošana",
+        "attentionNote": "{{within}} no {{measured}} pieteikumiem bija darbība pēdējās {{days}} dienās",
+        "attentionRule": "Desmit dienu uzmanības noteikums"
       },
       "loading": "Ielādē kredītu piešķiršanas paneli...",
       "scoringBreakdown": {
@@ -862,7 +1058,8 @@
       "blocking": "Tās jāizpilda, pirms posmu var pabeigt.",
       "noModel": "Serveris šim posmam nepublicē prasības.",
       "none": "Šim posmam nav norādītas neizpildītas obligātās prasības.",
-      "title": "Neizpildītās prasības"
+      "title": "Neizpildītās prasības",
+      "since": "kopš {{date}}"
     },
     "scoring": {
       "components": {
@@ -910,7 +1107,27 @@
       "filtersPending": "Obligātās pārbaudes vēl nav pabeigtas",
       "statementMonths": "Saņemti {{received}} mēneši · nepieciešami {{required}}",
       "paused": "Pieteikums apturēts",
-      "capacityPause": "Saistības veido vismaz 30 % no ienākumiem."
+      "capacityPause": "Saistības veido vismaz 30 % no ienākumiem.",
+      "blocks": "Novērtētie bloki",
+      "columns": {
+        "component": "Komponents",
+        "evidence": "Noteikums un pierādījums",
+        "points": "Punkti",
+        "status": "Statuss"
+      },
+      "filters": "Izpildītās obligātās pārbaudes",
+      "offerRecorded": "{{date}} reģistrēts uzkrājumu vai ieguldījumu piedāvājums klientam. Konts netiek atvērts.",
+      "provisional": "Provizoriskie punkti",
+      "recordedValue": "Reģistrētā vērtība: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Sliktākais kavējums 12 mēnešos: 1 = 40 · 2 = 30 · 3 = 10 · vairāk par 3 = 0",
+        "IDENTITY": "INE pārbaudīta ar attēlu atpazīšanu, MRZ un RENAPO",
+        "INFORMATIVE": "Informatīvs: nepievieno punktus un neaptur posmu",
+        "LEGAL_DOCUMENTATION": "Dibināšanas dokuments, pilnvaras un RPC. Tikai juridiskām personām",
+        "PAYMENT_CAPACITY": "Maksājums ÷ (30 % ienākumu − saistības): mazāk par 50 % = 40 · 50–69 % = 30 · 70–89 % = 15 · vairāk par 89 % = 0",
+        "SAT": "Pozitīvs atzinums = 5 · negatīvs = 0",
+        "SYNTAGE": "10 = 15 · no 8 līdz mazāk par 10 = 10 · no 7 līdz mazāk par 8 = 5 · mazāk par 7 = 0"
+      }
     },
     "staff": {
       "none": "Aizdevumu speciālists nav piešķirts.",
@@ -930,11 +1147,24 @@
       "amlDecision": "AML/CFT lēmums",
       "onboardingApproval": "Reģistrācijas apstiprināšana",
       "committeeDecision": "Komitejas lēmums",
-      "auditTitle": "Kredīta izsniegšanas audita vēsture"
+      "auditTitle": "Kredīta izsniegšanas audita vēsture",
+      "emptyFilter": "Šim filtram neatbilst neviens notikums.",
+      "filters": {
+        "all": "Visi notikumi",
+        "human": "Cilvēku lēmumi",
+        "label": "Filtrēt laika joslu",
+        "stage": "{{number}}. posms"
+      },
+      "historyTitle": "Twenty CRM un Mifos X laika josla",
+      "more": "Rādīt vecākus notikumus",
+      "recordedEvent": "Reģistrēts notikums"
     },
     "tracker": {
       "label": "Piešķiršanas darbplūsma",
-      "viewing": "Atlasītais posms"
+      "viewing": "Atlasītais posms",
+      "days": "{{days}} d.",
+      "position": "{{number}}. posms no {{total}} · {{stage}}",
+      "scoringDepartment": "Sistēma un izsniegšanas nodaļa"
     },
     "unavailable": "Nav pieejams",
     "unknownStage": "Neatpazīts posms",
@@ -1009,6 +1239,158 @@
         "DISBURSEMENT": "Aizdevuma izmaksa sistēmā Mifos X.",
         "RECOVERY": "Atmaksas un aizdevuma slēgšana sistēmā Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Gaida novērtēšanu",
+      "label": "Punkti, kam jāpievērš uzmanība",
+      "regulatory": "Trūkst regulatīvās informācijas",
+      "regulatoryNote": "Trūkstošo skatiet šī pieteikuma regulatīvajos noteikumos.",
+      "secured": "Ar jau iegūtajiem punktiem rezultāts būs {{outcome}} neatkarīgi no tā, cik pievienos atlikušie bloki.",
+      "staleNote": "Twenty CRM dati ir vecāki par vienu minūti un var būt mainījušies."
+    },
+    "application": {
+      "idHash": "idHash (maskēts)",
+      "previousLoan": "Iepriekšējais kredīts",
+      "submittedOn": "Pieteikuma datums",
+      "type": "Pieteikuma veids",
+      "types": {
+        "NEW": "Jauns",
+        "RENEWAL": "Atjaunošana",
+        "RESTRUCTURING": "Restrukturizācija"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Atļāva",
+      "blockWaits": "Šo bloku vērtē pēc atjauninātā pieprasījuma.",
+      "consultedOn": "Pēdējais pieprasījums",
+      "departmentAction": "Izsniegšanas nodaļai jāatļauj jauns pieprasījums.",
+      "missingAuthorization": "Trūkst atļaujas",
+      "missingConsultation": "Trūkst pieprasījuma",
+      "officerAction": "{{officer}} jāatļauj jauns pieprasījums.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "Pieteikuma datums nav norādīts, tāpēc pieprasījumu nevar pārbaudīt.",
+        "APPLICATION_TYPE_UNKNOWN": "Pieteikuma veids nav norādīts, tāpēc nav zināms, vai šis noteikums ir spēkā.",
+        "AUTHORIZATION_NOT_RECORDED": "Pieprasījumam nav reģistrētas atļaujas.",
+        "CONSULTED_BEFORE_APPLICATION": "Pēdējais pieprasījums veikts pirms šī pieteikuma.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "Pēdējais pieprasījums attiecas uz citu pieteikumu.",
+        "NO_CONSULTATION": "Šim pieteikumam nav reģistrēts neviens pieprasījums."
+      },
+      "rule": "Atjaunošanai un restrukturizācijai vajadzīgs kredītbiroja pieprasījums, kas veikts un atļauts pēc pieteikuma. Bez tā pieteikums nenonāk piedāvājuma posmā.",
+      "title": "Atjaunināts kredītbiroja pieprasījums"
+    },
+    "fileIndex": {
+      "accessLog": "Piekļuves vēsture",
+      "audited": "Ja lietas rādītāju var apskatīt, tiek reģistrēts jūsu lietotājs, loma un laiks.",
+      "complete": "Līdz šim pilnīga",
+      "counts": "Indeksēti {{indexed}} no {{required}} obligātajiem dokumentiem",
+      "custodian": "Glabātājs",
+      "description": "Katra šī pieteikuma dokumenta sistēma, ārējais ID un glabātājs. Tajā nav dokumentu un personas datu.",
+      "document": "Dokuments",
+      "documents": {
+        "BUREAU_CONSULTATION": "Kredītbiroja pieprasījums",
+        "IDENTIFICATION": "Oficiāls personu apliecinošs dokuments",
+        "NATIVE_LOAN": "Kredīta konts Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Maksātspējas analīze",
+        "PREVIOUS_LOAN": "Atjaunojamais vai restrukturizējamais kredīts",
+        "PROOF_OF_ADDRESS": "Adreses apliecinājums",
+        "SAT_OPINION": "SAT atbilstības atzinums",
+        "SIGNED_CONTRACT": "Parakstīts līgums",
+        "TAX_CERTIFICATE": "Nodokļu stāvokļa izziņa",
+        "VERIFICATION_VISIT": "Pārbaudes apmeklējums vai attālināts pierādījums"
+      },
+      "error": "Lietas rādītāju neizdevās atvērt. Mēģiniet vēlreiz.",
+      "externalId": "Ārējais ID",
+      "forbidden": "Jums nav atļaujas atvērt lietas rādītāju.",
+      "hide": "Aizvērt lietas rādītāju",
+      "loading": "Atver lietas rādītāju...",
+      "missing": "Līdz šim trūkst: {{count}}",
+      "open": "Atvērt lietas rādītāju",
+      "repository": "Krātuve",
+      "statuses": {
+        "INDEXED": "Indeksēts",
+        "MISSING": "Trūkst",
+        "NOT_YET_REQUIRED": "Vēl nav vajadzīgs"
+      },
+      "system": "Sistēma",
+      "title": "Lietas rādītājs",
+      "unavailable": "Lietas rādītājs šajā serverī nav pieejams.",
+      "unknown": "Avota sistēmas nesniedz šī pieteikuma lietu, tāpēc to nevar pārbaudīt.",
+      "unknownDocument": "Cits dokuments"
+    },
+    "projection": {
+      "guaranteed": "Nodrošināts: {{outcome}}",
+      "notFinal": "Šī ir prognoze, nevis galīgais vērtējums.",
+      "paused": "Pieteikums ir apturēts, tāpēc rezultāts netiek prognozēts.",
+      "pending": "Atkarīgs no",
+      "points": "Punkti: {{points}}",
+      "provisional": "Hipotētiski: obligāta pārbaude vēl nav izpildīta, tāpēc šie punkti nav oficiāli.",
+      "scale": "Iespējamais vērtējums no {{min}} līdz {{max}} no {{total}}",
+      "scenarios": "Atlikušo bloku scenāriji",
+      "title": "Prognozētais rezultāts",
+      "unavailable": "Serveris nesniedz šī pieteikuma prognozi."
+    },
+    "regulatory": {
+      "blocksProposal": "Bloķē piedāvājumu",
+      "blocksWon": "Bloķē iegūto statusu",
+      "c0441": {
+        "eventDate": "Kredīta notikuma datums",
+        "rule": "Komerckredīti juridiskām personām, kas izsniegti, atjaunoti vai restrukturizēti no {{date}}. Punktus nepievieno; bez pilnīgiem datiem pieteikums nesasniedz iegūto statusu.",
+        "title": "C-0441 dati"
+      },
+      "incomplete": "Nepilnīgi",
+      "microcredit": {
+        "rule": "Mikrokredīta lietai vajadzīga maksātspējas analīze, kredītbiroja pieprasījums un pārbaudes apmeklējums vai attālināts pierādījums saskaņā ar 4 Bis noteikumu.",
+        "title": "Mikrokredīta lieta"
+      },
+      "notYetApplicable": "Vēl nav piemērojams",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "Kredīts ir pārmaksāts, un klientam vēl pienākas atlikums.",
+        "BEFORE_EFFECTIVE_DATE": "Kredīta notikums ir agrāks par noteikuma spēkā stāšanos.",
+        "CREDIT_CLASS": "Tas nav komerckredīts.",
+        "CREDIT_CLASS_UNKNOWN": "Kredīta klasifikācija nav norādīta.",
+        "CUSTOMER_PROFILE": "Klients nav juridiska persona.",
+        "CUSTOMER_PROFILE_UNKNOWN": "Klienta profils nav norādīts.",
+        "DATA_INCOMPLETE": "Klienta C-0441 dati nav pilnīgi.",
+        "DATA_STATUS_UNKNOWN": "Nav norādīts, vai C-0441 dati ir pilnīgi.",
+        "EVENT_DATE_UNKNOWN": "Kredīta notikuma datums nav norādīts.",
+        "LEGAL_HOLD_UNKNOWN": "Minimālais termiņš ir pagājis, bet nav norādīts, vai ir spēkā juridisks aizturējums.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Nav norādīts, vai tas ir mikrokredīts.",
+        "NO_CREDIT_GRANTED": "Kredīts netika piešķirts.",
+        "NO_LOAN": "Kredīts Mifos X vēl nepastāv.",
+        "OBLIGATIONS_OUTSTANDING": "Kredītam vēl ir neizpildītas saistības.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "Avota norādītais datums ir agrāks par likumā noteikto minimumu, tāpēc izmanto minimumu.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X nereģistrē, kad saistības beidzās.",
+        "WRITTEN_OFF": "Kredīts ir norakstīts, taču tas neizbeidz saistības."
+      },
+      "retention": {
+        "active": "Tiek glabāta",
+        "extension": "Pagarinājuma iemesls",
+        "extensions": {
+          "AUDIT": "Audits",
+          "LITIGATION": "Tiesvedība",
+          "PROCEEDING": "Procedūra"
+        },
+        "legalHold": "Aktīvs juridisks aizturējums",
+        "notStarted": "Nav sākta",
+        "periodEnded": "Minimālais termiņš beidzies",
+        "retainUntil": "Glabāt līdz",
+        "rule": "Lietu glabā {{years}} gadus pēc kredīta saistību beigām.",
+        "terminatedOn": "Saistību beigas",
+        "title": "Lietas glabāšana"
+      },
+      "title": "Šī pieteikuma regulatīvie noteikumi"
+    },
+    "stageRules": {
+      "attention": "Neviens pieteikums nedrīkst palikt bez uzmanības ilgāk par 10 dienām.",
+      "commitments": "Ja saistības sasniedz 30 % ienākumu, pieteikumu aptur un klientam piedāvā uzkrājumus vai ieguldījumus.",
+      "complete": "Posms ir pabeigts, kad izpildītas visas obligātās pārbaudes un 4 blokiem ir punkti.",
+      "title": "3. posma noteikumi"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Kredītbirojs pārbaudīts",
+      "SCORE_EVALUATION": "Vērtējuma aprēķins",
+      "PROPOSAL": "Piedāvājums",
+      "CONFIRMATION": "Apstiprinājums"
     }
   },
   "acquisition": {
@@ -1025,7 +1407,8 @@
     "errors": {
       "forbidden": "Jums nav atļaujas skatīt šo piesaistes statusu.",
       "notFound": "Šim kontam piesaistes statuss netika atrasts.",
-      "generic": "Neizdevās ielādēt piesaistes statusu. Mēģiniet vēlreiz."
+      "generic": "Neizdevās ielādēt piesaistes statusu. Mēģiniet vēlreiz.",
+      "mismatch": "Šis konts nepieder izvēlētajam klientam."
     },
     "stages": {
       "ONBOARDING": "Komerciālā reģistrācija / Iesaiste",
@@ -1097,6 +1480,218 @@
       "CLOSED": "Slēgts",
       "PRE_MATURE_CLOSURE": "Slēgts pirms termiņa",
       "MATURED": "Termiņš beidzies"
+    },
+    "accessLog": {
+      "description": "Pēdējās skatīšanās reizes sistēmā Mifos X, ieskaitot šo. Skatīšanās citās sistēmās nav uzskaitīta.",
+      "title": "Lietas skatīšanas vēsture"
+    },
+    "actionRequired": "Nepieciešama darbība",
+    "aging": {
+      "orange": "6–10 dienas",
+      "red": "Vairāk nekā 10 dienas",
+      "rule": "Neviens potenciālais klients nedrīkst palikt bez uzmanības ilgāk par 10 dienām.",
+      "title": "Dienas bez darbības",
+      "yellow": "1–5 dienas"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Ar šo kontu ir saistītas vairākas Twenty CRM iespējas. Neviena netiek rādīta, kamēr saite nav izlabota.",
+        "title": "Saistīta vairāk nekā viena iespēja"
+      },
+      "blocked": {
+        "message": "Konts sistēmā Mifos X tika noraidīts, atsaukts vai slēgts."
+      },
+      "lost": {
+        "message": "Twenty CRM atzīmēja iespēju kā zaudētu, tāpēc atlikušie posmi ir atcelti.",
+        "title": "Iespēja zaudēta"
+      },
+      "notLinked": {
+        "message": "Ar šo kontu nav saistīta neviena Twenty CRM iespēja, tāpēc tiek rādīta tikai Mifos X informācija.",
+        "title": "Nav saistītas iespējas"
+      },
+      "operating": {
+        "message": "Aktivizēts {{activated}}. Pirmā iemaksa {{deposit}}.",
+        "title": "Konts ir aktīvs un darbojas"
+      },
+      "overdue": {
+        "message": "Dienas bez darbības posmā {{stage}}: {{days}}. Ierobežojums ir 10 dienas.",
+        "title": "Nokavēts"
+      },
+      "pendingActivation": {
+        "message": "Iespēja ir iegūta, bet konts sistēmā Mifos X vēl nav aktivizēts.",
+        "title": "Gaida aktivizēšanu"
+      },
+      "stale": {
+        "message": "Pēdējā sinhronizācija ir vecāka par vienu minūti, tāpēc CRM posmi netiek rādīti. Konta informācija nāk no Mifos X.",
+        "title": "Twenty CRM informācija ir novecojusi"
+      },
+      "unavailable": {
+        "message": "CRM posmus pašlaik nevar apstiprināt. Konta informācija nāk no Mifos X.",
+        "title": "Twenty CRM nav pieejams"
+      },
+      "unknownState": {
+        "message": "Twenty CRM ziņoja par stāvokli, ko šis panelis neatpazīst, tāpēc CRM posmi nav apstiprināti.",
+        "title": "Nezināms CRM stāvoklis"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Atbilstības pārbaude",
+      "CONFIRMATION": "Apstiprinājums",
+      "DATA_CAPTURED": "Dati apkopoti",
+      "HUMAN_REVIEW": "Manuāla pārskatīšana",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Personu apliecinoši un nodokļu dokumenti",
+      "LOST": "Zaudēts",
+      "NEW": "Jauns",
+      "PROPOSAL": "Piedāvājums",
+      "UNDER_VERIFICATION": "Notiek pārbaude",
+      "VERIFIED": "Pārbaudīts",
+      "WON": "Iegūts"
+    },
+    "daysWithoutAction": "Dienas bez darbības: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Konts un darījumi",
+      "BANK_STATEMENTS": "Bankas izraksti",
+      "IDENTIFICATION": "Oficiāls personu apliecinošs dokuments",
+      "INTERNAL_CONTROL_APPROVAL": "Iekšējās kontroles apstiprinājums",
+      "PROOF_OF_ADDRESS": "Adreses apliecinājums (ne vecāks par 3 mēnešiem)",
+      "SIGNED_CONTRACT": "Parakstīts konta līgums",
+      "TAX_CERTIFICATE": "Izziņa par nodokļu statusu"
+    },
+    "duration": {
+      "days": "{{days}} d. {{hours}} st.",
+      "hours": "{{hours}} st. {{minutes}} min",
+      "sameDay": "Tajā pašā dienā",
+      "short": "{{days}} d.",
+      "wholeDays": "Dienas: {{days}}"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Konts aktivizēts",
+      "APPROVAL": "Reģistrācijas apstiprinājums",
+      "DOCUMENTS_RECEIVED": "Dokumenti saņemti",
+      "DOCUMENT_VALIDATED": "Dokuments pārbaudīts",
+      "OFFER_ACCEPTED": "Piedāvājums pieņemts"
+    },
+    "fileIndex": {
+      "complete": "Pabeigts",
+      "custodian": "Glabātājs",
+      "description": "Kur katrs dokuments tiek glabāts un kas par to atbild. Dokumentu saturs, CURP, RFC un pilns idHash netiek rādīti.",
+      "document": "Dokuments",
+      "error": "Neizdevās ielādēt lietas rādītāju. Aizveriet to un atveriet vēlreiz.",
+      "externalId": "Ārējais ID",
+      "hide": "Paslēpt lietas rādītāju",
+      "indexedCount": "Līdz šim nepieciešamie dokumenti: {{required}}. Indeksēti: {{indexed}}.",
+      "loading": "Notiek lietas rādītāja ielāde",
+      "missingItems": "Trūkst: {{count}}",
+      "noneRequired": "Dokumenti vēl nav nepieciešami.",
+      "status": "Statuss",
+      "statuses": {
+        "INDEXED": "Indeksēts",
+        "MISSING": "Trūkst"
+      },
+      "system": "Sistēma",
+      "systems": {
+        "CREDIT_BUREAU": "Kredītbirojs",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Krātuve",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Lietas rādītājs",
+      "unavailable": "Lietas rādītājs pašlaik nav pieejams.",
+      "view": "Skatīt lietas rādītāju"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Aktivizēšana",
+      "APPROVAL": "Apstiprināšana / Iekšējā kontrole",
+      "COMPLIANCE": "Lieta",
+      "DEPOSIT": "Pirmā iemaksa",
+      "ONBOARDING": "Komerciālā reģistrācija",
+      "WITHDRAWAL": "Izmaksa"
+    },
+    "legacyNotice": "Šis serveris neatbalsta šī paneļa versiju 1.3. Gaita rāda tikai to, ko reģistrēja Mifos X, un nav pārbaudīta ar Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Juridiska persona",
+      "PERSON": "Fiziska persona"
+    },
+    "operations": {
+      "balance": "Atlikums {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Pārskaitījums starp kontiem",
+        "TELLER": "Kase"
+      },
+      "deposits": "Iemaksas ({{count}})",
+      "empty": "Nav grāmatota neviena iemaksa vai izmaksa.",
+      "firstWithdrawal": "Pirmā izmaksa",
+      "registrationToDeposit": "No reģistrācijas līdz pirmajai iemaksai",
+      "title": "Konta darījumi sistēmā Mifos X",
+      "viewAll": "Skatīt visus darījumus",
+      "withdrawals": "Izmaksas ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Pieteikuma ID",
+      "availableBalance": "Pieejamais atlikums",
+      "balance": "Pašreizējais atlikums",
+      "branch": "Filiāle",
+      "executive": "Komercdarbības vadītājs",
+      "idHash": "Klienta idHash",
+      "legalForm": "Juridiskā forma",
+      "originatingCredit": "No apturētā kredīta pieteikuma {{id}}",
+      "title": "Pieteikums un konts"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Vēl nav nepieciešams",
+      "OPTIONAL": "Neobligāti",
+      "PENDING_VALIDATION": "Gaida pārbaudi",
+      "VALIDATED": "Pārbaudīts"
+    },
+    "requirementsPanel": {
+      "entity": "Juridiska persona: pēdējo 3 mēnešu bankas izraksti ir obligāti.",
+      "person": "Fiziska persona: bankas izraksti nav obligāti.",
+      "title": "Prasības lietas pārbaudei",
+      "unknown": "Klienta juridiskā forma nav reģistrēta, tāpēc nav zināms, vai bankas izraksti ir nepieciešami."
+    },
+    "retention": {
+      "notConfigured": "Noguldījumu dokumentiem termiņš nav konfigurēts. Desmit gadu termiņš attiecas tikai uz kredītlietām.",
+      "period": "Glabāšanas termiņš",
+      "privacy": "Personas dati",
+      "privacyText": "CURP, RFC un dokumenti paliek sistēmās, kurās glabājas lieta. Šis panelis nerāda ne tos, ne pilnu idHash.",
+      "title": "Noguldījumu dokumentu glabāšana",
+      "traceability": "Lietas rādītājs un izsekojamība",
+      "traceabilityText": "Rādītājā ir norādīta katra dokumenta sistēma, ārējais ID un glabātājs. Katra atvēršana sistēmā Mifos X tiek reģistrēta.",
+      "years": "Gadi: {{years}}"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM un Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Konts {{account}} ir aktīvs sistēmā Mifos X",
+      "actionReason": "Nepieciešamās darbības iemesls",
+      "duration": "Ilgums",
+      "lastAction": "Pēdējā darbība",
+      "pending": "Neizpildītās prasības",
+      "started": "Sākts",
+      "title": "Gaita pa posmiem"
+    },
+    "sync": {
+      "crmReadAt": "Pēdējā Twenty CRM sinhronizācija",
+      "mifosReadAt": "Pēdējā nolasīšana no Mifos X",
+      "refreshFailed": "Paneli neizdevās atjaunināt. Šī informācija nolasīta {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Neviennozīmīga saite",
+        "AVAILABLE": "Atjaunināts",
+        "NOT_LINKED": "Nav saistīts",
+        "STALE": "Novecojis",
+        "UNAVAILABLE": "Nav pieejams"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Datums nav pieejams",
+      "empty": "Nav reģistrētu notikumu.",
+      "humanDecision": "Cilvēka lēmums",
+      "onlyMifos": "Twenty CRM notikumi pašlaik netiek rādīti.",
+      "title": "Laika skala"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1169,9 +1764,14 @@
     "error.msg.workingCapitalLoanBreachAction.no.breach.reset.to.undo": "Nav aktīvas atiestatīšanas, ko atsaukt.",
     "error.msg.workingCapitalLoanBreachAction.no.breach.schedule": "Aizdevumam nav pārkāpuma grafika.",
     "error.msg.workingCapitalLoanBreachAction.reset.already.exists.in.current.period": "Šis pārkāpuma periods jau ir atiestatīts. Pirms atkārtotas atiestatīšanas atsauciet esošo atiestatīšanu.",
+    "validation.lienNeedsOverdraftLimit": "Ja ir atļauti apgrūtinājumi, ievadiet overdrafta limitu, kas lielāks par nulli",
+    "validation.msg.savingsaccount.insufficient.balance": "Summa pārsniedz pieejamo atlikumu.",
+    "validation.msg.savingsaccount.lien.is.not.allowed.in.product.level": "Šis krājkonts neatļauj apgrūtinājumus.",
+    "validation.msg.savingsaccount.lien.limit.exceeded": "Summa pārsniedz šī konta maksimālo apgrūtinājuma limitu.",
     "validation.msg.wc.loan.charge.adjustment.invalid.date": "Maksas korekcijas datums nedrīkst būt agrāks par maksas termiņa datumu.",
     "validation.msg.wc.loan.charge.adjustment.relation.not.found": "Maksas korekcija nav saistīta ne ar vienu maksu, tāpēc to nevar koriģēt.",
     "validation.msg.wc.loan.transaction.adjust.not.supported": "Šāda veida darījumu apgrozāmā kapitāla aizdevumam nevar koriģēt.",
+    "validation.overdraftLimitAboveLienLimit": "Overdrafta limits nevar būt lielāks par maksimālo apgrūtinājuma limitu",
     "wc.loan.charge.adjustment.invalid.status": "Maksas korekcijas nav atļautas pašreizējā aizdevuma statusā.",
     "wc.loan.charge.adjustment.inactive.charge": "Maksas korekcijas nav atļautas neaktīvai maksai.",
     "wc.loan.charge.adjustment.invalid.amount": "Summa nedrīkst pārsniegt korekcijai pieejamo maksas summu.",
@@ -1626,7 +2226,10 @@
     "validation.emailInvalid": "E-pasts nav derīgs",
     "validation.requiredField": "{{label}} ir obligāts lauks.",
     "validation.mustBeAtLeast": "{{field}} jābūt vismaz {{min}}",
+    "validation.mustBeAtMost": "{{field}} jābūt ne vairāk kā {{max}}",
+    "validation.mustBeBetween": "{{field}} jābūt no {{min}} līdz {{max}}",
     "validation.mustBePositive": "{{field}} jābūt pozitīvam skaitlim.",
+    "validation.duplicateLoanRate": "Aizdevuma likme ar šādu nosaukumu jau pastāv",
     "breach": {
       "alreadyDisabled": "Šim aizdevumam pārkāpumu novērtēšana jau ir atspējota.",
       "noActiveDisableToEnable": "Šim aizdevumam nav aktīvas atspējošanas, ko iespējot.",
@@ -1662,6 +2265,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Summa ir lielāka par to, ko par šo maksu vēl var atmaksāt.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -1680,7 +2284,7 @@
     "validation.mustBeGreaterThan": "{{field}} jābūt lielākam par {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} jābūt lielākam par nulli",
     "validation.sharesMinDefaultMaxOrder": "Minimālajai vērtībai jābūt mazākai vai vienādai ar noklusējuma vērtību, bet noklusējuma vērtībai – mazākai vai vienādai ar maksimālo",
-    "validation.msg.savingsproduct.insufficient.balance": "Nepietiekams atlikums. Jūsu konta atlikums ir {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Nepietiekams atlikums. Varat pārskaitīt līdz {{balance}}.",
     "validation.invalidTime": "Ievadiet derīgu laiku.",
     "officeSchedules": {
       "loadFailed": "Neizdevās iegūt filiāles darba laiku. Lūdzu, mēģiniet vēlreiz.",
@@ -2104,6 +2708,7 @@
       "Clone": "Klonēt",
       "Finalize": "Pabeigt",
       "New Operation": "Jauna operācija",
+      "Refund Charge": "Atmaksāt maksu",
       "Select Check": "Atlasīt čeku",
       "Accept Transfer": "Pieņemt pārsūtīšanu",
       "Actions": "Darbības",
@@ -2187,6 +2792,8 @@
       "Create Employee": "Izveidot darbinieku",
       "Create Fixed Deposit Product": "Izveidojiet fiksētā depozīta produktu",
       "Create Floating Rate": "Izveidot mainīgo likmi",
+      "Create Loan Rate": "Izveidot aizdevuma likmi",
+      "Use the new total": "Izmantot jauno summu",
       "Create Fund": "Izveidot fondu",
       "Create GL Account": "Izveidojiet GL kontu",
       "Create Group": "Izveidot grupu",
@@ -2236,10 +2843,14 @@
       "Download PDF": "Lejupielādēt PDF",
       "Download CSV": "Lejupielādēt CSV",
       "Draw": "Zīmēt",
+      "Duplicate": "Dublēt",
+      "Move Down": "Pārvietot uz leju",
+      "Move Up": "Pārvietot uz augšu",
       "Edit": "Rediģēt",
       "Edit Code": "Rediģēt kodu",
       "Edit Criteria Definition": "Rediģēt kritēriju definīciju",
       "Edit Job Custom Parameters": "Rediģēt darba pielāgotos parametrus",
+      "Edit Payment": "Rediģēt maksājumu",
       "Edit Schedule": "Rediģēt grafiku",
       "Edit Survey": "Rediģēt aptauju",
       "Enable": "Iespējot",
@@ -2346,6 +2957,7 @@
       "Search Instructions": "Meklēšanas instrukcijas",
       "Select All": "Izvēlēties visus",
       "Sell Loan": "Pārdod aizdevumu",
+      "Sell to Intermediary": "Pārdot starpniekam",
       "Settle Cash": "Norēķini skaidrā naudā",
       "Setup Accounting": "Uzstādīt grāmatvedību",
       "Setup Funds and Reports": "Iestatīt līdzekļus un pārskatus",
@@ -2377,6 +2989,8 @@
       "Undo Rejection": "Atsaukt noraidījumu",
       "Undo Reset": "Atsaukt atiestatīšanu",
       "Undo Transfer": "Atsaukt pārsūtīšanu",
+      "Undo Withdrawal": "Atcelt atsaukšanu",
+      "Undo from Client Charge": "Atcelt klienta maksas lapā",
       "Unpin": "Atspraust",
       "Update Default Savings": "Atjauniniet noklusējuma ietaupījumus",
       "Upload": "Augšupielādēt",
@@ -2395,6 +3009,7 @@
       "View Inactive Charges": "Skatīt neaktīvās maksas",
       "View Incentives": "Skatiet stimulus",
       "View Journal Entries": "Skatīt žurnāla ierakstus",
+      "View My Requests": "Skatīt manus pieprasījumus",
       "View Receipt": "Skatīt kvīti",
       "View Standing Instructions": "Skatiet pastāvīgās instrukcijas",
       "View Transactions": "Skatīt darījumus",
@@ -2454,7 +3069,12 @@
       "Create Fee Refund": "Izveidot maksas atmaksu",
       "Stay on this page": "Palikt šajā lapā",
       "Leave and discard changes": "Aiziet un atmest izmaiņas",
-      "Clear filters": "Notīrīt filtrus"
+      "Clear filters": "Notīrīt filtrus",
+      "Clear selection": "Notīrīt atlasi",
+      "View Error Log": "Skatīt kļūdu žurnālu",
+      "Open": "Atvērt",
+      "Bounce": "Atzīmēt kā atgrieztu",
+      "Add Check": "Pievienot čeku"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -2488,6 +3108,7 @@
       "Buy Down Fee": "Pirkšanas maksa",
       "Buy Down Fee Adjustment": "Izpirkšanas maksas korekcija",
       "CENTER": "CENTRS",
+      "Charge Refund": "Maksas atmaksa",
       "CLIENT": "KLIENTS",
       "Capitalized Income": "Kapitalizētie ienākumi",
       "Capitalized Income Adjustment": "Kapitalizēto ienākumu korekcija",
@@ -2513,6 +3134,9 @@
       "Days": "Dienas",
       "Declining Balance": "Bilances samazināšanās",
       "Default": "Noklusējums",
+      "Deferred Charge": "Atliktā maksa",
+      "Deferred Charge Amortization": "Atliktās maksas amortizācija",
+      "Deferred Charge Amortization Adjustment": "Atliktās maksas amortizācijas korekcija",
       "Deposit": "Depozīts",
       "Disbursement": "Izmaksa",
       "Disbursement Date": "Izmaksas datums",
@@ -2528,6 +3152,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Maksājamais līgumsods, procenti, pamatsumma, maksa, avansa līgumsods, procenti, pamatsumma, maksa",
       "Due principal": "Maksājamais pamatsumma",
       "Early Repayment Strategy": "Pirmstermiņa atmaksas stratēģija",
+      "Effective rate": "Efektīvā likme",
       "Equal Amortization of Outstanding amount": "Neizmaksātās summas vienāda amortizācija",
       "Equal installments": "Vienādas iemaksas",
       "Equal principal payments": "Vienlīdzīgi pamatsummas maksājumi",
@@ -2541,13 +3166,18 @@
       "Fees": "Maksas",
       "Fixed Amount": "Fiksēta summa",
       "Flat": "Plakans",
+      "FLAT": "Fiksēta summa",
       "Friday": "piektdiena",
       "Full Leap Year": "Pilns lēciens gads",
+      "Last day of month": "Mēneša pēdējā diena",
+      "First day of next month": "Nākamā mēneša pirmā diena",
+      "Full loan term": "Viss aizdevuma termiņš",
       "Fund": "fonds",
       "GROUP": "GRUPA",
       "Goodwill credit": "Labas gribas kredīts",
       "Group": "Grupa",
       "HeavensFamily Unique": "HeavensFamily unikāls",
+      "Hold": "Aizturēšana",
       "Horizontal": "Horizontāli",
       "Id": "Id",
       "In Arrears": "Kavējumā",
@@ -2588,6 +3218,7 @@
       "Monthly": "Ikmēneša",
       "Monthly Fee": "Mēneša maksa",
       "Months": "Mēneši",
+      "Number of days": "Dienu skaits",
       "Semi Monthly": "Reizi pusmēnesī",
       "New": "Jauns",
       "Next installment": "Nākamā iemaksa",
@@ -2613,6 +3244,7 @@
       "Per month": "Mēnesī",
       "Per year": "Gadā",
       "Percentage": "Procenti",
+      "PERCENTAGE": "Procenti",
       "Portfolio": "Portfelis",
       "Principal": "Direktors",
       "Principal only": "Tikai pamatsumma",
@@ -2628,6 +3260,7 @@
       "Refund for active loan": "Aktīva kredīta atmaksa",
       "Regular": "Regulāri",
       "Release": "Atbrīvot",
+      "Reject Transfer": "Noraidīt pārskaitījumu",
       "Release Amount": "Izlaiduma summa",
       "Repayment": "Atmaksa",
       "Repayment (at time of disbursement)": "Atmaksa (izmaksas laikā)",
@@ -2759,7 +3392,11 @@
       "Dates and holidays": "Datumi un svētku dienas",
       "Events and integrations": "Notikumi un integrācijas",
       "Locked after setup": "Bloķēta pēc iestatīšanas",
-      "Security": "Drošība"
+      "Security": "Drošība",
+      "Suspended": "Apturēts",
+      "Failed": "Neizdevās",
+      "Never run": "Nekad nav palaists",
+      "Succeeded": "Izdevās"
     },
     "commons": {
       "50 characters long": "50 rakstzīmes garš",
@@ -2837,7 +3474,9 @@
     "heading": {
       "Address & Location": "Adrese un atrašanās vieta",
       "Cash Payment": "Skaidras naudas maksājums",
+      "Charge Amortization": "Maksu amortizācija",
       "Confirmation": "Apstiprinājums",
+      "Guarantees": "Garantijas",
       "Pricing": "Cenu noteikšana",
       "Receipt": "Kvīts",
       "Unable to Load Receipt": "Nevar ielādēt čeku",
@@ -3038,6 +3677,7 @@
       "Fixed Deposit Products": "Fiksētā depozīta produkti",
       "Fixed Deposit Transactions": "Fiksētā depozīta darījumi",
       "Floating Rates": "Mainīgās likmes",
+      "Loan Rates": "Aizdevuma likmes",
       "For Pre-mature closure": "Priekšlaicīgai slēgšanai",
       "Frequent Activities": "Biežas aktivitātes",
       "Frequent Postings": "Bieža publicēšana",
@@ -3505,10 +4145,31 @@
       "Connection": "Savienojums",
       "Versions": "Versijas",
       "Session": "Sesija",
-      "Unsaved Changes": "Nesaglabātas izmaiņas"
+      "Unsaved Changes": "Nesaglabātas izmaiņas",
+      "Why the last run failed": "Kāpēc pēdējā izpilde neizdevās",
+      "Approved Amount History": "Apstiprinātās summas vēsture",
+      "Post-Dated Checks": "Vēlāk datēti čeki",
+      "Edit Post-Dated Check": "Rediģēt vēlāk datētu čeku",
+      "Bounce Post-Dated Check": "Atzīmēt vēlāk datētu čeku kā atgrieztu",
+      "Balance on Date": "Atlikums datumā"
     },
     "inputs": {
+      "Already Refunded": "Jau atmaksāts",
+      "Amortization Calculation Type": "Amortizācijas aprēķina veids",
+      "Amortization Days": "Amortizācijas dienas",
+      "Amortization Income Type": "Amortizācijas ienākumu veids",
+      "Amortization Period Type": "Amortizācijas perioda veids",
+      "Enable charge amortization": "Iespējot maksu amortizāciju",
+      "Guaranteed Amount": "Garantētā summa",
+      "Hold as Lien": "Aizturēt kā apgrūtinājumu",
+      "Lien": "Apgrūtinājums",
+      "Loan Amount": "Aizdevuma summa",
+      "Maximum Lien Limit": "Maksimālais apgrūtinājuma limits",
+      "Released Amount": "Atbrīvotā summa",
+      "Refund Date": "Atmaksas datums",
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
+      "Transferred Amount": "Pārskaitītā summa",
+      "Symbol": "Simbols",
       "Usage": "Lietojums",
       "Header": "Virsraksts",
       "Detail": "Detalizēts",
@@ -3557,6 +4218,7 @@
       "Allow full term for tranche": "Atļaut pilnu termiņu tranšei",
       "Allow interest calculation period override": "Atļaut mainīt procentu aprēķina periodu",
       "Allow interest method override": "Atļaut mainīt procentu metodi",
+      "Allow Lien": "Atļaut apgrūtinājumu",
       "Allow moratorium override": "Atļaut mainīt moratoriju",
       "Allow multiple disbursements": "Atļaut vairākas izmaksas",
       "Allow repaid every override": "Atļaut mainīt atmaksas biežumu",
@@ -3872,6 +4534,7 @@
       "Content Type": "Satura veids",
       "Core Report": "Pamatziņojums",
       "Count": "Skaitīt",
+      "Count starts again every": "Skaitīšana sākas no jauna ik pēc",
       "Country": "Valsts",
       "Country Code": "Valsts kods",
       "Country District": "Lauku rajons",
@@ -4137,6 +4800,7 @@
       "First repayment on": "Pirmā atmaksa uz",
       "First repayment day of month": "Mēneša pirmā maksājuma diena",
       "Second repayment day of month": "Mēneša otrā maksājuma diena",
+      "Due date in shorter months": "Maksājuma termiņš īsākos mēnešos",
       "Fixed Account": "Fiksēts konts",
       "Fixed Deposit": "Fiksētais depozīts",
       "Fixed Deposit Amount": "Fiksētā depozīta summa",
@@ -4685,6 +5349,7 @@
       "Payment due at": "Maksājuma termiņš plkst",
       "Payments Left": "Atlikušie maksājumi",
       "Payments due on non working days": "Maksājumi jāveic ārpus darba dienām",
+      "Pay from savings": "Maksāt no krājkonta",
       "Payout Amount": "Izmaksas summa",
       "Payout Country": "Izmaksas valsts",
       "Payout Token": "Izmaksas žetons",
@@ -5340,6 +6005,7 @@
       "Monthly Expenditure Amount": "Mēneša izdevumu summa",
       "Where do the funds to open the account come from?": "No kurienes nāk līdzekļi konta atvēršanai?",
       "Allocation of resources for operations": "Resursu piešķiršana operācijām",
+      "Allow free withdrawals": "Atļaut bezmaksas izņemšanu",
       "Number of Shares": "Akciju skaits",
       "% of Shares": "Akciju %",
       "Use: Single family residential building": "Izmantošana: vienas ģimenes dzīvojamā ēka",
@@ -5487,6 +6153,7 @@
       "Company Where You Work": "Uzņēmums, kurā strādājat",
       "Company Address": "Uzņēmuma adrese",
       "Number Of Economic Dependents": "Apgādājamo personu skaits",
+      "Number of free withdrawals": "Bezmaksas izņemšanu skaits",
       "Business Name": "Uzņēmuma nosaukums",
       "Is Pep": "Ir PEP",
       "Pep Details": "PEP informācija",
@@ -5588,6 +6255,7 @@
       "Annual Fee": "Gada maksa",
       "Annual Fees": "Gada maksas",
       "Charge Date": "Maksas datums",
+      "Charge only for one payment type": "Iekasēt tikai vienam maksājuma veidam",
       "Confirm Reject": "Apstiprināt noraidījumu",
       "Deposit": "Noguldījums",
       "Deposit Term In multiple of": "Noguldījuma termiņš reizinājumos",
@@ -5649,7 +6317,23 @@
       "Total Interest Refund": "Kopējā procentu atmaksa",
       "Total Fee Refund": "Kopējā maksas atmaksa",
       "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra",
-      "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības"
+      "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības",
+      "Search jobs by name or short name": "Meklēt darbus pēc nosaukuma vai īsā nosaukuma",
+      "Select all": "Atlasīt visu",
+      "Applied Amount": "Pieprasītā summa",
+      "Disbursed Amount": "Izmaksātā summa",
+      "Expected Tranches": "Plānotās daļas",
+      "Available Disbursement Amount": "Izmaksai pieejamā summa",
+      "New Approved Amount": "Jaunā apstiprinātā summa",
+      "New Available Disbursement Amount": "Jaunā izmaksai pieejamā summa",
+      "Date of Change": "Izmaiņu datums",
+      "Old Approved Amount": "Iepriekšējā apstiprinātā summa",
+      "Bank Name": "Bankas nosaukums",
+      "Bounced": "Atgriezts",
+      "Add Post-Dated Checks": "Pievienot vēlāk datētus čekus",
+      "Replacement Check Number": "Aizstājējčeka numurs",
+      "Paid in Advance": "Samaksāts priekšlaicīgi",
+      "Refund Method": "Atmaksas veids"
     },
     "links": {
       "Community": "kopiena",
@@ -5766,6 +6450,7 @@
       "Select Item": "Atlasīt elementu",
       "Self Service": "Pašapkalpošanās",
       "Sell Loan": "Pārdod kredītu",
+      "Sell to Intermediary": "Pārdot starpniekam",
       "Settings": "Iestatījumi",
       "Sign Out": "Izrakstīties",
       "System": "Sistēma",
@@ -5808,7 +6493,10 @@
       "Link to payment system": "Saistīt ar maksājumu sistēmu",
       "Interbank Transfer": "Starpbanku pārskaitījums",
       "Reporting Dashboard": "Pārskatu panelis",
-      "Assign Staff": "Piešķirt darbinieku"
+      "Assign Staff": "Piešķirt darbinieku",
+      "Modify Approved Amount": "Mainīt apstiprināto summu",
+      "Modify Available Disbursement Amount": "Mainīt izmaksai pieejamo summu",
+      "Refund Advance Payment": "Atmaksāt priekšlaicīgo maksājumu"
     },
     "placeholders": {
       "Add new server": "Pievienot jaunu serveri",
@@ -5919,11 +6607,22 @@
       "You have unsaved changes on this page": "Šajā lapā ir nesaglabātas izmaiņas. Ja tagad aiziesiet, ievadītā informācija tiks zaudēta."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Maksu amortizācija netiek atbalstīta ar kases principa uzskaiti",
+      "Guarantees could not be loaded": "Garantijas neizdevās ielādēt.",
+      "Loans this client guarantees with savings": "Aizdevumi, kurus šis klients garantē ar saviem uzkrājumiem.",
+      "In use": "Tiek izmantota",
       "Manage offices description": "Jūsu organizācijas biroji un filiāles un to pakļautība.",
+      "No savings were put on hold for a loan": "Šī konta uzkrājumi nav aizturēti aizdevuma dēļ.",
+      "On hold funds could not be loaded": "Aizturētos līdzekļus neizdevās ielādēt.",
+      "Savings on hold as a guarantee for loans": "Uzkrājumi, kas aizturēti un atbrīvoti kā aizdevumu garantija.",
+      "Nothing can be refunded on this charge": "Šai maksai nav ko atmaksāt.",
+      "Not used": "Netiek izmantota",
+      "Removed": "Noņemta",
       "Showing offices of total": "Rāda {{shown}} no {{total}} birojiem",
       "No offices match the search": "Meklēšanai neatbilst neviens birojs.",
       "Manage employees description": "Jūsu organizācijas darbinieki, sagrupēti pēc biroja, kurā viņi strādā.",
       "Showing employees of total": "Rāda {{shown}} no {{total}} darbiniekiem",
+      "Showing share products of total": "Rāda {{shown}} no {{total}} akciju produktiem",
       "No employees match the search": "Meklēšanai neatbilst neviens darbinieks.",
       "Selected offices of total": "Atlasīti {{selected}} no {{total}} birojiem",
       "Selecting an office also selects its sub-offices": "Atlasot biroju, tiek atlasīti arī tā pakārtotie biroji.",
@@ -5946,6 +6645,7 @@
       "Sub-account codes outside parent range": "Apakškontu kodi {{codes}} ir ārpus virskonta {{parentCode}} diapazona. Konsekventi kodi atvieglo pārskatu lasīšanu.",
       "No accounts match the filters": "Pašreizējai meklēšanai un filtriem neatbilst neviens konts.",
       "No valid saved coordinates": "Karte nav pieejama, jo saglabāto koordinātu trūkst vai tās nav derīgas.",
+      "The refund is credited to the loan": "Atmaksa tiek ieskaitīta aizdevumā. Klientam nauda netiek izmaksāta.",
       "The transaction receipt could not be loaded. This may be due to:": "Darījuma čeku nevarēja ielādēt. Tas var būt saistīts ar:",
       "Missing or incomplete report configuration": "Trūkst vai ir nepilnīga pārskata konfigurācija",
       "Report generation service unavailable": "Pārskatu ģenerēšanas pakalpojums nav pieejams",
@@ -5969,6 +6669,8 @@
       "Returned check search returned an unexpected response": "Atgriezto čeku meklēšana atgrieza negaidītu atbildi.",
       "Returned check settled successfully": "Atgrieztais čeks ir veiksmīgi apmaksāts.",
       "Settle a returned check with a cash payment": "Apmaksāt atgrieztu čeku skaidrā naudā.",
+      "This client does not guarantee any loan": "Šis klients ar saviem uzkrājumiem negarantē nevienu aizdevumu.",
+      "Used by": "Izmanto",
       "You do not have permission to settle returned checks": "Jums nav atļaujas apmaksāt atgrieztos čekus.",
       "You do not have permission to view returned check payments": "Jums nav atļaujas skatīt atgriezto čeku maksājumus.",
       "Select a client from the list": "Atlasiet klientu no saraksta",
@@ -6159,6 +6861,7 @@
       "Create Fixed Deposit Account": "Izveidojiet fiksētā depozīta kontu",
       "Create Fixed Deposit Product": "Izveidojiet fiksētā depozīta produktu",
       "Create Floating Rate": "Izveidot mainīgo likmi",
+      "Create Loan Rate": "Izveidot aizdevuma likmi",
       "Create Fund": "Izveidot fondu",
       "Create GL Account": "Izveidojiet GL kontu",
       "Create GLIM Application": "Izveidojiet GLIM lietojumprogrammu",
@@ -6220,6 +6923,7 @@
       "Define delinquency day ranges": "Definējiet likumpārkāpumu dienu diapazonus",
       "Define delinquency day ranges and bucket set for loan products": "Definējiet maksātnespējas dienu diapazonus un aizdevuma produktu kopu",
       "Define floating rates for loan products": "Definējiet mainīgās procentu likmes aizdevumu produktiem",
+      "Define rates that add up to the interest rate of a loan": "Definējiet likmes, kuru summa veido aizdevuma procentu likmi",
       "Define holidays for office": "Definējiet biroja brīvdienas",
       "Define near breaches for working capital products": "Definēt tuvas pārkāpuma robežas apgrozāmā kapitāla produktiem",
       "Define or modify Maker Checker tasks": "Definējiet vai modificējiet Maker Checker uzdevumus",
@@ -6276,6 +6980,8 @@
       "Edit Fixed Deposit Account": "Rediģēt fiksētā depozīta kontu",
       "Edit Fixed Deposit Product": "Rediģēt fiksētā depozīta produktu",
       "Edit Floating Rate": "Rediģēt mainīgo likmi",
+      "Edit Loan Rate": "Rediģēt aizdevuma likmi",
+      "Existing loans keep their interest rate": "Esošie aizdevumi saglabā savu procentu likmi.",
       "Edit Fund": "Rediģēt fondu",
       "Edit GL Account": "Rediģēt GL kontu",
       "Edit Group": "Rediģēt grupu",
@@ -6352,6 +7058,12 @@
       "Flat": "Plakans",
       "Floating Interest Rates": "Peldošās procentu likmes",
       "Floating Rates": "Mainīgās likmes",
+      "Loan Rates": "Aizdevuma likmes",
+      "Loan rates usage": "Aizdevuma likmes ir daļas, kas veido aizdevuma procentu likmi. Aizdevumu produkti tās var piedāvāt, ja ir iespējota konfigurācija \"sub-rates\".",
+      "Loan rates of the product": "Likmes, ko var izvēlēties šī produkta aizdevumiem. Tām ir tāds pats biežums kā procentu likmei.",
+      "Loan rates of the loan": "Procentu likme ir izvēlēto likmju summa. Neizvēlieties nevienu, lai to ievadītu pats.",
+      "Loan rates changed": "Izvēlēto likmju summa ir {{total}}%. Aizdevums saglabā tālāk norādīto procentu likmi, līdz to mainīsiet.",
+      "Loan rates not applied": "Šo likmju summa tagad ir {{total}}%. Aizdevums saglabā savu procentu likmi.",
       "For more details click": "Lai iegūtu sīkāku informāciju, noklikšķiniet",
       "Frequent Postings": "Bieža publicēšana",
       "FromAccountId": "No konta ID",
@@ -6364,6 +7076,12 @@
       "GLIM account not reloaded": "Darbība ir izpildīta, taču atjauninātos aizdevumus neizdevās ielādēt. Pirms turpināt, atsvaidziniet.",
       "GLIM action may have been applied": "Darbība, iespējams, ir izpildīta, taču Fineract to neapstiprināja. Pirms mēģināt vēlreiz, atsvaidziniet un pārbaudiet aizdevumus.",
       "GLIM members have different statuses": "Dalībnieku aizdevumiem ir atšķirīgi statusi, tāpēc dažas grupas darbības nav pieejamas.",
+      "GSIM account not fully loaded": "Neizdevās ielādēt visus dalībnieku krājkontus. Pirms turpināt, atsvaidziniet.",
+      "GSIM account not reloaded": "Darbība tika izpildīta, bet atjauninātos krājkontus neizdevās ielādēt. Pirms turpināt, atsvaidziniet.",
+      "Surveys not reloaded": "Aptauja tika mainīta, bet atjauninātās aptaujas neizdevās ielādēt. Pirms mainīt citu aptauju, mēģiniet vēlreiz.",
+      "GSIM action may have been applied": "Darbība, iespējams, tika izpildīta, bet Fineract to neapstiprināja. Pirms mēģināt vēlreiz, atsvaidziniet un pārbaudiet krājkontus.",
+      "GSIM members have different statuses": "Dalībnieku krājkontiem ir atšķirīgi statusi, tāpēc dažas grupas darbības nav pieejamas.",
+      "GSIM members not changed": "Darbība nemainīja šo dalībnieku krājkontu:",
       "GSIM Account View": "GSIM konta skats",
       "Gap": "Starpība",
       "General": "Ģenerālis",
@@ -6519,6 +7237,9 @@
       "No dues for collection sheet": "Izvēlētajā tikšanās datumā nav jāveic neviens aizdevuma vai uzkrājumu maksājums",
       "No report data was generated": "Pārskata dati netika ģenerēti",
       "No reports match your filters": "Filtriem neatbilst neviens pārskats",
+      "No transactions match the filters": "Neviens darījums neatbilst filtriem.",
+      "Transactions could not be loaded": "Darījumus neizdevās ielādēt.",
+      "Minimum amount above maximum amount": "Minimālā summa ir lielāka par maksimālo summu.",
       "No transaction was found": "Darījums netika atrasts.",
       "No transactional profile entries yet. Add one below.": "Vēl nav darījumu profila ierakstu. Pievienojiet vienu zemāk.",
       "NoDocuments": "Nav pieejamu dokumentu.",
@@ -6638,6 +7359,7 @@
       "Self service user will no longer be usable": "{{ username }} vairs nebūs izmantojams.",
       "Session timed out": "Sesija beigusies",
       "Session timed out after a period of inactivity": "Sesija beidzās pēc dīkstāves perioda",
+      "VideoPreviewFailed": "Šo video šeit nevarēja atskaņot. Lejupielādējiet failu, lai to noskatītos.",
       "You will be signed out because of inactivity in": "Neaktivitātes dēļ jūs tiksiet izrakstīts pēc",
       "Set or update office-level opening balances for GL accounts": "Iestatiet vai atjauniniet biroja līmeņa sākuma atlikumus GL kontiem",
       "Settings": "Iestatījumi",
@@ -6763,6 +7485,7 @@
       "View Financial Activity Mapping": "Skatīt finanšu darbību kartēšanu",
       "View Fixed Deposit Product": "Skatīt fiksētā depozīta produktu",
       "View Floating Rate": "Skatīt mainīgo likmi",
+      "View Loan Rate": "Skatīt aizdevuma likmi",
       "View Fund": "Skatīt fondu",
       "View GL Account": "Skatīt GL kontu",
       "View Group": "Skatīt grupu",
@@ -7021,6 +7744,8 @@
       "Semi-monthly due days last day": "Maksājumi katra mēneša {{first}}. datumā un pēdējā dienā",
       "Last day of the month": "Mēneša pēdējā diena",
       "First repayment date must fall on a semi-monthly due day": "Pirmā maksājuma datumam jāsakrīt ar pusmēneša maksājuma dienu",
+      "Due date in shorter months hint": "Izmanto, ja mēnesī nav 29., 30. vai 31. datuma",
+      "Due date in shorter months preview note": "Šajā priekšskatījumā tiek izmantota produkta izvēle īsākiem mēnešiem. Saglabātajā grafikā tiek izmantota šim aizdevumam izvēlētā opcija “{{choice}}”, tāpēc maksājumu termiņi var atšķirties.",
       "Loading enrollment status": "Notiek reģistrācijas statusa ielāde",
       "No enrollment cases found": "Reģistrācijas gadījumi nav atrasti",
       "Unable to load enrollment status": "Neizdevās ielādēt reģistrācijas statusu",
@@ -7087,6 +7812,8 @@
       "No eligible payment types available": "Nav pieejamu atbilstošu maksājumu veidu",
       "No active savings accounts available": "Nav pieejamu aktīvu krājkontu.",
       "No active savings accounts available for this customer": "Šim klientam nav pieejamu aktīvu krājkontu.",
+      "No savings account can pay this charge": "Klientam nav krājkonta, no kura var samaksāt šo maksu.",
+      "Client charge of the withdrawal could not be checked": "Neizdevās pārbaudīt, vai ar šo izņemšanu tika samaksāta klienta maksa. Ja tā ir, to var atcelt tikai no šīs maksas.",
       "Office Address management requires the Savings Plugin to be deployed": "Biroju adrešu pārvaldībai nepieciešams izvietots Savings Plugin.",
       "Office Schedules management requires the Savings Plugin to be deployed": "Biroju grafiku pārvaldībai nepieciešams izvietots Savings Plugin.",
       "Office Services management requires the Savings Plugin to be deployed": "Biroju pakalpojumu pārvaldībai nepieciešams izvietots Savings Plugin.",
@@ -7238,6 +7965,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Operētājsistēmās Windows un Linux AltGr taustiņu kombinācijas formas laukos neaktivizē saīsnes.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Palaist ziņojumu izmanto P un Izlogoties izmanto O, lai izvairītos no konfliktiem ar darbvirsmas sistēmas saīsnēm.",
       "Request sent for approval": "Pieprasījums Nr. {{commandId}} nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
+      "Reschedule sent but penalties not waived": "Grafika maiņas pieprasījums ir nosūtīts apstiprināšanai, taču ne visi atlasītie sodi tika atcelti. Pārbaudiet cilni Maksas.",
       "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
       "No description": "Nav apraksta",
       "No reports found": "Atskaites netika atrastas.",
@@ -7253,7 +7981,47 @@
       "Global configurations description": "Visas sistēmas iestatījumi, kas nosaka platformas darbību.",
       "No configurations found": "Konfigurācijas nav atrastas.",
       "No configurations match the filters": "Neviena konfigurācija neatbilst filtriem.",
-      "Not set": "Nav iestatīts"
+      "Not set": "Nav iestatīts",
+      "Scheduler active description": "Aktīvie darbi tiek izpildīti automātiski saskaņā ar to grafiku.",
+      "Scheduler suspended description": "Kamēr plānotājs nav aktivizēts, darbi netiek izpildīti saskaņā ar grafiku. Tos joprojām var palaist manuāli.",
+      "Jobs selected": "Atlasīti: {{count}}",
+      "Scheduler jobs could not be loaded": "Neizdevās ielādēt plānotāja darbus.",
+      "Scheduler status could not be loaded": "Neizdevās ielādēt plānotāja statusu.",
+      "Not scheduled": "Nav ieplānots",
+      "No jobs match the filters": "Neviens darbs neatbilst filtriem.",
+      "No scheduler jobs found": "Plānotāja darbi nav atrasti.",
+      "This job has not run yet": "Šis darbs vēl nav izpildīts.",
+      "No error message was recorded": "Kļūdas ziņojums netika reģistrēts.",
+      "No amount can be accepted for this loan": "Šim aizdevumam neviena summa neietilpst atļautajā diapazonā.",
+      "The amount limits could not be loaded": "Neizdevās ielādēt summas ierobežojumus.",
+      "Allowed range": "Atļauts: no {{min}} līdz {{max}}",
+      "After this change": "Pēc šīm izmaiņām apstiprinātā summa būs {{approved}}, un izmaksai būs pieejami {{available}}.",
+      "The approved amount has not been changed": "Apstiprinātā summa vēl nav mainīta.",
+      "The approved amount history could not be loaded": "Neizdevās ielādēt apstiprinātās summas vēsturi.",
+      "Bounced check replacement hint": "Šis čeks tiks atzīmēts kā atgriezts. Ievadiet čeku, kas to aizstāj.",
+      "Must be a positive whole number": "Jābūt pozitīvam veselam skaitlim",
+      "Replacement check number must differ": "Aizstājējčekam vajadzīgs cits čeka numurs",
+      "No post-dated checks": "Šim aizdevumam nav reģistrēti vēlāk datēti čeki. Tos pievieno, izmaksājot aizdevumu.",
+      "Repayment schedule could not be loaded": "Neizdevās ielādēt atmaksas grafiku.",
+      "No installments for post-dated checks": "Šim aizdevumam nav neapmaksātu iemaksu, kurām izrakstīt čekus.",
+      "Only one check per installment": "Katrai iemaksai var būt tikai viens čeks.",
+      "Check numbers must be unique": "Katram čekam vajadzīgs cits čeka numurs.",
+      "Post-dated checks could not be loaded": "Neizdevās ielādēt vēlāk datētos čekus.",
+      "Post-dated checks are only available for loans": "Vēlāk datēti čeki ir pieejami tikai aizdevumiem.",
+      "Nothing was paid in advance on this loan": "Šim aizdevumam nekas nav samaksāts priekšlaicīgi.",
+      "The savings accounts could not be loaded": "Neizdevās ielādēt krājkontus.",
+      "The client has no active savings account in the loan currency": "Klientam nav aktīva krājkonta aizdevuma valūtā.",
+      "Outstanding after the refund": "Pēc šīs atmaksas nesamaksāti paliks {{amount}}.",
+      "This refund cannot be undone": "Šo atmaksu nevar atsaukt.",
+      "Refund of an advance payment": "Priekšlaicīga maksājuma atmaksa",
+      "Balance on date is only available for disbursed loans": "Atlikums datumā ir pieejams tikai izmaksātiem aizdevumiem.",
+      "Balance on date range": "No {{from}} (izmaksa) līdz {{to}}",
+      "Enter a valid date": "Ievadiet derīgu datumu.",
+      "Date before the loan was disbursed": "Aizdevums tika izmaksāts {{date}}. Izvēlieties šo vai vēlāku datumu.",
+      "Date after the business date": "Datums nevar būt vēlāks par {{date}}.",
+      "Loading the balance on this date": "Ielādē atlikumu šajā datumā…",
+      "Balance on this date could not be loaded": "Neizdevās ielādēt atlikumu šajā datumā.",
+      "Balance on date charges note": "Maksas un soda naudas, kuru termiņš ir pēc izvēlētā datuma, nav iekļautas atlikumā šajā datumā. Šodienas atlikums ietver visas aizdevuma maksas un soda naudas."
     },
     "permissions": {
       "actions": {
@@ -7398,6 +8166,7 @@
         "FIXEDDEPOSITACCOUNT": "Fiksēta depozīta konts",
         "FIXEDDEPOSITPRODUCT": "Fiksēta depozīta produkts",
         "FLOATINGRATE": "Peldošā likme",
+        "RATE": "Aizdevuma likme",
         "FUND": "Fonds",
         "GLACCOUNT": "Galvenās grāmatas konts",
         "GLCLOSURE": "Galvenā grāmatas slēgšana",
@@ -7570,6 +8339,7 @@
       "Login": "Pieslēgties"
     },
     "messages": {
+      "Charge refunded": "Maksa atmaksāta",
       "No Accounts Found": "Konti nav atrasti.",
       "No Active Fixed Deposit Accounts Found": "Nav atrasts aktīvu termiņnoguldījumu kontu",
       "No Active Loan Accounts Found": "Nav atrasts aktīvu aizdevumu kontu",
@@ -7593,7 +8363,10 @@
       "workingCapitalDiscountUpdated": "Apgrozāmo līdzekļu aizdevuma atlaide ir veiksmīgi atjaunināta.",
       "identityDescriptionsUpdated": "Identitātes dokumentu apraksti veiksmīgi atjaunināti.",
       "identityDescriptionsUpdateFailed": "Dažus identitātes dokumentu aprakstus neizdevās atjaunināt.",
-      "unableToAdjustDiscountFee": "Neizdevās koriģēt atlaides maksu."
+      "unableToAdjustDiscountFee": "Neizdevās koriģēt atlaides maksu.",
+      "Approved amount changed": "Apstiprinātā summa mainīta",
+      "Available disbursement amount changed": "Izmaksai pieejamā summa mainīta",
+      "Advance payment refunded": "Priekšlaicīgais maksājums atmaksāts"
     },
     "selections": {
       "standingInstructions": {
@@ -8122,12 +8895,72 @@
       },
       "defaultHint": "Kataloga noklusējuma līmenis: atbilstības nodaļa šim ierakstam līmeni nav noteikusi."
     },
+    "meetingSchedule": {
+      "monthlyType": "Atkārtojas katru mēnesi",
+      "onDay": "Mēneša diena",
+      "onWeekday": "Nedēļas diena",
+      "lastDay": "Mēneša pēdējā diena",
+      "dayHint": "29.–31. datums ir pieejams, ja sākuma datums ir šajā dienā.",
+      "week": "Mēneša nedēļa",
+      "meetingTime": "Sanāksmes laiks",
+      "nextDates": "Nākamie sanāksmju datumi",
+      "skipsMonths": "Mēnešos bez {{day}}. datuma sanāksmes nebūs. Lai tiktos katru mēnesi, izvēlieties agrāku dienu vai mēneša pēdējo dienu.",
+      "startDayTooLate": "Ar šo izvēli sanāksmes notiktu nepareizos datumos, ja sākuma datums ir pēc 28. datuma. Izvēlieties sākuma datumu no 1. līdz 28. datumam.",
+      "weeks": {
+        "first": "1.",
+        "second": "2.",
+        "third": "3.",
+        "fourth": "4.",
+        "last": "pēdējā"
+      },
+      "rules": {
+        "daily": "Katru dienu",
+        "everyDays": "Ik pēc {{interval}} dienām",
+        "weekly": "Katru nedēļu: {{weekday}}",
+        "everyWeeks": "Ik pēc {{interval}} nedēļām: {{weekday}}",
+        "monthlyDay": "Katru mēnesi: {{day}}. datumā",
+        "everyMonthsDay": "Ik pēc {{interval}} mēnešiem: {{day}}. datumā",
+        "monthlyLastDay": "Katru mēnesi: pēdējā dienā",
+        "everyMonthsLastDay": "Ik pēc {{interval}} mēnešiem: pēdējā dienā",
+        "monthlyWeekday": "Katru mēnesi: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Ik pēc {{interval}} mēnešiem: {{week}} {{weekday}}",
+        "yearly": "Katru gadu: {{date}}",
+        "everyYears": "Ik pēc {{interval}} gadiem: {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Samazināt: {{label}}",
       "increase": "Palielināt: {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Atmaksas kalkulators",
+      "intro": "Priekšskatiet atmaksas grafiku, neizveidojot aizdevumu. Ievadiet summu, procentu likmi un sākuma datumu, pēc tam iemaksu skaitu vai maksājumu par periodu.",
+      "Weeks": "Nedēļas",
+      "Months": "Mēneši",
+      "Annual Interest Rate": "Gada procentu likme",
+      "Frequency Unit": "Periods",
+      "Calculate by": "Aprēķināt pēc",
+      "Number of installments": "Iemaksu skaits",
+      "Fixed payment": "Fiksēts maksājums",
+      "Payment per period": "Maksājums par periodu",
+      "fixedPaymentHint": "Maksā katru periodu, līdz summa ir atmaksāta. Tam jāsedz katra perioda procenti.",
+      "Calculate": "Aprēķināt",
+      "Repayment Schedule": "Atmaksas grafiks",
+      "Installments": "Iemaksas",
+      "Total Principal": "Pamatsumma kopā",
+      "Total Interest": "Procenti kopā",
+      "Total Repayment": "Atmaksa kopā",
+      "Interest Due": "Maksājamie procenti",
+      "Total": "Kopā",
+      "Actual": "Faktiskais",
+      "mustBeGreaterThanZero": "Jābūt lielākam par 0",
+      "maxDecimals": "Izmantojiet ne vairāk kā {{decimals}} decimāldaļas",
+      "periodRange": "Ievadiet veselu skaitli no 1 līdz {{max}}",
+      "termTooLong": "Termiņš ir pārāk garš. Šim biežumam izmantojiet ne vairāk kā {{max}} iemaksas."
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azerbaidžāņu)",
     "cs-CS": "Čeština (Čehu)",
     "de-DE": "Deutsch (Vācu)",
     "en-US": "English (Angļu)",
@@ -8147,6 +8980,8 @@
     "Edit Meeting": "Rediģēt sapulci",
     "Fields are used to define the minimum, default, and maximum annual EIR": "Lauki nosaka minimālo, noklusējuma un maksimālo gada EIR",
     "Fields are used to define the minimum, default, and maximum daily payment amount": "Lauki nosaka minimālo, noklusējuma un maksimālo dienas maksājuma summu",
+    "Holds the amount even if it is higher than the available balance": "Aiztur summu, pat ja tā pārsniedz pieejamo atlikumu, tāpēc tiek aizturēti arī vēlākie noguldījumi",
+    "Indicates whether more than the available balance can be held": "Norāda, vai var aizturēt vairāk par pieejamo atlikumu, atzīmējot aizturējumu kā apgrūtinājumu",
     "Only pending groups can be deleted": "Dzēst var tikai gaidošās grupas",
     "A borrower loan counter (cycle)": "Aizņēmēja kredītu skaitītājs (cikls) tiek izmantots, lai izsekotu, cik ilgi klients ir izmantojis šo konkrēto produktu.",
     "A loan is in arrears once the number of days": "Kredīts ir nokavēts, kad ir pārsniegts šajā laukā ievadītais dienu skaits. Ja šis lauks ir tukšs, aizdevums būs nokavēts nākamajā dienā pēc plānotā maksājuma nokavēšanas.",
@@ -8282,6 +9117,7 @@
     "Savings Account": "Krājkonts",
     "Sets the balance required for interest calculation": "Iestata procentu aprēķināšanai nepieciešamo atlikumu",
     "Sets the maximum allowed overdraft amount": "Iestata maksimāli pieļaujamo overdrafta summu krājkontam, kuram ir atļauts overdrafts",
+    "Sets the maximum amount of a hold marked as a lien": "Iestata lielāko summu, ko var aizturēt kā apgrūtinājumu",
     "Sets the minimum balance allowed for a saving account": "Iestata minimālo pieļaujamo atlikumu krājkontam",
     "Sets the minimum deposit amount": "Iestata minimālo depozīta summu, kas nepieciešama, lai atvērtu šī krājprodukta veida krājkontu",
     "Sets the overdraft required for interest calculation": "Iestata procentu aprēķināšanai nepieciešamo overdraftu",
@@ -8511,7 +9347,7 @@
       },
       "acceptTransfer": {
         "success": "Klienta pārsūtīšana veiksmīgi pieņemta.",
-        "failure": "Neizdevās pieņemt klienta pārsūtīšanu."
+        "noActiveGroup": "Jaunajā birojā nav aktīvas grupas. Vispirms tur izveidojiet vai aktivizējiet grupu."
       },
       "rejectTransfer": {
         "success": "Klienta pārsūtīšana veiksmīgi noraidīta."
@@ -8522,6 +9358,9 @@
       "undoRejection": {
         "success": "Klienta noraidīšana veiksmīgi atcelta.",
         "failure": "Neizdevās atsaukt klienta noraidījumu."
+      },
+      "undoWithdrawal": {
+        "success": "Klienta atsaukšana veiksmīgi atcelta."
       },
       "transfer": {
         "success": "Klienta pārsūtīšana veiksmīgi ierosināta.",
@@ -8895,7 +9734,13 @@
       "unresolved": "Slēgšanas rezultāts nav apstiprināts. Nemainiet šo pieprasījumu un pirms citas slēgšanas pārbaudiet tā statusu.",
       "statusUnavailable": "Kases statusu nevarēja pārbaudīt. Ielādējiet datus vēlreiz.",
       "refreshFailed": "Apstiprinātā kvīts ir saglabāta, bet statusa atjaunināšana neizdevās. Pārbaudiet statusu vēlreiz.",
-      "checkStatus": "Pārbaudīt slēgšanas statusu"
+      "checkStatus": "Pārbaudīt slēgšanas statusu",
+      "selfAuthorizationRejected": "Kases slēgšana jāapstiprina citam lietotājam.",
+      "supervisorHandoff": "Lūdziet pilnvarotam uzraugam atvērt šo kasi savā sesijā un apstiprināt skaitījumu.",
+      "copyRegisterLink": "Kopēt kases saiti",
+      "validationFailed": "Slēgšana tika noraidīta. Pirms atkārtota mēģinājuma pārbaudiet kasi un deklarēto skaidro naudu.",
+      "retrySameRequest": "Atkārtot to pašu pieprasījumu",
+      "recoveryUnavailable": "Slēgšanas atkopšanas krātuve nav pieejama. Pirms iesniegšanas pārlādējiet lapu."
     },
     "operation": {
       "confirmText": "Pārskaitīt šo pēdējo depozītu par {{cashier}} šādā datumā: {{date}} šādā valūtā: {{currency}}? Skaidra nauda: {{cash}}; čeki: {{checks}}."
@@ -8968,7 +9813,9 @@
       "amount": "Summa",
       "generatedAt": "Izveidots",
       "totalRecords": "Ierakstu kopskaits",
-      "notApplicable": "Nav piemērojams"
+      "notApplicable": "Nav piemērojams",
+      "unavailable": "Nav pieejams",
+      "multipleCurrencies": "Vairākas valūtas"
     },
     "actions": {
       "search": "Meklēt",
@@ -8977,7 +9824,8 @@
       "denominationDetails": "Nominālu informācija",
       "reprintReceipt": "Drukāt kvīti atkārtoti",
       "printResults": "Drukāt rezultātus",
-      "retry": "Mēģināt vēlreiz"
+      "retry": "Mēģināt vēlreiz",
+      "printSummary": "Drukāt darījuma kopsavilkumu"
     },
     "states": {
       "loadingFilters": "Ielādē filtrus…",
@@ -8986,7 +9834,10 @@
       "loadingDenominations": "Ielādē nominālu informāciju…",
       "noTransactions": "Darījumi nav atrasti.",
       "noDenominations": "Šim darījumam nominālu informācija nav pieejama.",
-      "selectTransaction": "Izvēlieties darījumu, lai skatītu tā informāciju."
+      "selectTransaction": "Izvēlieties darījumu, lai skatītu tā informāciju.",
+      "denominationsNotApplicable": "Šajā darījumā fiziska skaidra nauda netika pārvietota, tāpēc nominālu nav.",
+      "denominationsPartial": "Reģistrētie nomināli nesakrīt ar šī darījuma skaidras naudas summu; daži var trūkt.",
+      "noChange": "Atlikums netika izdots."
     },
     "errors": {
       "context": "Neizdevās ielādēt darījumu vēstures filtrus.",
@@ -9001,7 +9852,10 @@
       "report": "Neizdevās ielādēt darījumu vēstures pārskatu."
     },
     "receipt": {
-      "reprintNotice": "Atkārtota izdruka – oriģinālās kvīts kopija"
+      "reprintNotice": "Atkārtota izdruka – oriģinālās kvīts kopija",
+      "summaryTitle": "Darījuma kopsavilkums",
+      "summaryNotice": "Nav kvīts – izdrukāts no reģistrētajiem darījuma datiem",
+      "summaryHint": "Tā vietā varat izdrukāt reģistrēto datu kopsavilkumu."
     },
     "validation": {
       "dateRange": "Datumam no jābūt pirms datuma līdz vai vienādam ar to.",
@@ -9010,6 +9864,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Monēta"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Krājkonta iemaksa",
+      "CASH_WITHDRAWAL": "Skaidras naudas izņemšana",
+      "OPEN_SAVINGS_ACCOUNT": "Atvērt krājkontu",
+      "SETTLE_RETURNED_CHECK": "Apmaksāt atgrieztu čeku",
+      "PAY_SERVICE": "Apmaksāt pakalpojumu",
+      "PAY_CREDIT": "Apmaksāt kredītu",
+      "ALLOCATE_CASH": "Piešķirt skaidru naudu",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Skaidras naudas pārskaitījums starp kasieriem",
+      "CASH_DRAWER_PICKUP": "Kases līdzekļu savākšana",
+      "ACCOUNT_TRANSFER": "Pārskaitījums starp kontiem",
+      "CASH_EXCHANGE": "Skaidras naudas maiņa",
+      "CLOSE_CASHIER": "Kases slēgšana",
+      "DEPOSIT_IN_TRANSIT": "Depozīts tranzītā",
+      "BANK_DEPOSIT": "Bankas depozīts",
+      "CASH_ALLOCATION": "Skaidras naudas piešķiršana",
+      "CASH_SETTLEMENT": "Skaidras naudas norēķins",
+      "CASH_IN": "Skaidras naudas iemaksa",
+      "CASH_OUT": "Skaidras naudas izmaksa",
+      "CASHIER_TRANSACTION": "Kasiera darījums",
+      "REVERSE_TRANSACTION": "Atcelt darījumu",
+      "SAVINGS_WITHDRAWAL": "Krājkonta izmaksa",
+      "SAVINGS_ACCOUNT_OPENING": "Krājkonta atvēršana",
+      "RETURNED_CHECK_PAYMENT": "Atgriezta čeka apmaksa",
+      "LOAN_REPAYMENT": "Aizdevuma atmaksa",
+      "SAFE_VAULT_OPENING": "Seifa atvēršana",
+      "HEAD_CASHIER_ALLOCATION": "Galvenā kasiera nodrošināšana",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operatīvā kasiera nodrošināšana",
+      "CASHIER_RECONCILIATION": "Kases saskaņošana",
+      "CASH_OPERATION": "Skaidras naudas operācija",
+      "NATIVE_CASHIER_TRANSACTION": "Vietējais kasiera darījums",
+      "SERVICE_PAYMENT": "Pakalpojuma maksājums",
+      "CREDIT_PAYMENT": "Kredīta maksājums",
+      "INTERNAL_MOVEMENT": "Iekšēja kustība",
+      "MIXED": "Jaukts",
+      "REVERSAL": "Atcelšana",
+      "PROCESSING": "Tiek apstrādāts",
+      "OPEN": "Atvērts",
+      "DEPOSIT_POSTED": "Iemaksa iegrāmatota",
+      "ACCOUNT_CREATED": "Konts izveidots",
+      "APPROVED": "Apstiprināts",
+      "ACTIVATED": "Aktivizēts",
+      "FUNDED": "Finansēts",
+      "SETTLED": "Nokārtots",
+      "RECONCILIATION_REQUIRED": "Nepieciešama saskaņošana"
     }
   },
   "enrollmentStatus": {
@@ -9168,7 +10068,10 @@
     "staleInventory": "Krājumus neizdevās atjaunināt. Parādītie daudzumi ir melnraksts; pirms pabeigšanas atjauniniet krājumus vēlreiz.",
     "quantitiesCleared": "Dažas nominālvērtības kopš pēdējās atjaunināšanas ir mainījušās, tāpēc to daudzumi tika notīrīti. Pārbaudiet maiņu.",
     "outcomeUnknown": "Maiņas rezultātu neizdevās apstiprināt. Mēģiniet vēlreiz, lai to pārbaudītu ar to pašu atsauci; tā netiks apstrādāta divreiz.",
-    "receiptFailed": "Maiņa ir pabeigta, taču kvīti neizdevās iegūt. Izdrukājiet kvīti vēlreiz."
+    "receiptFailed": "Maiņa ir pabeigta, taču kvīti neizdevās iegūt. Izdrukājiet kvīti vēlreiz.",
+    "sessionActive": "Vairāku noguldījumu sesija šajā kasē tur klienta skaidro naudu. Pirms {{currency}} skaidras naudas maiņas pabeidziet vai atceliet šo sesiju.",
+    "noStock": "Šajā kasē pašreizējā darba datumā nav {{currency}} skaidras naudas.",
+    "noStockHint": "Nodrošiniet kasi ar skaidru naudu sadaļā “Kases atvēršana un skaidras naudas nodrošināšana”, pēc tam atjauniniet krājumus."
   },
   "eod": {
     "cashier": "Kasieris",
@@ -9229,7 +10132,14 @@
     "viewClosing": "Skatīt slēgšanu",
     "completedAt": "Pabeigts",
     "continue": "Turpināt",
-    "checksTitle": "Galīgās kases slēgšanas čeki"
+    "checksTitle": "Galīgās kases slēgšanas čeki",
+    "authorizationTitle": "Galvenā kasiera autorizācija",
+    "authorizationRequired": "Katra dienas beigu slēgšana, arī sabalansēta, jāapstiprina galvenajam kasierim. Palūdziet viņam šeit ievadīt savu lietotājvārdu un paroli. Nekad nedalieties ar parolēm.",
+    "authorizationEligibility": "Galvenajam kasierim jābūt citai personai nekā jums un šīs kases kasierim, viņam jābūt atļaujai apstiprināt slēgšanu, un šodien viņam jābūt saņēmušam galvenā kasiera piešķīrumu katrā valūtā, ko šī kase izmanto.",
+    "authorizationKeyHint": "Paša galvenā kasiera parole",
+    "authorizationRejected": "Nekas netika reģistrēts. Pārbaudiet lietotājvārdu, paroli un prasības un mēģiniet vēlreiz.",
+    "balancesChanged": "Kases atlikumi ir mainījušies. Pārskatiet atjauninātās summas un palūdziet galvenajam kasierim tās apstiprināt vēlreiz.",
+    "awaitingAuthorization": "Kase joprojām ir atvērta, un nekas netika reģistrēts. Lai to slēgtu, izvēlieties Turpināt un palūdziet galvenajam kasierim apstiprināt slēgšanu."
   },
   "transactionReversal": {
     "date": "Darījuma datums",
@@ -9396,7 +10306,13 @@
     "forbidden": "Jums nav atļaujas šai operācijai.",
     "conflict": "Atlikums mainījies vai darījums gaida. Mēģiniet vēlreiz.",
     "unavailable": "Nevar pabeigt savākšanu",
-    "retryHint": "Rezultāts nav zināms. Atkārtoti ievadiet autorizāciju, lai droši atkārtotu to pašu savākšanu."
+    "retryHint": "Rezultāts nav zināms. Atkārtoti ievadiet autorizāciju, lai droši atkārtotu to pašu savākšanu.",
+    "authorizationTitle": "Galvenā kasiera autorizācija",
+    "authorizationRequired": "Katra savākšana jāapstiprina saņēmējam galvenajam kasierim ({{headTeller}}), jo skaidrā nauda un čeki nonāk viņa kasē. Palūdziet viņam šeit ievadīt savu lietotājvārdu un paroli. Nekad nedalieties ar parolēm.",
+    "authorizationCodeHint": "Paša galvenā kasiera parole",
+    "authorizationRejected": "Nekas netika savākts. Pārbaudiet lietotājvārdu un paroli. Šo savākšanu var apstiprināt tikai {{headTeller}}, un viņa lietotājam ir vajadzīga atļauja.",
+    "selfAuthorization": "Jūs nevarat apstiprināt savu savākšanu.",
+    "awaitingAuthorization": "Šī savākšana vēl nav veikta, un jūsu atlase ir saglabāta. Kad galvenais kasieris ir gatavs to apstiprināt, atlasiet Turpināt."
   },
   "accountTransfer": {
     "title": "Pārskaitījumi starp kontiem",
@@ -9552,7 +10468,15 @@
     "unavailable": "Neizdevās pabeigt pārvedumu",
     "storage": "Neizdevās saglabāt atkopšanas datus. Pirms apstiprināšanas iespējojiet sesijas krātuvi.",
     "selectionHint": "Izvēlieties saņēmēju un ievadiet vismaz vienu veselu skaitu pieejamā atlikuma robežās.",
-    "refreshedInventory": "Atsvaidzināts nosūtītāja atlikums"
+    "refreshedInventory": "Atsvaidzināts nosūtītāja atlikums",
+    "notTransferred": "Skaidra nauda netika pārvietota.",
+    "cashierBalance": "Jūsu skaidrās naudas atlikums sistēmā ir mazāks par šo summu, lai gan kase rāda šīs banknotes un monētas. No tā tiek atņemti ar jūsu lietotāju reģistrētie skaidras naudas aizdevumi un izmaksas, kā arī tie, kuriem nav maksājuma veida. Lūdziet vadītājam pārbaudīt jūsu kases darījumus.",
+    "unknownInventory": "Vienas šī pārveduma kases šodienas banknotes un monētas nevar noteikt, jo skaidra nauda reģistrēta bez nominālvērtībām. Lūdziet vadītājam pārbaudīt tās skaidras naudas kustības.",
+    "depositSession": "Vairāku noguldījumu sesija tur klienta skaidro naudu vienā no šī pārveduma kasēm. Vispirms pabeidziet vai atceliet šo sesiju.",
+    "refused": "Serveris noraidīja šo pieprasījumu. Lūdziet administratoram pārbaudīt iesaistītās kases.",
+    "createPermission": "Skaidras naudas pārvedumam nepieciešama atļauja {{permission}}. Lūdziet administratoram to pievienot jūsu lomai.",
+    "shortages": "Kasē vairs nav jūsu ievadītā daudzuma:",
+    "inventoryNotRefreshed": "Pārvedums ir pabeigts. Neizdevās ielādēt tikai atjauninātos krājumus."
   },
   "withdrawal": {
     "staffRequired": "Lietotāju pārvaldībā saistiet šo kontu ar aktīvu darbinieku. Ja piekļuves nav, lūdziet administratoram veikt izmaiņas.",
@@ -10199,6 +11123,7 @@
       "NATIVE_ACCOUNTING_NOT_VERIFIED": "Pamatsistēmas grāmatvedība nav pārbaudīta",
       "NATIVE_ADJUSTMENT_AND_REVERSAL_HAVE_NO_VALIDATION_EVENT": "Pamatsistēmas korekcijām un reversēšanām nav validācijas notikumu",
       "MAXIMUM_BALANCE_BASIS_AND_COMPLETE_CREDIT_COVERAGE_UNAPPROVED": "Maksimālā atlikuma bāze un pilnīgs kredītu pārklājums nav apstiprināti",
+      "MAXIMUM_BALANCE_NOT_APPLIED_TO_INTEREST_POSTINGS_AND_ADJUSTMENTS": "Maksimālais atlikums netiek piemērots procentu ieskaitījumiem un korekcijām",
       "RESTRICTION_VERSION_TRANSITION_AND_BACKDATING_UNAPPROVED": "Ierobežojumu pārejas un datēšana ar atpakaļejošu datumu nav apstiprinātas",
       "OPERATIONS_EXCEPTION_CONTRACT_UNAPPROVED": "Operāciju nodaļas izņēmumu noteikumi nav apstiprināti",
       "FREEZING_AND_SPECIAL_PURPOSE_LIFECYCLE_UNSUPPORTED": "Iesaldēšana un īpašu mērķu dzīves cikls nav atbalstīti"
@@ -10367,7 +11292,44 @@
     "NativeAccountingVerified": "Vietējā grāmatvedība pārbaudīta",
     "FinancialRetryAllowed": "Servera atļauja atkārtot finanšu operāciju",
     "ReconciliationEvidenceNotice": "Atsevišķās pārbaudes sniedz diagnostikas pierādījumus. Sakrītošas atsauces vai līdzsvaroti grāmatojumi vien nepārbauda vietējo grāmatvedību.",
-    "CancellationNotice": "Atcelšana maina tikai šīs konfigurācijas statusu. Nosacījumi un pārskatījums tiek saglabāti; servera politiku pārbaudes joprojām ir spēkā."
+    "CancellationNotice": "Atcelšana maina tikai šīs konfigurācijas statusu. Nosacījumi un pārskatījums tiek saglabāti; servera politiku pārbaudes joprojām ir spēkā.",
+    "ChooseMain": "Izvēlieties galveno kontu",
+    "ChooseMainHint": "No galvenā konta tiek finansēti šī klienta ieguldījumi. Tiek rādīti tikai piemēroti konti, un neviens nav izvēlēts jūsu vietā.",
+    "LinkAsMain": "Piesaistīt kā galveno kontu",
+    "LinkAsMainLabel": "Piesaistīt kontu {{account}} kā galveno kontu",
+    "LinkMainForbidden": "Jums nav atļaujas piesaistīt galveno kontu. Lūdziet pilnvarotu lietotāju piesaistīt kādu no šiem kontiem.",
+    "ConfirmLinkMain": "Piesaistīt kontu {{account}} ({{product}}, {{currency}}) kā klienta {{client}} galveno kontu",
+    "ConfirmAdoptMain": "Šis konts ir vecāks par sava produkta galvenā konta noteikumiem un turpmāk tos ievēros.",
+    "MainLinked": "Galvenais konts ir piesaistīts.",
+    "MainRestricted": "Galvenais konts {{account}} pašlaik nevar finansēt ieguldījumu",
+    "NoLinkableMain": "Nevienu kontu nevar piesaistīt kā galveno kontu",
+    "NoLinkableMainHint": "Ieguldījumus apmaksā no klienta galvenā konta, tāpēc tas ir vajadzīgs pirms pieteikuma saglabāšanas.",
+    "MainStepOpen": "Atveriet krājkontu ar galvenajiem kontiem konfigurētu produktu.",
+    "MainStepActivate": "Nododiet kontu apstiprināšanai un aktivizēšanai. Tas tiek piesaistīts automātiski, ja tā produktam ir apstiprināti galvenā konta noteikumi.",
+    "MainStepReturn": "Atgriezieties šeit un pārbaudiet vēlreiz. Nesaglabāts pieteikums saglabā savus datus, līdz izrakstāties vai pārlādējat lapu; simulācija jāievada no jauna.",
+    "OpenSavings": "Atvērt krājkontu",
+    "OpenSavingsForbidden": "Jums nav atļaujas atvērt krājkontus. Lūdziet pilnvarotu lietotāju to atvērt.",
+    "CheckAgain": "Pārbaudīt vēlreiz",
+    "NotLinkable": "Konti, kurus nevar piesaistīt",
+    "ReviewProduct": "Pārskatīt krājproduktu",
+    "ViewAccount": "Skatīt kontu",
+    "ViewAccountLabel": "Skatīt kontu {{account}}",
+    "MainReason_ACCOUNT_CLOSED": "Konts ir slēgts vai nekad nav bijis atvērts.",
+    "MainReason_ACCOUNT_RETIRED": "Konts vairs nav galvenais konts.",
+    "MainReason_GROUP_ACCOUNT": "Konts pieder grupai.",
+    "MainReason_PRODUCT_NOT_CONFIGURED": "Tā produktam nav konta noteikumu. Administratoram tie jākonfigurē un jāapstiprina.",
+    "MainReason_PRODUCT_POLICY_NOT_EFFECTIVE": "Tā produkta konta noteikumi nav apstiprināti vai vēl nav spēkā.",
+    "MainReason_PRODUCT_NOT_FOR_MAIN_ACCOUNTS": "Tā produkts nav paredzēts galvenajiem kontiem.",
+    "MainReason_PRODUCT_SETTINGS_CHANGED": "Tā produkts ir mainīts pēc konta noteikumu apstiprināšanas.",
+    "MainReason_ACCOUNT_SETTINGS_DIFFER": "Konta iestatījumi atšķiras no tā produkta apstiprinātajiem noteikumiem.",
+    "MainReason_INTEREST_MODE_UNSUPPORTED": "Tā produkta procentu aprēķins galvenajiem kontiem netiek atbalstīts.",
+    "MainReason_BALANCE_ABOVE_MAXIMUM": "Atlikums pārsniedz tā produktam atļauto maksimumu.",
+    "MainReason_ANOTHER_ACCOUNT_OF_PRODUCT_OPEN": "Klientam ir cits atvērts tā paša produkta konts.",
+    "MainReason_MAIN_ACCOUNT_ALREADY_LINKED": "Jau ir piesaistīts cits galvenais konts.",
+    "MainReason_ACCOUNT_NOT_ACTIVE": "Konts nav aktīvs.",
+    "MainReason_ACCOUNT_BLOCKED": "Konts ir bloķēts.",
+    "MainReason_DEBITS_BLOCKED": "Izmaksas no konta ir bloķētas.",
+    "MainReason_OTHER": "Serveris ziņoja par citu ierobežojumu. Sazinieties ar administratoru."
   },
   "ConsolidatedIsr": {
     "Title": "Konsolidētais ISR",
@@ -10521,7 +11483,7 @@
       "readOnly": "Rediģēšanai nepieciešams aktīvs klients un atļauja lasīt produktus un saglabāt lietojumprogrammas.",
       "draftSaved": "Ieguldījumu pieteikuma melnraksts saglabāts.",
       "pendingEdits": "Lietojumprogrammu izmaiņas nav saglabātas. Pirms turpināt, saglabājiet tos no finansēšanas soļa.",
-      "fundingHint": "Uzmetuma sagatavošanai nepieciešams klienta verificēts Galvenais konts. Finansējuma novērtējums izriet no pieteikuma gatavības pēc saglabāšanas.",
+      "fundingHint": "Lai saglabātu melnrakstu, vajadzīgs piesaistīts galvenais konts. Atlikums ir vajadzīgs tikai ieguldījuma apstiprināšanas brīdī, un līdz tam nekas netiek norakstīts.",
       "selectMain": "Atlasiet verificēto galveno kontu.",
       "staleQuote": "Piedāvājums nav pieejams vai vairs neatbilst pašreizējai cenai vai preferencēm. Iegūstiet jaunu simulāciju vai turpiniet ar manuālu melnrakstu.",
       "detachQuote": "Noņemt citāta atsauci",
@@ -10561,36 +11523,23 @@
       "contractPrepared": "Izveidots līguma sagatavošanas ieraksts.",
       "metadataHint": "Šis sagatavošanas ieraksts ietver pieteikumu un saņēmēju pārskatīšanu pārskatīšanai.",
       "contractStatus": "Līguma sagatavošanas statuss",
-      "approvedTemplate": "Apstiprināta dokumenta veidne",
-      "upload": "Dokumenta augšupielāde",
-      "signature": "Paraksta pārbaude",
-      "generate": "Izveidojiet līguma dokumentu",
-      "documentUnavailable": "Dokumentu ģenerēšanai ir nepieciešama apstiprināta veidne un atbalstīts dokumentu pakalpojums.",
+      "documentUnavailable": "Nav pieejama apstiprināta līguma veidne, tāpēc līgums šeit netiek veidots. Izmantojiet savas iestādes apstiprināto dokumentu.",
       "applicationStatus": "Pieteikuma statuss",
       "fundingStatus": "Finansēšanas statuss",
-      "ready": "Gatavs",
-      "blocked": "Bloķēts",
       "refresh": "Atsvaidzināt gatavību",
       "validate": "Pārbaudiet priekšnoteikumus",
       "checked": "Pārbaudīti priekšnosacījumi.",
-      "financialUnavailable": "Investīciju lietojumprogrammas API šī darbība ir atspējota.",
-      "fundingUnavailable": "Investīciju lietojumprogrammas API finansējums nav pieejams.",
-      "submissionBlockers": "Iesniegšanas bloķētāji",
-      "approvalBlockers": "Apstiprinājuma bloķētāji",
       "unknownBlocker": "Serveris ziņoja par papildu bloķētāju. Lai iegūtu sīkāku informāciju, sazinieties ar savu administratoru.",
       "actions": "Darbības",
-      "actionsByType": {
-        "readyForSubmission": "Iesniegšana",
-        "readyForApproval": "Apstiprināšana",
-        "readyForActivation": "Aktivizēšana",
-        "readyForFunding": "Finansējums"
-      },
       "status": {
         "DRAFT": "Pieteikuma projekts",
         "NOT_STARTED": "Nav Sākts",
         "PREPARATION_DRAFT": "Sagatavošanas projekts",
         "STALE": "Novecojis",
-        "SUPERSEDED": "Aizstāts"
+        "SUPERSEDED": "Aizstāts",
+        "PENDING_AUTHORIZATION": "Gaida apstiprinājumu",
+        "ACTIVE": "Aktīvs",
+        "FUNDED": "Finansēts"
       },
       "fields": {
         "applicationId": "Lietojumprogrammas ID",
@@ -10620,7 +11569,11 @@
         "application": "Cits atjauninājums mainīja šo lietojumprogrammu. Atsvaidziniet un pārskatiet jaunāko melnrakstu.",
         "beneficiary": "Piešķīrums tika mainīts. Atsvaidziniet un pārskatiet jaunākos saņēmējus.",
         "contract": "Mainīta pieteikuma, piešķīruma vai līguma versija. Pirms ieraksta sagatavošanas atsvaidziniet.",
-        "validate": "Gatavības pārbaudi nevarēja apstiprināt. Atsvaidziniet un pārskatiet jaunāko statusu."
+        "validate": "Gatavības pārbaudi nevarēja apstiprināt. Atsvaidziniet un pārskatiet jaunāko statusu.",
+        "document": "Līguma versija ir mainījusies. Pirms dokumenta piesaistīšanas atsvaidziniet datus.",
+        "submission": "Pieteikums pa šo laiku ir mainījies. Atsvaidziniet, lai redzētu tā pašreizējo statusu.",
+        "authorization": "Pieteikums pa šo laiku ir mainījies. Atsvaidziniet, lai redzētu tā pašreizējo statusu.",
+        "return": "Pieteikums pa šo laiku ir mainījies. Atsvaidziniet, lai redzētu tā pašreizējo statusu."
       },
       "history": {
         "application": "Lietojumprogrammu audita vēsture",
@@ -10644,7 +11597,12 @@
         "PREREQUISITES_CHECKED": "Pārbaudīti priekšnosacījumi",
         "BENEFICIARY_ADDED": "Saņēmējs pievienots",
         "BENEFICIARY_UPDATED": "Saņēmējs atjaunināts",
-        "BENEFICIARY_RETIRED": "Saņēmējs noņemts no sadalījuma"
+        "BENEFICIARY_RETIRED": "Saņēmējs noņemts no sadalījuma",
+        "APPLICATION_SUBMITTED": "Iesniegts apstiprināšanai",
+        "APPLICATION_RECALLED": "Atsaucis sagatavotājs",
+        "APPLICATION_RETURNED": "Atgriezts labošanai",
+        "APPLICATION_AUTHORIZED": "Apstiprināts un atvērts",
+        "CONTRACT_DOCUMENT_LINKED": "Parakstītais līgums piesaistīts"
       },
       "groups": {
         "product": "Produkts un likme",
@@ -10678,7 +11636,75 @@
         "CONTRACT_REQUIRED": "Sagatavojiet līguma ierakstu par pašreizējo projektu un saņēmēja piešķīrumu.",
         "CONTRACT_STALE": "Pieteikums vai piešķīrums ir mainīti. Pārskatiet jaunākos labojumus un sagatavojiet jaunu ierakstu.",
         "CONTRACT_TEMPLATE_UNAVAILABLE": "Apstiprināta līguma dokumenta veidne nav pieejama.",
-        "SIGNATURE_VERIFICATION_UNAVAILABLE": "Serveris neatbalsta paraksta pārbaudi."
+        "SIGNATURE_VERIFICATION_UNAVAILABLE": "Serveris neatbalsta paraksta pārbaudi.",
+        "CONTRACT_DOCUMENT_REQUIRED": "Parakstītajam līgumam jābūt piesaistītam pašreizējai līguma versijai.",
+        "START_DATE_PASSED": "Pieprasītais sākuma datums ir pagājis. Izvēlieties jaunu datumu.",
+        "START_DATE_NOT_REACHED": "Ieguldījumu var apstiprināt tikai tā sākuma datumā.",
+        "FUNDING_CLEARING_ACCOUNT_MISSING": "Finanšu darbību kartējumos trūkst saistību pārskaitījumu konta.",
+        "MAIN_ACCOUNT_ACCOUNTING_INVALID": "Galvenā konta produkta grāmatvedības konfigurācija nav pilnīga.",
+        "SUBMISSION_REQUIRED": "Vispirms jāiesniedz pieteikums.",
+        "INDEPENDENT_AUTHORIZER_REQUIRED": "Šo pieteikumu sagatavojāt jūs, tāpēc tas jāapstiprina citam lietotājam."
+      },
+      "unfinished": "Nepabeigtie pieteikumi",
+      "review": "Pārskatīt pieteikumu",
+      "continueLabel": "Turpināt pieteikumu {{reference}}",
+      "viewAll": "Skatīt visus {{count}} portfelī",
+      "entriesRestored": "Iepriekš ievadītie dati ir atjaunoti.",
+      "termsFrozen": "Nosacījumus vairs nevar rediģēt, jo pieteikums ir iesniegts.",
+      "termsOutdated": "Produkta likme vai noteikumi ir mainījušies. Saglabājiet pieteikumu vēlreiz, lai piemērotu pašreizējos nosacījumus.",
+      "refreshFunding": "Atsvaidzināt finansējuma informāciju",
+      "beneficiariesFirst": "Lai turpinātu, reģistrējiet labuma guvējus ar kopējo daļu tieši 100.00 %.",
+      "contractFirst": "Lai turpinātu, sagatavojiet līguma ierakstu un piesaistiet parakstīto līgumu.",
+      "goToStep": "Pāriet uz {{step}}",
+      "signedDocument": "Parakstīts līgums",
+      "signedDocumentHint": "Augšupielādējiet klienta parakstīto līgumu vai izvēlieties to no klienta dokumentiem un piesaistiet šim pieteikumam.",
+      "signedDocumentLinked": "{{name}} · piesaistīja lietotājs {{user}}, {{time}} (UTC)",
+      "customerDocument": "Klienta dokuments",
+      "customerDocuments": "Klienta dokumenti",
+      "linkDocument": "Piesaistīt dokumentu",
+      "uploadDocument": "Augšupielādēt dokumentu",
+      "documentsForbidden": "Jums nav atļaujas skatīt klienta dokumentus.",
+      "documentLinked": "Parakstītais līgums ir piesaistīts.",
+      "submission": "Iesniegšana",
+      "submissionReady": "Visas iesniegšanas prasības ir izpildītas.",
+      "submissionBlocked": "Pirms pieteikuma iesniegšanas izpildiet šīs prasības.",
+      "authorizationLater": "Šīm prasībām jābūt izpildītām, kad ieguldījums tiek apstiprināts.",
+      "submit": "Iesniegt apstiprināšanai",
+      "submitForbidden": "Jums nav atļaujas iesniegt ieguldījumu pieteikumus.",
+      "submitted": "Pieteikums ir iesniegts. Līdzekļi netiek pārvietoti, kamēr to neapstiprina cits lietotājs.",
+      "confirmSubmit": "Iesniegt apstiprināšanai šo ieguldījumu {{amount}} {{currency}}",
+      "authorization": "Apstiprināšana",
+      "authorizationPending": "Šis pieteikums gaida, kad to apstiprinās lietotājs, kurš to nav sagatavojis.",
+      "awaitingAuthorizer": "Jums nav atļaujas apstiprināt ieguldījumu pieteikumus.",
+      "confirmations": "Apstipriniet katru pārbaudi",
+      "confirm": {
+        "CUSTOMER_COMPLIANCE": "Es pārbaudīju klienta identitāti un atbilstības prasības.",
+        "BENEFICIARY_REVIEW": "Es pārskatīju labuma guvējus un viņu daļas.",
+        "CONTRACT_SIGNATURE": "Es pārbaudīju parakstīto līgumu un klienta parakstu."
+      },
+      "note": "Piezīme",
+      "authorize": "Apstiprināt un atvērt ieguldījumu",
+      "confirmAuthorize": "Atvērt šo ieguldījumu un norakstīt {{amount}} {{currency}} no galvenā konta {{account}}",
+      "returnReason": "Atgriešanas iemesls",
+      "recall": "Atsaukt izmaiņām",
+      "returnForCorrection": "Atgriezt labošanai",
+      "returned": "Pieteikums atkal ir melnraksts un to var rediģēt.",
+      "opened": "Ieguldījums ir atvērts un finansēts.",
+      "openedTitle": "Ieguldījums atvērts",
+      "investmentAccount": "Ieguldījumu konts",
+      "fundedFrom": "Norakstīts no galvenā konta {{account}} (pārskaitījums {{transfer}})",
+      "openingDate": "Atvēršanas datums",
+      "viewInvestment": "Skatīt ieguldījumu",
+      "openingForbidden": "Ieguldījums netika atvērts un līdzekļi netika pārvietoti. Jūsu lietotājam vajadzīga atļauja izveidot, apstiprināt un aktivizēt termiņnoguldījumu kontus.",
+      "refused": {
+        "submission": "Pieteikums netika iesniegts, jo šīs prasības nav izpildītas.",
+        "authorization": "Ieguldījums netika atvērts un līdzekļi netika pārvietoti, jo šīs prasības nav izpildītas."
+      },
+      "remedies": {
+        "policy": "Atvērt produkta konfigurāciju",
+        "rates": "Atvērt likmju publicēšanu",
+        "accounting": "Atvērt finanšu darbību kartējumus",
+        "customer": "Atvērt klientu"
       }
     },
     "management": {
@@ -10702,29 +11728,21 @@
       "portfolio": {
         "title": "Ieguldījumu portfelis",
         "prepare": "Sagatavot jaunu ieguldījumu",
-        "discovery": "Serveris nenodrošina klienta ieguldījumu sarakstu. Šajā portfelī redzami pārbaudīti šī klienta ieguldījumu pieteikumi pēc atsaucēm, kas izsekotas šajā pārlūkprogrammā. Vietējie termiņnoguldījumu konti netiek klasificēti kā ieguldījumi.",
-        "trackLabel": "Ieguldījuma pieteikuma atsauce",
-        "trackHint": "Ievadiet pieteikuma ID, kas redzams sadaļā Ieguldījumu līgumu slēgšana.",
-        "track": "Izsekot ieguldījumu",
-        "tracked": "Ieguldījums ir pārbaudīts šim klientam un pievienots portfelim.",
-        "alreadyTracked": "Šis ieguldījums jau ir portfelī.",
-        "unclassified": "{{count}} šī klienta vietējie termiņnoguldījumu konti nav saistīti ar pārbaudītu ieguldījuma pieteikumu un šeit netiek rādīti.",
+        "discovery": "Rāda visus šī klienta ieguldījumu pieteikumus. Ārpus ieguldījumu procesa atvērtie termiņnoguldījumi ir redzami pie klienta kontiem.",
         "viewAccounts": "Skatīt klienta kontus",
         "search": "Meklēt ieguldījumus",
         "verifying": "Notiek ieguldījumu pārbaude…",
-        "empty": "Šim klientam netiek izsekoti ieguldījumi. Izsekojiet pieteikuma atsauci vai sagatavojiet jaunu ieguldījumu.",
+        "empty": "Šim klientam vēl nav ieguldījumu.",
         "noMatches": "Pašreizējai meklēšanai un filtriem neatbilst neviens ieguldījums.",
-        "nativeMismatch": "Saistītais vietējais konts nav starp šī klienta termiņnoguldījumu kontiem.",
         "open": "Atvērt",
         "openLabel": "Atvērt ieguldījumu {{reference}}",
-        "remove": "Noņemt",
-        "removeLabel": "Noņemt ieguldījumu {{reference}} no portfeļa",
-        "evidencePartial": "Dažus apkalpošanas pierādījumus neizdevās ielādēt.",
         "sortBy": "Kārtot pēc",
         "sortOrder": "Kārtošanas secība",
         "ascending": "Augošā secībā",
         "descending": "Dilstošā secībā",
-        "pagination": "Ieguldījumu portfeļa lapas"
+        "pagination": "Ieguldījumu portfeļa lapas",
+        "accountNumber": "Konts {{account}}",
+        "rangeInvalid": "Termiņa beigu diapazonam jābeidzas tā sākuma datumā vai vēlāk."
       },
       "columns": {
         "reference": "Atsauce"
@@ -11017,7 +12035,9 @@
         "OPEN": "Atvērta",
         "NO_MATCHING_FINDING": "Nav saistītu konstatējumu",
         "EVIDENCE_ELIGIBLE": "Atbilst",
-        "EVIDENCE_INELIGIBLE": "Neatbilst"
+        "EVIDENCE_INELIGIBLE": "Neatbilst",
+        "PENDING_AUTHORIZATION": "Gaida apstiprinājumu",
+        "FUNDED": "Finansēts"
       },
       "blockers": {
         "BUSINESS_DATE_UNAVAILABLE": "Nomnieka darba datums nav pieejams.",
@@ -11561,7 +12581,8 @@
         "rateUnknown": "Publicētās likmes pieejamību nevarēja pārbaudīt.",
         "noEffectiveRate": "Nav spēkā esošas publicētas likmes",
         "simulationUnavailable": "Simulācijas pakalpojums nav pieejams.",
-        "simulationForbidden": "Nepieciešama simulācijas atļauja."
+        "simulationForbidden": "Nepieciešama simulācijas atļauja.",
+        "rateScheduled": "Apstiprinātā likme stājas spēkā {{date}}."
       },
       "selectProductFirst": "Vispirms atlasiet piemērotu produktu.",
       "amountLabel": "Investīciju summa ({{currency}})",
@@ -11690,6 +12711,12 @@
         "covered": "Atlikums sedz piedāvāto summu, taču finansējuma atbilstība nav pārbaudīta. Minimālie atlikumi, ierobežojumi un nākotnes bloķējumi netiek vērtēti.",
         "quoteOnly": "Visas simulācijas ir tikai piedāvājumi. Finansējuma atbilstība netiek pārbaudīta, un līdzekļi nekad netiek rezervēti vai norakstīti."
       }
+    },
+    "availability": {
+      "unavailable": "Nepieejamie produkti",
+      "noNativeProducts": "Vēl nav neviena termiņnoguldījuma produkta. Katrs ieguldījumu produkts sākas kā termiņnoguldījuma produkts.",
+      "manage": "Pārvaldīt ieguldījumu produktus",
+      "askAdministrator": "Lūdziet produktu administratoru konfigurēt ieguldījumu politiku un publicēt likmi."
     }
   },
   "loanDocuments": {
@@ -11780,7 +12807,17 @@
       "unavailable": "Filiāles grafiks nav pieejams.",
       "invalid": "Filiāles grafikā ir nederīgi dati.",
       "error": "Filiāles grafiku neizdevās ielādēt."
-    }
+    },
+    "notLinked": "Nav saistīts",
+    "linkToCatalog": "Saistīt ar katalogu",
+    "linkHint": "Pakalpojums pārņems nosaukumu un prasības no kataloga. Tā darba laiks nemainīsies.",
+    "offered": "Pieejams šeit",
+    "requirementCount": "Prasības: {{count}}",
+    "requirementsUnavailable": "Prasības neizdevās ielādēt.",
+    "catalogService": "Kataloga pakalpojums",
+    "available": "Var pievienot",
+    "noneAvailable": "Katalogā vairs nav aktīvu pakalpojumu, ko pievienot.",
+    "catalogForbidden": "Jums nav atļaujas skatīt pakalpojumu katalogu."
   },
   "depositDetails": {
     "depositAmount": "Iemaksas summa",
@@ -12959,6 +13996,56 @@
     "exporting": "Notiek eksportēšana…",
     "exportFailed": "Aizdevumus neizdevās eksportēt. Mēģiniet vēlreiz."
   },
+  "assetOwner": {
+    "title": "Aktīvu īpašnieku iestatījumi",
+    "inputs": {
+      "intermediaryExternalId": "Starpnieka ārējais ID",
+      "notSet": "Nav iestatīts, tiek lietota Fineract noklusējuma vērtība"
+    },
+    "buttons": {
+      "sellToInvestor": "Pārdot investoram",
+      "cancelBuyBack": "Atcelt atpirkšanu"
+    },
+    "status": {
+      "PENDING": "Pieprasīta pārdošana",
+      "PENDING_INTERMEDIATE": "Pieprasīta pārdošana starpniekam",
+      "ACTIVE": "Pieder investoram",
+      "ACTIVE_INTERMEDIATE": "Pieder starpniekam",
+      "BUYBACK": "Atpirkšana",
+      "BUYBACK_WAITING": "Pieprasīta atpirkšana",
+      "BUYBACK_INTERMEDIATE": "Atpirkšana no starpnieka",
+      "BUYBACK_INTERMEDIATE_WAITING": "Pieprasīta atpirkšana no starpnieka",
+      "DECLINED": "Noraidīts",
+      "CANCELLED": "Atcelts"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Norēķinu modelis",
+      "EXCLUDED_TRANSACTION_TYPES": "Izslēgtie darījumu veidi",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Kapitalizēto ienākumu amortizācija",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Likmes samazināšanas maksas amortizācija"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Nosaka, vai aizdevums tiek pārdots tieši investoram vai vispirms starpniekam.",
+      "EXCLUDED_TRANSACTION_TYPES": "Šo veidu darījumi netiek iekļauti aktīva īpašnieka grāmatvedībā un pārskatos."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Tieša pārdošana investoram",
+      "DELAYED_SETTLEMENT": "Pārdošana ar starpnieku",
+      "DEFERRED": "Atlikta",
+      "IMMEDIATE": "Tūlītēja"
+    },
+    "hints": {
+      "productSettings": "Šie iestatījumi tiek iekopēti aizdevumā, to pirmoreiz pārdodot. Vēlākas izmaiņas neietekmē jau pārdotos aizdevumus.",
+      "settingsUnavailable": "Šis Fineract serveris nepiedāvā aktīvu īpašnieku iestatījumus, vai arī tos neizdevās ielādēt.",
+      "delayedSettlement": "Šis aizdevums tiek pārdots ar starpnieku: vispirms starpniekam, pēc tam investoram.",
+      "settlementUnknown": "Neizdevās ielādēt šī aizdevuma norēķinu iestatījumus, tāpēc dažas darbības var trūkt. Pārlādējiet lapu, lai mēģinātu vēlreiz.",
+      "transfersIncomplete": "Neizdevās ielādēt visus šī aizdevuma pārvedumus, tāpēc darbības netiek piedāvātas. Pārlādējiet lapu, lai mēģinātu vēlreiz.",
+      "waitingWithoutCancel": "Pieprasījums tiek izpildīts, slēdzot dienu norēķinu datumā. Fineract nevar atcelt pārdošanu starpniekam vai atpirkšanu no tā.",
+      "intermediarySale": "Aizdevums vispirms pāriet starpniekam. Kad šī pārdošana ir izpildīta, varat to pārdot investoram.",
+      "investorSale": "Aizdevums pāriet no starpnieka investoram.",
+      "notAvailable": "Šī darbība aizdevumam pašlaik nav pieejama. Pašreizējo stāvokli skatiet cilnē Ārējais īpašuma īpašnieks."
+    }
+  },
   "creditProductPolicy": {
     "title": "Vienotā kredīta konfigurācija",
     "intro": "CSAF, C.Simple un Auto kredītpolitika, kas saistīta ar šo vietējo aizdevuma produktu. Šis ekrāns saglabā tikai konfigurāciju: tas nekad neizveido aizdevumus, maksājumu grafikus, maksas vai grāmatojumus.",
@@ -13923,6 +15010,835 @@
       "RECOVERED_GRACE_INTEREST": "Atgūtie atliktie procenti",
       "INTEREST_VAT": "Procentu PVN",
       "FEE_VAT": "Maksas PVN"
+    }
+  },
+  "mxIva": {
+    "statement": {
+      "range": "From {{from}} (disbursement). Dates after {{today}} show a projection.",
+      "futureUnavailable": "The statement for dates after the business date is not available.",
+      "projection": "Projection: no payments after {{date}} are assumed.",
+      "general": "General information",
+      "date": "Date",
+      "loanAmount": "Loan amount",
+      "disbursedOn": "Disbursement date",
+      "maturityDate": "Maturity date",
+      "nextInstallment": "Next installment",
+      "nextInterest": "Next interest",
+      "installmentNumber": "Installment number",
+      "overdueInstallments": "Overdue installments",
+      "balances": "Balances",
+      "availableToDisburse": "Available to disburse",
+      "outstandingPrincipal": "Outstanding principal",
+      "interestAndCharges": "Interest and charges on this date",
+      "current": "Current",
+      "principalPayment": "Principal payment",
+      "interest": "Interest",
+      "interestVat": "Interest VAT",
+      "insurance": "Insurance",
+      "overdue": "Overdue",
+      "overduePrincipal": "Overdue principal",
+      "overdueInterest": "Overdue interest",
+      "overdueInterestVat": "Overdue interest VAT",
+      "lateInterest": "Late interest",
+      "lateInterestVat": "Late interest VAT",
+      "chargesVat": "Charges VAT",
+      "lateInterestProjected": "Late interest is projected to this date with the formula of the product.",
+      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown.",
+      "credit": "Loan",
+      "queryType": "Query type",
+      "branch": "Branch",
+      "client": "Client",
+      "status": "Status",
+      "loanType": "Loan type",
+      "company": "Company",
+      "currency": "Currency",
+      "modality": "Modality",
+      "onTimePaymentDiscount": "On-time payment discount",
+      "requestedAsOf": "Requested as of",
+      "usgaapDate": "US GAAP date",
+      "bankBalance": "Bank balance",
+      "fundBalance": "Fund balance",
+      "codes": {
+        "NORMAL": "Normal",
+        "SOLICITADO": "Submitted",
+        "APROBADO": "Approved",
+        "VIGENTE": "Active",
+        "RETIRADO": "Withdrawn",
+        "RECHAZADO": "Rejected",
+        "LIQUIDADO": "Closed",
+        "CASTIGADO": "Written off",
+        "SOBREPAGADO": "Overpaid",
+        "SI": "Yes",
+        "NO": "No"
+      },
+      "issue": {
+        "forbidden": "Your user cannot read the MX IVA statement (permission READ_IVA_LOAN). The native Fineract balance is shown instead.",
+        "rejected": "The MX IVA plugin rejected this date. The native Fineract balance is shown instead.",
+        "unavailable": "The MX IVA statement did not answer. The native Fineract balance is shown instead."
+      }
+    },
+    "summary": {
+      "principal": "Pamatsumma",
+      "ordinaryInterestVat": "Parasto procentu PVN",
+      "fees": "Komisijas maksas",
+      "feeVat": "Komisijas maksu PVN",
+      "moratoryInterestVat": "Nokavējuma procentu PVN"
+    },
+    "loading": "Notiek PVN sadalījuma ielāde…",
+    "forbidden": "Jums nav atļaujas skatīt PVN sadalījumu.",
+    "stale": "PVN sadalījums neatbilst parādītajām summām. Ielādējiet aizdevumu vēlreiz.",
+    "unavailableService": "PVN sadalījums nav pieejams. Tiek rādītas sākotnējās summas.",
+    "ordinaryInterest": "Parastie procenti",
+    "lateInterest": "Nokavējuma procenti",
+    "otherPenalties": "Citi sodi"
+  },
+  "serviceManagement": {
+    "title": "Pakalpojumu pārvaldība",
+    "description": "Nosakiet filiāļu piedāvātos pakalpojumus un to, kas klientiem jāuzrāda.",
+    "createTitle": "Izveidot pakalpojumu",
+    "editTitle": "Rediģēt pakalpojumu",
+    "fields": {
+      "code": "Kods",
+      "name": "Nosaukums",
+      "category": "Kategorija",
+      "noCategory": "Bez kategorijas",
+      "description": "Apraksts",
+      "customerInstructions": "Norādījumi klientam",
+      "status": "Statuss",
+      "actions": "Darbības",
+      "type": "Veids",
+      "documentTypes": "Pieņemamie dokumentu veidi",
+      "requirementDescription": "Klientam redzamais apraksts",
+      "mandatory": "Obligāts"
+    },
+    "hints": {
+      "code": "Kodu nevar mainīt, kad pakalpojums ir piešķirts filiālei.",
+      "customerInstructions": "Pastāstiet klientiem, kā sagatavoties šim pakalpojumam.",
+      "noCategories": "Lai piedāvātu kategorijas, pievienojiet vērtības kodam “{{code}}” sadaļā Sistēma > Kodi.",
+      "categoriesUnavailable": "Kategorijas neizdevās ielādēt."
+    },
+    "filters": {
+      "search": "Meklēt pēc koda vai nosaukuma",
+      "allCategories": "Visas kategorijas",
+      "ALL": "Visi",
+      "ACTIVE": "Aktīvie",
+      "INACTIVE": "Neaktīvie"
+    },
+    "status": {
+      "active": "Aktīvs",
+      "inactive": "Neaktīvs"
+    },
+    "actions": {
+      "activate": "Aktivizēt",
+      "deactivate": "Deaktivizēt"
+    },
+    "requirements": {
+      "title": "Prasības",
+      "description": "Kas klientam jāuzrāda, norādītajā secībā.",
+      "add": "Pievienot prasību",
+      "item": "Prasība {{number}}",
+      "moveUp": "Pārvietot prasību {{number}} uz augšu",
+      "moveDown": "Pārvietot prasību {{number}} uz leju",
+      "remove": "Noņemt prasību {{number}}",
+      "empty": "Šim pakalpojumam vēl nav prasību.",
+      "documentTypesUnavailable": "Dokumentu veidus neizdevās ielādēt. Esošā izvēle tiek saglabāta."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Personu apliecinošs dokuments",
+      "PROOF_OF_ADDRESS": "Adreses apliecinājums",
+      "REFERENCE_NUMBER": "Atsauces numurs",
+      "DOCUMENT": "Dokuments",
+      "OTHER": "Cits"
+    },
+    "states": {
+      "loading": "Notiek pakalpojumu ielāde…",
+      "loadingService": "Notiek pakalpojuma ielāde…",
+      "unavailable": "Pakalpojumu katalogs šajā serverī nav pieejams.",
+      "empty": "Vēl nav izveidots neviens pakalpojums.",
+      "noMatches": "Neviens pakalpojums neatbilst filtriem."
+    },
+    "dialogs": {
+      "activateTitle": "Aktivizēt pakalpojumu",
+      "activate": "Atkal padarīt “{{name}}” pieejamu filiālēm",
+      "deactivateTitle": "Deaktivizēt pakalpojumu",
+      "deactivate": "Pārtraukt piedāvāt “{{name}}” visās filiālēs",
+      "inUseTitle": "Šis pakalpojums tiek izmantots",
+      "deactivateInstead": "“{{name}}” ir piešķirts vismaz vienai filiālei, tāpēc to nevar dzēst. Vai tā vietā to deaktivizēt"
+    },
+    "notices": {
+      "activated": "“{{name}}” ir aktīvs.",
+      "deactivated": "“{{name}}” ir neaktīvs.",
+      "deleted": "“{{name}}” ir izdzēsts.",
+      "inUse": "“{{name}}” ir piešķirts vismaz vienai filiālei, tāpēc to nevar dzēst. Lūdziet kādam, kurš var rediģēt pakalpojumus, to deaktivizēt.",
+      "inUseInactive": "“{{name}}” ir piešķirts vismaz vienai filiālei, tāpēc to nevar dzēst. Tas jau ir neaktīvs."
+    },
+    "errors": {
+      "required": "Šis lauks ir obligāts.",
+      "duplicate": "Šo kodu jau izmanto cits pakalpojums.",
+      "immutable": "Kodu nevar mainīt, jo šis pakalpojums ir piešķirts filiālei. Atjaunojiet “{{code}}”.",
+      "load": "Pakalpojumus neizdevās ielādēt.",
+      "loadService": "Pakalpojumu neizdevās ielādēt.",
+      "notFound": "Šis pakalpojums vairs nepastāv.",
+      "change": "Izmaiņas neizdevās veikt.",
+      "changeUnknown": "Serveris neapstiprināja izmaiņas, tāpēc tās var būt vai nebūt veiktas. Pirms mēģināt vēlreiz, pārbaudiet sarakstu.",
+      "save": "Pakalpojumu neizdevās saglabāt.",
+      "partlySaved": "Saglabāta tikai daļa izmaiņu. Saglabājiet vēlreiz, lai pabeigtu.",
+      "outcomeUnknown": "Serveris neapstiprināja pēdējās izmaiņas, tāpēc tās var būt vai nebūt saglabātas. Pirms turpināt, atgriezieties sarakstā un atveriet pakalpojumu vēlreiz."
+    }
+  },
+  "treasury": {
+    "title": "Kases operācijas",
+    "description": "Sekojiet dienas kases pakotnēm un pārskatiet tās, kurām nepieciešama jūsu autorizācija.",
+    "nav": {
+      "dashboard": "Pārskats",
+      "inbox": "Autorizācijas iesūtne",
+      "exceptions": "Vadītāja izņēmumi",
+      "configuration": "Limiti un noteikumi"
+    },
+    "filters": {
+      "all": "Visi",
+      "clear": "Notīrīt filtrus",
+      "dateInvalid": "Ievadiet derīgu datumu."
+    },
+    "fields": {
+      "request": "Pieprasījums",
+      "requestNumber": "Pieprasījums Nr. {{id}}",
+      "batch": "Pakotne",
+      "reference": "Atsauce",
+      "businessDate": "Darījumu datums",
+      "office": "Filiāle",
+      "service": "Pakalpojums",
+      "channel": "Kanāls",
+      "classification": "Klasifikācija",
+      "transactionType": "Darījuma veids",
+      "currency": "Valūta",
+      "amount": "Summa",
+      "transactions": "Darījumi",
+      "transactionCount": "Darījumi: {{count}}",
+      "submitted": "Iesniegts",
+      "risk": "Risks",
+      "requirement": "Nepieciešamā autorizācija",
+      "authorizationStatus": "Autorizācijas statuss",
+      "processingStatus": "Apstrādes statuss",
+      "permittedActions": "Jūsu darbības",
+      "account": "Konts",
+      "policy": "Politikas atsauce",
+      "configurationVersion": "Konfigurācijas versija",
+      "contentHash": "Satura pirkstu nospiedums (SHA-256)",
+      "authorizedAmount": "Autorizētā summa",
+      "limit": "Limits",
+      "evaluated": "Novērtēts",
+      "warning": "Brīdinājums no",
+      "maximum": "Maksimums",
+      "ceiling": "Absolūtais maksimums",
+      "outcome": "Rezultāts",
+      "customer": "Klients",
+      "clientNumber": "Klients Nr. {{id}}",
+      "loanNumber": "Aizdevums Nr. {{id}}",
+      "destination": "Mērķa konts",
+      "exceededLimits": "Pārsniegtie limiti",
+      "exceptionReason": "Izņēmuma iemesls",
+      "userNumber": "Lietotājs {{id}}",
+      "you": "jūs"
+    },
+    "errors": {
+      "load": "Informāciju neizdevās ielādēt.",
+      "showingEarlier": "Joprojām tiek rādīta pēdējā saņemtā informācija.",
+      "filters": "Serveris nepieņēma šos filtrus. Notīriet tos un mēģiniet vēlreiz.",
+      "forbidden": "Jums nav atļaujas skatīt šo informāciju.",
+      "headOffice": "Šo informāciju var skatīt tikai galvenā biroja lietotāji.",
+      "notFound": "Šis ieraksts neeksistē vai pieder filiālei, kuru nevarat skatīt.",
+      "notInstalled": "Kases operācijas šajā serverī nav pieejamas."
+    },
+    "dashboard": {
+      "loading": "Ielādē pārskatu…",
+      "updatedAt": "Atjaunināts: {{time}}",
+      "branchOnly": "Apstrādes rādītāji, integrācijas un dienas pakotnes ir paredzētas tikai galvenā biroja lietotājiem. Savas filiāles pieprasījumus varat pārskatīt iesūtnē.",
+      "openInbox": "Atvērt iesūtni",
+      "figures": "Kases rādītāji",
+      "unavailable": "Nav pieejams",
+      "integrations": "Integrāciju statuss",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Kases aģents",
+      "daily": "Dienas apstrāde",
+      "environment": "Vide",
+      "ordersAwaitingAnswer": "Rīkojumi, kas gaida atbildi",
+      "unknownOrders": "Rīkojumi ar nezināmu rezultātu",
+      "agentInterval": "Iestatīts izpildei ik pēc {{minutes}} minūtēm",
+      "lastAttempt": "Pēdējā izpilde",
+      "lastSuccess": "Pēdējā veiksmīgā izpilde",
+      "nextRun": "Nākamā izpilde",
+      "never": "Vēl nav",
+      "dailyEnabled": "Dienas pakotnes ir ieslēgtas.",
+      "dailyDisabled": "Dienas pakotnes ir izslēgtas.",
+      "cutoff": "Pieņemšanas beigu laiks",
+      "deadline": "Autorizācijas termiņš",
+      "transmission": "Pārsūtīšanas laiks",
+      "timezone": "Laika josla",
+      "lastEndOfDay": "Pēdējā dienas slēgšana",
+      "runs": "Nesenās izpildes",
+      "noRuns": "Izpilžu vēl nav",
+      "batchesProcessed": "Apstrādātās pakotnes: {{count}}",
+      "separation": "Līdzekļu nodalīšana",
+      "separationDay": "Darījumu datums {{date}}, slēgts {{time}}",
+      "external": "Reģistrēts ārpus pakotnes",
+      "noMovements": "Nav darījumu",
+      "noDay": "Vēl nav slēgts neviens darījumu datums. Šīs summas parādās pēc dienas slēgšanas.",
+      "batches": "Dienas pakotnes",
+      "batchesHelp": "Atveriet pakotni, lai redzētu tās filiāli, gaitu un autorizācijas pieprasījumu.",
+      "loadingBatches": "Ielādē pakotnes…",
+      "scope": "Rādītās pakotnes",
+      "scopeDaily": "Dienas pakotnes",
+      "scopeAll": "Visas pakotnes",
+      "noBatches": "Dienas pakotņu vēl nav.",
+      "noMatches": "Neviena pakotne neatbilst filtriem.",
+      "branchCards": {
+        "checker": "Gaida autorizāciju",
+        "exception": "Gaida vadītāja apstiprinājumu",
+        "scope": "To filiāļu pieprasījumi, kuras varat skatīt"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Gaida autorizāciju",
+          "scope": "Šodienas pakotnes, arī vēl neiesniegtās"
+        },
+        "awaitingTransmission": {
+          "title": "Autorizētas, gaida pārsūtīšanu",
+          "scope": "Šodienas pakotnes, kas nav nosūtītas bankai"
+        },
+        "pendingResponses": {
+          "title": "Gaidāmās bankas atbildes",
+          "scope": "Jebkura datuma nosūtītās pakotnes bez galīgās atbildes"
+        },
+        "rejectedOrFailed": {
+          "title": "Noraidītas vai neizdevušās pakotnes",
+          "scope": "Šodienas pakotnes"
+        },
+        "reconciliation": {
+          "title": "Jāsaskaņo",
+          "scope": "Jebkura datuma darījumi"
+        },
+        "issues": {
+          "title": "Atvērtās apstrādes problēmas",
+          "scope": "Jebkura datuma problēmas, kas kādam jāatrisina"
+        }
+      },
+      "figure": {
+        "expiredBatches": "Nav nosūtītas iepriekšējos datumos",
+        "unknownOutcomes": "Nezināms rezultāts",
+        "rejectedBatches": "Noraidītas",
+        "failedBatches": "Neizdevušās",
+        "rejectedMovements": "Noraidītie darījumi",
+        "waitingRetries": "Gaida atkārtojumu"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "Nav spēkā esošas konfigurācijas.",
+        "DISABLED": "Izslēgts pašreizējā konfigurācijā.",
+        "UNAVAILABLE": "Neko nevar apmainīt, kamēr nav atrisinātas tālāk norādītās problēmas.",
+        "TEST": "Iestatīts testa videi, nevis īstiem maksājumiem.",
+        "PRODUCTION": "Iestatīts ražošanas videi. Tas neapliecina, ka banka atbild."
+      }
+    },
+    "inbox": {
+      "view": "Rādītie pieprasījumi",
+      "checker": "Pārbaudītāja iesūtne",
+      "mine": "Mani pieprasījumi",
+      "search": "Meklēt pēc atsauces",
+      "referenceInvalid": "Izmantojiet tikai burtus, ciparus un . _ : -",
+      "loading": "Ielādē pieprasījumus…",
+      "review": "Pārskatīt",
+      "own": "Jūsu pieprasījums",
+      "viewOnly": "Tikai skatīšana",
+      "emptyChecker": "Nekas negaida pārbaudītāju.",
+      "emptyMine": "Neesat iesniedzis nevienu pieprasījumu.",
+      "noMatches": "Neviens pieprasījums neatbilst filtriem."
+    },
+    "detail": {
+      "title": "Autorizācijas pieprasījums",
+      "back": "Atpakaļ uz iesūtni",
+      "loading": "Ielādē pieprasījumu…",
+      "batch": "Pakotnes dati",
+      "totals": "Summas pēc darījuma veida",
+      "signatures": "Paraksti",
+      "maker": "Sagatavotājs",
+      "checker": "Pārbaudītājs",
+      "executive": "Vadītājs",
+      "notSigned": "Vēl nav parakstīts",
+      "limits": "Risks un limiti",
+      "noLimits": "Limitus neizdevās novērtēt.",
+      "transactions": "Darījumi",
+      "loadingTransactions": "Ielādē darījumus…",
+      "masked": "Klienta, aizdevuma un mērķa dati ir paslēpti, jo jums nav atļaujas skatīt klientus.",
+      "withheld": "Paslēpts",
+      "history": "Vēsture",
+      "moreHistory": "Rādīt vairāk",
+      "changedTo": "mainīts uz",
+      "system": "Sistēma",
+      "notPaid": "Autorizēts nenozīmē samaksāts: šī pakotne nav nosūtīta bankai.",
+      "own": "Šo pieprasījumu iesniedzāt jūs, tāpēc tas jāpārskata citam lietotājam.",
+      "noPermission": "Varat skatīt šo pieprasījumu, bet jums nav atļaujas to autorizēt.",
+      "notPermitted": "Pašreizējā statusā par šo pieprasījumu nevarat lemt.",
+      "waitingForExecutive": "Pārbaudītājs ir apstiprinājis. Tagad par izņēmumu jālemj vadītājam."
+    },
+    "decision": {
+      "reason": "Iemesls",
+      "reasonOptional": "Komentārs (neobligāti)",
+      "reasonRequired": "Ievadiet iemeslu.",
+      "reasonTooLong": "Izmantojiet ne vairāk kā {{max}} rakstzīmes.",
+      "sendsNothing": "Jūsu lēmums neko nenosūta bankai.",
+      "sending": "Nosūta jūsu lēmumu…",
+      "unknown": "Serveris neapstiprināja jūsu lēmumu, tāpēc tas, iespējams, ir vai nav reģistrēts. Pārbaudiet pieprasījumu vai nosūtiet to pašu lēmumu vēlreiz: tas tiek ieskaitīts tikai vienreiz.",
+      "check": "Pārbaudīt pieprasījumu",
+      "sendAgain": "Nosūtīt vēlreiz",
+      "stillPending": "Pieprasījums joprojām gaida.",
+      "noLongerPending": "Pieprasījums vairs negaida. Tā pašreizējais statuss ir redzams tālāk.",
+      "signInChanged": "Jūsu pieteikšanās sesija ir mainījusies. Atveriet šo pieprasījumu vēlreiz, lai to pārskatītu.",
+      "reviewAgain": "Pieprasījums ir ielādēts no jauna. Pirms lemjat, pārskatiet to.",
+      "reviewed": "Esmu to pārskatījis",
+      "title": {
+        "APPROVE": "Apstiprināt pakotni",
+        "REFER": "Nodot pakotni vadītājam",
+        "REJECT": "Noraidīt pakotni",
+        "APPROVE_EXCEPTION": "Apstiprināt izņēmumu",
+        "REJECT_EXCEPTION": "Noraidīt izņēmumu"
+      },
+      "explanation": {
+        "APPROVE": "Jūs autorizējat šo pakotni kā pārbaudītājs. Pašlaik bankai nekas netiek nosūtīts un līdzekļi netiek pārvietoti.",
+        "REFER": "Šī pakotne pārsniedz limitus. Jūsu apstiprinājums to nodod vadītājam, kurš pieņem galīgo lēmumu. Pašlaik bankai nekas netiek nosūtīts.",
+        "REJECT": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni.",
+        "APPROVE_EXCEPTION": "Šis ir trešais paraksts. Tas ļauj tikai šai pakotnei pārsniegt norādītos limitus un visus limitus atstāj nemainītus. Tagad bankai nekas netiek nosūtīts un nauda netiek pārvietota.",
+        "REJECT_EXCEPTION": "Pakotne tiek atcelta un tās darījumi atbrīvoti, lai sagatavotājs varētu tos izlabot un iesniegt jaunu pakotni."
+      },
+      "confirm": {
+        "APPROVE": "Apstiprināt",
+        "REFER": "Apstiprināt un nodot",
+        "REJECT": "Noraidīt",
+        "APPROVE_EXCEPTION": "Apstiprināt izņēmumu",
+        "REJECT_EXCEPTION": "Noraidīt izņēmumu"
+      },
+      "done": {
+        "AUTHORIZED": "Pakotne ir autorizēta. Bankai nekas nav nosūtīts.",
+        "PENDING_EXCEPTION": "Jūsu apstiprinājums ir reģistrēts. Tagad pakotne gaida vadītāju.",
+        "REJECTED": "Pakotne ir noraidīta. Tās darījumus var izlabot un iesniegt jaunā pakotnē.",
+        "VOIDED": "Pieprasījums ir atsaukts."
+      },
+      "refused": {
+        "conflict": "Pieprasījums ir mainījies vai kāds cits izlēma pirmais. Jūsu lēmums nav reģistrēts.",
+        "configuration_changed": "Kases konfigurācija mainījās pēc šī pieprasījuma iesniegšanas. Jūsu lēmums nav reģistrēts.",
+        "content_changed": "Pakotnes saturs mainījās pēc iesniegšanas. Jūsu lēmums nav reģistrēts.",
+        "authorization_expired": "Šīs pakotnes autorizācijas laiks ir beidzies. Jūsu lēmums nav reģistrēts.",
+        "limits_not_evaluated": "Šīs pakotnes limitus neizdevās novērtēt. Jūsu lēmums nav reģistrēts.",
+        "authorization_not_found": "Šis pieprasījums vairs neeksistē vai pieder filiālei, kuru nevarat skatīt.",
+        "self_approval": "Nevarat lemt par pieprasījumu, ko pats iesniedzāt.",
+        "limit_exceeded": "Pakotne pārsniedz limitu, ko neviens nedrīkst pārsniegt. Jūsu lēmums nav reģistrēts.",
+        "limit_not_configured": "Šai pakotnei piemērojamais limits nav iestatīts. Jūsu lēmums nav reģistrēts.",
+        "other": "Jūsu lēmums nav reģistrēts."
+      }
+    },
+    "batch": {
+      "title": "Kases pakotne",
+      "back": "Atpakaļ uz pārskatu",
+      "loading": "Ielādē pakotni…",
+      "daily": "Izveidota dienas procesā",
+      "manual": "Nav dienas procesa daļa",
+      "officeUnknown": "Redzama pēc pakotnes iesniegšanas",
+      "file": "Bankas fails",
+      "noFile": "Nav izveidots",
+      "issue": "Apstrādes problēma",
+      "openRequest": "Atvērt autorizācijas pieprasījumu",
+      "noRequest": "Šī pakotne nav iesniegta autorizācijai.",
+      "results": "Darījumi pēc statusa",
+      "outcomes": "Apstrādes soļi",
+      "noOutcomes": "Vēl nav reģistrētu soļu"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Nav nepieciešama",
+        "UNSUBMITTED": "Nav iesniegta",
+        "PENDING_CHECKER": "Gaida pārbaudītāju",
+        "PENDING_EXCEPTION": "Gaida vadītāju",
+        "AUTHORIZED": "Autorizēta",
+        "REJECTED": "Noraidīta",
+        "VOIDED": "Atsaukta"
+      },
+      "processing": {
+        "DRAFT": "Melnraksts",
+        "READY_FOR_TRANSMISSION": "Gatava nosūtīšanai",
+        "TRANSMITTING": "Tiek nosūtīta",
+        "TRANSMITTED": "Nosūtīta",
+        "ACKNOWLEDGED": "Saņemta bankā",
+        "UNCERTAIN": "Nezināms rezultāts",
+        "ACCEPTED": "Pieņemta bankā",
+        "SETTLED": "Norēķināta",
+        "REJECTED": "Noraidīta",
+        "FAILED": "Neizdevās",
+        "CANCELLED": "Atcelta"
+      },
+      "risk": {
+        "GREEN": "Zems (zaļš)",
+        "AMBER": "Vidējs (dzeltens)",
+        "RED": "Augsts (sarkans)",
+        "UNAVAILABLE": "Nav pieejams"
+      },
+      "requirement": {
+        "STANDARD": "Viena pārbaudītāja apstiprinājums",
+        "REINFORCED": "Viena pārbaudītāja apstiprinājums ar iemeslu",
+        "EXCEPTION": "Pārbaudītāja un vadītāja apstiprinājums ar iemesliem"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "Pakalpojumam nav iestatītu limitu"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Konfigurācija mainīta",
+        "AUTHORIZATION_EXPIRED": "Termiņš beidzies",
+        "CONTENT_CHANGED": "Saturs mainīts",
+        "LIMITS_NOT_EVALUATED": "Limiti nav novērtēti"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "Kases konfigurācija mainījās pēc šī pieprasījuma iesniegšanas, tāpēc to vairs nevar apstiprināt. Sagatavotājam jāiesniedz jauna pakotne.",
+        "AUTHORIZATION_EXPIRED": "Šīs pakotnes autorizācijas laiks ir beidzies, tāpēc to vairs nevar apstiprināt. Sagatavotājam jāiesniedz jauna pakotne.",
+        "CONTENT_CHANGED": "Pakotnes saturs vairs neatbilst iesniegtajam, tāpēc to nevar apstiprināt.",
+        "LIMITS_NOT_EVALUATED": "Šīs pakotnes limitus neizdevās novērtēt, tāpēc to nevar apstiprināt."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "Nav apstiprinātas konfigurācijas.",
+        "TRANSMISSION_DISABLED": "Pārsūtīšana ir izslēgta.",
+        "EXCHANGE_NOT_INSTALLED": "Failu apmaiņa serverī nav instalēta.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "Serverim nav bankas savienojuma iestatījumu.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Savienojuma iestatījumi pieder citai videi.",
+        "STP_DISABLED": "STP ir izslēgts.",
+        "STP_NOT_INSTALLED": "STP savienojums serverī nav instalēts.",
+        "STP_PROFILE_NOT_AVAILABLE": "Serverim nav STP savienojuma iestatījumu.",
+        "STP_ENVIRONMENT_MISMATCH": "STP iestatījumi pieder citai videi.",
+        "STP_CONTRACT_NOT_AVAILABLE": "Iestatītā STP saskarnes versija nav pieejama.",
+        "STP_CONTRACT_NOT_CERTIFIED": "STP saskarnes versija nav sertificēta šai videi.",
+        "STP_SECRET_NOT_AVAILABLE": "Serverim nav STP paraksta atslēgas."
+      },
+      "limit": {
+        "TRANSACTION": "Lielākais darījums",
+        "BATCH": "Pakotnes summa",
+        "ITEM": "Darījumi pakotnē",
+        "DAILY": "Dienas summa",
+        "DAILY_OPERATION": "Dienas darījumi"
+      },
+      "outcome": {
+        "WITHIN": "Limita robežās",
+        "WARNING": "Sasniegts brīdinājuma līmenis",
+        "EXCEEDED": "Virs limita",
+        "PROHIBITED": "Virs absolūtā maksimuma",
+        "NOT_CONFIGURED": "Nav iestatīts"
+      },
+      "classification": {
+        "CUSTOMER": "Klientu līdzekļi",
+        "ENTITY": "Iestādes līdzekļi",
+        "CREDIT_ACCESSORY": "Kredīta papildizmaksas",
+        "ADMINISTRATIVE": "Administratīvie",
+        "UNCLASSIFIED": "Neklasificēti"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Iekšējais"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Iemaksa ar atsauci",
+        "CUSTOMER_WITHDRAWAL": "Klienta izmaksa",
+        "CREDIT_DISBURSEMENT": "Kredīta izmaksa",
+        "STP_INCOMING": "Ienākošais STP",
+        "STP_OUTGOING": "Izejošais STP",
+        "CREDIT_ACCESSORY": "Kredīta papildizmaksas",
+        "OPERATIONAL_INCOME": "Pamatdarbības ieņēmumi",
+        "OPERATIONAL_EXPENSE": "Pamatdarbības izdevumi",
+        "SUPPLIER_PAYMENT": "Maksājums piegādātājam",
+        "SERVICE_PAYMENT": "Maksājums par pakalpojumu",
+        "INTERNAL_TREASURY_MOVEMENT": "Iekšējais kases pārskaitījums",
+        "PAYROLL": "Algas",
+        "OTHER_ADMINISTRATIVE": "Cits administratīvs",
+        "UNCLASSIFIED": "Neklasificēts"
+      },
+      "action": {
+        "APPROVE": "Apstiprināt",
+        "REFER": "Nodot",
+        "REJECT": "Noraidīt",
+        "APPROVE_EXCEPTION": "Apstiprināt",
+        "REJECT_EXCEPTION": "Noraidīt"
+      },
+      "decision": {
+        "APPROVED": "Apstiprināja",
+        "REJECTED": "Noraidīja"
+      },
+      "event": {
+        "BATCH_CREATED": "Pakotne izveidota",
+        "STATUS_CHANGED": "Statuss mainīts",
+        "FILE_REGISTERED": "Bankas fails reģistrēts",
+        "ITEM_RESULT_RECORDED": "Darījuma rezultāts reģistrēts",
+        "ATTEMPT_BLOCKED": "Mēģinājums bloķēts",
+        "FUNDS_HELD": "Līdzekļi rezervēti",
+        "FUNDS_RELEASED": "Līdzekļi atbrīvoti",
+        "RETRY_REQUESTED": "Pieprasīts atkārtojums",
+        "ISSUE_CLOSED": "Problēma slēgta",
+        "STATEMENT_DECIDED": "Bankas izraksts saskaņots",
+        "SETTLEMENT_BOOKED": "Norēķins iegrāmatots"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Nav iestatīts",
+        "DISABLED": "Izslēgts",
+        "UNAVAILABLE": "Nav pieejams",
+        "TEST": "Testa vide",
+        "PRODUCTION": "Iestatīts ražošanas videi",
+        "STOPPED": "Nav ieplānots",
+        "NOT_RUN": "Izpilžu vēl nav"
+      },
+      "job": {
+        "DAILY_BATCH": "Dienas pakotnes",
+        "AGENT_CYCLE": "Aģenta cikls",
+        "END_OF_DAY": "Dienas slēgšana"
+      },
+      "run": {
+        "RUNNING": "Notiek",
+        "COMPLETED": "Pabeigta",
+        "COMPLETED_WITH_EXCEPTIONS": "Pabeigta ar izņēmumiem",
+        "FAILED": "Neizdevās",
+        "INTERRUPTED": "Pārtraukta"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Apstrāde neizdevās",
+        "PENDING_AUTHORIZATION": "Gaida autorizāciju",
+        "PENDING_BANK_RESPONSE": "Gaida bankas atbildi",
+        "COMPLETED_WITH_EXCEPTIONS": "Pabeigta ar izņēmumiem",
+        "RECONCILIATION_REQUIRED": "Nepieciešama saskaņošana",
+        "COMPLETED": "Pabeigta"
+      },
+      "environment": {
+        "DISABLED": "Nav",
+        "TEST": "Testa",
+        "PRODUCTION": "Ražošanas"
+      },
+      "file": {
+        "GENERATED": "Izveidots",
+        "ENCRYPTED": "Šifrēts",
+        "PUBLISHING": "Tiek piegādāts",
+        "PUBLISHED": "Piegādāts bankai",
+        "OUTCOME_UNKNOWN": "Piegāde nav apstiprināta",
+        "FAILED": "Neizdevās",
+        "ARCHIVED": "Arhivēts"
+      },
+      "issue": {
+        "WAITING": "Gaida atkārtojumu",
+        "OPEN": "Atvērta",
+        "CLOSED": "Slēgta"
+      },
+      "stage": {
+        "PREPARATION": "Pakotnes sagatavošana",
+        "OUTBOUND": "Nosūtīšana bankai",
+        "INBOUND": "Saņemšana no bankas",
+        "RESPONSES": "Bankas atbildes",
+        "RECONCILIATION": "Saskaņošana",
+        "DAY_SUMMARY": "Dienas slēgšanas kopsavilkums"
+      },
+      "result": {
+        "SUCCEEDED": "Pabeigts",
+        "RETRY_SCHEDULED": "Tiks atkārtots",
+        "REVIEW_REQUIRED": "Jāpārskata",
+        "FAILED": "Neizdevās",
+        "NOT_RUN": "Nav izpildīts"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Gaida apstiprinājumu",
+        "APPROVED": "Apstiprināta",
+        "REJECTED": "Noraidīta"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Aizliegt",
+        "EXCEPTION_APPROVAL": "Atļaut ar vadītāja apstiprinājumu"
+      },
+      "section": {
+        "schemaVersion": "Formāta versija",
+        "treasuryEnabled": "Kases operāciju ieslēgšana",
+        "businessTimezone": "Darbības laika josla",
+        "currencies": "Valūtas",
+        "hostToHost": "„Host to Host” savienojums",
+        "dailyBatch": "Dienas pakotnes grafiks",
+        "accounts": "Konti",
+        "services": "Pakalpojumi",
+        "classificationRules": "Klasifikācijas noteikumi",
+        "dailyLimits": "Dienas limiti",
+        "authorization": "Autorizācijas noteikumi",
+        "stp": "STP savienojums",
+        "reconciliation": "Saskaņošana"
+      }
+    },
+    "configuration": {
+      "title": "Limiti un autorizācijas noteikumi",
+      "description": "Limiti nosaka pakotnes riska krāsu un vajadzīgos parakstus. Arī limita maiņai vajadzīgas divas personas.",
+      "propose": "Ierosināt izmaiņas",
+      "loading": "Notiek konfigurācijas ielāde",
+      "back": "Atpakaļ uz limitiem un noteikumiem",
+      "inForce": "Spēkā esošā politika",
+      "version": "Versija {{version}}",
+      "notStated": "Nav norādīts",
+      "none": "Vēl nav apstiprināta neviena konfigurācija, tāpēc pakotnes nevar iesniegt. Pirmā jāizveido, izmantojot API, kopā ar kontiem un pakalpojumiem.",
+      "disabled": "Šajā konfigurācijā kases operācijas ir izslēgtas.",
+      "fields": {
+        "version": "Versija",
+        "status": "Statuss",
+        "maker": "Ierosināja",
+        "checker": "Izlēma",
+        "reason": "Iemesls",
+        "changes": "Izmaiņas",
+        "currencies": "Valūtas",
+        "policyReference": "Politikas atsauce",
+        "limitExceeded": "Ja pakotne pārsniedz maksimumu",
+        "maximumTransactionAmount": "Maksimums darījumam",
+        "maximumBatchAmount": "Maksimums pakotnei",
+        "warningBatchAmount": "Brīdinājums pakotnei",
+        "maximumBatchItems": "Maksimālais darījumu skaits pakotnē",
+        "ceilingTransactionAmount": "Absolūtais maksimums darījumam",
+        "ceilingBatchAmount": "Absolūtais maksimums pakotnei",
+        "ceilingBatchItems": "Absolūtais darījumu skaita maksimums pakotnē",
+        "warningAmount": "Brīdinājuma summa",
+        "maximumAmount": "Maksimālā summa",
+        "maximumOperations": "Maksimālais darījumu skaits",
+        "ceilingAmount": "Absolūtā maksimālā summa",
+        "ceilingOperations": "Absolūtais darījumu skaita maksimums"
+      },
+      "tiers": {
+        "warning": "Brīdinājums",
+        "warningHint": "No šīs summas pārbaudītājam jāatstāj komentārs.",
+        "maximum": "Maksimums",
+        "maximumHint": "Virs tā pakotnei piemēro noteikumu par pārsniegtiem limitiem.",
+        "ceiling": "Absolūtais maksimums",
+        "ceilingHint": "Neviens nevar apstiprināt pakotni, kas to pārsniedz."
+      },
+      "rules": {
+        "title": "Autorizācijas noteikumi",
+        "referenceHint": "Nosaukums, ko šai politikai devusi jūsu iestāde",
+        "effect": {
+          "PROHIBITED": "Maksimums ir galīgs: pakotni virs tā nevar iesniegt, un absolūtie maksimumi netiek izmantoti.",
+          "EXCEPTION_APPROVAL": "Pakotnei virs maksimuma vajadzīgs pārbaudītājs un pēc tam vadītājs. Absolūto maksimumu tik un tā nevar pārsniegt."
+        }
+      },
+      "services": {
+        "title": "Limiti pa pakalpojumiem",
+        "description": "Summas ir tā konta valūtā, no kura maksā attiecīgais pakalpojums.",
+        "empty": "Šajā konfigurācijā nav pakalpojumu."
+      },
+      "daily": {
+        "title": "Dienas limiti",
+        "description": "Viss, kas iesniegts vienam darījumu datumam ({{timezone}}). Valūtas nekad netiek saskaitītas kopā.",
+        "allGroups": "Visas grupas kopā",
+        "empty": "Nav norādīts neviens dienas limits, tāpēc pakotnes nevar iesniegt.",
+        "number": "Dienas limits {{number}}",
+        "add": "Pievienot dienas limitu",
+        "remove": "Noņemt",
+        "removeNumber": "Noņemt dienas limitu {{number}}"
+      },
+      "signatures": {
+        "title": "Katrai krāsai vajadzīgie paraksti",
+        "GREEN": "Sagatavotājs un viens pārbaudītājs.",
+        "AMBER": "Sagatavotājs un viens pārbaudītājs, kurš to pārskata rūpīgāk un atstāj komentāru.",
+        "RED_PROHIBITED": "Neviens to nevar apstiprināt: saskaņā ar šo politiku pakotni virs maksimuma nevar iesniegt.",
+        "RED_EXCEPTION_APPROVAL": "Sagatavotājs, pārbaudītājs un vadītājs, trīs dažādas personas. Virs absolūtā maksimuma vai tad, kad pieprasījums ir novecojis, neviens to nevar apstiprināt.",
+        "UNAVAILABLE": "Trūkst limita. Tas nenozīmē, ka ierobežojuma nav: pakotni nevar iesniegt."
+      },
+      "pending": {
+        "title": "Versija {{version}} gaida apstiprinājumu.",
+        "notInForce": "Tās vērtības vēl nav spēkā.",
+        "review": "Pārskatīt priekšlikumu"
+      },
+      "history": {
+        "title": "Versiju vēsture",
+        "inForce": "Spēkā",
+        "changes": "Mainītās vērtības: {{count}}",
+        "first": "Pirmā konfigurācija",
+        "otherSections": "Maina arī citus iestatījumus",
+        "older": "Rādīt vecākas versijas ({{count}})",
+        "empty": "Versiju vēl nav."
+      },
+      "changes": {
+        "setting": "Iestatījums",
+        "previous": "Iepriekš apstiprināts",
+        "proposed": "Ierosināts",
+        "added": "Jauns",
+        "removed": "Noņemts",
+        "none": "Nemainās neviens limits vai autorizācijas noteikums.",
+        "comparedWith": "Salīdzināts ar iepriekš apstiprināto versiju {{version}}.",
+        "otherTitle": "Mainās arī citi iestatījumi",
+        "other": "Šī versija maina arī tālāk norādītos iestatījumus. To vērtības šeit netiek rādītas; pirms parakstīšanas precizējiet tās ar personu, kas versiju ierosināja."
+      },
+      "blocked": {
+        "none": "Nav apstiprinātas konfigurācijas, no kuras sākt.",
+        "pending": "Viens priekšlikums jau gaida apstiprinājumu. Par to jāizlemj, pirms var iesniegt nākamo.",
+        "incomplete": "Serveris nenosūtīja pilnu konfigurāciju. Ierosinot izmaiņas tagad, iestatījumi varētu tikt dzēsti, tāpēc rediģēšana ir bloķēta."
+      },
+      "editor": {
+        "title": "Ierosināt citus limitus un noteikumus",
+        "description": "Pamatojoties uz versiju {{version}}. Viss, ko šeit nemaināt, paliek kā ir.",
+        "review": "Pārskatīt izmaiņas",
+        "checkAgain": "Pārbaudīt vēlreiz",
+        "startAgain": "Atmest un ielādēt pašreizējo politiku"
+      },
+      "review": {
+        "title": "Pārskatīt priekšlikumu",
+        "description": "Tas aizstātu versiju {{version}}.",
+        "notInForce": "Priekšlikums stājas spēkā tikai tad, kad to apstiprina cits lietotājs. Līdz tam spēkā ir pašreizējā politika.",
+        "back": "Turpināt rediģēšanu",
+        "submit": "Iesniegt apstiprināšanai"
+      },
+      "decision": {
+        "approveTitle": "Apstiprināt versiju {{version}}",
+        "rejectTitle": "Noraidīt versiju {{version}}",
+        "approve": "Apstiprināt",
+        "reject": "Noraidīt",
+        "approveEffect": "Jaunā politika stājas spēkā uzreiz. Bankai vēl nenosūtītās pakotnes tad jāizveido un jāparaksta no jauna, pat ja tās jau ir autorizētas.",
+        "rejectEffect": "Spēkā esošā politika nemainās.",
+        "own": "Šo versiju ierosinājāt jūs, tāpēc par to jālemj citam lietotājam.",
+        "noPermission": "Šī versija gaida lietotāju, kurš drīkst apstiprināt konfigurācijas."
+      },
+      "notices": {
+        "proposed": "Priekšlikums ir iesniegts un gaida apstiprinājumu. Pašreizējā politika paliek spēkā.",
+        "APPROVED": "Versija ir apstiprināta un tagad ir spēkā.",
+        "REJECTED": "Priekšlikums ir noraidīts. Spēkā esošā politika nav mainījusies.",
+        "invalid": "Vispirms izlabojiet atzīmētās vērtības.",
+        "unchanged": "Nekas nav mainīts, tāpēc nav ko ierosināt.",
+        "checking": "Serveris neatbildēja. Notiek pārbaude, vai pieprasījums ir reģistrēts…",
+        "notRecorded": "Priekšlikums netika reģistrēts. Varat to iesniegt vēlreiz.",
+        "notDecided": "Lēmums netika reģistrēts. Varat lemt vēlreiz.",
+        "unverified": "Serveris neatbildēja, tāpēc nav zināms, vai pieprasījums ir reģistrēts. Pirms mēģināt vēlreiz, pārbaudiet to.",
+        "signInChanged": "Jūsu pieteikšanās sesija ir mainījusies. Pirms turpināt, atveriet šo lapu vēlreiz."
+      },
+      "refused": {
+        "pending": "Cits priekšlikums jau gaida apstiprinājumu. Jūsējais netika reģistrēts.",
+        "selfApproval": "Versijas ierosinātājs nevar par to lemt.",
+        "notFound": "Šāda versija neeksistē.",
+        "invalid": "Serveris šīs vērtības noraidīja. Nekas netika reģistrēts.",
+        "forbidden": "Jums nav atļaujas to darīt.",
+        "outdated": "Pa šo laiku kāds cits mainīja konfigurāciju. Nekas netika reģistrēts; pārskatiet tās pašreizējo stāvokli.",
+        "other": "Serveris pieprasījumu noraidīja. Nekas netika reģistrēts."
+      },
+      "errors": {
+        "required": "Ievadiet vērtību.",
+        "amount": "Ievadiet summu, kas lielāka par nulli, tikai ar cipariem un decimālpunktu, piemēram, 1500000.50.",
+        "precision": "Šai valūtai nav tik daudz decimālzīmju.",
+        "count": "Ievadiet veselu skaitli, kas lielāks par nulli.",
+        "aboveBatchMaximum": "Nedrīkst pārsniegt maksimumu pakotnei.",
+        "aboveMaximum": "Nedrīkst pārsniegt maksimālo summu.",
+        "aboveBatchCeiling": "Nedrīkst pārsniegt absolūto maksimumu pakotnei.",
+        "belowMaximum": "Nedrīkst būt mazāka par maksimumu.",
+        "ceilingRequired": "Norādiet absolūto maksimumu, jo šī politika pieļauj izņēmumus.",
+        "policyReference": "Izmantojiet 1 līdz 60 burtus, ciparus, punktus, defises vai pasvītras bez atstarpēm.",
+        "duplicateDailyLimit": "Vienai un tai pašai valūtai un grupai ir divi dienas limiti. Noņemiet vienu no tiem.",
+        "missingDailyLimit": "Katrai valūtai, kurā maksā pakalpojumi, vajadzīgs dienas limits visām grupām kopā. Trūkst: {{currencies}}."
+      }
+    },
+    "exceptions": {
+      "empty": "Neviena pakotne negaida vadītāja lēmumu.",
+      "exceeded": "Limiti, kurus šī pakotne pārsniedz",
+      "excess": "Virs maksimuma",
+      "scope": "Izņēmums attiecas tikai uz šo pakotni ar tieši šādu saturu. Tas nemaina nevienu limitu.",
+      "checkedByYou": "Šo pakotni jūs parakstījāt kā pārbaudītājs, tāpēc par izņēmumu jālemj citai personai.",
+      "notStated": "Nav norādīts"
     }
   }
 }

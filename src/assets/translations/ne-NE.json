@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "स्थिति",
+    "type": "शाखाको प्रकार",
+    "ACTIVE": "सक्रिय",
+    "DISABLED": "निष्क्रिय",
+    "FIXED": "स्थायी",
+    "MOBILE": "घुम्ती",
+    "all": "सबै",
+    "enable": "शाखा सक्रिय गर्नुहोस्",
+    "disable": "शाखा निष्क्रिय गर्नुहोस्",
+    "reason": "कारण",
+    "note": "टिप्पणी",
+    "effective": "लागू हुने मिति",
+    "reopen": "पुनः खोल्ने प्रस्तावित मिति",
+    "dates": "पुनः खोल्ने मिति लागू हुने मितिपछि हुनुपर्छ।",
+    "disabled": "शाखा निष्क्रिय छ",
+    "history": "स्थिति परिवर्तनहरू",
+    "route": "मार्ग र बिसौनीहरू",
+    "stopName": "बिसौनीको नाम",
+    "address": "ठेगाना",
+    "latitude": "अक्षांश",
+    "longitude": "देशान्तर",
+    "weekday": "हप्ताको दिन",
+    "arrivalTime": "आगमन समय",
+    "departureTime": "प्रस्थान समय",
+    "location": "ठेगाना वा दुवै निर्देशाङ्क प्रविष्ट गर्नुहोस्।",
+    "time": "प्रस्थान समय आगमन समयपछि हुनुपर्छ।",
+    "add": "बिसौनी थप्नुहोस्",
+    "overlap": "यो समय अर्को सक्रिय बिसौनीको समयसँग जुध्छ।",
+    "confirmDelete": "हटाउने पुष्टि गर्नुहोस्",
+    "unavailable": "शाखा व्यवस्थापनका लागि Savings प्लगइन आवश्यक छ।",
+    "error": "शाखाको अनुरोध पूरा हुन सकेन।",
+    "created": "शाखा सिर्जना भयो। प्रकार सुरक्षित गर्न फेरि प्रयास गर्नुहोस्।",
+    "MONDAY": "सोमबार",
+    "TUESDAY": "मङ्गलबार",
+    "WEDNESDAY": "बुधबार",
+    "THURSDAY": "बिहीबार",
+    "FRIDAY": "शुक्रबार",
+    "SATURDAY": "शनिबार",
+    "SUNDAY": "आइतबार",
+    "Seasonal closure": "मौसमी बन्द",
+    "Maintenance": "मर्मत सम्भार",
+    "Relocation": "स्थानान्तरण",
+    "Other": "अन्य",
+    "confirmFixed": "स्थायी शाखामा परिवर्तन गर्दा सबै बिसौनी निष्क्रिय हुने कुरा पुष्टि गर्दछु।",
+    "saved": "विवरण सुरक्षित भयो। प्रकार सुरक्षित गर्न फेरि प्रयास गर्नुहोस्।",
+    "nameLimit": "बिसौनीको नाम १ देखि २५५ अक्षरसम्म लेख्नुहोस्।",
+    "latitudeLimit": "अक्षांश −९० देखि ९० सम्म दशमलवपछि बढीमा १३ अङ्क राख्नुहोस्।",
+    "longitudeLimit": "देशान्तर −१८० देखि १८० सम्म दशमलवपछि बढीमा १३ अङ्क राख्नुहोस्।",
+    "mobileOnly": "मार्ग र बिसौनी घुम्ती शाखाका लागि मात्र उपलब्ध छन्।"
+  },
   "tellerAml": {
     "title": "वास्तविक समयको सम्पत्ति शुद्धीकरण निवारण जाँच",
     "idle": "कारोबारका विवरण पूरा गर्नुहोस्।",
@@ -150,14 +201,14 @@
   },
   "cashInventory": {
     "title": "नगद मौज्दात अनुगमन",
-    "description": "जिम्मेवार व्यक्ति, कारोबार प्रकार र मुद्राअनुसार नगद तथा चेक मौज्दात समीक्षा गर्नुहोस्।",
+    "description": "प्रयोगकर्ता, कारोबार प्रकार र मुद्राअनुसार नगद तथा चेक मौज्दात समीक्षा गर्नुहोस्।",
     "all": "सबै",
     "apply": "फिल्टर लागू गर्नुहोस्",
     "retry": "पुनः प्रयास गर्नुहोस्",
     "lastUpdated": "पछिल्लो अद्यावधिक",
     "lastCutOff": "पछिल्लो बन्द",
     "filters": {
-      "custodian": "प्रयोगकर्ता / जिम्मेवार व्यक्ति",
+      "custodian": "प्रयोगकर्ता",
       "transactionType": "कारोबार प्रकार",
       "currency": "मुद्रा",
       "showLastCutOff": "पछिल्लो बन्द देखाउनुहोस्"
@@ -167,7 +218,7 @@
       "CHECK": "चेक"
     },
     "columns": {
-      "user": "प्रयोगकर्ता / जिम्मेवार व्यक्ति",
+      "user": "प्रयोगकर्ता",
       "name": "नाम",
       "type": "प्रकार",
       "currency": "मुद्रा",
@@ -188,7 +239,7 @@
       "context": "नगद मौज्दात फिल्टर लोड गर्न सकिएन।",
       "inventory": "नगद मौज्दात लोड गर्न सकिएन।",
       "forbidden": "तपाईंलाई नगद मौज्दात हेर्ने अनुमति छैन।",
-      "custodianUnavailable": "चयन गरिएको जिम्मेवार व्यक्ति अवस्थित छैन वा तपाईंको पहुँच दायराभन्दा बाहिर छ। अर्को जिम्मेवार व्यक्ति वा सबै चयन गर्नुहोस्।",
+      "custodianUnavailable": "चयन गरिएको प्रयोगकर्ता अवस्थित छैन वा तपाईंको पहुँच दायराभन्दा बाहिर छ। अर्को प्रयोगकर्ता वा सबै चयन गर्नुहोस्।",
       "currencyUnsupported": "चयन गरिएको मुद्रा सक्षम गरिएको छैन। अर्को मुद्रा वा सबै चयन गर्नुहोस्।",
       "transactionTypeInvalid": "चयन गरिएको कारोबार प्रकार समर्थित छैन। नगद, चेक वा सबै चयन गर्नुहोस्।",
       "invalidFilters": "चयन गरिएका फिल्टरहरू अस्वीकार गरिए। तिनीहरू जाँच गरी फिल्टर फेरि लागू गर्नुहोस्।"
@@ -376,10 +427,14 @@
       "confirmPost": "पुष्टि गरी पोस्ट गर्नुहोस्",
       "newOperation": "नयाँ कार्य",
       "preview": "कारोबार पूर्वावलोकन",
+      "resolvePreviousClosing": "अघिल्लो बन्द प्रक्रिया समाधान गर्नुहोस्",
       "printReceipt": "रसिद छाप्नुहोस्",
       "reprintReceipt": "रसिद पुनः छाप्नुहोस्",
       "retrySameTransaction": "उही कारोबार पुनः प्रयास गर्नुहोस्",
-      "configureDenominations": "मूल्यवर्ग कन्फिगर गर्नुहोस्"
+      "configureDenominations": "मूल्यवर्ग कन्फिगर गर्नुहोस्",
+      "standardFund": "मानक कोष प्रयोग गर्नुहोस् · {{amount}}",
+      "clear": "खाली गर्नुहोस्",
+      "review": "समीक्षा र पुष्टि"
     },
     "denominationTypes": {
       "BANKNOTE": "बैंक नोट",
@@ -408,12 +463,21 @@
       "configuration": "मुद्रा वा मूल्यवर्गको कन्फिगरेसन अमान्य छ। अधिकृत प्रशासकलाई मूल्यवर्ग सूची र मुद्राको दशमलव शुद्धता जाँच गर्न अनुरोध गर्नुहोस्।",
       "alreadyOpened": "यो गन्तव्य, कारोबार मिति र मुद्राका लागि खोल्ने कार्य पूरा भइसकेको छ। थप रकमका लागि योग्य नगद स्थानान्तरण प्रयोग गर्नुहोस्।",
       "drawerClosed": "यो दराजको मिलान भइसकेको छ। नगद बाँडफाँड उपलब्ध छैन।",
+      "previousClosingRequired": "काउन्टर फेरि खोल्नुअघि कारोबार मिति {{date}} का लागि काउन्टर बन्द गर्नुहोस्।",
       "insufficientSource": "बाँडफाँड रकम स्रोतमा उपलब्ध नगद मौज्दातभन्दा बढी छ। पूर्वावलोकन उपलब्ध छैन; आधिकारिक मौज्दात र रकम जाँच गर्नुहोस्।",
       "sourceCashier": "स्रोतका रूपमा रकम भएको योग्य प्रमुख क्यासियर छान्नुहोस्।",
       "cashier": "यो कार्यालय र कारोबार मितिका लागि योग्य क्यासियर नियुक्ति उपलब्ध छैन।",
       "businessDate": "कारोबार मिति परिवर्तन भएको छ। हालको सन्दर्भ प्राप्त गर्न पृष्ठ पुनः लोड गर्नुहोस्।",
       "accounting": "आवश्यक लेखा खाता म्यापिङहरू छैनन्। अधिकृत प्रशासकलाई भल्ट, क्यासियर नगद र प्रारम्भिक मौज्दात प्रतिखाताको म्यापिङ जाँच गर्न अनुरोध गर्नुहोस्।",
-      "accountingMapping": "{{mapping}} वित्तीय गतिविधिमा कुनै GL खाता म्याप गरिएको छैन, त्यसैले यो कारोबार पोस्ट गर्न सकिँदैन। केही पनि पोस्ट गरिएको छैन।"
+      "accountingMapping": "{{mapping}} वित्तीय गतिविधिमा कुनै GL खाता म्याप गरिएको छैन, त्यसैले यो कारोबार पोस्ट गर्न सकिँदैन। केही पनि पोस्ट गरिएको छैन।",
+      "signatureRequired": "यो बाँडफाँटमा दोस्रो व्यक्तिको हस्ताक्षर चाहिन्छ।",
+      "signatureInvalid": "हस्ताक्षर यो बाँडफाँटका लागि मान्य छैन वा म्याद सकियो। फेरि अनुरोध गर्नुहोस्।",
+      "signatureSelf": "अर्कै व्यक्तिले हस्ताक्षर गर्नुपर्छ।",
+      "signatureScope": "कार्यालय हस्ताक्षरकर्ताको पदानुक्रमबाहिर छ।",
+      "signatureReceiver": "प्राप्त गर्ने क्यासियरले मात्र यो आपूर्तिमा हस्ताक्षर गर्न सक्नुहुन्छ।",
+      "signatureSigner": "नगद बाँडफाँटमा हस्ताक्षर गर्न सक्ने सक्रिय प्रयोगकर्ता छान्नुहोस्।",
+      "signatureInitiator": "बाँडफाँट तयार गर्ने प्रयोगकर्ता सक्रिय छैन।",
+      "signatureClosed": "अनुरोध अब खुला छैन: निर्णय भयो, फिर्ता लिइयो वा म्याद सकियो।"
     },
     "labels": {
       "businessDate": "कारोबार मिति",
@@ -437,7 +501,11 @@
       "type": "प्रकार",
       "vaultBalance": "सेफ मौज्दात",
       "vouchersInflow": "भौचर आगमन",
-      "vouchersOutflow": "भौचर बहिर्गमन"
+      "vouchersOutflow": "भौचर बहिर्गमन",
+      "vault": "भल्ट",
+      "fundingSource": "कोषको स्रोत",
+      "openingBalances": "सुरुवाती मौज्दात (लेखा म्यापिङ)",
+      "availableToTransfer": "स्थानान्तरणका लागि उपलब्ध"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "प्रमुख क्यासियरलाई नगद उपलब्ध गराउने",
@@ -455,7 +523,12 @@
       "sourceAfter": "स्रोतको पछिल्लो मौज्दात",
       "sourceBefore": "स्रोतको अघिल्लो मौज्दात",
       "status": "स्थिति",
-      "title": "नगद विनियोजन रसिद"
+      "title": "नगद विनियोजन रसिद",
+      "roles": {
+        "CUSTODIAN": "संरक्षक",
+        "DELIVERER": "हस्तान्तरण गर्ने",
+        "RECEIVER": "प्राप्त गर्ने"
+      }
     },
     "status": {
       "loading": "नगद विनियोजनको कन्फिगरेसन लोड हुँदैछ...",
@@ -478,6 +551,126 @@
       "storage": "नगद बाँडफाँड पुनःप्राप्ति जानकारीमा पहुँच भएन। सत्र भण्डारण जाँच गरेर फेरि प्रयास गर्नुहोस्।",
       "scope": "यो बाँडफाँड अर्को सर्भर, टेनन्ट, प्रयोगकर्ता वा कार्यालयको हो। पुनःप्राप्त गर्न मूल लगइन क्षेत्रमा फर्कनुहोस्।",
       "changed": "पुनःप्राप्ति जानकारी वा लगइन क्षेत्र परिवर्तन भयो। हालको अनुरोध पुनःप्राप्त गर्न पृष्ठ पुनः लोड गर्नुहोस्।"
+    },
+    "progress": {
+      "label": "प्रगति",
+      "step1": "कारोबार",
+      "step2": "गणना",
+      "step3": "पुष्टि"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "क्यास / भल्ट खोल्ने",
+        "description": "दिनको सुरुवाती कोष। प्रति मिति र मुद्रा एक पटक।"
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "प्रमुख क्यासियर आपूर्ति",
+        "description": "भल्ट → प्रमुख क्यासियर।"
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "सञ्चालन क्यासियर आपूर्ति",
+        "description": "प्रमुख क्यासियर → सञ्चालन क्यासियर।"
+      },
+      "VAULT_RESTOCK": {
+        "title": "भल्ट पुनःपूर्ति",
+        "description": "बैंकबाट प्राप्त नगद।"
+      },
+      "doneToday": "आज {{currency}} मा पहिले नै दर्ता भयो",
+      "suppliedToday": "आज गरियो · {{amount}} {{currency}}",
+      "requiresOpenVault": "खुला भल्ट आवश्यक छ",
+      "requiresHeadCashier": "आपूर्ति गरिएको प्रमुख क्यासियर आवश्यक छ",
+      "noVaultPermission": "भल्ट अनुमति आवश्यक छ",
+      "previewOnly": "पूर्वावलोकन मात्र"
+    },
+    "vault": {
+      "open": "खुला",
+      "closed": "बन्द"
+    },
+    "count": {
+      "openingTitle": "सुरुवाती नगद गणना",
+      "openingHint": "प्रत्येक दरका कति थान भल्टमा जान्छन् दर्ता गर्नुहोस्।",
+      "supplyHint": "स्रोतबाट निस्कने थानहरू गन्नुहोस्। प्रत्येक दरले उप-जम्मा देखाउँछ।",
+      "billsHeading": "नोटहरू",
+      "coinsHeading": "सिक्काहरू",
+      "bills": "नोटहरू",
+      "coins": "सिक्काहरू",
+      "pieces": "थान",
+      "openingAmount": "सुरुवाती रकम",
+      "transferAmount": "स्थानान्तरण रकम",
+      "decrease": "{{value}} को एक थान घटाउनुहोस्",
+      "increase": "{{value}} को एक थान थप्नुहोस्",
+      "quantityOf": "{{value}} को संख्या"
+    },
+    "summary": {
+      "title": "सारांश",
+      "vaultBalance": "भल्ट मौज्दात",
+      "sourceBalance": "स्रोत मौज्दात",
+      "afterOpening": "खोलेपछि",
+      "afterTransfer": "स्थानान्तरणपछि",
+      "vaultLimit": "भल्ट सीमा {{amount}}",
+      "sourceUsage": "स्रोत मौज्दातको प्रयोग",
+      "custodians": "संरक्षकहरू",
+      "signatures": "हस्ताक्षरहरू",
+      "you": "तपाईं · {{role}}",
+      "roleCustodian": "संरक्षक",
+      "roleDeliverer": "हस्तान्तरण गर्छ",
+      "secondCustodian": "दोस्रो संरक्षक",
+      "receiver": "प्राप्त गर्ने क्यासियर",
+      "requiredOpening": "भल्ट खोल्न अनिवार्य",
+      "requiredSupply": "नगद हस्तान्तरण गर्न अनिवार्य",
+      "optional": "ऐच्छिक"
+    },
+    "checks": {
+      "noOpeningToday": "आज {{currency}} मा कुनै सुरुवात दर्ता छैन",
+      "openedToday": "आज {{currency}} मा सुरुवात पहिले नै दर्ता भयो",
+      "withinSource": "रकम स्रोत मौज्दातभन्दा बढी छैन",
+      "overSource": "रकम स्रोत मौज्दातभन्दा बढी छ",
+      "denominations": "{{currency}} दरहरू सेट गरिएका छन्",
+      "noDenominations": "{{currency}} दरहरू सेट गरिएका छैनन्",
+      "withinLimit": "भल्ट सीमाभित्र",
+      "overLimit": "भल्ट सीमा नाघ्छ",
+      "custodianMissing": "दोस्रो संरक्षक छैन",
+      "receiverMissing": "प्राप्तकर्ताको पुष्टि छैन",
+      "custodianSigned": "दोस्रो संरक्षकले हस्ताक्षर गर्नुभयो",
+      "receiverSigned": "प्राप्त गर्ने क्यासियरले हस्ताक्षर गर्नुभयो",
+      "signaturePending": "दोस्रो हस्ताक्षर पर्खँदै"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "सुरुवात प्रति मिति र मुद्रा एक पटक मात्र हुन्छ। पछि भल्टमा थपिने नगद <strong>{{restock}}</strong> मार्फत जान्छ, जसले जम्माको पूर्वावलोकन गर्न सक्छ तर अहिले रेकर्ड गर्न सक्दैन।",
+      "HEAD_CASHIER_ALLOCATION": "आपूर्तिले खुला भल्टबाट दराजमा नगद सार्छ। दिनको पहिलो आपूर्तिले दराज खोल्छ, त्यसपछिका आपूर्तिले नगद थप्छन्।",
+      "OPERATIONAL_TELLER_ALLOCATION": "सञ्चालन दराजहरू भल्टबाट होइन, प्रमुख क्यासियरबाट आपूर्ति हुन्छन्। प्रमुख क्यासियरसँग पर्याप्त छैन भने पहिले <strong>{{head}}</strong> प्रयोग गर्नुहोस्।"
+    },
+    "footer": {
+      "opening": "भल्ट खोल्ने रकम",
+      "transfer": "स्थानान्तरण"
+    },
+    "signature": {
+      "chooseCustodian": "दोस्रो संरक्षक छान्नुहोस्",
+      "ask": "हस्ताक्षर अनुरोध गर्नुहोस्",
+      "askAgain": "फेरि अनुरोध गर्नुहोस्",
+      "withdraw": "अनुरोध फिर्ता लिनुहोस्",
+      "withdrawFailed": "तपाईंले फिर्ता लिएको अनुरोध रद्द हुन सकेन, त्यसैले दोस्रो व्यक्तिले अझै हस्ताक्षर गर्न सक्छ।",
+      "retryWithdraw": "फेरि फिर्ता लिनुहोस्",
+      "ownSession": "उहाँले आफ्नै सत्रबाट हस्ताक्षर गर्नुहुन्छ।",
+      "waiting": "{{name}} को हस्ताक्षर पर्खँदै",
+      "approved": "हस्ताक्षर भयो",
+      "rejected": "{{name}} ले हस्ताक्षर गर्न अस्वीकार गर्नुभयो",
+      "expired": "अनुरोधको म्याद सकियो",
+      "cancelled": "अनुरोध फिर्ता लिइयो",
+      "changed": "अनुरोधपछि बाँडफाँट परिवर्तन भयो। फेरि हस्ताक्षर अनुरोध गर्नुहोस्।",
+      "noCustodians": "यो कार्यालयमा अर्को कुनै संरक्षकले हस्ताक्षर गर्न सक्दैन।",
+      "error": "हस्ताक्षर अनुरोध पठाउन सकिएन।",
+      "reviewLocked": "दोस्रो व्यक्तिले हस्ताक्षर गरेपछि समीक्षा गर्न सकिन्छ।"
+    },
+    "inbox": {
+      "title": "तपाईंको हस्ताक्षर पर्खिरहेका अनुरोधहरू",
+      "asks": "{{name}} ले तपाईंको हस्ताक्षर माग्नुभयो",
+      "approve": "हस्ताक्षर गर्नुहोस्",
+      "reject": "अस्वीकार गर्नुहोस्",
+      "expires": "{{time}} मा म्याद सकिन्छ",
+      "pieces": "{{count}} थान",
+      "to": "{{name}} लाई",
+      "error": "अनुरोधमा निर्णय गर्न सकिएन।"
     }
   },
   "denominationCatalog": {
@@ -742,7 +935,8 @@
       "evidenceReference": "प्रमाण सन्दर्भ",
       "evidenceSource": "प्रमाण स्रोत",
       "lastUpdatedOn": "पछिल्लो अद्यावधिक",
-      "occurredOn": "प्रमाण मिति"
+      "occurredOn": "प्रमाण मिति",
+      "notRecorded": "अभिलेखमा छैन"
     },
     "actions": {
       "account": "खाता विवरण",
@@ -825,7 +1019,9 @@
         "stalled": "{{days}} दिनभन्दा बढी अड्किएका",
         "unknownAging": "अवधि अज्ञात भएका {{count}} आवेदनलाई समयमै गनिँदैन।",
         "scoreDistribution": "अङ्क वितरण",
-        "slaCompliance": "SLA पालना"
+        "slaCompliance": "SLA पालना",
+        "attentionNote": "{{measured}} मध्ये {{within}} आवेदनमा पछिल्लो {{days}} दिनमा कारबाही भएको छ",
+        "attentionRule": "दस दिने ध्यान नियम"
       },
       "loading": "ऋण स्वीकृति ड्यासबोर्ड लोड हुँदैछ...",
       "scoringBreakdown": {
@@ -862,7 +1058,8 @@
       "blocking": "चरण पूरा हुनुअघि यी पूरा गर्नुपर्छ।",
       "noModel": "सर्भरले यस चरणका आवश्यकताहरू प्रकाशित गर्दैन।",
       "none": "यस चरणका लागि कुनै बाँकी अनिवार्य आवश्यकता जनाइएको छैन।",
-      "title": "बाँकी आवश्यकताहरू"
+      "title": "बाँकी आवश्यकताहरू",
+      "since": "{{date}} देखि"
     },
     "scoring": {
       "components": {
@@ -910,7 +1107,27 @@
       "filtersPending": "अनिवार्य जाँचहरू बाँकी",
       "statementMonths": "{{received}} महिनाको विवरण प्राप्त · {{required}} महिना आवश्यक",
       "paused": "आवेदन रोकिएको छ",
-      "capacityPause": "दायित्व आम्दानीको कम्तीमा ३०% छ।"
+      "capacityPause": "दायित्व आम्दानीको कम्तीमा ३०% छ।",
+      "blocks": "मूल्याङ्कन भएका खण्डहरू",
+      "columns": {
+        "component": "घटक",
+        "evidence": "नियम र प्रमाण",
+        "points": "अङ्क",
+        "status": "स्थिति"
+      },
+      "filters": "पूरा भएका अनिवार्य जाँचहरू",
+      "offerRecorded": "{{date}} मा ग्राहकलाई बचत वा लगानीको प्रस्ताव अभिलेख भयो। यसले खाता खोल्दैन।",
+      "provisional": "अस्थायी अङ्क",
+      "recordedValue": "अभिलेखित मान: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "१२ महिनामा सबैभन्दा खराब ढिलाइ: 1 = 40 · 2 = 30 · 3 = 10 · 3 भन्दा बढी = 0",
+        "IDENTITY": "INE दृश्य पहिचान, MRZ र RENAPO बाट प्रमाणित",
+        "INFORMATIVE": "जानकारीमूलक: अङ्क थप्दैन र चरण रोक्दैन",
+        "LEGAL_DOCUMENTATION": "स्थापनापत्र, अख्तियारी र RPC। कानुनी संस्थाका लागि मात्र",
+        "PAYMENT_CAPACITY": "भुक्तानी ÷ (आम्दानीको 30% − प्रतिबद्धता): 50% भन्दा कम = 40 · 50–69% = 30 · 70–89% = 15 · 89% भन्दा बढी = 0",
+        "SAT": "सकारात्मक राय = 5 · नकारात्मक = 0",
+        "SYNTAGE": "10 = 15 · 8 देखि 10 भन्दा कम = 10 · 7 देखि 8 भन्दा कम = 5 · 7 भन्दा कम = 0"
+      }
     },
     "staff": {
       "none": "कुनै ऋण अधिकृत तोकिएको छैन।",
@@ -930,11 +1147,24 @@
       "amlDecision": "AML/CFT निर्णय",
       "onboardingApproval": "दर्ता स्वीकृति",
       "committeeDecision": "समितिको निर्णय",
-      "auditTitle": "ऋण आवेदनको लेखापरीक्षण क्रम"
+      "auditTitle": "ऋण आवेदनको लेखापरीक्षण क्रम",
+      "emptyFilter": "यस फिल्टरसँग मिल्ने घटना छैन।",
+      "filters": {
+        "all": "सबै घटना",
+        "human": "मानवीय निर्णयहरू",
+        "label": "समयरेखा फिल्टर गर्नुहोस्",
+        "stage": "चरण {{number}}"
+      },
+      "historyTitle": "Twenty CRM र Mifos X समयरेखा",
+      "more": "पुराना घटना देखाउनुहोस्",
+      "recordedEvent": "अभिलेखित घटना"
     },
     "tracker": {
       "label": "स्वीकृति कार्यप्रवाह",
-      "viewing": "चयन गरिएको चरण"
+      "viewing": "चयन गरिएको चरण",
+      "days": "{{days}} दिन",
+      "position": "{{total}} मध्ये चरण {{number}} · {{stage}}",
+      "scoringDepartment": "प्रणाली र उत्पत्ति"
     },
     "unavailable": "उपलब्ध छैन",
     "unknownStage": "नचिनिएको चरण",
@@ -1009,6 +1239,158 @@
         "DISBURSEMENT": "Mifos X मा ऋण वितरण।",
         "RECOVERY": "Mifos X मा भुक्तानी र ऋण बन्द।"
       }
+    },
+    "alerts": {
+      "evaluation": "मूल्याङ्कन बाँकी",
+      "label": "ध्यान दिनुपर्ने कुराहरू",
+      "regulatory": "नियामक जानकारी छुटेको छ",
+      "regulatoryNote": "के छुटेको छ भनी यस आवेदनका नियामक नियमहरूमा हेर्नुहोस्।",
+      "secured": "हालसम्म पाएको अङ्कले, बाँकी खण्डले जति थपे पनि, नतिजा {{outcome}} हुनेछ।",
+      "staleNote": "Twenty CRM को तथ्याङ्क एक मिनेटभन्दा पुरानो छ र बदलिएको हुन सक्छ।"
+    },
+    "application": {
+      "idHash": "idHash (लुकाइएको)",
+      "previousLoan": "अघिल्लो ऋण",
+      "submittedOn": "आवेदन मिति",
+      "type": "आवेदनको प्रकार",
+      "types": {
+        "NEW": "नयाँ",
+        "RENEWAL": "नवीकरण",
+        "RESTRUCTURING": "पुनर्संरचना"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "अनुमति दिने",
+      "blockWaits": "यो खण्ड अद्यावधिक सोधपुछका आधारमा मूल्याङ्कन हुन्छ।",
+      "consultedOn": "पछिल्लो सोधपुछ",
+      "departmentAction": "उत्पत्ति विभागले नयाँ सोधपुछको अनुमति दिनुपर्छ।",
+      "missingAuthorization": "अनुमति छुटेको",
+      "missingConsultation": "सोधपुछ छुटेको",
+      "officerAction": "{{officer}} ले नयाँ सोधपुछको अनुमति दिनुपर्छ।",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "आवेदन मिति उपलब्ध छैन, त्यसैले सोधपुछ प्रमाणित गर्न सकिँदैन।",
+        "APPLICATION_TYPE_UNKNOWN": "आवेदनको प्रकार उपलब्ध छैन, त्यसैले यो नियम लागू हुन्छ कि हुँदैन थाहा छैन।",
+        "AUTHORIZATION_NOT_RECORDED": "सोधपुछको अनुमति अभिलेखमा छैन।",
+        "CONSULTED_BEFORE_APPLICATION": "पछिल्लो सोधपुछ यस आवेदनभन्दा अघिको हो।",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "पछिल्लो सोधपुछ अर्को आवेदनको हो।",
+        "NO_CONSULTATION": "यस आवेदनका लागि कुनै सोधपुछ अभिलेखमा छैन।"
+      },
+      "rule": "नवीकरण र पुनर्संरचनाका लागि आवेदनपछि गरिएको र अनुमति पाएको क्रेडिट ब्युरो सोधपुछ चाहिन्छ। त्यसबिना आवेदन प्रस्तावमा अघि बढ्दैन।",
+      "title": "अद्यावधिक क्रेडिट ब्युरो"
+    },
+    "fileIndex": {
+      "accessLog": "हेरिएको इतिहास",
+      "audited": "फाइल अनुक्रमणिका हेर्न सकिने अवस्थामा तपाईंको प्रयोगकर्ता, भूमिका र समय अभिलेख हुन्छ।",
+      "complete": "हालसम्म पूर्ण",
+      "counts": "{{required}} मध्ये {{indexed}} अनिवार्य कागजात अनुक्रमित",
+      "custodian": "संरक्षक",
+      "description": "यस आवेदनको प्रत्येक कागजातको प्रणाली, बाह्य ID र संरक्षक। यसमा कागजात वा व्यक्तिगत विवरण हुँदैन।",
+      "document": "कागजात",
+      "documents": {
+        "BUREAU_CONSULTATION": "क्रेडिट ब्युरो सोधपुछ",
+        "IDENTIFICATION": "आधिकारिक परिचयपत्र",
+        "NATIVE_LOAN": "Mifos X मा ऋण खाता",
+        "PAYMENT_CAPACITY_ANALYSIS": "भुक्तानी क्षमता विश्लेषण",
+        "PREVIOUS_LOAN": "नवीकरण वा पुनर्संरचना गरिने ऋण",
+        "PROOF_OF_ADDRESS": "ठेगानाको प्रमाण",
+        "SAT_OPINION": "SAT अनुपालन राय",
+        "SIGNED_CONTRACT": "हस्ताक्षरित सम्झौता",
+        "TAX_CERTIFICATE": "कर स्थिति प्रमाणपत्र",
+        "VERIFICATION_VISIT": "प्रमाणीकरण भ्रमण वा दूर प्रमाण"
+      },
+      "error": "फाइल अनुक्रमणिका खोल्न सकिएन। फेरि प्रयास गर्नुहोस्।",
+      "externalId": "बाह्य ID",
+      "forbidden": "तपाईंलाई फाइल अनुक्रमणिका खोल्ने अनुमति छैन।",
+      "hide": "फाइल अनुक्रमणिका बन्द गर्नुहोस्",
+      "loading": "फाइल अनुक्रमणिका खुल्दैछ...",
+      "missing": "हालसम्म छुटेका: {{count}}",
+      "open": "फाइल अनुक्रमणिका खोल्नुहोस्",
+      "repository": "भण्डार",
+      "statuses": {
+        "INDEXED": "अनुक्रमित",
+        "MISSING": "छुटेको",
+        "NOT_YET_REQUIRED": "अहिले आवश्यक छैन"
+      },
+      "system": "प्रणाली",
+      "title": "फाइल अनुक्रमणिका",
+      "unavailable": "यस सर्भरमा फाइल अनुक्रमणिका उपलब्ध छैन।",
+      "unknown": "स्रोत प्रणालीहरूले यस आवेदनको फाइल पठाउँदैनन्, त्यसैले प्रमाणित गर्न सकिँदैन।",
+      "unknownDocument": "अन्य कागजात"
+    },
+    "projection": {
+      "guaranteed": "सुनिश्चित: {{outcome}}",
+      "notFinal": "यो प्रक्षेपण हो, अन्तिम स्कोर होइन।",
+      "paused": "आवेदन रोकिएको छ, त्यसैले नतिजा प्रक्षेपण गरिँदैन।",
+      "pending": "यसमा निर्भर",
+      "points": "{{points}} अङ्क",
+      "provisional": "काल्पनिक: एउटा अनिवार्य जाँच अझै बाँकी छ, त्यसैले यी अङ्क आधिकारिक होइनन्।",
+      "scale": "सम्भावित स्कोर {{total}} मध्ये {{min}} देखि {{max}}",
+      "scenarios": "बाँकी खण्डका परिदृश्यहरू",
+      "title": "प्रक्षेपित नतिजा",
+      "unavailable": "सर्भरले यस आवेदनको प्रक्षेपण पठाउँदैन।"
+    },
+    "regulatory": {
+      "blocksProposal": "प्रस्ताव रोक्छ",
+      "blocksWon": "सफल स्थिति रोक्छ",
+      "c0441": {
+        "eventDate": "ऋण घटनाको मिति",
+        "rule": "{{date}} देखि कानुनी संस्थालाई दिइएको, नवीकरण वा पुनर्संरचना गरिएको व्यावसायिक ऋण। यसले अङ्क थप्दैन; पूर्ण तथ्याङ्कबिना आवेदन सफल स्थितिमा पुग्दैन।",
+        "title": "C-0441 तथ्याङ्क"
+      },
+      "incomplete": "अपूर्ण",
+      "microcredit": {
+        "rule": "लघु ऋणको फाइलमा भुक्तानी क्षमता विश्लेषण, क्रेडिट ब्युरो सोधपुछ र प्रमाणीकरण भ्रमण वा व्यवस्था 4 Bis को दूर प्रमाण चाहिन्छ।",
+        "title": "लघु ऋण फाइल"
+      },
+      "notYetApplicable": "अझै लागू हुँदैन",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "ऋणमा बढी भुक्तानी भएको छ र ग्राहकलाई रकम फिर्ता गर्न बाँकी छ।",
+        "BEFORE_EFFECTIVE_DATE": "ऋण घटना नियम लागू हुने मितिभन्दा अघिको हो।",
+        "CREDIT_CLASS": "यो व्यावसायिक ऋण होइन।",
+        "CREDIT_CLASS_UNKNOWN": "ऋणको वर्गीकरण उपलब्ध छैन।",
+        "CUSTOMER_PROFILE": "ग्राहक कानुनी संस्था होइन।",
+        "CUSTOMER_PROFILE_UNKNOWN": "ग्राहक प्रोफाइल उपलब्ध छैन।",
+        "DATA_INCOMPLETE": "ग्राहकको C-0441 तथ्याङ्क पूर्ण छैन।",
+        "DATA_STATUS_UNKNOWN": "C-0441 तथ्याङ्क पूर्ण छ कि छैन उपलब्ध छैन।",
+        "EVENT_DATE_UNKNOWN": "ऋण घटनाको मिति उपलब्ध छैन।",
+        "LEGAL_HOLD_UNKNOWN": "न्यूनतम अवधि सकियो, तर कानुनी रोक सक्रिय छ कि छैन उपलब्ध छैन।",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "यो लघु ऋण हो कि होइन उपलब्ध छैन।",
+        "NO_CREDIT_GRANTED": "ऋण प्रदान गरिएन।",
+        "NO_LOAN": "ऋण अझै Mifos X मा छैन।",
+        "OBLIGATIONS_OUTSTANDING": "ऋणका दायित्वहरू अझै चुक्ता हुन बाँकी छन्।",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "स्रोतले पठाएको मिति कानुनी न्यूनतमभन्दा अघिको छ, त्यसैले न्यूनतम प्रयोग हुन्छ।",
+        "TERMINATION_DATE_UNKNOWN": "दायित्व कहिले सकियो भनी Mifos X ले अभिलेख गर्दैन।",
+        "WRITTEN_OFF": "ऋण अपलेखन गरियो, तर यसले दायित्व अन्त्य गर्दैन।"
+      },
+      "retention": {
+        "active": "संरक्षणमा",
+        "extension": "अवधि थपको कारण",
+        "extensions": {
+          "AUDIT": "लेखापरीक्षण",
+          "LITIGATION": "मुद्दा",
+          "PROCEEDING": "कारबाही"
+        },
+        "legalHold": "सक्रिय कानुनी रोक",
+        "notStarted": "सुरु भएको छैन",
+        "periodEnded": "न्यूनतम अवधि सकियो",
+        "retainUntil": "राख्ने अन्तिम मिति",
+        "rule": "ऋणका दायित्व सकिएपछि फाइल {{years}} वर्ष राखिन्छ।",
+        "terminatedOn": "दायित्वको अन्त्य",
+        "title": "फाइल संरक्षण"
+      },
+      "title": "यस आवेदनका नियामक नियमहरू"
+    },
+    "stageRules": {
+      "attention": "कुनै पनि आवेदन 10 दिनभन्दा बढी ध्यानबिना रहनु हुँदैन।",
+      "commitments": "प्रतिबद्धता आम्दानीको 30% पुगेमा आवेदन रोकिन्छ र ग्राहकलाई बचत वा लगानी प्रस्ताव गरिन्छ।",
+      "complete": "सबै अनिवार्य जाँच पूरा भएपछि र 4 खण्डमा अङ्क भएपछि चरण पूरा हुन्छ।",
+      "title": "चरण 3 का नियमहरू"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "क्रेडिट ब्युरो जाँच गरियो",
+      "SCORE_EVALUATION": "स्कोर मूल्याङ्कन",
+      "PROPOSAL": "प्रस्ताव",
+      "CONFIRMATION": "पुष्टि"
     }
   },
   "acquisition": {
@@ -1025,7 +1407,8 @@
     "errors": {
       "forbidden": "तपाईंसँग यो प्राप्ति स्थिति हेर्ने अनुमति छैन।",
       "notFound": "यस खाताको प्राप्ति स्थिति फेला परेन।",
-      "generic": "प्राप्ति स्थिति लोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+      "generic": "प्राप्ति स्थिति लोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
+      "mismatch": "यो खाता चयन गरिएको ग्राहकको होइन।"
     },
     "stages": {
       "ONBOARDING": "व्यावसायिक दर्ता / अनबोर्डिङ",
@@ -1097,6 +1480,218 @@
       "CLOSED": "बन्द",
       "PRE_MATURE_CLOSURE": "समयअगावै बन्द",
       "MATURED": "परिपक्व"
+    },
+    "accessLog": {
+      "description": "Mifos X मा गरिएका पछिल्ला अवलोकनहरू, यो सहित। अन्य प्रणालीमा गरिएका अवलोकनहरू सूचीबद्ध छैनन्।",
+      "title": "फाइल अवलोकन इतिहास"
+    },
+    "actionRequired": "कारबाही आवश्यक",
+    "aging": {
+      "orange": "६–१० दिन",
+      "red": "१० दिनभन्दा बढी",
+      "rule": "कुनै पनि सम्भावित ग्राहक १० दिनभन्दा बढी बेवास्तामा रहनु हुँदैन।",
+      "title": "कारबाही नभएका दिन",
+      "yellow": "१–५ दिन"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "यस खातासँग Twenty CRM का धेरै अवसरहरू जोडिएका छन्। लिङ्क सच्याइएसम्म कुनै पनि देखाइँदैन।",
+        "title": "एकभन्दा बढी जोडिएका अवसर"
+      },
+      "blocked": {
+        "message": "खाता Mifos X मा अस्वीकृत, फिर्ता वा बन्द गरिएको थियो।"
+      },
+      "lost": {
+        "message": "Twenty CRM ले अवसरलाई गुमेको भनी चिन्ह लगायो, त्यसैले बाँकी चरणहरू रद्द भए।",
+        "title": "अवसर गुम्यो"
+      },
+      "notLinked": {
+        "message": "यस खातासँग Twenty CRM को कुनै अवसर जोडिएको छैन, त्यसैले Mifos X को जानकारी मात्र देखाइन्छ।",
+        "title": "जोडिएको अवसर छैन"
+      },
+      "operating": {
+        "message": "{{activated}} मा सक्रिय। पहिलो निक्षेप {{deposit}} मा।",
+        "title": "खाता सक्रिय र सञ्चालनमा"
+      },
+      "overdue": {
+        "message": "{{stage}} चरणमा {{days}} दिनदेखि कारबाही भएको छैन। सीमा १० दिन हो।",
+        "title": "समय नाघेको"
+      },
+      "pendingActivation": {
+        "message": "अवसर जितिएको छ, तर खाता Mifos X मा सक्रिय गरिएको छैन।",
+        "title": "सक्रियता बाँकी"
+      },
+      "stale": {
+        "message": "पछिल्लो समक्रमण एक मिनेटभन्दा पुरानो छ, त्यसैले CRM का चरणहरू देखाइँदैनन्। खाताको जानकारी Mifos X बाट आउँछ।",
+        "title": "Twenty CRM को जानकारी पुरानो भयो"
+      },
+      "unavailable": {
+        "message": "अहिले CRM का चरणहरू पुष्टि गर्न सकिँदैन। खाताको जानकारी Mifos X बाट आउँछ।",
+        "title": "Twenty CRM उपलब्ध छैन"
+      },
+      "unknownState": {
+        "message": "Twenty CRM ले यो ड्यासबोर्डले नचिन्ने अवस्था पठायो, त्यसैले CRM का चरणहरू पुष्टि भएका छैनन्।",
+        "title": "अज्ञात CRM अवस्था"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "अनुपालन समीक्षा",
+      "CONFIRMATION": "पुष्टि",
+      "DATA_CAPTURED": "तथ्याङ्क सङ्कलन भयो",
+      "HUMAN_REVIEW": "मानवीय समीक्षा",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "पहिचान तथा करसम्बन्धी कागजातहरू",
+      "LOST": "असफल",
+      "NEW": "नयाँ",
+      "PROPOSAL": "प्रस्ताव",
+      "UNDER_VERIFICATION": "प्रमाणीकरण हुँदै",
+      "VERIFIED": "प्रमाणित",
+      "WON": "सफल"
+    },
+    "daysWithoutAction": "कारबाही नभएका दिन: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "खाता र कारोबार",
+      "BANK_STATEMENTS": "बैंक विवरण",
+      "IDENTIFICATION": "आधिकारिक परिचयपत्र",
+      "INTERNAL_CONTROL_APPROVAL": "आन्तरिक नियन्त्रणको स्वीकृति",
+      "PROOF_OF_ADDRESS": "ठेगाना प्रमाण (बढीमा ३ महिना पुरानो)",
+      "SIGNED_CONTRACT": "हस्ताक्षरित खाता सम्झौता",
+      "TAX_CERTIFICATE": "कर स्थिति प्रमाणपत्र"
+    },
+    "duration": {
+      "days": "{{days}} दिन {{hours}} घण्टा",
+      "hours": "{{hours}} घण्टा {{minutes}} मिनेट",
+      "sameDay": "सोही दिन",
+      "short": "{{days}} दिन",
+      "wholeDays": "{{days}} दिन"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "खाता सक्रिय गरियो",
+      "APPROVAL": "दर्ता स्वीकृति",
+      "DOCUMENTS_RECEIVED": "कागजातहरू प्राप्त भए",
+      "DOCUMENT_VALIDATED": "कागजात प्रमाणित भयो",
+      "OFFER_ACCEPTED": "प्रस्ताव स्वीकार गरियो"
+    },
+    "fileIndex": {
+      "complete": "पूर्ण",
+      "custodian": "संरक्षक",
+      "description": "प्रत्येक कागजात कहाँ राखिएको छ र को जिम्मेवार छ। कागजातको सामग्री, CURP, RFC र पूर्ण idHash देखाइँदैन।",
+      "document": "कागजात",
+      "error": "फाइल अनुक्रमणिका लोड गर्न सकिएन। बन्द गरेर फेरि खोल्नुहोस्।",
+      "externalId": "बाह्य ID",
+      "hide": "फाइल अनुक्रमणिका लुकाउनुहोस्",
+      "indexedCount": "हालसम्म आवश्यक कागजात: {{required}}। अनुक्रमित: {{indexed}}।",
+      "loading": "फाइल अनुक्रमणिका लोड हुँदै",
+      "missingItems": "नपुगेका: {{count}}",
+      "noneRequired": "अहिलेसम्म कुनै कागजात आवश्यक छैन।",
+      "status": "स्थिति",
+      "statuses": {
+        "INDEXED": "अनुक्रमित",
+        "MISSING": "नपुगेको"
+      },
+      "system": "प्रणाली",
+      "systems": {
+        "CREDIT_BUREAU": "कर्जा सूचना केन्द्र",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "भण्डार",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "फाइल अनुक्रमणिका",
+      "unavailable": "फाइल सूची अहिले उपलब्ध छैन।",
+      "view": "फाइल अनुक्रमणिका हेर्नुहोस्"
+    },
+    "journeyStages": {
+      "ACTIVATION": "सक्रियता",
+      "APPROVAL": "स्वीकृति / आन्तरिक नियन्त्रण",
+      "COMPLIANCE": "फाइल",
+      "DEPOSIT": "पहिलो निक्षेप",
+      "ONBOARDING": "व्यावसायिक दर्ता",
+      "WITHDRAWAL": "निकासी"
+    },
+    "legacyNotice": "यो सर्भरले यस ड्यासबोर्डको संस्करण 1.3 समर्थन गर्दैन। यात्राले Mifos X ले रेकर्ड गरेको मात्र देखाउँछ र Twenty CRM सँग प्रमाणित गरिएको छैन।",
+    "legalForms": {
+      "ENTITY": "कानुनी संस्था",
+      "PERSON": "व्यक्ति"
+    },
+    "operations": {
+      "balance": "मौज्दात {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "खाता स्थानान्तरण",
+        "TELLER": "टेलर"
+      },
+      "deposits": "निक्षेप ({{count}})",
+      "empty": "कुनै निक्षेप वा निकासी दर्ता गरिएको छैन।",
+      "firstWithdrawal": "पहिलो निकासी",
+      "registrationToDeposit": "दर्तादेखि पहिलो निक्षेपसम्म",
+      "title": "Mifos X मा खाताका कारोबार",
+      "viewAll": "सबै कारोबार हेर्नुहोस्",
+      "withdrawals": "निकासी ({{count}})"
+    },
+    "overview": {
+      "applicationId": "आवेदन ID",
+      "availableBalance": "उपलब्ध मौज्दात",
+      "balance": "हालको मौज्दात",
+      "branch": "शाखा",
+      "executive": "व्यावसायिक कार्यकारी",
+      "idHash": "ग्राहकको idHash",
+      "legalForm": "कानुनी स्वरूप",
+      "originatingCredit": "रोकिएको ऋण आवेदन {{id}} बाट आएको",
+      "title": "आवेदन र खाता"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "अहिले आवश्यक छैन",
+      "OPTIONAL": "ऐच्छिक",
+      "PENDING_VALIDATION": "प्रमाणीकरण बाँकी",
+      "VALIDATED": "प्रमाणित"
+    },
+    "requirementsPanel": {
+      "entity": "कानुनी संस्था: पछिल्ला ३ महिनाका बैंक विवरण अनिवार्य छन्।",
+      "person": "व्यक्ति: बैंक विवरण ऐच्छिक छन्।",
+      "title": "फाइल प्रमाणित गर्ने आवश्यकताहरू",
+      "unknown": "ग्राहकको कानुनी स्वरूप रेकर्ड गरिएको छैन, त्यसैले बैंक विवरण आवश्यक छ कि छैन थाहा छैन।"
+    },
+    "retention": {
+      "notConfigured": "निक्षेप कागजातका लागि कुनै अवधि तोकिएको छैन। दस वर्षको अवधि ऋण फाइलहरूमा मात्र लागू हुन्छ।",
+      "period": "संरक्षण अवधि",
+      "privacy": "व्यक्तिगत विवरण",
+      "privacyText": "CURP, RFC र कागजातहरू फाइल राख्ने प्रणालीमै रहन्छन्। यो ड्यासबोर्डले ती विवरण र पूर्ण idHash देखाउँदैन।",
+      "title": "निक्षेप कागजातको संरक्षण",
+      "traceability": "फाइल अनुक्रमणिका र अनुगमनयोग्यता",
+      "traceabilityText": "सूचीले प्रत्येक कागजातको प्रणाली, बाह्य ID र संरक्षक रेकर्ड गर्छ। Mifos X मा खोलिएको प्रत्येक पटक पहुँच रेकर्ड हुन्छ।",
+      "years": "{{years}} वर्ष"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM र Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "खाता {{account}} Mifos X मा सक्रिय",
+      "actionReason": "कारबाही आवश्यक हुनुको कारण",
+      "duration": "अवधि",
+      "lastAction": "अन्तिम कारबाही",
+      "pending": "बाँकी आवश्यकताहरू",
+      "started": "सुरु गरिएको",
+      "title": "चरण अनुसार यात्रा"
+    },
+    "sync": {
+      "crmReadAt": "Twenty CRM को पछिल्लो समक्रमण",
+      "mifosReadAt": "Mifos X को पछिल्लो पठन",
+      "refreshFailed": "ड्यासबोर्ड अद्यावधिक गर्न सकिएन। यो जानकारी {{time}} मा पढिएको थियो।",
+      "statuses": {
+        "AMBIGUOUS": "अस्पष्ट लिङ्क",
+        "AVAILABLE": "अद्यावधिक",
+        "NOT_LINKED": "नजोडिएको",
+        "STALE": "पुरानो",
+        "UNAVAILABLE": "उपलब्ध छैन"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "मिति उपलब्ध छैन",
+      "empty": "कुनै घटना अभिलेख छैन।",
+      "humanDecision": "मानवीय निर्णय",
+      "onlyMifos": "Twenty CRM का घटनाहरू अहिले देखाइँदैनन्।",
+      "title": "समयरेखा"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1169,9 +1764,14 @@
     "error.msg.workingCapitalLoanBreachAction.no.breach.reset.to.undo": "पूर्ववत गर्न सकिने कुनै सक्रिय रिसेट छैन।",
     "error.msg.workingCapitalLoanBreachAction.no.breach.schedule": "ऋणमा उल्लंघन तालिका छैन।",
     "error.msg.workingCapitalLoanBreachAction.reset.already.exists.in.current.period": "यो उल्लंघन अवधि पहिले नै रिसेट गरिएको छ। फेरि रिसेट गर्नु अघि अवस्थित रिसेट पूर्ववत गर्नुहोस्।",
+    "validation.lienNeedsOverdraftLimit": "धितो अधिकार अनुमति हुँदा शून्यभन्दा बढी ओभरड्राफ्ट सीमा प्रविष्ट गर्नुहोस्",
+    "validation.msg.savingsaccount.insufficient.balance": "रकम उपलब्ध मौज्दातभन्दा बढी छ।",
+    "validation.msg.savingsaccount.lien.is.not.allowed.in.product.level": "यो बचत खाताले धितो अधिकार अनुमति दिँदैन।",
+    "validation.msg.savingsaccount.lien.limit.exceeded": "रकम यस खाताको अधिकतम धितो अधिकार सीमाभन्दा बढी छ।",
     "validation.msg.wc.loan.charge.adjustment.invalid.date": "शुल्क समायोजनको मिति शुल्कको भुक्तानी मितिभन्दा अगाडिको हुन सक्दैन।",
     "validation.msg.wc.loan.charge.adjustment.relation.not.found": "शुल्क समायोजन कुनै पनि शुल्कसँग जोडिएको छैन, त्यसैले यसलाई समायोजन गर्न सकिँदैन।",
     "validation.msg.wc.loan.transaction.adjust.not.supported": "यस प्रकारको कारोबार कार्यशील पुँजी कर्जामा समायोजन गर्न सकिँदैन।",
+    "validation.overdraftLimitAboveLienLimit": "ओभरड्राफ्ट सीमा अधिकतम धितो अधिकार सीमाभन्दा बढी हुन सक्दैन",
     "wc.loan.charge.adjustment.invalid.status": "ऋणको हालको स्थितिमा शुल्क समायोजन अनुमति छैन।",
     "wc.loan.charge.adjustment.inactive.charge": "निष्क्रिय शुल्कमा शुल्क समायोजन अनुमति छैन।",
     "wc.loan.charge.adjustment.invalid.amount": "रकम समायोजनका लागि उपलब्ध शुल्क रकमभन्दा बढी हुन सक्दैन।",
@@ -1626,7 +2226,10 @@
     "validation.emailInvalid": "इमेल मान्य छैन",
     "validation.requiredField": "{{label}} एक आवश्यक फिल्ड हो।",
     "validation.mustBeAtLeast": "{{field}} कम्तिमा {{min}} हुनुपर्छ",
+    "validation.mustBeAtMost": "{{field}} बढीमा {{max}} हुनुपर्छ",
+    "validation.mustBeBetween": "{{field}} {{min}} र {{max}} बीच हुनुपर्छ",
     "validation.mustBePositive": "{{field}} धनात्मक संख्या हुनुपर्छ।",
+    "validation.duplicateLoanRate": "यो नामको ऋण दर पहिले नै अवस्थित छ",
     "breach": {
       "alreadyDisabled": "यो ऋणको उल्लंघन मूल्यांकन पहिले नै असक्षम छ।",
       "noActiveDisableToEnable": "यो ऋणको लागि सक्षम गर्न मिल्ने कुनै सक्रिय असक्षमता छैन।",
@@ -1662,6 +2265,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "रकम यो शुल्कमा अझै फिर्ता गर्न मिल्ने रकमभन्दा बढी छ।",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -1680,7 +2284,7 @@
     "validation.mustBeGreaterThan": "{{field}} {{other}} भन्दा ठूलो हुनुपर्छ",
     "validation.mustBeGreaterThanZero": "{{field}} शून्य भन्दा ठूलो हुनुपर्छ",
     "validation.sharesMinDefaultMaxOrder": "न्यूनतम पूर्वनिर्धारित भन्दा सानो वा बराबर हुनुपर्छ, र पूर्वनिर्धारित अधिकतम भन्दा सानो वा बराबर हुनुपर्छ",
-    "validation.msg.savingsproduct.insufficient.balance": "अपर्याप्त मौज्दात। तपाईंको खाताको मौज्दात {{balance}} छ।",
+    "validation.msg.savingsproduct.insufficient.balance": "अपर्याप्त मौज्दात। तपाईं बढीमा {{balance}} स्थानान्तरण गर्न सक्नुहुन्छ।",
     "validation.invalidTime": "मान्य समय प्रविष्ट गर्नुहोस्।",
     "officeSchedules": {
       "loadFailed": "शाखाको कार्य समय प्राप्त गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
@@ -2104,6 +2708,7 @@
       "Clone": "क्लोन गर्नुहोस्",
       "Finalize": "अन्तिम रूप दिनुहोस्",
       "New Operation": "नयाँ कारोबार",
+      "Refund Charge": "शुल्क फिर्ता गर्नुहोस्",
       "Select Check": "चेक चयन गर्नुहोस्",
       "Accept Transfer": "स्थानान्तरण स्वीकार गर्नुहोस्",
       "Actions": "कार्यहरू",
@@ -2187,6 +2792,8 @@
       "Create Employee": "कर्मचारी सिर्जना गर्नुहोस्",
       "Create Fixed Deposit Product": "फिक्स्ड डिपोजिट उत्पादन सिर्जना गर्नुहोस्",
       "Create Floating Rate": "फ्लोटिंग दर सिर्जना गर्नुहोस्",
+      "Create Loan Rate": "ऋण दर सिर्जना गर्नुहोस्",
+      "Use the new total": "नयाँ योग प्रयोग गर्नुहोस्",
       "Create Fund": "कोष सिर्जना गर्नुहोस्",
       "Create GL Account": "GL खाता सिर्जना गर्नुहोस्",
       "Create Group": "समूह सिर्जना गर्नुहोस्",
@@ -2236,10 +2843,14 @@
       "Download PDF": "PDF डाउनलोड गर्नुहोस्",
       "Download CSV": "CSV डाउनलोड गर्नुहोस्",
       "Draw": "कोर्नुहोस्",
+      "Duplicate": "प्रतिलिपि बनाउनुहोस्",
+      "Move Down": "तल सार्नुहोस्",
+      "Move Up": "माथि सार्नुहोस्",
       "Edit": "सम्पादन गर्नुहोस्",
       "Edit Code": "कोड सम्पादन गर्नुहोस्",
       "Edit Criteria Definition": "मापदण्ड परिभाषा सम्पादन गर्नुहोस्",
       "Edit Job Custom Parameters": "कार्य अनुकूलन प्यारामिटरहरू सम्पादन गर्नुहोस्",
+      "Edit Payment": "भुक्तानी सम्पादन गर्नुहोस्",
       "Edit Schedule": "तालिका सम्पादन गर्नुहोस्",
       "Edit Survey": "सर्वेक्षण सम्पादन गर्नुहोस्",
       "Enable": "सक्षम गर्नुहोस्",
@@ -2346,6 +2957,7 @@
       "Search Instructions": "खोज निर्देशनहरू",
       "Select All": "सबै छान्नु",
       "Sell Loan": "ऋण बेच्नुहोस्",
+      "Sell to Intermediary": "मध्यस्थलाई बेच्नुहोस्",
       "Settle Cash": "नगद मिलाउनुहोस्",
       "Setup Accounting": "लेखा सेटअप गर्नुहोस्",
       "Setup Funds and Reports": "कोष र रिपोर्टहरू सेटअप गर्नुहोस्",
@@ -2377,6 +2989,8 @@
       "Undo Rejection": "अस्वीकार अनडू गर्नुहोस्",
       "Undo Reset": "रिसेट पूर्ववत गर्नुहोस्",
       "Undo Transfer": "स्थानान्तरण अनडू गर्नुहोस्",
+      "Undo Withdrawal": "फिर्ता अनडू गर्नुहोस्",
+      "Undo from Client Charge": "ग्राहक शुल्कबाट रद्द गर्नुहोस्",
       "Unpin": "अनपिन गर्नुहोस्",
       "Update Default Savings": "पूर्वनिर्धारित बचत अद्यावधिक गर्नुहोस्",
       "Upload": "अपलोड गर्नुहोस्",
@@ -2395,6 +3009,7 @@
       "View Inactive Charges": "निष्क्रिय शुल्कहरू हेर्नुहोस्",
       "View Incentives": "प्रोत्साहन हेर्नुहोस्",
       "View Journal Entries": "जर्नल प्रविष्टिहरू हेर्नुहोस्",
+      "View My Requests": "मेरा अनुरोधहरू हेर्नुहोस्",
       "View Receipt": "रसिद हेर्नुहोस्",
       "View Standing Instructions": "स्थायी निर्देशनहरू हेर्नुहोस्",
       "View Transactions": "लेनदेन हेर्नुहोस्",
@@ -2454,7 +3069,12 @@
       "Create Fee Refund": "शुल्क फिर्ता सिर्जना गर्नुहोस्",
       "Stay on this page": "यही पृष्ठमा रहनुहोस्",
       "Leave and discard changes": "छोड्नुहोस् र परिवर्तनहरू खारेज गर्नुहोस्",
-      "Clear filters": "फिल्टरहरू हटाउनुहोस्"
+      "Clear filters": "फिल्टरहरू हटाउनुहोस्",
+      "Clear selection": "चयन हटाउनुहोस्",
+      "View Error Log": "त्रुटि लग हेर्नुहोस्",
+      "Open": "खोल्नुहोस्",
+      "Bounce": "बाउन्स भएको चिन्ह लगाउनुहोस्",
+      "Add Check": "चेक थप्नुहोस्"
     },
     "catalogs": {
       "% Amount": "रकम",
@@ -2487,6 +3107,7 @@
       "Buy Down Fee": "खरिद शुल्क",
       "Buy Down Fee Adjustment": "खरिद शुल्क समायोजन",
       "CENTER": "केन्द्र",
+      "Charge Refund": "शुल्क फिर्ता",
       "CLIENT": "ग्राहक",
       "Capitalized Income": "पुँजीगत आय",
       "Capitalized Income Adjustment": "पूंजीकृत आय समायोजन",
@@ -2512,6 +3133,9 @@
       "Days": "दिनहरू",
       "Declining Balance": "घट्दो ब्यालेन्स",
       "Default": "पूर्वनिर्धारित",
+      "Deferred Charge": "स्थगित शुल्क",
+      "Deferred Charge Amortization": "स्थगित शुल्कको परिशोधन",
+      "Deferred Charge Amortization Adjustment": "स्थगित शुल्क परिशोधनको समायोजन",
       "Deposit": "जम्मा",
       "Disbursement": "वितरण",
       "Disbursement Date": "वितरण मिति",
@@ -2527,6 +3151,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "बक्यौता जरिवाना, व्याज, मुद्दल, शुल्क, अग्रिम जरिवाना, व्याज, मूल, शुल्क",
       "Due principal": "देय प्रिन्सिपल",
       "Early Repayment Strategy": "प्रारम्भिक भुक्तानी रणनीति",
+      "Effective rate": "प्रभावकारी दर",
       "Equal Amortization of Outstanding amount": "बकाया रकमको समान परिशोधन",
       "Equal installments": "बराबर किस्ता",
       "Equal principal payments": "समान मूल भुक्तानी",
@@ -2540,13 +3165,18 @@
       "Fees": "शुल्क",
       "Fixed Amount": "निश्चित रकम",
       "Flat": "फ्ल्याट",
+      "FLAT": "निश्चित रकम",
       "Friday": "शुक्रबार",
       "Full Leap Year": "पूर्ण छलांग वर्ष",
+      "Last day of month": "महिनाको अन्तिम दिन",
+      "First day of next month": "अर्को महिनाको पहिलो दिन",
+      "Full loan term": "पूरा ऋण अवधि",
       "Fund": "कोष",
       "GROUP": "समूह",
       "Goodwill credit": "सद्भावना क्रेडिट",
       "Group": "समूह",
       "HeavensFamily Unique": "स्वर्ग परिवार अद्वितीय",
+      "Hold": "रोक्का",
       "Horizontal": "तेर्सो",
       "Id": "आईडी",
       "In Arrears": "बकाया",
@@ -2587,6 +3217,7 @@
       "Monthly": "मासिक",
       "Monthly Fee": "मासिक शुल्क",
       "Months": "महिनाहरू",
+      "Number of days": "दिनको संख्या",
       "Semi Monthly": "अर्ध-मासिक",
       "New": "नयाँ",
       "Next installment": "अर्को किस्ता",
@@ -2612,6 +3243,7 @@
       "Per month": "प्रति महिना",
       "Per year": "प्रति वर्ष",
       "Percentage": "प्रतिशत",
+      "PERCENTAGE": "प्रतिशत",
       "Portfolio": "पोर्टफोलियो",
       "Principal": "प्रिन्सिपल",
       "Principal only": "साँवा मात्र",
@@ -2627,6 +3259,7 @@
       "Refund for active loan": "सक्रिय ऋणको लागि फिर्ता",
       "Regular": "नियमित",
       "Release": "रिलीज",
+      "Reject Transfer": "स्थानान्तरण अस्वीकार गर्नुहोस्",
       "Release Amount": "रिलिज रकम",
       "Repayment": "भुक्तानी",
       "Repayment (at time of disbursement)": "भुक्तानी (वितरणको समयमा)",
@@ -2759,7 +3392,11 @@
       "Dates and holidays": "मिति र बिदाहरू",
       "Events and integrations": "घटनाहरू र एकीकरणहरू",
       "Locked after setup": "सेटअपपछि लक गरिएको",
-      "Security": "सुरक्षा"
+      "Security": "सुरक्षा",
+      "Suspended": "निलम्बित",
+      "Failed": "असफल",
+      "Never run": "कहिल्यै चलेको छैन",
+      "Succeeded": "सफल"
     },
     "commons": {
       "50 characters long": "५० वर्ण लामो",
@@ -2837,7 +3474,9 @@
     "heading": {
       "Address & Location": "ठेगाना र स्थान",
       "Cash Payment": "नगद भुक्तानी",
+      "Charge Amortization": "शुल्क परिशोधन",
       "Confirmation": "पुष्टि",
+      "Guarantees": "जमानतहरू",
       "Pricing": "मूल्य निर्धारण",
       "Receipt": "रसिद",
       "Unable to Load Receipt": "रसिद लोड गर्न सकिएन",
@@ -3038,6 +3677,7 @@
       "Fixed Deposit Products": "फिक्स्ड डिपोजिट उत्पादनहरू",
       "Fixed Deposit Transactions": "फिक्स्ड डिपोजिट लेनदेन",
       "Floating Rates": "फ्लोटिंग दरहरू",
+      "Loan Rates": "ऋण दरहरू",
       "For Pre-mature closure": "पूर्व परिपक्व बन्दको लागि",
       "Frequent Activities": "बारम्बार गतिविधिहरू",
       "Frequent Postings": "बारम्बार पोस्टिंगहरू",
@@ -3505,10 +4145,31 @@
       "Connection": "जडान",
       "Versions": "संस्करणहरू",
       "Session": "सत्र",
-      "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू"
+      "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू",
+      "Why the last run failed": "अन्तिम रन किन असफल भयो",
+      "Approved Amount History": "स्वीकृत रकमको इतिहास",
+      "Post-Dated Checks": "पोस्ट-डेटेड चेकहरू",
+      "Edit Post-Dated Check": "पोस्ट-डेटेड चेक सम्पादन गर्नुहोस्",
+      "Bounce Post-Dated Check": "पोस्ट-डेटेड चेकलाई बाउन्स भएको चिन्ह लगाउनुहोस्",
+      "Balance on Date": "मितिको मौज्दात"
     },
     "inputs": {
+      "Already Refunded": "पहिले नै फिर्ता गरिएको",
+      "Amortization Calculation Type": "परिशोधन गणनाको प्रकार",
+      "Amortization Days": "परिशोधन दिनहरू",
+      "Amortization Income Type": "परिशोधन आम्दानीको प्रकार",
+      "Amortization Period Type": "परिशोधन अवधिको प्रकार",
+      "Enable charge amortization": "शुल्क परिशोधन सक्षम गर्नुहोस्",
+      "Guaranteed Amount": "जमानत रकम",
+      "Hold as Lien": "धितो अधिकारको रूपमा होल्ड गर्नुहोस्",
+      "Lien": "धितो अधिकार",
+      "Loan Amount": "ऋण रकम",
+      "Maximum Lien Limit": "अधिकतम धितो अधिकार सीमा",
+      "Released Amount": "फुकुवा गरिएको रकम",
+      "Refund Date": "फिर्ता मिति",
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
+      "Transferred Amount": "स्थानान्तरित रकम",
+      "Symbol": "चिन्ह",
       "Usage": "प्रयोग",
       "Header": "हेडर",
       "Detail": "विवरण",
@@ -3557,6 +4218,7 @@
       "Allow full term for tranche": "किस्ताका लागि पूर्ण अवधि अनुमति दिनुहोस्",
       "Allow interest calculation period override": "ब्याज गणना अवधि परिवर्तन अनुमति दिनुहोस्",
       "Allow interest method override": "ब्याज विधि परिवर्तन अनुमति दिनुहोस्",
+      "Allow Lien": "धितो अधिकार अनुमति दिनुहोस्",
       "Allow moratorium override": "मोहलत अवधि परिवर्तन अनुमति दिनुहोस्",
       "Allow multiple disbursements": "बहु वितरण अनुमति दिनुहोस्",
       "Allow repaid every override": "भुक्तानी आवृत्ति परिवर्तन अनुमति दिनुहोस्",
@@ -3872,6 +4534,7 @@
       "Content Type": "सामग्री प्रकार",
       "Core Report": "कोर रिपोर्ट",
       "Count": "गणना गर्नुहोस्",
+      "Count starts again every": "गणना फेरि सुरु हुने अवधि",
       "Country": "देश",
       "Country Code": "देश कोड",
       "Country District": "देश जिल्ला",
@@ -4137,6 +4800,7 @@
       "First repayment on": "पहिलो भुक्तानी चालू",
       "First repayment day of month": "महिनाको पहिलो भुक्तानी दिन",
       "Second repayment day of month": "महिनाको दोस्रो भुक्तानी दिन",
+      "Due date in shorter months": "छोटा महिनामा भुक्तानी मिति",
       "Fixed Account": "स्थिर खाता",
       "Fixed Deposit": "फिक्स्ड डिपोजिट",
       "Fixed Deposit Amount": "फिक्स्ड डिपोजिट रकम",
@@ -4685,6 +5349,7 @@
       "Payment due at": "मा भुक्तान बाँकी छ",
       "Payments Left": "बाँकी भुक्तानी",
       "Payments due on non working days": "गैर-कार्य दिवसहरूमा भुक्तानीहरू",
+      "Pay from savings": "बचतबाट तिर्नुहोस्",
       "Payout Amount": "भुक्तानी रकम",
       "Payout Country": "भुक्तानी देश",
       "Payout Token": "भुक्तानी टोकन",
@@ -5340,6 +6005,7 @@
       "Monthly Expenditure Amount": "मासिक खर्च रकम",
       "Where do the funds to open the account come from?": "खाता खोल्नका लागि रकम कहाँबाट आउँछ?",
       "Allocation of resources for operations": "सञ्चालनका लागि स्रोतहरूको विनियोजन",
+      "Allow free withdrawals": "निःशुल्क निकासी अनुमति दिनुहोस्",
       "Number of Shares": "शेयर संख्या",
       "% of Shares": "शेयरको %",
       "Use: Single family residential building": "प्रयोग: एकल परिवार आवासीय भवन",
@@ -5487,6 +6153,7 @@
       "Company Where You Work": "तपाईं काम गर्ने कम्पनी",
       "Company Address": "कम्पनीको ठेगाना",
       "Number Of Economic Dependents": "आश्रित व्यक्तिको संख्या",
+      "Number of free withdrawals": "निःशुल्क निकासीको संख्या",
       "Business Name": "व्यवसायको नाम",
       "Is Pep": "PEP हो",
       "Pep Details": "PEP विवरण",
@@ -5588,6 +6255,7 @@
       "Annual Fee": "वार्षिक शुल्क",
       "Annual Fees": "वार्षिक शुल्कहरू",
       "Charge Date": "शुल्क मिति",
+      "Charge only for one payment type": "एउटा भुक्तानी प्रकारको लागि मात्र शुल्क लिनुहोस्",
       "Confirm Reject": "अस्वीकृति पुष्टि गर्नुहोस्",
       "Deposit": "निक्षेप",
       "Deposit Term In multiple of": "निक्षेप अवधि गुणकमा",
@@ -5649,7 +6317,23 @@
       "Total Interest Refund": "कुल ब्याज फिर्ता",
       "Total Fee Refund": "कुल शुल्क फिर्ता",
       "Search reports": "नाम, विवरण वा प्यारामिटरबाट खोज्नुहोस्",
-      "Search configurations": "नाम, विवरण वा मानद्वारा खोज्नुहोस्"
+      "Search configurations": "नाम, विवरण वा मानद्वारा खोज्नुहोस्",
+      "Search jobs by name or short name": "नाम वा छोटो नामद्वारा कार्यहरू खोज्नुहोस्",
+      "Select all": "सबै चयन गर्नुहोस्",
+      "Applied Amount": "माग गरिएको रकम",
+      "Disbursed Amount": "वितरित रकम",
+      "Expected Tranches": "योजना गरिएका किस्ताहरू",
+      "Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम",
+      "New Approved Amount": "नयाँ स्वीकृत रकम",
+      "New Available Disbursement Amount": "वितरणका लागि उपलब्ध नयाँ रकम",
+      "Date of Change": "परिवर्तन मिति",
+      "Old Approved Amount": "अघिल्लो स्वीकृत रकम",
+      "Bank Name": "बैंकको नाम",
+      "Bounced": "बाउन्स भएको",
+      "Add Post-Dated Checks": "पोस्ट-डेटेड चेकहरू थप्नुहोस्",
+      "Replacement Check Number": "सट्टाको चेक नम्बर",
+      "Paid in Advance": "अग्रिम भुक्तानी गरिएको",
+      "Refund Method": "फिर्ता गर्ने तरिका"
     },
     "links": {
       "Community": "समुदाय",
@@ -5767,6 +6451,7 @@
       "Select Item": "वस्तु चुन्नुहोस्",
       "Self Service": "स्व सेवा",
       "Sell Loan": "ऋण बेच्नुहोस्",
+      "Sell to Intermediary": "मध्यस्थलाई बेच्नुहोस्",
       "Settings": "सेटिङहरू",
       "Sign Out": "साइन आउट गर्नुहोस्",
       "System": "प्रणाली",
@@ -5808,7 +6493,10 @@
       "Manage Dashboards": "ड्यासबोर्डहरू प्रबन्ध गर्नुहोस्",
       "Link to payment system": "भुक्तानी प्रणालीमा लिंक गर्नुहोस्",
       "Interbank Transfer": "अन्तर-बैंक स्थानान्तरण",
-      "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड"
+      "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड",
+      "Modify Approved Amount": "स्वीकृत रकम परिवर्तन गर्नुहोस्",
+      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्",
+      "Refund Advance Payment": "अग्रिम भुक्तानी फिर्ता गर्नुहोस्"
     },
     "placeholders": {
       "Add new server": "नयाँ सर्भर थप्नुहोस्",
@@ -5919,11 +6607,22 @@
       "You have unsaved changes on this page": "यो पृष्ठमा सुरक्षित नगरिएका परिवर्तनहरू छन्। अहिले छोड्नुभयो भने, तपाईंले प्रविष्ट गरेको जानकारी हराउनेछ।"
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "नगदमा आधारित लेखाङ्कनमा शुल्क परिशोधन समर्थित छैन",
+      "Guarantees could not be loaded": "जमानतहरू लोड गर्न सकिएन।",
+      "Loans this client guarantees with savings": "यो ग्राहकले आफ्नो बचतबाट जमानत दिएका ऋणहरू।",
+      "In use": "प्रयोगमा",
       "Manage offices description": "तपाईंको संस्थाका कार्यालयहरू र तिनीहरूको पदानुक्रम।",
+      "No savings were put on hold for a loan": "यस खाताको बचत कुनै ऋणका लागि रोक्का गरिएको छैन।",
+      "On hold funds could not be loaded": "रोक्का रकम लोड गर्न सकिएन।",
+      "Savings on hold as a guarantee for loans": "ऋणको जमानतका रूपमा रोक्का र फुकुवा गरिएका बचतहरू।",
+      "Nothing can be refunded on this charge": "यो शुल्कमा फिर्ता गर्न मिल्ने रकम छैन।",
+      "Not used": "प्रयोग नभएको",
+      "Removed": "हटाइयो",
       "Showing offices of total": "{{total}} मध्ये {{shown}} कार्यालयहरू देखाइँदै",
       "No offices match the search": "खोजसँग मेल खाने कुनै कार्यालय छैन।",
       "Manage employees description": "तपाईंको संस्थाका कर्मचारीहरू, उनीहरूले काम गर्ने कार्यालय अनुसार समूहबद्ध।",
       "Showing employees of total": "{{total}} मध्ये {{shown}} कर्मचारीहरू देखाइँदै",
+      "Showing share products of total": "{{total}} मध्ये {{shown}} शेयर उत्पादनहरू देखाइँदै",
       "No employees match the search": "खोजसँग मेल खाने कुनै कर्मचारी छैन।",
       "Selected offices of total": "{{total}} मध्ये {{selected}} कार्यालयहरू चयन गरिएका",
       "Selecting an office also selects its sub-offices": "कार्यालय चयन गर्दा यसका उप-कार्यालयहरू पनि चयन हुन्छन्।",
@@ -5946,6 +6645,7 @@
       "Sub-account codes outside parent range": "उप-खाता कोडहरू {{codes}} मूल खाताको {{parentCode}} दायराभन्दा बाहिर छन्। एकरूप कोडले प्रतिवेदन पढ्न सजिलो बनाउँछ।",
       "No accounts match the filters": "हालको खोज र फिल्टरसँग कुनै खाता मेल खाँदैन।",
       "No valid saved coordinates": "सुरक्षित गरिएका निर्देशाङ्कहरू नभएका वा अमान्य भएकाले नक्सा उपलब्ध छैन।",
+      "The refund is credited to the loan": "फिर्ता रकम ऋणमा जम्मा गरिन्छ। ग्राहकलाई पैसा भुक्तानी गरिँदैन।",
       "The transaction receipt could not be loaded. This may be due to:": "कारोबार रसिद लोड गर्न सकिएन। यो निम्न कारणहरूले गर्दा हुन सक्छ:",
       "Missing or incomplete report configuration": "प्रतिवेदन कन्फिगरेसन छुटेको वा अपूर्ण छ",
       "Report generation service unavailable": "प्रतिवेदन उत्पादन सेवा उपलब्ध छैन",
@@ -5969,6 +6669,8 @@
       "Returned check search returned an unexpected response": "फिर्ता भएका चेकको खोजीले अप्रत्याशित प्रतिक्रिया फर्कायो।",
       "Returned check settled successfully": "फिर्ता भएको चेक सफलतापूर्वक भुक्तानी गरियो।",
       "Settle a returned check with a cash payment": "फिर्ता भएको चेक नगद भुक्तानीबाट मिलान गर्नुहोस्।",
+      "This client does not guarantee any loan": "यो ग्राहकले आफ्नो बचतबाट कुनै ऋणको जमानत दिएको छैन।",
+      "Used by": "प्रयोग गर्ने",
       "You do not have permission to settle returned checks": "तपाईंसँग फिर्ता भएका चेकहरू भुक्तानी गर्ने अनुमति छैन।",
       "You do not have permission to view returned check payments": "तपाईंसँग फिर्ता भएका चेकका भुक्तानीहरू हेर्ने अनुमति छैन।",
       "Select a client from the list": "सूचीबाट ग्राहक चयन गर्नुहोस्",
@@ -6159,6 +6861,7 @@
       "Create Fixed Deposit Account": "फिक्स्ड डिपोजिट खाता सिर्जना गर्नुहोस्",
       "Create Fixed Deposit Product": "फिक्स्ड डिपोजिट उत्पादन सिर्जना गर्नुहोस्",
       "Create Floating Rate": "फ्लोटिंग दर सिर्जना गर्नुहोस्",
+      "Create Loan Rate": "ऋण दर सिर्जना गर्नुहोस्",
       "Create Fund": "कोष सिर्जना गर्नुहोस्",
       "Create GL Account": "GL खाता सिर्जना गर्नुहोस्",
       "Create GLIM Application": "GLIM अनुप्रयोग सिर्जना गर्नुहोस्",
@@ -6220,6 +6923,7 @@
       "Define delinquency day ranges": "अपराध दिन दायरा परिभाषित गर्नुहोस्",
       "Define delinquency day ranges and bucket set for loan products": "ऋण उत्पादनहरूको लागि अपराध दिन दायरा र बाल्टिन सेट परिभाषित गर्नुहोस्",
       "Define floating rates for loan products": "ऋण उत्पादनहरूको लागि फ्लोटिंग दरहरू परिभाषित गर्नुहोस्",
+      "Define rates that add up to the interest rate of a loan": "जोडिएर ऋणको ब्याज दर बन्ने दरहरू परिभाषित गर्नुहोस्",
       "Define holidays for office": "कार्यालयका लागि छुट्टिहरू परिभाषित गर्नुहोस्",
       "Define near breaches for working capital products": "कार्यशील पूँजी उत्पादहरूको लागि नजिकको उल्लङ्घन परिभाषित गर्नुहोस्",
       "Define or modify Maker Checker tasks": "मेकर जाँचकर्ता कार्यहरू परिभाषित वा परिमार्जन गर्नुहोस्",
@@ -6276,6 +6980,8 @@
       "Edit Fixed Deposit Account": "फिक्स्ड डिपोजिट खाता सम्पादन गर्नुहोस्",
       "Edit Fixed Deposit Product": "फिक्स्ड डिपोजिट उत्पादन सम्पादन गर्नुहोस्",
       "Edit Floating Rate": "फ्लोटिंग दर सम्पादन गर्नुहोस्",
+      "Edit Loan Rate": "ऋण दर सम्पादन गर्नुहोस्",
+      "Existing loans keep their interest rate": "अवस्थित ऋणहरूको ब्याज दर उही रहन्छ।",
       "Edit Fund": "कोष सम्पादन गर्नुहोस्",
       "Edit GL Account": "GL खाता सम्पादन गर्नुहोस्",
       "Edit Group": "समूह सम्पादन गर्नुहोस्",
@@ -6352,6 +7058,12 @@
       "Flat": "फ्ल्याट",
       "Floating Interest Rates": "फ्लोटिंग ब्याज दर",
       "Floating Rates": "फ्लोटिंग दरहरू",
+      "Loan Rates": "ऋण दरहरू",
+      "Loan rates usage": "ऋण दरहरू ऋणको ब्याज दर बनाउने भागहरू हुन्। \"sub-rates\" कन्फिगरेसन सक्षम हुँदा ऋण उत्पादनहरूले तिनलाई प्रस्ताव गर्न सक्छन्।",
+      "Loan rates of the product": "यस उत्पादनका ऋणहरूमा छान्न सकिने दरहरू। तिनले ब्याज दरकै आवृत्ति प्रयोग गर्छन्।",
+      "Loan rates of the loan": "ब्याज दर छानिएका दरहरूको योग हो। आफैं प्रविष्ट गर्न कुनै पनि नछान्नुहोस्।",
+      "Loan rates changed": "छानिएका दरहरूको योग {{total}}% हुन्छ। तपाईंले परिवर्तन नगरेसम्म ऋणले तलको ब्याज दर कायम राख्छ।",
+      "Loan rates not applied": "यी दरहरूको योग अहिले {{total}}% हुन्छ। ऋणले आफ्नै ब्याज दर कायम राख्छ।",
       "For more details click": "थप विवरणहरूको लागि क्लिक गर्नुहोस्",
       "Frequent Postings": "बारम्बार पोस्टिंगहरू",
       "FromAccountId": "खाता आईडीबाट",
@@ -6364,6 +7076,12 @@
       "GLIM account not reloaded": "कार्य सम्पन्न भयो, तर अद्यावधिक ऋणहरू लोड गर्न सकिएन। अगाडि बढ्नु अघि रिफ्रेस गर्नुहोस्।",
       "GLIM action may have been applied": "कार्य सम्पन्न भएको हुन सक्छ, तर Fineract ले पुष्टि गरेन। फेरि प्रयास गर्नु अघि ऋणहरू जाँच्न रिफ्रेस गर्नुहोस्।",
       "GLIM members have different statuses": "सदस्यहरूका ऋणको स्थिति फरक छ, त्यसैले केही समूह कार्यहरू उपलब्ध छैनन्।",
+      "GSIM account not fully loaded": "सबै सदस्य बचत खाताहरू लोड गर्न सकिएन। अगाडि बढ्नु अघि रिफ्रेस गर्नुहोस्।",
+      "GSIM account not reloaded": "कार्य सम्पन्न भयो, तर अद्यावधिक बचत खाताहरू लोड गर्न सकिएन। अगाडि बढ्नु अघि रिफ्रेस गर्नुहोस्।",
+      "Surveys not reloaded": "सर्वेक्षण परिवर्तन भयो, तर अद्यावधिक सर्वेक्षणहरू लोड गर्न सकिएन। अर्को सर्वेक्षण परिवर्तन गर्नु अघि पुनः प्रयास गर्नुहोस्।",
+      "GSIM action may have been applied": "कार्य सम्पन्न भएको हुन सक्छ, तर Fineract ले पुष्टि गरेन। फेरि प्रयास गर्नु अघि बचत खाताहरू जाँच्न रिफ्रेस गर्नुहोस्।",
+      "GSIM members have different statuses": "सदस्य बचत खाताहरूको स्थिति फरक छ, त्यसैले केही समूह कार्यहरू उपलब्ध छैनन्।",
+      "GSIM members not changed": "कार्यले यी सदस्यहरूको बचत खाता परिवर्तन गरेन:",
       "GSIM Account View": "GSIM खाता दृश्य",
       "Gap": "अन्तर",
       "General": "सामान्य",
@@ -6519,6 +7237,9 @@
       "No dues for collection sheet": "चयन गरिएको बैठक मितिका लागि कुनै ऋण वा बचत भुक्तानी बाँकी छैन",
       "No report data was generated": "कुनै रिपोर्ट डाटा उत्पन्न भएको छैन",
       "No reports match your filters": "फिल्टरसँग कुनै रिपोर्ट मेल खाँदैन",
+      "No transactions match the filters": "फिल्टरसँग मेल खाने कुनै कारोबार छैन।",
+      "Transactions could not be loaded": "कारोबारहरू लोड गर्न सकिएन।",
+      "Minimum amount above maximum amount": "न्यूनतम रकम अधिकतम रकमभन्दा बढी छ।",
       "No transaction was found": "कुनै लेनदेन फेला परेन।",
       "No transactional profile entries yet. Add one below.": "अझै लेनदेन प्रोफाइल प्रविष्टिहरू छैनन्। तल एउटा थप्नुहोस्।",
       "NoDocuments": "कुनै कागजात उपलब्ध छैन।",
@@ -6638,6 +7359,7 @@
       "Self service user will no longer be usable": "{{ username }} अब प्रयोग गर्न मिल्ने छैन।",
       "Session timed out": "सत्रको समय सकियो",
       "Session timed out after a period of inactivity": "निष्क्रियताको अवधि पछि सत्रको समय सकियो",
+      "VideoPreviewFailed": "यो भिडियो यहाँ चलाउन सकिएन। हेर्न फाइल डाउनलोड गर्नुहोस्।",
       "You will be signed out because of inactivity in": "निष्क्रियताका कारण तपाईं यति समयमा साइन आउट हुनुहुनेछ:",
       "Set or update office-level opening balances for GL accounts": "GL खाताहरूका लागि अफिस-स्तर खोल्ने ब्यालेन्सहरू सेट वा अद्यावधिक गर्नुहोस्",
       "Settings": "सेटिङहरू",
@@ -6763,6 +7485,7 @@
       "View Financial Activity Mapping": "वित्तीय गतिविधि म्यापिङ हेर्नुहोस्",
       "View Fixed Deposit Product": "फिक्स्ड डिपोजिट उत्पादन हेर्नुहोस्",
       "View Floating Rate": "फ्लोटिंग दर हेर्नुहोस्",
+      "View Loan Rate": "ऋण दर हेर्नुहोस्",
       "View Fund": "कोष हेर्नुहोस्",
       "View GL Account": "GL खाता हेर्नुहोस्",
       "View Group": "समूह हेर्नुहोस्",
@@ -7021,6 +7744,8 @@
       "Semi-monthly due days last day": "प्रत्येक महिनाको {{first}} गते र अन्तिम दिन भुक्तानी",
       "Last day of the month": "महिनाको अन्तिम दिन",
       "First repayment date must fall on a semi-monthly due day": "पहिलो भुक्तानी मिति अर्ध-मासिक भुक्तानी दिनमा पर्नुपर्छ",
+      "Due date in shorter months hint": "महिनामा २९, ३० वा ३१ गते नहुँदा प्रयोग हुन्छ",
+      "Due date in shorter months preview note": "यो पूर्वावलोकनले छोटा महिनाका लागि उत्पादनको छनोट प्रयोग गर्छ। सुरक्षित तालिकाले यस ऋणका लागि छानिएको \"{{choice}}\" प्रयोग गर्छ, त्यसैले भुक्तानी मितिहरू फरक हुन सक्छन्।",
       "Loading enrollment status": "दर्ता स्थिति लोड हुँदैछ",
       "No enrollment cases found": "दर्ताका केसहरू फेला परेनन्",
       "Unable to load enrollment status": "दर्ता स्थिति लोड गर्न सकिएन",
@@ -7087,6 +7812,8 @@
       "No eligible payment types available": "कुनै योग्य भुक्तानी प्रकार उपलब्ध छैन",
       "No active savings accounts available": "कुनै सक्रिय बचत खाता उपलब्ध छैन।",
       "No active savings accounts available for this customer": "यो ग्राहकका लागि कुनै सक्रिय बचत खाता उपलब्ध छैन।",
+      "No savings account can pay this charge": "ग्राहकसँग यो शुल्क तिर्न सक्ने कुनै बचत खाता छैन।",
+      "Client charge of the withdrawal could not be checked": "यो रकम झिक्दा ग्राहक शुल्क तिरिएको हो कि होइन जाँच गर्न सकिएन। तिरिएको भए, यसलाई त्यही शुल्कबाट मात्र रद्द गर्न सकिन्छ।",
       "Office Address management requires the Savings Plugin to be deployed": "कार्यालय ठेगाना व्यवस्थापनका लागि Savings Plugin तैनाथ हुनुपर्छ।",
       "Office Schedules management requires the Savings Plugin to be deployed": "कार्यालय तालिका व्यवस्थापनका लागि Savings Plugin तैनाथ हुनुपर्छ।",
       "Office Services management requires the Savings Plugin to be deployed": "कार्यालय सेवा व्यवस्थापनका लागि Savings Plugin तैनाथ हुनुपर्छ।",
@@ -7238,6 +7965,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows र Linux मा, फारम क्षेत्रहरूमा AltGr कुञ्जी संयोजनहरूले सर्टकटहरू ट्रिगर गर्दैनन्।",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।",
       "Request sent for approval": "अनुरोध #{{commandId}} स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
+      "Reschedule sent but penalties not waived": "पुनर्तालिका अनुरोध स्वीकृतिका लागि पठाइयो, तर चयन गरिएका सबै दण्ड छुट भएनन्। शुल्कहरू ट्याब जाँच गर्नुहोस्।",
       "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
       "No description": "विवरण छैन",
       "No reports found": "कुनै रिपोर्ट भेटिएन।",
@@ -7253,7 +7981,47 @@
       "Global configurations description": "प्लेटफर्मले कसरी काम गर्छ भनी नियन्त्रण गर्ने प्रणालीव्यापी सेटिङहरू।",
       "No configurations found": "कुनै कन्फिगरेसन फेला परेन।",
       "No configurations match the filters": "फिल्टरसँग मेल खाने कुनै कन्फिगरेसन छैन।",
-      "Not set": "सेट गरिएको छैन"
+      "Not set": "सेट गरिएको छैन",
+      "Scheduler active description": "सक्रिय कार्यहरू आफ्नो तालिका अनुसार स्वचालित रूपमा चल्छन्।",
+      "Scheduler suspended description": "अनुसूचक सक्रिय नगरेसम्म कार्यहरू तालिका अनुसार चल्दैनन्। तपाईं तिनीहरूलाई अझै पनि म्यानुअल रूपमा चलाउन सक्नुहुन्छ।",
+      "Jobs selected": "{{count}} चयन गरियो",
+      "Scheduler jobs could not be loaded": "अनुसूचक कार्यहरू लोड गर्न सकिएन।",
+      "Scheduler status could not be loaded": "अनुसूचकको स्थिति लोड गर्न सकिएन।",
+      "Not scheduled": "तालिकाबद्ध छैन",
+      "No jobs match the filters": "फिल्टरसँग मेल खाने कुनै कार्य छैन।",
+      "No scheduler jobs found": "कुनै अनुसूचक कार्य फेला परेन।",
+      "This job has not run yet": "यो कार्य अहिलेसम्म चलेको छैन।",
+      "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।",
+      "No amount can be accepted for this loan": "यस ऋणका लागि अनुमति दिइएको दायरामा कुनै रकम पर्दैन।",
+      "The amount limits could not be loaded": "रकमका सीमाहरू लोड गर्न सकिएन।",
+      "Allowed range": "अनुमति: {{min}} देखि {{max}} सम्म",
+      "After this change": "यो परिवर्तनपछि स्वीकृत रकम {{approved}} हुनेछ र वितरणका लागि {{available}} उपलब्ध हुनेछ।",
+      "The approved amount has not been changed": "स्वीकृत रकम अहिलेसम्म परिवर्तन गरिएको छैन।",
+      "The approved amount history could not be loaded": "स्वीकृत रकमको इतिहास लोड गर्न सकिएन।",
+      "Bounced check replacement hint": "यो चेकलाई बाउन्स भएको चिन्ह लगाइनेछ। यसको सट्टामा आउने चेक प्रविष्ट गर्नुहोस्।",
+      "Must be a positive whole number": "धनात्मक पूर्णांक हुनुपर्छ",
+      "Replacement check number must differ": "सट्टाको चेकको चेक नम्बर फरक हुनुपर्छ",
+      "No post-dated checks": "यो ऋणका लागि कुनै पोस्ट-डेटेड चेक दर्ता गरिएको छैन। ऋण वितरण गर्दा चेकहरू थपिन्छन्।",
+      "Repayment schedule could not be loaded": "भुक्तानी तालिका लोड गर्न सकिएन।",
+      "No installments for post-dated checks": "यो ऋणमा चेक लेख्नका लागि भुक्तानी बाँकी कुनै किस्ता छैन।",
+      "Only one check per installment": "प्रत्येक किस्ताका लागि एउटा मात्र चेक हुन सक्छ।",
+      "Check numbers must be unique": "प्रत्येक चेकको चेक नम्बर फरक हुनुपर्छ।",
+      "Post-dated checks could not be loaded": "पोस्ट-डेटेड चेकहरू लोड गर्न सकिएन।",
+      "Post-dated checks are only available for loans": "पोस्ट-डेटेड चेकहरू ऋणका लागि मात्र उपलब्ध छन्।",
+      "Nothing was paid in advance on this loan": "यस ऋणमा कुनै अग्रिम भुक्तानी गरिएको छैन।",
+      "The savings accounts could not be loaded": "बचत खाताहरू लोड गर्न सकिएन।",
+      "The client has no active savings account in the loan currency": "ग्राहकसँग ऋणको मुद्रामा सक्रिय बचत खाता छैन।",
+      "Outstanding after the refund": "यो फिर्तापछि {{amount}} बाँकी रहनेछ।",
+      "This refund cannot be undone": "यो फिर्ता रद्द गर्न सकिँदैन।",
+      "Refund of an advance payment": "अग्रिम भुक्तानीको फिर्ता",
+      "Balance on date is only available for disbursed loans": "मितिको मौज्दात वितरण गरिएका ऋणहरूको लागि मात्र उपलब्ध छ।",
+      "Balance on date range": "{{from}} (वितरण) देखि {{to}} सम्म",
+      "Enter a valid date": "मान्य मिति प्रविष्ट गर्नुहोस्।",
+      "Date before the loan was disbursed": "ऋण {{date}} मा वितरण गरिएको थियो। सोही मिति वा त्यसपछिको मिति छान्नुहोस्।",
+      "Date after the business date": "मिति {{date}} पछिको हुन सक्दैन।",
+      "Loading the balance on this date": "यस मितिको मौज्दात लोड हुँदैछ…",
+      "Balance on this date could not be loaded": "यस मितिको मौज्दात लोड गर्न सकिएन।",
+      "Balance on date charges note": "छानिएको मितिपछि तिर्नुपर्ने शुल्क र जरिवाना सो मितिको मौज्दातमा समावेश छैनन्। आजको मौज्दातमा ऋणका सबै शुल्क र जरिवाना समावेश छन्।"
     },
     "permissions": {
       "actions": {
@@ -7398,6 +8166,7 @@
         "FIXEDDEPOSITACCOUNT": "निश्चित निक्षेप खाता",
         "FIXEDDEPOSITPRODUCT": "निश्चित निक्षेप उत्पाद",
         "FLOATINGRATE": "फ्लोटिङ्ग दर",
+        "RATE": "ऋण दर",
         "FUND": "कोष",
         "GLACCOUNT": "सामान्य खाता",
         "GLCLOSURE": "सामान्य खाता समापन",
@@ -7570,6 +8339,7 @@
       "Login": "लग - इन"
     },
     "messages": {
+      "Charge refunded": "शुल्क फिर्ता गरियो",
       "No Accounts Found": "कुनै खाता फेला परेन।",
       "No Active Fixed Deposit Accounts Found": "कुनै सक्रिय मुद्दती निक्षेप खाताहरू भेटिएनन्",
       "No Active Loan Accounts Found": "कुनै सक्रिय ऋण खाताहरू भेटिएनन्",
@@ -7593,7 +8363,10 @@
       "workingCapitalDiscountUpdated": "कार्यशील पूँजी ऋणको छुट सफलतापूर्वक अपडेट गरिएको छ।",
       "identityDescriptionsUpdated": "पहिचान विवरणहरू सफलतापूर्वक अद्यावधिक भए।",
       "identityDescriptionsUpdateFailed": "केही पहिचान विवरणहरू अद्यावधिक गर्न असफल भए।",
-      "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।"
+      "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।",
+      "Approved amount changed": "स्वीकृत रकम परिवर्तन गरियो",
+      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो",
+      "Advance payment refunded": "अग्रिम भुक्तानी फिर्ता गरियो"
     },
     "selections": {
       "standingInstructions": {
@@ -8122,12 +8895,72 @@
       },
       "defaultHint": "सूचीको पूर्वनिर्धारित स्तर: अनुपालन विभागले यस प्रविष्टिको स्तर तोकेको छैन।"
     },
+    "meetingSchedule": {
+      "monthlyType": "हरेक महिना दोहोरिने आधार",
+      "onDay": "महिनाको दिन",
+      "onWeekday": "हप्ताको बार",
+      "lastDay": "महिनाको अन्तिम दिन",
+      "dayHint": "सुरु मिति २९ देखि ३१ मा परेमा मात्र त्यो दिन छान्न सकिन्छ।",
+      "week": "महिनाको हप्ता",
+      "meetingTime": "बैठक समय",
+      "nextDates": "आगामी बैठक मितिहरू",
+      "skipsMonths": "{{day}} गते नभएका महिनामा बैठक हुने छैन। हरेक महिना बैठक गर्न अघिल्लो दिन वा महिनाको अन्तिम दिन छान्नुहोस्।",
+      "startDayTooLate": "यो छनोटमा सुरु मिति २८ पछि भएमा बैठकहरू गलत मितिमा पर्छन्। महिनाको १ देखि २८ बीचको सुरु मिति छान्नुहोस्।",
+      "weeks": {
+        "first": "पहिलो",
+        "second": "दोस्रो",
+        "third": "तेस्रो",
+        "fourth": "चौथो",
+        "last": "अन्तिम"
+      },
+      "rules": {
+        "daily": "हरेक दिन",
+        "everyDays": "हरेक {{interval}} दिनमा",
+        "weekly": "हरेक हप्ता {{weekday}}",
+        "everyWeeks": "हरेक {{interval}} हप्तामा {{weekday}}",
+        "monthlyDay": "हरेक महिनाको {{day}} गते",
+        "everyMonthsDay": "हरेक {{interval}} महिनामा {{day}} गते",
+        "monthlyLastDay": "हरेक महिनाको अन्तिम दिन",
+        "everyMonthsLastDay": "हरेक {{interval}} महिनामा अन्तिम दिन",
+        "monthlyWeekday": "हरेक महिनाको {{week}} {{weekday}}",
+        "everyMonthsWeekday": "हरेक {{interval}} महिनामा {{week}} {{weekday}}",
+        "yearly": "हरेक वर्ष {{date}}",
+        "everyYears": "हरेक {{interval}} वर्षमा {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "{{label}} घटाउनुहोस्",
       "increase": "{{label}} बढाउनुहोस्"
+    },
+    "payoffCalculator": {
+      "title": "भुक्तानी क्याल्कुलेटर",
+      "intro": "ऋण नबनाई भुक्तानी तालिका हेर्नुहोस्। रकम, ब्याज दर र सुरु मिति राख्नुहोस्, त्यसपछि किस्ताको संख्या वा प्रति अवधि भुक्तानी राख्नुहोस्।",
+      "Weeks": "हप्ता",
+      "Months": "महिना",
+      "Annual Interest Rate": "वार्षिक ब्याज दर",
+      "Frequency Unit": "अवधि",
+      "Calculate by": "गणनाको आधार",
+      "Number of installments": "किस्ताको संख्या",
+      "Fixed payment": "निश्चित भुक्तानी",
+      "Payment per period": "प्रति अवधि भुक्तानी",
+      "fixedPaymentHint": "रकम चुक्ता नभएसम्म हरेक अवधि तिरिन्छ। यसले हरेक अवधिको ब्याज ढाक्नुपर्छ।",
+      "Calculate": "गणना गर्नुहोस्",
+      "Repayment Schedule": "भुक्तानी तालिका",
+      "Installments": "किस्ताहरू",
+      "Total Principal": "कुल साँवा",
+      "Total Interest": "कुल ब्याज",
+      "Total Repayment": "कुल भुक्तानी",
+      "Interest Due": "तिर्नुपर्ने ब्याज",
+      "Total": "जम्मा",
+      "Actual": "वास्तविक",
+      "mustBeGreaterThanZero": "० भन्दा ठूलो हुनुपर्छ",
+      "maxDecimals": "बढीमा {{decimals}} दशमलव स्थान प्रयोग गर्नुहोस्",
+      "periodRange": "१ देखि {{max}} सम्मको पूर्ण संख्या राख्नुहोस्",
+      "termTooLong": "अवधि धेरै लामो छ। यो आवृत्तिका लागि बढीमा {{max}} किस्ता प्रयोग गर्नुहोस्।"
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (अजरबैजानी)",
     "cs-CS": "Čeština (चेक)",
     "de-DE": "Deutsch (जर्मन)",
     "en-US": "English (अंग्रेजी)",
@@ -8147,6 +8980,8 @@
     "Edit Meeting": "बैठक सम्पादन गर्नुहोस्",
     "Fields are used to define the minimum, default, and maximum annual EIR": "न्यूनतम, पूर्वनिर्धारित र अधिकतम वार्षिक EIR परिभाषित गर्न प्रयोग हुने फिल्डहरू",
     "Fields are used to define the minimum, default, and maximum daily payment amount": "न्यूनतम, पूर्वनिर्धारित र अधिकतम दैनिक भुक्तानी रकम परिभाषित गर्न प्रयोग हुने फिल्डहरू",
+    "Holds the amount even if it is higher than the available balance": "रकम उपलब्ध मौज्दातभन्दा बढी भए पनि होल्ड गर्दछ, जसले गर्दा पछिका निक्षेपहरू पनि होल्ड हुन्छन्",
+    "Indicates whether more than the available balance can be held": "होल्डलाई धितो अधिकारको रूपमा चिन्ह लगाएर उपलब्ध मौज्दातभन्दा बढी रकम होल्ड गर्न सकिन्छ कि सकिँदैन भन्ने जनाउँछ",
     "Only pending groups can be deleted": "पेन्डिङ समूहहरू मात्र मेटाउन सकिन्छ",
     "A borrower loan counter (cycle)": "ग्राहकले यो विशेष उत्पादन कति पटक लिएको छ भनेर ट्र्याक गर्नको लागि उधारकर्ता ऋण काउन्टर (चक्र) प्रयोग गरिन्छ।",
     "A loan is in arrears once the number of days": "यस क्षेत्रमा प्रवेश गरेको दिनको संख्या नाघेपछि ऋण बक्यौतामा छ। यदि यो क्षेत्र खाली छ भने, निर्धारित भुक्तानी छुटेको भोलिपल्ट ऋण बक्यौता हुनेछ।",
@@ -8282,6 +9117,7 @@
     "Savings Account": "बचत खाता",
     "Sets the balance required for interest calculation": "ब्याज गणनाको लागि आवश्यक ब्यालेन्स सेट गर्दछ",
     "Sets the maximum allowed overdraft amount": "ओभरड्राफ्ट गर्न अनुमति दिइएको बचत खाताको लागि अधिकतम अनुमति दिइएको ओभरड्राफ्ट रकम सेट गर्दछ",
+    "Sets the maximum amount of a hold marked as a lien": "धितो अधिकारको रूपमा होल्ड गर्न सकिने अधिकतम रकम सेट गर्दछ",
     "Sets the minimum balance allowed for a saving account": "बचत खाताको लागि अनुमति दिइएको न्यूनतम ब्यालेन्स सेट गर्दछ",
     "Sets the minimum deposit amount": "यो बचत उत्पादन प्रकारको बचत खाता खोल्न आवश्यक न्यूनतम जम्मा रकम सेट गर्दछ",
     "Sets the overdraft required for interest calculation": "ब्याज गणनाको लागि आवश्यक ओभरड्राफ्ट सेट गर्दछ",
@@ -8511,7 +9347,7 @@
       },
       "acceptTransfer": {
         "success": "ग्राहक स्थानान्तरण सफलतापूर्वक स्वीकार गरियो।",
-        "failure": "ग्राहक स्थानान्तरण स्वीकार गर्न असफल भयो।"
+        "noActiveGroup": "नयाँ कार्यालयमा कुनै सक्रिय समूह छैन। पहिले त्यहाँ समूह सिर्जना वा सक्रिय गर्नुहोस्।"
       },
       "rejectTransfer": {
         "success": "ग्राहक स्थानान्तरण सफलतापूर्वक अस्वीकार गरियो।"
@@ -8522,6 +9358,9 @@
       "undoRejection": {
         "success": "ग्राहक अस्वीकार सफलतापूर्वक रद्द गरियो।",
         "failure": "ग्राहक अस्वीकृति रद्द गर्न असफल भयो।"
+      },
+      "undoWithdrawal": {
+        "success": "ग्राहक फिर्ता सफलतापूर्वक रद्द गरियो।"
       },
       "transfer": {
         "success": "ग्राहक स्थानान्तरण सफलतापूर्वक प्रस्ताव गरियो।",
@@ -8895,7 +9734,13 @@
       "unresolved": "बन्द गर्ने अनुरोधको नतिजा पुष्टि भएको छैन। यो अनुरोध परिवर्तन नगर्नुहोस् र फेरि बन्द गर्नुअघि स्थिति जाँच्नुहोस्।",
       "statusUnavailable": "नगद काउन्टरको स्थिति पुष्टि गर्न सकिएन। विवरण फेरि लोड गर्नुहोस्।",
       "refreshFailed": "पुष्टि भएको रसिद सुरक्षित छ, तर स्थिति अद्यावधिक गर्न सकिएन। स्थिति फेरि जाँच्नुहोस्।",
-      "checkStatus": "बन्दको स्थिति जाँच्नुहोस्"
+      "checkStatus": "बन्दको स्थिति जाँच्नुहोस्",
+      "selfAuthorizationRejected": "काउन्टर बन्द गर्न अर्को प्रयोगकर्ताले अनुमति दिनुपर्छ।",
+      "supervisorHandoff": "अधिकार प्राप्त सुपरभाइजरलाई आफ्नो सत्रमा यो काउन्टर खोलेर नगद गणना पुष्टि गर्न भन्नुहोस्।",
+      "copyRegisterLink": "काउन्टरको लिङ्क प्रतिलिपि गर्नुहोस्",
+      "validationFailed": "काउन्टर बन्द गर्ने अनुरोध अस्वीकृत भयो। फेरि प्रयास गर्नुअघि काउन्टर र घोषणा गरिएको नगद जाँच गर्नुहोस्।",
+      "retrySameRequest": "उही अनुरोध फेरि पठाउनुहोस्",
+      "recoveryUnavailable": "काउन्टर बन्द गर्ने अनुरोध पुनःप्राप्त गर्ने भण्डारण उपलब्ध छैन। पेस गर्नुअघि पृष्ठ पुनः लोड गर्नुहोस्।"
     },
     "operation": {
       "confirmText": "यो अन्तिम जम्मा {{cashier}} को लागि {{date}} मा {{currency}} मा पोस्ट गर्ने हो? नगद: {{cash}}; चेकहरू: {{checks}}।"
@@ -8968,7 +9813,9 @@
       "amount": "रकम",
       "generatedAt": "तयार गरिएको समय",
       "totalRecords": "कुल अभिलेख",
-      "notApplicable": "लागू हुँदैन"
+      "notApplicable": "लागू हुँदैन",
+      "unavailable": "उपलब्ध छैन",
+      "multipleCurrencies": "धेरै मुद्रा"
     },
     "actions": {
       "search": "खोज्नुहोस्",
@@ -8977,7 +9824,8 @@
       "denominationDetails": "दर विवरण",
       "reprintReceipt": "रसिद पुनः छाप्नुहोस्",
       "printResults": "नतिजा छाप्नुहोस्",
-      "retry": "फेरि प्रयास गर्नुहोस्"
+      "retry": "फेरि प्रयास गर्नुहोस्",
+      "printSummary": "कारोबार सारांश छाप्नुहोस्"
     },
     "states": {
       "loadingFilters": "खोज फिल्टरहरू लोड हुँदैछन्…",
@@ -8986,7 +9834,10 @@
       "loadingDenominations": "दर विवरण लोड हुँदैछ…",
       "noTransactions": "कुनै कारोबार फेला परेन।",
       "noDenominations": "यस कारोबारका लागि दर विवरण उपलब्ध छैन।",
-      "selectTransaction": "विवरण हेर्न कारोबार चयन गर्नुहोस्।"
+      "selectTransaction": "विवरण हेर्न कारोबार चयन गर्नुहोस्।",
+      "denominationsNotApplicable": "यस कारोबारमा भौतिक नगद सारिएको छैन, त्यसैले दर विवरण छैन।",
+      "denominationsPartial": "अभिलेख गरिएका दरहरू यस कारोबारको नगद रकमसँग मिल्दैनन्; केही छुटेका हुन सक्छन्।",
+      "noChange": "फिर्ता रकम दिइएन।"
     },
     "errors": {
       "context": "कारोबार इतिहासका फिल्टरहरू लोड गर्न सकिएन।",
@@ -9001,7 +9852,10 @@
       "report": "कारोबार इतिहास प्रतिवेदन लोड गर्न सकिएन।"
     },
     "receipt": {
-      "reprintNotice": "पुनः छपाइ — मूल रसिदको प्रतिलिपि"
+      "reprintNotice": "पुनः छपाइ — मूल रसिदको प्रतिलिपि",
+      "summaryTitle": "कारोबार सारांश",
+      "summaryNotice": "रसिद होइन — अभिलेख गरिएको कारोबार विवरणबाट छापिएको",
+      "summaryHint": "यसको सट्टा अभिलेख गरिएको विवरणको सारांश छाप्न सक्नुहुन्छ।"
     },
     "validation": {
       "dateRange": "सुरु मिति अन्त्य मितिभन्दा अघि वा बराबर हुनुपर्छ।",
@@ -9010,6 +9864,52 @@
     "denominationTypes": {
       "BANKNOTE": "नोट",
       "COIN": "सिक्का"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "बचत जम्मा",
+      "CASH_WITHDRAWAL": "नगद निकासी",
+      "OPEN_SAVINGS_ACCOUNT": "बचत खाता खोल्नुहोस्",
+      "SETTLE_RETURNED_CHECK": "फिर्ता चेक फर्छ्यौट गर्नुहोस्",
+      "PAY_SERVICE": "सेवा भुक्तानी गर्नुहोस्",
+      "PAY_CREDIT": "ऋण भुक्तानी गर्नुहोस्",
+      "ALLOCATE_CASH": "नगद बाँडफाँट गर्नुहोस्",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "टेलरबीच नगद स्थानान्तरण",
+      "CASH_DRAWER_PICKUP": "नगद ड्रअर सङ्कलन",
+      "ACCOUNT_TRANSFER": "खाता स्थानान्तरण",
+      "CASH_EXCHANGE": "नगद साटासाट",
+      "CLOSE_CASHIER": "क्यासियर बन्द",
+      "DEPOSIT_IN_TRANSIT": "ट्रान्जिटमा जम्मा",
+      "BANK_DEPOSIT": "बैंक निक्षेप",
+      "CASH_ALLOCATION": "नगद बाँडफाँट",
+      "CASH_SETTLEMENT": "नगद राफसाफ",
+      "CASH_IN": "नगद आगमन",
+      "CASH_OUT": "नगद बहिर्गमन",
+      "CASHIER_TRANSACTION": "क्यासियर कारोबार",
+      "REVERSE_TRANSACTION": "कारोबार उल्टाउनुहोस्",
+      "SAVINGS_WITHDRAWAL": "बचत निकासी",
+      "SAVINGS_ACCOUNT_OPENING": "बचत खाता खोलाइ",
+      "RETURNED_CHECK_PAYMENT": "फिर्ता चेक भुक्तानी",
+      "LOAN_REPAYMENT": "ऋण चुक्ता",
+      "SAFE_VAULT_OPENING": "सेफ खोलाइ",
+      "HEAD_CASHIER_ALLOCATION": "प्रमुख क्यासियरलाई नगद उपलब्ध",
+      "OPERATIONAL_TELLER_ALLOCATION": "सञ्चालन क्यासियरलाई नगद उपलब्ध",
+      "CASHIER_RECONCILIATION": "क्यासियर मिलान",
+      "CASH_OPERATION": "नगद कार्य",
+      "NATIVE_CASHIER_TRANSACTION": "मूल क्यासियर कारोबार",
+      "SERVICE_PAYMENT": "सेवा भुक्तानी",
+      "CREDIT_PAYMENT": "कर्जा भुक्तानी",
+      "INTERNAL_MOVEMENT": "आन्तरिक स्थानान्तरण",
+      "MIXED": "मिश्रित",
+      "REVERSAL": "उल्टाइ",
+      "PROCESSING": "प्रक्रियामा",
+      "OPEN": "खुला",
+      "DEPOSIT_POSTED": "जम्मा प्रविष्ट भयो",
+      "ACCOUNT_CREATED": "खाता सिर्जना भयो",
+      "APPROVED": "स्वीकृत",
+      "ACTIVATED": "सक्रिय गरियो",
+      "FUNDED": "रकम जम्मा भयो",
+      "SETTLED": "राफसाफ भयो",
+      "RECONCILIATION_REQUIRED": "मिलान आवश्यक"
     }
   },
   "enrollmentStatus": {
@@ -9168,7 +10068,10 @@
     "staleInventory": "मौज्दात ताजा गर्न सकिएन। देखाइएका परिमाणहरू मस्यौदा हुन्; समाप्त गर्नुअघि मौज्दात फेरि ताजा गर्नुहोस्।",
     "quantitiesCleared": "पछिल्लो पटक ताजा गरेपछि केही मूल्यवर्ग परिवर्तन भएकाले तिनका परिमाणहरू हटाइएका छन्। सटही जाँच गर्नुहोस्।",
     "outcomeUnknown": "सटहीको नतिजा पुष्टि गर्न सकिएन। उही सन्दर्भसहित जाँच गर्न पुनः प्रयास गर्नुहोस्; यो दुई पटक प्रक्रिया हुने छैन।",
-    "receiptFailed": "सटही सम्पन्न भयो, तर यसको रसिद प्राप्त गर्न सकिएन। रसिद फेरि छाप्नुहोस्।"
+    "receiptFailed": "सटही सम्पन्न भयो, तर यसको रसिद प्राप्त गर्न सकिएन। रसिद फेरि छाप्नुहोस्।",
+    "sessionActive": "बहु-निक्षेप सत्रले यस नगद दराजमा ग्राहकको नगद राखिरहेको छ। {{currency}} नगद साट्नुअघि त्यो सत्र पूरा वा रद्द गर्नुहोस्।",
+    "noStock": "हालको व्यापार मितिमा यस नगद दराजमा {{currency}} नगद छैन।",
+    "noStockHint": "नगद दराज खोल्ने र नगद उपलब्ध गराउने मार्फत दराजमा नगद उपलब्ध गराउनुहोस्, त्यसपछि मौज्दात ताजा गर्नुहोस्।"
   },
   "eod": {
     "cashier": "क्यासियर",
@@ -9229,7 +10132,14 @@
     "viewClosing": "बन्द हेर्नुहोस्",
     "completedAt": "सम्पन्न समय",
     "continue": "जारी राख्नुहोस्",
-    "checksTitle": "अन्तिम नगद बन्दका चेकहरू"
+    "checksTitle": "अन्तिम नगद बन्दका चेकहरू",
+    "authorizationTitle": "मुख्य क्यासियरको प्राधिकरण",
+    "authorizationRequired": "दिनको अन्त्यको हरेक बन्द, मौज्दात मिलेको भए पनि, मुख्य क्यासियरले अनुमोदन गर्नुपर्छ। उहाँलाई यहाँ आफ्नै प्रयोगकर्ता नाम र पासवर्ड प्रविष्ट गर्न अनुरोध गर्नुहोस्। पासवर्ड कहिल्यै साझा नगर्नुहोस्।",
+    "authorizationEligibility": "मुख्य क्यासियर तपाईं र यस काउन्टरको क्यासियरभन्दा फरक व्यक्ति हुनुपर्छ, बन्द अनुमोदन गर्ने अनुमति हुनुपर्छ, र यस काउन्टरले प्रयोग गर्ने हरेक मुद्रामा आज मुख्य क्यासियर विनियोजन प्राप्त गरेको हुनुपर्छ।",
+    "authorizationKeyHint": "मुख्य क्यासियरको आफ्नै पासवर्ड",
+    "authorizationRejected": "केही पनि अभिलेख गरिएन। प्रयोगकर्ता नाम, पासवर्ड र आवश्यकताहरू जाँच गरी फेरि प्रयास गर्नुहोस्।",
+    "balancesChanged": "काउन्टरको मौज्दात परिवर्तन भयो। अद्यावधिक जम्मा रकम समीक्षा गर्नुहोस् र मुख्य क्यासियरलाई फेरि अनुमोदन गर्न अनुरोध गर्नुहोस्।",
+    "awaitingAuthorization": "काउन्टर अझै खुला छ र केही पनि अभिलेख गरिएको छैन। बन्द गर्न जारी राख्नुहोस् चयन गरी मुख्य क्यासियरलाई बन्द अनुमोदन गर्न अनुरोध गर्नुहोस्।"
   },
   "transactionReversal": {
     "date": "लेनदेन मिति",
@@ -9396,7 +10306,13 @@
     "forbidden": "यो कार्यका लागि अनुमति छैन।",
     "conflict": "मौज्दात परिवर्तन भयो वा कारोबार प्रतीक्षामा छ। फेरि प्रयास गर्नुहोस्।",
     "unavailable": "सङ्कलन पूरा गर्न सकिएन",
-    "retryHint": "नतिजा अज्ञात छ। उही सङ्कलन सुरक्षित रूपमा फेरि प्रयास गर्न प्राधिकरण पुनः प्रविष्ट गर्नुहोस्।"
+    "retryHint": "नतिजा अज्ञात छ। उही सङ्कलन सुरक्षित रूपमा फेरि प्रयास गर्न प्राधिकरण पुनः प्रविष्ट गर्नुहोस्।",
+    "authorizationTitle": "प्रमुख टेलरको प्राधिकरण",
+    "authorizationRequired": "नगद र चेकहरू गन्तव्य प्रमुख टेलर ({{headTeller}}) को ड्रअरमा सर्ने भएकाले हरेक सङ्कलन उहाँले अनुमोदन गर्नुपर्छ। उहाँलाई यहाँ आफ्नै प्रयोगकर्ता नाम र पासवर्ड प्रविष्ट गर्न अनुरोध गर्नुहोस्। पासवर्ड कहिल्यै साझा नगर्नुहोस्।",
+    "authorizationCodeHint": "प्रमुख टेलरको आफ्नै पासवर्ड",
+    "authorizationRejected": "केही पनि सङ्कलन गरिएन। प्रयोगकर्ता नाम र पासवर्ड जाँच गर्नुहोस्। यो सङ्कलन {{headTeller}} ले मात्र अनुमोदन गर्न सक्नुहुन्छ, र उहाँको प्रयोगकर्तालाई त्यसको अनुमति चाहिन्छ।",
+    "selfAuthorization": "तपाईं आफ्नै सङ्कलन अनुमोदन गर्न सक्नुहुन्न।",
+    "awaitingAuthorization": "यो सङ्कलन अझै गरिएको छैन, र तपाईंको छनोट सुरक्षित छ। प्रमुख टेलर अनुमोदन गर्न तयार भएपछि जारी राख्नुहोस् चयन गर्नुहोस्।"
   },
   "accountTransfer": {
     "title": "खाताहरूबीच रकम स्थानान्तरण",
@@ -9552,7 +10468,15 @@
     "unavailable": "स्थानान्तरण पूरा गर्न सकिएन",
     "storage": "पुनःप्राप्ति जानकारी बचत गर्न सकिएन। पुष्टि गर्नुअघि सेसन भण्डारण सक्षम गर्नुहोस्।",
     "selectionHint": "प्राप्तकर्ता छान्नुहोस् र उपलब्ध मौज्दातभित्र कम्तीमा एउटा पूर्णाङ्क परिमाण प्रविष्ट गर्नुहोस्।",
-    "refreshedInventory": "ताजा गरिएको स्रोत मौज्दात"
+    "refreshedInventory": "ताजा गरिएको स्रोत मौज्दात",
+    "notTransferred": "कुनै नगद सारिएको छैन।",
+    "cashierBalance": "दराजले यी नोट र सिक्का देखाए पनि प्रणालीमा तपाईंको नगद मौज्दात यो रकमभन्दा कम छ। तपाईंको प्रयोगकर्ताबाट दर्ता गरिएका नगद ऋण र निकासी, साथै भुक्तानी प्रकार नभएका पनि, त्यसबाट घटाइन्छन्। सुपरभाइजरलाई तपाईंका क्यासियर कारोबार समीक्षा गर्न अनुरोध गर्नुहोस्।",
+    "unknownInventory": "मूल्यवर्गबिना नगद रेकर्ड गरिएकाले यस स्थानान्तरणको एउटा दराजका आजका नोट र सिक्का निर्धारण गर्न सकिँदैन। सुपरभाइजरलाई त्यसका नगद कारोबार समीक्षा गर्न अनुरोध गर्नुहोस्।",
+    "depositSession": "बहु-निक्षेप सत्रले यस स्थानान्तरणको एउटा दराजमा ग्राहकको नगद राखिरहेको छ। पहिले त्यो सत्र पूरा वा रद्द गर्नुहोस्।",
+    "refused": "सर्भरले यो अनुरोध अस्वीकार गर्‍यो। प्रशासकलाई सम्बन्धित नगद दराजहरू समीक्षा गर्न अनुरोध गर्नुहोस्।",
+    "createPermission": "नगद स्थानान्तरण गर्न {{permission}} अनुमति आवश्यक छ। प्रशासकलाई यो तपाईंको भूमिकामा थप्न अनुरोध गर्नुहोस्।",
+    "shortages": "तपाईंले प्रविष्ट गर्नुभएको परिमाण अब दराजमा छैन:",
+    "inventoryNotRefreshed": "स्थानान्तरण पूरा भयो। अद्यावधिक मौज्दात मात्र लोड गर्न सकिएन।"
   },
   "withdrawal": {
     "staffRequired": "प्रयोगकर्ता व्यवस्थापनमा यो लगइनलाई सक्रिय कर्मचारीसँग जोड्नुहोस्। पहुँच छैन भने परिवर्तनका लागि प्रशासकलाई अनुरोध गर्नुहोस्।",
@@ -10199,6 +11123,7 @@
       "NATIVE_ACCOUNTING_NOT_VERIFIED": "मूल लेखा प्रणाली प्रमाणीकरण गरिएको छैन",
       "NATIVE_ADJUSTMENT_AND_REVERSAL_HAVE_NO_VALIDATION_EVENT": "मूल प्रणालीका समायोजन र उल्टो प्रविष्टिमा जाँच घटनाहरू छैनन्",
       "MAXIMUM_BALANCE_BASIS_AND_COMPLETE_CREDIT_COVERAGE_UNAPPROVED": "अधिकतम मौज्दातको आधार र सबै क्रेडिट मार्गको दायरा स्वीकृत छैनन्",
+      "MAXIMUM_BALANCE_NOT_APPLIED_TO_INTEREST_POSTINGS_AND_ADJUSTMENTS": "अधिकतम मौज्दात ब्याज प्रविष्टि र समायोजनमा लागू हुँदैन",
       "RESTRICTION_VERSION_TRANSITION_AND_BACKDATING_UNAPPROVED": "प्रतिबन्ध परिवर्तन र अघिल्लो मिति राख्ने नियम स्वीकृत छैनन्",
       "OPERATIONS_EXCEPTION_CONTRACT_UNAPPROVED": "सञ्चालन विभागका अपवादको व्यवस्था स्वीकृत छैन",
       "FREEZING_AND_SPECIAL_PURPOSE_LIFECYCLE_UNSUPPORTED": "रोक्का र विशेष प्रयोजनको जीवनचक्र समर्थित छैन"
@@ -10367,7 +11292,44 @@
     "NativeAccountingVerified": "मूल लेखा प्रमाणित",
     "FinancialRetryAllowed": "वित्तीय कारोबार पुनः प्रयासका लागि सर्भरको अनुमति",
     "ReconciliationEvidenceNotice": "व्यक्तिगत जाँचहरू निदानका प्रमाण हुन्। सन्दर्भहरू मेल खानु वा लेखा प्रविष्टिहरू सन्तुलित हुनु मात्रले मूल लेखा प्रमाणित हुँदैन।",
-    "CancellationNotice": "रद्द गर्दा यस कन्फिगरेसनको स्थिति मात्र परिवर्तन हुन्छ। विद्यमान सर्तहरू र संशोधन कायम रहन्छन्; सर्भरका नीति जाँचहरू अझै लागू हुन्छन्।"
+    "CancellationNotice": "रद्द गर्दा यस कन्फिगरेसनको स्थिति मात्र परिवर्तन हुन्छ। विद्यमान सर्तहरू र संशोधन कायम रहन्छन्; सर्भरका नीति जाँचहरू अझै लागू हुन्छन्।",
+    "ChooseMain": "मुख्य खाता छान्नुहोस्",
+    "ChooseMainHint": "मुख्य खाताबाट यस ग्राहकको लगानीमा रकम जान्छ। योग्य खाताहरू मात्र देखाइन्छन् र तपाईंका लागि कुनै पनि छानिएको हुँदैन।",
+    "LinkAsMain": "मुख्य खाताको रूपमा जोड्नुहोस्",
+    "LinkAsMainLabel": "खाता {{account}} लाई मुख्य खाताको रूपमा जोड्नुहोस्",
+    "LinkMainForbidden": "तपाईंलाई मुख्य खाता जोड्ने अनुमति छैन। अधिकृत प्रयोगकर्तालाई यीमध्ये एउटा खाता जोड्न अनुरोध गर्नुहोस्।",
+    "ConfirmLinkMain": "खाता {{account}} ({{product}}, {{currency}}) लाई ग्राहक {{client}} को मुख्य खाताको रूपमा जोड्ने",
+    "ConfirmAdoptMain": "यो खाता यसको उत्पादनका मुख्य खाता नियमभन्दा पुरानो हो र अबदेखि ती नियम पालना गर्नेछ।",
+    "MainLinked": "मुख्य खाता जोडियो।",
+    "MainRestricted": "मुख्य खाता {{account}} ले अहिले लगानीमा रकम दिन सक्दैन",
+    "NoLinkableMain": "कुनै पनि खाता मुख्य खाताको रूपमा जोड्न सकिँदैन",
+    "NoLinkableMainHint": "लगानीको रकम ग्राहकको मुख्य खाताबाट तिरिन्छ, त्यसैले आवेदन सुरक्षित गर्नुअघि मुख्य खाता चाहिन्छ।",
+    "MainStepOpen": "मुख्य खाताका लागि कन्फिगर गरिएको उत्पादनमा बचत खाता खोल्नुहोस्।",
+    "MainStepActivate": "खाता स्वीकृत र सक्रिय गराउनुहोस्। उत्पादनका मुख्य खाता नियम स्वीकृत भएमा खाता स्वतः जोडिन्छ।",
+    "MainStepReturn": "यहाँ फर्केर फेरि जाँच गर्नुहोस्। सुरक्षित नगरिएको आवेदनका विवरण साइन आउट गर्दासम्म वा पृष्ठ पुनः लोड गर्दासम्म रहन्छन्; सिमुलेसन भने फेरि भर्नुपर्छ।",
+    "OpenSavings": "बचत खाता खोल्नुहोस्",
+    "OpenSavingsForbidden": "तपाईंलाई बचत खाता खोल्ने अनुमति छैन। अधिकृत प्रयोगकर्तालाई खोल्न अनुरोध गर्नुहोस्।",
+    "CheckAgain": "फेरि जाँच गर्नुहोस्",
+    "NotLinkable": "जोड्न नसकिने खाताहरू",
+    "ReviewProduct": "बचत उत्पादन समीक्षा गर्नुहोस्",
+    "ViewAccount": "खाता हेर्नुहोस्",
+    "ViewAccountLabel": "खाता {{account}} हेर्नुहोस्",
+    "MainReason_ACCOUNT_CLOSED": "खाता बन्द छ वा कहिल्यै खोलिएको थिएन।",
+    "MainReason_ACCOUNT_RETIRED": "खाता मुख्य खाताबाट हटाइएको छ।",
+    "MainReason_GROUP_ACCOUNT": "खाता समूहको हो।",
+    "MainReason_PRODUCT_NOT_CONFIGURED": "यसको उत्पादनमा खाता नियम छैनन्। प्रशासकले ती कन्फिगर र स्वीकृत गर्नुपर्छ।",
+    "MainReason_PRODUCT_POLICY_NOT_EFFECTIVE": "यसको उत्पादनका खाता नियम स्वीकृत छैनन् वा अझै लागू भएका छैनन्।",
+    "MainReason_PRODUCT_NOT_FOR_MAIN_ACCOUNTS": "यसको उत्पादन मुख्य खाताका लागि होइन।",
+    "MainReason_PRODUCT_SETTINGS_CHANGED": "खाता नियम स्वीकृत भएपछि यसको उत्पादन परिवर्तन भएको छ।",
+    "MainReason_ACCOUNT_SETTINGS_DIFFER": "खाताका सेटिङ यसको उत्पादनका स्वीकृत नियमभन्दा फरक छन्।",
+    "MainReason_INTEREST_MODE_UNSUPPORTED": "यसको उत्पादनको ब्याज गणना मुख्य खाताका लागि समर्थित छैन।",
+    "MainReason_BALANCE_ABOVE_MAXIMUM": "मौज्दात यसको उत्पादनका लागि अनुमति दिइएको अधिकतमभन्दा बढी छ।",
+    "MainReason_ANOTHER_ACCOUNT_OF_PRODUCT_OPEN": "ग्राहकको उही उत्पादनको अर्को खुला खाता छ।",
+    "MainReason_MAIN_ACCOUNT_ALREADY_LINKED": "अर्को मुख्य खाता पहिले नै जोडिएको छ।",
+    "MainReason_ACCOUNT_NOT_ACTIVE": "खाता सक्रिय छैन।",
+    "MainReason_ACCOUNT_BLOCKED": "खाता रोक्का गरिएको छ।",
+    "MainReason_DEBITS_BLOCKED": "खाताबाट रकम निकाल्न रोक लगाइएको छ।",
+    "MainReason_OTHER": "सर्भरले अर्को प्रतिबन्ध जनाएको छ। आफ्नो प्रशासकलाई सम्पर्क गर्नुहोस्।"
   },
   "ConsolidatedIsr": {
     "Title": "समेकित ISR",
@@ -10521,7 +11483,7 @@
       "readOnly": "सम्पादन गर्न एक सक्रिय ग्राहक र उत्पादनहरू पढ्न र अनुप्रयोगहरू बचत गर्न अनुमति चाहिन्छ।",
       "draftSaved": "लगानी आवेदन मस्यौदा बचत गरियो।",
       "pendingEdits": "एप्लिकेसन परिवर्तनहरू सुरक्षित गरिएका छैनन्। अगाडि बढ्नु अघि तिनीहरूलाई कोष चरणबाट बचाउनुहोस्।",
-      "fundingHint": "मस्यौदा तयारीको लागि ग्राहकको प्रमाणित मुख्य खाता चाहिन्छ। कोष मूल्याङ्कन बचत पछि आवेदन तयारीबाट आउँछ।",
+      "fundingHint": "मस्यौदा सुरक्षित गर्न जोडिएको मुख्य खाता चाहिन्छ। मौज्दात लगानी स्वीकृत गर्दा मात्र चाहिन्छ र त्यसअघि केही पनि घटाइँदैन।",
       "selectMain": "प्रमाणित मुख्य खाता चयन गर्नुहोस्।",
       "staleQuote": "उद्धरण उपलब्ध छैन वा हालको मूल्य वा प्राथमिकताहरूसँग मेल खाँदैन। नयाँ सिमुलेशन प्राप्त गर्नुहोस् वा म्यानुअल ड्राफ्टको साथ जारी राख्नुहोस्।",
       "detachQuote": "उद्धरण सन्दर्भ हटाउनुहोस्",
@@ -10561,36 +11523,23 @@
       "contractPrepared": "ठेक्का तयारी रेकर्ड बनाइयो।",
       "metadataHint": "यो तयारी रेकर्डले समीक्षाको लागि आवेदन र लाभार्थी संशोधनहरू क्याप्चर गर्दछ।",
       "contractStatus": "सम्झौता तयारी स्थिति",
-      "approvedTemplate": "स्वीकृत कागजात टेम्प्लेट",
-      "upload": "कागजात अपलोड",
-      "signature": "हस्ताक्षर प्रमाणीकरण",
-      "generate": "सम्झौता कागजात उत्पन्न गर्नुहोस्",
-      "documentUnavailable": "कागजात उत्पादनलाई स्वीकृत टेम्प्लेट र समर्थित कागजात सेवा चाहिन्छ।",
+      "documentUnavailable": "स्वीकृत करार ढाँचा उपलब्ध छैन, त्यसैले करार यहाँ बनाइँदैन। आफ्नो संस्थाको स्वीकृत कागजात प्रयोग गर्नुहोस्।",
       "applicationStatus": "आवेदन स्थिति",
       "fundingStatus": "कोष स्थिति",
-      "ready": "तयार",
-      "blocked": "अवरुद्ध",
       "refresh": "तयारी ताजा गर्नुहोस्",
       "validate": "आवश्यकताहरू जाँच गर्नुहोस्",
       "checked": "पूर्व शर्तहरू जाँच गरियो।",
-      "financialUnavailable": "लगानी अनुप्रयोग API ले यो अपरेशन असक्षम पारेको छ।",
-      "fundingUnavailable": "लगानी आवेदन API मा कोष उपलब्ध छैन।",
-      "submissionBlockers": "सबमिशन अवरोधकहरू",
-      "approvalBlockers": "अनुमोदन अवरोधकहरू",
       "unknownBlocker": "सर्भरले थप ब्लकर रिपोर्ट गर्यो। विवरणहरूको लागि आफ्नो प्रशासकलाई सम्पर्क गर्नुहोस्।",
       "actions": "कार्यहरू",
-      "actionsByType": {
-        "readyForSubmission": "सबमिशन",
-        "readyForApproval": "स्वीकृति",
-        "readyForActivation": "सक्रियता",
-        "readyForFunding": "कोष"
-      },
       "status": {
         "DRAFT": "आवेदन मस्यौदा",
         "NOT_STARTED": "सुरु भएको छैन",
         "PREPARATION_DRAFT": "तयारी मस्यौदा",
         "STALE": "अद्यावधिक गर्नुपर्ने",
-        "SUPERSEDED": "नयाँ संस्करणले प्रतिस्थापित"
+        "SUPERSEDED": "नयाँ संस्करणले प्रतिस्थापित",
+        "PENDING_AUTHORIZATION": "स्वीकृति बाँकी",
+        "ACTIVE": "सक्रिय",
+        "FUNDED": "रकम प्राप्त"
       },
       "fields": {
         "applicationId": "आवेदन आईडी",
@@ -10620,7 +11569,11 @@
         "application": "अर्को अपडेटले यो एपलाई परिवर्तन गर्यो। ताजा मस्यौदा रिफ्रेस गर्नुहोस् र समीक्षा गर्नुहोस्।",
         "beneficiary": "विनियोजन परिमार्जन गरियो। ताजा लाभार्थीहरू ताजा र समीक्षा गर्नुहोस्।",
         "contract": "आवेदन, आवंटन वा अनुबंध संस्करण परिवर्तन भयो। रेकर्ड तयार गर्नु अघि रिफ्रेस गर्नुहोस्।",
-        "validate": "तयारी जाँच पुष्टि हुन सकेन। ताजा स्थिति र समीक्षा गर्नुहोस्।"
+        "validate": "तयारी जाँच पुष्टि हुन सकेन। ताजा स्थिति र समीक्षा गर्नुहोस्।",
+        "document": "करारको संस्करण परिवर्तन भयो। कागजात जोड्नुअघि ताजा गर्नुहोस्।",
+        "submission": "यसबीच आवेदन परिवर्तन भएको छ। हालको स्थिति हेर्न ताजा गर्नुहोस्।",
+        "authorization": "यसबीच आवेदन परिवर्तन भएको छ। हालको स्थिति हेर्न ताजा गर्नुहोस्।",
+        "return": "यसबीच आवेदन परिवर्तन भएको छ। हालको स्थिति हेर्न ताजा गर्नुहोस्।"
       },
       "history": {
         "application": "आवेदन अडिट इतिहास",
@@ -10644,7 +11597,12 @@
         "PREREQUISITES_CHECKED": "पूर्व शर्तहरू जाँच गरियो",
         "BENEFICIARY_ADDED": "लाभार्थी थपियो",
         "BENEFICIARY_UPDATED": "लाभार्थी अपडेट गरियो",
-        "BENEFICIARY_RETIRED": "लाभार्थीलाई बाँडफाँटबाट हटाइयो"
+        "BENEFICIARY_RETIRED": "लाभार्थीलाई बाँडफाँटबाट हटाइयो",
+        "APPLICATION_SUBMITTED": "स्वीकृतिका लागि पेश गरियो",
+        "APPLICATION_RECALLED": "तयार गर्नेले फिर्ता लियो",
+        "APPLICATION_RETURNED": "सच्याउन फिर्ता गरियो",
+        "APPLICATION_AUTHORIZED": "स्वीकृत भई खोलियो",
+        "CONTRACT_DOCUMENT_LINKED": "हस्ताक्षरित करार जोडियो"
       },
       "groups": {
         "product": "उत्पादन र दर",
@@ -10678,7 +11636,75 @@
         "CONTRACT_REQUIRED": "हालको मस्यौदा र लाभार्थी विनियोजनको लागि सम्झौता रेकर्ड तयार गर्नुहोस्।",
         "CONTRACT_STALE": "आवेदन वा आवंटन परिवर्तन भयो। नवीनतम संशोधनहरू समीक्षा गर्नुहोस् र नयाँ रेकर्ड तयार गर्नुहोस्।",
         "CONTRACT_TEMPLATE_UNAVAILABLE": "अनुमोदित सम्झौता कागजात टेम्प्लेट उपलब्ध छैन।",
-        "SIGNATURE_VERIFICATION_UNAVAILABLE": "सर्भरले हस्ताक्षर प्रमाणीकरण समर्थन गर्दैन।"
+        "SIGNATURE_VERIFICATION_UNAVAILABLE": "सर्भरले हस्ताक्षर प्रमाणीकरण समर्थन गर्दैन।",
+        "CONTRACT_DOCUMENT_REQUIRED": "हस्ताक्षरित करार हालको करार संस्करणमा जोडिएको हुनुपर्छ।",
+        "START_DATE_PASSED": "अनुरोध गरिएको सुरु मिति बितिसक्यो। नयाँ मिति छान्नुहोस्।",
+        "START_DATE_NOT_REACHED": "लगानी यसको सुरु मितिमा मात्र स्वीकृत गर्न सकिन्छ।",
+        "FUNDING_CLEARING_ACCOUNT_MISSING": "वित्तीय गतिविधि म्यापिङमा दायित्व स्थानान्तरण खाता छैन।",
+        "MAIN_ACCOUNT_ACCOUNTING_INVALID": "मुख्य खाताको उत्पादनको लेखा कन्फिगरेसन अधुरो छ।",
+        "SUBMISSION_REQUIRED": "पहिले आवेदन पेश गर्नुपर्छ।",
+        "INDEPENDENT_AUTHORIZER_REQUIRED": "यो आवेदन तपाईंले तयार गर्नुभएकाले अर्को प्रयोगकर्ताले स्वीकृत गर्नुपर्छ।"
+      },
+      "unfinished": "अधुरा आवेदनहरू",
+      "review": "आवेदन समीक्षा गर्नुहोस्",
+      "continueLabel": "आवेदन {{reference}} जारी राख्नुहोस्",
+      "viewAll": "पोर्टफोलियोमा सबै {{count}} हेर्नुहोस्",
+      "entriesRestored": "तपाईंका अघिल्ला विवरण पुनर्स्थापित गरियो।",
+      "termsFrozen": "आवेदन पेश भइसकेकाले सर्तहरू अब सम्पादन गर्न सकिँदैन।",
+      "termsOutdated": "उत्पादनको दर वा नियम परिवर्तन भएको छ। हालका सर्त लागू गर्न आवेदन फेरि सुरक्षित गर्नुहोस्।",
+      "refreshFunding": "रकम सम्बन्धी जानकारी ताजा गर्नुहोस्",
+      "beneficiariesFirst": "जारी राख्न ठ्याक्कै 100.00% जम्मा हुने गरी हिताधिकारी दर्ता गर्नुहोस्।",
+      "contractFirst": "जारी राख्न करार अभिलेख तयार गरी हस्ताक्षरित करार जोड्नुहोस्।",
+      "goToStep": "{{step}} मा जानुहोस्",
+      "signedDocument": "हस्ताक्षरित करार",
+      "signedDocumentHint": "ग्राहकले हस्ताक्षर गरेको करार अपलोड गर्नुहोस् वा ग्राहकका कागजातबाट छान्नुहोस्, त्यसपछि यस आवेदनमा जोड्नुहोस्।",
+      "signedDocumentLinked": "{{name}} · प्रयोगकर्ता {{user}} ले {{time}} (UTC) मा जोडेको",
+      "customerDocument": "ग्राहकको कागजात",
+      "customerDocuments": "ग्राहकका कागजातहरू",
+      "linkDocument": "कागजात जोड्नुहोस्",
+      "uploadDocument": "कागजात अपलोड गर्नुहोस्",
+      "documentsForbidden": "तपाईंलाई ग्राहकका कागजात हेर्ने अनुमति छैन।",
+      "documentLinked": "हस्ताक्षरित करार जोडियो।",
+      "submission": "पेश",
+      "submissionReady": "पेश गर्न आवश्यक सबै सर्त पूरा भएका छन्।",
+      "submissionBlocked": "आवेदन पेश गर्नुअघि यी आवश्यकता पूरा गर्नुहोस्।",
+      "authorizationLater": "लगानी स्वीकृत गर्दा यी आवश्यकता पूरा भएको हुनुपर्छ।",
+      "submit": "स्वीकृतिका लागि पेश गर्नुहोस्",
+      "submitForbidden": "तपाईंलाई लगानी आवेदन पेश गर्ने अनुमति छैन।",
+      "submitted": "आवेदन पेश गरियो। अर्को प्रयोगकर्ताले स्वीकृत नगरेसम्म रकम सर्दैन।",
+      "confirmSubmit": "{{amount}} {{currency}} को यो लगानी स्वीकृतिका लागि पेश गर्ने",
+      "authorization": "स्वीकृति",
+      "authorizationPending": "यो आवेदन यसलाई तयार नगरेको प्रयोगकर्ताको स्वीकृतिको प्रतीक्षामा छ।",
+      "awaitingAuthorizer": "तपाईंलाई लगानी आवेदन स्वीकृत गर्ने अनुमति छैन।",
+      "confirmations": "प्रत्येक समीक्षा पुष्टि गर्नुहोस्",
+      "confirm": {
+        "CUSTOMER_COMPLIANCE": "मैले ग्राहकको पहिचान र अनुपालनका आवश्यकता प्रमाणित गरेँ।",
+        "BENEFICIARY_REVIEW": "मैले हिताधिकारी र तिनका प्रतिशत समीक्षा गरेँ।",
+        "CONTRACT_SIGNATURE": "मैले हस्ताक्षरित करार र ग्राहकको हस्ताक्षर जाँच गरेँ।"
+      },
+      "note": "टिप्पणी",
+      "authorize": "स्वीकृत गरी लगानी खोल्नुहोस्",
+      "confirmAuthorize": "यो लगानी खोल्ने र मुख्य खाता {{account}} बाट {{amount}} {{currency}} घटाउने",
+      "returnReason": "फिर्ता गर्नुको कारण",
+      "recall": "परिवर्तनका लागि फिर्ता लिनुहोस्",
+      "returnForCorrection": "सच्याउन फिर्ता गर्नुहोस्",
+      "returned": "आवेदन फेरि मस्यौदा भयो र सम्पादन गर्न सकिन्छ।",
+      "opened": "लगानी खोलियो र रकम जम्मा भयो।",
+      "openedTitle": "लगानी खोलियो",
+      "investmentAccount": "लगानी खाता",
+      "fundedFrom": "मुख्य खाता {{account}} बाट घटाइएको (स्थानान्तरण {{transfer}})",
+      "openingDate": "खोलेको मिति",
+      "viewInvestment": "लगानी हेर्नुहोस्",
+      "openingForbidden": "लगानी खोलिएन र रकम सरेन। तपाईंको प्रयोगकर्तालाई मुद्दती निक्षेप खाता बनाउने, स्वीकृत गर्ने र सक्रिय गर्ने अनुमति चाहिन्छ।",
+      "refused": {
+        "submission": "यी आवश्यकता पूरा नभएकाले आवेदन पेश भएन।",
+        "authorization": "यी आवश्यकता पूरा नभएकाले लगानी खोलिएन र रकम सरेन।"
+      },
+      "remedies": {
+        "policy": "उत्पादन कन्फिगरेसन खोल्नुहोस्",
+        "rates": "दर प्रकाशन खोल्नुहोस्",
+        "accounting": "वित्तीय गतिविधि म्यापिङ खोल्नुहोस्",
+        "customer": "ग्राहक खोल्नुहोस्"
       }
     },
     "management": {
@@ -10702,29 +11728,21 @@
       "portfolio": {
         "title": "लगानी पोर्टफोलियो",
         "prepare": "नयाँ लगानी तयार गर्नुहोस्",
-        "discovery": "ब्याकएन्डले ग्राहकका लगानीहरूको सूची उपलब्ध गराउँदैन। यो पोर्टफोलियोले यस ब्राउजरमा ट्र्याक गरिएका सन्दर्भहरूबाट यस ग्राहकका प्रमाणित लगानी आवेदनहरू देखाउँछ। स्थानीय मुद्दती निक्षेप खाताहरूलाई लगानीको रूपमा वर्गीकरण गरिँदैन।",
-        "trackLabel": "लगानी आवेदन सन्दर्भ",
-        "trackHint": "लगानी सम्झौतामा देखाइएको आवेदन ID प्रविष्ट गर्नुहोस्।",
-        "track": "लगानी ट्र्याक गर्नुहोस्",
-        "tracked": "यो लगानी यस ग्राहकका लागि प्रमाणित भई पोर्टफोलियोमा थपियो।",
-        "alreadyTracked": "यो लगानी पहिले नै पोर्टफोलियोमा छ।",
-        "unclassified": "यस ग्राहकका {{count}} स्थानीय मुद्दती निक्षेप खाताहरू प्रमाणित लगानी आवेदनसँग जोडिएका छैनन् र यहाँ देखाइँदैनन्।",
+        "discovery": "यस ग्राहकका सबै लगानी आवेदन देखाउँछ। लगानी प्रक्रियाबाहिर खोलिएका मुद्दती निक्षेप ग्राहकका खातासँग सूचीबद्ध हुन्छन्।",
         "viewAccounts": "ग्राहकका खाताहरू हेर्नुहोस्",
         "search": "लगानीहरू खोज्नुहोस्",
         "verifying": "लगानीहरू प्रमाणित गरिँदै…",
-        "empty": "यस ग्राहकका लागि कुनै लगानी ट्र्याक गरिएको छैन। आवेदन सन्दर्भ ट्र्याक गर्नुहोस् वा नयाँ लगानी तयार गर्नुहोस्।",
+        "empty": "यस ग्राहकको अहिलेसम्म कुनै लगानी छैन।",
         "noMatches": "हालको खोज र फिल्टरसँग कुनै लगानी मेल खाँदैन।",
-        "nativeMismatch": "जोडिएको स्थानीय खाता यस ग्राहकका मुद्दती निक्षेप खाताहरूमा छैन।",
         "open": "खोल्नुहोस्",
         "openLabel": "लगानी {{reference}} खोल्नुहोस्",
-        "remove": "हटाउनुहोस्",
-        "removeLabel": "लगानी {{reference}} पोर्टफोलियोबाट हटाउनुहोस्",
-        "evidencePartial": "केही सेवा प्रमाणहरू लोड गर्न सकिएन।",
         "sortBy": "यस आधारमा क्रमबद्ध गर्नुहोस्",
         "sortOrder": "क्रमबद्ध क्रम",
         "ascending": "आरोही",
         "descending": "अवरोही",
-        "pagination": "लगानी पोर्टफोलियो पृष्ठहरू"
+        "pagination": "लगानी पोर्टफोलियो पृष्ठहरू",
+        "accountNumber": "खाता {{account}}",
+        "rangeInvalid": "परिपक्वता अवधि यसको सुरु मितिमा वा त्यसपछि सकिनुपर्छ।"
       },
       "columns": {
         "reference": "सन्दर्भ"
@@ -11017,7 +12035,9 @@
         "OPEN": "खुला",
         "NO_MATCHING_FINDING": "सम्बन्धित निष्कर्ष छैन",
         "EVIDENCE_ELIGIBLE": "योग्य",
-        "EVIDENCE_INELIGIBLE": "अयोग्य"
+        "EVIDENCE_INELIGIBLE": "अयोग्य",
+        "PENDING_AUTHORIZATION": "स्वीकृति बाँकी",
+        "FUNDED": "रकम प्राप्त"
       },
       "blockers": {
         "BUSINESS_DATE_UNAVAILABLE": "टेनेन्टको कारोबार मिति उपलब्ध छैन।",
@@ -11561,7 +12581,8 @@
         "rateUnknown": "प्रकाशित दरको उपलब्धता प्रमाणित गर्न सकिएन।",
         "noEffectiveRate": "लागू प्रकाशित दर छैन",
         "simulationUnavailable": "सिमुलेसन सेवा उपलब्ध छैन।",
-        "simulationForbidden": "सिमुलेसन अनुमति आवश्यक छ।"
+        "simulationForbidden": "सिमुलेसन अनुमति आवश्यक छ।",
+        "rateScheduled": "स्वीकृत दर {{date}} देखि लागू हुन्छ।"
       },
       "selectProductFirst": "पहिले योग्य उत्पादन चयन गर्नुहोस्।",
       "amountLabel": "लगानी रकम ({{currency}})",
@@ -11690,6 +12711,12 @@
         "covered": "मौज्दातले प्रस्तावित रकम ढाक्छ, तर कोष योग्यता प्रमाणित छैन। न्यूनतम मौज्दात, प्रतिबन्ध र भविष्यका होल्डहरू मूल्याङ्कन गरिँदैनन्।",
         "quoteOnly": "सबै सिमुलेसनहरू कोटेसन मात्र हुन्। कोष योग्यता प्रमाणित गरिँदैन, र कोष कहिल्यै आरक्षित वा डेबिट गरिँदैन।"
       }
+    },
+    "availability": {
+      "unavailable": "उपलब्ध नभएका उत्पादनहरू",
+      "noNativeProducts": "अहिलेसम्म कुनै मुद्दती निक्षेप उत्पादन छैन। हरेक लगानी उत्पादन मुद्दती निक्षेप उत्पादनबाट सुरु हुन्छ।",
+      "manage": "लगानी उत्पादन व्यवस्थापन गर्नुहोस्",
+      "askAdministrator": "उत्पादन प्रशासकलाई लगानी नीति कन्फिगर गर्न र दर प्रकाशित गर्न अनुरोध गर्नुहोस्।"
     }
   },
   "loanDocuments": {
@@ -11780,7 +12807,17 @@
       "unavailable": "शाखाको तालिका उपलब्ध छैन।",
       "invalid": "शाखाको तालिकामा अमान्य डेटा छ।",
       "error": "शाखाको तालिका लोड गर्न सकिएन।"
-    }
+    },
+    "notLinked": "लिङ्क गरिएको छैन",
+    "linkToCatalog": "सूचीसँग लिङ्क गर्नुहोस्",
+    "linkHint": "सेवाले आफ्नो नाम र आवश्यकताहरू सूचीबाट लिनेछ। यसको समय उस्तै रहन्छ।",
+    "offered": "यहाँ उपलब्ध",
+    "requirementCount": "आवश्यकताहरू: {{count}}",
+    "requirementsUnavailable": "आवश्यकताहरू लोड गर्न सकिएन।",
+    "catalogService": "सूचीको सेवा",
+    "available": "थप्न उपलब्ध",
+    "noneAvailable": "थप्नका लागि सूचीमा कुनै सक्रिय सेवा बाँकी छैन।",
+    "catalogForbidden": "तपाईंलाई सेवा सूची हेर्ने अनुमति छैन।"
   },
   "depositDetails": {
     "depositAmount": "जम्मा गर्ने रकम",
@@ -12959,6 +13996,56 @@
     "exporting": "निर्यात हुँदै छ…",
     "exportFailed": "ऋणहरू निर्यात गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
   },
+  "assetOwner": {
+    "title": "सम्पत्ति मालिक सेटिङहरू",
+    "inputs": {
+      "intermediaryExternalId": "मध्यस्थको बाह्य आईडी",
+      "notSet": "सेट गरिएको छैन, Fineract को पूर्वनिर्धारित मान लागू हुन्छ"
+    },
+    "buttons": {
+      "sellToInvestor": "लगानीकर्तालाई बेच्नुहोस्",
+      "cancelBuyBack": "पुनः खरिद रद्द गर्नुहोस्"
+    },
+    "status": {
+      "PENDING": "बिक्री अनुरोध गरिएको",
+      "PENDING_INTERMEDIATE": "मध्यस्थलाई बिक्री अनुरोध गरिएको",
+      "ACTIVE": "लगानीकर्ताको स्वामित्वमा",
+      "ACTIVE_INTERMEDIATE": "मध्यस्थको स्वामित्वमा",
+      "BUYBACK": "पुनः खरिद",
+      "BUYBACK_WAITING": "पुनः खरिद अनुरोध गरिएको",
+      "BUYBACK_INTERMEDIATE": "मध्यस्थबाट पुनः खरिद",
+      "BUYBACK_INTERMEDIATE_WAITING": "मध्यस्थबाट पुनः खरिद अनुरोध गरिएको",
+      "DECLINED": "अस्वीकृत",
+      "CANCELLED": "रद्द गरिएको"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "फर्स्योट मोडेल",
+      "EXCLUDED_TRANSACTION_TYPES": "समावेश नगरिने कारोबारका प्रकारहरू",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "पुँजीकृत आम्दानीको परिशोधन",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "ब्याजदर घटाउने शुल्कको परिशोधन"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "ऋण सिधै लगानीकर्तालाई बेच्ने वा पहिले मध्यस्थलाई बेच्ने भन्ने निर्धारण गर्छ।",
+      "EXCLUDED_TRANSACTION_TYPES": "यी प्रकारका कारोबारहरू सम्पत्ति मालिकको लेखा र प्रतिवेदनमा समावेश हुँदैनन्।"
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "लगानीकर्तालाई प्रत्यक्ष बिक्री",
+      "DELAYED_SETTLEMENT": "मध्यस्थमार्फत बिक्री",
+      "DEFERRED": "स्थगित",
+      "IMMEDIATE": "तत्काल"
+    },
+    "hints": {
+      "productSettings": "ऋण पहिलो पटक बेच्दा यी सेटिङहरू ऋणमा प्रतिलिपि गरिन्छन्। पछिका परिवर्तनहरूले पहिले नै बेचिएका ऋणहरूलाई असर गर्दैनन्।",
+      "settingsUnavailable": "यो Fineract सर्भरले सम्पत्ति मालिक सेटिङहरू प्रदान गर्दैन, वा तिनीहरू लोड गर्न सकिएन।",
+      "delayedSettlement": "यो ऋण मध्यस्थमार्फत बेचिन्छ: पहिले मध्यस्थलाई, त्यसपछि लगानीकर्तालाई।",
+      "settlementUnknown": "यस ऋणको फर्स्योट सेटिङहरू लोड गर्न सकिएन, त्यसैले केही कार्यहरू नदेखिन सक्छन्। फेरि प्रयास गर्न पृष्ठ पुनः लोड गर्नुहोस्।",
+      "transfersIncomplete": "यस ऋणका सबै स्थानान्तरणहरू लोड गर्न सकिएन, त्यसैले कुनै कार्य उपलब्ध छैन। फेरि प्रयास गर्न पृष्ठ पुनः लोड गर्नुहोस्।",
+      "waitingWithoutCancel": "अनुरोध फर्स्योट मितिको दिनको अन्त्यमा कार्यान्वयन हुन्छ। Fineract ले मध्यस्थलाई गरिएको बिक्री वा मध्यस्थबाट गरिने पुनः खरिद रद्द गर्न सक्दैन।",
+      "intermediarySale": "ऋण पहिले मध्यस्थकहाँ जान्छ। त्यो बिक्री कार्यान्वयन भएपछि तपाईं यसलाई लगानीकर्तालाई बेच्न सक्नुहुन्छ।",
+      "investorSale": "ऋण मध्यस्थबाट लगानीकर्ताकहाँ जान्छ।",
+      "notAvailable": "यो कार्य अहिले यस ऋणका लागि उपलब्ध छैन। हालको अवस्थाका लागि बाह्य सम्पत्ति मालिक ट्याब हेर्नुहोस्।"
+    }
+  },
   "creditProductPolicy": {
     "title": "एकीकृत ऋण कन्फिगरेसन",
     "intro": "यस मूल ऋण उत्पादनसँग जोडिएको CSAF, C.Simple र Auto ऋण नीति। यो स्क्रिनले कन्फिगरेसन मात्र सुरक्षित गर्छ: यसले कहिल्यै ऋण, भुक्तानी तालिका, शुल्क वा लेखा प्रविष्टि सिर्जना गर्दैन।",
@@ -13923,6 +15010,835 @@
       "RECOVERED_GRACE_INTEREST": "अवकाश अवधिको असुल ब्याज",
       "INTEREST_VAT": "ब्याजको भ्याट",
       "FEE_VAT": "शुल्कको भ्याट"
+    }
+  },
+  "mxIva": {
+    "statement": {
+      "range": "From {{from}} (disbursement). Dates after {{today}} show a projection.",
+      "futureUnavailable": "The statement for dates after the business date is not available.",
+      "projection": "Projection: no payments after {{date}} are assumed.",
+      "general": "General information",
+      "date": "Date",
+      "loanAmount": "Loan amount",
+      "disbursedOn": "Disbursement date",
+      "maturityDate": "Maturity date",
+      "nextInstallment": "Next installment",
+      "nextInterest": "Next interest",
+      "installmentNumber": "Installment number",
+      "overdueInstallments": "Overdue installments",
+      "balances": "Balances",
+      "availableToDisburse": "Available to disburse",
+      "outstandingPrincipal": "Outstanding principal",
+      "interestAndCharges": "Interest and charges on this date",
+      "current": "Current",
+      "principalPayment": "Principal payment",
+      "interest": "Interest",
+      "interestVat": "Interest VAT",
+      "insurance": "Insurance",
+      "overdue": "Overdue",
+      "overduePrincipal": "Overdue principal",
+      "overdueInterest": "Overdue interest",
+      "overdueInterestVat": "Overdue interest VAT",
+      "lateInterest": "Late interest",
+      "lateInterestVat": "Late interest VAT",
+      "chargesVat": "Charges VAT",
+      "lateInterestProjected": "Late interest is projected to this date with the formula of the product.",
+      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown.",
+      "credit": "Loan",
+      "queryType": "Query type",
+      "branch": "Branch",
+      "client": "Client",
+      "status": "Status",
+      "loanType": "Loan type",
+      "company": "Company",
+      "currency": "Currency",
+      "modality": "Modality",
+      "onTimePaymentDiscount": "On-time payment discount",
+      "requestedAsOf": "Requested as of",
+      "usgaapDate": "US GAAP date",
+      "bankBalance": "Bank balance",
+      "fundBalance": "Fund balance",
+      "codes": {
+        "NORMAL": "Normal",
+        "SOLICITADO": "Submitted",
+        "APROBADO": "Approved",
+        "VIGENTE": "Active",
+        "RETIRADO": "Withdrawn",
+        "RECHAZADO": "Rejected",
+        "LIQUIDADO": "Closed",
+        "CASTIGADO": "Written off",
+        "SOBREPAGADO": "Overpaid",
+        "SI": "Yes",
+        "NO": "No"
+      },
+      "issue": {
+        "forbidden": "Your user cannot read the MX IVA statement (permission READ_IVA_LOAN). The native Fineract balance is shown instead.",
+        "rejected": "The MX IVA plugin rejected this date. The native Fineract balance is shown instead.",
+        "unavailable": "The MX IVA statement did not answer. The native Fineract balance is shown instead."
+      }
+    },
+    "summary": {
+      "principal": "साँवा",
+      "ordinaryInterestVat": "साधारण ब्याजमा मूल्य अभिवृद्धि कर",
+      "fees": "कमिसन",
+      "feeVat": "कमिसनमा मूल्य अभिवृद्धि कर",
+      "moratoryInterestVat": "विलम्ब ब्याजमा मूल्य अभिवृद्धि कर"
+    },
+    "loading": "भ्याट विवरण लोड हुँदैछ…",
+    "forbidden": "तपाईंलाई भ्याट विवरण हेर्ने अनुमति छैन।",
+    "stale": "भ्याट विवरण देखाइएका रकमसँग मेल खाँदैन। ऋण फेरि लोड गर्नुहोस्।",
+    "unavailableService": "भ्याट विवरण उपलब्ध छैन। मूल रकमहरू देखाइएका छन्।",
+    "ordinaryInterest": "साधारण ब्याज",
+    "lateInterest": "विलम्ब ब्याज",
+    "otherPenalties": "अन्य जरिवाना"
+  },
+  "serviceManagement": {
+    "title": "सेवा व्यवस्थापन",
+    "description": "शाखाहरूले प्रदान गर्ने सेवाहरू र ग्राहकले पेश गर्नुपर्ने कुराहरू परिभाषित गर्नुहोस्।",
+    "createTitle": "सेवा सिर्जना गर्नुहोस्",
+    "editTitle": "सेवा सम्पादन गर्नुहोस्",
+    "fields": {
+      "code": "कोड",
+      "name": "नाम",
+      "category": "श्रेणी",
+      "noCategory": "श्रेणी छैन",
+      "description": "विवरण",
+      "customerInstructions": "ग्राहकका लागि निर्देशन",
+      "status": "स्थिति",
+      "actions": "कार्यहरू",
+      "type": "प्रकार",
+      "documentTypes": "स्वीकृत कागजातका प्रकार",
+      "requirementDescription": "ग्राहकलाई देखाइने विवरण",
+      "mandatory": "अनिवार्य"
+    },
+    "hints": {
+      "code": "सेवा शाखालाई तोकिएपछि कोड परिवर्तन गर्न सकिँदैन।",
+      "customerInstructions": "यो सेवाका लागि कसरी तयारी गर्ने भनेर ग्राहकलाई बताउनुहोस्।",
+      "noCategories": "श्रेणीहरू उपलब्ध गराउन प्रणाली > कोडहरूमा “{{code}}” कोडमा मानहरू थप्नुहोस्।",
+      "categoriesUnavailable": "श्रेणीहरू लोड गर्न सकिएन।"
+    },
+    "filters": {
+      "search": "कोड वा नामबाट खोज्नुहोस्",
+      "allCategories": "सबै श्रेणीहरू",
+      "ALL": "सबै",
+      "ACTIVE": "सक्रिय",
+      "INACTIVE": "निष्क्रिय"
+    },
+    "status": {
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय"
+    },
+    "actions": {
+      "activate": "सक्रिय गर्नुहोस्",
+      "deactivate": "निष्क्रिय गर्नुहोस्"
+    },
+    "requirements": {
+      "title": "आवश्यकताहरू",
+      "description": "ग्राहकले पेश गर्नुपर्ने कुराहरू, देखाइएको क्रममा।",
+      "add": "आवश्यकता थप्नुहोस्",
+      "item": "आवश्यकता {{number}}",
+      "moveUp": "आवश्यकता {{number}} माथि सार्नुहोस्",
+      "moveDown": "आवश्यकता {{number}} तल सार्नुहोस्",
+      "remove": "आवश्यकता {{number}} हटाउनुहोस्",
+      "empty": "यो सेवाको अहिलेसम्म कुनै आवश्यकता छैन।",
+      "documentTypesUnavailable": "कागजातका प्रकारहरू लोड गर्न सकिएन। अवस्थित छनोटहरू कायम राखिन्छन्।"
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "परिचय कागजात",
+      "PROOF_OF_ADDRESS": "ठेगानाको प्रमाण",
+      "REFERENCE_NUMBER": "सन्दर्भ नम्बर",
+      "DOCUMENT": "कागजात",
+      "OTHER": "अन्य"
+    },
+    "states": {
+      "loading": "सेवाहरू लोड हुँदैछन्…",
+      "loadingService": "सेवा लोड हुँदैछ…",
+      "unavailable": "यो सर्भरमा सेवा सूची उपलब्ध छैन।",
+      "empty": "अहिलेसम्म कुनै सेवा सिर्जना गरिएको छैन।",
+      "noMatches": "फिल्टरसँग मिल्ने कुनै सेवा छैन।"
+    },
+    "dialogs": {
+      "activateTitle": "सेवा सक्रिय गर्नुहोस्",
+      "activate": "“{{name}}” लाई शाखाहरूका लागि फेरि उपलब्ध गराउने",
+      "deactivateTitle": "सेवा निष्क्रिय गर्नुहोस्",
+      "deactivate": "सबै शाखामा “{{name}}” प्रदान गर्न रोक्ने",
+      "inUseTitle": "यो सेवा प्रयोगमा छ",
+      "deactivateInstead": "“{{name}}” कम्तीमा एउटा शाखालाई तोकिएको छ, त्यसैले मेटाउन सकिँदैन। यसको सट्टा निष्क्रिय गर्ने"
+    },
+    "notices": {
+      "activated": "“{{name}}” सक्रिय छ।",
+      "deactivated": "“{{name}}” निष्क्रिय छ।",
+      "deleted": "“{{name}}” मेटाइयो।",
+      "inUse": "“{{name}}” कम्तीमा एउटा शाखालाई तोकिएको छ, त्यसैले मेटाउन सकिँदैन। सेवा सम्पादन गर्न सक्ने व्यक्तिलाई यसलाई निष्क्रिय गर्न भन्नुहोस्।",
+      "inUseInactive": "“{{name}}” कम्तीमा एउटा शाखालाई तोकिएको छ, त्यसैले मेटाउन सकिँदैन। यो पहिले नै निष्क्रिय छ।"
+    },
+    "errors": {
+      "required": "यो क्षेत्र आवश्यक छ।",
+      "duplicate": "यो कोड अर्को सेवाले पहिले नै प्रयोग गरेको छ।",
+      "immutable": "यो सेवा शाखालाई तोकिएकाले कोड परिवर्तन गर्न सकिँदैन। यसलाई “{{code}}” मै फर्काउनुहोस्।",
+      "load": "सेवाहरू लोड गर्न सकिएन।",
+      "loadService": "सेवा लोड गर्न सकिएन।",
+      "notFound": "यो सेवा अब अस्तित्वमा छैन।",
+      "change": "परिवर्तन गर्न सकिएन।",
+      "changeUnknown": "सर्भरले परिवर्तन पुष्टि गरेन, त्यसैले त्यो भएको वा नभएको हुन सक्छ। फेरि प्रयास गर्नुअघि सूची जाँच गर्नुहोस्।",
+      "save": "सेवा सुरक्षित गर्न सकिएन।",
+      "partlySaved": "केही परिवर्तनहरू मात्र सुरक्षित भए। पूरा गर्न फेरि सुरक्षित गर्नुहोस्।",
+      "outcomeUnknown": "सर्भरले अन्तिम परिवर्तन पुष्टि गरेन, त्यसैले त्यो सुरक्षित भएको वा नभएको हुन सक्छ। थप परिवर्तन गर्नुअघि सूचीमा फर्केर सेवा फेरि खोल्नुहोस्।"
+    }
+  },
+  "treasury": {
+    "title": "ट्रेजरी सञ्चालन",
+    "description": "दिनका ट्रेजरी ब्याचहरू हेर्नुहोस् र तपाईंको स्वीकृति चाहिने ब्याचहरू समीक्षा गर्नुहोस्।",
+    "nav": {
+      "dashboard": "ड्यासबोर्ड",
+      "inbox": "स्वीकृति इनबक्स",
+      "exceptions": "कार्यकारी अपवादहरू",
+      "configuration": "सीमा र नियमहरू"
+    },
+    "filters": {
+      "all": "सबै",
+      "clear": "फिल्टर हटाउनुहोस्",
+      "dateInvalid": "मान्य मिति राख्नुहोस्।"
+    },
+    "fields": {
+      "request": "अनुरोध",
+      "requestNumber": "अनुरोध नं. {{id}}",
+      "batch": "ब्याच",
+      "reference": "सन्दर्भ",
+      "businessDate": "कारोबार मिति",
+      "office": "शाखा",
+      "service": "सेवा",
+      "channel": "च्यानल",
+      "classification": "वर्गीकरण",
+      "transactionType": "कारोबारको प्रकार",
+      "currency": "मुद्रा",
+      "amount": "रकम",
+      "transactions": "कारोबारहरू",
+      "transactionCount": "कारोबार: {{count}}",
+      "submitted": "पेश गरिएको",
+      "risk": "जोखिम",
+      "requirement": "आवश्यक स्वीकृति",
+      "authorizationStatus": "स्वीकृतिको स्थिति",
+      "processingStatus": "प्रशोधनको स्थिति",
+      "permittedActions": "तपाईंका कार्यहरू",
+      "account": "खाता",
+      "policy": "नीति सन्दर्भ",
+      "configurationVersion": "कन्फिगरेसन संस्करण",
+      "contentHash": "सामग्रीको फिंगरप्रिन्ट (SHA-256)",
+      "authorizedAmount": "स्वीकृत रकम",
+      "limit": "सीमा",
+      "evaluated": "मूल्याङ्कन गरिएको",
+      "warning": "चेतावनी सुरु",
+      "maximum": "अधिकतम",
+      "ceiling": "पूर्ण अधिकतम",
+      "outcome": "नतिजा",
+      "customer": "ग्राहक",
+      "clientNumber": "ग्राहक नं. {{id}}",
+      "loanNumber": "ऋण नं. {{id}}",
+      "destination": "गन्तव्य खाता",
+      "exceededLimits": "नाघिएका सीमाहरू",
+      "exceptionReason": "अपवादको कारण",
+      "userNumber": "प्रयोगकर्ता {{id}}",
+      "you": "तपाईं"
+    },
+    "errors": {
+      "load": "जानकारी लोड गर्न सकिएन।",
+      "showingEarlier": "अन्तिम पटक प्राप्त जानकारी अझै देखाइएको छ।",
+      "filters": "सर्भरले यी फिल्टरहरू स्वीकार गरेन। हटाएर फेरि प्रयास गर्नुहोस्।",
+      "forbidden": "तपाईंलाई यो जानकारी हेर्ने अनुमति छैन।",
+      "headOffice": "केन्द्रीय कार्यालयका प्रयोगकर्ताले मात्र यो जानकारी हेर्न सक्छन्।",
+      "notFound": "यो अभिलेख छैन वा तपाईंले हेर्न नसक्ने शाखाको हो।",
+      "notInstalled": "यो सर्भरमा ट्रेजरी सञ्चालन उपलब्ध छैन।"
+    },
+    "dashboard": {
+      "loading": "ड्यासबोर्ड लोड हुँदैछ…",
+      "updatedAt": "अद्यावधिक: {{time}}",
+      "branchOnly": "प्रशोधनका तथ्याङ्क, एकीकरण र दैनिक ब्याचहरू केन्द्रीय कार्यालयका प्रयोगकर्ताका लागि मात्र हुन्। आफ्नो शाखाका अनुरोधहरू इनबक्समा समीक्षा गर्न सक्नुहुन्छ।",
+      "openInbox": "इनबक्स खोल्नुहोस्",
+      "figures": "ट्रेजरी तथ्याङ्क",
+      "unavailable": "उपलब्ध छैन",
+      "integrations": "एकीकरणको स्थिति",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "ट्रेजरी एजेन्ट",
+      "daily": "दैनिक प्रशोधन",
+      "environment": "वातावरण",
+      "ordersAwaitingAnswer": "जवाफ पर्खिरहेका आदेशहरू",
+      "unknownOrders": "नतिजा थाहा नभएका आदेशहरू",
+      "agentInterval": "प्रत्येक {{minutes}} मिनेटमा चल्ने गरी मिलाइएको",
+      "lastAttempt": "अन्तिम सञ्चालन",
+      "lastSuccess": "अन्तिम सफल सञ्चालन",
+      "nextRun": "अर्को सञ्चालन",
+      "never": "अहिलेसम्म छैन",
+      "dailyEnabled": "दैनिक ब्याचहरू सक्रिय छन्।",
+      "dailyDisabled": "दैनिक ब्याचहरू निष्क्रिय छन्।",
+      "cutoff": "कट-अफ समय",
+      "deadline": "स्वीकृतिको अन्तिम समय",
+      "transmission": "प्रसारण समय",
+      "timezone": "समय क्षेत्र",
+      "lastEndOfDay": "अन्तिम दिनको समापन",
+      "runs": "हालका सञ्चालनहरू",
+      "noRuns": "अहिलेसम्म कुनै सञ्चालन छैन",
+      "batchesProcessed": "प्रशोधित ब्याच: {{count}}",
+      "separation": "कोषको पृथकीकरण",
+      "separationDay": "कारोबार मिति {{date}}, बन्द भएको {{time}}",
+      "external": "ब्याच बाहिर अभिलेख गरिएको",
+      "noMovements": "कुनै कारोबार छैन",
+      "noDay": "अहिलेसम्म कुनै कारोबार मिति बन्द गरिएको छैन। यी जम्मा रकम दिनको समापनपछि देखिन्छन्।",
+      "batches": "दैनिक ब्याचहरू",
+      "batchesHelp": "शाखा, प्रगति र स्वीकृति अनुरोध हेर्न ब्याच खोल्नुहोस्।",
+      "loadingBatches": "ब्याचहरू लोड हुँदैछन्…",
+      "scope": "देखाइएका ब्याचहरू",
+      "scopeDaily": "दैनिक ब्याचहरू",
+      "scopeAll": "सबै ब्याचहरू",
+      "noBatches": "अहिलेसम्म दैनिक ब्याच छैन।",
+      "noMatches": "फिल्टरसँग मिल्ने कुनै ब्याच छैन।",
+      "branchCards": {
+        "checker": "स्वीकृति बाँकी",
+        "exception": "कार्यकारी स्वीकृति बाँकी",
+        "scope": "तपाईंले हेर्न सक्ने शाखाका अनुरोधहरू"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "स्वीकृति बाँकी",
+          "scope": "आजका ब्याचहरू, अझै पेश नगरिएका समेत"
+        },
+        "awaitingTransmission": {
+          "title": "स्वीकृत, प्रसारण बाँकी",
+          "scope": "बैंकमा नपठाइएका आजका ब्याचहरू"
+        },
+        "pendingResponses": {
+          "title": "बैंकको जवाफ बाँकी",
+          "scope": "अन्तिम जवाफ नआएका जुनसुकै मितिका पठाइएका ब्याचहरू"
+        },
+        "rejectedOrFailed": {
+          "title": "अस्वीकृत वा असफल ब्याचहरू",
+          "scope": "आजका ब्याचहरू"
+        },
+        "reconciliation": {
+          "title": "मिलान गर्नुपर्ने",
+          "scope": "जुनसुकै मितिका कारोबारहरू"
+        },
+        "issues": {
+          "title": "खुला प्रशोधन समस्याहरू",
+          "scope": "कसैले समाधान गर्नुपर्ने जुनसुकै मितिका समस्याहरू"
+        }
+      },
+      "figure": {
+        "expiredBatches": "अघिल्ला मितिमा नपठाइएका",
+        "unknownOutcomes": "नतिजा थाहा छैन",
+        "rejectedBatches": "अस्वीकृत",
+        "failedBatches": "असफल",
+        "rejectedMovements": "अस्वीकृत कारोबारहरू",
+        "waitingRetries": "पुनः प्रयास पर्खिरहेको"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "कुनै कन्फिगरेसन लागू छैन।",
+        "DISABLED": "हालको कन्फिगरेसनमा निष्क्रिय गरिएको छ।",
+        "UNAVAILABLE": "तलका समस्या समाधान नभएसम्म केही आदानप्रदान गर्न सकिँदैन।",
+        "TEST": "परीक्षण वातावरणका लागि मिलाइएको, वास्तविक भुक्तानीका लागि होइन।",
+        "PRODUCTION": "उत्पादन वातावरणका लागि मिलाइएको। यसले बैंकले जवाफ दिइरहेको पुष्टि गर्दैन।"
+      }
+    },
+    "inbox": {
+      "view": "देखाइएका अनुरोधहरू",
+      "checker": "जाँचकर्ताको इनबक्स",
+      "mine": "मेरा अनुरोधहरू",
+      "search": "सन्दर्भबाट खोज्नुहोस्",
+      "referenceInvalid": "अक्षर, अंक र . _ : - मात्र प्रयोग गर्नुहोस्",
+      "loading": "अनुरोधहरू लोड हुँदैछन्…",
+      "review": "समीक्षा गर्नुहोस्",
+      "own": "तपाईंको अनुरोध",
+      "viewOnly": "हेर्न मात्र",
+      "emptyChecker": "जाँचकर्ता पर्खिरहेको केही छैन।",
+      "emptyMine": "तपाईंले कुनै अनुरोध पेश गर्नुभएको छैन।",
+      "noMatches": "फिल्टरसँग मिल्ने कुनै अनुरोध छैन।"
+    },
+    "detail": {
+      "title": "स्वीकृति अनुरोध",
+      "back": "इनबक्समा फर्कनुहोस्",
+      "loading": "अनुरोध लोड हुँदैछ…",
+      "batch": "ब्याचको विवरण",
+      "totals": "कारोबारको प्रकार अनुसार जम्मा",
+      "signatures": "हस्ताक्षरहरू",
+      "maker": "तयारकर्ता",
+      "checker": "जाँचकर्ता",
+      "executive": "कार्यकारी",
+      "notSigned": "अझै हस्ताक्षर भएको छैन",
+      "limits": "जोखिम र सीमाहरू",
+      "noLimits": "सीमाहरूको मूल्याङ्कन गर्न सकिएन।",
+      "transactions": "कारोबारहरू",
+      "loadingTransactions": "कारोबारहरू लोड हुँदैछन्…",
+      "masked": "तपाईंलाई ग्राहक हेर्ने अनुमति नभएकाले ग्राहक, ऋण र गन्तव्यको विवरण लुकाइएको छ।",
+      "withheld": "लुकाइएको",
+      "history": "इतिहास",
+      "moreHistory": "थप देखाउनुहोस्",
+      "changedTo": "परिवर्तन भयो:",
+      "system": "प्रणाली",
+      "notPaid": "स्वीकृत भनेको भुक्तानी भएको होइन: यो ब्याच बैंकमा पठाइएको छैन।",
+      "own": "यो अनुरोध तपाईंले पेश गर्नुभएको हो, त्यसैले अर्को प्रयोगकर्ताले समीक्षा गर्नुपर्छ।",
+      "noPermission": "तपाईं यो अनुरोध हेर्न सक्नुहुन्छ, तर स्वीकृत गर्ने अनुमति छैन।",
+      "notPermitted": "हालको स्थितिमा तपाईंले यो अनुरोधमा निर्णय गर्न सक्नुहुन्न।",
+      "waitingForExecutive": "जाँचकर्ताले स्वीकृत गरिसकेका छन्। अब अपवादबारे कार्यकारीले निर्णय गर्नुपर्छ।"
+    },
+    "decision": {
+      "reason": "कारण",
+      "reasonOptional": "टिप्पणी (ऐच्छिक)",
+      "reasonRequired": "कारण राख्नुहोस्।",
+      "reasonTooLong": "बढीमा {{max}} वर्ण प्रयोग गर्नुहोस्।",
+      "sendsNothing": "तपाईंको निर्णयले बैंकमा केही पठाउँदैन।",
+      "sending": "तपाईंको निर्णय पठाइँदैछ…",
+      "unknown": "सर्भरले तपाईंको निर्णय पुष्टि गरेन, त्यसैले यो अभिलेख भएको वा नभएको हुन सक्छ। अनुरोध जाँच्नुहोस् वा उही निर्णय फेरि पठाउनुहोस्: यो एक पटक मात्र गनिन्छ।",
+      "check": "अनुरोध जाँच्नुहोस्",
+      "sendAgain": "फेरि पठाउनुहोस्",
+      "stillPending": "अनुरोध अझै बाँकी छ।",
+      "noLongerPending": "अनुरोध अब बाँकी छैन। हालको स्थिति तल देखाइएको छ।",
+      "signInChanged": "तपाईंको साइन-इन सत्र परिवर्तन भएको छ। फेरि समीक्षा गर्न यो अनुरोध पुनः खोल्नुहोस्।",
+      "reviewAgain": "अनुरोध फेरि लोड गरियो। निर्णय गर्नुअघि समीक्षा गर्नुहोस्।",
+      "reviewed": "मैले समीक्षा गरेँ",
+      "title": {
+        "APPROVE": "ब्याच स्वीकृत गर्नुहोस्",
+        "REFER": "ब्याच कार्यकारीलाई पठाउनुहोस्",
+        "REJECT": "ब्याच अस्वीकार गर्नुहोस्",
+        "APPROVE_EXCEPTION": "अपवाद स्वीकृत गर्नुहोस्",
+        "REJECT_EXCEPTION": "अपवाद अस्वीकार गर्नुहोस्"
+      },
+      "explanation": {
+        "APPROVE": "तपाईं जाँचकर्ताको रूपमा यो ब्याच स्वीकृत गर्दै हुनुहुन्छ। अहिले बैंकमा केही पठाइँदैन र कुनै रकम सर्दैन।",
+        "REFER": "यो ब्याच सीमाभन्दा बढी छ। तपाईंको स्वीकृतिले यसलाई अन्तिम निर्णय गर्ने कार्यकारीकहाँ पठाउँछ। अहिले बैंकमा केही पठाइँदैन।",
+        "REJECT": "ब्याच रद्द हुन्छ र यसका कारोबारहरू खुला हुन्छन्, ताकि तयारकर्ताले सच्याएर नयाँ ब्याच पेश गर्न सकोस्।",
+        "APPROVE_EXCEPTION": "यो तेस्रो हस्ताक्षर हो। यसले यो एउटा ब्याचलाई मात्र देखाइएका सीमा नाघ्न दिन्छ र सबै सीमा यथावत् राख्छ। अहिले बैंकमा केही पठाइँदैन र रकम सर्दैन।",
+        "REJECT_EXCEPTION": "ब्याच रद्द हुन्छ र यसका कारोबारहरू खुला हुन्छन्, ताकि तयारकर्ताले सच्याएर नयाँ ब्याच पेश गर्न सकोस्।"
+      },
+      "confirm": {
+        "APPROVE": "स्वीकृत गर्नुहोस्",
+        "REFER": "स्वीकृत गरी पठाउनुहोस्",
+        "REJECT": "अस्वीकार गर्नुहोस्",
+        "APPROVE_EXCEPTION": "अपवाद स्वीकृत गर्नुहोस्",
+        "REJECT_EXCEPTION": "अपवाद अस्वीकार गर्नुहोस्"
+      },
+      "done": {
+        "AUTHORIZED": "ब्याच स्वीकृत भयो। बैंकमा केही पठाइएको छैन।",
+        "PENDING_EXCEPTION": "तपाईंको स्वीकृति अभिलेख भयो। ब्याच अब कार्यकारीलाई पर्खिरहेको छ।",
+        "REJECTED": "ब्याच अस्वीकृत भयो। यसका कारोबार सच्याएर नयाँ ब्याचमा पेश गर्न सकिन्छ।",
+        "VOIDED": "अनुरोध फिर्ता लिइयो।"
+      },
+      "refused": {
+        "conflict": "अनुरोध परिवर्तन भयो वा अरू कसैले पहिले निर्णय गरे। तपाईंको निर्णय अभिलेख भएन।",
+        "configuration_changed": "यो अनुरोध पेश गरेपछि ट्रेजरी कन्फिगरेसन परिवर्तन भयो। तपाईंको निर्णय अभिलेख भएन।",
+        "content_changed": "पेश गरेपछि ब्याचको सामग्री परिवर्तन भयो। तपाईंको निर्णय अभिलेख भएन।",
+        "authorization_expired": "यो ब्याच स्वीकृत गर्ने समय सकियो। तपाईंको निर्णय अभिलेख भएन।",
+        "limits_not_evaluated": "यो ब्याचका सीमाहरूको मूल्याङ्कन गर्न सकिएन। तपाईंको निर्णय अभिलेख भएन।",
+        "authorization_not_found": "यो अनुरोध अब छैन वा तपाईंले हेर्न नसक्ने शाखाको हो।",
+        "self_approval": "आफैंले पेश गरेको अनुरोधमा निर्णय गर्न सक्नुहुन्न।",
+        "limit_exceeded": "ब्याच कसैले नाघ्न नमिल्ने सीमाभन्दा बढी छ। तपाईंको निर्णय अभिलेख भएन।",
+        "limit_not_configured": "यो ब्याचमा लागू हुने सीमा मिलाइएको छैन। तपाईंको निर्णय अभिलेख भएन।",
+        "other": "तपाईंको निर्णय अभिलेख भएन।"
+      }
+    },
+    "batch": {
+      "title": "ट्रेजरी ब्याच",
+      "back": "ड्यासबोर्डमा फर्कनुहोस्",
+      "loading": "ब्याच लोड हुँदैछ…",
+      "daily": "दैनिक प्रक्रियाले बनाएको",
+      "manual": "दैनिक प्रक्रियाको भाग होइन",
+      "officeUnknown": "ब्याच पेश गरेपछि देखाइन्छ",
+      "file": "बैंक फाइल",
+      "noFile": "बनाइएको छैन",
+      "issue": "प्रशोधन समस्या",
+      "openRequest": "स्वीकृति अनुरोध खोल्नुहोस्",
+      "noRequest": "यो ब्याच स्वीकृतिका लागि पेश गरिएको छैन।",
+      "results": "स्थिति अनुसार कारोबार",
+      "outcomes": "प्रशोधनका चरणहरू",
+      "noOutcomes": "अहिलेसम्म कुनै चरण अभिलेख छैन"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "आवश्यक छैन",
+        "UNSUBMITTED": "पेश नगरिएको",
+        "PENDING_CHECKER": "जाँचकर्ता बाँकी",
+        "PENDING_EXCEPTION": "कार्यकारी बाँकी",
+        "AUTHORIZED": "स्वीकृत",
+        "REJECTED": "अस्वीकृत",
+        "VOIDED": "फिर्ता लिइएको"
+      },
+      "processing": {
+        "DRAFT": "मस्यौदा",
+        "READY_FOR_TRANSMISSION": "पठाउन तयार",
+        "TRANSMITTING": "पठाइँदै",
+        "TRANSMITTED": "पठाइयो",
+        "ACKNOWLEDGED": "बैंकले प्राप्त गर्‍यो",
+        "UNCERTAIN": "नतिजा थाहा छैन",
+        "ACCEPTED": "बैंकले स्वीकार गर्‍यो",
+        "SETTLED": "फर्स्योट भयो",
+        "REJECTED": "अस्वीकृत",
+        "FAILED": "असफल",
+        "CANCELLED": "रद्द"
+      },
+      "risk": {
+        "GREEN": "कम (हरियो)",
+        "AMBER": "मध्यम (पहेँलो)",
+        "RED": "उच्च (रातो)",
+        "UNAVAILABLE": "उपलब्ध छैन"
+      },
+      "requirement": {
+        "STANDARD": "एक जाँचकर्ताको स्वीकृति",
+        "REINFORCED": "कारणसहित एक जाँचकर्ताको स्वीकृति",
+        "EXCEPTION": "कारणसहित जाँचकर्ता र कार्यकारीको स्वीकृति"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "सेवाका लागि सीमा मिलाइएको छैन"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "कन्फिगरेसन परिवर्तन भयो",
+        "AUTHORIZATION_EXPIRED": "समय सकियो",
+        "CONTENT_CHANGED": "सामग्री परिवर्तन भयो",
+        "LIMITS_NOT_EVALUATED": "सीमा मूल्याङ्कन भएन"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "यो अनुरोध पेश गरेपछि ट्रेजरी कन्फिगरेसन परिवर्तन भयो, त्यसैले अब स्वीकृत गर्न सकिँदैन। तयारकर्ताले नयाँ ब्याच पेश गर्नुपर्छ।",
+        "AUTHORIZATION_EXPIRED": "यो ब्याच स्वीकृत गर्ने समय सकियो, त्यसैले अब स्वीकृत गर्न सकिँदैन। तयारकर्ताले नयाँ ब्याच पेश गर्नुपर्छ।",
+        "CONTENT_CHANGED": "ब्याचको सामग्री पेश गरिएको जस्तो छैन, त्यसैले स्वीकृत गर्न सकिँदैन।",
+        "LIMITS_NOT_EVALUATED": "यो ब्याचका सीमाहरूको मूल्याङ्कन गर्न सकिएन, त्यसैले स्वीकृत गर्न सकिँदैन।"
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "स्वीकृत कन्फिगरेसन छैन।",
+        "TRANSMISSION_DISABLED": "प्रसारण निष्क्रिय छ।",
+        "EXCHANGE_NOT_INSTALLED": "सर्भरमा फाइल आदानप्रदान स्थापना गरिएको छैन।",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "सर्भरमा बैंक जडानको सेटिङ छैन।",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "जडान सेटिङ अर्को वातावरणको हो।",
+        "STP_DISABLED": "STP निष्क्रिय छ।",
+        "STP_NOT_INSTALLED": "सर्भरमा STP जडान स्थापना गरिएको छैन।",
+        "STP_PROFILE_NOT_AVAILABLE": "सर्भरमा STP जडानको सेटिङ छैन।",
+        "STP_ENVIRONMENT_MISMATCH": "STP सेटिङ अर्को वातावरणको हो।",
+        "STP_CONTRACT_NOT_AVAILABLE": "मिलाइएको STP इन्टरफेस संस्करण उपलब्ध छैन।",
+        "STP_CONTRACT_NOT_CERTIFIED": "STP इन्टरफेस संस्करण यो वातावरणका लागि प्रमाणित छैन।",
+        "STP_SECRET_NOT_AVAILABLE": "सर्भरमा STP हस्ताक्षर कुञ्जी छैन।"
+      },
+      "limit": {
+        "TRANSACTION": "सबैभन्दा ठूलो कारोबार",
+        "BATCH": "ब्याचको रकम",
+        "ITEM": "ब्याचका कारोबारहरू",
+        "DAILY": "दिनको रकम",
+        "DAILY_OPERATION": "दिनका कारोबारहरू"
+      },
+      "outcome": {
+        "WITHIN": "सीमाभित्र",
+        "WARNING": "चेतावनी तहमा पुग्यो",
+        "EXCEEDED": "सीमाभन्दा बढी",
+        "PROHIBITED": "पूर्ण अधिकतमभन्दा बढी",
+        "NOT_CONFIGURED": "मिलाइएको छैन"
+      },
+      "classification": {
+        "CUSTOMER": "ग्राहकको कोष",
+        "ENTITY": "संस्थाको कोष",
+        "CREDIT_ACCESSORY": "ऋणका अतिरिक्त खर्च",
+        "ADMINISTRATIVE": "प्रशासनिक",
+        "UNCLASSIFIED": "वर्गीकरण नगरिएको"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "आन्तरिक"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "सन्दर्भसहितको जम्मा",
+        "CUSTOMER_WITHDRAWAL": "ग्राहकको झिकाइ",
+        "CREDIT_DISBURSEMENT": "ऋण वितरण",
+        "STP_INCOMING": "STP आगमन",
+        "STP_OUTGOING": "STP बहिर्गमन",
+        "CREDIT_ACCESSORY": "ऋणको अतिरिक्त खर्च",
+        "OPERATIONAL_INCOME": "सञ्चालन आम्दानी",
+        "OPERATIONAL_EXPENSE": "सञ्चालन खर्च",
+        "SUPPLIER_PAYMENT": "आपूर्तिकर्ता भुक्तानी",
+        "SERVICE_PAYMENT": "सेवा भुक्तानी",
+        "INTERNAL_TREASURY_MOVEMENT": "आन्तरिक ट्रेजरी स्थानान्तरण",
+        "PAYROLL": "तलब",
+        "OTHER_ADMINISTRATIVE": "अन्य प्रशासनिक",
+        "UNCLASSIFIED": "वर्गीकरण नगरिएको"
+      },
+      "action": {
+        "APPROVE": "स्वीकृत गर्नुहोस्",
+        "REFER": "पठाउनुहोस्",
+        "REJECT": "अस्वीकार गर्नुहोस्",
+        "APPROVE_EXCEPTION": "स्वीकृत गर्नुहोस्",
+        "REJECT_EXCEPTION": "अस्वीकार गर्नुहोस्"
+      },
+      "decision": {
+        "APPROVED": "स्वीकृत",
+        "REJECTED": "अस्वीकृत"
+      },
+      "event": {
+        "BATCH_CREATED": "ब्याच बनाइयो",
+        "STATUS_CHANGED": "स्थिति परिवर्तन भयो",
+        "FILE_REGISTERED": "बैंक फाइल दर्ता भयो",
+        "ITEM_RESULT_RECORDED": "कारोबारको नतिजा अभिलेख भयो",
+        "ATTEMPT_BLOCKED": "प्रयास रोकियो",
+        "FUNDS_HELD": "रकम रोकियो",
+        "FUNDS_RELEASED": "रकम फुकुवा भयो",
+        "RETRY_REQUESTED": "पुनः प्रयास माग गरियो",
+        "ISSUE_CLOSED": "समस्या बन्द भयो",
+        "STATEMENT_DECIDED": "बैंक विवरण मिलान भयो",
+        "SETTLEMENT_BOOKED": "फर्स्योट लेखाङ्कन भयो"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "मिलाइएको छैन",
+        "DISABLED": "निष्क्रिय",
+        "UNAVAILABLE": "उपलब्ध छैन",
+        "TEST": "परीक्षण वातावरण",
+        "PRODUCTION": "उत्पादनका लागि मिलाइएको",
+        "STOPPED": "तालिका बनाइएको छैन",
+        "NOT_RUN": "अहिलेसम्म सञ्चालन छैन"
+      },
+      "job": {
+        "DAILY_BATCH": "दैनिक ब्याचहरू",
+        "AGENT_CYCLE": "एजेन्ट चक्र",
+        "END_OF_DAY": "दिनको समापन"
+      },
+      "run": {
+        "RUNNING": "चलिरहेको",
+        "COMPLETED": "पूरा भयो",
+        "COMPLETED_WITH_EXCEPTIONS": "अपवादसहित पूरा भयो",
+        "FAILED": "असफल",
+        "INTERRUPTED": "रोकियो"
+      },
+      "day": {
+        "FAILED_PROCESSING": "प्रशोधन असफल",
+        "PENDING_AUTHORIZATION": "स्वीकृति बाँकी",
+        "PENDING_BANK_RESPONSE": "बैंकको जवाफ बाँकी",
+        "COMPLETED_WITH_EXCEPTIONS": "अपवादसहित पूरा भयो",
+        "RECONCILIATION_REQUIRED": "मिलान आवश्यक",
+        "COMPLETED": "पूरा भयो"
+      },
+      "environment": {
+        "DISABLED": "कुनै छैन",
+        "TEST": "परीक्षण",
+        "PRODUCTION": "उत्पादन"
+      },
+      "file": {
+        "GENERATED": "बनाइयो",
+        "ENCRYPTED": "इन्क्रिप्ट गरियो",
+        "PUBLISHING": "पुर्‍याइँदै",
+        "PUBLISHED": "बैंकमा पुर्‍याइयो",
+        "OUTCOME_UNKNOWN": "पुगेको पुष्टि भएको छैन",
+        "FAILED": "असफल",
+        "ARCHIVED": "अभिलेखमा राखियो"
+      },
+      "issue": {
+        "WAITING": "पुनः प्रयास पर्खिरहेको",
+        "OPEN": "खुला",
+        "CLOSED": "बन्द"
+      },
+      "stage": {
+        "PREPARATION": "ब्याच तयारी",
+        "OUTBOUND": "बैंकमा पठाउने",
+        "INBOUND": "बैंकबाट प्राप्त गर्ने",
+        "RESPONSES": "बैंकका जवाफहरू",
+        "RECONCILIATION": "मिलान",
+        "DAY_SUMMARY": "दिनको समापन सारांश"
+      },
+      "result": {
+        "SUCCEEDED": "पूरा भयो",
+        "RETRY_SCHEDULED": "पुनः प्रयास हुनेछ",
+        "REVIEW_REQUIRED": "समीक्षा चाहिन्छ",
+        "FAILED": "असफल",
+        "NOT_RUN": "सञ्चालन भएन"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "स्वीकृतिको प्रतीक्षामा",
+        "APPROVED": "स्वीकृत",
+        "REJECTED": "अस्वीकृत"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "निषेध गर्ने",
+        "EXCEPTION_APPROVAL": "कार्यकारी स्वीकृतिमा अनुमति दिने"
+      },
+      "section": {
+        "schemaVersion": "ढाँचाको संस्करण",
+        "treasuryEnabled": "ट्रेजरी सञ्चालन सक्रियता",
+        "businessTimezone": "कारोबारको समय क्षेत्र",
+        "currencies": "मुद्राहरू",
+        "hostToHost": "Host to Host जडान",
+        "dailyBatch": "दैनिक ब्याचको समयतालिका",
+        "accounts": "खाताहरू",
+        "services": "सेवाहरू",
+        "classificationRules": "वर्गीकरण नियमहरू",
+        "dailyLimits": "दैनिक सीमाहरू",
+        "authorization": "स्वीकृति नियमहरू",
+        "stp": "STP जडान",
+        "reconciliation": "मिलान"
+      }
+    },
+    "configuration": {
+      "title": "सीमा र स्वीकृति नियमहरू",
+      "description": "सीमाले ब्याचको जोखिम रङ र आवश्यक हस्ताक्षर निर्धारण गर्छ। सीमा परिवर्तन गर्न पनि दुई जना चाहिन्छ।",
+      "propose": "परिवर्तन प्रस्ताव गर्नुहोस्",
+      "loading": "कन्फिगरेसन लोड हुँदै",
+      "back": "सीमा र नियमहरूमा फर्कनुहोस्",
+      "inForce": "लागू रहेको नीति",
+      "version": "संस्करण {{version}}",
+      "notStated": "उल्लेख छैन",
+      "none": "अहिलेसम्म कुनै कन्फिगरेसन स्वीकृत भएको छैन, त्यसैले ब्याच पेश गर्न मिल्दैन। पहिलो कन्फिगरेसन खाता र सेवासहित API मार्फत बनाउनुपर्छ।",
+      "disabled": "यो कन्फिगरेसनमा ट्रेजरी सञ्चालन बन्द छ।",
+      "fields": {
+        "version": "संस्करण",
+        "status": "स्थिति",
+        "maker": "प्रस्तावकर्ता",
+        "checker": "निर्णयकर्ता",
+        "reason": "कारण",
+        "changes": "परिवर्तनहरू",
+        "currencies": "मुद्राहरू",
+        "policyReference": "नीति सन्दर्भ",
+        "limitExceeded": "ब्याचले अधिकतम सीमा नाघ्दा",
+        "maximumTransactionAmount": "प्रति कारोबार अधिकतम",
+        "maximumBatchAmount": "प्रति ब्याच अधिकतम",
+        "warningBatchAmount": "प्रति ब्याच चेतावनी",
+        "maximumBatchItems": "प्रति ब्याच अधिकतम कारोबार सङ्ख्या",
+        "ceilingTransactionAmount": "प्रति कारोबार पूर्ण अधिकतम",
+        "ceilingBatchAmount": "प्रति ब्याच पूर्ण अधिकतम",
+        "ceilingBatchItems": "प्रति ब्याच कारोबार सङ्ख्याको पूर्ण अधिकतम",
+        "warningAmount": "चेतावनी रकम",
+        "maximumAmount": "अधिकतम रकम",
+        "maximumOperations": "अधिकतम कारोबार सङ्ख्या",
+        "ceilingAmount": "पूर्ण अधिकतम रकम",
+        "ceilingOperations": "कारोबार सङ्ख्याको पूर्ण अधिकतम"
+      },
+      "tiers": {
+        "warning": "चेतावनी",
+        "warningHint": "यो रकमदेखि जाँचकर्ताले टिप्पणी लेख्नुपर्छ।",
+        "maximum": "अधिकतम",
+        "maximumHint": "यसभन्दा माथि ब्याचमा नाघिएका सीमासम्बन्धी नियम लागू हुन्छ।",
+        "ceiling": "पूर्ण अधिकतम",
+        "ceilingHint": "यसभन्दा माथिको ब्याच कसैले पनि स्वीकृत गर्न सक्दैन।"
+      },
+      "rules": {
+        "title": "स्वीकृति नियमहरू",
+        "referenceHint": "तपाईंको संस्थाले यो नीतिलाई दिएको नाम",
+        "effect": {
+          "PROHIBITED": "अधिकतम सीमा अन्तिम हो: त्योभन्दा माथिको ब्याच पेश गर्न मिल्दैन र पूर्ण अधिकतम प्रयोग हुँदैन।",
+          "EXCEPTION_APPROVAL": "अधिकतम सीमाभन्दा माथिको ब्याचलाई जाँचकर्ता र त्यसपछि कार्यकारी चाहिन्छ। पूर्ण अधिकतम भने नाघ्न मिल्दैन।"
+        }
+      },
+      "services": {
+        "title": "सेवाअनुसार सीमा",
+        "description": "रकम प्रत्येक सेवाले भुक्तानी गर्ने खाताको मुद्रामा छ।",
+        "empty": "यो कन्फिगरेसनमा कुनै सेवा छैन।"
+      },
+      "daily": {
+        "title": "दैनिक सीमाहरू",
+        "description": "एउटै कारोबार मितिका लागि पेश गरिएका सबै ({{timezone}})। फरक मुद्रा कहिल्यै एकसाथ जोडिँदैनन्।",
+        "allGroups": "सबै समूह एकसाथ",
+        "empty": "कुनै दैनिक सीमा उल्लेख छैन, त्यसैले ब्याच पेश गर्न मिल्दैन।",
+        "number": "दैनिक सीमा {{number}}",
+        "add": "दैनिक सीमा थप्नुहोस्",
+        "remove": "हटाउनुहोस्",
+        "removeNumber": "दैनिक सीमा {{number}} हटाउनुहोस्"
+      },
+      "signatures": {
+        "title": "प्रत्येक रङका लागि आवश्यक हस्ताक्षर",
+        "GREEN": "तयारकर्ता र एक जना जाँचकर्ता।",
+        "AMBER": "तयारकर्ता र एक जना जाँचकर्ता, जसले अझ ध्यान दिएर हेर्छन् र टिप्पणी लेख्छन्।",
+        "RED_PROHIBITED": "कसैले पनि स्वीकृत गर्न सक्दैन: यो नीतिअनुसार अधिकतम सीमाभन्दा माथिको ब्याच पेश गर्न मिल्दैन।",
+        "RED_EXCEPTION_APPROVAL": "तयारकर्ता, जाँचकर्ता र कार्यकारी, तीन फरक व्यक्ति। पूर्ण अधिकतमभन्दा माथि वा अनुरोध पुरानो भएमा कसैले पनि स्वीकृत गर्न सक्दैन।",
+        "UNAVAILABLE": "एउटा सीमा छैन। यसको अर्थ असीमित होइन: ब्याच पेश गर्न मिल्दैन।"
+      },
+      "pending": {
+        "title": "संस्करण {{version}} स्वीकृतिको प्रतीक्षामा छ।",
+        "notInForce": "यसका मानहरू अझै लागू भएका छैनन्।",
+        "review": "प्रस्ताव समीक्षा गर्नुहोस्"
+      },
+      "history": {
+        "title": "संस्करणको इतिहास",
+        "inForce": "लागू",
+        "changes": "परिवर्तित मानहरू: {{count}}",
+        "first": "पहिलो कन्फिगरेसन",
+        "otherSections": "अन्य सेटिङ पनि परिवर्तन गर्छ",
+        "older": "पुराना संस्करणहरू देखाउनुहोस् ({{count}})",
+        "empty": "अहिलेसम्म कुनै संस्करण छैन।"
+      },
+      "changes": {
+        "setting": "सेटिङ",
+        "previous": "पहिले स्वीकृत",
+        "proposed": "प्रस्तावित",
+        "added": "नयाँ",
+        "removed": "हटाइएको",
+        "none": "कुनै सीमा वा स्वीकृति नियम परिवर्तन हुँदैन।",
+        "comparedWith": "यसअघि स्वीकृत संस्करण {{version}} सँग तुलना गरिएको।",
+        "otherTitle": "अन्य सेटिङ पनि परिवर्तन हुन्छन्",
+        "other": "यो संस्करणले तलका सेटिङ पनि परिवर्तन गर्छ। तिनका मान यहाँ देखाइँदैनन्; हस्ताक्षर गर्नुअघि प्रस्तावकर्तासँग पुष्टि गर्नुहोस्।"
+      },
+      "blocked": {
+        "none": "सुरु गर्नका लागि कुनै स्वीकृत कन्फिगरेसन छैन।",
+        "pending": "एउटा प्रस्ताव पहिले नै स्वीकृतिको प्रतीक्षामा छ। अर्को प्रस्ताव गर्नुअघि त्यसको निर्णय हुनुपर्छ।",
+        "incomplete": "सर्भरले पूर्ण कन्फिगरेसन पठाएन। अहिले परिवर्तन प्रस्ताव गर्दा सेटिङ मेटिन सक्छन्, त्यसैले सम्पादन रोकिएको छ।"
+      },
+      "editor": {
+        "title": "अन्य सीमा र नियम प्रस्ताव गर्नुहोस्",
+        "description": "संस्करण {{version}} मा आधारित। यहाँ परिवर्तन नगरेका सबै कुरा यथावत् रहन्छन्।",
+        "review": "परिवर्तन समीक्षा गर्नुहोस्",
+        "checkAgain": "फेरि जाँच गर्नुहोस्",
+        "startAgain": "खारेज गरी हालको नीति लोड गर्नुहोस्"
+      },
+      "review": {
+        "title": "प्रस्ताव समीक्षा गर्नुहोस्",
+        "description": "यसले संस्करण {{version}} लाई प्रतिस्थापन गर्नेछ।",
+        "notInForce": "अर्को प्रयोगकर्ताले स्वीकृत गरेपछि मात्र प्रस्ताव लागू हुन्छ। त्यतिन्जेल हालको नीति लागू रहन्छ।",
+        "back": "सम्पादन जारी राख्नुहोस्",
+        "submit": "स्वीकृतिका लागि पेश गर्नुहोस्"
+      },
+      "decision": {
+        "approveTitle": "संस्करण {{version}} स्वीकृत गर्नुहोस्",
+        "rejectTitle": "संस्करण {{version}} अस्वीकार गर्नुहोस्",
+        "approve": "स्वीकृत गर्नुहोस्",
+        "reject": "अस्वीकार गर्नुहोस्",
+        "approveEffect": "नयाँ नीति तुरुन्तै लागू हुन्छ। बैंकमा नपठाइएका ब्याचहरू, पहिले नै स्वीकृत भए पनि, फेरि बनाएर हस्ताक्षर गर्नुपर्छ।",
+        "rejectEffect": "लागू रहेको नीति परिवर्तन हुँदैन।",
+        "own": "यो संस्करण तपाईंले प्रस्ताव गर्नुभएको हो, त्यसैले अर्को प्रयोगकर्ताले निर्णय गर्नुपर्छ।",
+        "noPermission": "यो संस्करण कन्फिगरेसन स्वीकृत गर्न सक्ने प्रयोगकर्ताको प्रतीक्षामा छ।"
+      },
+      "notices": {
+        "proposed": "प्रस्ताव पेश भयो र स्वीकृतिको प्रतीक्षामा छ। हालको नीति लागू नै रहन्छ।",
+        "APPROVED": "संस्करण स्वीकृत भयो र अब लागू छ।",
+        "REJECTED": "प्रस्ताव अस्वीकृत भयो। लागू रहेको नीति परिवर्तन भएको छैन।",
+        "invalid": "पहिले चिन्ह लगाइएका मानहरू सच्याउनुहोस्।",
+        "unchanged": "केही परिवर्तन भएको छैन, त्यसैले प्रस्ताव गर्नुपर्ने केही छैन।",
+        "checking": "सर्भरले जवाफ दिएन। अनुरोध अभिलेख भयो कि भएन जाँच हुँदैछ…",
+        "notRecorded": "प्रस्ताव अभिलेख भएन। तपाईं फेरि पेश गर्न सक्नुहुन्छ।",
+        "notDecided": "निर्णय अभिलेख भएन। तपाईं फेरि निर्णय गर्न सक्नुहुन्छ।",
+        "unverified": "सर्भरले जवाफ दिएन, त्यसैले अनुरोध अभिलेख भयो कि भएन थाहा छैन। फेरि प्रयास गर्नुअघि जाँच गर्नुहोस्।",
+        "signInChanged": "तपाईंको साइन-इन सत्र परिवर्तन भएको छ। अगाडि बढ्नुअघि यो पृष्ठ फेरि खोल्नुहोस्।"
+      },
+      "refused": {
+        "pending": "अर्को प्रस्ताव पहिले नै स्वीकृतिको प्रतीक्षामा छ। तपाईंको प्रस्ताव अभिलेख भएन।",
+        "selfApproval": "संस्करण प्रस्ताव गर्ने व्यक्तिले त्यसबारे निर्णय गर्न सक्दैन।",
+        "notFound": "यो संस्करण अवस्थित छैन।",
+        "invalid": "सर्भरले यी मानहरू अस्वीकार गर्‍यो। केही पनि अभिलेख भएन।",
+        "forbidden": "तपाईंलाई यो गर्ने अनुमति छैन।",
+        "outdated": "यसबीच अरू कसैले कन्फिगरेसन परिवर्तन गर्‍यो। केही पनि अभिलेख भएन; यसको हालको अवस्था हेर्नुहोस्।",
+        "other": "सर्भरले अनुरोध अस्वीकार गर्‍यो। केही पनि अभिलेख भएन।"
+      },
+      "errors": {
+        "required": "मान प्रविष्ट गर्नुहोस्।",
+        "amount": "शून्यभन्दा बढी रकम अङ्क र दशमलव बिन्दु मात्र प्रयोग गरी प्रविष्ट गर्नुहोस्, जस्तै 1500000.50।",
+        "precision": "यो मुद्रामा त्यति धेरै दशमलव स्थान छैनन्।",
+        "count": "शून्यभन्दा ठूलो पूर्णाङ्क प्रविष्ट गर्नुहोस्।",
+        "aboveBatchMaximum": "प्रति ब्याच अधिकतमभन्दा बढी हुन सक्दैन।",
+        "aboveMaximum": "अधिकतम रकमभन्दा बढी हुन सक्दैन।",
+        "aboveBatchCeiling": "प्रति ब्याच पूर्ण अधिकतमभन्दा बढी हुन सक्दैन।",
+        "belowMaximum": "अधिकतमभन्दा कम हुन सक्दैन।",
+        "ceilingRequired": "यो नीतिले अपवादलाई अनुमति दिने भएकाले पूर्ण अधिकतम उल्लेख गर्नुहोस्।",
+        "policyReference": "खाली ठाउँबिना १ देखि ६० वटा अक्षर, अङ्क, थोप्लो, हाइफन वा अन्डरस्कोर प्रयोग गर्नुहोस्।",
+        "duplicateDailyLimit": "एउटै मुद्रा र समूहमा दुईवटा दैनिक सीमा लागू छन्। एउटा हटाउनुहोस्।",
+        "missingDailyLimit": "सेवाले भुक्तानी गर्ने प्रत्येक मुद्राका लागि सबै समूहको एकसाथ दैनिक सीमा चाहिन्छ। नभएका: {{currencies}}।"
+      }
+    },
+    "exceptions": {
+      "empty": "कुनै पनि ब्याच कार्यकारी निर्णयको प्रतीक्षामा छैन।",
+      "exceeded": "यो ब्याचले नाघेका सीमाहरू",
+      "excess": "अधिकतमभन्दा बढी",
+      "scope": "अपवाद ठ्याक्कै यही सामग्री भएको यही ब्याचमा मात्र लागू हुन्छ। यसले कुनै सीमा परिवर्तन गर्दैन।",
+      "checkedByYou": "यो ब्याचमा तपाईंले जाँचकर्ताका रूपमा हस्ताक्षर गर्नुभएको हो, त्यसैले अपवादबारे अर्को व्यक्तिले निर्णय गर्नुपर्छ।",
+      "notStated": "उल्लेख छैन"
     }
   }
 }

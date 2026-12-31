@@ -1,0 +1,90 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.view-all,
+.transaction-title a {
+  color: var(--acquisition-primary);
+}
+
+.transactions {
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid var(--acquisition-outline);
+  }
+}
+
+.direction {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--tone-color);
+  background: color-mix(in srgb, var(--tone-color) 12%, transparent);
+  font-size: 16px;
+  place-items: center;
+}
+
+.transaction-text {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.transaction-title,
+.transaction-amount {
+  margin: 0;
+  color: var(--acquisition-text);
+  font-weight: 600;
+}
+
+.transaction-amounts {
+  text-align: end;
+}
+
+.credit {
+  color: var(--acquisition-credit);
+}
+
+.debit {
+  color: var(--acquisition-blocked);
+}
+
+.transaction-detail {
+  margin: 4px 0 0;
+  color: var(--acquisition-muted);
+  font-size: 0.8125rem;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  padding: 16px;
+  margin: 16px 0 0;
+  border-radius: 8px;
+  background: var(--acquisition-panel);
+
+  dt {
+    color: var(--acquisition-muted);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--acquisition-text);
+    font-weight: 600;
+  }
+}

@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -21,7 +21,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { GroupsService } from '../groups.service';
 import { DataReloadService } from 'app/core/services/data-reload.service';
 import { MatCardMdImage } from '@angular/material/card';
-import { NgClass, LowerCasePipe } from '@angular/common';
+import { NgClass, SlicePipe } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
@@ -30,6 +30,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { MeetingRulePipe } from 'app/shared/meeting-schedule/meeting-rule.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AccountHeaderComponent } from 'app/shared/account-header/account-header.component';
 import { EntityNameComponent } from '../../shared/entity-name/entity-name.component';
@@ -64,7 +65,8 @@ import { formatTabLabel } from 'app/shared/utils/format-tab-label.util';
     RouterLinkActive,
     MatTabNavPanel,
     RouterOutlet,
-    LowerCasePipe,
+    SlicePipe,
+    MeetingRulePipe,
     StatusLookupPipe,
     DateFormatPipe
   ],
@@ -76,6 +78,7 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private groupsService = inject(GroupsService);
   private dataReloadService = inject(DataReloadService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   groupViewData: any;
   groupDatatables: any;
@@ -87,7 +90,12 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
     this.route.data.pipe(takeUntil(this.destroy$)).subscribe((data: { groupViewData: any; groupDatatables: any }) => {
       this.groupViewData = data.groupViewData;
       this.groupDatatables = data.groupDatatables;
-      this.reloadContext = `group-${this.groupViewData.id}`;
+      const reloadContext = `group-${this.groupViewData.id}`;
+      // The route data is sent again on every tab change, so listen for reloads only once.
+      if (reloadContext === this.reloadContext) {
+        return;
+      }
+      this.reloadContext = reloadContext;
 
       // Subscribe to reload events after we have the group ID
       this.dataReloadService
@@ -184,6 +192,7 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((data: any) => {
         this.groupViewData = data;
+        this.changeDetectorRef.markForCheck();
       });
   }
 

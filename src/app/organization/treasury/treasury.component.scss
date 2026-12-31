@@ -1,0 +1,28 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.treasury {
+  color: var(--ds-text-1);
+}
+
+.treasury nav {
+  /* The brand blue of an active tab is too dark for the dark theme; the line below the tab keeps it. */
+  --mat-tab-active-label-text-color: var(--ds-text-1);
+  --mat-tab-active-focus-label-text-color: var(--ds-text-1);
+  --mat-tab-active-hover-label-text-color: var(--ds-text-1);
+}
+
+p {
+  margin: 0 0 8px;
+  color: var(--ds-text-2);
+}
+
+.content {
+  display: block;
+  padding-top: 24px;
+}

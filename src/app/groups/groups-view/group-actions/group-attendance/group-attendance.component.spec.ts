@@ -11,8 +11,10 @@ import { DatePipe, registerLocaleData } from '@angular/common';
 import localeEN from '@angular/common/locales/en';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faPen } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { GroupAttendanceComponent } from './group-attendance.component';
 import { GroupsService } from 'app/groups/groups.service';
@@ -62,10 +64,30 @@ describe('GroupAttendanceComponent', () => {
     }
   };
 
+  // Fineract sends the date as text here and as an array in the calendar
+  const savedMeeting = {
+    id: 9,
+    meetingDate: '2026-09-14',
+    clientsAttendance: [{ clientId: 5, attendanceType: { id: 2, value: 'Absent' } }]
+  };
+  const firstDate = [
+    2026,
+    9,
+    7
+  ];
+  const savedDate = [
+    2026,
+    9,
+    14
+  ];
+
   beforeEach(async () => {
     mockGroupsService = {
       getMeetingsTemplate: jest.fn(() => of({ attendanceTypeOptions: [] })),
-      assignGroupAttendance: jest.fn(() => of({ resourceId: 1 }))
+      assignGroupAttendance: jest.fn(() => of({ resourceId: 1 })),
+      updateGroupAttendance: jest.fn(() => of({ resourceId: 1 })),
+      getMeetings: jest.fn(() => of([])),
+      getMeeting: jest.fn(() => of(savedMeeting))
     } as unknown as jest.Mocked<GroupsService>;
 
     await TestBed.configureTestingModule({
@@ -91,6 +113,7 @@ describe('GroupAttendanceComponent', () => {
       ]
     }).compileComponents();
 
+    TestBed.inject(FaIconLibrary).addIcons(faPen);
     fixture = TestBed.createComponent(GroupAttendanceComponent);
     component = fixture.componentInstance;
     component.ngOnInit();
@@ -134,5 +157,152 @@ describe('GroupAttendanceComponent', () => {
         locale: 'en'
       })
     );
+  });
+
+  it('should show the saved attendance and update that meeting', () => {
+    mockGroupsService.getMeetings.mockReturnValue(
+      of([
+        { id: 8, meetingDate: '2026-09-01' },
+        savedMeeting
+      ])
+    );
+
+    component.meetingDate.setValue(savedDate);
+    expect(mockGroupsService.getMeetings).toHaveBeenCalledWith('groups', 2);
+    expect(mockGroupsService.getMeeting).toHaveBeenCalledWith('groups', 2, 9);
+    expect(component.dataSource).toEqual([{ clientId: 5, attendanceType: 2, savedType: 2 }]);
+
+    component.dataSource = [{ clientId: 5, attendanceType: 5, savedType: 2 }];
+    component.submit();
+    expect(mockGroupsService.updateGroupAttendance).toHaveBeenCalledWith(
+      2,
+      9,
+      expect.objectContaining({ clientsAttendance: [{ clientId: 5, attendanceType: { id: 5 } }] })
+    );
+    expect(mockGroupsService.assignGroupAttendance).not.toHaveBeenCalled();
+  });
+
+  it('should start with Present and create a meeting on a date that is not saved', () => {
+    mockGroupsService.getMeetings.mockReturnValue(of([savedMeeting]));
+    component.meetingDate.setValue(savedDate);
+    component.meetingDate.setValue(firstDate);
+
+    expect(component.dataSource).toEqual([{ clientId: 5, attendanceType: 1 }]);
+    component.submit();
+    expect(mockGroupsService.assignGroupAttendance).toHaveBeenCalled();
+    expect(mockGroupsService.updateGroupAttendance).not.toHaveBeenCalled();
+  });
+
+  it('should use the meeting of the center when another group has already saved it', () => {
+    component.groupData = { ...groupActionData, centerId: 4 };
+    const otherGroup = { ...savedMeeting, clientsAttendance: [{ clientId: 6, attendanceType: { id: 2 } }] };
+    mockGroupsService.getMeetings.mockReturnValue(of([savedMeeting]));
+    mockGroupsService.getMeeting.mockReturnValue(of(otherGroup));
+
+    component.meetingDate.setValue(savedDate);
+    expect(mockGroupsService.getMeetings).toHaveBeenCalledWith('centers', 4);
+    expect(component.dataSource).toEqual([{ clientId: 5, attendanceType: 1 }]);
+
+    component.submit();
+    expect(mockGroupsService.updateGroupAttendance).toHaveBeenCalledWith(2, 9, expect.anything());
+  });
+
+  it('should ignore a late reply of the date selected before', () => {
+    const lateReply = new Subject<any>();
+    mockGroupsService.getMeetings.mockReturnValueOnce(lateReply);
+    component.meetingDate.setValue(savedDate);
+    expect(component.attendanceLoaded).toBe(false);
+
+    component.meetingDate.setValue(firstDate);
+    lateReply.next([savedMeeting]);
+
+    expect(component.meetingId).toBeNull();
+    expect(component.attendanceLoaded).toBe(true);
+  });
+
+  it('should keep Confirm disabled when loading fails and work again for the next date', () => {
+    fixture.detectChanges();
+    const confirm = () => fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+    expect(confirm().disabled).toBe(true);
+
+    mockGroupsService.getMeetings.mockReturnValue(throwError(() => new Error('failed')));
+    component.meetingDate.setValue(savedDate);
+    fixture.detectChanges();
+    expect(confirm().disabled).toBe(true);
+
+    mockGroupsService.getMeetings.mockReturnValue(of([]));
+    component.meetingDate.setValue(firstDate);
+    fixture.detectChanges();
+    expect(confirm().disabled).toBe(false);
+  });
+
+  it('should send only the changed and the new members of a saved meeting', () => {
+    component.membersData = [
+      { id: 5 },
+      { id: 6 },
+      { id: 7 }
+    ];
+    const clientsAttendance = [
+      { clientId: 5, attendanceType: { id: 2 } },
+      { clientId: 6, attendanceType: { id: 1 } }
+    ];
+    mockGroupsService.getMeetings.mockReturnValue(of([savedMeeting]));
+    mockGroupsService.getMeeting.mockReturnValue(of({ ...savedMeeting, clientsAttendance }));
+    component.meetingDate.setValue(savedDate);
+
+    // 5 is not changed, 6 is changed to Late and 7 has no saved attendance
+    component.dataSource = component.dataSource.map((member: any) =>
+      member.clientId === 6 ? { ...member, attendanceType: 5 } : member
+    );
+    component.submit();
+
+    expect(mockGroupsService.updateGroupAttendance).toHaveBeenCalledWith(
+      2,
+      9,
+      expect.objectContaining({
+        clientsAttendance: [
+          { clientId: 6, attendanceType: { id: 5 } },
+          { clientId: 7, attendanceType: { id: 1 } }
+        ]
+      })
+    );
+  });
+
+  it('should keep the attendance when the edit dialog is cancelled', () => {
+    jest.useFakeTimers();
+    jest.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => of(undefined) } as any);
+    const before = component.dataSource;
+
+    component.editAttendance(component.dataSource[0]);
+    // an error inside subscribe is thrown later by rxjs
+    expect(() => jest.runAllTimers()).not.toThrow();
+    expect(component.dataSource).toBe(before);
+    jest.useRealTimers();
+  });
+
+  it('should clear the date when loading fails so the same date can be selected again', () => {
+    mockGroupsService.getMeetings.mockReturnValueOnce(throwError(() => new Error('failed')));
+    component.meetingDate.setValue(savedDate);
+    expect(component.meetingDate.value).toBeNull();
+    expect(component.attendanceLoaded).toBe(false);
+
+    mockGroupsService.getMeetings.mockReturnValue(of([savedMeeting]));
+    component.meetingDate.setValue(savedDate);
+    expect(component.attendanceLoaded).toBe(true);
+    expect(component.meetingId).toBe(9);
+    expect(mockGroupsService.getMeetings).toHaveBeenCalledTimes(2);
+  });
+
+  it('should show the new attendance in the table after it is changed', () => {
+    fixture.detectChanges();
+    const dialog = TestBed.inject(MatDialog);
+    jest
+      .spyOn(dialog, 'open')
+      .mockReturnValue({ afterClosed: () => of({ data: { value: { attendanceType: 2 } } }) } as any);
+
+    component.editAttendance(component.dataSource[0]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('table').textContent).toContain('Absent');
   });
 });

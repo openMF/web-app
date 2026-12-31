@@ -9,17 +9,20 @@
 export interface SchedulerJob {
   jobId: number;
   displayName: string;
-  nextRunTime: Date;
+  shortName?: string;
+  /** Absent for a job that is not scheduled, such as an inactive one. */
+  nextRunTime?: Date | string;
   cronExpression: string;
   active: boolean;
   currentlyRunning: boolean;
-  lastRunHistory: LastRunHistory;
+  /** Absent for a job that has never run. */
+  lastRunHistory?: LastRunHistory;
 }
 
 export interface LastRunHistory {
   version: number;
-  jobRunStartTime: Date;
-  jobRunEndTime: Date;
+  jobRunStartTime: Date | string;
+  jobRunEndTime: Date | string;
   status: string;
   jobRunErrorMessage: string;
   triggerType: string;

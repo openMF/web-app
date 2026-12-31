@@ -70,8 +70,8 @@ describe('ProductsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize arrowBooleans with 14 false values', () => {
-    expect(component.arrowBooleans.length).toBe(14);
+  it('should initialize arrowBooleans with 15 false values', () => {
+    expect(component.arrowBooleans.length).toBe(15);
     expect(component.arrowBooleans.every((val) => val === false)).toBe(true);
   });
 

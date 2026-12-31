@@ -69,7 +69,7 @@ export class ViewTellerComponent {
       data: { deleteContext: `teller ${this.tellerData.id}` }
     });
     deleteTellerDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.organizationService
           .deleteTeller(this.tellerData.id)
           .pipe(take(1))

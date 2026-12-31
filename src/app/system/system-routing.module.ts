@@ -46,9 +46,8 @@ import { CreateReportComponent } from './manage-reports/create-report/create-rep
 import { EditReportComponent } from './manage-reports/edit-report/edit-report.component';
 import { ManageReportsComponent } from './manage-reports/manage-reports.component';
 import { ViewReportComponent } from './manage-reports/view-report/view-report.component';
-import { CreateSurveyComponent } from './manage-surveys/create-survey/create-survey.component';
-import { EditSurveyComponent } from './manage-surveys/edit-survey/edit-survey.component';
 import { ManageSurveysComponent } from './manage-surveys/manage-surveys.component';
+import { SurveyBuilderComponent } from './manage-surveys/survey-builder/survey-builder.component';
 import { ViewSurveyComponent } from './manage-surveys/view-survey/view-survey.component';
 import { AddRoleComponent } from './roles-and-permissions/add-role/add-role.component';
 import { EditRoleComponent } from './roles-and-permissions/edit-role/edit-role.component';
@@ -65,7 +64,6 @@ import { AboutUsComponent } from './about-us/about-us.component';
 import { ManageDashboardsComponent } from './manage-dashboards/manage-dashboards.component';
 
 /** Custom Resolvers */
-import { AccountNumberPreferencesResolver } from './account-number-preferences/account-number-preferences.resolver';
 import { AccountNumberPreferencesTemplateResolver } from './account-number-preferences/create-account-number-preference/account-number-preferences-template.resolver';
 import { AccountNumberPreferenceResolver } from './account-number-preferences/view-account-number-preference/account-number-preference.resolver';
 import { AuditTrailSearchTemplateResolver } from './audit-trails/audit-trail-search-template.resolver';
@@ -90,7 +88,6 @@ import { ManageDataTablesResolver } from './manage-data-tables/manage-data-table
 import { ManageExternalEventsComponent } from './manage-external-events/manage-external-events.component';
 import { ManageExternalEventsResolver } from './manage-external-events/manage-external-events.resolver';
 import { HooksTemplateResolver } from './manage-hooks/hooks-template.resolver';
-import { ManageHooksResolver } from './manage-hooks/manage-hooks.resolver';
 import { HookResolver } from './manage-hooks/view-hook/hook.resolver';
 import { ManageJobsComponent } from './manage-jobs/manage-jobs.component';
 import { EditSchedulerJobComponent } from './manage-jobs/scheduler-jobs/edit-scheduler-job/edit-scheduler-job.component';
@@ -164,6 +161,7 @@ const routes: Routes = [
             {
               path: '',
               component: ManageExternalEventsComponent,
+              canDeactivate: [unsavedChangesGuard],
               resolve: {
                 events: ManageExternalEventsResolver
               }
@@ -173,6 +171,7 @@ const routes: Routes = [
         {
           path: 'entity-to-entity-mapping',
           component: EntityToEntityMappingComponent,
+          canDeactivate: [unsavedChangesGuard],
           data: { title: 'Entity to Entity Mapping', breadcrumb: 'Entity to Entity Mapping' },
           resolve: {
             entityMappings: EntityToEntityMappingResolver
@@ -321,10 +320,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: ManageHooksComponent,
-              resolve: {
-                hooks: ManageHooksResolver
-              }
+              component: ManageHooksComponent
             },
             {
               path: 'create',
@@ -421,12 +417,13 @@ const routes: Routes = [
             },
             {
               path: 'create',
-              component: CreateSurveyComponent,
+              component: SurveyBuilderComponent,
+              canDeactivate: [unsavedChangesGuard],
               data: { title: 'Create Survey', breadcrumb: 'Create' }
             },
             {
               path: ':id',
-              data: { title: 'View Survey', routeParamBreadcrumb: 'id' },
+              data: { title: 'View Survey', routeParamBreadcrumb: 'id', reuseByParam: 'id' },
               children: [
                 {
                   path: '',
@@ -437,7 +434,8 @@ const routes: Routes = [
                 },
                 {
                   path: 'edit',
-                  component: EditSurveyComponent,
+                  component: SurveyBuilderComponent,
+                  canDeactivate: [unsavedChangesGuard],
                   data: { title: 'Edit Survey', breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     survey: SurveyResolver
@@ -523,10 +521,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: AccountNumberPreferencesComponent,
-              resolve: {
-                accountNumberPreferences: AccountNumberPreferencesResolver
-              }
+              component: AccountNumberPreferencesComponent
             },
             {
               path: 'create',
@@ -691,7 +686,6 @@ const routes: Routes = [
     CodeValuesResolver,
     ManageDataTablesResolver,
     DataTableResolver,
-    ManageHooksResolver,
     HookResolver,
     HooksTemplateResolver,
     RolesAndPermissionsResolver,
@@ -702,7 +696,6 @@ const routes: Routes = [
     EmailConfigurationResolver,
     SMSConfigurationResolver,
     NotificationConfigurationResolver,
-    AccountNumberPreferencesResolver,
     AccountNumberPreferencesTemplateResolver,
     AccountNumberPreferenceResolver,
     ReportsResolver,

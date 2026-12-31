@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@
 import { ViewJournalEntryComponent } from '../view-journal-entry/view-journal-entry.component';
 import { RevertTransactionComponent } from 'app/accounting/revert-transaction/revert-transaction.component';
 import { AccountingService } from 'app/accounting/accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
@@ -65,6 +66,7 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
   private router = inject(Router);
   dialog = inject(MatDialog);
   private location = inject(Location);
+  private pendingApproval = inject(PendingApprovalService);
 
   title: string;
   journalEntriesData: any[];
@@ -225,6 +227,10 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
         this.accountingService
           .revertTransaction(this.transactionId, response.comments)
           .subscribe((reversedTransaction: any) => {
+            // A held reversal has not run yet, so there is no reversed entry to show.
+            if (this.pendingApproval.handle(reversedTransaction)) {
+              return;
+            }
             this.dataSource.data[0].reversed = true;
             this.revertTransaction(reversedTransaction.transactionId);
           });

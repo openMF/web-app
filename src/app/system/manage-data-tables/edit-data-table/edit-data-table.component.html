@@ -62,35 +62,35 @@
 
         <table mat-table [dataSource]="dataSource" matSort>
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="columnName" class="center">
               {{ 'labels.inputs.Name' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">{{ column.columnName }}</td>
           </ng-container>
 
           <ng-container matColumnDef="type">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="columnDisplayType" class="center">
               {{ 'labels.inputs.Type' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">{{ column.columnDisplayType }}</td>
           </ng-container>
 
           <ng-container matColumnDef="length">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="columnLength" class="center">
               {{ 'labels.inputs.Length' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">{{ column.columnLength }}</td>
           </ng-container>
 
           <ng-container matColumnDef="code">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="columnCode" class="center">
               {{ 'labels.inputs.Code' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">{{ column.columnCode }}</td>
           </ng-container>
 
           <ng-container matColumnDef="mandatory">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="isColumnNullable" class="center">
               {{ 'labels.text.Mandatory' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">
@@ -116,7 +116,7 @@
           </ng-container>
 
           <ng-container matColumnDef="unique">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="isColumnUnique" class="center">
               {{ 'labels.inputs.Unique' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">
@@ -142,7 +142,7 @@
           </ng-container>
 
           <ng-container matColumnDef="indexed">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="center">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="isColumnIndexed" class="center">
               {{ 'labels.inputs.Indexed' | translate }}
             </th>
             <td mat-cell *matCellDef="let column">

@@ -259,7 +259,7 @@ export class DiscountFeeAdjustmentComponent extends LoanAccountActionsBaseCompon
         // account, the schedule and the balances the adjustment rewrote, and
         // it is where the new adjustment row is visible next to its discount
         // fee.
-        next: () => this.gotoLoanView('transactions'),
+        next: (response: unknown) => this.gotoLoanView('transactions', response),
         error: (error: HttpErrorResponse) => {
           this.isSubmitting = false;
           this.submitErrorMessage = this.mapAdjustmentError(error);

@@ -6,136 +6,150 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { DatePipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faPlus, faSearch } from '@fortawesome/free-solid-svg-icons';
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
-import { of } from 'rxjs';
-
+import { of, throwError } from 'rxjs';
 import { SettingsService } from 'app/settings/settings.service';
-import { TenantsComponent } from './tenants.component';
-import { TenantManagementService } from './tenant-management.service';
+import { createListPage } from 'app/shared/list-page/list-page-testing';
+import { environment } from '../../../environments/environment';
 import { Tenant, TenantsPage } from './models/tenant.model';
+import { TenantManagementService } from './tenant-management.service';
+import { TenantsComponent } from './tenants.component';
 
-function tenant(id: number, identifier: string, name: string): Tenant {
-  return {
+const tenant = (id: number, identifier: string, status: Tenant['status'] = 'ACTIVE'): Tenant => ({
+  id,
+  identifier,
+  name: `Bank ${identifier}`,
+  timezoneId: 'Asia/Kolkata',
+  status,
+  createdDate: '2026-09-14T10:15:30Z',
+  connection: {
     id,
-    identifier,
-    name,
-    timezoneId: 'Asia/Kolkata',
-    status: 'ACTIVE',
-    createdDate: '2026-09-14T10:15:30Z',
-    connection: {
-      id,
-      schemaName: `mifostenant_${identifier}`,
-      schemaServer: 'localhost',
-      schemaServerPort: '5432',
-      schemaUsername: 'fineract',
-      autoUpdate: true
-    }
-  };
-}
+    schemaName: `mifostenant_${identifier}`,
+    schemaServer: 'localhost',
+    schemaServerPort: '5432',
+    schemaUsername: 'fineract',
+    autoUpdate: true
+  }
+});
 
 describe('TenantsComponent', () => {
-  let component: TenantsComponent;
-  let fixture: ComponentFixture<TenantsComponent>;
-  let page: TenantsPage;
-  let setDiscoveredTenantIdentifiers: jest.Mock;
+  const enableRBAC = environment.productionModeEnableRBAC;
+  const getTenants = jest.fn();
+  const setDiscoveredTenantIdentifiers = jest.fn();
 
-  beforeEach(async () => {
-    page = {
-      pageItems: [
-        tenant(1, 'acme', 'Acme Microfinance'),
-        tenant(2, 'beta', 'Beta Cooperative')
-      ],
-      totalFilteredRecords: 2
-    };
-    setDiscoveredTenantIdentifiers = jest.fn();
-
-    await TestBed.configureTestingModule({
-      imports: [
-        TenantsComponent,
-        TranslateModule.forRoot()
-      ],
-      providers: [
-        provideRouter([]),
-        provideNoopAnimations(),
-        // The impure dateFormat pipe reaches Dates, which injects DatePipe.
-        DatePipe,
-        {
-          provide: TenantManagementService,
-          useValue: {
-            getTenants: () => of(page),
-            getTemplate: () =>
-              of({
-                timezones: ['Asia/Kolkata'],
-                statuses: [
-                  'ACTIVE',
-                  'INACTIVE',
-                  'SUSPENDED'
-                ]
-              })
-          }
-        },
+  const create = (permissions?: string[]) =>
+    createListPage(
+      TenantsComponent,
+      [
+        { provide: TenantManagementService, useValue: { getTenants } },
         {
           provide: SettingsService,
-          useValue: { setDiscoveredTenantIdentifiers, dateFormat: 'dd MMMM yyyy', language: { code: 'en-US' } }
+          useValue: {
+            setDiscoveredTenantIdentifiers,
+            dateFormat: 'dd MMMM yyyy',
+            language: { code: 'en' },
+            decimals: '2'
+          }
         }
+      ],
+      permissions
+    );
+
+  beforeEach(() => {
+    setDiscoveredTenantIdentifiers.mockReset();
+    getTenants.mockReset().mockReturnValue(
+      of<TenantsPage>({ pageItems: [
+          tenant(1, 'acme'),
+          tenant(2, 'beta', null)
+        ], totalFilteredRecords: 2 })
+    );
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = enableRBAC;
+  });
+
+  it('shows the tenants, also with a status that the backend does not recognise', () => {
+    expect(create().rows()).toEqual([
+      [
+        'acme',
+        'Bank acme',
+        'mifostenant_acme',
+        '14 September 2026',
+        'Active'
+      ],
+      [
+        'beta',
+        'Bank beta',
+        'mifostenant_beta',
+        '14 September 2026',
+        'labels.text.Unrecognised status'
       ]
-    }).compileComponents();
-
-    TestBed.inject(FaIconLibrary).addIcons(faSearch, faPlus);
-
-    fixture = TestBed.createComponent(TenantsComponent);
-    component = fixture.componentInstance;
-  });
-
-  it('lists the tenants returned by the API', () => {
-    fixture.detectChanges();
-
-    const textContent = fixture.nativeElement.textContent;
-    expect(textContent).toContain('acme');
-    expect(textContent).toContain('Acme Microfinance');
-    expect(textContent).toContain('beta');
-  });
-
-  it('offers the statuses the backend reported rather than a hardcoded list', () => {
-    fixture.detectChanges();
-
-    expect(component.statuses()).toEqual([
-      'ACTIVE',
-      'INACTIVE',
-      'SUSPENDED'
     ]);
   });
 
-  it('remembers the identifiers for the login tenant selector', () => {
-    fixture.detectChanges();
+  it('shows the details and the database connection of a tenant', () => {
+    const page = create();
+    page.select('acme');
+    expect(page.details()).toEqual([
+      'labels.inputs.Name: Bank acme',
+      'labels.inputs.Time Zone: Asia/Kolkata',
+      'labels.inputs.Created On: 14 September 2026',
+      'labels.inputs.Schema Name: mifostenant_acme',
+      'labels.inputs.Schema Server: localhost',
+      'labels.inputs.Schema Server Port: 5432',
+      'labels.inputs.Schema Username: fineract'
+    ]);
+  });
 
+  it('loads every page of a long list', () => {
+    const page = (offset: number, count: number) =>
+      of<TenantsPage>({
+        pageItems: Array.from({ length: count }, (_, index) => tenant(offset + index, `t${offset + index}`)),
+        totalFilteredRecords: 203
+      });
+    getTenants.mockImplementation(({ offset }) => page(offset, offset === 0 ? 200 : 3));
+    const list = create();
+    expect(getTenants.mock.calls).toEqual([
+      [{ offset: 0, limit: 200 }],
+      [{ offset: 200, limit: 200 }]
+    ]);
+    expect(list.text(list.element.querySelector('.list-page-summary-count'))).toBe('labels.inputs.Total: 203');
+    expect(setDiscoveredTenantIdentifiers.mock.calls[0][0]).toHaveLength(203);
+  });
+
+  it('remembers the identifiers for the login tenant selector', () => {
+    create();
     expect(setDiscoveredTenantIdentifiers).toHaveBeenCalledWith([
       'acme',
       'beta'
     ]);
   });
 
-  it('does not remember identifiers from a filtered list', () => {
-    fixture.detectChanges();
-    setDiscoveredTenantIdentifiers.mockClear();
-
-    component.searchControl.setValue('ac');
-    component.loadTenants();
-
+  it('does not remember an empty or incomplete list', () => {
+    getTenants.mockReturnValueOnce(of({ pageItems: [], totalFilteredRecords: 0 }));
+    const page = create();
+    getTenants
+      .mockReturnValueOnce(of({ pageItems: [tenant(1, 'acme')], totalFilteredRecords: 2 }))
+      .mockReturnValueOnce(throwError(() => new Error('500')));
+    page.fixture.debugElement.children[0].componentInstance.fetchItems();
+    page.fixture.detectChanges();
+    expect(page.button('labels.buttons.Retry')).toBeDefined();
     expect(setDiscoveredTenantIdentifiers).not.toHaveBeenCalled();
   });
 
-  it('does not remember identifiers from one page of a longer list', () => {
-    page.totalFilteredRecords = 42;
-    fixture.detectChanges();
-
+  it('does not remember a list that ends before its total', () => {
+    getTenants
+      .mockReturnValueOnce(of({ pageItems: [tenant(1, 'acme')], totalFilteredRecords: 2 }))
+      .mockReturnValueOnce(of({ pageItems: [], totalFilteredRecords: 2 }));
+    expect(create().names()).toEqual(['acme']);
+    expect(getTenants).toHaveBeenCalledTimes(2);
     expect(setDiscoveredTenantIdentifiers).not.toHaveBeenCalled();
+  });
+
+  it('offers Create and Edit to every master user, whatever their permissions', () => {
+    environment.productionModeEnableRBAC = true;
+    const page = create([]);
+    expect(page.button('labels.buttons.Create Tenant')).toBeDefined();
+    expect(page.button('labels.buttons.Edit acme')).toBeDefined();
   });
 });

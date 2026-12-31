@@ -54,19 +54,21 @@ export interface TransactionHistoryFilters {
 export type TransactionHistorySort =
   'transactionDate' | 'operation' | 'inflow' | 'outflow' | 'currencyCode' | 'concept' | 'status' | 'reference';
 
+/** The API omits null properties, so every nullable field below can also be absent. */
 export interface TransactionHistoryItem {
   historyId: string;
   transactionDate: string;
   operation: string;
-  inflow: number;
-  outflow: number;
-  currencyCode: string;
-  decimalPlaces: number | null;
+  inflow?: number | null;
+  outflow?: number | null;
+  /** Absent when the transaction moved several currencies. */
+  currencyCode?: string | null;
+  decimalPlaces?: number | null;
   concept: string;
   status: string;
   reference: string;
-  tellerId: number | null;
-  clientId: number | null;
+  tellerId?: number | null;
+  clientId?: number | null;
 }
 
 export interface TransactionHistoryTotals {
@@ -100,20 +102,20 @@ export interface TransactionHistoryCancellation {
 export interface TransactionHistoryDetail {
   historyId: string;
   transactionDate: string;
-  client: TransactionHistoryClient | null;
+  client?: TransactionHistoryClient | null;
   operation: string;
   concept: string;
   reference: string;
-  teller: TransactionHistoryTeller | null;
+  teller?: TransactionHistoryTeller | null;
   status: string;
-  currencyCode: string;
-  decimalPlaces: number | null;
-  cashReceived: number | null;
-  checksReceived: number | null;
-  change: number | null;
-  adjustment: number | null;
-  total: number | null;
-  cancellation: TransactionHistoryCancellation | null;
+  currencyCode?: string | null;
+  decimalPlaces?: number | null;
+  cashReceived?: number | null;
+  checksReceived?: number | null;
+  change?: number | null;
+  adjustment?: number | null;
+  total?: number | null;
+  cancellation?: TransactionHistoryCancellation | null;
   receiptSupported: boolean;
 }
 
@@ -123,8 +125,20 @@ export interface TransactionHistoryDenominationLine {
   denominationValue: number;
   quantity: number;
   amount: number;
-  denominationType: string | null;
+  /** `BANKNOTE` or `COIN`; `IN` or `OUT` on the lines of a reversal; absent when the source stored none. */
+  denominationType?: string | null;
 }
+
+/** A catalog denomination that was available when the transaction took place. It is not a recorded line. */
+export interface TransactionHistoryApplicableDenomination {
+  currencyCode: string;
+  denominationId: string;
+  denominationValue: number;
+  denominationType: string;
+}
+
+/** What the recorded lines prove about the transaction's physical cash. */
+export type TransactionHistoryDenominationStatus = 'COMPLETE' | 'PARTIAL' | 'NOT_RECORDED' | 'NOT_APPLICABLE';
 
 export interface TransactionHistoryDenominations {
   historyId: string;
@@ -132,6 +146,12 @@ export interface TransactionHistoryDenominations {
   operationDenominations: TransactionHistoryDenominationLine[];
   changeDenominationsSupported: boolean;
   changeDenominations: TransactionHistoryDenominationLine[];
+  /** Cash exchanges only: the two sides of the exchange. */
+  receivedDenominations?: TransactionHistoryDenominationLine[];
+  deliveredDenominations?: TransactionHistoryDenominationLine[];
+  /** Absent on Savings Plugin versions older than WEB-1721. */
+  denominationStatus?: TransactionHistoryDenominationStatus;
+  applicableDenominations?: TransactionHistoryApplicableDenomination[];
 }
 
 export interface TransactionHistoryReceipt {

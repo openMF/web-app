@@ -6,9 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import {
   ExchangeContext,
   ExchangeInventory,
@@ -32,12 +33,20 @@ export function parseExchangeResponse<T>(text: string): T {
 export class CashExchangeService {
   private readonly http = inject(HttpClient);
   private readonly path = '/v2/base-teller/cash-exchanges';
+  /** Other tellers move cash too, so eligibility, stock and receipts never come from the optional HTTP cache. */
+  private get fresh(): HttpContext {
+    return new HttpContext().set(BYPASS_HTTP_CACHE, true);
+  }
   context() {
-    return this.http.get<ExchangeContext>(`${this.path}/context`);
+    return this.http.get<ExchangeContext>(`${this.path}/context`, { context: this.fresh });
   }
   denominations(cashierId: number, currencyCode: string) {
     return this.http
-      .get(`${this.path}/denominations`, { params: { cashierId, currencyCode }, responseType: 'text' })
+      .get(`${this.path}/denominations`, {
+        params: { cashierId, currencyCode },
+        responseType: 'text',
+        context: this.fresh
+      })
       .pipe(map(parseExchangeResponse<ExchangeInventory>));
   }
   preview(request: ExchangeRequest) {
@@ -52,12 +61,12 @@ export class CashExchangeService {
   }
   retrieve(id: number) {
     return this.http
-      .get(`${this.path}/${id}`, { responseType: 'text' })
+      .get(`${this.path}/${id}`, { responseType: 'text', context: this.fresh })
       .pipe(map(parseExchangeResponse<ExchangeRecord>));
   }
   receipt(id: number) {
     return this.http
-      .get(`${this.path}/${id}/receipt`, { responseType: 'text' })
+      .get(`${this.path}/${id}/receipt`, { responseType: 'text', context: this.fresh })
       .pipe(map(parseExchangeResponse<ExchangeRecord>));
   }
 }

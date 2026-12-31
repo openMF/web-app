@@ -13,7 +13,8 @@ import { fxRateGuard, fxTellerGuard } from './foreign-currency/foreign-currency.
 /** Angular Imports */
 import { officeAccessGuard } from './offices/office-access.guard';
 
-import { NgModule } from '@angular/core';
+import { OrganizationService } from './organization.service';
+import { inject, NgModule } from '@angular/core';
 import { officeAuditGuard } from './offices/view-office/change-history-tab/office-audit.guard';
 import { Routes, RouterModule } from '@angular/router';
 
@@ -119,8 +120,6 @@ import { EmployeesOfficesResolver } from './employees/employees-offices.resolver
 import { EmployeeResolver } from './employees/employee.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
-import { SmsCampaignsResolver } from './sms-campaigns/common-resolvers/sms-campaigns.resolver';
-import { AdhocQueriesResolver } from './adhoc-query/common-resolvers/adhoc-queries.resolver';
 import { AdhocQueryResolver } from './adhoc-query/common-resolvers/adhoc-query.resolver';
 import { TellersResolver } from './tellers/common-resolvers/tellers.resolver';
 import { TellerResolver } from './tellers/common-resolvers/teller.resolver';
@@ -130,15 +129,12 @@ import { EntityDataTableChecksResolver } from './entity-data-table-checks/entity
 import { WorkingDaysResolver } from './working-days/working-days.resolver';
 import { EditOfficeResolver } from './offices/common-resolvers/edit-office.resolver';
 import { AdhocQueryTemplateResolver } from './adhoc-query/adhoc-query-template.resolver';
-import { LoanProvisioningCriteriasResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criterias.resolver';
 import { CashierResolver } from './tellers/common-resolvers/cashier.resolver';
-import { CashiersResolver } from './tellers/common-resolvers/cashiers.resolver';
 import { HolidayResolver } from './holidays/holiday.resolver';
 import { OfficeResolver } from './offices/common-resolvers/office.resolver';
 import { OfficeDatatableResolver } from './offices/common-resolvers/office-datatable.resolver';
 import { OfficeDatatablesResolver } from './offices/common-resolvers/office-datatables.resolver';
 import { SmsCampaignResolver } from './sms-campaigns/common-resolvers/sms-campaign.resolver';
-import { ManageFundsResolver } from './manage-funds/manage-funds.resolver';
 import { CashierTransactionTemplateResolver } from './tellers/common-resolvers/teller-transaction-template.resolver';
 import { EditCashierResolver } from './tellers/common-resolvers/edit-cashier.resolver';
 import { HolidayTemplateResolver } from './holidays/holiday-template.resolver';
@@ -164,6 +160,7 @@ import { LoanOriginatorsTemplateResolver } from './loan-originators/loan-origina
 
 import { AccountTransfersComponent } from './base-teller/account-transfers/account-transfers.component';
 import { accountTransferGuard } from './base-teller/account-transfers/account-transfer.guard';
+import { stayWhileSubmittingGuard } from 'app/loans/glim-account/stay-while-submitting.guard';
 
 /** Organization Routes */
 const routes: Routes = [
@@ -182,10 +179,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanProvisioningCriteriaComponent,
-              resolve: {
-                loanProvisioningCriterias: LoanProvisioningCriteriasResolver
-              }
+              component: LoanProvisioningCriteriaComponent
             },
             {
               path: 'create',
@@ -226,7 +220,7 @@ const routes: Routes = [
               path: '',
               component: OfficesComponent,
               resolve: {
-                offices: OfficesResolver
+                offices: () => inject(OrganizationService).getOperationalOffices()
               }
             },
             {
@@ -284,6 +278,19 @@ const routes: Routes = [
                   }
                 },
                 {
+                  path: 'route-stops',
+                  loadComponent: () =>
+                    import('./offices/view-office/route-stops.component').then((m) => m.RouteStopsComponent)
+                },
+                {
+                  path: 'status-history',
+                  loadComponent: () =>
+                    import('./offices/view-office/change-history-tab/status-history.component').then(
+                      (m) => m.StatusHistoryComponent
+                    ),
+                  data: { title: 'branchHistory.title', breadcrumb: 'branchHistory.title', routeParamBreadcrumb: false }
+                },
+                {
                   path: 'change-history',
                   canActivate: [officeAuditGuard],
                   loadComponent: () =>
@@ -314,7 +321,7 @@ const routes: Routes = [
             {
               path: ':officeId/edit',
               component: EditOfficeComponent,
-              data: { title: 'Edit Office', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+              data: { title: 'Edit Office', breadcrumb: 'Edit', routeParamBreadcrumb: false, reuseByParam: 'officeId' },
               resolve: {
                 officeTemplate: EditOfficeResolver
               }
@@ -376,14 +383,27 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: CurrenciesComponent
+              component: CurrenciesComponent,
+              canDeactivate: [stayWhileSubmittingGuard]
             },
             {
               path: 'manage',
               data: { title: 'Manage Currencies', breadcrumb: 'Manage Currencies' },
-              component: ManageCurrenciesComponent
+              component: ManageCurrenciesComponent,
+              canDeactivate: [stayWhileSubmittingGuard]
             }
           ]
+        },
+        {
+          path: 'service-management',
+          data: { title: 'serviceManagement.title', breadcrumb: 'serviceManagement.title' },
+          loadChildren: () =>
+            import('./service-management/service-management.routes').then((m) => m.SERVICE_MANAGEMENT_ROUTES)
+        },
+        {
+          path: 'treasury',
+          data: { title: 'treasury.title', breadcrumb: 'treasury.title' },
+          loadChildren: () => import('./treasury/treasury.routes').then((m) => m.TREASURY_ROUTES)
         },
         {
           path: 'exchange-rates',
@@ -397,10 +417,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: SmsCampaignsComponent,
-              resolve: {
-                smsCampaigns: SmsCampaignsResolver
-              }
+              component: SmsCampaignsComponent
             },
             {
               path: 'create',
@@ -465,10 +482,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: AdhocQueryComponent,
-              resolve: {
-                adhocQueries: AdhocQueriesResolver
-              }
+              component: AdhocQueryComponent
             },
             {
               path: 'create',
@@ -778,10 +792,7 @@ const routes: Routes = [
                     {
                       path: '',
                       component: CashiersComponent,
-                      data: { title: 'Cashiers', breadcrumb: false },
-                      resolve: {
-                        cashiersData: CashiersResolver
-                      }
+                      data: { title: 'Cashiers', breadcrumb: false }
                     },
                     {
                       path: 'create',
@@ -893,6 +904,7 @@ const routes: Routes = [
         {
           path: 'bulkloan',
           component: BulkLoanReassignmnetComponent,
+          canDeactivate: [stayWhileSubmittingGuard],
           data: { title: 'Bulk Loan Reassignment', breadcrumb: 'Bulk Loan Reassignment' },
           resolve: {
             offices: OfficesResolver
@@ -933,10 +945,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanOriginatorsComponent,
-              resolve: {
-                loanOriginatorsData: LoanOriginatorsResolver
-              }
+              component: LoanOriginatorsComponent
             },
             {
               path: 'create',
@@ -1005,10 +1014,7 @@ const routes: Routes = [
                 }
               ]
             }
-          ],
-          resolve: {
-            funds: ManageFundsResolver
-          }
+          ]
         },
         {
           path: 'bulk-import',
@@ -1104,10 +1110,8 @@ const routes: Routes = [
     EmployeeResolver,
     EditEmployeeResolver,
     CurrenciesResolver,
-    SmsCampaignsResolver,
     SmsCampaignResolver,
     SmsCampaignTemplateResolver,
-    AdhocQueriesResolver,
     AdhocQueryResolver,
     TellersResolver,
     TellerResolver,
@@ -1118,14 +1122,11 @@ const routes: Routes = [
     EditOfficeResolver,
     AdhocQueryTemplateResolver,
     AdhocQueryAndTemplateResolver,
-    LoanProvisioningCriteriasResolver,
     CashierResolver,
-    CashiersResolver,
     HolidayResolver,
     OfficeResolver,
     OfficeDatatableResolver,
     OfficeDatatablesResolver,
-    ManageFundsResolver,
     CashierTransactionTemplateResolver,
     EditCashierResolver,
     HolidayResolver,
@@ -1133,7 +1134,6 @@ const routes: Routes = [
     BulkImportResolver,
     HolidayResolver,
     EntityDataTableChecksTemplateResolver,
-    LoanProvisioningCriteriasResolver,
     LoanProvisioningCriteriaTemplateResolver,
     LoanProvisioningCriteriaAndTemplateResolver,
     StandingInstructionsTemplateResolver,

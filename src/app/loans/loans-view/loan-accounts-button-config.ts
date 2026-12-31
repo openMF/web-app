@@ -18,7 +18,8 @@ import { OptionData } from 'app/shared/models/option-data.model';
 export interface LoansAccountButton {
   name: string;
   icon?: string;
-  taskPermissionName?: string;
+  /** Permission of the action, or a list when any one of them is enough. */
+  taskPermissionName?: string | string[];
   disabled?: boolean;
   disabledTooltip?: string;
 }
@@ -346,7 +347,10 @@ export class LoansAccountButtonConfiguration {
           },
           {
             name: 'Sell Loan',
-            taskPermissionName: 'SALE_LOAN'
+            taskPermissionName: [
+              'SALE_LOAN',
+              'INTERMEDIARYSALE_LOAN'
+            ]
           }
         ];
         if (!this.isContractTermination(substatus)) {

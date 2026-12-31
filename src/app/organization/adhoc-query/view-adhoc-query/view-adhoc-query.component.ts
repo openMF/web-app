@@ -15,6 +15,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { OrganizationService } from 'app/organization/organization.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
@@ -40,6 +41,7 @@ export class ViewAdhocQueryComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Adhoc query data. */
   adhocQueryData: any;
@@ -70,11 +72,15 @@ export class ViewAdhocQueryComponent {
       data: { deleteContext: `adhoc query ${this.adhocQueryData.id}` }
     });
     deleteAdhocQueryDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.organizationService
           .deleteAdhocQuery(this.adhocQueryData.id)
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((deleteResponse: any) => {
+            // A held delete leaves the query in place, so the page stays open.
+            if (this.pendingApproval.handle(deleteResponse)) {
+              return;
+            }
             this.router.navigate(['/organization/adhoc-query']);
           });
       }

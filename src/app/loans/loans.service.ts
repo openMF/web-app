@@ -19,7 +19,9 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 export type LoanAccountPath = 'loans' | 'working-capital-loans';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
-import { DisbursementData } from './models/loan-account.model';
+import { LoanApprovedAmountHistory } from './models/loan-approved-amount.model';
+import { LoanAtDate, LoanBalanceSummary } from './models/loan-at-date.model';
+import { PostDatedCheck, PostDatedCheckRequest, PostDatedCheckUpdate } from './models/post-dated-check.model';
 import { PeriodPaymentRateChange } from './models/working-capital-loan-account.model';
 import { BreachSchedule } from './models/working-capital-loan-account.model';
 import { WorkingCapitalTransactionTemplateCommand } from './models/working-capital/working-capital-loan-account.model';
@@ -63,7 +65,15 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
 import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
 
 /** Origination screens show their own error states, keep shared session cleanup and always read current data. */
-function localCreditOriginationContext(): HttpContext {
+export function localCreditOriginationContext(): HttpContext {
+  return new HttpContext()
+    .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    .set(HANDLE_SESSION_EXPIRY, true)
+    .set(BYPASS_HTTP_CACHE, true);
+}
+
+/** For figures a screen reads itself: it shows its own error, and the figures are never older than the request. */
+function localUncachedContext(): HttpContext {
   return new HttpContext()
     .set(HANDLE_HTTP_ERROR_LOCALLY, true)
     .set(HANDLE_SESSION_EXPIRY, true)
@@ -97,6 +107,28 @@ export class LoansService {
     return this.http.get<unknown>(
       `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board`,
       { context: context ?? localCreditOriginationContext() }
+    );
+  }
+
+  /**
+   * Opens the file index of a loan application. The backend records every successful read in the access history,
+   * so it is called only when the user asks for it.
+   * @param creditApplicationId Fineract loan application identifier.
+   */
+  getCreditOriginationFileIndex(creditApplicationId: number): Observable<unknown> {
+    return this.http.get<unknown>(`/v2/credit-applications/${creditApplicationId}/origination-board/file-index`, {
+      context: localCreditOriginationContext()
+    });
+  }
+
+  /**
+   * Opens the file index of a Twenty CRM application without a loan; also recorded in the access history.
+   * @param applicationId CRM Application ID, never a Fineract loan identifier.
+   */
+  getCreditProspectFileIndex(applicationId: string): Observable<unknown> {
+    return this.http.get<unknown>(
+      `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board/file-index`,
+      { context: localCreditOriginationContext() }
     );
   }
 
@@ -253,6 +285,34 @@ export class LoansService {
     });
   }
 
+  /**
+   * Reads the balances and arrears a loan had at the end of a date. The caller shows a failed request itself.
+   * Fineract does not check the date: it answers zeros before the disbursement and projects future dates.
+   * @param loanId Loan id
+   * @param date Date to look back at
+   */
+  getLoanAtDate(loanId: number | string, date: Date): Observable<LoanAtDate> {
+    const dateFormat = this.settingsService.dateFormat;
+    const params = new HttpParams()
+      .set('date', this.dateUtils.formatDate(date, dateFormat))
+      .set('dateFormat', dateFormat)
+      .set('locale', this.settingsService.language.code);
+    return this.http.get<LoanAtDate>(`/loans/at-date/${loanId}`, {
+      params,
+      context: localUncachedContext()
+    });
+  }
+
+  /**
+   * Reads the current balances of a loan, past the HTTP cache. The caller shows a failed request itself.
+   * @param loanId Loan id
+   */
+  getCurrentLoanBalance(loanId: number | string): Observable<{ summary?: LoanBalanceSummary | null }> {
+    return this.http.get<{ summary?: LoanBalanceSummary | null }>(`/loans/${loanId}`, {
+      context: localUncachedContext()
+    });
+  }
+
   getGuarantors(loanId: string): Observable<any> {
     return this.http.get(`/loans/${loanId}/guarantors`);
   }
@@ -265,12 +325,67 @@ export class LoansService {
     return this.http.post(`/loans/${loanId}/guarantors`, data);
   }
 
-  deleteGuarantor(loanId: any, guarantorId: any): Observable<any> {
-    return this.http.delete(`/loans/${loanId}/guarantors/${guarantorId}`);
+  /**
+   * Fineract deletes a guarantor who pledged savings only through the active pledge. On an approved or
+   * active loan it then releases the amount held on the savings account.
+   */
+  deleteGuarantor(loanId: any, guarantor: { id: any; guarantorFundingDetails?: any[] }): Observable<any> {
+    const pledge = guarantor.guarantorFundingDetails?.find(
+      (funding: any) => funding.status?.code === 'guarantorFundStatusType.active'
+    );
+    const params = pledge ? new HttpParams().set('guarantorFundingId', pledge.id) : undefined;
+    return this.http.delete(`/loans/${loanId}/guarantors/${guarantor.id}`, { params });
   }
 
   updateGuarantor(loanId: string, guarantorId: any, data: any): Observable<any> {
     return this.http.put(`/loans/${loanId}/guarantors/${guarantorId}`, data);
+  }
+
+  /**
+   * Post-dated checks of the loan. Fineract leaves bounced checks out.
+   * @param loanId Loan Id
+   */
+  getPostDatedChecks(loanId: string): Observable<PostDatedCheck[]> {
+    return this.http.get<PostDatedCheck[]>(`/loans/${loanId}/postdatedchecks`);
+  }
+
+  /**
+   * Changes the bank name, account number and amount of a post-dated check.
+   * @param loanId Loan Id
+   * @param checkId Check Id
+   * @param data Changed fields, with `locale`
+   */
+  updatePostDatedCheck(
+    loanId: string,
+    checkId: number,
+    data: PostDatedCheckUpdate & { locale: string }
+  ): Observable<any> {
+    const httpParams = new HttpParams().set('editType', 'update');
+    return this.http.put(`/loans/${loanId}/postdatedchecks/${checkId}`, data, { params: httpParams });
+  }
+
+  /**
+   * Marks a post-dated check as bounced and records the check that replaces it.
+   * @param loanId Loan Id
+   * @param checkId Id of the bounced check
+   * @param data Replacement check, with `locale`
+   */
+  bouncePostDatedCheck(
+    loanId: string,
+    checkId: number,
+    data: PostDatedCheckRequest & { locale: string }
+  ): Observable<any> {
+    const httpParams = new HttpParams().set('editType', 'bounced');
+    return this.http.put(`/loans/${loanId}/postdatedchecks/${checkId}`, data, { params: httpParams });
+  }
+
+  /**
+   * Deletes a post-dated check.
+   * @param loanId Loan Id
+   * @param checkId Check Id
+   */
+  deletePostDatedCheck(loanId: string, checkId: number): Observable<any> {
+    return this.http.delete(`/loans/${loanId}/postdatedchecks/${checkId}`);
   }
 
   deleteLoanAccount(loanId: any): Observable<any> {
@@ -454,8 +569,8 @@ export class LoansService {
    * @param loanId Loan Id
    * @returns The notes for particular loan
    */
-  getLoanNotes(loanId: string): Observable<any> {
-    return this.http.get(`/loans/${loanId}/notes`);
+  getLoanNotes(loanId: string, context?: HttpContext): Observable<any> {
+    return this.http.get(`/loans/${loanId}/notes`, { context });
   }
 
   /**
@@ -493,10 +608,14 @@ export class LoansService {
    * @param loanId Loan Id
    * @param data Data
    * @param command Command
+   * @param idempotencyKey Reuse it only to retry this exact request
    */
-  submitLoanActionButton(loanId: string, data: any, command: any) {
+  submitLoanActionButton(loanId: string, data: any, command: any, idempotencyKey?: string) {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/loans/${loanId}/transactions`, data, { params: httpParams });
+    return this.http.post(`/loans/${loanId}/transactions`, data, {
+      params: httpParams,
+      ...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {})
+    });
   }
 
   /**
@@ -668,6 +787,35 @@ export class LoansService {
   loanForclosureData(loanId: any, data: any) {
     const httpParams = new HttpParams().set('command', 'foreclosure');
     return this.http.post(`/loans/${loanId}/transactions`, data, { params: httpParams });
+  }
+
+  /**
+   * Changes the approved amount of an approved or active loan.
+   * @param loanId Loan Id.
+   * @param amount New approved amount.
+   * @param locale Locale the amount is sent in.
+   */
+  modifyLoanApprovedAmount(loanId: string, amount: number, locale: string): Observable<any> {
+    return this.http.put(`/loans/${loanId}/approved-amount`, { amount, locale });
+  }
+
+  /**
+   * Changes the amount still available to disburse on an approved or active loan.
+   * Fineract moves the approved amount by the same difference.
+   * @param loanId Loan Id.
+   * @param amount New available disbursement amount.
+   * @param locale Locale the amount is sent in.
+   */
+  modifyLoanAvailableDisbursementAmount(loanId: string, amount: number, locale: string): Observable<any> {
+    return this.http.put(`/loans/${loanId}/available-disbursement-amount`, { amount, locale });
+  }
+
+  /**
+   * Gets the changes made to the approved amount of a loan, oldest first.
+   * @param loanId Loan Id.
+   */
+  getLoanApprovedAmountHistory(loanId: string): Observable<LoanApprovedAmountHistory[]> {
+    return this.http.get<LoanApprovedAmountHistory[]>(`/loans/${loanId}/approved-amount`);
   }
 
   /**
@@ -1102,7 +1250,7 @@ export class LoansService {
             chargeId,
             amount: charge.amount
           };
-          if (charge.id && charge.id !== chargeId) {
+          if (charge.id) {
             mappedCharge.id = charge.id;
           }
           if (charge.dueDate) {
@@ -1118,6 +1266,8 @@ export class LoansService {
         })
         .filter(Boolean),
       disbursementData: loansAccount.disbursementData.map((item: any) => ({
+        id: item.id,
+        loanChargeId: item.loanChargeId,
         expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
         principal: item.principal
       })),
@@ -1179,14 +1329,6 @@ export class LoansService {
     delete loansAccountData.principalAmount;
     delete loansAccountData.multiDisburseLoan; // this was just added so that disbursement data can be send in the backend
     return loansAccountData;
-  }
-
-  saveLoanDisbursementDetailsData(disbursementData: DisbursementData[]): void {
-    localStorage.setItem('disbursementData', JSON.stringify(disbursementData));
-  }
-
-  getLoanDisbursementDetailsData(): DisbursementData[] {
-    return JSON.parse(localStorage.getItem('disbursementData'));
   }
 
   /**

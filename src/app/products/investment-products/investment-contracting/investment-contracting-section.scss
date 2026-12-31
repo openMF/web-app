@@ -16,6 +16,11 @@
   flex-wrap: wrap;
   align-items: center;
   margin-top: 16px;
+
+  > mat-form-field {
+    flex: 1 1 320px;
+    max-width: 480px;
+  }
 }
 
 .notice {
@@ -27,6 +32,36 @@
 .field-issue {
   margin: 0;
   color: var(--mat-sys-error, var(--ds-alert));
+}
+
+.unfinished {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.opened {
+  border-inline-start: 4px solid var(--ds-paid);
+  margin-top: 16px;
+  padding: 8px 16px;
+  background: var(--ds-paid-bg);
+}
+
+fieldset {
+  margin: 0 0 16px;
+  border: 0;
+  padding: 0;
 }
 
 .row-actions {
@@ -47,4 +82,10 @@
   .section-actions > button {
     white-space: normal;
   }
+}
+
+.unfinished code {
+  display: block;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
 }

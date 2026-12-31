@@ -66,13 +66,25 @@
           >
           </mifosx-input-amount>
         }
+
+        @if (transactionType.holdamount && lienLimit !== null) {
+          <mat-checkbox
+            class="flex-100"
+            labelPosition="before"
+            matTooltip="{{ 'tooltips.Holds the amount even if it is higher than the available balance' | translate }}"
+            formControlName="lienAllowed"
+          >
+            {{ 'labels.inputs.Hold as Lien' | translate }} ({{ 'labels.inputs.Maximum Lien Limit' | translate }}:
+            {{ lienLimit | currency: currency?.code : 'symbol-narrow' : '1.2-10' }})
+          </mat-checkbox>
+        }
       </mat-card-content>
 
       <mat-card-actions class="layout-row align-center gap-5px responsive-column">
         <button type="button" mat-raised-button [routerLink]="['../../transactions']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!manageSavingsAccountForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!manageSavingsAccountForm.valid || isSubmitting">
           {{ 'labels.buttons.Confirm' | translate }}
         </button>
       </mat-card-actions>

@@ -20,12 +20,15 @@ import { of } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { SystemService } from 'app/system/system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ViewDataTableComponent } from './view-data-table.component';
 
 describe('ViewDataTableComponent', () => {
   let fixture: ComponentFixture<ViewDataTableComponent>;
+  /** What Fineract answers when maker-checker holds the request. */
+  const held = { commandId: 91, rollbackTransaction: true };
 
   const longFieldName = 'This is a very long customer information field name that should wrap completely';
   const columnHeaderData = [
@@ -88,6 +91,7 @@ describe('ViewDataTableComponent', () => {
           useValue: { getCredentials: jest.fn(() => ({ permissions: ['ALL_FUNCTIONS'] })) }
         },
         { provide: SystemService, useValue: { deleteDataTable: jest.fn(() => of({})) } },
+        { provide: PendingApprovalService, useValue: { handle: jest.fn() } },
         DatePipe,
         {
           provide: SettingsService,
@@ -118,5 +122,28 @@ describe('ViewDataTableComponent', () => {
     expect(stylesheet).not.toContain('text-overflow: ellipsis;');
     expect(stylesheet).not.toContain('white-space: nowrap;');
     expect(stylesheet).not.toContain('overflow: hidden;');
+  });
+
+  it('does nothing when the delete dialog is closed without a choice', () => {
+    (TestBed.inject(MatDialog).open as jest.Mock).mockReturnValue({ afterClosed: () => of(undefined) });
+
+    // RxJS rethrows an error from the subscriber on a timer, so the timers are run to see it.
+    jest.useFakeTimers();
+    fixture.componentInstance.delete();
+
+    expect(() => jest.runAllTimers()).not.toThrow();
+    jest.useRealTimers();
+    expect(TestBed.inject(SystemService).deleteDataTable).not.toHaveBeenCalled();
+  });
+
+  it('reports a delete that maker-checker held, then opens the list', () => {
+    (TestBed.inject(MatDialog).open as jest.Mock).mockReturnValue({ afterClosed: () => of({ delete: true }) });
+    (TestBed.inject(SystemService).deleteDataTable as jest.Mock).mockReturnValue(of(held));
+
+    fixture.componentInstance.delete();
+
+    expect(TestBed.inject(SystemService).deleteDataTable).toHaveBeenCalledWith('client_information');
+    expect(TestBed.inject(PendingApprovalService).handle).toHaveBeenCalledWith(held);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/system/data-tables'], expect.anything());
   });
 });

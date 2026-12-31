@@ -44,6 +44,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AttachOriginatorComponent } from './attach-originator/attach-originator.component';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { UpdateDiscountComponent } from './update-discount/update-discount.component';
+import { ModifyLoanAmountComponent } from './modify-loan-amount/modify-loan-amount.component';
+import { RefundAdvancePaymentComponent } from './refund-advance-payment/refund-advance-payment.component';
 import { NearBreachConfigComponent } from '../working-capital/loan-account-actions/near-breach-config/near-breach-config.component';
 import { BreachConfigComponent } from '../working-capital/loan-account-actions/breach-config/breach-config.component';
 import { WorkingCapitalChargeOffComponent } from '../working-capital/loan-account-actions/charge-off/charge-off.component';
@@ -94,6 +96,8 @@ import { LoanProductService } from 'app/products/loan-products/services/loan-pro
     UndoWriteOffComponent,
     AttachOriginatorComponent,
     UpdateDiscountComponent,
+    ModifyLoanAmountComponent,
+    RefundAdvancePaymentComponent,
     NearBreachConfigComponent,
     BreachConfigComponent,
     WorkingCapitalChargeOffComponent,
@@ -146,6 +150,7 @@ export class LoanAccountActionsComponent {
     'Edit Repayment Schedule': boolean;
     'Charge-Off': boolean;
     'Sell Loan': boolean;
+    'Sell to Intermediary': boolean;
     'Buy Back Loan': boolean;
     'Re-Age': boolean;
     'Re-Amortize': boolean;
@@ -159,6 +164,9 @@ export class LoanAccountActionsComponent {
     'Discount Fee': boolean;
     'Update Near Breach': boolean;
     'Update Breach': boolean;
+    'Modify Approved Amount': boolean;
+    'Modify Available Disbursement Amount': boolean;
+    'Refund Advance Payment': boolean;
   } = {
     Close: false,
     'Undo Approval': false,
@@ -190,6 +198,7 @@ export class LoanAccountActionsComponent {
     'Edit Repayment Schedule': false,
     'Charge-Off': false,
     'Sell Loan': false,
+    'Sell to Intermediary': false,
     'Buy Back Loan': false,
     'Re-Age': false,
     'Re-Amortize': false,
@@ -202,7 +211,10 @@ export class LoanAccountActionsComponent {
     'Attach Loan Originator': false,
     'Discount Fee': false,
     'Update Near Breach': false,
-    'Update Breach': false
+    'Update Breach': false,
+    'Modify Approved Amount': false,
+    'Modify Available Disbursement Amount': false,
+    'Refund Advance Payment': false
   };
 
   actionButtonData: any;

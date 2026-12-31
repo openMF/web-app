@@ -11,7 +11,21 @@
     <div class="flex-fill">
       <mat-form-field class="flex-fill">
         <mat-label>{{ formfield.label }}</mat-label>
-        @if (formfield.controlType === 'input') {
+        @if (formfield.controlType === 'input' && formfield.type === 'number') {
+          <!-- Angular uses its number value accessor only with a static type="number". With [type] the value
+           stays text, and Fineract reads a text amount with the user's locale (10.5 becomes 105 in German). -->
+          <input
+            type="number"
+            [attr.inputmode]="formfield.inputmode"
+            matInput
+            [formControlName]="formfield.controlName"
+            [required]="formfield.required"
+            [readonly]="formfield.readonly"
+            [attr.min]="formfield.min"
+            [attr.max]="formfield.max"
+            [attr.step]="formfield.step"
+          />
+        } @else if (formfield.controlType === 'input') {
           <input
             [type]="formfield.type"
             [attr.inputmode]="formfield.inputmode"

@@ -7,10 +7,19 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, ViewChild, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { FormGroup, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { take } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   MatTableDataSource,
@@ -40,6 +49,7 @@ import { OrganizationService } from '../../organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { DataReloadService } from 'app/core/services/data-reload.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTabGroup, MatTab } from '@angular/material/tabs';
 import { MatList, MatListItem } from '@angular/material/list';
@@ -84,6 +94,8 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
   private settingsService = inject(SettingsService);
   private dataReloadService = inject(DataReloadService);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
+  private cdr = inject(ChangeDetectorRef);
 
   minDate = new Date(2000, 0, 1);
   maxDate = new Date();
@@ -99,6 +111,8 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
   dataSource = new MatTableDataSource();
 
   private reloadContext!: string;
+  /** The refresh that is still waiting for its data. */
+  private refresh?: Subscription;
 
   /** Message Table Reference */
   @ViewChild('messageTable') messageTableRef: MatTable<Element>;
@@ -207,7 +221,10 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
         this.organizationService
           .executeSmsCampaignCommand(this.smsCampaignData.id, dataObject, 'close')
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((commandResponse: any) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             this.reload();
           });
       }
@@ -245,7 +262,10 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
         this.organizationService
           .executeSmsCampaignCommand(this.smsCampaignData.id, dataObject, 'activate')
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((commandResponse: any) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             this.reload();
           });
       }
@@ -283,7 +303,10 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
         this.organizationService
           .executeSmsCampaignCommand(this.smsCampaignData.id, dataObject, 'reactivate')
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((commandResponse: any) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             this.reload();
           });
       }
@@ -298,11 +321,14 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       data: { deleteContext: `sms campaing with id: ${this.smsCampaignData.id}` }
     });
     deleteSmsCampaignDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.organizationService
           .deleteSmsCampaign(this.smsCampaignData.id)
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((deleteResponse: any) => {
+            if (this.pendingApproval.handle(deleteResponse)) {
+              return;
+            }
             this.router.navigate(['../'], { relativeTo: this.route });
           });
       }
@@ -320,11 +346,15 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
    * Refreshes the campaign data when reload is triggered.
    */
   private refreshData(): void {
-    this.organizationService
+    // An older refresh must not replace the data of a newer one.
+    this.refresh?.unsubscribe();
+    this.refresh = this.organizationService
       .getSmsCampaign(this.smsCampaignData.id)
       .pipe(take(1))
       .subscribe((data: any) => {
         this.smsCampaignData = data;
+        // OnPush: the data arrives after the click, so the view has to be told to update.
+        this.cdr.markForCheck();
       });
   }
 

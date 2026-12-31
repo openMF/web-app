@@ -556,3 +556,111 @@ describe('TasksService maker-checker reads with the HTTP cache enabled', () => {
     httpMock.expectOne('/audits/41').flush({ id: 41 });
   });
 });
+
+describe('TasksService pending loan and savings task queues', () => {
+  let httpMock: HttpTestingController;
+  let service: TasksService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        TasksService,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    });
+    service = TestBed.inject(TasksService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('queries /loans by numeric status 200 without sqlSearch for getAllLoansToBeApproved', () => {
+    let result: any;
+    service.getAllLoansToBeApproved().subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne((request) => request.url === '/loans');
+    expect(req.request.params.has('sqlSearch')).toBe(false);
+    expect(req.request.params.get('status')).toBe('200');
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('1000');
+    expect(req.request.params.get('orderBy')).toBe('id');
+    expect(req.request.params.get('sortOrder')).toBe('ASC');
+
+    req.flush({ totalFilteredRecords: 1, pageItems: [{ id: 20, status: { id: 200, waitingForDisbursal: true } }] });
+
+    expect(result.pageItems.map((loan: any) => loan.id)).toEqual([20]);
+    expect(result.totalFilteredRecords).toBe(1);
+  });
+
+  it('paginates /loans with status=200, deduplicates shifted rows, and isolates repeated subscriptions', () => {
+    const queue$ = service.getAllLoansToBeDisbursed();
+    let firstResult: any;
+    queue$.subscribe((res) => (firstResult = res));
+
+    const firstReq = httpMock.expectOne((req) => req.url === '/loans' && req.params.get('offset') === '0');
+    expect(firstReq.request.params.has('sqlSearch')).toBe(false);
+    expect(firstReq.request.params.get('status')).toBe('200');
+    expect(firstReq.request.params.get('orderBy')).toBe('id');
+    expect(firstReq.request.params.get('sortOrder')).toBe('ASC');
+    firstReq.flush({
+      totalFilteredRecords: 2,
+      pageItems: [{ id: 101, status: { id: 200, waitingForDisbursal: true } }]
+    });
+
+    const secondReq = httpMock.expectOne((req) => req.url === '/loans' && req.params.get('offset') === '1');
+    expect(secondReq.request.params.get('status')).toBe('200');
+    secondReq.flush({
+      totalFilteredRecords: 2,
+      pageItems: [
+        { id: 101, status: { id: 200, waitingForDisbursal: true } },
+        { id: 1002, status: { id: 200, waitingForDisbursal: true } }
+      ]
+    });
+
+    expect(firstResult.pageItems.map((loan: any) => loan.id)).toEqual([
+      101,
+      1002
+    ]);
+
+    let secondResult: any;
+    queue$.subscribe((res) => (secondResult = res));
+    httpMock
+      .expectOne((req) => req.url === '/loans' && req.params.get('offset') === '0')
+      .flush({ totalFilteredRecords: 1, pageItems: [{ id: 202, status: { id: 200, waitingForDisbursal: true } }] });
+
+    expect(secondResult.pageItems.map((loan: any) => loan.id)).toEqual([202]);
+    expect(firstResult.pageItems.map((loan: any) => loan.id)).toEqual([
+      101,
+      1002
+    ]);
+  });
+
+  it('fetches /savingsaccounts without sqlSearch and filters out active and closed accounts', () => {
+    let result: any;
+    service.getAllSavingsToBeApproved().subscribe((res) => (result = res));
+
+    const req = httpMock.expectOne((request) => request.url === '/savingsaccounts');
+    expect(req.request.params.has('sqlSearch')).toBe(false);
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('1000');
+    expect(req.request.params.get('orderBy')).toBe('id');
+    expect(req.request.params.get('sortOrder')).toBe('DESC');
+
+    req.flush({
+      totalFilteredRecords: 4,
+      pageItems: [
+        { id: 1, status: { id: 100, value: 'Submitted and pending approval' } },
+        { id: 2, status: { id: 200, value: 'Approved' } },
+        { id: 3, status: { id: 300, value: 'Active' } },
+        { id: 4, status: { id: 600, value: 'Closed' } }
+      ]
+    });
+
+    expect(result.pageItems.map((account: any) => account.id)).toEqual([
+      1,
+      2
+    ]);
+    expect(result.totalFilteredRecords).toBe(2);
+  });
+});

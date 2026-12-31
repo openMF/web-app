@@ -32,30 +32,7 @@ import {
 import { errorKey } from './investment-account.state';
 import { applicationAuditRow, observationRow } from './investment-audit.component';
 import { transactionState } from './investment-interest-history.component';
-import { PortfolioEntry, comparePortfolio, nativeStatus } from './investment-portfolio.component';
 import { compareLedger, compareSignedDecimal, postingRow, transferRow } from './investment-transactions.component';
-
-function entry(patch: Partial<PortfolioEntry> & { amount?: string; termDays?: number } = {}): PortfolioEntry {
-  const { amount, termDays, ...rest } = patch;
-  return {
-    applicationId: servicingApplication.applicationId,
-    state: 'ready',
-    error: '',
-    application: {
-      ...servicingApplication,
-      request: {
-        ...servicingApplication.request,
-        investmentAmount: amount ?? servicingApplication.request.investmentAmount,
-        termDays: termDays ?? servicingApplication.request.termDays
-      }
-    },
-    rate: '7.125',
-    nativeAccount: null,
-    renewal: null,
-    evidenceError: '',
-    ...rest
-  };
-}
 
 describe('Investment servicing display helpers', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] }));
@@ -146,56 +123,13 @@ describe('Investment servicing display helpers', () => {
   });
 });
 
-describe('Investment portfolio ordering', () => {
-  it('sorts principal and rate as exact decimals', () => {
-    const small = entry({ amount: '999.999999' });
-    const large = entry({ amount: '1000.000001' });
-    expect(comparePortfolio(small, large, 'principal', new Map())).toBeLessThan(0);
-    expect(comparePortfolio(entry({ rate: '10.5' }), entry({ rate: '9.75' }), 'rate', new Map())).toBeGreaterThan(0);
-    expect(comparePortfolio(entry({ rate: null }), entry({ rate: '0' }), 'rate', new Map())).toBeGreaterThan(0);
-  });
-
-  it('places missing terms and maturities last without NaN', () => {
-    const missing = entry({ application: null });
-    expect(comparePortfolio(missing, missing, 'term', new Map())).toBe(0);
-    expect(comparePortfolio(entry({ termDays: 30 }), missing, 'term', new Map())).toBeLessThan(0);
-    const dated = entry({ nativeAccount: servicingAccount });
-    expect(comparePortfolio(dated, entry(), 'maturity', new Map())).toBeLessThan(0);
-  });
-
-  it('sorts by product name and reports unlinked native status explicitly', () => {
-    const products = new Map([
-      [
-        41,
-        'Zeta Note'
-      ],
-      [
-        42,
-        'Alpha CEDE'
-      ]
-    ]);
-    const other = entry();
-    other.application = { ...other.application!, request: { ...other.application!.request, productId: 42 } };
-    expect(comparePortfolio(entry(), other, 'product', products)).toBeGreaterThan(0);
-    expect(nativeStatus(entry({ nativeAccount: { ...servicingAccount, status: 'MATURED' } }))).toBe('MATURED');
-  });
-
+describe('Linked native account status', () => {
   it('reserves NOT_LINKED for applications without a linked native account ID', () => {
-    const unlinked: InvestmentApplication = {
-      ...servicingApplication,
-      nativeFixedDepositAccountId: null,
-      nativeAccountStatus: null
-    };
-    expect(nativeStatus(entry({ application: unlinked }))).toBe('NOT_LINKED');
-    // Linked (account 55) but the status was not reported: unavailable, never "not linked".
-    expect(nativeStatus(entry({ application: { ...servicingApplication, nativeAccountStatus: null } }))).toBe(
-      'UNVERIFIED'
-    );
-    expect(nativeStatus(entry({ application: unlinked, nativeAccount: { ...servicingAccount, status: '' } }))).toBe(
-      'UNVERIFIED'
-    );
     expect(nativeStatusCode(null, null, 0, -1)).toBe('NOT_LINKED');
     expect(nativeStatusCode('ACTIVE', null)).toBe('ACTIVE');
+    // Linked (account 55) but the status was not reported: unavailable, never "not linked".
+    expect(nativeStatusCode(null, 55)).toBe('UNVERIFIED');
+    expect(nativeStatusCode('', 55)).toBe('UNVERIFIED');
   });
 });
 

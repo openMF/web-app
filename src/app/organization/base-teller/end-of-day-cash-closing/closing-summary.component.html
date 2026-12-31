@@ -16,7 +16,7 @@
       <dl>
         @for (field of fields; track field) {
           <dt>{{ 'eod.' + field | translate }}</dt>
-          <dd>{{ format(balance[field], balance.decimalPlaces) }}</dd>
+          <dd>{{ balance[field] | withdrawalMoney: balance.decimalPlaces }}</dd>
         }
       </dl>
     </mat-card-content></mat-card

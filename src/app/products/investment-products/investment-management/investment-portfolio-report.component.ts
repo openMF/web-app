@@ -21,7 +21,7 @@ import {
   latestCancellation
 } from './investment-servicing.models';
 import { servicingRead } from './investment-servicing-read';
-import type { PortfolioEntry } from './investment-portfolio.component';
+import { Investment } from '../investment-contracting/investment-contracting.models';
 
 @Component({
   selector: 'mifosx-investment-portfolio-report',
@@ -37,7 +37,7 @@ import type { PortfolioEntry } from './investment-portfolio.component';
     <mat-card appearance="outlined" class="servicing-detail">
       <h2>{{ 'Investment.management.servicing.activityReport' | translate }}</h2>
       <p>
-        <code>{{ entry().applicationId }}</code>
+        <code>{{ investment().applicationId }}</code>
       </p>
       <dl class="servicing-facts">
         <div>
@@ -117,15 +117,14 @@ import type { PortfolioEntry } from './investment-portfolio.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InvestmentPortfolioReportComponent {
-  readonly entry = input.required<PortfolioEntry>();
-  readonly clientId = input.required<number>();
+  readonly investment = input.required<Investment>();
   private readonly api = inject(InvestmentManagementService);
   readonly permissions = SERVICING_PERMISSIONS;
   readonly accountRoute = computed(() => [
     '/clients',
-    this.clientId(),
+    this.investment().clientId,
     'investments',
-    this.entry().applicationId
+    this.investment().applicationId
   ]);
   readonly cancellation = servicingRead<CancellationObservation[]>();
   readonly reconciliation = servicingRead<ReconciliationReport>();
@@ -145,15 +144,12 @@ export class InvestmentPortfolioReportComponent {
       fetch: (id: string) => this.api.transferEvidence(id)
     }
   ] as const;
-  readonly cancellationAccountId = computed(() => {
-    const entry = this.entry();
-    return entry.nativeAccount?.id ?? entry.application?.nativeFixedDepositAccountId ?? null;
-  });
+  readonly cancellationAccountId = computed(() => this.investment().nativeAccountId ?? null);
   readonly currentCancellation = computed(() => {
     const accountId = this.cancellationAccountId();
     return latestCancellation(
       this.cancellation.result().value,
-      this.entry().application?.revision,
+      this.investment().revision,
       accountId == null ? null : { account: accountId }
     );
   });
@@ -161,14 +157,11 @@ export class InvestmentPortfolioReportComponent {
 
   constructor() {
     effect(() => {
-      const entry = this.entry();
-      const client = this.clientId();
+      const id = this.investment().applicationId;
       untracked(() => {
         this.cancellation.clear();
         this.reconciliation.clear();
         this.activities.forEach((activity) => activity.read.clear());
-        if (entry.state !== 'ready' || entry.application?.request.clientId !== client) return;
-        const id = entry.applicationId;
         this.cancellation.load(this.api.can('cancellationAudit'), () => this.api.cancellationHistory(id, false));
         this.reconciliation.load(this.api.can('financialReconciliation'), () => this.api.financialReconciliation(id));
         for (const activity of this.activities) {

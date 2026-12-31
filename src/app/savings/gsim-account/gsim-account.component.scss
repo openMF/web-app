@@ -6,47 +6,60 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.tab-container {
-  padding: 1%;
-  margin: 1%;
+.gsim-card {
+  margin: 0 auto;
+  max-width: 80rem;
+  width: 90%;
 
-  h3 {
-    margin: 1% auto;
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 16px 0 24px;
+
+    dt {
+      opacity: 0.7;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+    }
   }
 
-  .content-container {
-    margin-top: 5px;
+  .group-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
   }
 
-  .group-details-container {
-    border: 1px solid;
-    padding: 1%;
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 8px 16px;
+    border: 1px solid currentcolor;
+    border-radius: 4px;
   }
 
-  .action-button {
-    margin-left: auto;
-  }
+  .members {
+    overflow-x: auto;
 
-  table {
-    width: 100%;
+    table {
+      width: 100%;
+    }
 
     .account-action-button {
-      min-width: 26px;
-      padding: 0 6px;
+      min-width: 32px;
       margin: 4px;
-      line-height: 25px;
+      padding: 0 8px;
     }
 
-    tr.select-row:hover {
+    tr.select-row {
       cursor: pointer;
     }
-  }
-
-  i:hover {
-    cursor: pointer;
-  }
-
-  tr:hover {
-    cursor: pointer;
   }
 }

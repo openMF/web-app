@@ -10,6 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { CashExchangeService, parseExchangeResponse } from './cash-exchange.service';
 import { ExchangeRequest, fromUnits, toUnits } from './cash-exchange.models';
 
@@ -37,6 +38,37 @@ describe('CashExchangeService', () => {
     const req = http.expectOne(path + '/denominations?cashierId=7&currencyCode=EUR');
     expect(req.request.method).toBe('GET');
     req.flush('{}');
+  });
+  it('reads every GET from the server, so Refresh Inventory never replays a cached response (WEB-1722)', () => {
+    service.context().subscribe();
+    service.denominations(7, 'EUR').subscribe();
+    service.retrieve(42).subscribe();
+    service.receipt(42).subscribe();
+    const reads = http.match((request) => request.url.startsWith(path));
+    expect(
+      reads.map(({ request }) => [
+        request.url,
+        request.context.get(BYPASS_HTTP_CACHE)
+      ])
+    ).toEqual([
+      [
+        path + '/context',
+        true
+      ],
+      [
+        path + '/denominations',
+        true
+      ],
+      [
+        path + '/42',
+        true
+      ],
+      [
+        path + '/42/receipt',
+        true
+      ]
+    ]);
+    reads.forEach((read) => read.flush(read.request.responseType === 'json' ? {} : '{}'));
   });
   it('posts only quantities, catalog IDs and the idempotency key to preview and create', () => {
     const body: ExchangeRequest = {

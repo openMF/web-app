@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Status",
+    "type": "Office type",
+    "ACTIVE": "Active",
+    "DISABLED": "Disabled",
+    "FIXED": "Fixed",
+    "MOBILE": "Mobile",
+    "all": "All",
+    "enable": "Enable branch",
+    "disable": "Disable branch",
+    "reason": "Reason",
+    "note": "Note",
+    "effective": "Effective date",
+    "reopen": "Planned reopening date",
+    "dates": "Reopening must be after the effective date.",
+    "disabled": "Branch disabled",
+    "history": "Status changes",
+    "route": "Route & stops",
+    "stopName": "Stop name",
+    "address": "Address",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "weekday": "Weekday",
+    "arrivalTime": "Arrival time",
+    "departureTime": "Departure time",
+    "location": "Enter an address or both coordinates.",
+    "time": "Departure must be after arrival.",
+    "add": "Add stop",
+    "overlap": "This stop overlaps another active stop.",
+    "confirmDelete": "Confirm deletion",
+    "unavailable": "Branch management requires the Savings Plugin.",
+    "error": "Could not complete the branch request.",
+    "created": "Office created. Retry to save the office type.",
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday",
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday",
+    "Seasonal closure": "Seasonal closure",
+    "Maintenance": "Maintenance",
+    "Relocation": "Relocation",
+    "Other": "Other",
+    "confirmFixed": "I understand that switching to Fixed will deactivate all route stops.",
+    "saved": "Office details saved. Retry to save the office type.",
+    "nameLimit": "Enter a stop name of 1 to 255 characters.",
+    "latitudeLimit": "Enter a latitude from −90 to 90 with up to 13 decimal places.",
+    "longitudeLimit": "Enter a longitude from −180 to 180 with up to 13 decimal places.",
+    "mobileOnly": "Routes and stops are available only for mobile offices."
+  },
   "tellerAml": {
     "title": "Real-time AML Screening",
     "idle": "Complete the transaction details to screen it.",
@@ -150,14 +201,14 @@
   },
   "cashInventory": {
     "title": "Cash Inventory Monitoring",
-    "description": "Review cash and check inventory by custodian, transaction type and currency.",
+    "description": "Review cash and check inventory by user, transaction type and currency.",
     "all": "All",
     "apply": "Apply Filters",
     "retry": "Retry",
     "lastUpdated": "Last Updated",
     "lastCutOff": "Last Cut-off",
     "filters": {
-      "custodian": "User / Custodian",
+      "custodian": "User",
       "transactionType": "Transaction Type",
       "currency": "Currency",
       "showLastCutOff": "Show Last Cut-off"
@@ -167,7 +218,7 @@
       "CHECK": "Check"
     },
     "columns": {
-      "user": "User / Custodian",
+      "user": "User",
       "name": "Name",
       "type": "Type",
       "currency": "Currency",
@@ -188,7 +239,7 @@
       "context": "Unable to load cash inventory filters.",
       "inventory": "Unable to load cash inventory.",
       "forbidden": "You do not have permission to view cash inventory.",
-      "custodianUnavailable": "The selected custodian does not exist or is outside your access scope. Choose another custodian or select All.",
+      "custodianUnavailable": "The selected user does not exist or is outside your access scope. Choose another user or select All.",
       "currencyUnsupported": "The selected currency is not enabled. Choose another currency or select All.",
       "transactionTypeInvalid": "The selected transaction type is not supported. Choose Cash, Check or All.",
       "invalidFilters": "The selected filters were rejected. Review them and apply the filters again."
@@ -376,10 +427,14 @@
       "confirmPost": "Confirm and Post",
       "newOperation": "New Operation",
       "preview": "Preview Transaction",
+      "resolvePreviousClosing": "Resolve Previous Closing",
       "printReceipt": "Print Receipt",
       "reprintReceipt": "Reprint Receipt",
       "retrySameTransaction": "Retry Same Transaction",
-      "configureDenominations": "Configure Denominations"
+      "configureDenominations": "Configure Denominations",
+      "standardFund": "Use standard fund · {{amount}}",
+      "clear": "Clear",
+      "review": "Review and confirm"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -408,12 +463,21 @@
       "configuration": "The currency or denomination configuration is invalid. Ask an authorized administrator to review the catalog and currency precision.",
       "alreadyOpened": "Opening is already completed for this destination, business date and currency. Use an eligible cash transfer for additional funding.",
       "drawerClosed": "This drawer has been reconciled. Cash allocation is unavailable.",
+      "previousClosingRequired": "Close the drawer for business date {{date}} before opening it again.",
       "insufficientSource": "The allocation exceeds the available source cash balance. Preview is unavailable; review the authoritative balance and amount.",
       "sourceCashier": "Select an eligible funded head cashier as the source.",
       "cashier": "No eligible cashier assignment is available for this office and business date.",
       "businessDate": "The business date has changed. Reload the page to retrieve the current allocation context.",
       "accounting": "Required accounting mappings are missing. Ask an authorized administrator to review the vault, teller cash and opening balance contra mappings.",
-      "accountingMapping": "No GL account is mapped to the {{mapping}} financial activity, so this transaction cannot be posted. Nothing was posted."
+      "accountingMapping": "No GL account is mapped to the {{mapping}} financial activity, so this transaction cannot be posted. Nothing was posted.",
+      "signatureRequired": "A second person must sign this allocation.",
+      "signatureInvalid": "The signature is not valid for this allocation, or it expired. Request it again.",
+      "signatureSelf": "A different person must sign the allocation.",
+      "signatureScope": "The office is outside the signer's hierarchy.",
+      "signatureReceiver": "Only the receiving cashier can sign this supply.",
+      "signatureSigner": "Choose an active user who can sign cash allocations.",
+      "signatureInitiator": "The user preparing the allocation is not active.",
+      "signatureClosed": "The request is no longer open: it was decided, withdrawn or expired."
     },
     "labels": {
       "businessDate": "Business Date",
@@ -437,7 +501,11 @@
       "type": "Type",
       "vaultBalance": "Vault Balance",
       "vouchersInflow": "Vouchers Inflow",
-      "vouchersOutflow": "Vouchers Outflow"
+      "vouchersOutflow": "Vouchers Outflow",
+      "vault": "Vault",
+      "fundingSource": "Source of funds",
+      "openingBalances": "Opening balances (accounting mapping)",
+      "availableToTransfer": "Available to transfer"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Head Cashier Provisioning",
@@ -455,7 +523,12 @@
       "sourceAfter": "Source Balance After",
       "sourceBefore": "Source Balance Before",
       "status": "Status",
-      "title": "Cash Allocation Receipt"
+      "title": "Cash Allocation Receipt",
+      "roles": {
+        "CUSTODIAN": "Custodian",
+        "DELIVERER": "Delivers",
+        "RECEIVER": "Receives"
+      }
     },
     "status": {
       "loading": "Loading cash allocation configuration...",
@@ -478,6 +551,126 @@
       "storage": "Cash allocation recovery information could not be accessed. Check session storage and try again.",
       "scope": "This allocation belongs to a different server, tenant, user or office. Return to the original sign-in scope to recover it.",
       "changed": "Recovery information or the signed-in scope changed. Reload to recover the current request."
+    },
+    "progress": {
+      "label": "Progress",
+      "step1": "Operation",
+      "step2": "Count",
+      "step3": "Confirmation"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Vault opening",
+        "description": "Opening cash of the day. Once per date and currency."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Head cashier supply",
+        "description": "Vault to head cashier."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Operational teller supply",
+        "description": "Head cashier to operational teller."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Vault restock",
+        "description": "Cash received from the bank."
+      },
+      "doneToday": "Already recorded today in {{currency}}",
+      "suppliedToday": "Done today · {{amount}} {{currency}}",
+      "requiresOpenVault": "Requires an open vault",
+      "requiresHeadCashier": "Requires a supplied head cashier",
+      "noVaultPermission": "Requires vault permission",
+      "previewOnly": "Preview only"
+    },
+    "vault": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "count": {
+      "openingTitle": "Opening cash count",
+      "openingHint": "Record how many pieces of each denomination go into the vault.",
+      "supplyHint": "Count the pieces leaving the source. Each denomination shows its subtotal.",
+      "billsHeading": "Bills",
+      "coinsHeading": "Coins",
+      "bills": "Bills",
+      "coins": "Coins",
+      "pieces": "Pieces",
+      "openingAmount": "Opening amount",
+      "transferAmount": "Amount to transfer",
+      "decrease": "Remove one {{value}}",
+      "increase": "Add one {{value}}",
+      "quantityOf": "Quantity of {{value}}"
+    },
+    "summary": {
+      "title": "Summary",
+      "vaultBalance": "Vault balance",
+      "sourceBalance": "Source balance",
+      "afterOpening": "After the opening",
+      "afterTransfer": "After the transfer",
+      "vaultLimit": "Vault limit {{amount}}",
+      "sourceUsage": "Use of the source balance",
+      "custodians": "Custodians",
+      "signatures": "Signatures",
+      "you": "You · {{role}}",
+      "roleCustodian": "custodian",
+      "roleDeliverer": "delivers",
+      "secondCustodian": "Second custodian",
+      "receiver": "Receiving cashier",
+      "requiredOpening": "Required to open the vault",
+      "requiredSupply": "Required to deliver the cash",
+      "optional": "Optional"
+    },
+    "checks": {
+      "noOpeningToday": "No opening recorded today in {{currency}}",
+      "openedToday": "An opening was already recorded today in {{currency}}",
+      "withinSource": "The amount does not exceed the source balance",
+      "overSource": "The amount exceeds the source balance",
+      "denominations": "{{currency}} denominations configured",
+      "noDenominations": "No {{currency}} denominations are configured",
+      "withinLimit": "Within the vault limit",
+      "overLimit": "Exceeds the vault limit",
+      "custodianMissing": "Second custodian missing",
+      "receiverMissing": "Receiving cashier confirmation missing",
+      "custodianSigned": "Second custodian signed",
+      "receiverSigned": "Receiving cashier signed",
+      "signaturePending": "Waiting for the second signature"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "The opening happens only once per date and currency. Cash added to the vault later goes through <strong>{{restock}}</strong>, which can preview a deposit but cannot record one yet.",
+      "HEAD_CASHIER_ALLOCATION": "A supply moves cash from the open vault to a drawer. The first supply of the day opens the drawer; later supplies add to it.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operational drawers are supplied from the head cashier, not the vault. If the head cashier does not have enough, first use <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Open the vault with",
+      "transfer": "Transfer"
+    },
+    "signature": {
+      "chooseCustodian": "Choose the second custodian",
+      "ask": "Request signature",
+      "askAgain": "Request again",
+      "withdraw": "Withdraw request",
+      "withdrawFailed": "A request you withdrew could not be cancelled, so the second person can still sign it.",
+      "retryWithdraw": "Withdraw again",
+      "ownSession": "They sign from their own session.",
+      "waiting": "Waiting for {{name}} to sign",
+      "approved": "Signed",
+      "rejected": "{{name}} declined to sign",
+      "expired": "The request expired",
+      "cancelled": "Request withdrawn",
+      "changed": "The allocation changed after the request. Request the signature again.",
+      "noCustodians": "No other custodian can sign in this office.",
+      "error": "The signature request could not be sent.",
+      "reviewLocked": "Review unlocks once the second person signs."
+    },
+    "inbox": {
+      "title": "Signatures waiting for you",
+      "asks": "{{name}} asks for your signature",
+      "approve": "Sign",
+      "reject": "Decline",
+      "expires": "Expires at {{time}}",
+      "pieces": "{{count}} pieces",
+      "to": "To {{name}}",
+      "error": "The request could not be decided."
     }
   },
   "denominationCatalog": {
@@ -742,7 +935,8 @@
       "evidenceReference": "Evidence reference",
       "evidenceSource": "Evidence source",
       "lastUpdatedOn": "Last updated",
-      "occurredOn": "Evidence date"
+      "occurredOn": "Evidence date",
+      "notRecorded": "Not recorded"
     },
     "actions": {
       "account": "Account details",
@@ -825,7 +1019,9 @@
         "stalled": "Stalled for more than {{days}} days",
         "unknownAging": "{{count}} applications with unknown aging are not counted as on time.",
         "scoreDistribution": "Score distribution",
-        "slaCompliance": "SLA compliance"
+        "slaCompliance": "SLA compliance",
+        "attentionNote": "{{within}} of {{measured}} applications had an action in the last {{days}} days",
+        "attentionRule": "Ten-day attention rule"
       },
       "loading": "Loading origination dashboard...",
       "scoringBreakdown": {
@@ -862,7 +1058,8 @@
       "blocking": "These must be completed before the stage can complete.",
       "noModel": "The server does not publish requirements for this stage.",
       "none": "No pending mandatory requirements are reported for this stage.",
-      "title": "Pending requirements"
+      "title": "Pending requirements",
+      "since": "since {{date}}"
     },
     "scoring": {
       "components": {
@@ -910,7 +1107,27 @@
       "filtersPending": "Mandatory filters pending",
       "statementMonths": "{{received}} months received · {{required}} required",
       "paused": "Application paused",
-      "capacityPause": "Commitments are at least 30% of income."
+      "capacityPause": "Commitments are at least 30% of income.",
+      "blocks": "Blocks evaluated",
+      "columns": {
+        "component": "Component",
+        "evidence": "Rule and evidence",
+        "points": "Points",
+        "status": "Status"
+      },
+      "filters": "Mandatory filters met",
+      "offerRecorded": "A savings or investment offer to the customer was recorded on {{date}}. It does not open an account.",
+      "provisional": "Provisional points",
+      "recordedValue": "Recorded value: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Worst payment status in 12 months: 1 = 40 · 2 = 30 · 3 = 10 · more than 3 = 0",
+        "IDENTITY": "INE validated with vision, MRZ and RENAPO",
+        "INFORMATIVE": "Informational: it adds no points and does not stop the stage",
+        "LEGAL_DOCUMENTATION": "Articles of incorporation, powers of attorney and RPC. Only for legal entities",
+        "PAYMENT_CAPACITY": "Payment ÷ (30% of income − commitments): under 50% = 40 · 50–69% = 30 · 70–89% = 15 · over 89% = 0",
+        "SAT": "Positive opinion = 5 · negative = 0",
+        "SYNTAGE": "10 = 15 · 8 to less than 10 = 10 · 7 to less than 8 = 5 · less than 7 = 0"
+      }
     },
     "staff": {
       "none": "No loan officer is assigned.",
@@ -930,11 +1147,24 @@
       "amlDecision": "AML/CFT decision",
       "onboardingApproval": "Onboarding approval",
       "committeeDecision": "Committee decision",
-      "auditTitle": "Origination audit timeline"
+      "auditTitle": "Origination audit timeline",
+      "emptyFilter": "No events match this filter.",
+      "filters": {
+        "all": "All events",
+        "human": "Human decisions",
+        "label": "Filter the timeline",
+        "stage": "Stage {{number}}"
+      },
+      "historyTitle": "Twenty CRM and Mifos X timeline",
+      "more": "Show older events",
+      "recordedEvent": "Recorded event"
     },
     "tracker": {
       "label": "Origination workflow",
-      "viewing": "Selected stage"
+      "viewing": "Selected stage",
+      "days": "{{days}} d",
+      "position": "Stage {{number}} of {{total}} · {{stage}}",
+      "scoringDepartment": "System and Origination"
     },
     "unavailable": "Not available",
     "unknownStage": "Unrecognized stage",
@@ -1009,6 +1239,158 @@
         "DISBURSEMENT": "Loan disbursement in Mifos X.",
         "RECOVERY": "Repayments and loan closure in Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Evaluation pending",
+      "label": "Points that need attention",
+      "regulatory": "Missing regulatory information",
+      "regulatoryNote": "See the regulatory rules of this application for the items that are missing.",
+      "secured": "With the points already earned, the result will be {{outcome}} whatever the pending blocks add.",
+      "staleNote": "The Twenty CRM figures are more than one minute old and may have changed."
+    },
+    "application": {
+      "idHash": "idHash (masked)",
+      "previousLoan": "Previous loan",
+      "submittedOn": "Application date",
+      "type": "Application type",
+      "types": {
+        "NEW": "New",
+        "RENEWAL": "Renewal",
+        "RESTRUCTURING": "Restructuring"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Authorized by",
+      "blockWaits": "This block is evaluated with the updated consultation.",
+      "consultedOn": "Last consultation",
+      "departmentAction": "Origination must authorize a new consultation.",
+      "missingAuthorization": "Missing authorization",
+      "missingConsultation": "Missing consultation",
+      "officerAction": "{{officer}} must authorize a new consultation.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "The application date is not reported, so the consultation cannot be verified.",
+        "APPLICATION_TYPE_UNKNOWN": "The application type is not reported, so it is not known whether this rule applies.",
+        "AUTHORIZATION_NOT_RECORDED": "The consultation has no recorded authorization.",
+        "CONSULTED_BEFORE_APPLICATION": "The last consultation is earlier than this application.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "The last consultation belongs to another application.",
+        "NO_CONSULTATION": "No consultation is recorded for this application."
+      },
+      "rule": "Renewals and restructurings need a Bureau consultation made and authorized after the application. Without it, the application does not advance to Proposal.",
+      "title": "Updated Bureau"
+    },
+    "fileIndex": {
+      "accessLog": "Access history",
+      "audited": "When the file index can be consulted, your user, role and the time are recorded.",
+      "complete": "Complete to date",
+      "counts": "{{indexed}} of {{required}} required documents indexed",
+      "custodian": "Custodian",
+      "description": "System, external ID and custodian of each document of this application. It holds no documents or personal data.",
+      "document": "Document",
+      "documents": {
+        "BUREAU_CONSULTATION": "Credit Bureau consultation",
+        "IDENTIFICATION": "Official identification",
+        "NATIVE_LOAN": "Loan account in Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Payment capacity analysis",
+        "PREVIOUS_LOAN": "Loan to renew or restructure",
+        "PROOF_OF_ADDRESS": "Proof of address",
+        "SAT_OPINION": "SAT compliance opinion",
+        "SIGNED_CONTRACT": "Signed contract",
+        "TAX_CERTIFICATE": "Tax status certificate",
+        "VERIFICATION_VISIT": "Verification visit or remote evidence"
+      },
+      "error": "The file index could not be opened. Please try again.",
+      "externalId": "External ID",
+      "forbidden": "You do not have permission to open the file index.",
+      "hide": "Close file index",
+      "loading": "Opening the file index...",
+      "missing": "Missing to date: {{count}}",
+      "open": "Open file index",
+      "repository": "Repository",
+      "statuses": {
+        "INDEXED": "Indexed",
+        "MISSING": "Missing",
+        "NOT_YET_REQUIRED": "Not yet required"
+      },
+      "system": "System",
+      "title": "File index",
+      "unavailable": "The file index is not available from this server.",
+      "unknown": "The source systems do not report the file of this application, so it cannot be verified.",
+      "unknownDocument": "Other document"
+    },
+    "projection": {
+      "guaranteed": "Secured: {{outcome}}",
+      "notFinal": "This is a projection, not the final score.",
+      "paused": "The application is paused, so no result is projected.",
+      "pending": "Depends on",
+      "points": "{{points}} points",
+      "provisional": "Hypothetical: a mandatory filter is still pending, so these points are not official.",
+      "scale": "Possible score from {{min}} to {{max}} out of {{total}}",
+      "scenarios": "Scenarios of the pending blocks",
+      "title": "Projected outcome",
+      "unavailable": "The server does not report a projection for this application."
+    },
+    "regulatory": {
+      "blocksProposal": "Blocks Proposal",
+      "blocksWon": "Blocks Won",
+      "c0441": {
+        "eventDate": "Date of the credit event",
+        "rule": "Commercial credit to legal entities issued, renewed or restructured from {{date}}. It adds no points to the score; without complete data the application does not reach Won.",
+        "title": "C-0441 data"
+      },
+      "incomplete": "Incomplete",
+      "microcredit": {
+        "rule": "A microcredit file needs the payment capacity analysis, the Bureau consultation and a verification visit or the remote evidence of Provision 4 Bis.",
+        "title": "Microcredit file"
+      },
+      "notYetApplicable": "Not yet applicable",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "The loan is overpaid and a balance is still owed to the customer.",
+        "BEFORE_EFFECTIVE_DATE": "The credit event is earlier than the date the rule takes effect.",
+        "CREDIT_CLASS": "This is not a commercial credit.",
+        "CREDIT_CLASS_UNKNOWN": "The credit classification is not reported.",
+        "CUSTOMER_PROFILE": "The customer is not a legal entity.",
+        "CUSTOMER_PROFILE_UNKNOWN": "The customer profile is not reported.",
+        "DATA_INCOMPLETE": "The C-0441 data of the customer is not complete.",
+        "DATA_STATUS_UNKNOWN": "It is not reported whether the C-0441 data is complete.",
+        "EVENT_DATE_UNKNOWN": "The date of the credit event is not reported.",
+        "LEGAL_HOLD_UNKNOWN": "The minimum period has passed, but it is not reported whether a legal hold is active.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "It is not reported whether this is a microcredit.",
+        "NO_CREDIT_GRANTED": "No credit was granted.",
+        "NO_LOAN": "The credit does not exist in Mifos X yet.",
+        "OBLIGATIONS_OUTSTANDING": "The credit still has obligations to settle.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "The date reported by the source is earlier than the legal minimum, so the minimum is used.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X does not record when the obligations ended.",
+        "WRITTEN_OFF": "The loan was written off, which does not end the obligations."
+      },
+      "retention": {
+        "active": "In retention",
+        "extension": "Reason for the extension",
+        "extensions": {
+          "AUDIT": "Audit",
+          "LITIGATION": "Litigation",
+          "PROCEEDING": "Proceeding"
+        },
+        "legalHold": "Active legal hold",
+        "notStarted": "Not started",
+        "periodEnded": "Minimum period ended",
+        "retainUntil": "Keep until",
+        "rule": "The file is kept for {{years}} years after the obligations of the credit end.",
+        "terminatedOn": "End of the obligations",
+        "title": "File retention"
+      },
+      "title": "Regulatory rules of this application"
+    },
+    "stageRules": {
+      "attention": "No application should go more than 10 days without attention.",
+      "commitments": "If commitments reach 30% of income, the application is paused and the customer is invited to a savings or investment offer.",
+      "complete": "The stage is completed when every mandatory filter is met and the 4 blocks have points.",
+      "title": "Rules of stage 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Bureau consulted",
+      "SCORE_EVALUATION": "Score evaluation",
+      "PROPOSAL": "Proposal",
+      "CONFIRMATION": "Confirmation"
     }
   },
   "acquisition": {
@@ -1025,7 +1407,8 @@
     "errors": {
       "forbidden": "You do not have permission to view this acquisition status.",
       "notFound": "Acquisition status was not found for this account.",
-      "generic": "Unable to load acquisition status. Please try again."
+      "generic": "Unable to load acquisition status. Please try again.",
+      "mismatch": "This account does not belong to the selected client."
     },
     "stages": {
       "ONBOARDING": "Commercial registration / Onboarding",
@@ -1097,6 +1480,218 @@
       "CLOSED": "Closed",
       "PRE_MATURE_CLOSURE": "Premature closure",
       "MATURED": "Matured"
+    },
+    "accessLog": {
+      "description": "The latest consultations made through Mifos X, including this one. Consultations made in other systems are not listed.",
+      "title": "File consultation history"
+    },
+    "actionRequired": "Action required",
+    "aging": {
+      "orange": "6–10 days",
+      "red": "More than 10 days",
+      "rule": "No prospect should remain unattended for more than 10 days.",
+      "title": "Days without action",
+      "yellow": "1–5 days"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Several Twenty CRM Opportunities are linked to this account. None is shown until the link is corrected.",
+        "title": "More than one linked Opportunity"
+      },
+      "blocked": {
+        "message": "The account was rejected, withdrawn or closed in Mifos X."
+      },
+      "lost": {
+        "message": "Twenty CRM marked the Opportunity as Lost, so the remaining stages are cancelled.",
+        "title": "Opportunity lost"
+      },
+      "notLinked": {
+        "message": "No Twenty CRM Opportunity is linked to this account, so only the information of Mifos X is shown.",
+        "title": "No linked Opportunity"
+      },
+      "operating": {
+        "message": "Activated on {{activated}}. First deposit on {{deposit}}.",
+        "title": "Account active and operating"
+      },
+      "overdue": {
+        "message": "{{days}} days without action in the stage {{stage}}. The limit is 10 days.",
+        "title": "Overdue"
+      },
+      "pendingActivation": {
+        "message": "The Opportunity is Won, but the account has not been activated in Mifos X.",
+        "title": "Pending activation"
+      },
+      "stale": {
+        "message": "The last synchronization is more than one minute old, so the CRM stages are not shown. The account information comes from Mifos X.",
+        "title": "The Twenty CRM information is out of date"
+      },
+      "unavailable": {
+        "message": "The CRM stages cannot be confirmed now. The account information comes from Mifos X.",
+        "title": "Twenty CRM is not available"
+      },
+      "unknownState": {
+        "message": "Twenty CRM reported a state that this dashboard does not recognize, so the CRM stages are not confirmed.",
+        "title": "Unknown CRM state"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Compliance review",
+      "CONFIRMATION": "Confirmation",
+      "DATA_CAPTURED": "Data captured",
+      "HUMAN_REVIEW": "Human review",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Identification and tax documents",
+      "LOST": "Lost",
+      "NEW": "New",
+      "PROPOSAL": "Proposal",
+      "UNDER_VERIFICATION": "In verification",
+      "VERIFIED": "Verified",
+      "WON": "Won"
+    },
+    "daysWithoutAction": "Days without action: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Account and transactions",
+      "BANK_STATEMENTS": "Bank statements",
+      "IDENTIFICATION": "Official identification",
+      "INTERNAL_CONTROL_APPROVAL": "Internal control approval",
+      "PROOF_OF_ADDRESS": "Proof of address (up to 3 months old)",
+      "SIGNED_CONTRACT": "Signed account contract",
+      "TAX_CERTIFICATE": "Tax status certificate"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "sameDay": "Same day",
+      "short": "{{days}} d",
+      "wholeDays": "{{days}} days"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Account activated",
+      "APPROVAL": "Onboarding approval",
+      "DOCUMENTS_RECEIVED": "Documents received",
+      "DOCUMENT_VALIDATED": "Document validated",
+      "OFFER_ACCEPTED": "Offer accepted"
+    },
+    "fileIndex": {
+      "complete": "Complete",
+      "custodian": "Custodian",
+      "description": "Where each document is kept and who is responsible for it. Document contents, CURP, RFC and the full idHash are not shown.",
+      "document": "Document",
+      "error": "Unable to load the file index. Close it and open it again.",
+      "externalId": "External ID",
+      "hide": "Hide file index",
+      "indexedCount": "Documents required so far: {{required}}. Indexed: {{indexed}}.",
+      "loading": "Loading file index",
+      "missingItems": "Missing items: {{count}}",
+      "noneRequired": "No documents are required yet.",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "Indexed",
+        "MISSING": "Missing"
+      },
+      "system": "System",
+      "systems": {
+        "CREDIT_BUREAU": "Credit Bureau",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Repository",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "File index",
+      "unavailable": "The file index is not available now.",
+      "view": "View file index"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Activation",
+      "APPROVAL": "Approval / Internal control",
+      "COMPLIANCE": "File",
+      "DEPOSIT": "First deposit",
+      "ONBOARDING": "Commercial registration",
+      "WITHDRAWAL": "Withdrawal"
+    },
+    "legacyNotice": "This server does not support version 1.3 of this dashboard. The journey shows only what Mifos X recorded and was not verified against Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Legal entity",
+      "PERSON": "Individual"
+    },
+    "operations": {
+      "balance": "Balance {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Account transfer",
+        "TELLER": "Teller"
+      },
+      "deposits": "Deposits ({{count}})",
+      "empty": "No deposits or withdrawals have been posted.",
+      "firstWithdrawal": "First withdrawal",
+      "registrationToDeposit": "From registration to first deposit",
+      "title": "Account operations in Mifos X",
+      "viewAll": "View all transactions",
+      "withdrawals": "Withdrawals ({{count}})"
+    },
+    "overview": {
+      "applicationId": "Application ID",
+      "availableBalance": "Available balance",
+      "balance": "Current balance",
+      "branch": "Branch",
+      "executive": "Commercial executive",
+      "idHash": "Client idHash",
+      "legalForm": "Legal form",
+      "originatingCredit": "Comes from the stopped credit application {{id}}",
+      "title": "Application and account"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Not yet required",
+      "OPTIONAL": "Optional",
+      "PENDING_VALIDATION": "Pending validation",
+      "VALIDATED": "Validated"
+    },
+    "requirementsPanel": {
+      "entity": "Legal entity: the bank statements of the last 3 months are mandatory.",
+      "person": "Individual: bank statements are optional.",
+      "title": "Requirements to verify the file",
+      "unknown": "The legal form of the client is not recorded, so it is not known whether bank statements are required."
+    },
+    "retention": {
+      "notConfigured": "No period is configured for deposit documents. The ten-year period applies only to credit files.",
+      "period": "Retention period",
+      "privacy": "Personal data",
+      "privacyText": "CURP, RFC and documents stay in the systems that hold the file. This dashboard shows neither them nor the full idHash.",
+      "title": "Retention of deposit documents",
+      "traceability": "File index and traceability",
+      "traceabilityText": "The index records the system, external ID and custodian of each document. Every time it is opened in Mifos X, the access is recorded.",
+      "years": "{{years}} years"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM and Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Account {{account}} active in Mifos X",
+      "actionReason": "Reason for action",
+      "duration": "Duration",
+      "lastAction": "Last action",
+      "pending": "Pending requirements",
+      "started": "Started",
+      "title": "Journey by stage"
+    },
+    "sync": {
+      "crmReadAt": "Last synchronization of Twenty CRM",
+      "mifosReadAt": "Last reading of Mifos X",
+      "refreshFailed": "The dashboard could not be refreshed. This information was read on {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Ambiguous link",
+        "AVAILABLE": "Up to date",
+        "NOT_LINKED": "Not linked",
+        "STALE": "Out of date",
+        "UNAVAILABLE": "Not available"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Date not available",
+      "empty": "No events recorded.",
+      "humanDecision": "Human decision",
+      "onlyMifos": "The events of Twenty CRM are not shown now.",
+      "title": "Timeline"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1171,9 +1766,14 @@
     "error.msg.workingCapitalLoanBreachAction.no.breach.reset.to.undo": "There is no active breach reset to undo.",
     "error.msg.workingCapitalLoanBreachAction.no.breach.schedule": "The loan has no breach schedule.",
     "error.msg.workingCapitalLoanBreachAction.reset.already.exists.in.current.period": "This breach period has already been reset. Undo the existing reset before resetting again.",
+    "validation.lienNeedsOverdraftLimit": "Enter an overdraft limit above zero when liens are allowed",
+    "validation.msg.savingsaccount.insufficient.balance": "The amount is higher than the available balance.",
+    "validation.msg.savingsaccount.lien.is.not.allowed.in.product.level": "This savings account does not allow liens.",
+    "validation.msg.savingsaccount.lien.limit.exceeded": "The amount is higher than the maximum lien limit of this account.",
     "validation.msg.wc.loan.charge.adjustment.invalid.date": "The charge adjustment date cannot be earlier than the due date of the charge.",
     "validation.msg.wc.loan.charge.adjustment.relation.not.found": "The charge adjustment is not linked to any charge, so it cannot be adjusted.",
     "validation.msg.wc.loan.transaction.adjust.not.supported": "This transaction type cannot be adjusted on a Working Capital loan.",
+    "validation.overdraftLimitAboveLienLimit": "The overdraft limit cannot be higher than the maximum lien limit",
     "wc.loan.charge.adjustment.invalid.status": "Charge adjustments are not allowed for the current status of the loan.",
     "wc.loan.charge.adjustment.inactive.charge": "Charge adjustments are not allowed on an inactive charge.",
     "wc.loan.charge.adjustment.invalid.amount": "The amount cannot be higher than the charge amount available for adjustment.",
@@ -1450,7 +2050,7 @@
     "validation.msg.savingsproduct.description.exceeds.max.length": "Description cannot be over {{params[0].value}} characters long.",
     "validation.msg.savingsproduct.digitsAfterDecimal.is.not.within.expected.range": "Decimal places entered is `{{params[0].value}}` and must be a number between {{params[1].value}} and {{params[2].value}}.",
     "validation.msg.savingsproduct.incomeFromFeeAccountId.cannot.be.blank": "Income from Fees Account is mandatory",
-    "validation.msg.savingsproduct.insufficient.balance": "Insufficient balance. Your account balance is {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Insufficient balance. You can transfer up to {{balance}}.",
     "validation.msg.savingsproduct.interestCalculationDaysInYearType.cannot.be.blank": "Interest calculation (Days in Year) is mandatory.",
     "validation.msg.savingsproduct.interestCalculationDaysInYearType.is.not.one.of.expected.enumerations": "Interest calculation (Days in Year) must be one of `[ {{params[1].value}} ]`.",
     "validation.msg.savingsproduct.interestCalculationType.cannot.be.blank": "Interest calculation type is mandatory.",
@@ -1629,7 +2229,10 @@
     "validation.emailInvalid": "Email not valid",
     "validation.requiredField": "{{label}} is a required field.",
     "validation.mustBeAtLeast": "{{field}} must be at least {{min}}",
+    "validation.mustBeAtMost": "{{field}} must be at most {{max}}",
+    "validation.mustBeBetween": "{{field}} must be between {{min}} and {{max}}",
     "validation.mustBePositive": "{{field}} must be a positive number.",
+    "validation.duplicateLoanRate": "A loan rate with this name already exists",
     "validation.invalidTime": "Enter a valid time.",
     "officeSchedules": {
       "loadFailed": "Unable to retrieve office hours. Please try again.",
@@ -1671,6 +2274,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "The amount is more than what can still be refunded on this charge.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2139,6 +2743,7 @@
       "Disable Delinquency": "Disable Delinquency",
       "Enable Delinquency": "Enable Delinquency",
       "Pin": "Pin",
+      "Refund Charge": "Refund Charge",
       "Reset Filters": "Reset Filters",
       "Allocate Cash": "Allocate Cash",
       "Applications": "Applications",
@@ -2193,6 +2798,8 @@
       "Create Exchange Rate": "Create Exchange Rate",
       "Create Fixed Deposit Product": "Create Fixed Deposit Product",
       "Create Floating Rate": "Create Floating Rate",
+      "Create Loan Rate": "Create Loan Rate",
+      "Use the new total": "Use the new total",
       "Create Fund": "Create Fund",
       "Create GL Account": "Create GL Account",
       "Create Group": "Create Group",
@@ -2245,10 +2852,14 @@
       "Download PDF": "Download PDF",
       "Download CSV": "Download CSV",
       "Draw": "Draw",
+      "Duplicate": "Duplicate",
+      "Move Down": "Move Down",
+      "Move Up": "Move Up",
       "Edit": "Edit",
       "Edit Code": "Edit Code",
       "Edit Criteria Definition": "Edit Criteria Definition",
       "Edit Job Custom Parameters": "Edit Job Custom Parameters",
+      "Edit Payment": "Edit Payment",
       "Edit Schedule": "Edit Schedule",
       "Edit Survey": "Edit Survey",
       "Enable": "Enable",
@@ -2356,6 +2967,7 @@
       "Search Instructions": "Search Instructions",
       "Select All": "Select All",
       "Sell Loan": "Sell Loan",
+      "Sell to Intermediary": "Sell to Intermediary",
       "Settle Cash": "Settle Cash",
       "Setup Accounting": "Setup Accounting",
       "Setup Funds and Reports": "Setup Funds and Reports",
@@ -2387,6 +2999,8 @@
       "Undo Rejection": "Undo Rejection",
       "Undo Reset": "Undo Reset",
       "Undo Transfer": "Undo Transfer",
+      "Undo Withdrawal": "Undo Withdrawal",
+      "Undo from Client Charge": "Undo from Client Charge",
       "Unpin": "Unpin",
       "Update Default Savings": "Update Default Savings",
       "Upload": "Upload",
@@ -2405,6 +3019,7 @@
       "View Inactive Charges": "View Inactive Charges",
       "View Incentives": "View Incentives",
       "View Journal Entries": "View Journal Entries",
+      "View My Requests": "View My Requests",
       "View Receipt": "View Receipt",
       "View Standing Instructions": "View Standing Instructions",
       "View Transactions": "View Transactions",
@@ -2456,7 +3071,12 @@
       "Create Fee Refund": "Create Fee Refund",
       "Stay on this page": "Stay on this page",
       "Leave and discard changes": "Leave and discard changes",
-      "Clear filters": "Clear filters"
+      "Clear filters": "Clear filters",
+      "Clear selection": "Clear selection",
+      "View Error Log": "View Error Log",
+      "Open": "Open",
+      "Bounce": "Mark as Bounced",
+      "Add Check": "Add Check"
     },
     "catalogs": {
       "% Amount": "% Amount",
@@ -2490,6 +3110,7 @@
       "Buy Down Fee": "Buy Down Fee",
       "Buy Down Fee Adjustment": "Buy Down Fee Adjustment",
       "CENTER": "CENTER",
+      "Charge Refund": "Charge Refund",
       "CLIENT": "CLIENT",
       "Capitalized Income": "Capitalized Income",
       "Capitalized Income Adjustment": "Capitalized Income Adjustment",
@@ -2515,6 +3136,9 @@
       "Days": "Days",
       "Declining Balance": "Declining Balance",
       "Default": "Default",
+      "Deferred Charge": "Deferred Charge",
+      "Deferred Charge Amortization": "Deferred Charge Amortization",
+      "Deferred Charge Amortization Adjustment": "Deferred Charge Amortization Adjustment",
       "Deposit": "Deposit",
       "Deposit Type": "Deposit Type",
       "Disbursement": "Disbursement",
@@ -2531,6 +3155,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee",
       "Due principal": "Due principal",
       "Early Repayment Strategy": "Early Repayment Strategy",
+      "Effective rate": "Effective rate",
       "Equal Amortization of Outstanding amount": "Equal Amortization of Outstanding amount",
       "Equal installments": "Equal installments",
       "Equal principal payments": "Equal principal payments",
@@ -2544,13 +3169,18 @@
       "Fees": "Fees",
       "Fixed Amount": "Fixed Amount",
       "Flat": "Flat",
+      "FLAT": "Flat",
       "Friday": "Friday",
       "Full Leap Year": "Full Leap Year",
+      "Last day of month": "Last day of month",
+      "First day of next month": "First day of next month",
+      "Full loan term": "Full loan term",
       "Fund": "Fund",
       "GROUP": "GROUP",
       "Goodwill credit": "Goodwill credit",
       "Group": "Group",
       "HeavensFamily Unique": "HeavensFamily Unique",
+      "Hold": "Hold",
       "Horizontal": "Horizontal",
       "Id": "Id",
       "In Arrears": "In Arrears",
@@ -2591,6 +3221,7 @@
       "Monthly": "Monthly",
       "Monthly Fee": "Monthly Fee",
       "Months": "Months",
+      "Number of days": "Number of days",
       "Semi Monthly": "Semi Monthly",
       "New": "New",
       "Next installment": "Next installment",
@@ -2616,6 +3247,7 @@
       "Per month": "Per month",
       "Per year": "Per year",
       "Percentage": "Percentage",
+      "PERCENTAGE": "Percentage",
       "Portfolio": "Portfolio",
       "Principal": "Principal",
       "Principal only": "Principal only",
@@ -2631,6 +3263,7 @@
       "Refund for active loan": "Refund for active loan",
       "Regular": "Regular",
       "Release": "Release",
+      "Reject Transfer": "Reject Transfer",
       "Release Amount": "Release Amount",
       "Repayment": "Repayment",
       "Repayment (at time of disbursement)": "Repayment (at time of disbursement)",
@@ -2761,7 +3394,11 @@
       "Dates and holidays": "Dates and holidays",
       "Events and integrations": "Events and integrations",
       "Locked after setup": "Locked after setup",
-      "Security": "Security"
+      "Security": "Security",
+      "Suspended": "Suspended",
+      "Failed": "Failed",
+      "Never run": "Never run",
+      "Succeeded": "Succeeded"
     },
     "commons": {
       "50 characters long": "50 characters long",
@@ -2840,7 +3477,9 @@
     "heading": {
       "Address & Location": "Address & Location",
       "Cash Payment": "Cash Payment",
+      "Charge Amortization": "Charge Amortization",
       "Confirmation": "Confirmation",
+      "Guarantees": "Guarantees",
       "Pricing": "Pricing",
       "Receipt": "Receipt",
       "Unable to Load Receipt": "Unable to Load Receipt",
@@ -3046,6 +3685,7 @@
       "Fixed Deposit Products": "Fixed Deposit Products",
       "Fixed Deposit Transactions": "Fixed Deposit Transactions",
       "Floating Rates": "Floating Rates",
+      "Loan Rates": "Loan Rates",
       "For Pre-mature closure": "For Pre-mature closure",
       "Frequent Activities": "Frequent Activities",
       "Frequent Postings": "Frequent Postings",
@@ -3508,10 +4148,31 @@
       "Connection": "Connection",
       "Versions": "Versions",
       "Session": "Session",
-      "Unsaved Changes": "Unsaved Changes"
+      "Unsaved Changes": "Unsaved Changes",
+      "Why the last run failed": "Why the last run failed",
+      "Approved Amount History": "Approved Amount History",
+      "Post-Dated Checks": "Post-Dated Checks",
+      "Edit Post-Dated Check": "Edit Post-Dated Check",
+      "Bounce Post-Dated Check": "Mark Post-Dated Check as Bounced",
+      "Balance on Date": "Balance on Date"
     },
     "inputs": {
+      "Already Refunded": "Already Refunded",
+      "Amortization Calculation Type": "Amortization Calculation Type",
+      "Amortization Days": "Amortization Days",
+      "Amortization Income Type": "Amortization Income Type",
+      "Amortization Period Type": "Amortization Period Type",
+      "Enable charge amortization": "Enable charge amortization",
+      "Guaranteed Amount": "Guaranteed Amount",
+      "Hold as Lien": "Hold as Lien",
+      "Lien": "Lien",
+      "Loan Amount": "Loan Amount",
+      "Maximum Lien Limit": "Maximum Lien Limit",
+      "Released Amount": "Released Amount",
+      "Refund Date": "Refund Date",
       "Search by name or GL code": "Search by name or GL code",
+      "Transferred Amount": "Transferred Amount",
+      "Symbol": "Symbol",
       "Usage": "Usage",
       "Header": "Header",
       "Detail": "Detail",
@@ -3541,6 +4202,7 @@
       "Allow full term for tranche": "Allow full term for tranche",
       "Allow interest calculation period override": "Allow interest calculation period override",
       "Allow interest method override": "Allow interest method override",
+      "Allow Lien": "Allow Lien",
       "Allow moratorium override": "Allow moratorium override",
       "Allow multiple disbursements": "Allow multiple disbursements",
       "Allow repaid every override": "Allow repaid every override",
@@ -3868,6 +4530,7 @@
       "Content Type": "Content Type",
       "Core Report": "Core Report",
       "Count": "Count",
+      "Count starts again every": "Count starts again every",
       "Country": "Country",
       "Country Code": "Country Code",
       "Country District": "Country District",
@@ -4162,6 +4825,7 @@
       "First repayment on": "First repayment on",
       "First repayment day of month": "First repayment day of month",
       "Second repayment day of month": "Second repayment day of month",
+      "Due date in shorter months": "Due date in shorter months",
       "Fixed Account": "Fixed Account",
       "Fixed Deposit": "Fixed Deposit",
       "Fixed Deposit Amount": "Fixed Deposit Amount",
@@ -4715,6 +5379,7 @@
       "Payment due at": "Payment due at",
       "Payments Left": "Payments Left",
       "Payments due on non working days": "Payments due on non working days",
+      "Pay from savings": "Pay from savings",
       "Payout Amount": "Payout Amount",
       "Payout Country": "Payout Country",
       "Payout Token": "Payout Token",
@@ -5375,6 +6040,7 @@
       "Monthly Expenditure Amount": "Monthly Expenditure Amount",
       "Where do the funds to open the account come from?": "Where do the funds to open the account come from?",
       "Allocation of resources for operations": "Allocation of resources for operations",
+      "Allow free withdrawals": "Allow free withdrawals",
       "Number of Shares": "Number of Shares",
       "% of Shares": "% of Shares",
       "Use: Single family residential building": "Use: Single family residential building",
@@ -5522,6 +6188,7 @@
       "Company Where You Work": "Company where you work",
       "Company Address": "Company address",
       "Number Of Economic Dependents": "Number of economic dependents",
+      "Number of free withdrawals": "Number of free withdrawals",
       "Business Name": "Business Name",
       "Is Pep": "Is PEP",
       "Pep Details": "PEP Details",
@@ -5616,6 +6283,7 @@
       "Annual Fee": "Annual Fee",
       "Annual Fees": "Annual Fees",
       "Charge Date": "Charge Date",
+      "Charge only for one payment type": "Charge only for one payment type",
       "Confirm Reject": "Confirm Reject",
       "Deposit": "Deposit",
       "Deposit Term In multiple of": "Deposit Term In multiple of",
@@ -5650,7 +6318,23 @@
       "Total Interest Refund": "Total Interest Refund",
       "Total Fee Refund": "Total Fee Refund",
       "Search reports": "Search by name, description or parameter",
-      "Search configurations": "Search by name, description or value"
+      "Search configurations": "Search by name, description or value",
+      "Search jobs by name or short name": "Search jobs by name or short name",
+      "Select all": "Select all",
+      "Applied Amount": "Applied Amount",
+      "Disbursed Amount": "Disbursed Amount",
+      "Expected Tranches": "Expected Tranches",
+      "Available Disbursement Amount": "Available Disbursement Amount",
+      "New Approved Amount": "New Approved Amount",
+      "New Available Disbursement Amount": "New Available Disbursement Amount",
+      "Date of Change": "Date of Change",
+      "Old Approved Amount": "Old Approved Amount",
+      "Bank Name": "Bank Name",
+      "Bounced": "Bounced",
+      "Add Post-Dated Checks": "Add Post-Dated Checks",
+      "Replacement Check Number": "Replacement Check Number",
+      "Paid in Advance": "Paid in Advance",
+      "Refund Method": "Refund Method"
     },
     "links": {
       "Community": "Community",
@@ -5776,6 +6460,7 @@
       "Select Item": "Select Item",
       "Self Service": "Self Service",
       "Sell Loan": "Sell Loan",
+      "Sell to Intermediary": "Sell to Intermediary",
       "Settings": "Settings",
       "Sign Out": "Logout",
       "System": "System",
@@ -5809,7 +6494,10 @@
       "Approve Additional Shares": "Approve Additional Shares",
       "Reject Additional Shares": "Reject Additional Shares",
       "Manage Dashboards": "Manage Dashboards",
-      "Reporting Dashboard": "Reporting Dashboard"
+      "Reporting Dashboard": "Reporting Dashboard",
+      "Modify Approved Amount": "Modify Approved Amount",
+      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount",
+      "Refund Advance Payment": "Refund Advance Payment"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
@@ -5920,11 +6608,22 @@
       "You have unsaved changes on this page": "You have unsaved changes on this page. If you leave now, the information you entered will be lost."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Charge amortization is not supported with cash based accounting",
+      "Guarantees could not be loaded": "The guarantees could not be loaded.",
+      "Loans this client guarantees with savings": "Loans that this client guarantees with savings.",
+      "In use": "In use",
       "Manage offices description": "Offices and branches of your organization, and how they report to each other.",
+      "No savings were put on hold for a loan": "No savings of this account were put on hold for a loan.",
+      "On hold funds could not be loaded": "The funds on hold could not be loaded.",
+      "Savings on hold as a guarantee for loans": "Savings put on hold and released as a guarantee for loans.",
+      "Nothing can be refunded on this charge": "Nothing can be refunded on this charge.",
+      "Not used": "Not used",
+      "Removed": "Removed",
       "Showing offices of total": "Showing {{shown}} of {{total}} offices",
       "No offices match the search": "No offices match the search.",
       "Manage employees description": "Employees of your organization, grouped by the office they work in.",
       "Showing employees of total": "Showing {{shown}} of {{total}} employees",
+      "Showing share products of total": "Showing {{shown}} of {{total}} share products",
       "No employees match the search": "No employees match the search.",
       "Selected offices of total": "{{selected}} of {{total}} offices selected",
       "Selecting an office also selects its sub-offices": "Selecting an office also selects its sub-offices.",
@@ -5947,6 +6646,7 @@
       "Sub-account codes outside parent range": "Sub-account codes {{codes}} fall outside the parent's {{parentCode}} range. Consistent codes make reports easier to read.",
       "No accounts match the filters": "No accounts match the current search and filters.",
       "No valid saved coordinates": "A map is unavailable because saved coordinates are missing or invalid.",
+      "The refund is credited to the loan": "The refund is credited to the loan. No money is paid out to the client.",
       "The transaction receipt could not be loaded. This may be due to:": "The transaction receipt could not be loaded. This may be due to:",
       "Missing or incomplete report configuration": "Missing or incomplete report configuration",
       "Report generation service unavailable": "Report generation service unavailable",
@@ -5990,6 +6690,8 @@
       "Credit extended against shares, mutual funds, or fixed deposits without liquidating the underlying investment": "Credit extended against shares, mutual funds, or fixed deposits without liquidating the underlying investment.",
       "Long-tenure financing to purchase, construct, or renovate a residential property": "Long-tenure financing to purchase, construct, or renovate a residential property.",
       "Merchant Cash Advance": "Merchant Cash Advance",
+      "This client does not guarantee any loan": "This client does not guarantee any loan with savings.",
+      "Used by": "Used by",
       "Working capital advanced against future card or digital sales, repaid as a percentage of daily transactions": "Working capital advanced against future card or digital sales, repaid as a percentage of daily transactions.",
       "Mortgage Loan (LAP)": "Mortgage Loan (LAP)",
       "No resets have been recorded for this loan": "No resets have been recorded for this loan.",
@@ -6220,6 +6922,7 @@
       "Create Fixed Deposit Account": "Create Fixed Deposit Account",
       "Create Fixed Deposit Product": "Create Fixed Deposit Product",
       "Create Floating Rate": "Create Floating Rate",
+      "Create Loan Rate": "Create Loan Rate",
       "Create Fund": "Create Fund",
       "Create GL Account": "Create GL Account",
       "Create GLIM Application": "Create GLIM Application",
@@ -6282,6 +6985,7 @@
       "Define delinquency day ranges": "Define delinquency day ranges",
       "Define delinquency day ranges and bucket set for loan products": "Define delinquency day ranges and bucket set for loan products",
       "Define floating rates for loan products": "Define floating rates for loan products",
+      "Define rates that add up to the interest rate of a loan": "Define rates that add up to the interest rate of a loan",
       "Define holidays for office": "Define holidays for office",
       "Define near breaches for working capital products": "Define near breaches for working capital products",
       "Define or modify Maker Checker tasks": "Define or modify Maker Checker tasks",
@@ -6338,6 +7042,8 @@
       "Edit Fixed Deposit Account": "Edit Fixed Deposit Account",
       "Edit Fixed Deposit Product": "Edit Fixed Deposit Product",
       "Edit Floating Rate": "Edit Floating Rate",
+      "Edit Loan Rate": "Edit Loan Rate",
+      "Existing loans keep their interest rate": "Existing loans keep their interest rate.",
       "Edit Fund": "Edit Fund",
       "Edit GL Account": "Edit GL Account",
       "Edit Group": "Edit Group",
@@ -6417,6 +7123,12 @@
       "Flat": "Flat",
       "Floating Interest Rates": "Floating Interest Rates",
       "Floating Rates": "Floating Rates",
+      "Loan Rates": "Loan Rates",
+      "Loan rates usage": "Loan rates are the parts that make up the interest rate of a loan. Loan products can offer them when the \"sub-rates\" configuration is enabled.",
+      "Loan rates of the product": "Rates that can be chosen on the loans of this product. They use the same frequency as the interest rate.",
+      "Loan rates of the loan": "The interest rate is the sum of the chosen rates. Choose none to enter it yourself.",
+      "Loan rates changed": "The chosen rates add up to {{total}}%. The loan keeps the interest rate below until you change it.",
+      "Loan rates not applied": "These rates now add up to {{total}}%. The loan keeps its own interest rate.",
       "For more details click": "For more details click",
       "Frequent Postings": "Frequent Postings",
       "FromAccountId": "From Account Id",
@@ -6429,6 +7141,12 @@
       "GLIM account not reloaded": "The action was done, but the updated loans could not be loaded. Refresh before you continue.",
       "GLIM action may have been applied": "The action may have been done, but Fineract did not confirm it. Refresh to check the loans before trying again.",
       "GLIM members have different statuses": "The member loans have different statuses, so some group actions are not available.",
+      "GSIM account not fully loaded": "The member savings accounts could not all be loaded. Refresh before you continue.",
+      "GSIM account not reloaded": "The action was done, but the updated savings accounts could not be loaded. Refresh before you continue.",
+      "Surveys not reloaded": "The survey was changed, but the updated surveys could not be loaded. Retry before you change another survey.",
+      "GSIM action may have been applied": "The action may have been done, but Fineract did not confirm it. Refresh to check the savings accounts before trying again.",
+      "GSIM members have different statuses": "The member savings accounts have different statuses, so some group actions are not available.",
+      "GSIM members not changed": "The action did not change the savings account of:",
       "GSIM Account View": "GSIM Account View",
       "Gap": "Gap",
       "General": "General",
@@ -6665,6 +7383,8 @@
       "No eligible payment types available": "No eligible payment types available",
       "No active savings accounts available": "No active savings accounts available.",
       "No active savings accounts available for this customer": "No active savings accounts available for this customer.",
+      "No savings account can pay this charge": "The client has no savings account that can pay this charge.",
+      "Client charge of the withdrawal could not be checked": "Could not check whether this withdrawal paid a client charge. If it did, it can only be undone from that charge.",
       "No repayment schedule available": "No repayment schedule available",
       "No transaction data available": "No transaction data available",
       "No transactions yet": "No transactions yet",
@@ -6680,6 +7400,9 @@
       "No dues for collection sheet": "No loan or savings payments are due for the selected meeting date",
       "No report data was generated": "No report data was generated",
       "No reports match your filters": "No reports match your filters",
+      "No transactions match the filters": "No transactions match the filters.",
+      "Transactions could not be loaded": "Transactions could not be loaded.",
+      "Minimum amount above maximum amount": "The minimum amount is greater than the maximum amount.",
       "No transaction was found": "No transaction was found.",
       "No transactional profile entries yet. Add one below.": "No transactional profile entries yet. Add one below.",
       "NoDocuments": "No documents available.",
@@ -6832,6 +7555,7 @@
       "Self service user will no longer be usable": "{{ username }} will no longer be usable.",
       "Session timed out": "Session timed out",
       "Session timed out after a period of inactivity": "Session timed out after a period of inactivity",
+      "VideoPreviewFailed": "This video could not be played here. Download the file to watch it.",
       "You will be signed out because of inactivity in": "You will be signed out because of inactivity in",
       "Set or update office-level opening balances for GL accounts": "Set or update office-level opening balances for GL accounts",
       "Settings": "Settings",
@@ -6963,6 +7687,7 @@
       "View Financial Activity Mapping": "View Financial Activity Mapping",
       "View Fixed Deposit Product": "View Fixed Deposit Product",
       "View Floating Rate": "View Floating Rate",
+      "View Loan Rate": "View Loan Rate",
       "View Fund": "View Fund",
       "View GL Account": "View GL Account",
       "View Group": "View Group",
@@ -7161,6 +7886,8 @@
       "Semi-monthly due days last day": "Repayments on day {{first}} and the last day of each month",
       "Last day of the month": "Last day of the month",
       "First repayment date must fall on a semi-monthly due day": "First repayment date must fall on a semi-monthly due day",
+      "Due date in shorter months hint": "Used when a month has no 29th, 30th or 31st",
+      "Due date in shorter months preview note": "This preview uses the choice of the product for shorter months. The saved schedule uses \"{{choice}}\", as chosen for this loan, so its due dates can differ.",
       "Loading enrollment status": "Loading enrollment status",
       "No enrollment cases found": "No enrollment cases found",
       "Unable to load enrollment status": "Unable to load enrollment status",
@@ -7239,6 +7966,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.",
       "Request sent for approval": "Request #{{commandId}} was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
+      "Reschedule sent but penalties not waived": "The reschedule request was sent for approval, but not all selected penalties were waived. Check the Charges tab.",
       "Sent for approval": "The request was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
       "No description": "No description",
       "No reports found": "No reports found.",
@@ -7254,7 +7982,47 @@
       "Global configurations description": "System-wide settings that control how the platform behaves.",
       "No configurations found": "No configurations found.",
       "No configurations match the filters": "No configurations match the filters.",
-      "Not set": "Not set"
+      "Not set": "Not set",
+      "Scheduler active description": "Active jobs run automatically on their schedules.",
+      "Scheduler suspended description": "Jobs do not run on their schedules until the scheduler is activated. You can still run them manually.",
+      "Jobs selected": "{{count}} selected",
+      "Scheduler jobs could not be loaded": "Scheduler jobs could not be loaded.",
+      "Scheduler status could not be loaded": "The scheduler status could not be loaded.",
+      "Not scheduled": "Not scheduled",
+      "No jobs match the filters": "No jobs match the filters.",
+      "No scheduler jobs found": "No scheduler jobs found.",
+      "This job has not run yet": "This job has not run yet.",
+      "No error message was recorded": "No error message was recorded.",
+      "No amount can be accepted for this loan": "No amount fits the allowed range for this loan.",
+      "The amount limits could not be loaded": "The amount limits could not be loaded.",
+      "Allowed range": "Allowed: {{min}} to {{max}}",
+      "After this change": "After this change the approved amount is {{approved}} and {{available}} is available to disburse.",
+      "The approved amount has not been changed": "The approved amount has not been changed yet.",
+      "The approved amount history could not be loaded": "The approved amount history could not be loaded.",
+      "Bounced check replacement hint": "This check will be marked as bounced. Enter the check that replaces it.",
+      "Must be a positive whole number": "Must be a positive whole number",
+      "Replacement check number must differ": "The replacement check needs a different check number",
+      "No post-dated checks": "No post-dated checks were recorded for this loan. They are added when the loan is disbursed.",
+      "Repayment schedule could not be loaded": "The repayment schedule could not be loaded.",
+      "No installments for post-dated checks": "This loan has no unpaid installments to write checks for.",
+      "Only one check per installment": "Each installment can have only one check.",
+      "Check numbers must be unique": "Each check needs a different check number.",
+      "Post-dated checks could not be loaded": "The post-dated checks could not be loaded.",
+      "Post-dated checks are only available for loans": "Post-dated checks are only available for loans.",
+      "Nothing was paid in advance on this loan": "Nothing was paid in advance on this loan.",
+      "The savings accounts could not be loaded": "The savings accounts could not be loaded.",
+      "The client has no active savings account in the loan currency": "The client has no active savings account in the loan currency.",
+      "Outstanding after the refund": "After this refund {{amount}} is outstanding.",
+      "This refund cannot be undone": "This refund cannot be undone.",
+      "Refund of an advance payment": "Refund of an advance payment",
+      "Balance on date is only available for disbursed loans": "The balance on a date is only available for disbursed loans.",
+      "Balance on date range": "From {{from}} (disbursement) to {{to}}",
+      "Enter a valid date": "Enter a valid date.",
+      "Date before the loan was disbursed": "The loan was disbursed on {{date}}. Choose that date or a later one.",
+      "Date after the business date": "The date cannot be after {{date}}.",
+      "Loading the balance on this date": "Loading the balance on this date…",
+      "Balance on this date could not be loaded": "The balance on this date could not be loaded.",
+      "Balance on date charges note": "Fees and penalties due after the chosen date are not included in the balance on that date. Today’s balance includes all fees and penalties of the loan."
     },
     "permissions": {
       "actions": {
@@ -7399,6 +8167,7 @@
         "FIXEDDEPOSITACCOUNT": "Fixed Deposit Account",
         "FIXEDDEPOSITPRODUCT": "Fixed Deposit Product",
         "FLOATINGRATE": "Floating Rate",
+        "RATE": "Loan Rate",
         "FUND": "Fund",
         "GLACCOUNT": "GL Account",
         "GLCLOSURE": "GL Closure",
@@ -7571,6 +8340,7 @@
       "Login": "Login"
     },
     "messages": {
+      "Charge refunded": "Charge refunded",
       "No Accounts Found": "No accounts found.",
       "No Active Fixed Deposit Accounts Found": "No Active Fixed Deposit Accounts Found",
       "No Active Loan Accounts Found": "No Active Loan Accounts Found",
@@ -7594,7 +8364,10 @@
       "workingCapitalDiscountUpdated": "Working capital discount was updated successfully.",
       "identityDescriptionsUpdated": "Identity descriptions updated successfully.",
       "identityDescriptionsUpdateFailed": "Some identity descriptions failed to update.",
-      "unableToAdjustDiscountFee": "Unable to adjust the discount fee."
+      "unableToAdjustDiscountFee": "Unable to adjust the discount fee.",
+      "Approved amount changed": "Approved amount changed",
+      "Available disbursement amount changed": "Available disbursement amount changed",
+      "Advance payment refunded": "Advance payment refunded"
     },
     "cbild": {
       "fields": {
@@ -8123,12 +8896,72 @@
       },
       "defaultHint": "Catalog default level: Compliance has not set a level for this entry."
     },
+    "meetingSchedule": {
+      "monthlyType": "Repeats Monthly On",
+      "onDay": "Day of the Month",
+      "onWeekday": "Weekday",
+      "lastDay": "Last day of the month",
+      "dayHint": "Days 29 to 31 are offered when the start date is on that day.",
+      "week": "Week of the Month",
+      "meetingTime": "Meeting Time",
+      "nextDates": "Next meeting dates",
+      "skipsMonths": "Months without day {{day}} will have no meeting. To meet every month, choose an earlier day or the last day of the month.",
+      "startDayTooLate": "With this choice, meetings would fall on wrong dates when the start date is after day 28. Choose a start date between day 1 and day 28 of the month.",
+      "weeks": {
+        "first": "1st",
+        "second": "2nd",
+        "third": "3rd",
+        "fourth": "4th",
+        "last": "last"
+      },
+      "rules": {
+        "daily": "Daily",
+        "everyDays": "Every {{interval}} days",
+        "weekly": "Weekly on {{weekday}}",
+        "everyWeeks": "Every {{interval}} weeks on {{weekday}}",
+        "monthlyDay": "Monthly on day {{day}}",
+        "everyMonthsDay": "Every {{interval}} months on day {{day}}",
+        "monthlyLastDay": "Monthly on the last day",
+        "everyMonthsLastDay": "Every {{interval}} months on the last day",
+        "monthlyWeekday": "Monthly on the {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Every {{interval}} months on the {{week}} {{weekday}}",
+        "yearly": "Yearly on {{date}}",
+        "everyYears": "Every {{interval}} years on {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Decrease {{label}}",
       "increase": "Increase {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Payoff Calculator",
+      "intro": "Preview a repayment schedule without creating a loan. Enter the amount, interest rate and start date, then either the number of installments or the payment per period.",
+      "Weeks": "Weeks",
+      "Months": "Months",
+      "Annual Interest Rate": "Annual Interest Rate",
+      "Frequency Unit": "Period",
+      "Calculate by": "Calculate by",
+      "Number of installments": "Number of installments",
+      "Fixed payment": "Fixed payment",
+      "Payment per period": "Payment per period",
+      "fixedPaymentHint": "Paid every period until the amount is paid off. It must cover each period's interest.",
+      "Calculate": "Calculate",
+      "Repayment Schedule": "Repayment Schedule",
+      "Installments": "Installments",
+      "Total Principal": "Total Principal",
+      "Total Interest": "Total Interest",
+      "Total Repayment": "Total Repayment",
+      "Interest Due": "Interest Due",
+      "Total": "Total",
+      "Actual": "Actual",
+      "mustBeGreaterThanZero": "Must be greater than 0",
+      "maxDecimals": "Use at most {{decimals}} decimal places",
+      "periodRange": "Enter a whole number from 1 to {{max}}",
+      "termTooLong": "The term is too long. Use at most {{max}} installments for this frequency."
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azerbaijani)",
     "cs-CS": "Čeština (Czech)",
     "de-DE": "Deutsch (German)",
     "en-US": "English",
@@ -8148,6 +8981,8 @@
     "Edit Meeting": "Edit Meeting",
     "Fields are used to define the minimum, default, and maximum annual EIR": "Fields are used to define the minimum, default, and maximum annual EIR",
     "Fields are used to define the minimum, default, and maximum daily payment amount": "Fields are used to define the minimum, default, and maximum daily payment amount",
+    "Holds the amount even if it is higher than the available balance": "Holds the amount even if it is higher than the available balance, so that later deposits are held too",
+    "Indicates whether more than the available balance can be held": "Indicates whether staff can hold more than the available balance by marking the hold as a lien",
     "Only pending groups can be deleted": "Only pending groups can be deleted",
     "A borrower loan counter (cycle)": "A borrower loan counter (cycle) is used for tracking how many time the client has taken this particular product.",
     "A loan is in arrears once the number of days": "A loan is in arrears once the number of days entered into this field is exceeded. If this field is blank, the loan will be in arrears the day after a scheduled payment is missed.",
@@ -8283,6 +9118,7 @@
     "Savings Account": "Savings Account",
     "Sets the balance required for interest calculation": "Sets the balance required for interest calculation",
     "Sets the maximum allowed overdraft amount": "Sets the maximum allowed overdraft amount for a saving account that is allowed to have an overdraft",
+    "Sets the maximum amount of a hold marked as a lien": "Sets the highest amount that can be held as a lien",
     "Sets the minimum balance allowed for a saving account": "Sets the minimum balance allowed for a saving account",
     "Sets the minimum deposit amount": "Sets the minimum deposit amount required to open a saving account of this saving product type",
     "Sets the overdraft required for interest calculation": "Sets the overdraft required for interest calculation",
@@ -8512,7 +9348,7 @@
       },
       "acceptTransfer": {
         "success": "Client transfer accepted successfully.",
-        "failure": "Failed to accept client transfer."
+        "noActiveGroup": "The new office has no active group. Create or activate a group there first."
       },
       "rejectTransfer": {
         "success": "Client transfer rejected successfully."
@@ -8523,6 +9359,9 @@
       "undoRejection": {
         "success": "Client rejection undone successfully.",
         "failure": "Failed to undo client rejection."
+      },
+      "undoWithdrawal": {
+        "success": "Client withdrawal undone successfully."
       },
       "transfer": {
         "success": "Client transfer proposed successfully.",
@@ -8888,7 +9727,13 @@
       "unresolved": "The closing outcome is unresolved. Keep this request unchanged and check its status before attempting another closing.",
       "statusUnavailable": "The register status could not be verified. Load the context again.",
       "refreshFailed": "The completed receipt is preserved, but the status refresh failed. Check the status again.",
-      "checkStatus": "Check Closing Status"
+      "checkStatus": "Check Closing Status",
+      "selfAuthorizationRejected": "A cashier closing must be authorized by a different user.",
+      "supervisorHandoff": "Ask an authorized supervisor to open this register in their own session and confirm the count.",
+      "copyRegisterLink": "Copy Register Link",
+      "validationFailed": "The closing was rejected. Review the register and the declared cash before trying again.",
+      "retrySameRequest": "Retry Same Request",
+      "recoveryUnavailable": "Closing recovery storage is unavailable. Reload the page before submitting."
     },
     "operation": {
       "confirmText": "Post this final deposit for {{cashier}} on {{date}} in {{currency}}? Cash: {{cash}}; checks: {{checks}}."
@@ -8961,7 +9806,9 @@
       "amount": "Amount",
       "generatedAt": "Generated At",
       "totalRecords": "Total Records",
-      "notApplicable": "Not Applicable"
+      "notApplicable": "Not Applicable",
+      "unavailable": "Unavailable",
+      "multipleCurrencies": "Multiple Currencies"
     },
     "actions": {
       "search": "Search",
@@ -8970,7 +9817,8 @@
       "denominationDetails": "Denomination Details",
       "reprintReceipt": "Reprint Receipt",
       "printResults": "Print Results",
-      "retry": "Retry"
+      "retry": "Retry",
+      "printSummary": "Print Transaction Summary"
     },
     "states": {
       "loadingFilters": "Loading search filters…",
@@ -8979,7 +9827,10 @@
       "loadingDenominations": "Loading denomination details…",
       "noTransactions": "No transactions found.",
       "noDenominations": "No denomination details available for this transaction.",
-      "selectTransaction": "Select a transaction to view its details."
+      "selectTransaction": "Select a transaction to view its details.",
+      "denominationsNotApplicable": "This transaction did not move physical cash, so it has no denominations.",
+      "denominationsPartial": "The recorded denominations do not add up to the cash amount of this transaction, so some may be missing.",
+      "noChange": "No change was given."
     },
     "errors": {
       "context": "Unable to load transaction history filters.",
@@ -8994,7 +9845,10 @@
       "report": "Unable to load the transaction history report."
     },
     "receipt": {
-      "reprintNotice": "Reprint — copy of the original receipt"
+      "reprintNotice": "Reprint — copy of the original receipt",
+      "summaryTitle": "Transaction Summary",
+      "summaryNotice": "Not a receipt — printed from the recorded transaction data",
+      "summaryHint": "You can print a summary of the recorded data instead."
     },
     "validation": {
       "dateRange": "Date From must be on or before Date To.",
@@ -9003,6 +9857,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Coin"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Savings Deposit",
+      "CASH_WITHDRAWAL": "Cash Withdrawal",
+      "OPEN_SAVINGS_ACCOUNT": "Open Savings Account",
+      "SETTLE_RETURNED_CHECK": "Settle Returned Check",
+      "PAY_SERVICE": "Pay Service",
+      "PAY_CREDIT": "Pay Credit",
+      "ALLOCATE_CASH": "Allocate Cash",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Cash Transfer Between Tellers",
+      "CASH_DRAWER_PICKUP": "Cash Drawer Pickup",
+      "ACCOUNT_TRANSFER": "Account Transfer",
+      "CASH_EXCHANGE": "Cash Exchange",
+      "CLOSE_CASHIER": "Close Cashier",
+      "DEPOSIT_IN_TRANSIT": "Deposit In Transit",
+      "BANK_DEPOSIT": "Bank Deposit",
+      "CASH_ALLOCATION": "Cash Allocation",
+      "CASH_SETTLEMENT": "Cash Settlement",
+      "CASH_IN": "Cash In",
+      "CASH_OUT": "Cash Out",
+      "CASHIER_TRANSACTION": "Cashier Transaction",
+      "REVERSE_TRANSACTION": "Reverse Transaction",
+      "SAVINGS_WITHDRAWAL": "Savings Withdrawal",
+      "SAVINGS_ACCOUNT_OPENING": "Savings Account Opening",
+      "RETURNED_CHECK_PAYMENT": "Returned Check Payment",
+      "LOAN_REPAYMENT": "Loan Repayment",
+      "SAFE_VAULT_OPENING": "Safe Vault Opening",
+      "HEAD_CASHIER_ALLOCATION": "Head Cashier Allocation",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operational Teller Allocation",
+      "CASHIER_RECONCILIATION": "Cashier Reconciliation",
+      "CASH_OPERATION": "Cash Operation",
+      "NATIVE_CASHIER_TRANSACTION": "Native Cashier Transaction",
+      "SERVICE_PAYMENT": "Service Payment",
+      "CREDIT_PAYMENT": "Credit Payment",
+      "INTERNAL_MOVEMENT": "Internal Movement",
+      "MIXED": "Mixed",
+      "REVERSAL": "Reversal",
+      "PROCESSING": "Processing",
+      "OPEN": "Open",
+      "DEPOSIT_POSTED": "Deposit Posted",
+      "ACCOUNT_CREATED": "Account Created",
+      "APPROVED": "Approved",
+      "ACTIVATED": "Activated",
+      "FUNDED": "Funded",
+      "SETTLED": "Settled",
+      "RECONCILIATION_REQUIRED": "Reconciliation Required"
     }
   },
   "enrollmentStatus": {
@@ -9161,7 +10061,10 @@
     "staleInventory": "The inventory could not be refreshed. The quantities shown are a draft; refresh the inventory again before finishing.",
     "quantitiesCleared": "Some denominations changed since the last refresh, so their quantities were cleared. Review the exchange.",
     "outcomeUnknown": "The result of the exchange could not be confirmed. Retry to check it with the same reference; it will not be processed twice.",
-    "receiptFailed": "The exchange was completed, but its receipt could not be retrieved. Print the receipt again."
+    "receiptFailed": "The exchange was completed, but its receipt could not be retrieved. Print the receipt again.",
+    "sessionActive": "A multi-deposit session is holding customer cash in this drawer. Complete or cancel that session before exchanging {{currency}} cash.",
+    "noStock": "This cash drawer has no {{currency}} cash on the current business date.",
+    "noStockHint": "Supply the drawer through Cash Drawer Opening and Provisioning, then refresh the inventory."
   },
   "eod": {
     "title": "End-of-Day Cash Closing",
@@ -9222,7 +10125,14 @@
     "type": "Type",
     "bank": "Bank",
     "username": "User",
-    "cashierId": "Cashier"
+    "cashierId": "Cashier",
+    "authorizationTitle": "Primary Cashier Authorization",
+    "authorizationRequired": "A primary cashier must authorize every end-of-day closing, even a balanced one. Ask them to enter their own username and password here. Never share passwords.",
+    "authorizationEligibility": "The primary cashier must be a different person from you and from this register's cashier, have permission to authorize closings, and have received a head cashier allocation today in every currency this register uses.",
+    "authorizationKeyHint": "The primary cashier's own password",
+    "authorizationRejected": "Nothing was recorded. Check the username, the password and the requirements, then try again.",
+    "balancesChanged": "The register balances changed. Review the updated totals, then ask the primary cashier to authorize them again.",
+    "awaitingAuthorization": "The register is still open and nothing was recorded. To close it, select Continue and ask a primary cashier to authorize the closing."
   },
   "transactionReversal": {
     "date": "Transaction Date",
@@ -9389,7 +10299,13 @@
     "forbidden": "You do not have permission for this operation.",
     "conflict": "Inventory changed or a transaction is pending. Please retry.",
     "unavailable": "Unable to Complete Pickup",
-    "retryHint": "The outcome is unknown. Enter authorization again to retry the same pickup safely."
+    "retryHint": "The outcome is unknown. Enter authorization again to retry the same pickup safely.",
+    "authorizationTitle": "Head Teller Authorization",
+    "authorizationRequired": "The destination head teller ({{headTeller}}) must authorize every pickup, because the cash and checks move to their drawer. Ask them to enter their own username and password here. Never share passwords.",
+    "authorizationCodeHint": "The head teller's own password",
+    "authorizationRejected": "Nothing was collected. Check the username and password. Only {{headTeller}} can authorize this pickup, and their user needs permission to do so.",
+    "selfAuthorization": "You cannot authorize your own pickup.",
+    "awaitingAuthorization": "This pickup has not been collected yet, and your selection is kept. When the head teller is ready to authorize it, select Continue."
   },
   "accountTransfer": {
     "title": "Transfers Between Accounts",
@@ -9545,7 +10461,15 @@
     "unavailable": "Unable to Complete Transfer",
     "storage": "Unable to save recovery information. Enable session storage before confirming.",
     "selectionHint": "Select a destination and enter at least one whole quantity within available inventory.",
-    "refreshedInventory": "Refreshed Source Inventory"
+    "refreshedInventory": "Refreshed Source Inventory",
+    "notTransferred": "No cash was moved.",
+    "cashierBalance": "Your cash balance in the system is lower than this amount, even though the drawer shows these banknotes and coins. Cash loans and withdrawals registered with your user are subtracted from it, and so are those without a payment type. Ask a supervisor to review your cashier transactions.",
+    "unknownInventory": "The banknotes and coins of a drawer in this transfer cannot be determined for today, because cash was recorded without denominations. Ask a supervisor to review its cash movements.",
+    "depositSession": "A multi-deposit session is holding customer cash in a drawer of this transfer. Complete or cancel that session first.",
+    "refused": "The server refused this request. Ask your administrator to review the cash drawers involved.",
+    "createPermission": "Transferring cash requires the permission {{permission}}. Ask an administrator to add it to your role.",
+    "shortages": "The drawer no longer holds the quantity you entered:",
+    "inventoryNotRefreshed": "The transfer is complete. Only the updated inventory could not be loaded."
   },
   "withdrawal": {
     "staffRequired": "Link this login to an active staff member in User Management. Ask an administrator to update the user if you lack access.",
@@ -10316,6 +11240,7 @@
       "NATIVE_ACCOUNTING_NOT_VERIFIED": "Native accounting not verified",
       "NATIVE_ADJUSTMENT_AND_REVERSAL_HAVE_NO_VALIDATION_EVENT": "Native adjustments and reversals lack validation events",
       "MAXIMUM_BALANCE_BASIS_AND_COMPLETE_CREDIT_COVERAGE_UNAPPROVED": "Maximum balance basis and complete credit coverage unapproved",
+      "MAXIMUM_BALANCE_NOT_APPLIED_TO_INTEREST_POSTINGS_AND_ADJUSTMENTS": "The maximum balance is not applied to interest postings and adjustments",
       "RESTRICTION_VERSION_TRANSITION_AND_BACKDATING_UNAPPROVED": "Restriction transitions and backdating unapproved",
       "OPERATIONS_EXCEPTION_CONTRACT_UNAPPROVED": "Operations exception contract unapproved",
       "FREEZING_AND_SPECIAL_PURPOSE_LIFECYCLE_UNSUPPORTED": "Freezing and special-purpose lifecycle unsupported"
@@ -10484,7 +11409,44 @@
     "NativeAccountingVerified": "Native accounting verified",
     "FinancialRetryAllowed": "Backend financial retry permission",
     "ReconciliationEvidenceNotice": "Individual checks are diagnostic evidence. Matching references or balanced journals alone do not verify native accounting.",
-    "CancellationNotice": "Cancellation changes only this configuration’s status. Existing terms and revision are preserved; backend policy checks still apply."
+    "CancellationNotice": "Cancellation changes only this configuration’s status. Existing terms and revision are preserved; backend policy checks still apply.",
+    "ChooseMain": "Choose the Main Account",
+    "ChooseMainHint": "The Main Account funds this customer's investments. Only eligible accounts are listed and none is selected for you.",
+    "LinkAsMain": "Link as Main Account",
+    "LinkAsMainLabel": "Link account {{account}} as Main Account",
+    "LinkMainForbidden": "You do not have permission to link a Main Account. Ask an authorized user to link one of these accounts.",
+    "ConfirmLinkMain": "Link account {{account}} ({{product}}, {{currency}}) as the Main Account of customer {{client}}",
+    "ConfirmAdoptMain": "This account is older than its product's Main Account rules and will follow them from now on.",
+    "MainLinked": "The Main Account was linked.",
+    "MainRestricted": "Main Account {{account}} cannot fund an investment now",
+    "NoLinkableMain": "No account can be linked as Main Account",
+    "NoLinkableMainHint": "Investments are paid from the customer's Main Account, so one is needed before an application can be saved.",
+    "MainStepOpen": "Open a savings account with a product configured for Main Accounts.",
+    "MainStepActivate": "Have the account approved and activated. It is linked automatically when its product has approved Main Account rules.",
+    "MainStepReturn": "Return here and check again. An unsaved application keeps its entries until you sign out or reload the page; a simulation must be entered again.",
+    "OpenSavings": "Open Savings Account",
+    "OpenSavingsForbidden": "You do not have permission to open savings accounts. Ask an authorized user to open one.",
+    "CheckAgain": "Check Again",
+    "NotLinkable": "Accounts that cannot be linked",
+    "ReviewProduct": "Review Savings Product",
+    "ViewAccount": "View Account",
+    "ViewAccountLabel": "View account {{account}}",
+    "MainReason_ACCOUNT_CLOSED": "The account is closed or was never opened.",
+    "MainReason_ACCOUNT_RETIRED": "The account was retired as Main Account.",
+    "MainReason_GROUP_ACCOUNT": "The account belongs to a group.",
+    "MainReason_PRODUCT_NOT_CONFIGURED": "Its product has no account rules. An administrator must configure and approve them.",
+    "MainReason_PRODUCT_POLICY_NOT_EFFECTIVE": "The account rules of its product are not approved or not in effect yet.",
+    "MainReason_PRODUCT_NOT_FOR_MAIN_ACCOUNTS": "Its product is not intended for Main Accounts.",
+    "MainReason_PRODUCT_SETTINGS_CHANGED": "Its product changed after its account rules were approved.",
+    "MainReason_ACCOUNT_SETTINGS_DIFFER": "The account settings differ from the approved rules of its product.",
+    "MainReason_INTEREST_MODE_UNSUPPORTED": "The interest calculation of its product is not supported for Main Accounts.",
+    "MainReason_BALANCE_ABOVE_MAXIMUM": "The balance is above the maximum allowed for its product.",
+    "MainReason_ANOTHER_ACCOUNT_OF_PRODUCT_OPEN": "The customer has another open account of the same product.",
+    "MainReason_MAIN_ACCOUNT_ALREADY_LINKED": "Another Main Account is already linked.",
+    "MainReason_ACCOUNT_NOT_ACTIVE": "The account is not active.",
+    "MainReason_ACCOUNT_BLOCKED": "The account is blocked.",
+    "MainReason_DEBITS_BLOCKED": "Withdrawals from the account are blocked.",
+    "MainReason_OTHER": "The backend reported another restriction. Contact your administrator."
   },
   "reports": {
     "pdf": {
@@ -10654,7 +11616,7 @@
       "readOnly": "Editing requires an active customer and permission to read products and save applications.",
       "draftSaved": "Investment application draft saved.",
       "pendingEdits": "Application changes are unsaved. Save them from the funding step before proceeding.",
-      "fundingHint": "Draft preparation requires the customer's verified Main Account. Funding assessment comes from application readiness after saving.",
+      "fundingHint": "A linked Main Account is needed to save a draft. The balance is only required when the investment is authorized, and nothing is debited before then.",
       "selectMain": "Select the verified Main Account.",
       "staleQuote": "The quotation is unavailable or no longer matches current pricing or preferences. Obtain a fresh simulation or continue with a manual draft.",
       "detachQuote": "Remove Quotation Reference",
@@ -10694,36 +11656,23 @@
       "contractPrepared": "Contract preparation record created.",
       "metadataHint": "This preparation record captures application and beneficiary revisions for review.",
       "contractStatus": "Contract Preparation Status",
-      "approvedTemplate": "Approved Document Template",
-      "upload": "Document Upload",
-      "signature": "Signature Verification",
-      "generate": "Generate Contract Document",
-      "documentUnavailable": "Document generation requires an approved template and a supported document service.",
+      "documentUnavailable": "No approved contract template is available, so the contract is not generated here. Use your institution's approved document.",
       "applicationStatus": "Application Status",
       "fundingStatus": "Funding Status",
-      "ready": "Ready",
-      "blocked": "Blocked",
       "refresh": "Refresh Readiness",
       "validate": "Check Prerequisites",
       "checked": "Prerequisites checked.",
-      "financialUnavailable": "The investment application API has this operation disabled.",
-      "fundingUnavailable": "Funding is unavailable in the investment application API.",
-      "submissionBlockers": "Submission Blockers",
-      "approvalBlockers": "Approval Blockers",
       "unknownBlocker": "The server reported an additional blocker. Contact your administrator for details.",
       "actions": "Actions",
-      "actionsByType": {
-        "readyForSubmission": "Submission",
-        "readyForApproval": "Approval",
-        "readyForActivation": "Activation",
-        "readyForFunding": "Funding"
-      },
       "status": {
         "DRAFT": "Application Draft",
         "NOT_STARTED": "Not Started",
         "PREPARATION_DRAFT": "Preparation Draft",
         "STALE": "Stale",
-        "SUPERSEDED": "Superseded"
+        "SUPERSEDED": "Superseded",
+        "PENDING_AUTHORIZATION": "Pending Authorization",
+        "ACTIVE": "Active",
+        "FUNDED": "Funded"
       },
       "fields": {
         "applicationId": "Application ID",
@@ -10753,7 +11702,11 @@
         "application": "Another update changed this application. Refresh and review the latest draft.",
         "beneficiary": "The allocation was modified. Refresh and review the latest beneficiaries.",
         "contract": "The application, allocation or contract version changed. Refresh before preparing the record.",
-        "validate": "The readiness check could not be confirmed. Refresh and review the latest status."
+        "validate": "The readiness check could not be confirmed. Refresh and review the latest status.",
+        "document": "The contract version changed. Refresh before linking the document.",
+        "submission": "The application changed in the meantime. Refresh to see its current status.",
+        "authorization": "The application changed in the meantime. Refresh to see its current status.",
+        "return": "The application changed in the meantime. Refresh to see its current status."
       },
       "history": {
         "application": "Application Audit History",
@@ -10777,7 +11730,12 @@
         "PREREQUISITES_CHECKED": "Prerequisites Checked",
         "BENEFICIARY_ADDED": "Beneficiary Added",
         "BENEFICIARY_UPDATED": "Beneficiary Updated",
-        "BENEFICIARY_RETIRED": "Beneficiary Retired"
+        "BENEFICIARY_RETIRED": "Beneficiary Retired",
+        "APPLICATION_SUBMITTED": "Submitted for Authorization",
+        "APPLICATION_RECALLED": "Recalled by the Preparer",
+        "APPLICATION_RETURNED": "Returned for Correction",
+        "APPLICATION_AUTHORIZED": "Authorized and Opened",
+        "CONTRACT_DOCUMENT_LINKED": "Signed Contract Linked"
       },
       "groups": {
         "product": "Product & Rate",
@@ -10811,7 +11769,75 @@
         "CONTRACT_REQUIRED": "Prepare a contract record for the current draft and beneficiary allocation.",
         "CONTRACT_STALE": "The application or allocation changed. Review the latest revisions and prepare a new record.",
         "CONTRACT_TEMPLATE_UNAVAILABLE": "An approved contract document template is unavailable.",
-        "SIGNATURE_VERIFICATION_UNAVAILABLE": "The server does not support signature verification."
+        "SIGNATURE_VERIFICATION_UNAVAILABLE": "The server does not support signature verification.",
+        "CONTRACT_DOCUMENT_REQUIRED": "The signed contract must be linked to the current contract version.",
+        "START_DATE_PASSED": "The requested start date has passed. Choose a new date.",
+        "START_DATE_NOT_REACHED": "The investment can only be authorized on its start date.",
+        "FUNDING_CLEARING_ACCOUNT_MISSING": "The liability transfer account is missing from the financial activity mappings.",
+        "MAIN_ACCOUNT_ACCOUNTING_INVALID": "The accounting configuration of the Main Account's product is incomplete.",
+        "SUBMISSION_REQUIRED": "The application must be submitted first.",
+        "INDEPENDENT_AUTHORIZER_REQUIRED": "You prepared this application, so another user must authorize it."
+      },
+      "unfinished": "Unfinished Applications",
+      "review": "Review Application",
+      "continueLabel": "Continue application {{reference}}",
+      "viewAll": "View all {{count}} in the portfolio",
+      "entriesRestored": "Your earlier entries were restored.",
+      "termsFrozen": "The terms can no longer be edited because the application was submitted.",
+      "termsOutdated": "The product's rate or rules changed. Save the application again to apply the current terms.",
+      "refreshFunding": "Refresh Funding Information",
+      "beneficiariesFirst": "Register beneficiaries with a total of exactly 100.00% to continue.",
+      "contractFirst": "Prepare the contract record and link the signed contract to continue.",
+      "goToStep": "Go to {{step}}",
+      "signedDocument": "Signed Contract",
+      "signedDocumentHint": "Upload the contract signed by the customer or select it from the customer's documents, then link it to this application.",
+      "signedDocumentLinked": "{{name}} · linked by user {{user}} at {{time}} (UTC)",
+      "customerDocument": "Customer Document",
+      "customerDocuments": "Customer Documents",
+      "linkDocument": "Link Document",
+      "uploadDocument": "Upload Document",
+      "documentsForbidden": "You do not have permission to view the customer's documents.",
+      "documentLinked": "The signed contract was linked.",
+      "submission": "Submission",
+      "submissionReady": "All requirements for submission are met.",
+      "submissionBlocked": "Resolve these requirements before submitting the application.",
+      "authorizationLater": "These requirements must be met when the investment is authorized.",
+      "submit": "Submit for Authorization",
+      "submitForbidden": "You do not have permission to submit investment applications.",
+      "submitted": "The application was submitted. No funds move until another user authorizes it.",
+      "confirmSubmit": "Submit this investment of {{amount}} {{currency}} for authorization",
+      "authorization": "Authorization",
+      "authorizationPending": "This application is waiting for a user who did not prepare it to authorize it.",
+      "awaitingAuthorizer": "You do not have permission to authorize investment applications.",
+      "confirmations": "Confirm each review",
+      "confirm": {
+        "CUSTOMER_COMPLIANCE": "I verified the customer's identity and compliance requirements.",
+        "BENEFICIARY_REVIEW": "I reviewed the beneficiaries and their percentages.",
+        "CONTRACT_SIGNATURE": "I checked the signed contract and the customer's signature."
+      },
+      "note": "Note",
+      "authorize": "Authorize and Open Investment",
+      "confirmAuthorize": "Open this investment and debit {{amount}} {{currency}} from Main Account {{account}}",
+      "returnReason": "Reason for Returning",
+      "recall": "Recall for Changes",
+      "returnForCorrection": "Return for Correction",
+      "returned": "The application is a draft again and can be edited.",
+      "opened": "The investment was opened and funded.",
+      "openedTitle": "Investment Opened",
+      "investmentAccount": "Investment Account",
+      "fundedFrom": "Debited from Main Account {{account}} (transfer {{transfer}})",
+      "openingDate": "Opening Date",
+      "viewInvestment": "View Investment",
+      "openingForbidden": "The investment was not opened and no funds moved. Your user needs permission to create, approve and activate fixed deposit accounts.",
+      "refused": {
+        "submission": "The application was not submitted because these requirements are not met.",
+        "authorization": "The investment was not opened and no funds moved because these requirements are not met."
+      },
+      "remedies": {
+        "policy": "Open Product Configuration",
+        "rates": "Open Rate Publication",
+        "accounting": "Open Financial Activity Mappings",
+        "customer": "Open Customer"
       }
     },
     "management": {
@@ -10835,29 +11861,21 @@
       "portfolio": {
         "title": "Investment Portfolio",
         "prepare": "Prepare New Investment",
-        "discovery": "The backend provides no customer investment listing. This portfolio shows investment applications verified for this customer from references tracked in this browser. Native fixed deposit accounts are not classified as investments.",
-        "trackLabel": "Investment application reference",
-        "trackHint": "Enter the application ID shown in Investment Contracting.",
-        "track": "Track Investment",
-        "tracked": "The investment was verified for this customer and added to the portfolio.",
-        "alreadyTracked": "This investment is already in the portfolio.",
-        "unclassified": "{{count}} native fixed deposit accounts for this customer are not linked to a verified investment application and are not shown here.",
+        "discovery": "Shows every investment application of this customer. Fixed deposits opened outside the investment workflow are listed with the customer's accounts.",
         "viewAccounts": "View Customer Accounts",
         "search": "Search investments",
         "verifying": "Verifying investments…",
-        "empty": "No investments are tracked for this customer. Track an application reference or prepare a new investment.",
+        "empty": "This customer has no investments yet.",
         "noMatches": "No investments match the current search and filters.",
-        "nativeMismatch": "The linked native account is not among this customer's fixed deposit accounts.",
         "open": "Open",
         "openLabel": "Open investment {{reference}}",
-        "remove": "Remove",
-        "removeLabel": "Remove investment {{reference}} from the portfolio",
-        "evidencePartial": "Some servicing evidence could not be loaded.",
         "sortBy": "Sort by",
         "sortOrder": "Sort order",
         "ascending": "Ascending",
         "descending": "Descending",
-        "pagination": "Investment portfolio pages"
+        "pagination": "Investment portfolio pages",
+        "accountNumber": "Account {{account}}",
+        "rangeInvalid": "The maturity range must end on or after its start."
       },
       "columns": {
         "reference": "Reference"
@@ -11150,7 +12168,9 @@
         "OPEN": "Open",
         "NO_MATCHING_FINDING": "No matching finding",
         "EVIDENCE_ELIGIBLE": "Eligible",
-        "EVIDENCE_INELIGIBLE": "Ineligible"
+        "EVIDENCE_INELIGIBLE": "Ineligible",
+        "PENDING_AUTHORIZATION": "Pending Authorization",
+        "FUNDED": "Funded"
       },
       "blockers": {
         "BUSINESS_DATE_UNAVAILABLE": "The tenant business date is unavailable.",
@@ -11694,7 +12714,8 @@
         "rateUnknown": "Published rate availability could not be verified.",
         "noEffectiveRate": "No effective published rate",
         "simulationUnavailable": "The simulation service is unavailable.",
-        "simulationForbidden": "Simulation permission is required."
+        "simulationForbidden": "Simulation permission is required.",
+        "rateScheduled": "The approved rate takes effect on {{date}}."
       },
       "selectProductFirst": "Select an eligible product first.",
       "amountLabel": "Investment Amount ({{currency}})",
@@ -11823,6 +12844,12 @@
         "covered": "The balance covers the proposed amount, but funding eligibility is not verified. Minimum balances, restrictions and future holds are not assessed.",
         "quoteOnly": "All simulations are quote-only. Funding eligibility is not verified, and funds are never reserved or debited."
       }
+    },
+    "availability": {
+      "unavailable": "Unavailable Products",
+      "noNativeProducts": "No fixed deposit product exists yet. Every investment product starts as a fixed deposit product.",
+      "manage": "Manage Investment Products",
+      "askAdministrator": "Ask a product administrator to configure the investment policy and publish a rate."
     }
   },
   "loanDocuments": {
@@ -11913,7 +12940,17 @@
       "unavailable": "Branch schedule unavailable.",
       "invalid": "The branch schedule contains invalid data.",
       "error": "The branch schedule could not be loaded."
-    }
+    },
+    "notLinked": "Not linked",
+    "linkToCatalog": "Link to catalog",
+    "linkHint": "The service will take its name and requirements from the catalog. Its hours stay the same.",
+    "offered": "Offered here",
+    "requirementCount": "Requirements: {{count}}",
+    "requirementsUnavailable": "Requirements could not be loaded.",
+    "catalogService": "Catalog service",
+    "available": "Available to add",
+    "noneAvailable": "No active catalog services are left to add.",
+    "catalogForbidden": "You do not have permission to view the service catalog."
   },
   "depositDetails": {
     "depositAmount": "Amount to deposit",
@@ -13096,6 +14133,56 @@
     "exporting": "Exporting…",
     "exportFailed": "Loans could not be exported. Try again."
   },
+  "assetOwner": {
+    "title": "Asset Owner Settings",
+    "inputs": {
+      "intermediaryExternalId": "Intermediary External Id",
+      "notSet": "Not set, the Fineract default applies"
+    },
+    "buttons": {
+      "sellToInvestor": "Sell to Investor",
+      "cancelBuyBack": "Cancel Buyback"
+    },
+    "status": {
+      "PENDING": "Sale requested",
+      "PENDING_INTERMEDIATE": "Sale to intermediary requested",
+      "ACTIVE": "Held by investor",
+      "ACTIVE_INTERMEDIATE": "Held by intermediary",
+      "BUYBACK": "Buyback",
+      "BUYBACK_WAITING": "Buyback requested",
+      "BUYBACK_INTERMEDIATE": "Buyback from intermediary",
+      "BUYBACK_INTERMEDIATE_WAITING": "Buyback from intermediary requested",
+      "DECLINED": "Declined",
+      "CANCELLED": "Cancelled"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Settlement model",
+      "EXCLUDED_TRANSACTION_TYPES": "Excluded transaction types",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Capitalized income amortization",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Buy down fee amortization"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Decides whether a loan is sold directly to the investor or to an intermediary first.",
+      "EXCLUDED_TRANSACTION_TYPES": "Transactions of these types are left out of the accounting and reporting of the asset owner."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Direct sale to the investor",
+      "DELAYED_SETTLEMENT": "Sale through an intermediary",
+      "DEFERRED": "Deferred",
+      "IMMEDIATE": "Immediate"
+    },
+    "hints": {
+      "productSettings": "These settings are copied to a loan when it is first sold. Later changes do not affect loans that were already sold.",
+      "settingsUnavailable": "This Fineract server does not offer asset owner settings, or they could not be loaded.",
+      "delayedSettlement": "This loan is sold through an intermediary: first to the intermediary, then to the investor.",
+      "settlementUnknown": "The settlement settings of this loan could not be loaded, so some actions may be missing. Reload the page to try again.",
+      "transfersIncomplete": "Not all transfers of this loan could be loaded, so no actions are offered. Reload the page to try again.",
+      "waitingWithoutCancel": "The request runs at close of business on the settlement date. Fineract can not cancel a sale to, or a buyback from, an intermediary.",
+      "intermediarySale": "The loan goes to the intermediary first. Once that sale has run, you can sell it to the investor.",
+      "investorSale": "The loan goes from the intermediary to the investor.",
+      "notAvailable": "This action is not available for the loan right now. See the External Asset Owner tab for its current state."
+    }
+  },
   "creditProductPolicy": {
     "title": "Unified Credit Configuration",
     "intro": "CSAF, C.Simple and Auto credit policy linked to this native loan product. This screen stores configuration only: it never creates loans, schedules, charges or journal entries.",
@@ -14060,6 +15147,835 @@
       "RECOVERED_GRACE_INTEREST": "Recovered grace interest",
       "INTEREST_VAT": "Interest VAT",
       "FEE_VAT": "Fee VAT"
+    }
+  },
+  "mxIva": {
+    "statement": {
+      "range": "From {{from}} (disbursement). Dates after {{today}} show a projection.",
+      "futureUnavailable": "The statement for dates after the business date is not available.",
+      "projection": "Projection: no payments after {{date}} are assumed.",
+      "general": "General information",
+      "date": "Date",
+      "loanAmount": "Loan amount",
+      "disbursedOn": "Disbursement date",
+      "maturityDate": "Maturity date",
+      "nextInstallment": "Next installment",
+      "nextInterest": "Next interest",
+      "installmentNumber": "Installment number",
+      "overdueInstallments": "Overdue installments",
+      "balances": "Balances",
+      "availableToDisburse": "Available to disburse",
+      "outstandingPrincipal": "Outstanding principal",
+      "interestAndCharges": "Interest and charges on this date",
+      "current": "Current",
+      "principalPayment": "Principal payment",
+      "interest": "Interest",
+      "interestVat": "Interest VAT",
+      "insurance": "Insurance",
+      "overdue": "Overdue",
+      "overduePrincipal": "Overdue principal",
+      "overdueInterest": "Overdue interest",
+      "overdueInterestVat": "Overdue interest VAT",
+      "lateInterest": "Late interest",
+      "lateInterestVat": "Late interest VAT",
+      "chargesVat": "Charges VAT",
+      "lateInterestProjected": "Late interest is projected to this date with the formula of the product.",
+      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown.",
+      "credit": "Loan",
+      "queryType": "Query type",
+      "branch": "Branch",
+      "client": "Client",
+      "status": "Status",
+      "loanType": "Loan type",
+      "company": "Company",
+      "currency": "Currency",
+      "modality": "Modality",
+      "onTimePaymentDiscount": "On-time payment discount",
+      "requestedAsOf": "Requested as of",
+      "usgaapDate": "US GAAP date",
+      "bankBalance": "Bank balance",
+      "fundBalance": "Fund balance",
+      "codes": {
+        "NORMAL": "Normal",
+        "SOLICITADO": "Submitted",
+        "APROBADO": "Approved",
+        "VIGENTE": "Active",
+        "RETIRADO": "Withdrawn",
+        "RECHAZADO": "Rejected",
+        "LIQUIDADO": "Closed",
+        "CASTIGADO": "Written off",
+        "SOBREPAGADO": "Overpaid",
+        "SI": "Yes",
+        "NO": "No"
+      },
+      "issue": {
+        "forbidden": "Your user cannot read the MX IVA statement (permission READ_IVA_LOAN). The native Fineract balance is shown instead.",
+        "rejected": "The MX IVA plugin rejected this date. The native Fineract balance is shown instead.",
+        "unavailable": "The MX IVA statement did not answer. The native Fineract balance is shown instead."
+      }
+    },
+    "summary": {
+      "principal": "Principal",
+      "ordinaryInterestVat": "Ordinary interest VAT",
+      "fees": "Commissions",
+      "feeVat": "Commission VAT",
+      "moratoryInterestVat": "Moratory interest VAT"
+    },
+    "loading": "Loading VAT breakdown…",
+    "forbidden": "You do not have permission to view the VAT breakdown.",
+    "stale": "The VAT breakdown does not match the amounts shown. Reload the loan to see it.",
+    "unavailableService": "The VAT breakdown is not available. Native amounts are shown.",
+    "ordinaryInterest": "Ordinary Interest",
+    "lateInterest": "Late Interest",
+    "otherPenalties": "Other Penalties"
+  },
+  "serviceManagement": {
+    "title": "Service Management",
+    "description": "Define the services branches offer and what customers must present.",
+    "createTitle": "Create service",
+    "editTitle": "Edit service",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "category": "Category",
+      "noCategory": "No category",
+      "description": "Description",
+      "customerInstructions": "Instructions for the customer",
+      "status": "Status",
+      "actions": "Actions",
+      "type": "Type",
+      "documentTypes": "Accepted document types",
+      "requirementDescription": "Description shown to the customer",
+      "mandatory": "Mandatory"
+    },
+    "hints": {
+      "code": "The code cannot be changed once the service has been assigned to a branch.",
+      "customerInstructions": "Tell customers how to prepare for this service.",
+      "noCategories": "To offer categories, add values to the code “{{code}}” in System > Codes.",
+      "categoriesUnavailable": "Categories could not be loaded."
+    },
+    "filters": {
+      "search": "Search by code or name",
+      "allCategories": "All categories",
+      "ALL": "All",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "requirements": {
+      "title": "Requirements",
+      "description": "What the customer must present, in the order shown.",
+      "add": "Add requirement",
+      "item": "Requirement {{number}}",
+      "moveUp": "Move requirement {{number}} up",
+      "moveDown": "Move requirement {{number}} down",
+      "remove": "Remove requirement {{number}}",
+      "empty": "This service has no requirements yet.",
+      "documentTypesUnavailable": "Document types could not be loaded. Existing selections are kept."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Identity document",
+      "PROOF_OF_ADDRESS": "Proof of address",
+      "REFERENCE_NUMBER": "Reference number",
+      "DOCUMENT": "Document",
+      "OTHER": "Other"
+    },
+    "states": {
+      "loading": "Loading services…",
+      "loadingService": "Loading service…",
+      "unavailable": "The service catalog is not available on this server.",
+      "empty": "No services have been created yet.",
+      "noMatches": "No services match the filters."
+    },
+    "dialogs": {
+      "activateTitle": "Activate service",
+      "activate": "Make “{{name}}” available to branches again",
+      "deactivateTitle": "Deactivate service",
+      "deactivate": "Stop offering “{{name}}” at every branch",
+      "inUseTitle": "This service is in use",
+      "deactivateInstead": "“{{name}}” is assigned to at least one branch, so it cannot be deleted. Deactivate it instead"
+    },
+    "notices": {
+      "activated": "“{{name}}” is active.",
+      "deactivated": "“{{name}}” is inactive.",
+      "deleted": "“{{name}}” was deleted.",
+      "inUse": "“{{name}}” is assigned to at least one branch, so it cannot be deleted. Ask someone who can edit services to deactivate it.",
+      "inUseInactive": "“{{name}}” is assigned to at least one branch, so it cannot be deleted. It is already inactive."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "duplicate": "Another service already uses this code.",
+      "immutable": "The code cannot be changed because this service has been assigned to a branch. Change it back to “{{code}}”.",
+      "load": "The services could not be loaded.",
+      "loadService": "The service could not be loaded.",
+      "notFound": "This service no longer exists.",
+      "change": "The change could not be made.",
+      "changeUnknown": "The server did not confirm the change, so it may or may not have been made. Check the list before trying again.",
+      "save": "The service could not be saved.",
+      "partlySaved": "Only some of the changes were saved. Save again to finish.",
+      "outcomeUnknown": "The server did not confirm the last change, so it may or may not have been saved. Go back to the list and open the service again before making more changes."
+    }
+  },
+  "treasury": {
+    "title": "Treasury Operations",
+    "description": "Follow the treasury batches of the day and review the ones that need your authorization.",
+    "nav": {
+      "dashboard": "Dashboard",
+      "inbox": "Authorization Inbox",
+      "exceptions": "Executive exceptions",
+      "configuration": "Limits and rules"
+    },
+    "filters": {
+      "all": "All",
+      "clear": "Clear filters",
+      "dateInvalid": "Enter a valid date."
+    },
+    "fields": {
+      "request": "Request",
+      "requestNumber": "Request no. {{id}}",
+      "batch": "Batch",
+      "reference": "Reference",
+      "businessDate": "Business date",
+      "office": "Branch",
+      "service": "Service",
+      "channel": "Channel",
+      "classification": "Classification",
+      "transactionType": "Transaction type",
+      "currency": "Currency",
+      "amount": "Amount",
+      "transactions": "Transactions",
+      "transactionCount": "Transactions: {{count}}",
+      "submitted": "Submitted",
+      "risk": "Risk",
+      "requirement": "Required authorization",
+      "authorizationStatus": "Authorization status",
+      "processingStatus": "Processing status",
+      "permittedActions": "Your actions",
+      "account": "Account",
+      "policy": "Policy reference",
+      "configurationVersion": "Configuration version",
+      "contentHash": "Content fingerprint (SHA-256)",
+      "authorizedAmount": "Authorized amount",
+      "limit": "Limit",
+      "evaluated": "Evaluated",
+      "warning": "Warning from",
+      "maximum": "Maximum",
+      "ceiling": "Absolute maximum",
+      "outcome": "Result",
+      "customer": "Customer",
+      "clientNumber": "Client no. {{id}}",
+      "loanNumber": "Loan no. {{id}}",
+      "destination": "Destination account",
+      "exceededLimits": "Exceeded limits",
+      "exceptionReason": "Reason for the exception",
+      "userNumber": "User {{id}}",
+      "you": "you"
+    },
+    "errors": {
+      "load": "The information could not be loaded.",
+      "showingEarlier": "The last information received is still shown.",
+      "filters": "The server did not accept these filters. Clear them and try again.",
+      "forbidden": "You do not have permission to see this information.",
+      "headOffice": "Only head office users can see this information.",
+      "notFound": "This record does not exist or belongs to a branch you cannot see.",
+      "notInstalled": "Treasury operations are not available on this server."
+    },
+    "dashboard": {
+      "loading": "Loading the dashboard…",
+      "updatedAt": "Updated {{time}}",
+      "branchOnly": "Processing figures, integrations and daily batches are for head office users only. You can review the requests of your branch in the inbox.",
+      "openInbox": "Open inbox",
+      "figures": "Treasury figures",
+      "unavailable": "Not available",
+      "integrations": "Integration status",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Treasury agent",
+      "daily": "Daily processing",
+      "environment": "Environment",
+      "ordersAwaitingAnswer": "Orders awaiting an answer",
+      "unknownOrders": "Orders with an unknown outcome",
+      "agentInterval": "Configured to run every {{minutes}} minutes",
+      "lastAttempt": "Last execution",
+      "lastSuccess": "Last successful execution",
+      "nextRun": "Next execution",
+      "never": "None yet",
+      "dailyEnabled": "Daily batches are switched on.",
+      "dailyDisabled": "Daily batches are switched off.",
+      "cutoff": "Cutoff time",
+      "deadline": "Authorization deadline",
+      "transmission": "Transmission time",
+      "timezone": "Time zone",
+      "lastEndOfDay": "Last end of day",
+      "runs": "Recent executions",
+      "noRuns": "No executions yet",
+      "batchesProcessed": "Batches processed: {{count}}",
+      "separation": "Separation of funds",
+      "separationDay": "Business date {{date}}, closed on {{time}}",
+      "external": "Recorded outside a batch",
+      "noMovements": "No transactions",
+      "noDay": "No business date has been closed yet. These totals appear after the end of day.",
+      "batches": "Daily batches",
+      "batchesHelp": "Open a batch to see its branch, its progress and its authorization request.",
+      "loadingBatches": "Loading batches…",
+      "scope": "Batches shown",
+      "scopeDaily": "Daily batches",
+      "scopeAll": "All batches",
+      "noBatches": "There are no daily batches yet.",
+      "noMatches": "No batches match the filters.",
+      "branchCards": {
+        "checker": "Pending authorization",
+        "exception": "Pending executive approval",
+        "scope": "Requests of the branches you can see"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Pending authorization",
+          "scope": "Batches of today, including those not submitted yet"
+        },
+        "awaitingTransmission": {
+          "title": "Authorized, awaiting transmission",
+          "scope": "Batches of today that have not been sent to a bank"
+        },
+        "pendingResponses": {
+          "title": "Pending bank responses",
+          "scope": "Sent batches of any date without a final answer"
+        },
+        "rejectedOrFailed": {
+          "title": "Rejected or failed batches",
+          "scope": "Batches of today"
+        },
+        "reconciliation": {
+          "title": "Requiring reconciliation",
+          "scope": "Transactions of any date"
+        },
+        "issues": {
+          "title": "Open processing issues",
+          "scope": "Issues of any date that somebody has to solve"
+        }
+      },
+      "figure": {
+        "expiredBatches": "Not sent on earlier dates",
+        "unknownOutcomes": "Unknown outcome",
+        "rejectedBatches": "Rejected",
+        "failedBatches": "Failed",
+        "rejectedMovements": "Rejected transactions",
+        "waitingRetries": "Waiting for a retry"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "No configuration is in force.",
+        "DISABLED": "Switched off in the current configuration.",
+        "UNAVAILABLE": "Nothing can be exchanged until the problems below are solved.",
+        "TEST": "Set up for a test environment, not for real payments.",
+        "PRODUCTION": "Set up for production. This does not confirm that the bank is answering."
+      }
+    },
+    "inbox": {
+      "view": "Requests shown",
+      "checker": "Checker inbox",
+      "mine": "My requests",
+      "search": "Search by reference",
+      "referenceInvalid": "Use only letters, digits and . _ : -",
+      "loading": "Loading requests…",
+      "review": "Review",
+      "own": "Your request",
+      "viewOnly": "View only",
+      "emptyChecker": "Nothing is waiting for a checker.",
+      "emptyMine": "You have not submitted any requests.",
+      "noMatches": "No requests match the filters."
+    },
+    "detail": {
+      "title": "Authorization request",
+      "back": "Back to the inbox",
+      "loading": "Loading the request…",
+      "batch": "Batch details",
+      "totals": "Totals by transaction type",
+      "signatures": "Signatures",
+      "maker": "Maker",
+      "checker": "Checker",
+      "executive": "Executive",
+      "notSigned": "Not signed yet",
+      "limits": "Risk and limits",
+      "noLimits": "The limits could not be evaluated.",
+      "transactions": "Transactions",
+      "loadingTransactions": "Loading transactions…",
+      "masked": "Customer, loan and destination details are hidden because you do not have permission to see clients.",
+      "withheld": "Hidden",
+      "history": "History",
+      "moreHistory": "Show more",
+      "changedTo": "changed to",
+      "system": "System",
+      "notPaid": "Authorized does not mean paid: this batch has not been sent to the bank.",
+      "own": "You submitted this request, so another user has to review it.",
+      "noPermission": "You can see this request, but you do not have permission to authorize it.",
+      "notPermitted": "You cannot decide on this request in its current state.",
+      "waitingForExecutive": "The checker has approved. An executive now has to decide on the exception."
+    },
+    "decision": {
+      "reason": "Reason",
+      "reasonOptional": "Comment (optional)",
+      "reasonRequired": "Enter a reason.",
+      "reasonTooLong": "Use at most {{max}} characters.",
+      "sendsNothing": "Your decision sends nothing to the bank.",
+      "sending": "Sending your decision…",
+      "unknown": "The server did not confirm your decision, so it may or may not have been recorded. Check the request, or send the same decision again: it counts only once.",
+      "check": "Check the request",
+      "sendAgain": "Send again",
+      "stillPending": "The request is still pending.",
+      "noLongerPending": "The request is no longer pending. Its current status is shown below.",
+      "signInChanged": "Your sign-in changed. Reopen this request to review it again.",
+      "reviewAgain": "The request was loaded again. Review it before you decide.",
+      "reviewed": "I have reviewed it",
+      "title": {
+        "APPROVE": "Approve batch",
+        "REFER": "Refer batch to an executive",
+        "REJECT": "Reject batch",
+        "APPROVE_EXCEPTION": "Approve the exception",
+        "REJECT_EXCEPTION": "Reject the exception"
+      },
+      "explanation": {
+        "APPROVE": "You authorize this batch as checker. Nothing is sent to the bank now and no funds move.",
+        "REFER": "This batch is over its limits. Your approval refers it to an executive, who takes the final decision. Nothing is sent to the bank now.",
+        "REJECT": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch.",
+        "APPROVE_EXCEPTION": "This is the third signature. It lets this one batch exceed the limits shown and leaves every limit as it is. Nothing is sent to a bank and no money moves now.",
+        "REJECT_EXCEPTION": "The batch is cancelled and its transactions are released, so that the maker can correct them and submit a new batch."
+      },
+      "confirm": {
+        "APPROVE": "Approve",
+        "REFER": "Approve and refer",
+        "REJECT": "Reject",
+        "APPROVE_EXCEPTION": "Approve exception",
+        "REJECT_EXCEPTION": "Reject exception"
+      },
+      "done": {
+        "AUTHORIZED": "The batch is authorized. Nothing has been sent to the bank.",
+        "PENDING_EXCEPTION": "Your approval was recorded. The batch now waits for an executive.",
+        "REJECTED": "The batch was rejected. Its transactions can be corrected and submitted in a new batch.",
+        "VOIDED": "The request was withdrawn."
+      },
+      "refused": {
+        "conflict": "The request changed or somebody else decided first. Your decision was not recorded.",
+        "configuration_changed": "The treasury configuration changed after this request was submitted. Your decision was not recorded.",
+        "content_changed": "The content of the batch changed after it was submitted. Your decision was not recorded.",
+        "authorization_expired": "The time to authorize this batch is over. Your decision was not recorded.",
+        "limits_not_evaluated": "The limits of this batch could not be evaluated. Your decision was not recorded.",
+        "authorization_not_found": "This request no longer exists or belongs to a branch you cannot see.",
+        "self_approval": "You cannot decide on a request you submitted yourself.",
+        "limit_exceeded": "The batch is over a limit that nobody can exceed. Your decision was not recorded.",
+        "limit_not_configured": "A limit that applies to this batch is not configured. Your decision was not recorded.",
+        "other": "Your decision was not recorded."
+      }
+    },
+    "batch": {
+      "title": "Treasury batch",
+      "back": "Back to the dashboard",
+      "loading": "Loading the batch…",
+      "daily": "Formed by the daily process",
+      "manual": "Not part of the daily process",
+      "officeUnknown": "Shown after the batch is submitted",
+      "file": "Bank file",
+      "noFile": "Not generated",
+      "issue": "Processing issue",
+      "openRequest": "Open authorization request",
+      "noRequest": "This batch has not been submitted for authorization.",
+      "results": "Transactions by status",
+      "outcomes": "Processing steps",
+      "noOutcomes": "No steps recorded yet"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Not required",
+        "UNSUBMITTED": "Not submitted",
+        "PENDING_CHECKER": "Pending checker",
+        "PENDING_EXCEPTION": "Pending executive",
+        "AUTHORIZED": "Authorized",
+        "REJECTED": "Rejected",
+        "VOIDED": "Withdrawn"
+      },
+      "processing": {
+        "DRAFT": "Draft",
+        "READY_FOR_TRANSMISSION": "Ready to send",
+        "TRANSMITTING": "Sending",
+        "TRANSMITTED": "Sent",
+        "ACKNOWLEDGED": "Received by the bank",
+        "UNCERTAIN": "Unknown outcome",
+        "ACCEPTED": "Accepted by the bank",
+        "SETTLED": "Settled",
+        "REJECTED": "Rejected",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled"
+      },
+      "risk": {
+        "GREEN": "Low (green)",
+        "AMBER": "Medium (amber)",
+        "RED": "High (red)",
+        "UNAVAILABLE": "Not available"
+      },
+      "requirement": {
+        "STANDARD": "Approval by one checker",
+        "REINFORCED": "Approval by one checker, with a reason",
+        "EXCEPTION": "Approval by a checker and an executive, with reasons"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "The service has no limits configured"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Configuration changed",
+        "AUTHORIZATION_EXPIRED": "Expired",
+        "CONTENT_CHANGED": "Content changed",
+        "LIMITS_NOT_EVALUATED": "Limits not evaluated"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "The treasury configuration changed after this request was submitted, so it can no longer be approved. The maker has to submit a new batch.",
+        "AUTHORIZATION_EXPIRED": "The time to authorize this batch is over, so it can no longer be approved. The maker has to submit a new batch.",
+        "CONTENT_CHANGED": "The content of the batch is no longer what was submitted, so it cannot be approved.",
+        "LIMITS_NOT_EVALUATED": "The limits of this batch could not be evaluated, so it cannot be approved."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "There is no approved configuration.",
+        "TRANSMISSION_DISABLED": "Transmission is switched off.",
+        "EXCHANGE_NOT_INSTALLED": "The file exchange is not installed on the server.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "The server has no connection settings for the bank.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "The connection settings belong to another environment.",
+        "STP_DISABLED": "STP is switched off.",
+        "STP_NOT_INSTALLED": "The STP connection is not installed on the server.",
+        "STP_PROFILE_NOT_AVAILABLE": "The server has no connection settings for STP.",
+        "STP_ENVIRONMENT_MISMATCH": "The STP settings belong to another environment.",
+        "STP_CONTRACT_NOT_AVAILABLE": "The configured STP interface version is not available.",
+        "STP_CONTRACT_NOT_CERTIFIED": "The STP interface version is not certified for this environment.",
+        "STP_SECRET_NOT_AVAILABLE": "The server has no STP signing key."
+      },
+      "limit": {
+        "TRANSACTION": "Largest transaction",
+        "BATCH": "Batch amount",
+        "ITEM": "Transactions in the batch",
+        "DAILY": "Amount of the day",
+        "DAILY_OPERATION": "Transactions of the day"
+      },
+      "outcome": {
+        "WITHIN": "Within the limit",
+        "WARNING": "Warning level reached",
+        "EXCEEDED": "Over the limit",
+        "PROHIBITED": "Over the absolute maximum",
+        "NOT_CONFIGURED": "Not configured"
+      },
+      "classification": {
+        "CUSTOMER": "Customer funds",
+        "ENTITY": "Entity funds",
+        "CREDIT_ACCESSORY": "Credit accessories",
+        "ADMINISTRATIVE": "Administrative",
+        "UNCLASSIFIED": "Not classified"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Internal"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Referenced deposit",
+        "CUSTOMER_WITHDRAWAL": "Customer withdrawal",
+        "CREDIT_DISBURSEMENT": "Credit disbursement",
+        "STP_INCOMING": "STP incoming",
+        "STP_OUTGOING": "STP outgoing",
+        "CREDIT_ACCESSORY": "Credit accessory",
+        "OPERATIONAL_INCOME": "Operating income",
+        "OPERATIONAL_EXPENSE": "Operating expense",
+        "SUPPLIER_PAYMENT": "Supplier payment",
+        "SERVICE_PAYMENT": "Service payment",
+        "INTERNAL_TREASURY_MOVEMENT": "Internal treasury transfer",
+        "PAYROLL": "Payroll",
+        "OTHER_ADMINISTRATIVE": "Other administrative",
+        "UNCLASSIFIED": "Not classified"
+      },
+      "action": {
+        "APPROVE": "Approve",
+        "REFER": "Refer",
+        "REJECT": "Reject",
+        "APPROVE_EXCEPTION": "Approve",
+        "REJECT_EXCEPTION": "Reject"
+      },
+      "decision": {
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "event": {
+        "BATCH_CREATED": "Batch created",
+        "STATUS_CHANGED": "Status changed",
+        "FILE_REGISTERED": "Bank file registered",
+        "ITEM_RESULT_RECORDED": "Transaction result recorded",
+        "ATTEMPT_BLOCKED": "Attempt blocked",
+        "FUNDS_HELD": "Funds held",
+        "FUNDS_RELEASED": "Funds released",
+        "RETRY_REQUESTED": "Retry requested",
+        "ISSUE_CLOSED": "Issue closed",
+        "STATEMENT_DECIDED": "Bank statement matched",
+        "SETTLEMENT_BOOKED": "Settlement booked"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Not configured",
+        "DISABLED": "Switched off",
+        "UNAVAILABLE": "Unavailable",
+        "TEST": "Test environment",
+        "PRODUCTION": "Set up for production",
+        "STOPPED": "Not scheduled",
+        "NOT_RUN": "No executions yet"
+      },
+      "job": {
+        "DAILY_BATCH": "Daily batches",
+        "AGENT_CYCLE": "Agent cycle",
+        "END_OF_DAY": "End of day"
+      },
+      "run": {
+        "RUNNING": "Running",
+        "COMPLETED": "Completed",
+        "COMPLETED_WITH_EXCEPTIONS": "Completed with exceptions",
+        "FAILED": "Failed",
+        "INTERRUPTED": "Interrupted"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Processing failed",
+        "PENDING_AUTHORIZATION": "Pending authorization",
+        "PENDING_BANK_RESPONSE": "Pending bank response",
+        "COMPLETED_WITH_EXCEPTIONS": "Completed with exceptions",
+        "RECONCILIATION_REQUIRED": "Reconciliation required",
+        "COMPLETED": "Completed"
+      },
+      "environment": {
+        "DISABLED": "None",
+        "TEST": "Test",
+        "PRODUCTION": "Production"
+      },
+      "file": {
+        "GENERATED": "Generated",
+        "ENCRYPTED": "Encrypted",
+        "PUBLISHING": "Being delivered",
+        "PUBLISHED": "Delivered to the bank",
+        "OUTCOME_UNKNOWN": "Delivery not confirmed",
+        "FAILED": "Failed",
+        "ARCHIVED": "Archived"
+      },
+      "issue": {
+        "WAITING": "Waiting for a retry",
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "stage": {
+        "PREPARATION": "Batch preparation",
+        "OUTBOUND": "Sending to the bank",
+        "INBOUND": "Receiving from the bank",
+        "RESPONSES": "Bank responses",
+        "RECONCILIATION": "Reconciliation",
+        "DAY_SUMMARY": "End-of-day summary"
+      },
+      "result": {
+        "SUCCEEDED": "Completed",
+        "RETRY_SCHEDULED": "Will be retried",
+        "REVIEW_REQUIRED": "Needs review",
+        "FAILED": "Failed",
+        "NOT_RUN": "Not executed"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Pending approval",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Prohibit",
+        "EXCEPTION_APPROVAL": "Allow with executive approval"
+      },
+      "section": {
+        "schemaVersion": "Format version",
+        "treasuryEnabled": "Treasury operations on or off",
+        "businessTimezone": "Business time zone",
+        "currencies": "Currencies",
+        "hostToHost": "Host-to-host connection",
+        "dailyBatch": "Daily batch schedule",
+        "accounts": "Accounts",
+        "services": "Services",
+        "classificationRules": "Classification rules",
+        "dailyLimits": "Daily limits",
+        "authorization": "Authorization rules",
+        "stp": "STP connection",
+        "reconciliation": "Reconciliation"
+      }
+    },
+    "configuration": {
+      "title": "Limits and authorization rules",
+      "description": "Limits decide the risk color of a batch and the signatures it needs. Changing a limit also takes two people.",
+      "propose": "Propose a change",
+      "loading": "Loading the configuration",
+      "back": "Back to limits and rules",
+      "inForce": "Policy in force",
+      "version": "Version {{version}}",
+      "notStated": "Not stated",
+      "none": "No configuration has been approved yet, so no batch can be submitted. The first one has to be set up through the API, with its accounts and services.",
+      "disabled": "Treasury operations are turned off in this configuration.",
+      "fields": {
+        "version": "Version",
+        "status": "Status",
+        "maker": "Proposed by",
+        "checker": "Decided by",
+        "reason": "Reason",
+        "changes": "Changes",
+        "currencies": "Currencies",
+        "policyReference": "Policy reference",
+        "limitExceeded": "When a batch exceeds a maximum",
+        "maximumTransactionAmount": "Maximum per transaction",
+        "maximumBatchAmount": "Maximum per batch",
+        "warningBatchAmount": "Warning per batch",
+        "maximumBatchItems": "Maximum transactions per batch",
+        "ceilingTransactionAmount": "Absolute maximum per transaction",
+        "ceilingBatchAmount": "Absolute maximum per batch",
+        "ceilingBatchItems": "Absolute maximum of transactions per batch",
+        "warningAmount": "Warning amount",
+        "maximumAmount": "Maximum amount",
+        "maximumOperations": "Maximum transactions",
+        "ceilingAmount": "Absolute maximum amount",
+        "ceilingOperations": "Absolute maximum of transactions"
+      },
+      "tiers": {
+        "warning": "Warning",
+        "warningHint": "From this amount the checker has to leave a comment.",
+        "maximum": "Maximum",
+        "maximumHint": "Above it, a batch follows the rule for exceeded limits.",
+        "ceiling": "Absolute maximum",
+        "ceilingHint": "Nobody can approve a batch above it."
+      },
+      "rules": {
+        "title": "Authorization rules",
+        "referenceHint": "Your institution's name for this policy",
+        "effect": {
+          "PROHIBITED": "The maximum is final: a batch above it cannot be submitted, and absolute maximums are not used.",
+          "EXCEPTION_APPROVAL": "A batch above a maximum needs a checker and then an executive. An absolute maximum still cannot be exceeded."
+        }
+      },
+      "services": {
+        "title": "Limits per service",
+        "description": "Amounts are in the currency of the account each service pays from.",
+        "empty": "This configuration has no services."
+      },
+      "daily": {
+        "title": "Daily limits",
+        "description": "Everything submitted for one business date ({{timezone}}). Currencies are never added together.",
+        "allGroups": "All groups together",
+        "empty": "No daily limit is stated, so batches cannot be submitted.",
+        "number": "Daily limit {{number}}",
+        "add": "Add a daily limit",
+        "remove": "Remove",
+        "removeNumber": "Remove daily limit {{number}}"
+      },
+      "signatures": {
+        "title": "Signatures each color requires",
+        "GREEN": "The maker and one checker.",
+        "AMBER": "The maker and one checker, who reviews it more closely and leaves a comment.",
+        "RED_PROHIBITED": "Nobody can approve it: under this policy a batch above a maximum cannot be submitted.",
+        "RED_EXCEPTION_APPROVAL": "The maker, a checker and an executive, three different people. Above an absolute maximum, or once the request is outdated, nobody can approve it.",
+        "UNAVAILABLE": "A limit is missing. That does not mean unlimited: the batch cannot be submitted."
+      },
+      "pending": {
+        "title": "Version {{version}} is waiting for approval.",
+        "notInForce": "Its values are not in force.",
+        "review": "Review the proposal"
+      },
+      "history": {
+        "title": "Version history",
+        "inForce": "In force",
+        "changes": "Changed values: {{count}}",
+        "first": "First configuration",
+        "otherSections": "Also changes other settings",
+        "older": "Show older versions ({{count}})",
+        "empty": "There are no versions yet."
+      },
+      "changes": {
+        "setting": "Setting",
+        "previous": "Approved before",
+        "proposed": "Proposed",
+        "added": "New",
+        "removed": "Removed",
+        "none": "No limit or authorization rule changes.",
+        "comparedWith": "Compared with version {{version}}, the one approved before it.",
+        "otherTitle": "Other settings change too",
+        "other": "This version also changes the following settings. Their values are not shown here; check them with whoever proposed it before you sign."
+      },
+      "blocked": {
+        "none": "There is no approved configuration to start from.",
+        "pending": "A proposal is already waiting for approval. It has to be decided before another one can be made.",
+        "incomplete": "The server did not send the complete configuration. Proposing a change now could erase settings, so editing is blocked."
+      },
+      "editor": {
+        "title": "Propose other limits and rules",
+        "description": "Based on version {{version}}. Everything you do not change here stays as it is.",
+        "review": "Review the change",
+        "checkAgain": "Check again",
+        "startAgain": "Discard and load the current policy"
+      },
+      "review": {
+        "title": "Review the proposal",
+        "description": "It would replace version {{version}}.",
+        "notInForce": "The proposal takes effect only when another user approves it. Until then the current policy stays in force.",
+        "back": "Keep editing",
+        "submit": "Submit for approval"
+      },
+      "decision": {
+        "approveTitle": "Approve version {{version}}",
+        "rejectTitle": "Reject version {{version}}",
+        "approve": "Approve",
+        "reject": "Reject",
+        "approveEffect": "The new policy takes effect at once. Batches that have not been sent yet must then be built and signed again, even those that are already authorized.",
+        "rejectEffect": "The policy in force does not change.",
+        "own": "You proposed this version, so another user has to decide about it.",
+        "noPermission": "This version is waiting for a user who may approve configurations."
+      },
+      "notices": {
+        "proposed": "The proposal was submitted and is waiting for approval. The current policy stays in force.",
+        "APPROVED": "The version was approved and is now in force.",
+        "REJECTED": "The proposal was rejected. The policy in force has not changed.",
+        "invalid": "Correct the marked values first.",
+        "unchanged": "Nothing has changed, so there is nothing to propose.",
+        "checking": "The server did not answer. Checking whether it recorded the request…",
+        "notRecorded": "The proposal was not recorded. You can submit it again.",
+        "notDecided": "The decision was not recorded. You can decide again.",
+        "unverified": "The server did not answer, so it is not known whether the request was recorded. Check before trying again.",
+        "signInChanged": "Your sign-in changed. Open this page again before you continue."
+      },
+      "refused": {
+        "pending": "Another proposal is already waiting for approval. Yours was not recorded.",
+        "selfApproval": "Whoever proposed a version cannot decide about it.",
+        "notFound": "This version does not exist.",
+        "invalid": "The server refused these values. Nothing was recorded.",
+        "forbidden": "You do not have permission to do this.",
+        "outdated": "Someone else changed the configuration in the meantime. Nothing was recorded; review its current state.",
+        "other": "The server refused the request. Nothing was recorded."
+      },
+      "errors": {
+        "required": "Enter a value.",
+        "amount": "Enter an amount above zero with digits and a decimal point only, such as 1500000.50.",
+        "precision": "The currency does not have that many decimal places.",
+        "count": "Enter a whole number above zero.",
+        "aboveBatchMaximum": "It cannot exceed the maximum per batch.",
+        "aboveMaximum": "It cannot exceed the maximum amount.",
+        "aboveBatchCeiling": "It cannot exceed the absolute maximum per batch.",
+        "belowMaximum": "It cannot be below the maximum.",
+        "ceilingRequired": "State an absolute maximum, because this policy allows exceptions.",
+        "policyReference": "Use 1 to 60 letters, digits, dots, hyphens or underscores, without spaces.",
+        "duplicateDailyLimit": "Two daily limits apply to the same currency and group. Remove one of them.",
+        "missingDailyLimit": "Every currency that services pay in needs a daily limit for all groups together. Missing: {{currencies}}."
+      }
+    },
+    "exceptions": {
+      "empty": "No batch is waiting for an executive decision.",
+      "exceeded": "Limits this batch exceeds",
+      "excess": "Over the maximum",
+      "scope": "An exception covers only this batch, with exactly this content. It does not change any limit.",
+      "checkedByYou": "You signed this batch as checker, so another person has to decide about the exception.",
+      "notStated": "Not stated"
     }
   }
 }

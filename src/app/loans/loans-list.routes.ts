@@ -40,6 +40,17 @@ export const LOANS_LIST_ROUTES: Routes = [
       data: { title: 'Loans', breadcrumb: 'Loans', routeParamBreadcrumb: false }
     },
     {
+      // Declared before the loan detail routes, which would otherwise read the path as a loan ID.
+      path: 'payoff-calculator',
+      loadComponent: () =>
+        import('./payoff-calculator/payoff-calculator.component').then((m) => m.PayoffCalculatorComponent),
+      data: {
+        title: 'labels.payoffCalculator.title',
+        breadcrumb: 'labels.payoffCalculator.title',
+        routeParamBreadcrumb: false
+      }
+    },
+    {
       path: '',
       loadChildren: () => import('./loans.module').then((m) => m.LoansModule)
     }

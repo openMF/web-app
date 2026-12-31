@@ -1,0 +1,175 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="page">
+  <div class="toolbar">
+    <a mat-button routerLink="/organization/treasury" queryParamsHandling="preserve">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      {{ 'treasury.batch.back' | translate }}
+    </a>
+    <button mat-button type="button" [disabled]="batch.loading()" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      {{ 'labels.buttons.Refresh' | translate }}
+    </button>
+  </div>
+  <div class="progress">
+    @if (batch.loading() || request.loading()) {
+      <mat-progress-bar
+        mode="indeterminate"
+        [attr.aria-label]="'treasury.batch.loading' | translate"
+      ></mat-progress-bar>
+    }
+  </div>
+  @if (batch.failure(); as failure) {
+    <div class="message error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ failure | translate }}</span>
+      <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+    </div>
+  }
+
+  @if (batch.value(); as data) {
+    <mat-card class="panel">
+      <header>
+        <div>
+          <h2>{{ data.batch.reference }}</h2>
+          <p>{{ (data.batch.daily ? 'treasury.batch.daily' : 'treasury.batch.manual') | translate }}</p>
+        </div>
+        <strong class="amount">{{ data.batch.totalAmount | treasuryMoney: data.batch.currencyCode }}</strong>
+      </header>
+      <dl class="facts">
+        <div>
+          <dt>{{ 'treasury.fields.authorizationStatus' | translate }}</dt>
+          <dd>
+            <mifosx-treasury-status
+              group="authorization"
+              [code]="data.batch.authorizationStatus"
+            ></mifosx-treasury-status>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.processingStatus' | translate }}</dt>
+          <dd>
+            <mifosx-treasury-status group="processing" [code]="data.batch.processingStatus"></mifosx-treasury-status>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.businessDate' | translate }}</dt>
+          <dd>{{ data.batch.businessDate | dateFormat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.office' | translate }}</dt>
+          <dd>
+            @if (request.value(); as found) {
+              {{ found.officeName }}
+            } @else if (request.failure()) {
+              {{ 'treasury.dashboard.unavailable' | translate }}
+            } @else if (request.value() === null) {
+              {{ 'treasury.batch.officeUnknown' | translate }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.service' | translate }}</dt>
+          <dd>{{ data.batch.serviceCode }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.channel' | translate }}</dt>
+          <dd>{{ data.batch.channel | treasuryLabel: 'channel' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.classification' | translate }}</dt>
+          <dd>{{ data.batch.classification | treasuryLabel: 'classification' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.transactions' | translate }}</dt>
+          <dd>{{ data.batch.transactionCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.configurationVersion' | translate }}</dt>
+          <dd>{{ data.batch.configurationVersion }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.batch.file' | translate }}</dt>
+          <dd>
+            @if (data.batch.fileStatus; as status) {
+              {{ status | treasuryLabel: 'file' }}
+              @if (data.batch.fileErrorCode) {
+                · {{ data.batch.fileErrorCode }}
+              }
+            } @else {
+              {{ 'treasury.batch.noFile' | translate }}
+            }
+          </dd>
+        </div>
+        @if (data.batch.issueStatus; as status) {
+          <div>
+            <dt>{{ 'treasury.batch.issue' | translate }}</dt>
+            <dd>
+              <mifosx-treasury-status group="issue" [code]="status"></mifosx-treasury-status>
+              {{ data.batch.issueErrorCode }}
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (request.failure(); as failure) {
+        <div class="message error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ 'treasury.detail.title' | translate }}: {{ failure | translate }}</span>
+          <button mat-button type="button" [disabled]="request.loading()" (click)="loadRequest()">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      }
+      @if (request.value(); as found) {
+        <a mat-stroked-button class="link" [routerLink]="['/organization/treasury/authorizations', found.id]">
+          {{ 'treasury.batch.openRequest' | translate }}
+        </a>
+      } @else if (request.value() === null && !request.failure()) {
+        <p class="note">{{ 'treasury.batch.noRequest' | translate }}</p>
+      }
+    </mat-card>
+
+    <div class="columns">
+      <mat-card class="panel">
+        <h2>{{ 'treasury.batch.results' | translate }}</h2>
+        <ul class="rows">
+          @for (line of data.lines; track $index) {
+            <li>
+              <mifosx-treasury-status group="processing" [code]="line.processingStatus"></mifosx-treasury-status>
+              @if (line.resultCode) {
+                <span>{{ line.resultCode }}</span>
+              }
+              <span class="secondary">{{
+                'treasury.fields.transactionCount' | translate: { count: line.transactions }
+              }}</span>
+              <strong>{{ line.amount | treasuryMoney: data.batch.currencyCode }}</strong>
+            </li>
+          }
+        </ul>
+      </mat-card>
+      <mat-card class="panel">
+        <h2>{{ 'treasury.batch.outcomes' | translate }}</h2>
+        <ul class="rows">
+          @for (outcome of data.outcomes; track outcome.id) {
+            <li>
+              <mifosx-treasury-status group="result" [code]="outcome.result"></mifosx-treasury-status>
+              <span>{{ outcome.stage | treasuryLabel: 'stage' }}</span>
+              @if (outcome.errorCode) {
+                <span>{{ outcome.errorCode }}</span>
+              }
+              <span class="secondary">{{ outcome.recordedAt | datetimeFormat }}</span>
+            </li>
+          } @empty {
+            <li class="secondary">{{ 'treasury.batch.noOutcomes' | translate }}</li>
+          }
+        </ul>
+      </mat-card>
+    </div>
+  }
+</div>

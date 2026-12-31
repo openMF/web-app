@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "상태",
+    "type": "지점 유형",
+    "ACTIVE": "활성",
+    "DISABLED": "비활성",
+    "FIXED": "고정형",
+    "MOBILE": "이동형",
+    "all": "전체",
+    "enable": "지점 활성화",
+    "disable": "지점 비활성화",
+    "reason": "사유",
+    "note": "메모",
+    "effective": "적용일",
+    "reopen": "영업 재개 예정일",
+    "dates": "영업 재개일은 적용일 이후여야 합니다.",
+    "disabled": "비활성 지점",
+    "history": "상태 변경 내역",
+    "route": "경로 및 정차 지점",
+    "stopName": "정차 지점명",
+    "address": "주소",
+    "latitude": "위도",
+    "longitude": "경도",
+    "weekday": "요일",
+    "arrivalTime": "도착 시간",
+    "departureTime": "출발 시간",
+    "location": "주소 또는 위도와 경도를 모두 입력하세요.",
+    "time": "출발 시간은 도착 시간 이후여야 합니다.",
+    "add": "정차 지점 추가",
+    "overlap": "다른 활성 정차 지점과 시간이 겹칩니다.",
+    "confirmDelete": "삭제 확인",
+    "unavailable": "지점 관리에는 Savings 플러그인이 필요합니다.",
+    "error": "지점 요청을 처리하지 못했습니다.",
+    "created": "지점이 생성되었습니다. 유형 저장을 다시 시도하세요.",
+    "MONDAY": "월요일",
+    "TUESDAY": "화요일",
+    "WEDNESDAY": "수요일",
+    "THURSDAY": "목요일",
+    "FRIDAY": "금요일",
+    "SATURDAY": "토요일",
+    "SUNDAY": "일요일",
+    "Seasonal closure": "계절 휴업",
+    "Maintenance": "유지 보수",
+    "Relocation": "이전",
+    "Other": "기타",
+    "confirmFixed": "고정형 지점으로 변경하면 모든 정차 지점이 비활성화됨을 확인합니다.",
+    "saved": "세부 정보가 저장되었습니다. 유형 저장을 다시 시도하세요.",
+    "nameLimit": "정차 지점명을 1~255자로 입력하세요.",
+    "latitudeLimit": "위도는 −90~90 사이의 값으로 소수점 이하 13자리까지 입력하세요.",
+    "longitudeLimit": "경도는 −180~180 사이의 값으로 소수점 이하 13자리까지 입력하세요.",
+    "mobileOnly": "이동형 지점에서만 경로와 정차 지점을 관리할 수 있습니다."
+  },
   "tellerAml": {
     "title": "실시간 자금세탁방지 심사",
     "idle": "거래 정보를 입력하세요.",
@@ -150,14 +201,14 @@
   },
   "cashInventory": {
     "title": "현금 재고 모니터링",
-    "description": "보관 담당자, 거래 유형 및 통화별 현금과 수표 재고를 검토합니다.",
+    "description": "사용자, 거래 유형 및 통화별 현금과 수표 재고를 검토합니다.",
     "all": "전체",
     "apply": "필터 적용",
     "retry": "다시 시도",
     "lastUpdated": "마지막 업데이트",
     "lastCutOff": "마지막 마감",
     "filters": {
-      "custodian": "사용자 / 보관 담당자",
+      "custodian": "사용자",
       "transactionType": "거래 유형",
       "currency": "통화",
       "showLastCutOff": "마지막 마감 표시"
@@ -167,7 +218,7 @@
       "CHECK": "수표"
     },
     "columns": {
-      "user": "사용자 / 보관 담당자",
+      "user": "사용자",
       "name": "이름",
       "type": "유형",
       "currency": "통화",
@@ -188,7 +239,7 @@
       "context": "현금 재고 필터를 불러올 수 없습니다.",
       "inventory": "현금 재고를 불러올 수 없습니다.",
       "forbidden": "현금 재고를 볼 권한이 없습니다.",
-      "custodianUnavailable": "선택한 보관 담당자가 없거나 접근 범위를 벗어났습니다. 다른 보관 담당자 또는 전체를 선택하십시오.",
+      "custodianUnavailable": "선택한 사용자가 없거나 접근 범위를 벗어났습니다. 다른 사용자 또는 전체를 선택하십시오.",
       "currencyUnsupported": "선택한 통화가 활성화되어 있지 않습니다. 다른 통화 또는 전체를 선택하십시오.",
       "transactionTypeInvalid": "선택한 거래 유형은 지원되지 않습니다. 현금, 수표 또는 전체를 선택하십시오.",
       "invalidFilters": "선택한 필터가 거부되었습니다. 필터를 확인한 후 다시 적용하십시오."
@@ -376,10 +427,14 @@
       "confirmPost": "확인 및 전기",
       "newOperation": "새 작업",
       "preview": "거래 미리보기",
+      "resolvePreviousClosing": "이전 마감 처리",
       "printReceipt": "영수증 인쇄",
       "reprintReceipt": "영수증 재인쇄",
       "retrySameTransaction": "동일 거래 다시 시도",
-      "configureDenominations": "권종 구성"
+      "configureDenominations": "권종 구성",
+      "standardFund": "표준 자금 사용 · {{amount}}",
+      "clear": "지우기",
+      "review": "검토 및 확인"
     },
     "denominationTypes": {
       "BANKNOTE": "지폐",
@@ -408,12 +463,21 @@
       "configuration": "통화 또는 권종 설정이 올바르지 않습니다. 권한 있는 관리자에게 목록과 통화 소수 자릿수 확인을 요청하세요.",
       "alreadyOpened": "이 대상, 영업일 및 통화의 개설이 이미 완료되었습니다. 추가 자금은 적격 현금 이체를 이용하세요.",
       "drawerClosed": "이 서랍은 정산되었습니다. 현금을 배정할 수 없습니다.",
+      "previousClosingRequired": "금전함을 다시 열기 전에 영업일 {{date}}의 마감을 완료하세요.",
       "insufficientSource": "배정액이 출처의 가용 현금 잔액을 초과합니다. 미리보기를 사용할 수 없습니다. 공식 잔액과 금액을 확인하세요.",
       "sourceCashier": "자금이 있는 적격 수석 출납원을 출처로 선택하세요.",
       "cashier": "이 지점과 영업일에 적격 출납원 배정이 없습니다.",
       "businessDate": "영업일이 변경되었습니다. 현재 배정 정보를 가져오려면 페이지를 새로고침하세요.",
       "accounting": "필수 회계 매핑이 없습니다. 권한 있는 관리자에게 금고, 출납원 현금 및 기초 잔액 상대 계정 매핑 확인을 요청하세요.",
-      "accountingMapping": "{{mapping}} 재무 활동에 매핑된 총계정원장 계정이 없어 이 거래를 전기할 수 없습니다. 아무것도 전기되지 않았습니다."
+      "accountingMapping": "{{mapping}} 재무 활동에 매핑된 총계정원장 계정이 없어 이 거래를 전기할 수 없습니다. 아무것도 전기되지 않았습니다.",
+      "signatureRequired": "이 배정에는 두 번째 사람의 서명이 필요합니다.",
+      "signatureInvalid": "서명이 이 배정에 유효하지 않거나 만료되었습니다. 다시 요청하세요.",
+      "signatureSelf": "다른 사람이 서명해야 합니다.",
+      "signatureScope": "지점이 서명자의 계층 밖에 있습니다.",
+      "signatureReceiver": "수령 출납원만 이 공급에 서명할 수 있습니다.",
+      "signatureSigner": "현금 배정에 서명할 수 있는 활성 사용자를 선택하세요.",
+      "signatureInitiator": "배정을 준비하는 사용자가 활성 상태가 아닙니다.",
+      "signatureClosed": "요청이 더 이상 열려 있지 않습니다: 처리, 철회 또는 만료되었습니다."
     },
     "labels": {
       "businessDate": "영업일",
@@ -437,7 +501,11 @@
       "type": "유형",
       "vaultBalance": "금고 잔액",
       "vouchersInflow": "바우처 유입",
-      "vouchersOutflow": "바우처 유출"
+      "vouchersOutflow": "바우처 유출",
+      "vault": "금고",
+      "fundingSource": "자금 출처",
+      "openingBalances": "개시 잔액 (회계 매핑)",
+      "availableToTransfer": "이체 가능 금액"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "수석 출납원 현금 공급",
@@ -455,7 +523,12 @@
       "sourceAfter": "출처 사후 잔액",
       "sourceBefore": "출처 사전 잔액",
       "status": "상태",
-      "title": "현금 배정 영수증"
+      "title": "현금 배정 영수증",
+      "roles": {
+        "CUSTODIAN": "보관 책임자",
+        "DELIVERER": "전달",
+        "RECEIVER": "수령"
+      }
     },
     "status": {
       "loading": "현금 배정 구성을 불러오는 중...",
@@ -478,6 +551,126 @@
       "storage": "현금 배정 복구 정보에 접근할 수 없습니다. 세션 저장소를 확인하고 다시 시도하세요.",
       "scope": "이 배정은 다른 서버, 테넌트, 사용자 또는 지점에 속합니다. 복구하려면 원래 로그인 범위로 돌아가세요.",
       "changed": "복구 정보 또는 로그인 범위가 변경되었습니다. 현재 요청을 복구하려면 새로고침하세요."
+    },
+    "progress": {
+      "label": "진행 단계",
+      "step1": "작업",
+      "step2": "계수",
+      "step3": "확인"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "금고 개설",
+        "description": "당일 개시 자금. 날짜와 통화별로 한 번."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "수석 출납원 공급",
+        "description": "금고 → 수석 출납원."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "운영 출납원 공급",
+        "description": "수석 출납원 → 운영 출납원."
+      },
+      "VAULT_RESTOCK": {
+        "title": "금고 보충",
+        "description": "은행에서 받은 현금."
+      },
+      "doneToday": "오늘 {{currency}}로 이미 등록됨",
+      "suppliedToday": "오늘 완료 · {{amount}} {{currency}}",
+      "requiresOpenVault": "금고가 열려 있어야 함",
+      "requiresHeadCashier": "공급된 수석 출납원이 필요함",
+      "noVaultPermission": "금고 권한이 필요함",
+      "previewOnly": "미리보기 전용"
+    },
+    "vault": {
+      "open": "열림",
+      "closed": "닫힘"
+    },
+    "count": {
+      "openingTitle": "개시 현금 계수",
+      "openingHint": "금고에 들어가는 액면별 수량을 기록하세요.",
+      "supplyHint": "출처에서 나가는 수량을 세세요. 액면별 소계가 표시됩니다.",
+      "billsHeading": "지폐",
+      "coinsHeading": "동전",
+      "bills": "지폐",
+      "coins": "동전",
+      "pieces": "수량",
+      "openingAmount": "개시 금액",
+      "transferAmount": "이체 금액",
+      "decrease": "{{value}} 한 장 빼기",
+      "increase": "{{value}} 한 장 더하기",
+      "quantityOf": "{{value}} 수량"
+    },
+    "summary": {
+      "title": "요약",
+      "vaultBalance": "금고 잔액",
+      "sourceBalance": "출처 잔액",
+      "afterOpening": "개설 후",
+      "afterTransfer": "이체 후",
+      "vaultLimit": "금고 한도 {{amount}}",
+      "sourceUsage": "출처 잔액 사용률",
+      "custodians": "보관 책임자",
+      "signatures": "서명",
+      "you": "나 · {{role}}",
+      "roleCustodian": "보관 책임자",
+      "roleDeliverer": "인계",
+      "secondCustodian": "두 번째 보관 책임자",
+      "receiver": "수령 출납원",
+      "requiredOpening": "금고를 열려면 필수",
+      "requiredSupply": "현금을 인계하려면 필수",
+      "optional": "선택"
+    },
+    "checks": {
+      "noOpeningToday": "오늘 {{currency}} 개설 기록 없음",
+      "openedToday": "오늘 {{currency}} 개설이 이미 기록됨",
+      "withinSource": "금액이 출처 잔액을 넘지 않음",
+      "overSource": "금액이 출처 잔액을 초과함",
+      "denominations": "{{currency}} 액면 설정됨",
+      "noDenominations": "{{currency}} 액면이 설정되지 않음",
+      "withinLimit": "금고 한도 이내",
+      "overLimit": "금고 한도 초과",
+      "custodianMissing": "두 번째 보관 책임자 없음",
+      "receiverMissing": "수령인 확인 없음",
+      "custodianSigned": "두 번째 보관 책임자가 서명함",
+      "receiverSigned": "수령 출납원이 서명함",
+      "signaturePending": "두 번째 서명 대기 중"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "개설은 날짜와 통화별로 한 번만 합니다. 나중에 금고에 추가하는 현금은 <strong>{{restock}}</strong>을 거치며, 입금을 미리 볼 수는 있지만 아직 기록할 수는 없습니다.",
+      "HEAD_CASHIER_ALLOCATION": "공급은 열린 금고의 현금을 출납 서랍으로 옮깁니다. 그날 첫 공급이 서랍을 열고, 이후 공급은 현금을 추가합니다.",
+      "OPERATIONAL_TELLER_ALLOCATION": "운영 서랍은 금고가 아니라 수석 출납원에게서 공급받습니다. 수석 출납원의 현금이 부족하면 먼저 <strong>{{head}}</strong>을 사용하세요."
+    },
+    "footer": {
+      "opening": "금고 개설 금액",
+      "transfer": "이체"
+    },
+    "signature": {
+      "chooseCustodian": "두 번째 보관 책임자 선택",
+      "ask": "서명 요청",
+      "askAgain": "다시 요청",
+      "withdraw": "요청 철회",
+      "withdrawFailed": "철회한 요청을 취소하지 못해 두 번째 사람이 아직 서명할 수 있습니다.",
+      "retryWithdraw": "다시 철회",
+      "ownSession": "본인 세션에서 서명합니다.",
+      "waiting": "{{name}}님의 서명을 기다리는 중",
+      "approved": "서명됨",
+      "rejected": "{{name}}님이 서명을 거절했습니다",
+      "expired": "요청이 만료되었습니다",
+      "cancelled": "요청이 철회되었습니다",
+      "changed": "요청 후 배정이 변경되었습니다. 서명을 다시 요청하세요.",
+      "noCustodians": "이 지점에서 서명할 수 있는 다른 보관 책임자가 없습니다.",
+      "error": "서명 요청을 보낼 수 없습니다.",
+      "reviewLocked": "두 번째 사람이 서명하면 검토할 수 있습니다."
+    },
+    "inbox": {
+      "title": "내 서명을 기다리는 요청",
+      "asks": "{{name}}님이 서명을 요청했습니다",
+      "approve": "서명",
+      "reject": "거절",
+      "expires": "{{time}}에 만료",
+      "pieces": "{{count}}개",
+      "to": "받는 사람: {{name}}",
+      "error": "요청을 처리할 수 없습니다."
     }
   },
   "denominationCatalog": {
@@ -742,7 +935,8 @@
       "evidenceReference": "증빙 참조",
       "evidenceSource": "증빙 출처",
       "lastUpdatedOn": "마지막 업데이트",
-      "occurredOn": "증빙 일자"
+      "occurredOn": "증빙 일자",
+      "notRecorded": "기록 없음"
     },
     "actions": {
       "account": "계좌 세부 정보",
@@ -825,7 +1019,9 @@
         "stalled": "{{days}}일 초과 정체",
         "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다.",
         "scoreDistribution": "점수 분포",
-        "slaCompliance": "SLA 준수율"
+        "slaCompliance": "SLA 준수율",
+        "attentionNote": "신청 {{measured}}건 중 {{within}}건에 최근 {{days}}일 이내 조치가 있었음",
+        "attentionRule": "10일 처리 규칙"
       },
       "loading": "여신 심사 대시보드를 불러오는 중...",
       "scoringBreakdown": {
@@ -862,7 +1058,8 @@
       "blocking": "단계를 완료하려면 먼저 이 항목을 충족해야 합니다.",
       "noModel": "서버가 이 단계의 요건을 제공하지 않습니다.",
       "none": "이 단계에 보고된 미충족 필수 요건이 없습니다.",
-      "title": "미충족 요건"
+      "title": "미충족 요건",
+      "since": "{{date}}부터"
     },
     "scoring": {
       "components": {
@@ -910,7 +1107,27 @@
       "filtersPending": "필수 검증 대기 중",
       "statementMonths": "{{received}}개월 제출 · {{required}}개월 필요",
       "paused": "신청 보류",
-      "capacityPause": "금융 약정이 소득의 30% 이상입니다."
+      "capacityPause": "금융 약정이 소득의 30% 이상입니다.",
+      "blocks": "평가된 항목",
+      "columns": {
+        "component": "항목",
+        "evidence": "규칙 및 증빙",
+        "points": "점수",
+        "status": "상태"
+      },
+      "filters": "충족된 필수 검증 항목",
+      "offerRecorded": "{{date}}에 고객에게 저축 또는 투자 제안이 기록되었습니다. 계좌는 개설되지 않습니다.",
+      "provisional": "임시 점수",
+      "recordedValue": "기록된 값: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "12개월 내 최악의 연체: 1 = 40 · 2 = 30 · 3 = 10 · 3 초과 = 0",
+        "IDENTITY": "영상 인식, MRZ, RENAPO로 검증된 INE",
+        "INFORMATIVE": "참고용: 점수를 추가하지 않으며 단계를 중단하지 않음",
+        "LEGAL_DOCUMENTATION": "정관, 위임장, RPC. 법인만 해당",
+        "PAYMENT_CAPACITY": "상환액 ÷ (소득의 30% − 기존 약정): 50% 미만 = 40 · 50–69% = 30 · 70–89% = 15 · 89% 초과 = 0",
+        "SAT": "긍정 의견 = 5 · 부정 = 0",
+        "SYNTAGE": "10 = 15 · 8 이상 10 미만 = 10 · 7 이상 8 미만 = 5 · 7 미만 = 0"
+      }
     },
     "staff": {
       "none": "배정된 대출 담당자가 없습니다.",
@@ -930,11 +1147,24 @@
       "amlDecision": "AML/CFT 결정",
       "onboardingApproval": "등록 승인",
       "committeeDecision": "위원회 결정",
-      "auditTitle": "대출 심사 감사 기록"
+      "auditTitle": "대출 심사 감사 기록",
+      "emptyFilter": "이 필터와 일치하는 이벤트가 없습니다.",
+      "filters": {
+        "all": "모든 이벤트",
+        "human": "사람의 결정",
+        "label": "타임라인 필터",
+        "stage": "{{number}}단계"
+      },
+      "historyTitle": "Twenty CRM 및 Mifos X 타임라인",
+      "more": "이전 이벤트 보기",
+      "recordedEvent": "기록된 이벤트"
     },
     "tracker": {
       "label": "심사 워크플로",
-      "viewing": "선택한 단계"
+      "viewing": "선택한 단계",
+      "days": "{{days}}일",
+      "position": "{{total}}단계 중 {{number}}단계 · {{stage}}",
+      "scoringDepartment": "시스템 및 오리지네이션"
     },
     "unavailable": "사용할 수 없음",
     "unknownStage": "알 수 없는 단계",
@@ -1009,6 +1239,158 @@
         "DISBURSEMENT": "Mifos X의 대출 실행.",
         "RECOVERY": "Mifos X의 상환 및 대출 종료."
       }
+    },
+    "alerts": {
+      "evaluation": "평가 대기 중",
+      "label": "확인이 필요한 사항",
+      "regulatory": "규제 정보 누락",
+      "regulatoryNote": "누락된 항목은 이 신청의 규제 규칙에서 확인하세요.",
+      "secured": "이미 획득한 점수로 대기 중인 항목의 점수와 관계없이 결과는 {{outcome}}입니다.",
+      "staleNote": "Twenty CRM 데이터가 1분 이상 지나 변경되었을 수 있습니다."
+    },
+    "application": {
+      "idHash": "idHash(마스킹됨)",
+      "previousLoan": "이전 대출",
+      "submittedOn": "신청일",
+      "type": "신청 유형",
+      "types": {
+        "NEW": "신규",
+        "RENEWAL": "갱신",
+        "RESTRUCTURING": "재구조화"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "승인자",
+      "blockWaits": "이 항목은 갱신된 조회로 평가됩니다.",
+      "consultedOn": "최근 조회",
+      "departmentAction": "오리지네이션이 새 조회를 승인해야 합니다.",
+      "missingAuthorization": "승인 누락",
+      "missingConsultation": "조회 누락",
+      "officerAction": "{{officer}} 님이 새 조회를 승인해야 합니다.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "신청일이 보고되지 않아 조회를 확인할 수 없습니다.",
+        "APPLICATION_TYPE_UNKNOWN": "신청 유형이 보고되지 않아 이 규칙의 적용 여부를 알 수 없습니다.",
+        "AUTHORIZATION_NOT_RECORDED": "조회에 대한 승인 기록이 없습니다.",
+        "CONSULTED_BEFORE_APPLICATION": "최근 조회가 이 신청보다 이전입니다.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "최근 조회는 다른 신청에 속합니다.",
+        "NO_CONSULTATION": "이 신청에 기록된 조회가 없습니다."
+      },
+      "rule": "갱신과 재구조화에는 신청 이후에 실시되고 승인된 신용평가기관 조회가 필요합니다. 없으면 신청이 제안 단계로 진행되지 않습니다.",
+      "title": "갱신된 신용 조회"
+    },
+    "fileIndex": {
+      "accessLog": "열람 기록",
+      "audited": "파일 색인을 조회할 수 있는 경우 사용자, 역할, 시간이 기록됩니다.",
+      "complete": "현재까지 완료",
+      "counts": "필수 문서 {{required}}건 중 {{indexed}}건 색인됨",
+      "custodian": "보관 담당",
+      "description": "이 신청의 문서별 시스템, 외부 ID, 보관 담당입니다. 문서나 개인정보는 포함하지 않습니다.",
+      "document": "문서",
+      "documents": {
+        "BUREAU_CONSULTATION": "신용평가기관 조회",
+        "IDENTIFICATION": "공식 신분증",
+        "NATIVE_LOAN": "Mifos X 대출 계좌",
+        "PAYMENT_CAPACITY_ANALYSIS": "상환 능력 분석",
+        "PREVIOUS_LOAN": "갱신 또는 재구조화할 대출",
+        "PROOF_OF_ADDRESS": "주소 증명",
+        "SAT_OPINION": "SAT 준수 의견",
+        "SIGNED_CONTRACT": "서명된 계약서",
+        "TAX_CERTIFICATE": "세무 상태 증명서",
+        "VERIFICATION_VISIT": "확인 방문 또는 비대면 증빙"
+      },
+      "error": "파일 색인을 열 수 없습니다. 다시 시도하세요.",
+      "externalId": "외부 ID",
+      "forbidden": "파일 색인을 열 권한이 없습니다.",
+      "hide": "파일 색인 닫기",
+      "loading": "파일 색인을 여는 중...",
+      "missing": "현재까지 누락: {{count}}",
+      "open": "파일 색인 열기",
+      "repository": "저장소",
+      "statuses": {
+        "INDEXED": "색인됨",
+        "MISSING": "누락",
+        "NOT_YET_REQUIRED": "아직 필요하지 않음"
+      },
+      "system": "시스템",
+      "title": "파일 색인",
+      "unavailable": "이 서버에서는 파일 색인을 사용할 수 없습니다.",
+      "unknown": "원본 시스템이 이 신청의 파일을 보고하지 않아 확인할 수 없습니다.",
+      "unknownDocument": "기타 문서"
+    },
+    "projection": {
+      "guaranteed": "확보됨: {{outcome}}",
+      "notFinal": "최종 점수가 아닌 예상치입니다.",
+      "paused": "신청이 중지되어 결과를 예상하지 않습니다.",
+      "pending": "남은 항목",
+      "points": "{{points}}점",
+      "provisional": "가정치: 필수 검증 항목이 아직 대기 중이므로 공식 점수가 아닙니다.",
+      "scale": "가능한 점수: {{total}}점 중 {{min}}~{{max}}점",
+      "scenarios": "대기 중인 항목의 시나리오",
+      "title": "예상 결과",
+      "unavailable": "서버가 이 신청의 예상 결과를 보고하지 않습니다."
+    },
+    "regulatory": {
+      "blocksProposal": "제안 차단",
+      "blocksWon": "성사 차단",
+      "c0441": {
+        "eventDate": "신용 이벤트 날짜",
+        "rule": "{{date}}부터 법인에 실행, 갱신 또는 재구조화된 상업 대출입니다. 점수를 추가하지 않으며, 데이터가 완전하지 않으면 신청이 성사 상태에 도달하지 못합니다.",
+        "title": "C-0441 데이터"
+      },
+      "incomplete": "불완전",
+      "microcredit": {
+        "rule": "소액 대출 파일에는 상환 능력 분석, 신용평가기관 조회, 확인 방문 또는 규정 4 Bis의 비대면 증빙이 필요합니다.",
+        "title": "소액 대출 파일"
+      },
+      "notYetApplicable": "아직 적용되지 않음",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "대출이 초과 납부되어 고객에게 반환할 잔액이 있습니다.",
+        "BEFORE_EFFECTIVE_DATE": "신용 이벤트가 규칙 시행일보다 이전입니다.",
+        "CREDIT_CLASS": "상업 대출이 아닙니다.",
+        "CREDIT_CLASS_UNKNOWN": "대출 분류가 보고되지 않았습니다.",
+        "CUSTOMER_PROFILE": "고객이 법인이 아닙니다.",
+        "CUSTOMER_PROFILE_UNKNOWN": "고객 프로필이 보고되지 않았습니다.",
+        "DATA_INCOMPLETE": "고객의 C-0441 데이터가 완전하지 않습니다.",
+        "DATA_STATUS_UNKNOWN": "C-0441 데이터의 완전 여부가 보고되지 않았습니다.",
+        "EVENT_DATE_UNKNOWN": "신용 이벤트 날짜가 보고되지 않았습니다.",
+        "LEGAL_HOLD_UNKNOWN": "최소 기간은 지났지만 법적 보존 조치가 있는지 보고되지 않았습니다.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "소액 대출 여부가 보고되지 않았습니다.",
+        "NO_CREDIT_GRANTED": "대출이 실행되지 않았습니다.",
+        "NO_LOAN": "대출이 아직 Mifos X에 없습니다.",
+        "OBLIGATIONS_OUTSTANDING": "대출에 아직 정산할 의무가 남아 있습니다.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "원본이 보고한 날짜가 법정 최소 기간보다 이르므로 최소 기간을 적용합니다.",
+        "TERMINATION_DATE_UNKNOWN": "Mifos X에 의무 종료일이 기록되어 있지 않습니다.",
+        "WRITTEN_OFF": "대출이 상각되었지만 의무가 종료된 것은 아닙니다."
+      },
+      "retention": {
+        "active": "보존 중",
+        "extension": "연장 사유",
+        "extensions": {
+          "AUDIT": "감사",
+          "LITIGATION": "소송",
+          "PROCEEDING": "절차"
+        },
+        "legalHold": "법적 보존 조치 여부",
+        "notStarted": "시작되지 않음",
+        "periodEnded": "최소 기간 종료",
+        "retainUntil": "보존 기한",
+        "rule": "파일은 대출 의무가 종료된 후 {{years}}년 동안 보존됩니다.",
+        "terminatedOn": "의무 종료일",
+        "title": "파일 보존"
+      },
+      "title": "이 신청의 규제 규칙"
+    },
+    "stageRules": {
+      "attention": "어떤 신청도 10일 넘게 방치되어서는 안 됩니다.",
+      "commitments": "기존 약정이 소득의 30%에 이르면 신청이 중지되고 고객에게 저축 또는 투자 상품을 제안합니다.",
+      "complete": "모든 필수 검증 항목이 충족되고 4개 항목에 점수가 있으면 단계가 완료됩니다.",
+      "title": "3단계 규칙"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "신용 조회 완료",
+      "SCORE_EVALUATION": "점수 평가",
+      "PROPOSAL": "제안",
+      "CONFIRMATION": "확인"
     }
   },
   "acquisition": {
@@ -1025,7 +1407,8 @@
     "errors": {
       "forbidden": "이 고객 획득 상태를 볼 권한이 없습니다.",
       "notFound": "이 계좌의 고객 획득 상태를 찾을 수 없습니다.",
-      "generic": "고객 획득 상태를 불러올 수 없습니다. 다시 시도해 주세요."
+      "generic": "고객 획득 상태를 불러올 수 없습니다. 다시 시도해 주세요.",
+      "mismatch": "이 계좌는 선택한 고객의 계좌가 아닙니다."
     },
     "stages": {
       "ONBOARDING": "상업 등록 / 온보딩",
@@ -1097,6 +1480,218 @@
       "CLOSED": "해지됨",
       "PRE_MATURE_CLOSURE": "중도 해지",
       "MATURED": "만기"
+    },
+    "accessLog": {
+      "description": "이번 조회를 포함하여 Mifos X에서 이루어진 최근 조회입니다. 다른 시스템에서의 조회는 표시되지 않습니다.",
+      "title": "파일 조회 기록"
+    },
+    "actionRequired": "조치 필요",
+    "aging": {
+      "orange": "6~10일",
+      "red": "10일 초과",
+      "rule": "어떤 잠재 고객도 10일 넘게 방치되어서는 안 됩니다.",
+      "title": "조치 없는 일수",
+      "yellow": "1~5일"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "이 계좌에 여러 Twenty CRM 기회가 연결되어 있습니다. 연결이 수정될 때까지 아무것도 표시되지 않습니다.",
+        "title": "연결된 기회가 둘 이상임"
+      },
+      "blocked": {
+        "message": "계좌가 Mifos X에서 거절, 철회 또는 해지되었습니다."
+      },
+      "lost": {
+        "message": "Twenty CRM에서 기회가 실패로 표시되어 나머지 단계가 취소되었습니다.",
+        "title": "기회 실패"
+      },
+      "notLinked": {
+        "message": "이 계좌에 연결된 Twenty CRM 기회가 없으므로 Mifos X 정보만 표시됩니다.",
+        "title": "연결된 기회 없음"
+      },
+      "operating": {
+        "message": "{{activated}}에 활성화되었습니다. 첫 입금: {{deposit}}.",
+        "title": "계좌 활성 및 운영 중"
+      },
+      "overdue": {
+        "message": "{{stage}} 단계에서 {{days}}일 동안 조치가 없습니다. 한도는 10일입니다.",
+        "title": "기한 초과"
+      },
+      "pendingActivation": {
+        "message": "기회는 성사되었지만 계좌가 Mifos X에서 활성화되지 않았습니다.",
+        "title": "활성화 대기 중"
+      },
+      "stale": {
+        "message": "마지막 동기화가 1분보다 오래되어 CRM 단계가 표시되지 않습니다. 계좌 정보는 Mifos X에서 제공됩니다.",
+        "title": "Twenty CRM 정보가 최신이 아님"
+      },
+      "unavailable": {
+        "message": "지금은 CRM 단계를 확인할 수 없습니다. 계좌 정보는 Mifos X에서 제공됩니다.",
+        "title": "Twenty CRM을 사용할 수 없음"
+      },
+      "unknownState": {
+        "message": "Twenty CRM이 이 대시보드에서 인식하지 못하는 상태를 보고하여 CRM 단계가 확인되지 않았습니다.",
+        "title": "알 수 없는 CRM 상태"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "규정 준수 검토",
+      "CONFIRMATION": "확인",
+      "DATA_CAPTURED": "데이터 수집 완료",
+      "HUMAN_REVIEW": "수동 검토",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "신분증 및 세무 서류",
+      "LOST": "미성사",
+      "NEW": "신규",
+      "PROPOSAL": "제안",
+      "UNDER_VERIFICATION": "검증 중",
+      "VERIFIED": "검증 완료",
+      "WON": "성사"
+    },
+    "daysWithoutAction": "조치 없는 일수: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "계좌 및 거래",
+      "BANK_STATEMENTS": "은행 거래 명세서",
+      "IDENTIFICATION": "공식 신분증",
+      "INTERNAL_CONTROL_APPROVAL": "내부 통제 승인",
+      "PROOF_OF_ADDRESS": "주소 증명(최대 3개월 이내)",
+      "SIGNED_CONTRACT": "서명된 계좌 계약서",
+      "TAX_CERTIFICATE": "납세 상태 증명서"
+    },
+    "duration": {
+      "days": "{{days}}일 {{hours}}시간",
+      "hours": "{{hours}}시간 {{minutes}}분",
+      "sameDay": "당일",
+      "short": "{{days}}일",
+      "wholeDays": "{{days}}일"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "계좌 활성화됨",
+      "APPROVAL": "가입 승인",
+      "DOCUMENTS_RECEIVED": "서류 접수됨",
+      "DOCUMENT_VALIDATED": "서류 검증됨",
+      "OFFER_ACCEPTED": "제안 수락됨"
+    },
+    "fileIndex": {
+      "complete": "완료",
+      "custodian": "보관 책임자",
+      "description": "각 문서의 보관 위치와 담당자입니다. 문서 내용, CURP, RFC 및 전체 idHash는 표시되지 않습니다.",
+      "document": "문서",
+      "error": "파일 색인을 불러올 수 없습니다. 닫은 후 다시 여십시오.",
+      "externalId": "외부 ID",
+      "hide": "파일 색인 숨기기",
+      "indexedCount": "현재까지 필요한 문서: {{required}}. 색인됨: {{indexed}}.",
+      "loading": "파일 색인을 불러오는 중",
+      "missingItems": "누락 항목: {{count}}",
+      "noneRequired": "아직 필요한 문서가 없습니다.",
+      "status": "상태",
+      "statuses": {
+        "INDEXED": "색인됨",
+        "MISSING": "누락"
+      },
+      "system": "시스템",
+      "systems": {
+        "CREDIT_BUREAU": "신용정보기관",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "저장소",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "파일 색인",
+      "unavailable": "지금은 파일 색인을 사용할 수 없습니다.",
+      "view": "파일 색인 보기"
+    },
+    "journeyStages": {
+      "ACTIVATION": "활성화",
+      "APPROVAL": "승인 / 내부 통제",
+      "COMPLIANCE": "파일",
+      "DEPOSIT": "첫 입금",
+      "ONBOARDING": "영업 등록",
+      "WITHDRAWAL": "출금"
+    },
+    "legacyNotice": "이 서버는 이 대시보드의 버전 1.3을 지원하지 않습니다. 여정에는 Mifos X에 기록된 내용만 표시되며 Twenty CRM으로 확인되지 않았습니다.",
+    "legalForms": {
+      "ENTITY": "법인",
+      "PERSON": "개인"
+    },
+    "operations": {
+      "balance": "잔액 {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "계좌 이체",
+        "TELLER": "창구"
+      },
+      "deposits": "입금({{count}})",
+      "empty": "기록된 입금 또는 출금이 없습니다.",
+      "firstWithdrawal": "첫 출금",
+      "registrationToDeposit": "등록부터 첫 입금까지",
+      "title": "Mifos X의 계좌 거래",
+      "viewAll": "모든 거래 보기",
+      "withdrawals": "출금({{count}})"
+    },
+    "overview": {
+      "applicationId": "신청 ID",
+      "availableBalance": "사용 가능 잔액",
+      "balance": "현재 잔액",
+      "branch": "지점",
+      "executive": "영업 담당자",
+      "idHash": "고객 idHash",
+      "legalForm": "법적 형태",
+      "originatingCredit": "중단된 대출 신청 {{id}}에서 전환됨",
+      "title": "신청 및 계좌"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "아직 필요하지 않음",
+      "OPTIONAL": "선택 사항",
+      "PENDING_VALIDATION": "검증 대기 중",
+      "VALIDATED": "검증됨"
+    },
+    "requirementsPanel": {
+      "entity": "법인: 최근 3개월의 은행 거래 명세서가 필수입니다.",
+      "person": "개인: 은행 거래 명세서는 선택 사항입니다.",
+      "title": "파일 확인 요건",
+      "unknown": "고객의 법적 형태가 기록되지 않아 은행 거래 명세서가 필요한지 알 수 없습니다."
+    },
+    "retention": {
+      "notConfigured": "예금 서류에 대해 설정된 기간이 없습니다. 10년 기간은 대출 파일에만 적용됩니다.",
+      "period": "보존 기간",
+      "privacy": "개인 정보",
+      "privacyText": "CURP, RFC 및 서류는 파일을 보관하는 시스템에 남아 있습니다. 이 대시보드에는 이러한 정보와 전체 idHash가 표시되지 않습니다.",
+      "title": "예금 서류 보존",
+      "traceability": "파일 색인 및 추적성",
+      "traceabilityText": "색인에는 각 서류의 시스템, 외부 ID 및 보관 책임자가 기록됩니다. Mifos X에서 열 때마다 조회가 기록됩니다.",
+      "years": "{{years}}년"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM 및 Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "계좌 {{account}}이(가) Mifos X에서 활성 상태임",
+      "actionReason": "조치가 필요한 이유",
+      "duration": "소요 시간",
+      "lastAction": "마지막 조치",
+      "pending": "미완료 요구 사항",
+      "started": "시작됨",
+      "title": "단계별 여정"
+    },
+    "sync": {
+      "crmReadAt": "Twenty CRM 마지막 동기화",
+      "mifosReadAt": "Mifos X 마지막 조회",
+      "refreshFailed": "대시보드를 새로 고칠 수 없습니다. 이 정보는 {{time}}에 조회되었습니다.",
+      "statuses": {
+        "AMBIGUOUS": "모호한 연결",
+        "AVAILABLE": "최신 상태",
+        "NOT_LINKED": "연결되지 않음",
+        "STALE": "최신 아님",
+        "UNAVAILABLE": "사용할 수 없음"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "날짜 정보 없음",
+      "empty": "기록된 이벤트가 없습니다.",
+      "humanDecision": "사람의 결정",
+      "onlyMifos": "지금은 Twenty CRM 이벤트가 표시되지 않습니다.",
+      "title": "타임라인"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1169,9 +1764,14 @@
     "error.msg.workingCapitalLoanBreachAction.no.breach.reset.to.undo": "실행 취소할 활성 초기화가 없습니다.",
     "error.msg.workingCapitalLoanBreachAction.no.breach.schedule": "대출에 위반 일정이 없습니다.",
     "error.msg.workingCapitalLoanBreachAction.reset.already.exists.in.current.period": "이 위반 기간은 이미 초기화되었습니다. 다시 초기화하려면 기존 초기화를 먼저 실행 취소하세요.",
+    "validation.lienNeedsOverdraftLimit": "질권이 허용된 경우 0보다 큰 초과인출 한도를 입력하세요",
+    "validation.msg.savingsaccount.insufficient.balance": "금액이 사용 가능 잔액보다 큽니다.",
+    "validation.msg.savingsaccount.lien.is.not.allowed.in.product.level": "이 저축 계좌는 질권을 허용하지 않습니다.",
+    "validation.msg.savingsaccount.lien.limit.exceeded": "금액이 이 계좌의 최대 질권 한도보다 큽니다.",
     "validation.msg.wc.loan.charge.adjustment.invalid.date": "수수료 조정 날짜는 수수료 만기일보다 이전일 수 없습니다.",
     "validation.msg.wc.loan.charge.adjustment.relation.not.found": "수수료 조정이 어떤 수수료에도 연결되어 있지 않아 조정할 수 없습니다.",
     "validation.msg.wc.loan.transaction.adjust.not.supported": "이 거래 유형은 운전자본 대출에서 조정할 수 없습니다.",
+    "validation.overdraftLimitAboveLienLimit": "초과인출 한도는 최대 질권 한도보다 클 수 없습니다",
     "wc.loan.charge.adjustment.invalid.status": "현재 대출 상태에서는 수수료 조정이 허용되지 않습니다.",
     "wc.loan.charge.adjustment.inactive.charge": "비활성 수수료에는 수수료 조정이 허용되지 않습니다.",
     "wc.loan.charge.adjustment.invalid.amount": "금액은 조정 가능한 수수료 금액보다 클 수 없습니다.",
@@ -1626,7 +2226,10 @@
     "validation.emailInvalid": "유효하지 않은 이메일",
     "validation.requiredField": "{{label}}은(는) 필수 필드입니다.",
     "validation.mustBeAtLeast": "{{field}}은(는) 최소 {{min}}이어야 합니다",
+    "validation.mustBeAtMost": "{{field}}은(는) 최대 {{max}}이어야 합니다",
+    "validation.mustBeBetween": "{{field}}은(는) {{min}}에서 {{max}} 사이여야 합니다",
     "validation.mustBePositive": "{{field}}은(는) 양수여야 합니다.",
+    "validation.duplicateLoanRate": "같은 이름의 대출 금리 항목이 이미 있습니다",
     "breach": {
       "alreadyDisabled": "이 대출의 위반 평가는 이미 비활성화되어 있습니다.",
       "noActiveDisableToEnable": "이 대출에는 활성화할 수 있는 비활성화 상태가 없습니다.",
@@ -1662,6 +2265,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "금액이 이 수수료에서 아직 환불할 수 있는 금액보다 많습니다.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -1680,7 +2284,7 @@
     "validation.mustBeGreaterThan": "{{field}}은(는) {{other}}보다 커야 합니다",
     "validation.mustBeGreaterThanZero": "{{field}}은(는) 0보다 커야 합니다",
     "validation.sharesMinDefaultMaxOrder": "최솟값은 기본값보다 작거나 같아야 하며, 기본값은 최댓값보다 작거나 같아야 합니다",
-    "validation.msg.savingsproduct.insufficient.balance": "잔액이 부족합니다. 계좌 잔액은 {{balance}}입니다.",
+    "validation.msg.savingsproduct.insufficient.balance": "잔액이 부족합니다. 최대 {{balance}}까지 이체할 수 있습니다.",
     "validation.invalidTime": "올바른 시간을 입력하세요.",
     "officeSchedules": {
       "loadFailed": "지점 영업시간을 불러올 수 없습니다. 다시 시도하세요.",
@@ -2104,6 +2708,7 @@
       "Clone": "복제",
       "Finalize": "완료",
       "New Operation": "새 작업",
+      "Refund Charge": "수수료 환불",
       "Select Check": "수표 선택",
       "Accept Transfer": "전송 수락",
       "Actions": "행위",
@@ -2187,6 +2792,8 @@
       "Create Employee": "직원 생성",
       "Create Fixed Deposit Product": "정기예금 상품 생성",
       "Create Floating Rate": "변동금리 생성",
+      "Create Loan Rate": "대출 금리 항목 생성",
+      "Use the new total": "새 합계 사용",
       "Create Fund": "기금 조성",
       "Create GL Account": "GL 계정 만들기",
       "Create Group": "그룹 만들기",
@@ -2236,10 +2843,14 @@
       "Download PDF": "PDF 다운로드",
       "Download CSV": "CSV 다운로드",
       "Draw": "그리기",
+      "Duplicate": "복제",
+      "Move Down": "아래로 이동",
+      "Move Up": "위로 이동",
       "Edit": "편집하다",
       "Edit Code": "코드 편집",
       "Edit Criteria Definition": "기준 정의 편집",
       "Edit Job Custom Parameters": "작업 사용자 정의 매개변수 편집",
+      "Edit Payment": "결제 수정",
       "Edit Schedule": "일정 편집",
       "Edit Survey": "설문조사 편집",
       "Enable": "할 수 있게 하다",
@@ -2346,6 +2957,7 @@
       "Search Instructions": "검색 지침",
       "Select All": "모두 선택",
       "Sell Loan": "판매 대출",
+      "Sell to Intermediary": "중개인에게 판매",
       "Settle Cash": "현금 정산",
       "Setup Accounting": "회계 설정",
       "Setup Funds and Reports": "자금 및 보고서 설정",
@@ -2377,6 +2989,8 @@
       "Undo Rejection": "거부 취소",
       "Undo Reset": "재설정 실행 취소",
       "Undo Transfer": "전송 취소",
+      "Undo Withdrawal": "철회 취소",
+      "Undo from Client Charge": "고객 수수료에서 취소",
       "Unpin": "고정 해제",
       "Update Default Savings": "기본 절감액 업데이트",
       "Upload": "업로드",
@@ -2395,6 +3009,7 @@
       "View Inactive Charges": "비활성 요금 보기",
       "View Incentives": "인센티브 보기",
       "View Journal Entries": "저널 항목 보기",
+      "View My Requests": "내 요청 보기",
       "View Receipt": "영수증 보기",
       "View Standing Instructions": "기립 지침 보기",
       "View Transactions": "거래 보기",
@@ -2454,7 +3069,12 @@
       "Create Fee Refund": "수수료 환불 생성",
       "Stay on this page": "이 페이지에 머무르기",
       "Leave and discard changes": "변경 사항 버리고 나가기",
-      "Clear filters": "필터 지우기"
+      "Clear filters": "필터 지우기",
+      "Clear selection": "선택 해제",
+      "View Error Log": "오류 로그 보기",
+      "Open": "열기",
+      "Bounce": "부도 처리",
+      "Add Check": "수표 추가"
     },
     "catalogs": {
       "% Amount": "양",
@@ -2488,6 +3108,7 @@
       "Buy Down Fee": "바이 다운 수수료",
       "Buy Down Fee Adjustment": "바이 다운 수수료 조정",
       "CENTER": "센터",
+      "Charge Refund": "수수료 환불",
       "CLIENT": "고객",
       "Capitalized Income": "자본화된 소득",
       "Capitalized Income Adjustment": "자본화된 소득 조정",
@@ -2513,6 +3134,9 @@
       "Days": "날",
       "Declining Balance": "체감 잔액",
       "Default": "기본",
+      "Deferred Charge": "이연 수수료",
+      "Deferred Charge Amortization": "이연 수수료 상각",
+      "Deferred Charge Amortization Adjustment": "이연 수수료 상각 조정",
       "Deposit": "보증금",
       "Disbursement": "지불",
       "Disbursement Date": "지급일",
@@ -2528,6 +3152,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "위약금, 이자, 원금, 수수료, 선납 위약금, 이자, 원금, 수수료",
       "Due principal": "교장",
       "Early Repayment Strategy": "조기상환 전략",
+      "Effective rate": "유효 이자율",
       "Equal Amortization of Outstanding amount": "미지급 금액의 균등 상각",
       "Equal installments": "균등할부",
       "Equal principal payments": "동일 원금지급",
@@ -2541,13 +3166,18 @@
       "Fees": "수수료",
       "Fixed Amount": "정액",
       "Flat": "정액",
+      "FLAT": "정액",
       "Friday": "금요일",
       "Full Leap Year": "전체 윤년",
+      "Last day of month": "해당 월의 마지막 날",
+      "First day of next month": "다음 달의 첫째 날",
+      "Full loan term": "전체 대출 기간",
       "Fund": "축적",
       "GROUP": "그룹",
       "Goodwill credit": "영업권 신용",
       "Group": "그룹",
       "HeavensFamily Unique": "HeavensFamily 고유",
+      "Hold": "보류",
       "Horizontal": "수평의",
       "Id": "ID",
       "In Arrears": "연체 중",
@@ -2588,6 +3218,7 @@
       "Monthly": "월간 간행물",
       "Monthly Fee": "월 사용료",
       "Months": "개월",
+      "Number of days": "일수",
       "Semi Monthly": "반월",
       "New": "새로운",
       "Next installment": "다음 편",
@@ -2613,6 +3244,7 @@
       "Per month": "달마다",
       "Per year": "연간",
       "Percentage": "백분율",
+      "PERCENTAGE": "백분율",
       "Portfolio": "포트폴리오",
       "Principal": "주요한",
       "Principal only": "원금만",
@@ -2628,6 +3260,7 @@
       "Refund for active loan": "활성 대출에 대한 환불",
       "Regular": "정기적인",
       "Release": "풀어 주다",
+      "Reject Transfer": "이체 거부",
       "Release Amount": "출시 금액",
       "Repayment": "반환",
       "Repayment (at time of disbursement)": "상환 (지급 시)",
@@ -2759,7 +3392,11 @@
       "Dates and holidays": "날짜 및 공휴일",
       "Events and integrations": "이벤트 및 연동",
       "Locked after setup": "설정 후 잠김",
-      "Security": "보안"
+      "Security": "보안",
+      "Suspended": "일시 중지됨",
+      "Failed": "실패",
+      "Never run": "실행된 적 없음",
+      "Succeeded": "성공"
     },
     "commons": {
       "50 characters long": "50자(영문 기준)",
@@ -2837,7 +3474,9 @@
     "heading": {
       "Address & Location": "주소 및 위치",
       "Cash Payment": "현금 결제",
+      "Charge Amortization": "수수료 상각",
       "Confirmation": "확인",
+      "Guarantees": "보증",
       "Pricing": "가격 책정",
       "Receipt": "영수증",
       "Unable to Load Receipt": "영수증을 로드할 수 없습니다",
@@ -3038,6 +3677,7 @@
       "Fixed Deposit Products": "정기예금 상품",
       "Fixed Deposit Transactions": "정기예금 거래",
       "Floating Rates": "변동금리",
+      "Loan Rates": "대출 금리 항목",
       "For Pre-mature closure": "조기 폐쇄의 경우",
       "Frequent Activities": "빈번한 활동",
       "Frequent Postings": "자주 게시되는 게시물",
@@ -3505,10 +4145,31 @@
       "Connection": "연결",
       "Versions": "버전",
       "Session": "세션",
-      "Unsaved Changes": "저장되지 않은 변경 사항"
+      "Unsaved Changes": "저장되지 않은 변경 사항",
+      "Why the last run failed": "마지막 실행이 실패한 이유",
+      "Approved Amount History": "승인 금액 변경 내역",
+      "Post-Dated Checks": "선일자 수표",
+      "Edit Post-Dated Check": "선일자 수표 수정",
+      "Bounce Post-Dated Check": "선일자 수표 부도 처리",
+      "Balance on Date": "특정일 잔액"
     },
     "inputs": {
+      "Already Refunded": "이미 환불됨",
+      "Amortization Calculation Type": "상각 계산 유형",
+      "Amortization Days": "상각 일수",
+      "Amortization Income Type": "상각 수익 유형",
+      "Amortization Period Type": "상각 기간 유형",
+      "Enable charge amortization": "수수료 상각 사용",
+      "Guaranteed Amount": "보증 금액",
+      "Hold as Lien": "질권으로 보류",
+      "Lien": "질권",
+      "Loan Amount": "대출 금액",
+      "Maximum Lien Limit": "최대 질권 한도",
+      "Released Amount": "해제된 금액",
+      "Refund Date": "환불 날짜",
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
+      "Transferred Amount": "이체된 금액",
+      "Symbol": "기호",
       "Usage": "용도",
       "Header": "헤더",
       "Detail": "세부",
@@ -3557,6 +4218,7 @@
       "Allow full term for tranche": "트랜치에 전체 기간 허용",
       "Allow interest calculation period override": "이자 계산 기간 재정의 허용",
       "Allow interest method override": "이자 방식 재정의 허용",
+      "Allow Lien": "질권 허용",
       "Allow moratorium override": "거치 기간 재정의 허용",
       "Allow multiple disbursements": "다중 지급 허용",
       "Allow repaid every override": "상환 주기 재정의 허용",
@@ -3872,6 +4534,7 @@
       "Content Type": "컨텐츠 타입",
       "Core Report": "핵심보고서",
       "Count": "세다",
+      "Count starts again every": "횟수 초기화 주기",
       "Country": "국가",
       "Country Code": "국가 코드",
       "Country District": "국가 지구",
@@ -4137,6 +4800,7 @@
       "First repayment on": "첫 번째 상환 날짜",
       "First repayment day of month": "월 첫 상환일",
       "Second repayment day of month": "월 두 번째 상환일",
+      "Due date in shorter months": "짧은 달의 상환일",
       "Fixed Account": "고정계좌",
       "Fixed Deposit": "정기 예금",
       "Fixed Deposit Amount": "정기예금금액",
@@ -4685,6 +5349,7 @@
       "Payment due at": "결제 기한:",
       "Payments Left": "남은 납부 횟수",
       "Payments due on non working days": "휴무일에 지불 기한",
+      "Pay from savings": "예금 계좌에서 납부",
       "Payout Amount": "지급 금액",
       "Payout Country": "지급 국가",
       "Payout Token": "지급 토큰",
@@ -5340,6 +6005,7 @@
       "Monthly Expenditure Amount": "월 지출 금액",
       "Where do the funds to open the account come from?": "계좌 개설 자금의 출처는 어디입니까?",
       "Allocation of resources for operations": "운영 자금 배분",
+      "Allow free withdrawals": "무료 출금 허용",
       "Number of Shares": "주식 수",
       "% of Shares": "주식 비율",
       "Use: Single family residential building": "용도: 단독주택",
@@ -5487,6 +6153,7 @@
       "Company Where You Work": "근무 회사",
       "Company Address": "회사 주소",
       "Number Of Economic Dependents": "부양 가족 수",
+      "Number of free withdrawals": "무료 출금 횟수",
       "Business Name": "상호명",
       "Is Pep": "PEP 여부",
       "Pep Details": "PEP 세부 정보",
@@ -5588,6 +6255,7 @@
       "Annual Fee": "연회비",
       "Annual Fees": "연회비 합계",
       "Charge Date": "수수료 날짜",
+      "Charge only for one payment type": "한 가지 결제 유형에만 부과",
       "Confirm Reject": "거부 확인",
       "Deposit": "입금",
       "Deposit Term In multiple of": "예치 기간 배수 단위",
@@ -5649,7 +6317,23 @@
       "Total Interest Refund": "총 이자 환불",
       "Total Fee Refund": "총 수수료 환불",
       "Search reports": "이름, 설명 또는 매개변수로 검색",
-      "Search configurations": "이름, 설명 또는 값으로 검색"
+      "Search configurations": "이름, 설명 또는 값으로 검색",
+      "Search jobs by name or short name": "이름 또는 짧은 이름으로 작업 검색",
+      "Select all": "모두 선택",
+      "Applied Amount": "신청 금액",
+      "Disbursed Amount": "지급 금액",
+      "Expected Tranches": "예정된 분할 지급",
+      "Available Disbursement Amount": "지급 가능 금액",
+      "New Approved Amount": "새 승인 금액",
+      "New Available Disbursement Amount": "새 지급 가능 금액",
+      "Date of Change": "변경 일자",
+      "Old Approved Amount": "이전 승인 금액",
+      "Bank Name": "은행 이름",
+      "Bounced": "부도",
+      "Add Post-Dated Checks": "선일자 수표 추가",
+      "Replacement Check Number": "대체 수표 번호",
+      "Paid in Advance": "선납 금액",
+      "Refund Method": "환불 방법"
     },
     "links": {
       "Community": "지역 사회",
@@ -5766,6 +6450,7 @@
       "Select Item": "항목 선택",
       "Self Service": "셀프 서비스",
       "Sell Loan": "대출 판매",
+      "Sell to Intermediary": "중개인에게 판매",
       "Settings": "설정",
       "Sign Out": "로그아웃",
       "System": "체계",
@@ -5808,7 +6493,10 @@
       "Link to payment system": "결제 시스템에 연결",
       "Interbank Transfer": "은행 간 이체",
       "Reporting Dashboard": "보고 대시보드",
-      "Recovery Payment": "회수 납입"
+      "Recovery Payment": "회수 납입",
+      "Modify Approved Amount": "승인 금액 변경",
+      "Modify Available Disbursement Amount": "지급 가능 금액 변경",
+      "Refund Advance Payment": "선납금 환불"
     },
     "placeholders": {
       "Add new server": "새 서버 추가",
@@ -5919,11 +6607,22 @@
       "You have unsaved changes on this page": "이 페이지에 저장되지 않은 변경 사항이 있습니다. 지금 나가면 입력한 정보가 사라집니다."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "현금주의 회계에서는 수수료 상각이 지원되지 않습니다",
+      "Guarantees could not be loaded": "보증을 불러올 수 없습니다.",
+      "Loans this client guarantees with savings": "이 고객이 저축으로 보증하는 대출입니다.",
+      "In use": "사용 중",
       "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
+      "No savings were put on hold for a loan": "이 계좌에서 대출을 위해 보류된 저축이 없습니다.",
+      "On hold funds could not be loaded": "보류된 자금을 불러올 수 없습니다.",
+      "Savings on hold as a guarantee for loans": "대출 보증을 위해 보류 및 해제된 저축입니다.",
+      "Nothing can be refunded on this charge": "이 수수료에서 환불할 금액이 없습니다.",
+      "Not used": "사용 안 함",
+      "Removed": "제거됨",
       "Showing offices of total": "전체 {{total}}개 지점 중 {{shown}}개 표시",
       "No offices match the search": "검색과 일치하는 지점이 없습니다.",
       "Manage employees description": "근무하는 지점별로 묶은 조직의 직원입니다.",
       "Showing employees of total": "전체 {{total}}명 중 {{shown}}명 표시",
+      "Showing share products of total": "전체 {{total}}개 주식 상품 중 {{shown}}개 표시",
       "No employees match the search": "검색과 일치하는 직원이 없습니다.",
       "Selected offices of total": "전체 {{total}}개 지점 중 {{selected}}개 선택됨",
       "Selecting an office also selects its sub-offices": "지점을 선택하면 하위 지점도 함께 선택됩니다.",
@@ -5946,6 +6645,7 @@
       "Sub-account codes outside parent range": "하위 계정 코드 {{codes}}이(가) 상위 계정의 {{parentCode}} 범위를 벗어납니다. 코드가 일관되면 보고서를 읽기 쉽습니다.",
       "No accounts match the filters": "현재 검색 및 필터와 일치하는 계정이 없습니다.",
       "No valid saved coordinates": "저장된 좌표가 없거나 유효하지 않아 지도를 표시할 수 없습니다.",
+      "The refund is credited to the loan": "환불 금액은 대출에 입금됩니다. 고객에게 지급되지 않습니다.",
       "The transaction receipt could not be loaded. This may be due to:": "거래 영수증을 로드할 수 없습니다. 원인은 다음과 같을 수 있습니다:",
       "Missing or incomplete report configuration": "보고서 구성이 누락되었거나 불완전함",
       "Report generation service unavailable": "보고서 생성 서비스를 사용할 수 없음",
@@ -5969,6 +6669,8 @@
       "Returned check search returned an unexpected response": "반환 수표 검색에서 예기치 않은 응답이 반환되었습니다.",
       "Returned check settled successfully": "반환 수표가 성공적으로 결제되었습니다.",
       "Settle a returned check with a cash payment": "반환 수표를 현금으로 결제합니다.",
+      "This client does not guarantee any loan": "이 고객이 저축으로 보증하는 대출이 없습니다.",
+      "Used by": "사용처",
       "You do not have permission to settle returned checks": "반환 수표를 결제할 권한이 없습니다.",
       "You do not have permission to view returned check payments": "반환 수표 결제를 볼 권한이 없습니다.",
       "Select a client from the list": "목록에서 고객을 선택하세요",
@@ -6159,6 +6861,7 @@
       "Create Fixed Deposit Account": "정기예금 계좌 생성",
       "Create Fixed Deposit Product": "정기예금 상품 생성",
       "Create Floating Rate": "변동금리 생성",
+      "Create Loan Rate": "대출 금리 항목 생성",
       "Create Fund": "기금 조성",
       "Create GL Account": "GL 계정 만들기",
       "Create GLIM Application": "GLIM 애플리케이션 생성",
@@ -6220,6 +6923,7 @@
       "Define delinquency day ranges": "연체 기간 정의",
       "Define delinquency day ranges and bucket set for loan products": "대출 상품에 대한 연체 기간 및 버킷 세트 정의",
       "Define floating rates for loan products": "대출 상품에 대한 변동 금리 정의",
+      "Define rates that add up to the interest rate of a loan": "합산하여 대출 이자율이 되는 금리 항목을 정의합니다",
       "Define holidays for office": "사무실의 휴일을 정의하세요.",
       "Define near breaches for working capital products": "운전자본 상품에 대한 근접 위반 정의",
       "Define or modify Maker Checker tasks": "Maker Checker 작업 정의 또는 수정",
@@ -6276,6 +6980,8 @@
       "Edit Fixed Deposit Account": "정기예금 계좌 편집",
       "Edit Fixed Deposit Product": "정기예금 상품 수정",
       "Edit Floating Rate": "변동금리 편집",
+      "Edit Loan Rate": "대출 금리 항목 편집",
+      "Existing loans keep their interest rate": "기존 대출의 이자율은 그대로 유지됩니다.",
       "Edit Fund": "기금 편집",
       "Edit GL Account": "GL 계정 편집",
       "Edit Group": "그룹 편집",
@@ -6351,6 +7057,12 @@
       "Flat": "정액",
       "Floating Interest Rates": "변동금리",
       "Floating Rates": "변동금리",
+      "Loan Rates": "대출 금리 항목",
+      "Loan rates usage": "대출 금리 항목은 대출 이자율을 구성하는 요소입니다. \"sub-rates\" 구성이 활성화되면 대출 상품에서 제공할 수 있습니다.",
+      "Loan rates of the product": "이 상품의 대출에서 선택할 수 있는 금리 항목입니다. 이자율과 같은 주기를 사용합니다.",
+      "Loan rates of the loan": "이자율은 선택한 금리 항목의 합계입니다. 직접 입력하려면 아무것도 선택하지 마세요.",
+      "Loan rates changed": "선택한 금리 항목의 합계는 {{total}}%입니다. 변경하기 전까지 대출은 아래 이자율을 유지합니다.",
+      "Loan rates not applied": "이 금리 항목의 합계는 현재 {{total}}%입니다. 대출은 기존 이자율을 유지합니다.",
       "For more details click": "자세한 내용을 보려면 클릭하세요.",
       "Frequent Postings": "자주 게시되는 게시물",
       "FromAccountId": "계정 ID에서",
@@ -6363,6 +7075,12 @@
       "GLIM account not reloaded": "작업이 완료되었지만 업데이트된 대출을 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
       "GLIM action may have been applied": "작업이 완료되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 시도하기 전에 새로 고쳐 대출을 확인하세요.",
       "GLIM members have different statuses": "구성원 대출의 상태가 서로 달라 일부 그룹 작업을 사용할 수 없습니다.",
+      "GSIM account not fully loaded": "구성원 저축 계좌를 모두 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
+      "GSIM account not reloaded": "작업이 완료되었지만 업데이트된 저축 계좌를 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
+      "Surveys not reloaded": "설문조사가 변경되었지만 업데이트된 설문조사를 불러오지 못했습니다. 다른 설문조사를 변경하기 전에 다시 시도하세요.",
+      "GSIM action may have been applied": "작업이 완료되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 시도하기 전에 새로 고쳐 저축 계좌를 확인하세요.",
+      "GSIM members have different statuses": "구성원 저축 계좌의 상태가 서로 달라 일부 그룹 작업을 사용할 수 없습니다.",
+      "GSIM members not changed": "작업으로 다음 구성원의 저축 계좌가 변경되지 않았습니다:",
       "GSIM Account View": "GSIM 계정 보기",
       "Gap": "격차",
       "General": "일반적인",
@@ -6518,6 +7236,9 @@
       "No dues for collection sheet": "선택한 모임 날짜에 납부할 대출 또는 저축 금액이 없습니다",
       "No report data was generated": "보고서 데이터가 생성되지 않았습니다.",
       "No reports match your filters": "필터와 일치하는 보고서가 없습니다",
+      "No transactions match the filters": "필터와 일치하는 거래가 없습니다.",
+      "Transactions could not be loaded": "거래를 불러올 수 없습니다.",
+      "Minimum amount above maximum amount": "최소 금액이 최대 금액보다 큽니다.",
       "No transaction was found": "거래가 발견되지 않았습니다.",
       "No transactional profile entries yet. Add one below.": "아직 거래 프로필 항목이 없습니다. 아래에 추가하세요.",
       "NoDocuments": "사용 가능한 문서가 없습니다.",
@@ -6637,6 +7358,7 @@
       "Self service user will no longer be usable": "{{ username }}은(는) 더 이상 사용할 수 없습니다.",
       "Session timed out": "세션 시간이 초과되었습니다",
       "Session timed out after a period of inactivity": "일정 기간 동안 활동이 없으면 세션 시간이 초과되었습니다.",
+      "VideoPreviewFailed": "이 동영상을 여기에서 재생할 수 없습니다. 파일을 다운로드하여 시청하세요.",
       "You will be signed out because of inactivity in": "활동이 없어 다음 시간 후 로그아웃됩니다:",
       "Set or update office-level opening balances for GL accounts": "GL 계정에 대한 사무실 수준 기초 잔액 설정 또는 업데이트",
       "Settings": "설정",
@@ -6762,6 +7484,7 @@
       "View Financial Activity Mapping": "재무 활동 매핑 보기",
       "View Fixed Deposit Product": "정기예금 상품보기",
       "View Floating Rate": "변동금리 보기",
+      "View Loan Rate": "대출 금리 항목 보기",
       "View Fund": "펀드 보기",
       "View GL Account": "GL 계정 보기",
       "View Group": "그룹 보기",
@@ -7020,6 +7743,8 @@
       "Semi-monthly due days last day": "매월 {{first}}일과 말일에 상환",
       "Last day of the month": "말일",
       "First repayment date must fall on a semi-monthly due day": "첫 상환 날짜는 반월 상환 만기일이어야 합니다",
+      "Due date in shorter months hint": "29일, 30일 또는 31일이 없는 달에 적용됩니다",
+      "Due date in shorter months preview note": "이 미리보기는 짧은 달에 대해 상품의 설정을 사용합니다. 저장된 상환 일정은 이 대출에서 선택한 \"{{choice}}\"을(를) 사용하므로 상환일이 다를 수 있습니다.",
       "Loading enrollment status": "등록 상태를 불러오는 중",
       "No enrollment cases found": "등록 사례를 찾을 수 없습니다",
       "Unable to load enrollment status": "등록 상태를 불러올 수 없습니다",
@@ -7086,6 +7811,8 @@
       "No eligible payment types available": "사용 가능한 결제 유형이 없습니다",
       "No active savings accounts available": "활성 저축 계좌가 없습니다.",
       "No active savings accounts available for this customer": "이 고객에게 활성 저축 계좌가 없습니다.",
+      "No savings account can pay this charge": "이 수수료를 납부할 수 있는 예금 계좌가 고객에게 없습니다.",
+      "Client charge of the withdrawal could not be checked": "이 출금으로 고객 수수료를 납부했는지 확인하지 못했습니다. 납부한 경우 해당 수수료에서만 취소할 수 있습니다.",
       "Office Address management requires the Savings Plugin to be deployed": "사무소 주소 관리에는 Savings Plugin 배포가 필요합니다.",
       "Office Schedules management requires the Savings Plugin to be deployed": "사무소 운영 일정 관리에는 Savings Plugin 배포가 필요합니다.",
       "Office Services management requires the Savings Plugin to be deployed": "사무소 서비스 관리에는 Savings Plugin 배포가 필요합니다.",
@@ -7238,6 +7965,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
       "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "Reschedule sent but penalties not waived": "상환 일정 변경 요청이 승인을 위해 전송되었지만 선택한 패널티가 모두 면제되지는 않았습니다. 요금 탭을 확인하세요.",
       "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
       "No description": "설명 없음",
       "No reports found": "보고서를 찾을 수 없습니다.",
@@ -7253,7 +7981,47 @@
       "Global configurations description": "플랫폼 동작을 제어하는 시스템 전체 설정입니다.",
       "No configurations found": "구성이 없습니다.",
       "No configurations match the filters": "필터와 일치하는 구성이 없습니다.",
-      "Not set": "설정되지 않음"
+      "Not set": "설정되지 않음",
+      "Scheduler active description": "활성 작업은 일정에 따라 자동으로 실행됩니다.",
+      "Scheduler suspended description": "스케줄러를 활성화할 때까지 작업이 일정에 따라 실행되지 않습니다. 작업은 계속 수동으로 실행할 수 있습니다.",
+      "Jobs selected": "{{count}}개 선택됨",
+      "Scheduler jobs could not be loaded": "스케줄러 작업을 불러올 수 없습니다.",
+      "Scheduler status could not be loaded": "스케줄러 상태를 불러올 수 없습니다.",
+      "Not scheduled": "예약되지 않음",
+      "No jobs match the filters": "필터와 일치하는 작업이 없습니다.",
+      "No scheduler jobs found": "스케줄러 작업이 없습니다.",
+      "This job has not run yet": "이 작업은 아직 실행되지 않았습니다.",
+      "No error message was recorded": "기록된 오류 메시지가 없습니다.",
+      "No amount can be accepted for this loan": "이 대출에는 허용 범위에 맞는 금액이 없습니다.",
+      "The amount limits could not be loaded": "금액 한도를 불러올 수 없습니다.",
+      "Allowed range": "허용 범위: {{min}} ~ {{max}}",
+      "After this change": "변경 후 승인 금액은 {{approved}}이며 지급 가능 금액은 {{available}}입니다.",
+      "The approved amount has not been changed": "승인 금액이 아직 변경되지 않았습니다.",
+      "The approved amount history could not be loaded": "승인 금액 변경 내역을 불러올 수 없습니다.",
+      "Bounced check replacement hint": "이 수표는 부도로 처리됩니다. 이를 대체할 수표를 입력하세요.",
+      "Must be a positive whole number": "양의 정수여야 합니다",
+      "Replacement check number must differ": "대체 수표는 다른 수표 번호가 필요합니다",
+      "No post-dated checks": "이 대출에 등록된 선일자 수표가 없습니다. 선일자 수표는 대출 지급 시 추가됩니다.",
+      "Repayment schedule could not be loaded": "상환 일정을 불러올 수 없습니다.",
+      "No installments for post-dated checks": "이 대출에는 수표를 발행할 미납 할부가 없습니다.",
+      "Only one check per installment": "할부마다 수표는 하나만 등록할 수 있습니다.",
+      "Check numbers must be unique": "수표마다 다른 수표 번호가 필요합니다.",
+      "Post-dated checks could not be loaded": "선일자 수표를 불러올 수 없습니다.",
+      "Post-dated checks are only available for loans": "선일자 수표는 대출에서만 사용할 수 있습니다.",
+      "Nothing was paid in advance on this loan": "이 대출에는 선납된 금액이 없습니다.",
+      "The savings accounts could not be loaded": "예금 계좌를 불러올 수 없습니다.",
+      "The client has no active savings account in the loan currency": "고객에게 대출 통화로 된 활성 예금 계좌가 없습니다.",
+      "Outstanding after the refund": "환불 후 미상환액은 {{amount}}입니다.",
+      "This refund cannot be undone": "이 환불은 취소할 수 없습니다.",
+      "Refund of an advance payment": "선납금 환불",
+      "Balance on date is only available for disbursed loans": "특정일 잔액은 지급된 대출에서만 확인할 수 있습니다.",
+      "Balance on date range": "{{from}}(지급일)부터 {{to}}까지",
+      "Enter a valid date": "올바른 날짜를 입력하세요.",
+      "Date before the loan was disbursed": "대출은 {{date}}에 지급되었습니다. 해당 날짜 또는 이후 날짜를 선택하세요.",
+      "Date after the business date": "날짜는 {{date}} 이후일 수 없습니다.",
+      "Loading the balance on this date": "이 날짜의 잔액을 불러오는 중…",
+      "Balance on this date could not be loaded": "이 날짜의 잔액을 불러올 수 없습니다.",
+      "Balance on date charges note": "선택한 날짜 이후에 납부 기한이 도래하는 수수료와 위약금은 해당 날짜의 잔액에 포함되지 않습니다. 오늘 잔액에는 대출의 모든 수수료와 위약금이 포함됩니다."
     },
     "permissions": {
       "actions": {
@@ -7398,6 +8166,7 @@
         "FIXEDDEPOSITACCOUNT": "정기예금 계정",
         "FIXEDDEPOSITPRODUCT": "정기예금 상품",
         "FLOATINGRATE": "변동금리",
+        "RATE": "대출 금리 항목",
         "FUND": "기금",
         "GLACCOUNT": "총괄 계정",
         "GLCLOSURE": "총괄 종료",
@@ -7570,6 +8339,7 @@
       "Login": "로그인"
     },
     "messages": {
+      "Charge refunded": "수수료가 환불되었습니다",
       "No Accounts Found": "계좌를 찾을 수 없습니다.",
       "No Active Fixed Deposit Accounts Found": "활성 정기예금 계좌가 없습니다",
       "No Active Loan Accounts Found": "활성 대출 계좌가 없습니다",
@@ -7593,7 +8363,10 @@
       "workingCapitalDiscountUpdated": "운전자금 대출 할인율이 성공적으로 업데이트되었습니다.",
       "identityDescriptionsUpdated": "신분증 설명이 성공적으로 수정되었습니다.",
       "identityDescriptionsUpdateFailed": "일부 신분증 설명을 수정하지 못했습니다.",
-      "unableToAdjustDiscountFee": "할인 수수료를 조정할 수 없습니다."
+      "unableToAdjustDiscountFee": "할인 수수료를 조정할 수 없습니다.",
+      "Approved amount changed": "승인 금액이 변경되었습니다",
+      "Available disbursement amount changed": "지급 가능 금액이 변경되었습니다",
+      "Advance payment refunded": "선납금이 환불되었습니다"
     },
     "selections": {
       "standingInstructions": {
@@ -8122,12 +8895,72 @@
       },
       "defaultHint": "카탈로그 기본 수준: 준법감시 부서가 이 항목의 수준을 설정하지 않았습니다."
     },
+    "meetingSchedule": {
+      "monthlyType": "매월 반복 기준",
+      "onDay": "날짜",
+      "onWeekday": "요일",
+      "lastDay": "매월 마지막 날",
+      "dayHint": "29일~31일은 시작 날짜가 해당 일인 경우에만 선택할 수 있습니다.",
+      "week": "주차",
+      "meetingTime": "회의 시간",
+      "nextDates": "다음 회의 날짜 목록",
+      "skipsMonths": "{{day}}일이 없는 달에는 회의가 없습니다. 매월 회의를 하려면 더 이른 날짜나 매월 마지막 날을 선택하세요.",
+      "startDayTooLate": "이 선택에서는 시작 날짜가 28일 이후이면 회의가 잘못된 날짜에 잡힙니다. 1일에서 28일 사이의 시작 날짜를 선택하세요.",
+      "weeks": {
+        "first": "첫째",
+        "second": "둘째",
+        "third": "셋째",
+        "fourth": "넷째",
+        "last": "마지막"
+      },
+      "rules": {
+        "daily": "매일",
+        "everyDays": "{{interval}}일마다",
+        "weekly": "매주 {{weekday}}",
+        "everyWeeks": "{{interval}}주마다 {{weekday}}",
+        "monthlyDay": "매월 {{day}}일",
+        "everyMonthsDay": "{{interval}}개월마다 {{day}}일",
+        "monthlyLastDay": "매월 마지막 날",
+        "everyMonthsLastDay": "{{interval}}개월마다 마지막 날",
+        "monthlyWeekday": "매월 {{week}} {{weekday}}",
+        "everyMonthsWeekday": "{{interval}}개월마다 {{week}} {{weekday}}",
+        "yearly": "매년 {{date}}",
+        "everyYears": "{{interval}}년마다 {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "{{label}} 줄이기",
       "increase": "{{label}} 늘리기"
+    },
+    "payoffCalculator": {
+      "title": "상환 계산기",
+      "intro": "대출을 만들지 않고 상환 일정을 미리 봅니다. 금액, 이자율, 시작일을 입력한 다음 할부 횟수 또는 기간당 상환액을 입력하세요.",
+      "Weeks": "주",
+      "Months": "개월",
+      "Annual Interest Rate": "연이율",
+      "Frequency Unit": "기간 단위",
+      "Calculate by": "계산 기준",
+      "Number of installments": "할부 횟수",
+      "Fixed payment": "고정 상환액",
+      "Payment per period": "기간당 상환액",
+      "fixedPaymentHint": "금액을 모두 상환할 때까지 매 기간 납부합니다. 각 기간의 이자를 충당해야 합니다.",
+      "Calculate": "계산",
+      "Repayment Schedule": "상환 일정",
+      "Installments": "할부",
+      "Total Principal": "총 원금",
+      "Total Interest": "총 이자",
+      "Total Repayment": "총 상환액",
+      "Interest Due": "이자",
+      "Total": "합계",
+      "Actual": "실제",
+      "mustBeGreaterThanZero": "0보다 커야 합니다",
+      "maxDecimals": "소수점 이하 최대 {{decimals}}자리까지 사용하세요",
+      "periodRange": "1부터 {{max}}까지의 정수를 입력하세요",
+      "termTooLong": "기간이 너무 깁니다. 이 빈도에서는 할부를 최대 {{max}}회까지 사용하세요."
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (아제르바이잔어)",
     "cs-CS": "Čeština (체코 사람)",
     "de-DE": "Deutsch (독일 사람)",
     "en-US": "English (영어)",
@@ -8147,6 +8980,8 @@
     "Edit Meeting": "회의 수정",
     "Fields are used to define the minimum, default, and maximum annual EIR": "최소, 기본 및 최대 연간 EIR을 정의하는 필드입니다",
     "Fields are used to define the minimum, default, and maximum daily payment amount": "최소, 기본 및 최대 일일 납입 금액을 정의하는 필드입니다",
+    "Holds the amount even if it is higher than the available balance": "금액이 사용 가능 잔액보다 많아도 보류하므로 이후 입금액도 함께 보류됩니다.",
+    "Indicates whether more than the available balance can be held": "보류를 질권으로 표시하여 사용 가능 잔액보다 많은 금액을 보류할 수 있는지 여부를 나타냅니다.",
     "Only pending groups can be deleted": "대기 중인 그룹만 삭제할 수 있습니다",
     "A borrower loan counter (cycle)": "차용자 대출 카운터(주기)는 고객이 이 특정 제품을 사용한 시간을 추적하는 데 사용됩니다.",
     "A loan is in arrears once the number of days": "이 필드에 입력한 일수가 초과되면 대출이 연체됩니다. 이 필드가 비어 있으면 대출금은 예정된 지불을 놓친 다음 날 연체됩니다.",
@@ -8282,6 +9117,7 @@
     "Savings Account": "예금 계좌",
     "Sets the balance required for interest calculation": "이자 계산에 필요한 잔액을 설정합니다.",
     "Sets the maximum allowed overdraft amount": "초과인출이 허용된 저축계좌에 대한 최대 허용 초과인월 금액을 설정합니다.",
+    "Sets the maximum amount of a hold marked as a lien": "질권으로 보류할 수 있는 최대 금액을 설정합니다.",
     "Sets the minimum balance allowed for a saving account": "저축 계좌에 허용되는 최소 잔액을 설정합니다.",
     "Sets the minimum deposit amount": "이 저축 상품 유형의 저축 계좌를 개설하는 데 필요한 최소 입금액을 설정합니다.",
     "Sets the overdraft required for interest calculation": "이자 계산에 필요한 당좌 대월을 설정합니다.",
@@ -8511,7 +9347,7 @@
       },
       "acceptTransfer": {
         "success": "고객 이체가 성공적으로 수락되었습니다.",
-        "failure": "고객 이체 수락에 실패했습니다."
+        "noActiveGroup": "새 지점에 활성 그룹이 없습니다. 먼저 해당 지점에서 그룹을 생성하거나 활성화하세요."
       },
       "rejectTransfer": {
         "success": "고객 이체가 성공적으로 거절되었습니다."
@@ -8522,6 +9358,9 @@
       "undoRejection": {
         "success": "고객 거절이 성공적으로 취소되었습니다.",
         "failure": "고객 거절 취소에 실패했습니다."
+      },
+      "undoWithdrawal": {
+        "success": "고객 철회가 성공적으로 취소되었습니다."
       },
       "transfer": {
         "success": "고객 이체가 성공적으로 제안되었습니다.",
@@ -8895,7 +9734,13 @@
       "unresolved": "마감 결과가 확인되지 않았습니다. 이 요청을 변경하지 말고 다시 마감하기 전에 상태를 확인하세요.",
       "statusUnavailable": "금전등록기 상태를 확인할 수 없습니다. 정보를 다시 불러오세요.",
       "refreshFailed": "확인된 영수증은 보존되었지만 상태 갱신에 실패했습니다. 상태를 다시 확인하세요.",
-      "checkStatus": "마감 상태 확인"
+      "checkStatus": "마감 상태 확인",
+      "selfAuthorizationRejected": "다른 사용자가 금전함 마감을 승인해야 합니다.",
+      "supervisorHandoff": "권한이 있는 감독자에게 자신의 세션에서 이 금전함을 열고 집계 내역을 확인하도록 요청하세요.",
+      "copyRegisterLink": "금전함 링크 복사",
+      "validationFailed": "마감이 거부되었습니다. 금전함과 신고한 현금을 검토한 후 다시 시도하세요.",
+      "retrySameRequest": "같은 요청 다시 시도",
+      "recoveryUnavailable": "마감 복구 저장소를 사용할 수 없습니다. 제출하기 전에 페이지를 새로고침하세요."
     },
     "operation": {
       "confirmText": "{{cashier}}에 {{date}}에 대한 최종 입금액을 {{currency}}로 게시하시겠습니까? 현금: {{cash}}; 수표: {{checks}}."
@@ -8968,7 +9813,9 @@
       "amount": "금액",
       "generatedAt": "생성 시각",
       "totalRecords": "총 레코드",
-      "notApplicable": "해당 없음"
+      "notApplicable": "해당 없음",
+      "unavailable": "사용할 수 없음",
+      "multipleCurrencies": "여러 통화"
     },
     "actions": {
       "search": "검색",
@@ -8977,7 +9824,8 @@
       "denominationDetails": "권종 상세 정보",
       "reprintReceipt": "영수증 재출력",
       "printResults": "결과 인쇄",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "printSummary": "거래 요약 인쇄"
     },
     "states": {
       "loadingFilters": "검색 필터를 불러오는 중…",
@@ -8986,7 +9834,10 @@
       "loadingDenominations": "권종 상세 정보를 불러오는 중…",
       "noTransactions": "거래를 찾을 수 없습니다.",
       "noDenominations": "이 거래에 사용할 수 있는 권종 상세 정보가 없습니다.",
-      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요."
+      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요.",
+      "denominationsNotApplicable": "이 거래는 실물 현금을 이동하지 않아 권종 정보가 없습니다.",
+      "denominationsPartial": "기록된 권종이 이 거래의 현금 금액과 일치하지 않습니다. 일부가 누락되었을 수 있습니다.",
+      "noChange": "거스름돈이 지급되지 않았습니다."
     },
     "errors": {
       "context": "거래 내역 필터를 불러올 수 없습니다.",
@@ -9001,7 +9852,10 @@
       "report": "거래 내역 보고서를 불러올 수 없습니다."
     },
     "receipt": {
-      "reprintNotice": "재출력 — 원본 영수증 사본"
+      "reprintNotice": "재출력 — 원본 영수증 사본",
+      "summaryTitle": "거래 요약",
+      "summaryNotice": "영수증 아님 — 기록된 거래 데이터로 인쇄됨",
+      "summaryHint": "대신 기록된 데이터의 요약을 인쇄할 수 있습니다."
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -9010,6 +9864,52 @@
     "denominationTypes": {
       "BANKNOTE": "지폐",
       "COIN": "동전"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "저축 입금",
+      "CASH_WITHDRAWAL": "현금 출금",
+      "OPEN_SAVINGS_ACCOUNT": "저축 계좌 개설",
+      "SETTLE_RETURNED_CHECK": "반환 수표 정산",
+      "PAY_SERVICE": "서비스 요금 납부",
+      "PAY_CREDIT": "대출금 납부",
+      "ALLOCATE_CASH": "현금 배정",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "창구 직원 간 현금 이체",
+      "CASH_DRAWER_PICKUP": "현금 서랍 수거",
+      "ACCOUNT_TRANSFER": "계좌 이체",
+      "CASH_EXCHANGE": "현금 교환",
+      "CLOSE_CASHIER": "출납 마감",
+      "DEPOSIT_IN_TRANSIT": "운송 중 예금",
+      "BANK_DEPOSIT": "은행 예금",
+      "CASH_ALLOCATION": "현금 배정 내역",
+      "CASH_SETTLEMENT": "현금 정산",
+      "CASH_IN": "현금 입금",
+      "CASH_OUT": "현금 지급",
+      "CASHIER_TRANSACTION": "출납 거래",
+      "REVERSE_TRANSACTION": "거래 취소",
+      "SAVINGS_WITHDRAWAL": "저축 출금",
+      "SAVINGS_ACCOUNT_OPENING": "저축 계좌 개설 입금",
+      "RETURNED_CHECK_PAYMENT": "반환 수표 결제",
+      "LOAN_REPAYMENT": "대출 상환",
+      "SAFE_VAULT_OPENING": "금고 개설",
+      "HEAD_CASHIER_ALLOCATION": "수석 출납원 현금 공급",
+      "OPERATIONAL_TELLER_ALLOCATION": "창구 출납원 현금 공급",
+      "CASHIER_RECONCILIATION": "출납 대사",
+      "CASH_OPERATION": "현금 작업",
+      "NATIVE_CASHIER_TRANSACTION": "기본 출납 거래",
+      "SERVICE_PAYMENT": "서비스 결제",
+      "CREDIT_PAYMENT": "대출 결제",
+      "INTERNAL_MOVEMENT": "내부 이동",
+      "MIXED": "혼합",
+      "REVERSAL": "취소",
+      "PROCESSING": "처리 중",
+      "OPEN": "열림",
+      "DEPOSIT_POSTED": "입금 완료",
+      "ACCOUNT_CREATED": "계좌 생성됨",
+      "APPROVED": "승인됨",
+      "ACTIVATED": "활성화됨",
+      "FUNDED": "자금 입금됨",
+      "SETTLED": "정산됨",
+      "RECONCILIATION_REQUIRED": "대사 필요"
     }
   },
   "enrollmentStatus": {
@@ -9168,7 +10068,10 @@
     "staleInventory": "재고를 새로 고칠 수 없습니다. 표시된 수량은 임시 입력값입니다. 완료하기 전에 재고를 다시 새로 고치세요.",
     "quantitiesCleared": "마지막 새로 고침 이후 일부 권종이 변경되어 해당 수량이 지워졌습니다. 교환 내용을 확인하세요.",
     "outcomeUnknown": "교환 결과를 확인할 수 없습니다. 동일한 참조로 확인하려면 다시 시도하세요. 중복 처리되지 않습니다.",
-    "receiptFailed": "교환은 완료되었지만 영수증을 가져올 수 없습니다. 영수증을 다시 인쇄하세요."
+    "receiptFailed": "교환은 완료되었지만 영수증을 가져올 수 없습니다. 영수증을 다시 인쇄하세요.",
+    "sessionActive": "다중 입금 세션이 이 현금 서랍에 고객 현금을 보관하고 있습니다. {{currency}} 현금을 교환하기 전에 해당 세션을 완료하거나 취소하세요.",
+    "noStock": "이 현금 서랍에는 현재 영업일 기준 {{currency}} 현금이 없습니다.",
+    "noStockHint": "현금 서랍 개설 및 현금 공급에서 서랍에 현금을 공급한 다음 재고를 새로 고치세요."
   },
   "eod": {
     "cashier": "출납원",
@@ -9229,7 +10132,14 @@
     "viewClosing": "마감 보기",
     "completedAt": "완료 일시",
     "continue": "계속",
-    "checksTitle": "최종 현금 마감 수표"
+    "checksTitle": "최종 현금 마감 수표",
+    "authorizationTitle": "주임 출납원 승인",
+    "authorizationRequired": "일일 마감은 금액이 일치하더라도 항상 주임 출납원의 승인이 필요합니다. 주임 출납원에게 본인의 사용자 이름과 비밀번호를 여기에 직접 입력하도록 요청하세요. 비밀번호를 절대 공유하지 마세요.",
+    "authorizationEligibility": "주임 출납원은 사용자 본인 및 이 금전등록기의 출납원과 다른 사람이어야 하고, 마감 승인 권한이 있어야 하며, 이 금전등록기에서 사용하는 모든 통화로 오늘 주임 출납원 배정을 받았어야 합니다.",
+    "authorizationKeyHint": "주임 출납원 본인의 비밀번호",
+    "authorizationRejected": "아무것도 기록되지 않았습니다. 사용자 이름, 비밀번호 및 요건을 확인한 후 다시 시도하세요.",
+    "balancesChanged": "금전등록기 잔액이 변경되었습니다. 업데이트된 합계를 검토한 후 주임 출납원에게 다시 승인을 요청하세요.",
+    "awaitingAuthorization": "금전등록기가 아직 열려 있으며 아무것도 기록되지 않았습니다. 마감하려면 계속을 선택하고 주임 출납원에게 마감 승인을 요청하세요."
   },
   "transactionReversal": {
     "date": "거래 날짜",
@@ -9396,7 +10306,13 @@
     "forbidden": "이 작업을 수행할 권한이 없습니다.",
     "conflict": "재고가 변경되었거나 거래가 대기 중입니다. 다시 시도하세요.",
     "unavailable": "시재 수거를 완료할 수 없습니다",
-    "retryHint": "결과를 알 수 없습니다. 동일한 수거를 안전하게 재시도하려면 승인을 다시 입력하세요."
+    "retryHint": "결과를 알 수 없습니다. 동일한 수거를 안전하게 재시도하려면 승인을 다시 입력하세요.",
+    "authorizationTitle": "책임 출납원 승인",
+    "authorizationRequired": "현금과 수표가 수령 책임 출납원({{headTeller}})의 시재로 이동하므로 모든 수거에는 해당 출납원의 승인이 필요합니다. 본인의 사용자 이름과 비밀번호를 여기에 직접 입력하도록 요청하세요. 비밀번호를 절대 공유하지 마세요.",
+    "authorizationCodeHint": "책임 출납원 본인의 비밀번호",
+    "authorizationRejected": "아무것도 수거되지 않았습니다. 사용자 이름과 비밀번호를 확인하세요. 이 수거는 {{headTeller}}만 승인할 수 있으며, 해당 사용자에게 승인 권한이 있어야 합니다.",
+    "selfAuthorization": "본인의 수거는 직접 승인할 수 없습니다.",
+    "awaitingAuthorization": "이 수거는 아직 처리되지 않았으며 선택 내용은 유지됩니다. 책임 출납원이 승인할 준비가 되면 계속을 선택하세요."
   },
   "accountTransfer": {
     "title": "계좌 간 이체",
@@ -9552,7 +10468,15 @@
     "unavailable": "이체를 완료할 수 없습니다",
     "storage": "복구 정보를 저장할 수 없습니다. 확인 전에 세션 저장소를 활성화하세요.",
     "selectionHint": "받는 출납원을 선택하고 가용 재고 이내의 정수 수량을 하나 이상 입력하세요.",
-    "refreshedInventory": "새로 고친 출금 출납원 재고"
+    "refreshedInventory": "새로 고친 출금 출납원 재고",
+    "notTransferred": "현금이 이동되지 않았습니다.",
+    "cashierBalance": "서랍에는 이 지폐와 동전이 표시되지만 시스템의 현금 잔액은 이 금액보다 적습니다. 귀하의 사용자로 등록된 현금 대출과 출금, 그리고 결제 유형이 없는 대출과 출금은 이 잔액에서 차감됩니다. 감독자에게 출납원 거래 내역 검토를 요청하세요.",
+    "unknownInventory": "권종 없이 기록된 현금이 있어 이 이체에 포함된 서랍의 오늘 지폐와 동전을 확인할 수 없습니다. 감독자에게 현금 이동 내역 검토를 요청하세요.",
+    "depositSession": "다중 입금 세션이 이 이체에 포함된 서랍에 고객 현금을 보관하고 있습니다. 먼저 해당 세션을 완료하거나 취소하세요.",
+    "refused": "서버가 이 요청을 거부했습니다. 관리자에게 관련 현금 서랍의 검토를 요청하세요.",
+    "createPermission": "현금을 이체하려면 {{permission}} 권한이 필요합니다. 관리자에게 역할에 추가해 달라고 요청하세요.",
+    "shortages": "입력한 수량이 서랍에 더 이상 없습니다:",
+    "inventoryNotRefreshed": "이체가 완료되었습니다. 업데이트된 재고만 불러오지 못했습니다."
   },
   "withdrawal": {
     "staffRequired": "사용자 관리에서 이 계정을 재직 중인 직원과 연결하세요. 접근 권한이 없으면 관리자에게 변경을 요청하세요.",
@@ -10199,6 +11123,7 @@
       "NATIVE_ACCOUNTING_NOT_VERIFIED": "기본 회계 시스템이 검증되지 않음",
       "NATIVE_ADJUSTMENT_AND_REVERSAL_HAVE_NO_VALIDATION_EVENT": "기본 조정 및 역분개에 검증 이벤트가 없음",
       "MAXIMUM_BALANCE_BASIS_AND_COMPLETE_CREDIT_COVERAGE_UNAPPROVED": "최대 잔액 기준 및 전체 입금 경로 적용 범위가 승인되지 않음",
+      "MAXIMUM_BALANCE_NOT_APPLIED_TO_INTEREST_POSTINGS_AND_ADJUSTMENTS": "최대 잔액은 이자 입금 및 조정에 적용되지 않습니다",
       "RESTRICTION_VERSION_TRANSITION_AND_BACKDATING_UNAPPROVED": "제한 전환 및 소급 날짜 적용이 승인되지 않음",
       "OPERATIONS_EXCEPTION_CONTRACT_UNAPPROVED": "운영 부서 예외 규정이 승인되지 않음",
       "FREEZING_AND_SPECIAL_PURPOSE_LIFECYCLE_UNSUPPORTED": "동결 및 특수 목적 수명 주기가 지원되지 않음"
@@ -10367,7 +11292,44 @@
     "NativeAccountingVerified": "기본 회계 검증됨",
     "FinancialRetryAllowed": "서버의 금융 작업 재시도 권한",
     "ReconciliationEvidenceNotice": "개별 검사는 진단 자료입니다. 참조가 일치하거나 분개 잔액이 맞는 것만으로 기본 회계가 검증되지는 않습니다.",
-    "CancellationNotice": "취소는 이 설정의 상태만 변경합니다. 기존 조건과 개정 번호는 유지되며 서버의 정책 검사는 계속 적용됩니다."
+    "CancellationNotice": "취소는 이 설정의 상태만 변경합니다. 기존 조건과 개정 번호는 유지되며 서버의 정책 검사는 계속 적용됩니다.",
+    "ChooseMain": "기본 계정 선택",
+    "ChooseMainHint": "기본 계정은 이 고객의 투자 자금을 제공합니다. 적격 계정만 표시되며 자동으로 선택되는 계정은 없습니다.",
+    "LinkAsMain": "기본 계정으로 연결",
+    "LinkAsMainLabel": "계정 {{account}}을(를) 기본 계정으로 연결",
+    "LinkMainForbidden": "기본 계정을 연결할 권한이 없습니다. 권한이 있는 사용자에게 이 계정 중 하나를 연결해 달라고 요청하세요.",
+    "ConfirmLinkMain": "계정 {{account}}({{product}}, {{currency}})을(를) 고객 {{client}}의 기본 계정으로 연결",
+    "ConfirmAdoptMain": "이 계정은 상품의 기본 계정 규칙보다 먼저 개설되었으며 이제부터 해당 규칙을 따릅니다.",
+    "MainLinked": "기본 계정이 연결되었습니다.",
+    "MainRestricted": "기본 계정 {{account}}은(는) 현재 투자 자금을 제공할 수 없습니다",
+    "NoLinkableMain": "기본 계정으로 연결할 수 있는 계정이 없습니다",
+    "NoLinkableMainHint": "투자금은 고객의 기본 계정에서 지급되므로 신청서를 저장하기 전에 기본 계정이 필요합니다.",
+    "MainStepOpen": "기본 계정용으로 구성된 상품으로 저축 계정을 개설하세요.",
+    "MainStepActivate": "계정을 승인하고 활성화하세요. 상품에 승인된 기본 계정 규칙이 있으면 자동으로 연결됩니다.",
+    "MainStepReturn": "이 화면으로 돌아와 다시 확인하세요. 저장하지 않은 신청서의 입력 내용은 로그아웃하거나 페이지를 새로 고칠 때까지 유지되지만, 시뮬레이션은 다시 입력해야 합니다.",
+    "OpenSavings": "저축 계정 개설",
+    "OpenSavingsForbidden": "저축 계정을 개설할 권한이 없습니다. 권한이 있는 사용자에게 개설을 요청하세요.",
+    "CheckAgain": "다시 확인",
+    "NotLinkable": "연결할 수 없는 계정",
+    "ReviewProduct": "저축 상품 검토",
+    "ViewAccount": "계정 보기",
+    "ViewAccountLabel": "계정 {{account}} 보기",
+    "MainReason_ACCOUNT_CLOSED": "계정이 해지되었거나 개설된 적이 없습니다.",
+    "MainReason_ACCOUNT_RETIRED": "계정이 기본 계정에서 제외되었습니다.",
+    "MainReason_GROUP_ACCOUNT": "계정이 그룹에 속해 있습니다.",
+    "MainReason_PRODUCT_NOT_CONFIGURED": "상품에 계정 규칙이 없습니다. 관리자가 규칙을 구성하고 승인해야 합니다.",
+    "MainReason_PRODUCT_POLICY_NOT_EFFECTIVE": "상품의 계정 규칙이 승인되지 않았거나 아직 시행되지 않았습니다.",
+    "MainReason_PRODUCT_NOT_FOR_MAIN_ACCOUNTS": "상품이 기본 계정용이 아닙니다.",
+    "MainReason_PRODUCT_SETTINGS_CHANGED": "계정 규칙이 승인된 후 상품이 변경되었습니다.",
+    "MainReason_ACCOUNT_SETTINGS_DIFFER": "계정 설정이 상품의 승인된 규칙과 다릅니다.",
+    "MainReason_INTEREST_MODE_UNSUPPORTED": "상품의 이자 계산 방식은 기본 계정에서 지원되지 않습니다.",
+    "MainReason_BALANCE_ABOVE_MAXIMUM": "잔액이 상품에 허용된 최대 금액을 초과합니다.",
+    "MainReason_ANOTHER_ACCOUNT_OF_PRODUCT_OPEN": "고객에게 같은 상품의 다른 개설 계정이 있습니다.",
+    "MainReason_MAIN_ACCOUNT_ALREADY_LINKED": "다른 기본 계정이 이미 연결되어 있습니다.",
+    "MainReason_ACCOUNT_NOT_ACTIVE": "계정이 활성 상태가 아닙니다.",
+    "MainReason_ACCOUNT_BLOCKED": "계정이 차단되었습니다.",
+    "MainReason_DEBITS_BLOCKED": "계정 출금이 차단되었습니다.",
+    "MainReason_OTHER": "서버에서 다른 제한을 보고했습니다. 관리자에게 문의하세요."
   },
   "ConsolidatedIsr": {
     "Title": "통합 ISR",
@@ -10521,7 +11483,7 @@
       "readOnly": "편집하려면 활성 고객과 제품을 읽고 애플리케이션을 저장할 수 있는 권한이 필요합니다.",
       "draftSaved": "투자 신청서 초안이 저장되었습니다.",
       "pendingEdits": "애플리케이션 변경사항이 저장되지 않았습니다. 계속 진행하기 전에 자금 조달 단계에서 저장하세요.",
-      "fundingHint": "초안 준비에는 고객의 확인된 기본 계정이 필요합니다. 자금 평가는 저장 후 신청 준비 상태에서 이루어집니다.",
+      "fundingHint": "초안을 저장하려면 연결된 기본 계정이 필요합니다. 잔액은 투자를 승인할 때만 필요하며 그전에는 출금되지 않습니다.",
       "selectMain": "검증된 기본 계정을 선택하세요.",
       "staleQuote": "견적을 사용할 수 없거나 더 이상 현재 가격이나 선호도와 일치하지 않습니다. 새로운 시뮬레이션을 얻거나 수동 초안을 계속 진행하세요.",
       "detachQuote": "인용 참조 제거",
@@ -10561,36 +11523,23 @@
       "contractPrepared": "계약 준비 기록이 생성되었습니다.",
       "metadataHint": "이 준비 기록에는 검토를 위한 신청서 및 수혜자의 수정 사항이 기록됩니다.",
       "contractStatus": "계약 준비 현황",
-      "approvedTemplate": "승인된 문서 템플릿",
-      "upload": "문서 업로드",
-      "signature": "서명 확인",
-      "generate": "계약 문서 생성",
-      "documentUnavailable": "문서를 생성하려면 승인된 템플릿과 지원되는 문서 서비스가 필요합니다.",
+      "documentUnavailable": "승인된 계약서 템플릿이 없어 여기에서 계약서를 생성하지 않습니다. 기관에서 승인한 문서를 사용하세요.",
       "applicationStatus": "신청현황",
       "fundingStatus": "자금현황",
-      "ready": "준비",
-      "blocked": "차단됨",
       "refresh": "새로 고침 준비",
       "validate": "전제 조건 확인",
       "checked": "필수 구성 요소를 확인했습니다.",
-      "financialUnavailable": "투자 애플리케이션 API에서는 이 작업이 비활성화되어 있습니다.",
-      "fundingUnavailable": "투자신청 API에서는 펀딩이 불가능합니다.",
-      "submissionBlockers": "제출 방해 요소",
-      "approvalBlockers": "승인 차단기",
       "unknownBlocker": "서버에서 추가 차단을 보고했습니다. 자세한 내용은 관리자에게 문의하세요.",
       "actions": "작업",
-      "actionsByType": {
-        "readyForSubmission": "제출",
-        "readyForApproval": "승인",
-        "readyForActivation": "활성화",
-        "readyForFunding": "자금 조달"
-      },
       "status": {
         "DRAFT": "신청서 초안",
         "NOT_STARTED": "시작되지 않음",
         "PREPARATION_DRAFT": "준비 초안",
         "STALE": "업데이트 필요",
-        "SUPERSEDED": "대체됨"
+        "SUPERSEDED": "대체됨",
+        "PENDING_AUTHORIZATION": "승인 대기",
+        "ACTIVE": "활성",
+        "FUNDED": "자금 입금 완료"
       },
       "fields": {
         "applicationId": "애플리케이션 ID",
@@ -10620,7 +11569,11 @@
         "application": "또 다른 업데이트로 이 애플리케이션이 변경되었습니다. 최신 초안을 새로 고치고 검토하세요.",
         "beneficiary": "할당이 수정되었습니다. 최신 수혜자를 새로 고치고 검토하세요.",
         "contract": "애플리케이션, 할당 또는 계약 버전이 변경되었습니다. 기록을 준비하기 전에 새로 고침하세요.",
-        "validate": "준비 상태 확인을 확인할 수 없습니다. 최신 상태를 새로 고치고 검토하세요."
+        "validate": "준비 상태 확인을 확인할 수 없습니다. 최신 상태를 새로 고치고 검토하세요.",
+        "document": "계약 버전이 변경되었습니다. 문서를 연결하기 전에 새로 고치세요.",
+        "submission": "그동안 신청서가 변경되었습니다. 새로 고쳐 현재 상태를 확인하세요.",
+        "authorization": "그동안 신청서가 변경되었습니다. 새로 고쳐 현재 상태를 확인하세요.",
+        "return": "그동안 신청서가 변경되었습니다. 새로 고쳐 현재 상태를 확인하세요."
       },
       "history": {
         "application": "신청 감사 내역",
@@ -10644,7 +11597,12 @@
         "PREREQUISITES_CHECKED": "필수 구성 요소 확인",
         "BENEFICIARY_ADDED": "수혜자가 추가됨",
         "BENEFICIARY_UPDATED": "수혜자 업데이트됨",
-        "BENEFICIARY_RETIRED": "수익자가 배분에서 제외되었습니다"
+        "BENEFICIARY_RETIRED": "수익자가 배분에서 제외되었습니다",
+        "APPLICATION_SUBMITTED": "승인 요청 제출됨",
+        "APPLICATION_RECALLED": "작성자가 회수함",
+        "APPLICATION_RETURNED": "수정을 위해 반려됨",
+        "APPLICATION_AUTHORIZED": "승인 및 개설됨",
+        "CONTRACT_DOCUMENT_LINKED": "서명된 계약서 연결됨"
       },
       "groups": {
         "product": "제품 및 요금",
@@ -10678,7 +11636,75 @@
         "CONTRACT_REQUIRED": "현재 초안 및 수혜자 할당에 대한 계약 기록을 준비합니다.",
         "CONTRACT_STALE": "신청서 또는 수익자 배분이 변경되었습니다. 최신 개정 내용을 검토하고 새 계약 준비 기록을 작성하세요.",
         "CONTRACT_TEMPLATE_UNAVAILABLE": "승인된 계약 문서 템플릿을 사용할 수 없습니다.",
-        "SIGNATURE_VERIFICATION_UNAVAILABLE": "서버가 서명 확인을 지원하지 않습니다."
+        "SIGNATURE_VERIFICATION_UNAVAILABLE": "서버가 서명 확인을 지원하지 않습니다.",
+        "CONTRACT_DOCUMENT_REQUIRED": "서명된 계약서를 현재 계약 버전에 연결해야 합니다.",
+        "START_DATE_PASSED": "요청한 시작일이 지났습니다. 새 날짜를 선택하세요.",
+        "START_DATE_NOT_REACHED": "투자는 시작일에만 승인할 수 있습니다.",
+        "FUNDING_CLEARING_ACCOUNT_MISSING": "재무 활동 매핑에 부채 이체 계정이 없습니다.",
+        "MAIN_ACCOUNT_ACCOUNTING_INVALID": "기본 계정 상품의 회계 구성이 완료되지 않았습니다.",
+        "SUBMISSION_REQUIRED": "먼저 신청서를 제출해야 합니다.",
+        "INDEPENDENT_AUTHORIZER_REQUIRED": "본인이 작성한 신청서이므로 다른 사용자가 승인해야 합니다."
+      },
+      "unfinished": "미완료 신청서",
+      "review": "신청서 검토",
+      "continueLabel": "신청서 {{reference}} 계속하기",
+      "viewAll": "포트폴리오에서 {{count}}건 모두 보기",
+      "entriesRestored": "이전에 입력한 내용을 복원했습니다.",
+      "termsFrozen": "신청서가 제출되어 조건을 더 이상 수정할 수 없습니다.",
+      "termsOutdated": "상품의 금리 또는 규칙이 변경되었습니다. 현재 조건을 적용하려면 신청서를 다시 저장하세요.",
+      "refreshFunding": "자금 정보 새로 고침",
+      "beneficiariesFirst": "계속하려면 합계가 정확히 100.00%가 되도록 수익자를 등록하세요.",
+      "contractFirst": "계속하려면 계약 기록을 준비하고 서명된 계약서를 연결하세요.",
+      "goToStep": "{{step}}(으)로 이동",
+      "signedDocument": "서명된 계약서",
+      "signedDocumentHint": "고객이 서명한 계약서를 업로드하거나 고객 문서에서 선택한 후 이 신청서에 연결하세요.",
+      "signedDocumentLinked": "{{name}} · 사용자 {{user}}이(가) {{time}}(UTC)에 연결",
+      "customerDocument": "고객 문서",
+      "customerDocuments": "고객 문서 목록",
+      "linkDocument": "문서 연결",
+      "uploadDocument": "문서 업로드",
+      "documentsForbidden": "고객 문서를 볼 권한이 없습니다.",
+      "documentLinked": "서명된 계약서가 연결되었습니다.",
+      "submission": "제출",
+      "submissionReady": "제출 요건이 모두 충족되었습니다.",
+      "submissionBlocked": "신청서를 제출하기 전에 다음 요건을 해결하세요.",
+      "authorizationLater": "투자를 승인할 때 다음 요건이 충족되어야 합니다.",
+      "submit": "승인 요청 제출",
+      "submitForbidden": "투자 신청서를 제출할 권한이 없습니다.",
+      "submitted": "신청서가 제출되었습니다. 다른 사용자가 승인할 때까지 자금은 이동하지 않습니다.",
+      "confirmSubmit": "{{amount}} {{currency}} 투자를 승인 요청으로 제출",
+      "authorization": "승인",
+      "authorizationPending": "이 신청서는 작성에 참여하지 않은 사용자의 승인을 기다리고 있습니다.",
+      "awaitingAuthorizer": "투자 신청서를 승인할 권한이 없습니다.",
+      "confirmations": "각 검토 사항 확인",
+      "confirm": {
+        "CUSTOMER_COMPLIANCE": "고객의 신원과 규정 준수 요건을 확인했습니다.",
+        "BENEFICIARY_REVIEW": "수익자와 지분 비율을 검토했습니다.",
+        "CONTRACT_SIGNATURE": "서명된 계약서와 고객의 서명을 확인했습니다."
+      },
+      "note": "메모",
+      "authorize": "승인 후 투자 개설",
+      "confirmAuthorize": "이 투자를 개설하고 기본 계정 {{account}}에서 {{amount}} {{currency}} 출금",
+      "returnReason": "반려 사유",
+      "recall": "변경을 위해 회수",
+      "returnForCorrection": "수정을 위해 반려",
+      "returned": "신청서가 다시 초안 상태가 되어 수정할 수 있습니다.",
+      "opened": "투자가 개설되고 자금이 입금되었습니다.",
+      "openedTitle": "투자 개설 완료",
+      "investmentAccount": "투자 계정",
+      "fundedFrom": "기본 계정 {{account}}에서 출금됨(이체 {{transfer}})",
+      "openingDate": "개설일",
+      "viewInvestment": "투자 보기",
+      "openingForbidden": "투자가 개설되지 않았으며 자금도 이동하지 않았습니다. 사용자에게 정기예금 계정을 생성, 승인 및 활성화할 권한이 필요합니다.",
+      "refused": {
+        "submission": "다음 요건이 충족되지 않아 신청서가 제출되지 않았습니다.",
+        "authorization": "다음 요건이 충족되지 않아 투자가 개설되지 않았으며 자금도 이동하지 않았습니다."
+      },
+      "remedies": {
+        "policy": "상품 구성 열기",
+        "rates": "금리 공시 열기",
+        "accounting": "재무 활동 매핑 열기",
+        "customer": "고객 열기"
       }
     },
     "management": {
@@ -10702,29 +11728,21 @@
       "portfolio": {
         "title": "투자 포트폴리오",
         "prepare": "새 투자 준비",
-        "discovery": "백엔드는 고객 투자 목록을 제공하지 않습니다. 이 포트폴리오는 이 브라우저에서 추적 중인 참조를 기반으로 이 고객의 검증된 투자 신청을 보여 줍니다. 기본 정기예금 계좌는 투자로 분류되지 않습니다.",
-        "trackLabel": "투자 신청 참조",
-        "trackHint": "투자 계약에 표시된 신청 ID를 입력하세요.",
-        "track": "투자 추적",
-        "tracked": "이 고객의 투자가 확인되어 포트폴리오에 추가되었습니다.",
-        "alreadyTracked": "이 투자는 이미 포트폴리오에 있습니다.",
-        "unclassified": "이 고객의 기본 정기예금 계좌 {{count}}개는 검증된 투자 신청과 연결되어 있지 않아 여기에 표시되지 않습니다.",
+        "discovery": "이 고객의 모든 투자 신청서를 표시합니다. 투자 절차 외에서 개설된 정기예금은 고객 계정 목록에 표시됩니다.",
         "viewAccounts": "고객 계좌 보기",
         "search": "투자 검색",
         "verifying": "투자 확인 중…",
-        "empty": "이 고객에 대해 추적 중인 투자가 없습니다. 신청 참조를 추적하거나 새 투자를 준비하세요.",
+        "empty": "이 고객은 아직 투자가 없습니다.",
         "noMatches": "현재 검색 및 필터와 일치하는 투자가 없습니다.",
-        "nativeMismatch": "연결된 기본 계좌가 이 고객의 정기예금 계좌에 없습니다.",
         "open": "열기",
         "openLabel": "투자 {{reference}} 열기",
-        "remove": "제거",
-        "removeLabel": "포트폴리오에서 투자 {{reference}} 제거",
-        "evidencePartial": "일부 관리 증빙을 불러올 수 없습니다.",
         "sortBy": "정렬 기준",
         "sortOrder": "정렬 순서",
         "ascending": "오름차순",
         "descending": "내림차순",
-        "pagination": "투자 포트폴리오 페이지"
+        "pagination": "투자 포트폴리오 페이지",
+        "accountNumber": "계정 {{account}}",
+        "rangeInvalid": "만기 범위의 종료일은 시작일과 같거나 이후여야 합니다."
       },
       "columns": {
         "reference": "참조"
@@ -11017,7 +12035,9 @@
         "OPEN": "미해결",
         "NO_MATCHING_FINDING": "일치하는 발견 사항 없음",
         "EVIDENCE_ELIGIBLE": "적격",
-        "EVIDENCE_INELIGIBLE": "부적격"
+        "EVIDENCE_INELIGIBLE": "부적격",
+        "PENDING_AUTHORIZATION": "승인 대기",
+        "FUNDED": "자금 입금 완료"
       },
       "blockers": {
         "BUSINESS_DATE_UNAVAILABLE": "테넌트 영업일을 사용할 수 없습니다.",
@@ -11561,7 +12581,8 @@
         "rateUnknown": "공시 금리의 사용 가능 여부를 확인할 수 없습니다.",
         "noEffectiveRate": "유효한 공시 금리 없음",
         "simulationUnavailable": "시뮬레이션 서비스를 사용할 수 없습니다.",
-        "simulationForbidden": "시뮬레이션 권한이 필요합니다."
+        "simulationForbidden": "시뮬레이션 권한이 필요합니다.",
+        "rateScheduled": "승인된 금리는 {{date}}부터 적용됩니다."
       },
       "selectProductFirst": "먼저 적격 상품을 선택하세요.",
       "amountLabel": "투자 금액({{currency}})",
@@ -11690,6 +12711,12 @@
         "covered": "잔액이 제안 금액을 충족하지만 자금 조달 적격성은 확인되지 않았습니다. 최소 잔액, 제한 사항 및 향후 지급 정지는 평가되지 않습니다.",
         "quoteOnly": "모든 시뮬레이션은 견적 전용입니다. 자금 조달 적격성은 확인되지 않으며 자금을 예약하거나 출금하지 않습니다."
       }
+    },
+    "availability": {
+      "unavailable": "사용할 수 없는 상품",
+      "noNativeProducts": "아직 정기예금 상품이 없습니다. 모든 투자 상품은 정기예금 상품에서 시작합니다.",
+      "manage": "투자 상품 관리",
+      "askAdministrator": "상품 관리자에게 투자 정책 구성과 금리 공시를 요청하세요."
     }
   },
   "loanDocuments": {
@@ -11780,7 +12807,17 @@
       "unavailable": "지점 일정 사용 불가.",
       "invalid": "지점 일정에 올바르지 않은 데이터가 있습니다.",
       "error": "지점 일정을 불러오지 못했습니다."
-    }
+    },
+    "notLinked": "연결되지 않음",
+    "linkToCatalog": "카탈로그에 연결",
+    "linkHint": "서비스 이름과 요구 사항은 카탈로그를 따릅니다. 운영 시간은 그대로 유지됩니다.",
+    "offered": "이 지점에서 제공",
+    "requirementCount": "요구 사항: {{count}}",
+    "requirementsUnavailable": "요구 사항을 불러올 수 없습니다.",
+    "catalogService": "카탈로그 서비스",
+    "available": "추가 가능",
+    "noneAvailable": "추가할 수 있는 활성 카탈로그 서비스가 없습니다.",
+    "catalogForbidden": "서비스 카탈로그를 볼 권한이 없습니다."
   },
   "depositDetails": {
     "depositAmount": "입금 금액",
@@ -12959,6 +13996,56 @@
     "exporting": "내보내는 중…",
     "exportFailed": "대출을 내보내지 못했습니다. 다시 시도하세요."
   },
+  "assetOwner": {
+    "title": "자산 소유자 설정",
+    "inputs": {
+      "intermediaryExternalId": "중개인 외부 ID",
+      "notSet": "설정되지 않음, Fineract 기본값이 적용됩니다"
+    },
+    "buttons": {
+      "sellToInvestor": "투자자에게 판매",
+      "cancelBuyBack": "환매 취소"
+    },
+    "status": {
+      "PENDING": "판매 요청됨",
+      "PENDING_INTERMEDIATE": "중개인 판매 요청됨",
+      "ACTIVE": "투자자 보유",
+      "ACTIVE_INTERMEDIATE": "중개인 보유",
+      "BUYBACK": "환매",
+      "BUYBACK_WAITING": "환매 요청됨",
+      "BUYBACK_INTERMEDIATE": "중개인으로부터 환매",
+      "BUYBACK_INTERMEDIATE_WAITING": "중개인으로부터 환매 요청됨",
+      "DECLINED": "거절됨",
+      "CANCELLED": "취소됨"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "결제 모델",
+      "EXCLUDED_TRANSACTION_TYPES": "제외된 거래 유형",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "자본화 수익 상각",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "금리 인하 수수료 상각"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "대출을 투자자에게 직접 판매할지 먼저 중개인에게 판매할지 결정합니다.",
+      "EXCLUDED_TRANSACTION_TYPES": "이 유형의 거래는 자산 소유자의 회계 및 보고에서 제외됩니다."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "투자자에게 직접 판매",
+      "DELAYED_SETTLEMENT": "중개인을 통한 판매",
+      "DEFERRED": "이연",
+      "IMMEDIATE": "즉시"
+    },
+    "hints": {
+      "productSettings": "이 설정은 대출이 처음 판매될 때 대출에 복사됩니다. 이후 변경 사항은 이미 판매된 대출에 영향을 주지 않습니다.",
+      "settingsUnavailable": "이 Fineract 서버는 자산 소유자 설정을 제공하지 않거나 설정을 불러올 수 없습니다.",
+      "delayedSettlement": "이 대출은 중개인을 통해 판매됩니다. 먼저 중개인에게, 그다음 투자자에게 판매됩니다.",
+      "settlementUnknown": "이 대출의 결제 설정을 불러올 수 없어 일부 작업이 표시되지 않을 수 있습니다. 페이지를 새로 고쳐 다시 시도하세요.",
+      "transfersIncomplete": "이 대출의 일부 이전 내역을 불러올 수 없어 작업을 제공하지 않습니다. 페이지를 새로 고쳐 다시 시도하세요.",
+      "waitingWithoutCancel": "요청은 결제일의 영업 마감 시 실행됩니다. Fineract는 중개인에 대한 판매나 중개인으로부터의 환매를 취소할 수 없습니다.",
+      "intermediarySale": "대출은 먼저 중개인에게 이전됩니다. 해당 판매가 실행된 후 투자자에게 판매할 수 있습니다.",
+      "investorSale": "대출이 중개인에서 투자자에게 이전됩니다.",
+      "notAvailable": "현재 이 대출에는 이 작업을 사용할 수 없습니다. 현재 상태는 외부 자산 소유자 탭에서 확인하세요."
+    }
+  },
   "creditProductPolicy": {
     "title": "통합 여신 구성",
     "intro": "이 기본 대출상품에 연결된 CSAF, C.Simple, Auto 여신 정책입니다. 이 화면은 구성만 저장하며 대출, 상환 일정, 수수료 또는 회계 분개를 생성하지 않습니다.",
@@ -13923,6 +15010,835 @@
       "RECOVERED_GRACE_INTEREST": "회수한 거치 이자",
       "INTEREST_VAT": "이자 부가가치세",
       "FEE_VAT": "수수료 부가가치세"
+    }
+  },
+  "mxIva": {
+    "statement": {
+      "range": "From {{from}} (disbursement). Dates after {{today}} show a projection.",
+      "futureUnavailable": "The statement for dates after the business date is not available.",
+      "projection": "Projection: no payments after {{date}} are assumed.",
+      "general": "General information",
+      "date": "Date",
+      "loanAmount": "Loan amount",
+      "disbursedOn": "Disbursement date",
+      "maturityDate": "Maturity date",
+      "nextInstallment": "Next installment",
+      "nextInterest": "Next interest",
+      "installmentNumber": "Installment number",
+      "overdueInstallments": "Overdue installments",
+      "balances": "Balances",
+      "availableToDisburse": "Available to disburse",
+      "outstandingPrincipal": "Outstanding principal",
+      "interestAndCharges": "Interest and charges on this date",
+      "current": "Current",
+      "principalPayment": "Principal payment",
+      "interest": "Interest",
+      "interestVat": "Interest VAT",
+      "insurance": "Insurance",
+      "overdue": "Overdue",
+      "overduePrincipal": "Overdue principal",
+      "overdueInterest": "Overdue interest",
+      "overdueInterestVat": "Overdue interest VAT",
+      "lateInterest": "Late interest",
+      "lateInterestVat": "Late interest VAT",
+      "chargesVat": "Charges VAT",
+      "lateInterestProjected": "Late interest is projected to this date with the formula of the product.",
+      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown.",
+      "credit": "Loan",
+      "queryType": "Query type",
+      "branch": "Branch",
+      "client": "Client",
+      "status": "Status",
+      "loanType": "Loan type",
+      "company": "Company",
+      "currency": "Currency",
+      "modality": "Modality",
+      "onTimePaymentDiscount": "On-time payment discount",
+      "requestedAsOf": "Requested as of",
+      "usgaapDate": "US GAAP date",
+      "bankBalance": "Bank balance",
+      "fundBalance": "Fund balance",
+      "codes": {
+        "NORMAL": "Normal",
+        "SOLICITADO": "Submitted",
+        "APROBADO": "Approved",
+        "VIGENTE": "Active",
+        "RETIRADO": "Withdrawn",
+        "RECHAZADO": "Rejected",
+        "LIQUIDADO": "Closed",
+        "CASTIGADO": "Written off",
+        "SOBREPAGADO": "Overpaid",
+        "SI": "Yes",
+        "NO": "No"
+      },
+      "issue": {
+        "forbidden": "Your user cannot read the MX IVA statement (permission READ_IVA_LOAN). The native Fineract balance is shown instead.",
+        "rejected": "The MX IVA plugin rejected this date. The native Fineract balance is shown instead.",
+        "unavailable": "The MX IVA statement did not answer. The native Fineract balance is shown instead."
+      }
+    },
+    "summary": {
+      "principal": "원금",
+      "ordinaryInterestVat": "일반 이자 부가가치세",
+      "fees": "수수료",
+      "feeVat": "수수료 부가가치세",
+      "moratoryInterestVat": "연체 이자 부가가치세"
+    },
+    "loading": "부가가치세 내역을 불러오는 중…",
+    "forbidden": "부가가치세 내역을 볼 권한이 없습니다.",
+    "stale": "부가가치세 내역이 표시된 금액과 일치하지 않습니다. 대출을 다시 불러오세요.",
+    "unavailableService": "부가가치세 내역을 사용할 수 없습니다. 원래 금액이 표시됩니다.",
+    "ordinaryInterest": "정상 이자",
+    "lateInterest": "연체 이자",
+    "otherPenalties": "기타 위약금"
+  },
+  "serviceManagement": {
+    "title": "서비스 관리",
+    "description": "지점에서 제공하는 서비스와 고객이 제시해야 할 항목을 정의합니다.",
+    "createTitle": "서비스 만들기",
+    "editTitle": "서비스 편집",
+    "fields": {
+      "code": "코드",
+      "name": "이름",
+      "category": "카테고리",
+      "noCategory": "카테고리 없음",
+      "description": "설명",
+      "customerInstructions": "고객 안내 사항",
+      "status": "상태",
+      "actions": "작업",
+      "type": "유형",
+      "documentTypes": "허용되는 문서 유형",
+      "requirementDescription": "고객에게 표시되는 설명",
+      "mandatory": "필수"
+    },
+    "hints": {
+      "code": "서비스가 지점에 할당된 후에는 코드를 변경할 수 없습니다.",
+      "customerInstructions": "고객에게 이 서비스를 위한 준비 방법을 알려주세요.",
+      "noCategories": "카테고리를 제공하려면 시스템 > 코드에서 “{{code}}” 코드에 값을 추가하세요.",
+      "categoriesUnavailable": "카테고리를 불러올 수 없습니다."
+    },
+    "filters": {
+      "search": "코드 또는 이름으로 검색",
+      "allCategories": "모든 카테고리",
+      "ALL": "전체",
+      "ACTIVE": "활성",
+      "INACTIVE": "비활성"
+    },
+    "status": {
+      "active": "활성",
+      "inactive": "비활성"
+    },
+    "actions": {
+      "activate": "활성화",
+      "deactivate": "비활성화"
+    },
+    "requirements": {
+      "title": "요구 사항",
+      "description": "고객이 제시해야 할 항목(표시된 순서).",
+      "add": "요구 사항 추가",
+      "item": "요구 사항 {{number}}",
+      "moveUp": "요구 사항 {{number}} 위로 이동",
+      "moveDown": "요구 사항 {{number}} 아래로 이동",
+      "remove": "요구 사항 {{number}} 제거",
+      "empty": "이 서비스에는 아직 요구 사항이 없습니다.",
+      "documentTypesUnavailable": "문서 유형을 불러올 수 없습니다. 기존 선택 항목은 유지됩니다."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "신분증",
+      "PROOF_OF_ADDRESS": "주소 증명",
+      "REFERENCE_NUMBER": "참조 번호",
+      "DOCUMENT": "문서",
+      "OTHER": "기타"
+    },
+    "states": {
+      "loading": "서비스를 불러오는 중…",
+      "loadingService": "서비스를 불러오는 중…",
+      "unavailable": "이 서버에서는 서비스 카탈로그를 사용할 수 없습니다.",
+      "empty": "아직 만든 서비스가 없습니다.",
+      "noMatches": "필터와 일치하는 서비스가 없습니다."
+    },
+    "dialogs": {
+      "activateTitle": "서비스 활성화",
+      "activate": "“{{name}}” 서비스를 지점에서 다시 사용할 수 있게 할까요",
+      "deactivateTitle": "서비스 비활성화",
+      "deactivate": "모든 지점에서 “{{name}}” 서비스 제공을 중단할까요",
+      "inUseTitle": "사용 중인 서비스입니다",
+      "deactivateInstead": "“{{name}}” 서비스는 하나 이상의 지점에 할당되어 삭제할 수 없습니다. 대신 비활성화할까요"
+    },
+    "notices": {
+      "activated": "“{{name}}” 서비스가 활성화되었습니다.",
+      "deactivated": "“{{name}}” 서비스가 비활성화되었습니다.",
+      "deleted": "“{{name}}” 서비스가 삭제되었습니다.",
+      "inUse": "“{{name}}” 서비스는 하나 이상의 지점에 할당되어 삭제할 수 없습니다. 서비스를 편집할 수 있는 사용자에게 비활성화를 요청하세요.",
+      "inUseInactive": "“{{name}}” 서비스는 하나 이상의 지점에 할당되어 삭제할 수 없습니다. 이미 비활성 상태입니다."
+    },
+    "errors": {
+      "required": "필수 입력 항목입니다.",
+      "duplicate": "다른 서비스에서 이미 사용 중인 코드입니다.",
+      "immutable": "이 서비스는 지점에 할당되어 코드를 변경할 수 없습니다. “{{code}}”(으)로 되돌리세요.",
+      "load": "서비스를 불러올 수 없습니다.",
+      "loadService": "서비스를 불러올 수 없습니다.",
+      "notFound": "더 이상 존재하지 않는 서비스입니다.",
+      "change": "변경할 수 없습니다.",
+      "changeUnknown": "서버가 변경을 확인하지 않아 변경 여부를 알 수 없습니다. 다시 시도하기 전에 목록을 확인하세요.",
+      "save": "서비스를 저장할 수 없습니다.",
+      "partlySaved": "변경 사항 중 일부만 저장되었습니다. 완료하려면 다시 저장하세요.",
+      "outcomeUnknown": "서버가 마지막 변경을 확인하지 않아 저장 여부를 알 수 없습니다. 추가로 변경하기 전에 목록으로 돌아가 서비스를 다시 여세요."
+    }
+  },
+  "treasury": {
+    "title": "자금 운영",
+    "description": "당일 자금 배치를 확인하고 승인이 필요한 배치를 검토하세요.",
+    "nav": {
+      "dashboard": "대시보드",
+      "inbox": "승인함",
+      "exceptions": "임원 예외 승인",
+      "configuration": "한도 및 규칙"
+    },
+    "filters": {
+      "all": "전체",
+      "clear": "필터 지우기",
+      "dateInvalid": "올바른 날짜를 입력하세요."
+    },
+    "fields": {
+      "request": "요청",
+      "requestNumber": "요청 번호 {{id}}",
+      "batch": "배치",
+      "reference": "참조 번호",
+      "businessDate": "영업일",
+      "office": "지점",
+      "service": "서비스",
+      "channel": "채널",
+      "classification": "분류",
+      "transactionType": "거래 유형",
+      "currency": "통화",
+      "amount": "금액",
+      "transactions": "거래",
+      "transactionCount": "거래: {{count}}건",
+      "submitted": "제출",
+      "risk": "위험",
+      "requirement": "필요한 승인",
+      "authorizationStatus": "승인 상태",
+      "processingStatus": "처리 상태",
+      "permittedActions": "가능한 작업",
+      "account": "계좌",
+      "policy": "정책 참조",
+      "configurationVersion": "구성 버전",
+      "contentHash": "콘텐츠 지문(SHA-256)",
+      "authorizedAmount": "승인 금액",
+      "limit": "한도",
+      "evaluated": "평가값",
+      "warning": "경고 기준",
+      "maximum": "최대",
+      "ceiling": "절대 최대",
+      "outcome": "결과",
+      "customer": "고객",
+      "clientNumber": "고객 번호 {{id}}",
+      "loanNumber": "대출 번호 {{id}}",
+      "destination": "수취 계좌",
+      "exceededLimits": "초과한 한도",
+      "exceptionReason": "예외 사유",
+      "userNumber": "사용자 {{id}}",
+      "you": "본인"
+    },
+    "errors": {
+      "load": "정보를 불러올 수 없습니다.",
+      "showingEarlier": "마지막으로 받은 정보가 계속 표시됩니다.",
+      "filters": "서버가 이 필터를 받아들이지 않았습니다. 필터를 지우고 다시 시도하세요.",
+      "forbidden": "이 정보를 볼 권한이 없습니다.",
+      "headOffice": "본점 사용자만 이 정보를 볼 수 있습니다.",
+      "notFound": "이 기록이 없거나 볼 수 없는 지점에 속합니다.",
+      "notInstalled": "이 서버에서는 자금 운영을 사용할 수 없습니다."
+    },
+    "dashboard": {
+      "loading": "대시보드를 불러오는 중…",
+      "updatedAt": "업데이트: {{time}}",
+      "branchOnly": "처리 수치, 연동 및 일일 배치는 본점 사용자 전용입니다. 소속 지점의 요청은 승인함에서 검토할 수 있습니다.",
+      "openInbox": "승인함 열기",
+      "figures": "자금 수치",
+      "unavailable": "사용할 수 없음",
+      "integrations": "연동 상태",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "자금 에이전트",
+      "daily": "일일 처리",
+      "environment": "환경",
+      "ordersAwaitingAnswer": "응답 대기 중인 지시",
+      "unknownOrders": "결과를 알 수 없는 지시",
+      "agentInterval": "{{minutes}}분마다 실행되도록 구성됨",
+      "lastAttempt": "마지막 실행",
+      "lastSuccess": "마지막 성공 실행",
+      "nextRun": "다음 실행",
+      "never": "아직 없음",
+      "dailyEnabled": "일일 배치가 켜져 있습니다.",
+      "dailyDisabled": "일일 배치가 꺼져 있습니다.",
+      "cutoff": "마감 시각",
+      "deadline": "승인 기한",
+      "transmission": "전송 시각",
+      "timezone": "시간대",
+      "lastEndOfDay": "마지막 일마감",
+      "runs": "최근 실행",
+      "noRuns": "아직 실행이 없습니다",
+      "batchesProcessed": "처리된 배치: {{count}}",
+      "separation": "자금 구분",
+      "separationDay": "영업일 {{date}}, 마감 {{time}}",
+      "external": "배치 외 기록",
+      "noMovements": "거래 없음",
+      "noDay": "아직 마감된 영업일이 없습니다. 이 합계는 일마감 후에 표시됩니다.",
+      "batches": "일일 배치",
+      "batchesHelp": "배치를 열어 지점, 진행 상황 및 승인 요청을 확인하세요.",
+      "loadingBatches": "배치를 불러오는 중…",
+      "scope": "표시할 배치",
+      "scopeDaily": "일일 배치",
+      "scopeAll": "모든 배치",
+      "noBatches": "아직 일일 배치가 없습니다.",
+      "noMatches": "필터와 일치하는 배치가 없습니다.",
+      "branchCards": {
+        "checker": "승인 대기",
+        "exception": "임원 승인 대기",
+        "scope": "볼 수 있는 지점의 요청"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "승인 대기",
+          "scope": "오늘의 배치(아직 제출되지 않은 배치 포함)"
+        },
+        "awaitingTransmission": {
+          "title": "승인됨, 전송 대기",
+          "scope": "은행으로 전송되지 않은 오늘의 배치"
+        },
+        "pendingResponses": {
+          "title": "은행 응답 대기",
+          "scope": "최종 응답이 없는 모든 날짜의 전송된 배치"
+        },
+        "rejectedOrFailed": {
+          "title": "거부 또는 실패한 배치",
+          "scope": "오늘의 배치"
+        },
+        "reconciliation": {
+          "title": "대사 필요",
+          "scope": "모든 날짜의 거래"
+        },
+        "issues": {
+          "title": "미해결 처리 문제",
+          "scope": "담당자가 해결해야 하는 모든 날짜의 문제"
+        }
+      },
+      "figure": {
+        "expiredBatches": "이전 날짜에 전송되지 않음",
+        "unknownOutcomes": "결과 알 수 없음",
+        "rejectedBatches": "거부됨",
+        "failedBatches": "실패",
+        "rejectedMovements": "거부된 거래",
+        "waitingRetries": "재시도 대기"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "적용 중인 구성이 없습니다.",
+        "DISABLED": "현재 구성에서 꺼져 있습니다.",
+        "UNAVAILABLE": "아래 문제가 해결될 때까지 아무것도 교환할 수 없습니다.",
+        "TEST": "실제 지급이 아닌 테스트 환경용으로 설정되어 있습니다.",
+        "PRODUCTION": "운영 환경용으로 설정되어 있습니다. 은행이 응답하고 있음을 확인하는 것은 아닙니다."
+      }
+    },
+    "inbox": {
+      "view": "표시할 요청",
+      "checker": "검토자 승인함",
+      "mine": "내 요청",
+      "search": "참조 번호로 검색",
+      "referenceInvalid": "문자, 숫자 및 . _ : - 만 사용하세요",
+      "loading": "요청을 불러오는 중…",
+      "review": "검토",
+      "own": "내가 제출한 요청",
+      "viewOnly": "보기 전용",
+      "emptyChecker": "검토자를 기다리는 항목이 없습니다.",
+      "emptyMine": "제출한 요청이 없습니다.",
+      "noMatches": "필터와 일치하는 요청이 없습니다."
+    },
+    "detail": {
+      "title": "승인 요청",
+      "back": "승인함으로 돌아가기",
+      "loading": "요청을 불러오는 중…",
+      "batch": "배치 상세 정보",
+      "totals": "거래 유형별 합계",
+      "signatures": "서명",
+      "maker": "작성자",
+      "checker": "검토자",
+      "executive": "임원",
+      "notSigned": "아직 서명되지 않음",
+      "limits": "위험 및 한도",
+      "noLimits": "한도를 평가할 수 없습니다.",
+      "transactions": "거래",
+      "loadingTransactions": "거래를 불러오는 중…",
+      "masked": "고객을 볼 권한이 없어 고객, 대출 및 수취 정보가 숨겨져 있습니다.",
+      "withheld": "숨김",
+      "history": "이력",
+      "moreHistory": "더 보기",
+      "changedTo": "변경됨:",
+      "system": "시스템",
+      "notPaid": "승인되었다고 지급된 것은 아닙니다. 이 배치는 은행으로 전송되지 않았습니다.",
+      "own": "본인이 제출한 요청이므로 다른 사용자가 검토해야 합니다.",
+      "noPermission": "이 요청을 볼 수 있지만 승인할 권한이 없습니다.",
+      "notPermitted": "현재 상태에서는 이 요청을 결정할 수 없습니다.",
+      "waitingForExecutive": "검토자가 승인했습니다. 이제 임원이 예외를 결정해야 합니다."
+    },
+    "decision": {
+      "reason": "사유",
+      "reasonOptional": "의견(선택 사항)",
+      "reasonRequired": "사유를 입력하세요.",
+      "reasonTooLong": "최대 {{max}}자까지 사용하세요.",
+      "sendsNothing": "이 결정으로 은행에 전송되는 것은 없습니다.",
+      "sending": "결정을 보내는 중…",
+      "unknown": "서버가 결정을 확인하지 않아 기록되었는지 알 수 없습니다. 요청을 확인하거나 같은 결정을 다시 보내세요. 한 번만 반영됩니다.",
+      "check": "요청 확인",
+      "sendAgain": "다시 보내기",
+      "stillPending": "요청이 아직 대기 중입니다.",
+      "noLongerPending": "요청이 더 이상 대기 중이 아닙니다. 현재 상태는 아래에 표시됩니다.",
+      "signInChanged": "로그인 세션이 변경되었습니다. 이 요청을 다시 열어 검토하세요.",
+      "reviewAgain": "요청을 다시 불러왔습니다. 결정하기 전에 검토하세요.",
+      "reviewed": "검토했습니다",
+      "title": {
+        "APPROVE": "배치 승인",
+        "REFER": "배치를 임원에게 회부",
+        "REJECT": "배치 거부",
+        "APPROVE_EXCEPTION": "예외 승인",
+        "REJECT_EXCEPTION": "예외 거부"
+      },
+      "explanation": {
+        "APPROVE": "검토자로서 이 배치를 승인합니다. 지금 은행으로 전송되는 것은 없으며 자금도 이동하지 않습니다.",
+        "REFER": "이 배치는 한도를 초과했습니다. 승인하면 최종 결정을 내리는 임원에게 회부됩니다. 지금 은행으로 전송되는 것은 없습니다.",
+        "REJECT": "배치가 취소되고 거래가 해제되어 작성자가 수정한 뒤 새 배치를 제출할 수 있습니다.",
+        "APPROVE_EXCEPTION": "세 번째 서명입니다. 이 배치만 표시된 한도를 초과하도록 허용하며 모든 한도는 그대로 유지됩니다. 지금 은행으로 전송되는 것은 없으며 자금도 이동하지 않습니다.",
+        "REJECT_EXCEPTION": "배치가 취소되고 거래가 해제되어 작성자가 수정한 뒤 새 배치를 제출할 수 있습니다."
+      },
+      "confirm": {
+        "APPROVE": "승인",
+        "REFER": "승인 및 회부",
+        "REJECT": "거부",
+        "APPROVE_EXCEPTION": "예외 승인",
+        "REJECT_EXCEPTION": "예외 거부"
+      },
+      "done": {
+        "AUTHORIZED": "배치가 승인되었습니다. 은행으로 전송된 것은 없습니다.",
+        "PENDING_EXCEPTION": "승인이 기록되었습니다. 배치는 이제 임원을 기다립니다.",
+        "REJECTED": "배치가 거부되었습니다. 거래를 수정하여 새 배치로 제출할 수 있습니다.",
+        "VOIDED": "요청이 철회되었습니다."
+      },
+      "refused": {
+        "conflict": "요청이 변경되었거나 다른 사용자가 먼저 결정했습니다. 결정이 기록되지 않았습니다.",
+        "configuration_changed": "이 요청이 제출된 후 자금 구성이 변경되었습니다. 결정이 기록되지 않았습니다.",
+        "content_changed": "제출된 후 배치 내용이 변경되었습니다. 결정이 기록되지 않았습니다.",
+        "authorization_expired": "이 배치의 승인 기한이 지났습니다. 결정이 기록되지 않았습니다.",
+        "limits_not_evaluated": "이 배치의 한도를 평가할 수 없습니다. 결정이 기록되지 않았습니다.",
+        "authorization_not_found": "이 요청이 더 이상 없거나 볼 수 없는 지점에 속합니다.",
+        "self_approval": "본인이 제출한 요청은 결정할 수 없습니다.",
+        "limit_exceeded": "배치가 누구도 초과할 수 없는 한도를 넘었습니다. 결정이 기록되지 않았습니다.",
+        "limit_not_configured": "이 배치에 적용되는 한도가 구성되지 않았습니다. 결정이 기록되지 않았습니다.",
+        "other": "결정이 기록되지 않았습니다."
+      }
+    },
+    "batch": {
+      "title": "자금 배치",
+      "back": "대시보드로 돌아가기",
+      "loading": "배치를 불러오는 중…",
+      "daily": "일일 프로세스에서 생성됨",
+      "manual": "일일 프로세스에 포함되지 않음",
+      "officeUnknown": "배치 제출 후 표시됩니다",
+      "file": "은행 파일",
+      "noFile": "생성되지 않음",
+      "issue": "처리 문제",
+      "openRequest": "승인 요청 열기",
+      "noRequest": "이 배치는 승인을 위해 제출되지 않았습니다.",
+      "results": "상태별 거래",
+      "outcomes": "처리 단계",
+      "noOutcomes": "아직 기록된 단계가 없습니다"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "필요 없음",
+        "UNSUBMITTED": "미제출",
+        "PENDING_CHECKER": "검토자 대기",
+        "PENDING_EXCEPTION": "임원 대기",
+        "AUTHORIZED": "승인됨",
+        "REJECTED": "거부됨",
+        "VOIDED": "철회됨"
+      },
+      "processing": {
+        "DRAFT": "초안",
+        "READY_FOR_TRANSMISSION": "전송 준비 완료",
+        "TRANSMITTING": "전송 중",
+        "TRANSMITTED": "전송됨",
+        "ACKNOWLEDGED": "은행 접수",
+        "UNCERTAIN": "결과 알 수 없음",
+        "ACCEPTED": "은행 수락",
+        "SETTLED": "결제 완료",
+        "REJECTED": "거부됨",
+        "FAILED": "실패",
+        "CANCELLED": "취소됨"
+      },
+      "risk": {
+        "GREEN": "낮음(녹색)",
+        "AMBER": "보통(황색)",
+        "RED": "높음(적색)",
+        "UNAVAILABLE": "사용할 수 없음"
+      },
+      "requirement": {
+        "STANDARD": "검토자 1명의 승인",
+        "REINFORCED": "사유를 포함한 검토자 1명의 승인",
+        "EXCEPTION": "사유를 포함한 검토자와 임원의 승인"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "서비스에 구성된 한도가 없습니다"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "구성 변경됨",
+        "AUTHORIZATION_EXPIRED": "만료됨",
+        "CONTENT_CHANGED": "내용 변경됨",
+        "LIMITS_NOT_EVALUATED": "한도 미평가"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "이 요청이 제출된 후 자금 구성이 변경되어 더 이상 승인할 수 없습니다. 작성자가 새 배치를 제출해야 합니다.",
+        "AUTHORIZATION_EXPIRED": "이 배치의 승인 기한이 지나 더 이상 승인할 수 없습니다. 작성자가 새 배치를 제출해야 합니다.",
+        "CONTENT_CHANGED": "배치 내용이 제출된 내용과 달라 승인할 수 없습니다.",
+        "LIMITS_NOT_EVALUATED": "이 배치의 한도를 평가할 수 없어 승인할 수 없습니다."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "승인된 구성이 없습니다.",
+        "TRANSMISSION_DISABLED": "전송이 꺼져 있습니다.",
+        "EXCHANGE_NOT_INSTALLED": "파일 교환이 서버에 설치되어 있지 않습니다.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "서버에 은행 연결 설정이 없습니다.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "연결 설정이 다른 환경의 것입니다.",
+        "STP_DISABLED": "STP가 꺼져 있습니다.",
+        "STP_NOT_INSTALLED": "STP 연결이 서버에 설치되어 있지 않습니다.",
+        "STP_PROFILE_NOT_AVAILABLE": "서버에 STP 연결 설정이 없습니다.",
+        "STP_ENVIRONMENT_MISMATCH": "STP 설정이 다른 환경의 것입니다.",
+        "STP_CONTRACT_NOT_AVAILABLE": "구성된 STP 인터페이스 버전을 사용할 수 없습니다.",
+        "STP_CONTRACT_NOT_CERTIFIED": "STP 인터페이스 버전이 이 환경에 대해 인증되지 않았습니다.",
+        "STP_SECRET_NOT_AVAILABLE": "서버에 STP 서명 키가 없습니다."
+      },
+      "limit": {
+        "TRANSACTION": "최대 단일 거래",
+        "BATCH": "배치 금액",
+        "ITEM": "배치 내 거래 수",
+        "DAILY": "당일 금액",
+        "DAILY_OPERATION": "당일 거래 수"
+      },
+      "outcome": {
+        "WITHIN": "한도 이내",
+        "WARNING": "경고 수준 도달",
+        "EXCEEDED": "한도 초과",
+        "PROHIBITED": "절대 최대 초과",
+        "NOT_CONFIGURED": "구성되지 않음"
+      },
+      "classification": {
+        "CUSTOMER": "고객 자금",
+        "ENTITY": "기관 자금",
+        "CREDIT_ACCESSORY": "대출 부대 비용",
+        "ADMINISTRATIVE": "관리",
+        "UNCLASSIFIED": "미분류"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "내부"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "참조 입금",
+        "CUSTOMER_WITHDRAWAL": "고객 출금",
+        "CREDIT_DISBURSEMENT": "대출 실행",
+        "STP_INCOMING": "STP 수신",
+        "STP_OUTGOING": "STP 송신",
+        "CREDIT_ACCESSORY": "대출 부대 비용",
+        "OPERATIONAL_INCOME": "영업 수익",
+        "OPERATIONAL_EXPENSE": "영업 비용",
+        "SUPPLIER_PAYMENT": "공급업체 지급",
+        "SERVICE_PAYMENT": "서비스 지급",
+        "INTERNAL_TREASURY_MOVEMENT": "내부 자금 이체",
+        "PAYROLL": "급여",
+        "OTHER_ADMINISTRATIVE": "기타 관리",
+        "UNCLASSIFIED": "미분류"
+      },
+      "action": {
+        "APPROVE": "승인",
+        "REFER": "회부",
+        "REJECT": "거부",
+        "APPROVE_EXCEPTION": "승인",
+        "REJECT_EXCEPTION": "거부"
+      },
+      "decision": {
+        "APPROVED": "승인",
+        "REJECTED": "거부"
+      },
+      "event": {
+        "BATCH_CREATED": "배치 생성",
+        "STATUS_CHANGED": "상태 변경",
+        "FILE_REGISTERED": "은행 파일 등록",
+        "ITEM_RESULT_RECORDED": "거래 결과 기록",
+        "ATTEMPT_BLOCKED": "시도 차단",
+        "FUNDS_HELD": "자금 보류",
+        "FUNDS_RELEASED": "자금 해제",
+        "RETRY_REQUESTED": "재시도 요청",
+        "ISSUE_CLOSED": "문제 종료",
+        "STATEMENT_DECIDED": "은행 명세서 대사",
+        "SETTLEMENT_BOOKED": "결제 기장"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "구성되지 않음",
+        "DISABLED": "꺼짐",
+        "UNAVAILABLE": "사용할 수 없음",
+        "TEST": "테스트 환경",
+        "PRODUCTION": "운영용으로 설정됨",
+        "STOPPED": "예약되지 않음",
+        "NOT_RUN": "아직 실행 없음"
+      },
+      "job": {
+        "DAILY_BATCH": "일일 배치",
+        "AGENT_CYCLE": "에이전트 주기",
+        "END_OF_DAY": "일마감"
+      },
+      "run": {
+        "RUNNING": "실행 중",
+        "COMPLETED": "완료",
+        "COMPLETED_WITH_EXCEPTIONS": "예외와 함께 완료",
+        "FAILED": "실패",
+        "INTERRUPTED": "중단됨"
+      },
+      "day": {
+        "FAILED_PROCESSING": "처리 실패",
+        "PENDING_AUTHORIZATION": "승인 대기",
+        "PENDING_BANK_RESPONSE": "은행 응답 대기",
+        "COMPLETED_WITH_EXCEPTIONS": "예외와 함께 완료",
+        "RECONCILIATION_REQUIRED": "대사 필요",
+        "COMPLETED": "완료"
+      },
+      "environment": {
+        "DISABLED": "없음",
+        "TEST": "테스트",
+        "PRODUCTION": "운영"
+      },
+      "file": {
+        "GENERATED": "생성됨",
+        "ENCRYPTED": "암호화됨",
+        "PUBLISHING": "전달 중",
+        "PUBLISHED": "은행에 전달됨",
+        "OUTCOME_UNKNOWN": "전달 미확인",
+        "FAILED": "실패",
+        "ARCHIVED": "보관됨"
+      },
+      "issue": {
+        "WAITING": "재시도 대기",
+        "OPEN": "열림",
+        "CLOSED": "종료"
+      },
+      "stage": {
+        "PREPARATION": "배치 준비",
+        "OUTBOUND": "은행으로 전송",
+        "INBOUND": "은행에서 수신",
+        "RESPONSES": "은행 응답",
+        "RECONCILIATION": "대사",
+        "DAY_SUMMARY": "일마감 요약"
+      },
+      "result": {
+        "SUCCEEDED": "완료",
+        "RETRY_SCHEDULED": "재시도 예정",
+        "REVIEW_REQUIRED": "검토 필요",
+        "FAILED": "실패",
+        "NOT_RUN": "실행되지 않음"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "승인 대기 중",
+        "APPROVED": "승인됨",
+        "REJECTED": "거부됨"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "금지",
+        "EXCEPTION_APPROVAL": "임원 승인 시 허용"
+      },
+      "section": {
+        "schemaVersion": "형식 버전",
+        "treasuryEnabled": "자금 운영 사용 여부",
+        "businessTimezone": "업무 시간대",
+        "currencies": "통화",
+        "hostToHost": "Host to Host 연결",
+        "dailyBatch": "일일 배치 일정",
+        "accounts": "계좌",
+        "services": "서비스",
+        "classificationRules": "분류 규칙",
+        "dailyLimits": "일일 한도",
+        "authorization": "승인 규칙",
+        "stp": "STP 연결",
+        "reconciliation": "대사"
+      }
+    },
+    "configuration": {
+      "title": "한도 및 승인 규칙",
+      "description": "한도에 따라 배치의 위험 색상과 필요한 서명이 결정됩니다. 한도를 변경할 때도 두 사람이 필요합니다.",
+      "propose": "변경 제안",
+      "loading": "구성을 불러오는 중",
+      "back": "한도 및 규칙으로 돌아가기",
+      "inForce": "시행 중인 정책",
+      "version": "버전 {{version}}",
+      "notStated": "지정되지 않음",
+      "none": "아직 승인된 구성이 없어 배치를 제출할 수 없습니다. 첫 구성은 계좌 및 서비스와 함께 API로 만들어야 합니다.",
+      "disabled": "이 구성에서는 자금 운영이 꺼져 있습니다.",
+      "fields": {
+        "version": "버전",
+        "status": "상태",
+        "maker": "제안자",
+        "checker": "결정자",
+        "reason": "사유",
+        "changes": "변경 사항",
+        "currencies": "통화",
+        "policyReference": "정책 참조",
+        "limitExceeded": "배치가 최대치를 초과할 때",
+        "maximumTransactionAmount": "거래당 최대 금액",
+        "maximumBatchAmount": "배치당 최대 금액",
+        "warningBatchAmount": "배치당 경고 금액",
+        "maximumBatchItems": "배치당 최대 거래 건수",
+        "ceilingTransactionAmount": "거래당 절대 최대 금액",
+        "ceilingBatchAmount": "배치당 절대 최대 금액",
+        "ceilingBatchItems": "배치당 절대 최대 거래 건수",
+        "warningAmount": "경고 금액",
+        "maximumAmount": "최대 금액",
+        "maximumOperations": "최대 거래 건수",
+        "ceilingAmount": "절대 최대 금액",
+        "ceilingOperations": "절대 최대 거래 건수"
+      },
+      "tiers": {
+        "warning": "경고",
+        "warningHint": "이 금액부터는 검토자가 의견을 남겨야 합니다.",
+        "maximum": "최대",
+        "maximumHint": "이를 넘으면 배치에 한도 초과 규칙이 적용됩니다.",
+        "ceiling": "절대 최대",
+        "ceilingHint": "이를 넘는 배치는 누구도 승인할 수 없습니다."
+      },
+      "rules": {
+        "title": "승인 규칙",
+        "referenceHint": "기관에서 이 정책에 붙인 이름",
+        "effect": {
+          "PROHIBITED": "최대치가 최종 기준입니다. 이를 넘는 배치는 제출할 수 없으며 절대 최대치는 사용되지 않습니다.",
+          "EXCEPTION_APPROVAL": "최대치를 넘는 배치는 검토자와 임원의 승인이 차례로 필요합니다. 절대 최대치는 여전히 초과할 수 없습니다."
+        }
+      },
+      "services": {
+        "title": "서비스별 한도",
+        "description": "금액은 각 서비스가 지급하는 계좌의 통화로 표시됩니다.",
+        "empty": "이 구성에는 서비스가 없습니다."
+      },
+      "daily": {
+        "title": "일일 한도",
+        "description": "한 영업일에 제출된 전체 금액입니다({{timezone}}). 서로 다른 통화는 합산하지 않습니다.",
+        "allGroups": "모든 그룹 합계",
+        "empty": "지정된 일일 한도가 없어 배치를 제출할 수 없습니다.",
+        "number": "일일 한도 {{number}}",
+        "add": "일일 한도 추가",
+        "remove": "삭제",
+        "removeNumber": "일일 한도 {{number}} 삭제"
+      },
+      "signatures": {
+        "title": "색상별 필요 서명",
+        "GREEN": "작성자와 검토자 1명.",
+        "AMBER": "작성자와 검토자 1명. 검토자는 더 자세히 검토하고 의견을 남깁니다.",
+        "RED_PROHIBITED": "누구도 승인할 수 없습니다. 이 정책에서는 최대치를 넘는 배치를 제출할 수 없습니다.",
+        "RED_EXCEPTION_APPROVAL": "작성자, 검토자, 임원으로 서로 다른 세 사람. 절대 최대치를 넘거나 요청이 최신 상태가 아니면 누구도 승인할 수 없습니다.",
+        "UNAVAILABLE": "한도가 없습니다. 이는 무제한을 뜻하지 않으며 배치를 제출할 수 없습니다."
+      },
+      "pending": {
+        "title": "버전 {{version}}이(가) 승인을 기다리고 있습니다.",
+        "notInForce": "해당 값은 아직 시행되지 않습니다.",
+        "review": "제안 검토"
+      },
+      "history": {
+        "title": "버전 기록",
+        "inForce": "시행 중",
+        "changes": "변경된 값: {{count}}",
+        "first": "첫 구성",
+        "otherSections": "다른 설정도 변경됨",
+        "older": "이전 버전 표시({{count}})",
+        "empty": "아직 버전이 없습니다."
+      },
+      "changes": {
+        "setting": "설정",
+        "previous": "이전 승인 값",
+        "proposed": "제안 값",
+        "added": "신규",
+        "removed": "삭제됨",
+        "none": "변경되는 한도나 승인 규칙이 없습니다.",
+        "comparedWith": "이전에 승인된 버전 {{version}}과(와) 비교했습니다.",
+        "otherTitle": "다른 설정도 변경됩니다",
+        "other": "이 버전은 다음 설정도 변경합니다. 값은 여기에 표시되지 않으므로 서명하기 전에 제안자에게 확인하십시오."
+      },
+      "blocked": {
+        "none": "기준으로 삼을 승인된 구성이 없습니다.",
+        "pending": "이미 승인을 기다리는 제안이 있습니다. 먼저 결정되어야 다른 제안을 할 수 있습니다.",
+        "incomplete": "서버가 전체 구성을 보내지 않았습니다. 지금 변경을 제안하면 설정이 지워질 수 있어 편집이 차단되었습니다."
+      },
+      "editor": {
+        "title": "다른 한도 및 규칙 제안",
+        "description": "버전 {{version}} 기준입니다. 여기서 변경하지 않은 항목은 그대로 유지됩니다.",
+        "review": "변경 사항 검토",
+        "checkAgain": "다시 확인",
+        "startAgain": "취소하고 현재 정책 불러오기"
+      },
+      "review": {
+        "title": "제안 검토",
+        "description": "버전 {{version}}을(를) 대체하게 됩니다.",
+        "notInForce": "제안은 다른 사용자가 승인해야만 시행됩니다. 그때까지 현재 정책이 유지됩니다.",
+        "back": "계속 편집",
+        "submit": "승인 요청"
+      },
+      "decision": {
+        "approveTitle": "버전 {{version}} 승인",
+        "rejectTitle": "버전 {{version}} 거부",
+        "approve": "승인",
+        "reject": "거부",
+        "approveEffect": "새 정책은 즉시 시행됩니다. 아직 은행으로 전송되지 않은 배치는 이미 승인된 배치라도 다시 만들고 서명해야 합니다.",
+        "rejectEffect": "시행 중인 정책은 변경되지 않습니다.",
+        "own": "본인이 제안한 버전이므로 다른 사용자가 결정해야 합니다.",
+        "noPermission": "이 버전은 구성을 승인할 수 있는 사용자를 기다리고 있습니다."
+      },
+      "notices": {
+        "proposed": "제안이 제출되어 승인을 기다리고 있습니다. 현재 정책은 계속 시행됩니다.",
+        "APPROVED": "버전이 승인되어 현재 시행 중입니다.",
+        "REJECTED": "제안이 거부되었습니다. 시행 중인 정책은 변경되지 않았습니다.",
+        "invalid": "먼저 표시된 값을 수정하십시오.",
+        "unchanged": "변경된 내용이 없어 제안할 것이 없습니다.",
+        "checking": "서버가 응답하지 않았습니다. 요청이 기록되었는지 확인하는 중…",
+        "notRecorded": "제안이 기록되지 않았습니다. 다시 제출할 수 있습니다.",
+        "notDecided": "결정이 기록되지 않았습니다. 다시 결정할 수 있습니다.",
+        "unverified": "서버가 응답하지 않아 요청이 기록되었는지 알 수 없습니다. 다시 시도하기 전에 확인하십시오.",
+        "signInChanged": "로그인 세션이 변경되었습니다. 계속하기 전에 이 페이지를 다시 여십시오."
+      },
+      "refused": {
+        "pending": "다른 제안이 이미 승인을 기다리고 있습니다. 귀하의 제안은 기록되지 않았습니다.",
+        "selfApproval": "버전을 제안한 사람은 그 버전을 결정할 수 없습니다.",
+        "notFound": "존재하지 않는 버전입니다.",
+        "invalid": "서버가 이 값을 거부했습니다. 아무것도 기록되지 않았습니다.",
+        "forbidden": "이 작업을 수행할 권한이 없습니다.",
+        "outdated": "그사이 다른 사람이 구성을 변경했습니다. 아무것도 기록되지 않았으니 현재 상태를 확인하십시오.",
+        "other": "서버가 요청을 거부했습니다. 아무것도 기록되지 않았습니다."
+      },
+      "errors": {
+        "required": "값을 입력하십시오.",
+        "amount": "0보다 큰 금액을 숫자와 소수점만 사용하여 입력하십시오. 예: 1500000.50",
+        "precision": "이 통화는 그만큼의 소수 자릿수를 지원하지 않습니다.",
+        "count": "0보다 큰 정수를 입력하십시오.",
+        "aboveBatchMaximum": "배치당 최대 금액을 초과할 수 없습니다.",
+        "aboveMaximum": "최대 금액을 초과할 수 없습니다.",
+        "aboveBatchCeiling": "배치당 절대 최대 금액을 초과할 수 없습니다.",
+        "belowMaximum": "최대치보다 작을 수 없습니다.",
+        "ceilingRequired": "이 정책은 예외를 허용하므로 절대 최대치를 지정하십시오.",
+        "policyReference": "공백 없이 영문자, 숫자, 점, 하이픈, 밑줄을 1~60자 사용하십시오.",
+        "duplicateDailyLimit": "같은 통화와 그룹에 일일 한도가 두 개 있습니다. 하나를 삭제하십시오.",
+        "missingDailyLimit": "서비스가 지급하는 모든 통화에는 전체 그룹의 일일 한도가 필요합니다. 누락: {{currencies}}."
+      }
+    },
+    "exceptions": {
+      "empty": "임원의 결정을 기다리는 배치가 없습니다.",
+      "exceeded": "이 배치가 초과한 한도",
+      "excess": "최대치 초과분",
+      "scope": "예외는 정확히 이 내용의 이 배치에만 적용되며, 어떤 한도도 변경하지 않습니다.",
+      "checkedByYou": "본인이 검토자로 서명한 배치이므로 예외는 다른 사람이 결정해야 합니다.",
+      "notStated": "지정되지 않음"
     }
   }
 }

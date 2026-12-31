@@ -34,6 +34,11 @@
           </mat-option>
         }
       </mat-select>
+      @if (createClientForm.controls.legalFormId.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Legal Form' | translate }} {{ 'labels.commons.is required' | translate }}
+        </mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field class="flex-fill flex-23">
@@ -156,6 +161,11 @@
               </mat-option>
             }
           </mat-select>
+          @if (createClientForm.get('clientNonPersonDetails.constitutionId')?.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Constitution' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          }
         </mat-form-field>
         <mat-form-field class="flex-48">
           <mat-label>{{ 'labels.inputs.Main Business Line' | translate }}</mat-label>
@@ -285,6 +295,11 @@
       />
       <mat-datepicker-toggle matSuffix [for]="submittedOnDatePicker"></mat-datepicker-toggle>
       <mat-datepicker #submittedOnDatePicker></mat-datepicker>
+      @if (createClientForm.controls.submittedOnDate.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Submitted On' | translate }} {{ 'labels.commons.is required' | translate }}
+        </mat-error>
+      }
     </mat-form-field>
 
     <br />

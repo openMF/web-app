@@ -6,22 +6,428 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.activities {
+  --activities-accent: var(--brand-primary-500, #1074b9);
+  --activities-missing: #9a5b00;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .activities {
+  --activities-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --activities-missing: #ffb74d;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .activities-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.activities-icon-start {
+  margin-inline-end: 8px;
+}
+
+// ===== Summary =====
+.activities-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--activities-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.activities-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--activities-accent);
+  background-color: color-mix(in srgb, var(--activities-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.activities-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.activities-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.activities-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Layout =====
+.activities-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.activities-card,
+.activities-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.activities-card {
+  flex: 1;
+  min-width: 0;
+}
+
+// ===== Filter chips =====
+.activities-toolbar {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.activities-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--activities-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--activities-accent);
+  }
+}
+
+.activities-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Map =====
+.activities-map {
+  padding: 16px 24px 24px;
+}
+
+// The width of the lines matches LINK_WIDTH.
+.activities-columns,
+.activities-group {
+  display: grid;
+  grid-template-columns: calc(50% - 48px) 96px calc(50% - 48px);
+}
+
+.activities-columns {
+  color: var(--ds-text-2);
+  font-weight: 500;
+
+  span:last-child {
+    grid-column: 3;
+  }
+}
+
+.activities-section {
+  --activities-tone: #2e7d32;
+
+  margin-top: 16px;
+
+  &[data-type='ASSET'] {
+    --activities-tone: var(--activities-accent);
+  }
+
+  &[data-type='LIABILITY'] {
+    --activities-tone: #7b4fb5;
+  }
+}
+
+:host-context(.dark-theme) .activities-section {
+  --activities-tone: #81c784;
+
+  &[data-type='ASSET'] {
+    --activities-tone: var(--activities-accent);
+  }
+
+  &[data-type='LIABILITY'] {
+    --activities-tone: #c3a6ec;
+  }
+}
+
+.activities-section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  color: var(--activities-tone);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+
+  &::after {
+    flex: 1;
+    height: 1px;
+    background-color: var(--ds-border);
+    content: '';
+  }
+}
+
+.activities-group {
+  align-items: center;
+}
+
+.activities-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// The height matches ROW_HEIGHT, so each line starts at the middle of its activity.
+.activities-slot {
+  display: flex;
+  align-items: center;
+  height: 72px;
+}
+
+.activities-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  color: var(--ds-text-1);
+  background-color: var(--ds-surface);
+  font: inherit;
+  text-align: start;
+}
 
-  .select-row {
-    transition:
-      background-color 150ms ease,
-      box-shadow 150ms ease;
+.activities-name {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 
-    &:hover {
-      cursor: pointer;
-      background-color: color-mix(in srgb, var(--md-sys-color-primary, #1074b9) 8%, transparent);
-      box-shadow: inset 4px 0 0 var(--md-sys-color-primary, #1074b9);
-    }
+.activities-code {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+.activities-activity {
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--activities-tone);
+    background-color: color-mix(in srgb, var(--activities-tone) 6%, var(--ds-surface));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--activities-tone);
+    outline-offset: 2px;
+  }
+}
+
+.activities-activity.activities-node-selected {
+  border-color: var(--activities-tone);
+  background-color: color-mix(in srgb, var(--activities-tone) 12%, var(--ds-surface));
+}
+
+.activities-account {
+  border-inline-start: 4px solid var(--activities-tone);
+}
+
+.activities-links {
+  display: block;
+
+  path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--activities-tone) 50%, transparent);
+    stroke-width: 2;
+  }
+
+  .activities-link-selected {
+    stroke: var(--activities-tone);
+    stroke-width: 4;
+  }
+}
+
+// ===== Activities without an account =====
+.activities-group-unmapped .activities-links path {
+  stroke: var(--activities-missing);
+  stroke-dasharray: 4 8;
+}
+
+.activities-missing {
+  container-type: inline-size;
+  border: 1px dashed var(--activities-missing);
+  background-color: color-mix(in srgb, var(--activities-missing) 6%, var(--ds-surface));
+
+  .activities-name {
+    color: var(--activities-missing);
+  }
+
+  a {
+    --mat-button-text-label-text-color: var(--activities-accent);
+
+    flex: none;
+  }
+}
+
+.activities-missing-label {
+  margin-inline-start: 8px;
+}
+
+// Where the account slot is narrow, the link shows only its icon, so the text keeps its space.
+@container (width < 420px) {
+  .activities-missing a {
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .activities-missing-label {
+    display: none;
+  }
+}
+
+.activities-message {
+  padding: 48px 16px;
+  margin: 0;
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+// ===== Details panel =====
+.activities-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 320px;
+  box-sizing: border-box;
+  max-width: 320px;
+  padding: 16px 24px 24px;
+}
+
+.activities-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.activities-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.activities-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  padding-top: 16px;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--ds-border);
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.activities-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the map =====
+// Keep in step with STACKED_LAYOUT_QUERY, which brings the panel into view there.
+@media (width <= 1200px) {
+  .activities-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .activities-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+// ===== Phones: each account goes below its activities, without the lines =====
+@media (width <= 700px) {
+  .activities {
+    padding: 16px 0;
+  }
+
+  .activities-summary {
+    flex-wrap: wrap;
+  }
+
+  .activities-toolbar,
+  .activities-map {
+    padding-inline: 16px;
+  }
+
+  .activities-columns,
+  .activities-links {
+    display: none;
+  }
+
+  .activities-group {
+    grid-template-columns: 100%;
+    padding-bottom: 16px;
+  }
+
+  .activities-account,
+  .activities-missing {
+    width: calc(100% - 24px);
+    margin-inline-start: 24px;
   }
 }

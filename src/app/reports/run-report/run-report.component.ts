@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
 import { ReportsService } from '../reports.service';
@@ -22,7 +23,7 @@ import { ReportParameter } from '../common-models/report-parameter.model';
 import { SelectOption } from '../common-models/select-option.model';
 import { Dates } from 'app/core/utils/dates';
 import { GlobalConfiguration } from 'app/system/configurations/global-configurations-tab/configuration.model';
-import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
+import { sanitizeCsvValue, sanitizeExportValue } from 'app/core/utils/csv.utils';
 import { downloadBlob } from 'app/core/utils/file-download.utils';
 
 import * as ExcelJS from 'exceljs';
@@ -605,7 +606,14 @@ export class RunReportComponent implements OnInit {
       decimalChoice: this.decimalChoice.value
       // exportCSV: true
     };
-    this.reportsService.getRunReportData(reportName, payload).subscribe((res: any) => {
+    const reportData = this.reportsService.getRunReportData(reportName, payload).pipe(
+      // Turn both run buttons on again, after an error too. The page is OnPush, so it needs markForCheck.
+      finalize(() => {
+        this.isProcessing = false;
+        this.cdr.markForCheck();
+      })
+    );
+    reportData.subscribe((res: any) => {
       if (res.data.length > 0) {
         this.alertService.alert({
           type: this.translateService.instant('errors.report.type'),
@@ -624,18 +632,17 @@ export class RunReportComponent implements OnInit {
           message: this.translateService.instant('errors.report.generatedNoData', { reportName })
         });
       }
-      this.isProcessing = false;
     });
   }
 
   async exportToXLS(reportName: string, csvData: any, displayedColumns: string[]): Promise<void> {
     const fileName = `${reportName}.xlsx`;
 
-    // Format data for ExcelJS - sanitize all values to prevent formula injection
+    // Format data for ExcelJS - sanitize text values to prevent formula injection, numbers stay numbers
     const data = csvData.map((object: any) => {
       const row: Record<string, any> = {};
       for (let i = 0; i < displayedColumns.length; i++) {
-        row[displayedColumns[i]] = sanitizeCsvValue(object.row[i]);
+        row[displayedColumns[i]] = sanitizeExportValue(object.row[i]);
       }
       return row;
     });

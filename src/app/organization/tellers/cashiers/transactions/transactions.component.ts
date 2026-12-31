@@ -17,7 +17,7 @@ import {
   DestroyRef
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { take } from 'rxjs';
+import { EMPTY, Observable, catchError, of, switchMap } from 'rxjs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -42,6 +42,9 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** Fineract develop returns at most 100 transactions per request, so the table loads them in pages of this size. */
+const TRANSACTIONS_PAGE_SIZE = 100;
 
 /**
  * Cashier Transactions Component.
@@ -130,11 +133,12 @@ export class TransactionsComponent implements OnInit {
     this.dataSource.sortingDataAccessor = (row: any, column: string) => {
       switch (column) {
         case 'date': {
+          // Fineract sends the date as "2026-12-02". Versions up to 1.10 send [2026, 12, 2].
           const [
             year,
             month,
             day
-          ] = row.txnDate;
+          ] = Array.isArray(row.txnDate) ? row.txnDate : String(row.txnDate).split('-').map(Number);
           return year * 10000 + month * 100 + day;
         }
         case 'transactions':
@@ -164,15 +168,61 @@ export class TransactionsComponent implements OnInit {
    * Retrieves the transactions data on changing currency and sets the transactions table.
    */
   onChangeCurrency() {
-    this.currencySelector.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((currencyCode: any) => {
-      this.organizationService
-        .getCashierSummaryAndTransactions(this.tellerId, this.cashierId, currencyCode)
-        .pipe(take(1))
-        .subscribe((response: any) => {
-          this.cashierData = response;
-          this.setTransactions();
-        });
-    });
+    this.currencySelector.valueChanges
+      .pipe(
+        // A new currency cancels the pages still loading for the previous one.
+        switchMap((currencyCode: any) =>
+          this.loadTransactions(currencyCode).pipe(
+            catchError(() => {
+              // Do not leave the previous currency's figures under the new currency.
+              this.cashierData = null;
+              this.dataSource.data = [];
+              this.cdr.markForCheck();
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response: any) => {
+        this.cashierData = response;
+        this.setTransactions();
+      });
+  }
+
+  /**
+   * Loads every transaction of the currency, one page after the other. Without a limit, Fineract develop
+   * returns only the first 10.
+   * @param {string} currencyCode Currency Code.
+   * @param {any[]} loaded Transactions loaded so far.
+   * @returns {Observable<any>} The last answer, with all the transactions in its page items.
+   */
+  private loadTransactions(currencyCode: string, loaded: any[] = []): Observable<any> {
+    return this.organizationService
+      .getCashierSummaryAndTransactions(
+        this.tellerId,
+        this.cashierId,
+        currencyCode,
+        loaded.length,
+        TRANSACTIONS_PAGE_SIZE
+      )
+      .pipe(
+        switchMap((response: any) => {
+          const pageItems = response.cashierTransactions.pageItems;
+          const transactions = [
+            ...loaded,
+            ...pageItems
+          ];
+          // On MySQL the total of this list is the size of the page, so a full page can also have more after it.
+          const more =
+            pageItems.length === TRANSACTIONS_PAGE_SIZE ||
+            transactions.length < response.cashierTransactions.totalFilteredRecords;
+          if (pageItems.length > 0 && more) {
+            return this.loadTransactions(currencyCode, transactions);
+          }
+          return of({ ...response, cashierTransactions: { ...response.cashierTransactions, pageItems: transactions } });
+        })
+      );
   }
 
   /**

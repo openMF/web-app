@@ -58,6 +58,27 @@ describe('CreateDataTableComponent', () => {
     fixture.detectChanges();
   });
 
+  /** Clicks a column header and returns the column names in the order shown. */
+  const sortBy = (header: string) => {
+    const headers: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('th'));
+    headers.find((th) => th.textContent.includes(header)).click();
+    fixture.detectChanges();
+    return shownColumns();
+  };
+
+  const shownColumns = () =>
+    Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row')).map((row) =>
+      row.querySelector('td').textContent.trim()
+    );
+
+  const addColumn = (name: string, type: string) => {
+    dialogOpenSpy.mockReturnValueOnce({
+      afterClosed: () => of({ name, type, length: 10, mandatory: false, unique: false, indexed: false, code: '' })
+    });
+    component.addColumn();
+    fixture.detectChanges();
+  };
+
   it('keeps an edited column length when the dialog is closed with changes', () => {
     component.columnData = [
       {
@@ -90,5 +111,52 @@ describe('CreateDataTableComponent', () => {
 
     expect(component.columnData.length).toBe(1);
     expect(component.columnData[0].columnLength).toBe('50');
+  });
+
+  it('sorts the columns, also when one is added, and creates them in the order they were added', () => {
+    addColumn('village', 'Text');
+    addColumn('age', 'Number');
+
+    expect(sortBy('Name')).toEqual([
+      'age',
+      'village'
+    ]);
+    expect(sortBy('Name')).toEqual([
+      'village',
+      'age'
+    ]);
+    addColumn('phone', 'String');
+    expect(shownColumns()).toEqual([
+      'village',
+      'phone',
+      'age'
+    ]);
+
+    component.submit();
+    const [[request]] = (TestBed.inject(SystemService).createDataTable as jest.Mock).mock.calls as any[][];
+    expect(request.columns.map((column: any) => column.name)).toEqual([
+      'village',
+      'age',
+      'phone'
+    ]);
+  });
+
+  it('counts the added columns in the paginator', async () => {
+    addColumn('village', 'Text');
+    addColumn('age', 'Number');
+    await fixture.whenStable();
+
+    expect(component.paginator.length).toBe(2);
+  });
+
+  it('names the column in the Delete dialog', () => {
+    addColumn('village', 'Text');
+    dialogOpenSpy.mockReturnValueOnce({ afterClosed: () => of(undefined) });
+
+    component.deleteColumn(component.columnData[0]);
+
+    expect(dialogOpenSpy).toHaveBeenLastCalledWith(expect.anything(), {
+      data: { deleteContext: 'labels.inputs.Column village' }
+    });
   });
 });

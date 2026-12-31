@@ -320,6 +320,9 @@
               <mat-form-field appearance="outline" subscriptSizing="dynamic">
                 <mat-label>{{ 'labels.geo.settlement' | translate }}</mat-label>
                 <input matInput required maxlength="80" formControlName="settlementName" />
+                @if (location.controls.settlementName.invalid) {
+                  <mat-error>{{ 'errors.address.invalidField' | translate }}</mat-error>
+                }
               </mat-form-field>
             }
           }
@@ -334,6 +337,9 @@
                   <mat-option [value]="item.id">{{ item.name }}</mat-option>
                 }
               </mat-select>
+              @if (location.controls.stateProvinceId.invalid) {
+                <mat-error>{{ 'errors.address.invalidField' | translate }}</mat-error>
+              }
             </mat-form-field>
           }
           @for (
@@ -375,6 +381,9 @@
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ 'labels.addresses.exterior' | translate }}</mat-label>
         <input matInput formControlName="exteriorNumber" required maxlength="20" />
+        @if (street.controls.exteriorNumber.invalid) {
+          <mat-error>{{ 'errors.address.invalidField' | translate }}</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ 'labels.addresses.interior' | translate }}</mat-label>

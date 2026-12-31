@@ -25,6 +25,7 @@ import {
   MatRow
 } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -57,6 +58,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class OverdueChargesTabComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
+  private translateService = inject(TranslateService);
 
   /** Stores the resolved loan data */
   loanDetails: any;
@@ -91,7 +93,28 @@ export class OverdueChargesTabComponent implements OnInit {
   ngOnInit() {
     this.overdueCharges = this.loanDetails.overdueCharges;
     this.dataSource = new MatTableDataSource(this.overdueCharges);
+    const defaultSortingDataAccessor = this.dataSource.sortingDataAccessor;
+    this.dataSource.sortingDataAccessor = (charge: any, column: string) => {
+      // These two columns show the translated name of an object, so they are sorted by that text.
+      switch (column) {
+        case 'type':
+          return this.getCatalogLabel(charge.chargeCalculationType?.value);
+        case 'collectedon':
+          return this.getCatalogLabel(charge.chargeTimeType?.value);
+        default:
+          return defaultSortingDataAccessor(charge, column);
+      }
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    // The labels change with the language, so the rows are sorted again.
+    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.dataSource.data = this.overdueCharges;
+    });
+  }
+
+  /** Text that a catalog value is shown with. */
+  private getCatalogLabel(value: string): string {
+    return value ? this.translateService.instant(`labels.catalogs.${value}`) : '';
   }
 }

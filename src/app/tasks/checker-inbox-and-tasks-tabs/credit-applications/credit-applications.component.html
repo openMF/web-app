@@ -711,6 +711,11 @@
           <mat-form-field appearance="outline">
             <mat-label>{{ 'massRejection.describeReason' | translate }}</mat-label>
             <textarea matInput formControlName="customReason" rows="2" required></textarea>
+            @if (rejectionForm.controls.customReason.hasError('required')) {
+              <mat-error>
+                {{ 'massRejection.describeReason' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
           </mat-form-field>
         }
         <mat-form-field appearance="outline">

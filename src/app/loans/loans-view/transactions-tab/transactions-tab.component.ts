@@ -50,6 +50,7 @@ import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { AlertService } from 'app/core/alert/alert.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { NgClass } from '@angular/common';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
@@ -121,6 +122,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
+  private pendingApproval = inject(PendingApprovalService);
   private accountTransfersService = inject(AccountTransfersService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
@@ -358,7 +360,12 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
           .undoAccountTransfer(transaction.transfer.id)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
-            next: () => this.reload(),
+            next: (commandResponse: unknown) => {
+              if (this.pendingApproval.handle(commandResponse)) {
+                return;
+              }
+              this.reload();
+            },
             // ErrorHandlerInterceptor already alerts the user about the failed request.
             error: () => {}
           });
@@ -416,6 +423,9 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
    * DISCOUNT_FEE_ADJUSTMENT:46
    * DISCOUNT_FEE_AMORTIZATION_ADJUSTMENT:47
    * FEE REFUND:49
+   * DEFERRED_CHARGE:50
+   * DEFERRED_CHARGE_AMORTIZATION:51
+   * DEFERRED_CHARGE_AMORTIZATION_ADJUSTMENT:52
    */
   showTransaction(transactionsData: LoanTransaction): boolean {
     return [
@@ -423,6 +433,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       2,
       4,
       9,
+      18,
       20,
       21,
       22,
@@ -446,7 +457,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       45,
       46,
       47,
-      49
+      49,
+      50,
+      51,
+      52
     ].includes(transactionsData.type.id);
   }
 
@@ -747,13 +761,19 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         if (this.loanProductService.isLoanProduct) {
           this.loansService
             .executeLoansAccountTransactionsCommand(loanId, command, payload, transactionId)
-            .subscribe((responseCmd: any) => {
+            .subscribe((commandResponse: unknown) => {
+              if (this.pendingApproval.handle(commandResponse)) {
+                return;
+              }
               transaction.manuallyReversed = true;
               this.reload();
             });
         } else {
           this.loansService.applyWorkingCapitalLoanActionCommand(loanId, payload, command, transactionId).subscribe({
-            next: () => {
+            next: (commandResponse: unknown) => {
+              if (this.pendingApproval.handle(commandResponse)) {
+                return;
+              }
               transaction.reversed = true;
               this.reload();
             },
@@ -802,7 +822,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         appendReversalFields(payload, response.data.value);
         this.loansService
           .executeLoansAccountTransactionsCommand(loanId, 'adjust', payload, transaction.id)
-          .subscribe(() => {
+          .subscribe((commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             transaction.manuallyReversed = true;
             this.reload();
           });
@@ -853,7 +876,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         const payload = buildWorkingCapitalUndoChargeOffPayload(result, this.settingsService.language.code);
         // The undo charge-off command targets the loan, not a single transaction.
         this.loansService.applyWorkingCapitalLoanActionCommand(loanId, payload, 'undoChargeOff').subscribe({
-          next: () => {
+          next: (commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             transaction.reversed = true;
             this.reload();
           },
@@ -876,9 +902,14 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         const undoCommand = actionName === 'Re-Age' ? 'undoReAge' : 'undoReAmortize';
-        this.loansService.executeLoansAccountTransactionsCommand(String(this.loanId), undoCommand, {}).subscribe(() => {
-          this.reload();
-        });
+        this.loansService
+          .executeLoansAccountTransactionsCommand(String(this.loanId), undoCommand, {})
+          .subscribe((commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
+            this.reload();
+          });
       }
     });
   }
@@ -1069,7 +1100,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
             };
             this.loansService
               .executeLoansAccountTransactionsCommand(String(loanId), command, payload, String(transaction.id))
-              .subscribe(() => {
+              .subscribe((commandResponse: unknown) => {
+                if (this.pendingApproval.handle(commandResponse)) {
+                  return;
+                }
                 this.reload();
               });
           }
@@ -1162,7 +1196,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
                     payload,
                     transaction.id
                   )
-                  .subscribe(() => {
+                  .subscribe((commandResponse: unknown) => {
+                    if (this.pendingApproval.handle(commandResponse)) {
+                      return;
+                    }
                     this.reload();
                   });
               } else {
@@ -1238,7 +1275,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
                 };
                 this.loansService
                   .executeLoansAccountTransactionsCommand(accountId, 'buyDownFeeAdjustment', payload, transaction.id)
-                  .subscribe(() => {
+                  .subscribe((commandResponse: unknown) => {
+                    if (this.pendingApproval.handle(commandResponse)) {
+                      return;
+                    }
                     this.reload();
                   });
               } else {

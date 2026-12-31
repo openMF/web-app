@@ -110,4 +110,20 @@ describe('SavingProductCurrencyStepComponent', () => {
       digitsAfterDecimal: ''
     });
   });
+
+  it('sends null when the multiples checkbox of a saved product is unticked', () => {
+    const component = createComponentWithTemplate({
+      id: 3,
+      currency: { code: 'USD', decimalPlaces: 0, inMultiplesOf: 100 },
+      currencyOptions: [{ code: 'USD' }]
+    });
+
+    component.savingProductCurrencyForm.get('setMultiples').setValue(false);
+
+    expect(component.savingProductCurrency).toEqual({
+      currencyCode: 'USD',
+      digitsAfterDecimal: 0,
+      inMultiplesOf: null
+    });
+  });
 });

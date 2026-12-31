@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OrganizationService } from 'app/organization/organization.service';
 import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -62,6 +63,10 @@ describe('Branch change history integration', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeStatusHistory: () => of({ pageItems: [], totalFilteredRecords: 0 }) }
+        },
         DatePipe,
         provideNoopAnimations(),
         provideRouter([]),

@@ -19,6 +19,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
 import {
   AvailableCurrency,
+  AvailableDenomination,
   CashTransferContext,
   CashTransferRecord,
   CashTransferRequest,
@@ -27,13 +28,25 @@ import {
   PendingCashTransfer
 } from './cash-transfer.models';
 import { CashTransferService } from './cash-transfer.service';
-import { cashTransferError, hasCashTransferError } from './cash-transfer-error';
+import { cashTransferError, hasCashTransferError, isRefusal } from './cash-transfer-error';
 import { CashTransferSummaryComponent } from './transfer-summary.component';
 import { CONFIGURATION_LINKS, ConfigurationLink, requires } from '../workspace/teller-configuration-links';
+import { WithdrawalMoneyPipe } from '../withdrawals/withdrawal-money.pipe';
 const integerQuantity = (control: AbstractControl) =>
   Number.isSafeInteger(control.value) && control.value >= 0 ? null : { quantity: true };
 interface CurrencyRow extends AvailableCurrency {
   quantities: FormArray<FormControl<number>>;
+}
+interface SelectedLine extends AvailableDenomination {
+  decimalPlaces: number;
+  quantity: number;
+}
+/** A refused selection, put back once the inventory of the same drawer and day is loaded again. */
+interface Selection {
+  sourceCashierId: number;
+  businessDate: string;
+  destinationCashierId: number | null;
+  lines: SelectedLine[];
 }
 /**
  * Setup a failed context needs, selected only by the backend's source code: `staff` when the login has no staff
@@ -61,7 +74,8 @@ const canViewDrawerOpening = requires('READ_BASE_TELLER_CASH_ALLOCATION');
     ...STANDALONE_SHARED_IMPORTS,
     MatTableModule,
     MatIconModule,
-    CashTransferSummaryComponent
+    CashTransferSummaryComponent,
+    WithdrawalMoneyPipe
   ],
   templateUrl: './cash-transfers-between-tellers.component.html',
   styleUrls: ['./cash-transfers-between-tellers.component.scss']
@@ -101,6 +115,12 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   printing = false;
   error = '';
   inventoryError = '';
+  /** The server declined, so no cash moved. Never set while the outcome of an attempt is unknown. */
+  notTransferred = false;
+  /** Selected denominations that the refreshed drawer no longer holds in that quantity. */
+  shortages: SelectedLine[] = [];
+  private selection?: Selection;
+  readonly createPermission = 'CREATE_BASE_TELLER_CASH_TRANSFER';
   readonly drawerOpeningRoute = CONFIGURATION_LINKS.provisioning.route;
   private readonly fb: FormBuilder;
   constructor() {
@@ -117,7 +137,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   ngOnInit(): void {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.preview = undefined;
-      this.error = '';
+      this.clearMessages();
     });
     try {
       this.pending = this.service.pending;
@@ -127,7 +147,13 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
     }
     if (this.pending) {
       this.preview = isBalanced(this.pending.preview) ? this.pending.preview : undefined;
+      if (!this.pending.requiresReview) {
+        // A request is only still stored when its answer never arrived.
+        this.pending = { ...this.pending, uncertain: true };
+        this.error = extract('cashTellerTransfer.uncertain');
+      }
       if (!this.preview) this.requireRecoveryReview();
+      else if (!this.hasPermission('CREATE')) this.requireRecoveryReview(true);
       this.go(2);
     }
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -136,7 +162,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
       this.preview = undefined;
       this.result = undefined;
       this.receipt = undefined;
-      this.error = '';
+      this.clearMessages();
       this.inventoryError = '';
       if (id) {
         this.context = undefined;
@@ -188,10 +214,20 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   private get permissions(): readonly string[] {
     return this.auth.getCredentials()?.permissions ?? [];
   }
+  /** The server lists the current grants with the drawer; those stored at login can be out of date. */
   hasPermission(action: 'CREATE' | 'REPRINT'): boolean {
     const permission = action + '_BASE_TELLER_CASH_TRANSFER';
-    const permissions = this.auth.getCredentials()?.permissions ?? [];
-    return permissions.includes('ALL_FUNCTIONS') || permissions.includes(permission);
+    if (this.context) return this.context.permissions.includes(permission);
+    return this.permissions.includes('ALL_FUNCTIONS') || this.permissions.includes(permission);
+  }
+  /** Loading or printing a transfer needs other permissions, so only a refused transfer names this one. */
+  get createPermissionMissing(): boolean {
+    return this.error === 'cashTellerTransfer.forbidden' && (this.notTransferred || !!this.pending);
+  }
+  private clearMessages(): void {
+    this.error = '';
+    this.notTransferred = false;
+    this.shortages = [];
   }
   go(step: number): void {
     this.step = step;
@@ -201,7 +237,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   /** Refresh after configuration: messages from attempts made before the change no longer apply. */
   refresh(): void {
     if (this.loading || this.busy || this.pending) return;
-    this.error = '';
+    this.clearMessages();
     this.reload();
   }
   reload(): void {
@@ -243,6 +279,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
               this.form.controls.currencies.push(quantities, { emitEvent: false });
               return { ...currency, quantities };
             });
+            this.restoreSelection();
           } catch {
             this.rows = [];
             this.inventoryError = extract('cashTellerTransfer.configuration');
@@ -252,8 +289,35 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
           this.context = undefined;
           this.rows = [];
           this.inventoryError = cashTransferError(error);
+          // Another drawer may be opened for this user, so nothing entered for the old one is kept.
+          if (this.sourceSetupRequired) this.selection = undefined;
         }
       });
+  }
+  /** Puts a refused selection back on the refreshed inventory and marks what no longer fits. */
+  private restoreSelection(): void {
+    const selection = this.selection;
+    this.selection = undefined;
+    if (
+      !selection ||
+      selection.sourceCashierId !== this.context?.source.cashierId ||
+      selection.businessDate !== this.context.businessDate
+    )
+      return;
+    const destination = this.form.controls.destinationCashierId;
+    if (this.destinations.some((d) => d.cashierId === selection.destinationCashierId))
+      destination.setValue(selection.destinationCashierId, { emitEvent: false });
+    else destination.markAsTouched();
+    this.shortages = selection.lines.flatMap((line) => {
+      const row = this.rows.find((r) => r.currencyCode === line.currencyCode);
+      const index = row?.denominations.findIndex((d) => d.denominationId === line.denominationId) ?? -1;
+      if (row && index >= 0) {
+        row.quantities.at(index).setValue(line.quantity, { emitEvent: false });
+        row.quantities.at(index).markAsTouched();
+      }
+      const availableQuantity = row?.denominations[index]?.availableQuantity ?? 0;
+      return line.quantity > availableQuantity ? [{ ...line, availableQuantity }] : [];
+    });
   }
   amount(row: CurrencyRow, i: number): string {
     const quantity = row.quantities.at(i).value;
@@ -277,7 +341,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   }
   get canContinue(): boolean {
     return (
-      !!this.context?.permissions.includes('CREATE_BASE_TELLER_CASH_TRANSFER') &&
+      !!this.context &&
       this.hasPermission('CREATE') &&
       !this.loading &&
       !this.busy &&
@@ -302,7 +366,8 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
       this.preview = undefined;
       this.result = undefined;
       this.receipt = undefined;
-      this.error = '';
+      this.selection = undefined;
+      this.clearMessages();
       this.go(0);
       if (this.route.snapshot.queryParamMap.get('transferId')) {
         void this.router.navigate(['/organization/base-teller/cash-transfers-between-tellers']);
@@ -327,7 +392,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   continue(): void {
     if (!this.canContinue) return;
     this.busy = true;
-    this.error = '';
+    this.clearMessages();
     this.preview = undefined;
     const request = this.request();
     this.form.disable({ emitEvent: false });
@@ -352,18 +417,41 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
           this.go(2);
         },
         error: (error) => {
+          if (isRefusal(error.status)) {
+            this.refuse(error);
+            return;
+          }
           this.error = cashTransferError(error);
+          this.go(1);
         }
       });
   }
+  /** Nothing moved: explain why, keep what was entered and check it against the current inventory. */
+  private refuse(error: { status?: number; error?: unknown }): void {
+    this.error = cashTransferError(error);
+    this.notTransferred = true;
+    this.preview = undefined;
+    this.selection = this.context && {
+      sourceCashierId: this.context.source.cashierId,
+      businessDate: this.context.businessDate,
+      destinationCashierId: this.form.controls.destinationCashierId.value,
+      lines: this.rows.flatMap((row) =>
+        row.denominations
+          .map((d, i) => ({ ...d, decimalPlaces: row.decimalPlaces, quantity: row.quantities.at(i).value }))
+          .filter((line) => line.quantity > 0)
+      )
+    };
+    this.go(1);
+    this.unlock();
+    this.reload();
+  }
+  /** While the outcome is unknown the same request may be sent again; other reviews need reconciliation first. */
+  get canSubmit(): boolean {
+    return this.hasPermission('CREATE') && (!this.pending?.requiresReview || !!this.pending.uncertain);
+  }
   get canConfirm(): boolean {
     return (
-      !this.busy &&
-      !this.pending?.requiresReview &&
-      this.hasPermission('CREATE') &&
-      !!this.preview &&
-      isBalanced(this.preview) &&
-      (!!this.pending || this.canContinue)
+      !this.busy && this.canSubmit && !!this.preview && isBalanced(this.preview) && (!!this.pending || this.canContinue)
     );
   }
   confirm(): void {
@@ -379,7 +467,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
       }
     }
     this.busy = true;
-    this.error = '';
+    this.clearMessages();
     this.form.disable({ emitEvent: false });
     this.service
       .create(this.pending.request)
@@ -412,25 +500,27 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
             this.requireRecoveryReview();
             return;
           }
-          const message = cashTransferError(error);
-          const requiresRetry = error.status === 408 || error.status === 429;
-          if (error.status >= 400 && error.status < 500 && !requiresRetry) {
-            this.service.clearPending();
-            this.pending = undefined;
-            this.preview = undefined;
-            this.error = message;
-            this.go(1);
-            this.unlock();
-            this.reload();
-          } else {
+          if (!isRefusal(error.status)) {
+            this.pending = { ...this.pending!, uncertain: true };
             this.error = extract('cashTellerTransfer.uncertain');
+            return;
           }
+          if (this.pending?.uncertain) {
+            // An earlier attempt was never answered, so this refusal does not prove that no cash moved.
+            this.requireRecoveryReview(true);
+            this.error = cashTransferError(error);
+            return;
+          }
+          this.service.clearPending();
+          this.pending = undefined;
+          this.refuse(error);
         }
       });
   }
-  private requireRecoveryReview(): void {
+  /** `uncertain` keeps the same request available to send again, besides discarding it after a review. */
+  private requireRecoveryReview(uncertain = false): void {
     if (!this.pending) return;
-    this.pending = { ...this.pending, requiresReview: true };
+    this.pending = { ...this.pending, requiresReview: true, uncertain };
     this.recoveryReviewed.reset(false);
     this.error = '';
     try {

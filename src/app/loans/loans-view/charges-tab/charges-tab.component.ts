@@ -52,16 +52,18 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 
 /** Custom Models */
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { loanChargeAmountField } from '../loan-charge-amount-field';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { Dates } from 'app/core/utils/dates';
 import { SystemService } from 'app/system/system.service';
 import { GlobalConfiguration } from 'app/system/configurations/global-configurations-tab/configuration.model';
 import { TranslateService } from '@ngx-translate/core';
 import { AlertService } from 'app/core/alert/alert.service';
+import { PendingApprovalService, isPendingApproval } from 'app/core/maker-checker/pending-approval.service';
 import { CurrencyPipe } from '@angular/common';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isAmortizedCharge } from 'app/products/charges/models/charge-amortization';
 import { LoanCharge } from 'app/loans/models/loan-charge.model';
 import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
@@ -108,6 +110,9 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
   private settingsService = inject(SettingsService);
   private systemService = inject(SystemService);
   private alertService = inject(AlertService);
+  private pendingApprovalService = inject(PendingApprovalService);
+
+  protected readonly isAmortized = isAmortizedCharge;
 
   loanDetails: any;
   chargesData: LoanCharge[] = [];
@@ -141,7 +146,8 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
     this.status = this.loanDetails.status.value;
     let actionFlag: boolean;
     this.chargesData.forEach((element: any) => {
-      element.dueDate = this.dateUtils.parseDate(element.dueDate);
+      // Some charges, like disbursement ones, have no due date, and parseDate(undefined) would give today's date.
+      element.dueDate = element.dueDate ? this.dateUtils.parseDate(element.dueDate) : null;
       actionFlag =
         element.paid ||
         element.waived ||
@@ -269,15 +275,29 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
           this.selection.clear();
           this.reload();
           const failCount = results.filter((r: any) => r?.failed).length;
+          const held = results.filter((result) => isPendingApproval(result));
           if (failCount > 0) {
+            // One alert for both, because a second alert would replace the first.
+            const failed = this.translateService.instant('errors.loans.bulkWaiveCharge.message', { count: failCount });
+            const sent = held.length > 0 ? ' ' + this.translateService.instant('labels.text.Sent for approval') : '';
             this.alertService.alert({
               type: this.translateService.instant('errors.loans.bulkWaiveCharge.type'),
-              message: this.translateService.instant('errors.loans.bulkWaiveCharge.message', { count: failCount })
+              message: failed + sent
             });
+          } else if (held.length > 0) {
+            // A request number would name only one of several held requests.
+            this.pendingApprovalService.notify(held.length === 1 ? held[0] : { rollbackTransaction: true });
           }
         });
       }
     });
+  }
+
+  /** Shows the changed charges, unless a checker has to approve the change first. */
+  private finishRequest(result: unknown): void {
+    if (!this.pendingApprovalService.handle(result)) {
+      this.reload();
+    }
   }
 
   adjustCharge(chargeId: string) {
@@ -320,7 +340,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
             dataObject,
             chargeId
           )
-          .subscribe(() => this.reload());
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -345,20 +365,14 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
             {},
             chargeId
           )
-          .subscribe(() => this.reload());
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
 
   editCharge(charge: any) {
     const formfields: FormfieldBase[] = [
-      new InputBase({
-        controlName: 'amount',
-        label: 'Amount',
-        value: this.isPercentageCharge(charge) ? charge.amountOrPercentage : charge.amount,
-        type: 'number',
-        required: true
-      })
+      loanChargeAmountField(charge, this.translateService)
     ];
     const data = {
       title: `Edit Charge ${charge.id}`,
@@ -377,7 +391,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
             { ...response.data.value, dateFormat, locale },
             charge.id
           )
-          .subscribe(() => this.reload());
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -390,7 +404,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
       if (response?.delete) {
         this.loansService
           .deleteLoansAccountCharge(this.loanProductService.loanAccountPath, this.loanDetails.id, chargeId)
-          .subscribe(() => this.reload());
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }

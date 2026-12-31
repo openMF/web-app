@@ -96,7 +96,7 @@ export abstract class PermissionTreePage<R extends { key: string }> implements H
   protected translateService = inject(TranslateService);
   protected changeDetectorRef = inject(ChangeDetectorRef);
   private alertService = inject(AlertService);
-  private pendingApproval = inject(PendingApprovalService);
+  protected pendingApproval = inject(PendingApprovalService);
 
   /** Scrolling list of the tree. */
   @ViewChild(CdkVirtualScrollViewport) viewport?: CdkVirtualScrollViewport;

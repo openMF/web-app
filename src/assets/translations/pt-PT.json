@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Estado",
+    "type": "Tipo de agência",
+    "ACTIVE": "Ativa",
+    "DISABLED": "Desativada",
+    "FIXED": "Fixa",
+    "MOBILE": "Móvel",
+    "all": "Todas",
+    "enable": "Ativar agência",
+    "disable": "Desativar agência",
+    "reason": "Motivo",
+    "note": "Nota",
+    "effective": "Data de início",
+    "reopen": "Reabertura prevista",
+    "dates": "A reabertura deve ocorrer após a data de início.",
+    "disabled": "Agência desativada",
+    "history": "Alterações de estado",
+    "route": "Percurso e paragens",
+    "stopName": "Nome da paragem",
+    "address": "Morada",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "weekday": "Dia da semana",
+    "arrivalTime": "Hora de chegada",
+    "departureTime": "Hora de partida",
+    "location": "Introduza uma morada ou ambas as coordenadas.",
+    "time": "A partida deve ocorrer após a chegada.",
+    "add": "Adicionar paragem",
+    "overlap": "Esta paragem sobrepõe-se a outra paragem ativa.",
+    "confirmDelete": "Confirmar eliminação",
+    "unavailable": "A gestão de agências requer o módulo Savings.",
+    "error": "Não foi possível concluir o pedido da agência.",
+    "created": "Agência criada. Tente guardar novamente o tipo.",
+    "MONDAY": "Segunda-feira",
+    "TUESDAY": "Terça-feira",
+    "WEDNESDAY": "Quarta-feira",
+    "THURSDAY": "Quinta-feira",
+    "FRIDAY": "Sexta-feira",
+    "SATURDAY": "Sábado",
+    "SUNDAY": "Domingo",
+    "Seasonal closure": "Encerramento sazonal",
+    "Maintenance": "Manutenção",
+    "Relocation": "Mudança de instalações",
+    "Other": "Outro",
+    "confirmFixed": "Confirmo que a mudança para agência fixa desativará todas as paragens.",
+    "saved": "Dados guardados. Tente guardar novamente o tipo.",
+    "nameLimit": "Introduza um nome de paragem com 1 a 255 caracteres.",
+    "latitudeLimit": "Introduza uma latitude de −90 a 90 com até 13 casas decimais.",
+    "longitudeLimit": "Introduza uma longitude de −180 a 180 com até 13 casas decimais.",
+    "mobileOnly": "Os percursos e as paragens só estão disponíveis para agências móveis."
+  },
   "tellerAml": {
     "title": "Verificação de branqueamento de capitais em tempo real",
     "idle": "Preencha os dados da operação.",
@@ -150,14 +201,14 @@
   },
   "cashInventory": {
     "title": "Monitorização do inventário de caixa",
-    "description": "Consulte o inventário de numerário e cheques por custodiante, tipo de transação e moeda.",
+    "description": "Consulte o inventário de numerário e cheques por utilizador, tipo de transação e moeda.",
     "all": "Todos",
     "apply": "Aplicar filtros",
     "retry": "Tentar novamente",
     "lastUpdated": "Última atualização",
     "lastCutOff": "Último fecho",
     "filters": {
-      "custodian": "Utilizador / Custodiante",
+      "custodian": "Utilizador",
       "transactionType": "Tipo de transação",
       "currency": "Moeda",
       "showLastCutOff": "Mostrar último fecho"
@@ -167,7 +218,7 @@
       "CHECK": "Cheque"
     },
     "columns": {
-      "user": "Utilizador / Custodiante",
+      "user": "Utilizador",
       "name": "Nome",
       "type": "Tipo",
       "currency": "Moeda",
@@ -188,7 +239,7 @@
       "context": "Não foi possível carregar os filtros do inventário de caixa.",
       "inventory": "Não foi possível carregar o inventário de caixa.",
       "forbidden": "Não tem permissão para consultar o inventário de caixa.",
-      "custodianUnavailable": "O custodiante selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro custodiante ou selecione Todos.",
+      "custodianUnavailable": "O utilizador selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro utilizador ou selecione Todos.",
       "currencyUnsupported": "A moeda selecionada não está ativada. Escolha outra moeda ou selecione Todos.",
       "transactionTypeInvalid": "O tipo de transação selecionado não é suportado. Escolha Numerário, Cheque ou Todos.",
       "invalidFilters": "Os filtros selecionados foram rejeitados. Reveja-os e aplique novamente os filtros."
@@ -376,10 +427,14 @@
       "confirmPost": "Confirmar e contabilizar",
       "newOperation": "Nova operação",
       "preview": "Pré-visualizar transação",
+      "resolvePreviousClosing": "Resolver o fecho anterior",
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
       "retrySameTransaction": "Repetir a mesma transação",
-      "configureDenominations": "Configurar denominações"
+      "configureDenominations": "Configurar denominações",
+      "standardFund": "Usar fundo padrão · {{amount}}",
+      "clear": "Limpar",
+      "review": "Rever e confirmar"
     },
     "denominationTypes": {
       "BANKNOTE": "Nota",
@@ -408,12 +463,21 @@
       "configuration": "A configuração da moeda ou das denominações é inválida. Peça a um administrador autorizado que reveja o catálogo e a precisão da moeda.",
       "alreadyOpened": "A abertura já foi concluída para este destino, data operacional e moeda. Use uma transferência permitida para adicionar fundos.",
       "drawerClosed": "Esta caixa já foi reconciliada. A atribuição de numerário está indisponível.",
+      "previousClosingRequired": "Feche a caixa da data de operação {{date}} antes de a voltar a abrir.",
       "insufficientSource": "A atribuição excede o saldo de numerário disponível na origem. A pré-visualização está indisponível; reveja o saldo oficial e o montante.",
       "sourceCashier": "Selecione um caixa principal elegível com fundos como origem.",
       "cashier": "Não existe uma atribuição de caixa elegível para esta agência e data operacional.",
       "businessDate": "A data operacional mudou. Recarregue a página para obter o contexto atual.",
       "accounting": "Faltam mapeamentos contabilísticos obrigatórios. Peça a um administrador autorizado que reveja as contas do cofre, da caixa e de contrapartida dos saldos iniciais.",
-      "accountingMapping": "Nenhuma conta do razão está associada à atividade financeira {{mapping}}, pelo que esta transação não pode ser lançada. Nada foi lançado."
+      "accountingMapping": "Nenhuma conta do razão está associada à atividade financeira {{mapping}}, pelo que esta transação não pode ser lançada. Nada foi lançado.",
+      "signatureRequired": "Uma segunda pessoa tem de assinar esta alocação.",
+      "signatureInvalid": "A assinatura não é válida para esta alocação ou expirou. Peça-a novamente.",
+      "signatureSelf": "Tem de assinar uma pessoa diferente.",
+      "signatureScope": "A agência está fora da hierarquia de quem assina.",
+      "signatureReceiver": "Só o caixa que recebe pode assinar este abastecimento.",
+      "signatureSigner": "Escolha um utilizador ativo que possa assinar alocações de numerário.",
+      "signatureInitiator": "O utilizador que prepara a alocação não está ativo.",
+      "signatureClosed": "O pedido já não está aberto: foi decidido, retirado ou expirou."
     },
     "labels": {
       "businessDate": "Data de negócio",
@@ -437,7 +501,11 @@
       "type": "Tipo",
       "vaultBalance": "Saldo do cofre",
       "vouchersInflow": "Entrada de vales",
-      "vouchersOutflow": "Saída de vales"
+      "vouchersOutflow": "Saída de vales",
+      "vault": "Cofre",
+      "fundingSource": "Origem dos fundos",
+      "openingBalances": "Saldos de abertura (mapeamento contabilístico)",
+      "availableToTransfer": "Disponível para transferir"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Aprovisionamento do caixa principal",
@@ -455,7 +523,12 @@
       "sourceAfter": "Saldo de origem posterior",
       "sourceBefore": "Saldo de origem anterior",
       "status": "Estado",
-      "title": "Recibo de alocação de numerário"
+      "title": "Recibo de alocação de numerário",
+      "roles": {
+        "CUSTODIAN": "Custódio",
+        "DELIVERER": "Entrega",
+        "RECEIVER": "Recebe"
+      }
     },
     "status": {
       "loading": "A carregar a configuração da alocação de numerário...",
@@ -478,6 +551,126 @@
       "storage": "Não foi possível aceder aos dados de recuperação da atribuição de numerário. Verifique o armazenamento da sessão e tente novamente.",
       "scope": "Esta atribuição pertence a outro servidor, entidade, utilizador ou agência. Regresse ao âmbito de autenticação original para a recuperar.",
       "changed": "Os dados de recuperação ou o âmbito de autenticação mudaram. Recarregue para recuperar o pedido atual."
+    },
+    "progress": {
+      "label": "Progresso",
+      "step1": "Operação",
+      "step2": "Contagem",
+      "step3": "Confirmação"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Abertura de caixa / cofre",
+        "description": "Fundo inicial do dia. Uma vez por data e moeda."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Abastecimento do caixa principal",
+        "description": "Cofre → caixa principal."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Abastecimento do caixa operacional",
+        "description": "Caixa principal → caixa operacional."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Reabastecimento do cofre",
+        "description": "Numerário recebido do banco."
+      },
+      "doneToday": "Já registada hoje em {{currency}}",
+      "suppliedToday": "Feito hoje · {{amount}} {{currency}}",
+      "requiresOpenVault": "Requer o cofre aberto",
+      "requiresHeadCashier": "Requer um caixa principal abastecido",
+      "noVaultPermission": "Requer permissão do cofre",
+      "previewOnly": "Apenas pré-visualização"
+    },
+    "vault": {
+      "open": "Aberto",
+      "closed": "Fechado"
+    },
+    "count": {
+      "openingTitle": "Contagem do numerário de abertura",
+      "openingHint": "Registe quantas peças de cada denominação entram no cofre.",
+      "supplyHint": "Conte as peças que saem da origem. Cada denominação mostra o seu subtotal.",
+      "billsHeading": "Notas",
+      "coinsHeading": "Moedas",
+      "bills": "Notas",
+      "coins": "Moedas",
+      "pieces": "Peças",
+      "openingAmount": "Montante de abertura",
+      "transferAmount": "Montante a transferir",
+      "decrease": "Retirar uma peça de {{value}}",
+      "increase": "Adicionar uma peça de {{value}}",
+      "quantityOf": "Quantidade de {{value}}"
+    },
+    "summary": {
+      "title": "Resumo",
+      "vaultBalance": "Saldo do cofre",
+      "sourceBalance": "Saldo da origem",
+      "afterOpening": "Depois da abertura",
+      "afterTransfer": "Depois da transferência",
+      "vaultLimit": "Limite do cofre {{amount}}",
+      "sourceUsage": "Uso do saldo da origem",
+      "custodians": "Custódios",
+      "signatures": "Assinaturas",
+      "you": "Você · {{role}}",
+      "roleCustodian": "custódio",
+      "roleDeliverer": "entrega",
+      "secondCustodian": "Segundo custódio",
+      "receiver": "Caixa que recebe",
+      "requiredOpening": "Obrigatório para abrir o cofre",
+      "requiredSupply": "Obrigatório para entregar o numerário",
+      "optional": "Opcional"
+    },
+    "checks": {
+      "noOpeningToday": "Nenhuma abertura registada hoje em {{currency}}",
+      "openedToday": "Já existe uma abertura registada hoje em {{currency}}",
+      "withinSource": "O montante não excede o saldo da origem",
+      "overSource": "O montante excede o saldo da origem",
+      "denominations": "Denominações {{currency}} configuradas",
+      "noDenominations": "Nenhuma denominação {{currency}} configurada",
+      "withinLimit": "Dentro do limite do cofre",
+      "overLimit": "Excede o limite do cofre",
+      "custodianMissing": "Falta o segundo custódio",
+      "receiverMissing": "Falta a confirmação de quem recebe",
+      "custodianSigned": "O segundo custódio assinou",
+      "receiverSigned": "O caixa que recebe assinou",
+      "signaturePending": "A aguardar a segunda assinatura"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "A abertura só acontece uma vez por data e moeda. O numerário adicionado ao cofre depois passa por <strong>{{restock}}</strong>, que pode pré-visualizar um depósito mas ainda não o pode registar.",
+      "HEAD_CASHIER_ALLOCATION": "O abastecimento move numerário do cofre aberto para uma caixa. O primeiro abastecimento do dia abre a caixa; os seguintes acrescentam numerário.",
+      "OPERATIONAL_TELLER_ALLOCATION": "As caixas operacionais são abastecidas pelo caixa principal, não pelo cofre. Se o caixa principal não tiver o suficiente, use primeiro <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Abrir o cofre com",
+      "transfer": "Transferir"
+    },
+    "signature": {
+      "chooseCustodian": "Escolher o segundo custódio",
+      "ask": "Pedir assinatura",
+      "askAgain": "Pedir novamente",
+      "withdraw": "Retirar pedido",
+      "withdrawFailed": "Não foi possível cancelar um pedido que retirou; a segunda pessoa ainda o pode assinar.",
+      "retryWithdraw": "Retirar novamente",
+      "ownSession": "Assina na sua própria sessão.",
+      "waiting": "A aguardar a assinatura de {{name}}",
+      "approved": "Assinado",
+      "rejected": "{{name}} recusou assinar",
+      "expired": "O pedido expirou",
+      "cancelled": "Pedido retirado",
+      "changed": "A alocação mudou depois do pedido. Peça a assinatura novamente.",
+      "noCustodians": "Nenhum outro custódio pode assinar nesta agência.",
+      "error": "Não foi possível enviar o pedido de assinatura.",
+      "reviewLocked": "Poderá rever quando a segunda pessoa assinar."
+    },
+    "inbox": {
+      "title": "Assinaturas pendentes para si",
+      "asks": "{{name}} pede a sua assinatura",
+      "approve": "Assinar",
+      "reject": "Recusar",
+      "expires": "Expira às {{time}}",
+      "pieces": "{{count}} peças",
+      "to": "Para {{name}}",
+      "error": "Não foi possível decidir o pedido."
     }
   },
   "denominationCatalog": {
@@ -742,7 +935,8 @@
       "evidenceReference": "Referência da evidência",
       "evidenceSource": "Fonte da evidência",
       "lastUpdatedOn": "Última atualização",
-      "occurredOn": "Data da evidência"
+      "occurredOn": "Data da evidência",
+      "notRecorded": "Não registado"
     },
     "actions": {
       "account": "Detalhes da conta",
@@ -825,7 +1019,9 @@
         "stalled": "Parados há mais de {{days}} dias",
         "unknownAging": "{{count}} pedidos com antiguidade desconhecida não são contados como dentro do prazo.",
         "scoreDistribution": "Distribuição das pontuações",
-        "slaCompliance": "Cumprimento do SLA"
+        "slaCompliance": "Cumprimento do SLA",
+        "attentionNote": "{{within}} de {{measured}} pedidos tiveram uma ação nos últimos {{days}} dias",
+        "attentionRule": "Regra de atenção de dez dias"
       },
       "loading": "A carregar o painel de originação...",
       "scoringBreakdown": {
@@ -862,7 +1058,8 @@
       "blocking": "Têm de ser concluídos antes de a etapa poder terminar.",
       "noModel": "O servidor não publica requisitos para esta etapa.",
       "none": "Não são indicados requisitos obrigatórios pendentes para esta etapa.",
-      "title": "Requisitos pendentes"
+      "title": "Requisitos pendentes",
+      "since": "desde {{date}}"
     },
     "scoring": {
       "components": {
@@ -910,7 +1107,27 @@
       "filtersPending": "Verificações obrigatórias pendentes",
       "statementMonths": "{{received}} meses recebidos · {{required}} necessários",
       "paused": "Pedido suspenso",
-      "capacityPause": "As obrigações representam pelo menos 30% dos rendimentos."
+      "capacityPause": "As obrigações representam pelo menos 30% dos rendimentos.",
+      "blocks": "Blocos avaliados",
+      "columns": {
+        "component": "Componente",
+        "evidence": "Regra e evidência",
+        "points": "Pontos",
+        "status": "Estado"
+      },
+      "filters": "Verificações obrigatórias cumpridas",
+      "offerRecorded": "Foi registada uma oferta de poupança ou investimento ao cliente em {{date}}. Não abre uma conta.",
+      "provisional": "Pontos provisórios",
+      "recordedValue": "Valor registado: {{value}}",
+      "rules": {
+        "CREDIT_BUREAU": "Pior atraso em 12 meses: 1 = 40 · 2 = 30 · 3 = 10 · mais de 3 = 0",
+        "IDENTITY": "INE validada com visão, MRZ e RENAPO",
+        "INFORMATIVE": "Informativo: não soma pontos nem impede a etapa",
+        "LEGAL_DOCUMENTATION": "Ato constitutivo, procurações e RPC. Apenas para pessoas coletivas",
+        "PAYMENT_CAPACITY": "Pagamento ÷ (30% do rendimento − compromissos): menos de 50% = 40 · 50–69% = 30 · 70–89% = 15 · mais de 89% = 0",
+        "SAT": "Parecer positivo = 5 · negativo = 0",
+        "SYNTAGE": "10 = 15 · 8 a menos de 10 = 10 · 7 a menos de 8 = 5 · menos de 7 = 0"
+      }
     },
     "staff": {
       "none": "Nenhum gestor de crédito atribuído.",
@@ -930,11 +1147,24 @@
       "amlDecision": "Decisão BC/FT",
       "onboardingApproval": "Aprovação do registo",
       "committeeDecision": "Decisão do comité",
-      "auditTitle": "Histórico de auditoria da concessão"
+      "auditTitle": "Histórico de auditoria da concessão",
+      "emptyFilter": "Nenhum evento corresponde a este filtro.",
+      "filters": {
+        "all": "Todos os eventos",
+        "human": "Decisões humanas",
+        "label": "Filtrar a cronologia",
+        "stage": "Etapa {{number}}"
+      },
+      "historyTitle": "Cronologia do Twenty CRM e Mifos X",
+      "more": "Mostrar eventos anteriores",
+      "recordedEvent": "Evento registado"
     },
     "tracker": {
       "label": "Fluxo de originação",
-      "viewing": "Etapa selecionada"
+      "viewing": "Etapa selecionada",
+      "days": "{{days}} d",
+      "position": "Etapa {{number}} de {{total}} · {{stage}}",
+      "scoringDepartment": "Sistema e Originação"
     },
     "unavailable": "Não disponível",
     "unknownStage": "Etapa não reconhecida",
@@ -1009,6 +1239,158 @@
         "DISBURSEMENT": "O desembolso do empréstimo no Mifos X.",
         "RECOVERY": "Os reembolsos e o encerramento do empréstimo no Mifos X."
       }
+    },
+    "alerts": {
+      "evaluation": "Avaliação pendente",
+      "label": "Pontos que requerem atenção",
+      "regulatory": "Informação regulamentar em falta",
+      "regulatoryNote": "Consulte as regras regulamentares deste pedido para saber o que falta.",
+      "secured": "Com os pontos já obtidos, o resultado será {{outcome}}, independentemente do que somem os blocos pendentes.",
+      "staleNote": "Os dados do Twenty CRM têm mais de um minuto e podem ter mudado."
+    },
+    "application": {
+      "idHash": "idHash (mascarado)",
+      "previousLoan": "Empréstimo anterior",
+      "submittedOn": "Data do pedido",
+      "type": "Tipo de pedido",
+      "types": {
+        "NEW": "Novo",
+        "RENEWAL": "Renovação",
+        "RESTRUCTURING": "Reestruturação"
+      }
+    },
+    "bureau": {
+      "authorizedBy": "Autorizada por",
+      "blockWaits": "Este bloco é avaliado com a consulta atualizada.",
+      "consultedOn": "Última consulta",
+      "departmentAction": "A Originação deve autorizar uma nova consulta.",
+      "missingAuthorization": "Falta autorização",
+      "missingConsultation": "Falta consulta",
+      "officerAction": "{{officer}} deve autorizar uma nova consulta.",
+      "reasons": {
+        "APPLICATION_DATE_UNKNOWN": "A data do pedido não é comunicada, pelo que a consulta não pode ser verificada.",
+        "APPLICATION_TYPE_UNKNOWN": "O tipo de pedido não é comunicado, pelo que não se sabe se esta regra se aplica.",
+        "AUTHORIZATION_NOT_RECORDED": "A consulta não tem autorização registada.",
+        "CONSULTED_BEFORE_APPLICATION": "A última consulta é anterior a este pedido.",
+        "CONSULTED_FOR_ANOTHER_APPLICATION": "A última consulta pertence a outro pedido.",
+        "NO_CONSULTATION": "Não há nenhuma consulta registada para este pedido."
+      },
+      "rule": "As renovações e reestruturações precisam de uma consulta à central de crédito feita e autorizada depois do pedido. Sem ela, o pedido não avança para Proposta.",
+      "title": "Central de crédito atualizada"
+    },
+    "fileIndex": {
+      "accessLog": "Histórico de consultas",
+      "audited": "Quando o índice pode ser consultado, são registados o seu utilizador, a sua função e a hora.",
+      "complete": "Completo até à data",
+      "counts": "{{indexed}} de {{required}} documentos obrigatórios indexados",
+      "custodian": "Depositário",
+      "description": "Sistema, ID externo e depositário de cada documento deste pedido. Não guarda documentos nem dados pessoais.",
+      "document": "Documento",
+      "documents": {
+        "BUREAU_CONSULTATION": "Consulta à central de crédito",
+        "IDENTIFICATION": "Identificação oficial",
+        "NATIVE_LOAN": "Conta do empréstimo no Mifos X",
+        "PAYMENT_CAPACITY_ANALYSIS": "Análise da capacidade de pagamento",
+        "PREVIOUS_LOAN": "Empréstimo a renovar ou reestruturar",
+        "PROOF_OF_ADDRESS": "Comprovativo de morada",
+        "SAT_OPINION": "Parecer de conformidade do SAT",
+        "SIGNED_CONTRACT": "Contrato assinado",
+        "TAX_CERTIFICATE": "Certidão de situação fiscal",
+        "VERIFICATION_VISIT": "Visita de verificação ou prova não presencial"
+      },
+      "error": "Não foi possível abrir o índice do processo. Tente novamente.",
+      "externalId": "ID externo",
+      "forbidden": "Não tem permissão para abrir o índice do processo.",
+      "hide": "Fechar índice do processo",
+      "loading": "A abrir o índice do processo...",
+      "missing": "Em falta até à data: {{count}}",
+      "open": "Abrir índice do processo",
+      "repository": "Repositório",
+      "statuses": {
+        "INDEXED": "Indexado",
+        "MISSING": "Em falta",
+        "NOT_YET_REQUIRED": "Ainda não exigido"
+      },
+      "system": "Sistema",
+      "title": "Índice do processo",
+      "unavailable": "O índice do processo não está disponível neste servidor.",
+      "unknown": "Os sistemas de origem não comunicam o processo deste pedido, pelo que não pode ser verificado.",
+      "unknownDocument": "Outro documento"
+    },
+    "projection": {
+      "guaranteed": "Assegurado: {{outcome}}",
+      "notFinal": "É uma projeção, não a pontuação final.",
+      "paused": "O pedido está suspenso, pelo que não é projetado um resultado.",
+      "pending": "Depende de",
+      "points": "{{points}} pontos",
+      "provisional": "Hipotético: falta uma verificação obrigatória, pelo que estes pontos não são oficiais.",
+      "scale": "Pontuação possível de {{min}} a {{max}} em {{total}}",
+      "scenarios": "Cenários dos blocos pendentes",
+      "title": "Resultado projetado",
+      "unavailable": "O servidor não comunica uma projeção para este pedido."
+    },
+    "regulatory": {
+      "blocksProposal": "Bloqueia Proposta",
+      "blocksWon": "Bloqueia Ganho",
+      "c0441": {
+        "eventDate": "Data do evento do crédito",
+        "rule": "Crédito comercial a pessoas coletivas concedido, renovado ou reestruturado a partir de {{date}}. Não soma pontos; sem dados completos, o pedido não chega a Ganho.",
+        "title": "Dados C-0441"
+      },
+      "incomplete": "Incompleto",
+      "microcredit": {
+        "rule": "O processo de um microcrédito precisa da análise da capacidade de pagamento, da consulta à central de crédito e de uma visita de verificação ou da prova não presencial da disposição 4 Bis.",
+        "title": "Processo de microcrédito"
+      },
+      "notYetApplicable": "Ainda não aplicável",
+      "reasons": {
+        "BALANCE_OWED_TO_CLIENT": "O empréstimo foi pago em excesso e há um saldo a devolver ao cliente.",
+        "BEFORE_EFFECTIVE_DATE": "O evento do crédito é anterior à entrada em vigor da regra.",
+        "CREDIT_CLASS": "Não é um crédito comercial.",
+        "CREDIT_CLASS_UNKNOWN": "A classificação do crédito não é comunicada.",
+        "CUSTOMER_PROFILE": "O cliente não é uma pessoa coletiva.",
+        "CUSTOMER_PROFILE_UNKNOWN": "O perfil do cliente não é comunicado.",
+        "DATA_INCOMPLETE": "Os dados C-0441 do cliente não estão completos.",
+        "DATA_STATUS_UNKNOWN": "Não é comunicado se os dados C-0441 estão completos.",
+        "EVENT_DATE_UNKNOWN": "A data do evento do crédito não é comunicada.",
+        "LEGAL_HOLD_UNKNOWN": "O prazo mínimo já passou, mas não é comunicado se existe uma retenção legal ativa.",
+        "MICROCREDIT_CLASSIFICATION_UNKNOWN": "Não é comunicado se é um microcrédito.",
+        "NO_CREDIT_GRANTED": "Não foi concedido nenhum crédito.",
+        "NO_LOAN": "O crédito ainda não existe no Mifos X.",
+        "OBLIGATIONS_OUTSTANDING": "O crédito ainda tem obrigações por liquidar.",
+        "RETAIN_UNTIL_BELOW_MINIMUM": "A data comunicada pela origem é anterior ao mínimo legal, pelo que se usa o mínimo.",
+        "TERMINATION_DATE_UNKNOWN": "O Mifos X não regista quando terminaram as obrigações.",
+        "WRITTEN_OFF": "O empréstimo foi abatido, o que não termina as obrigações."
+      },
+      "retention": {
+        "active": "Em conservação",
+        "extension": "Motivo da prorrogação",
+        "extensions": {
+          "AUDIT": "Auditoria",
+          "LITIGATION": "Litígio",
+          "PROCEEDING": "Procedimento"
+        },
+        "legalHold": "Retenção legal ativa",
+        "notStarted": "Não iniciada",
+        "periodEnded": "Prazo mínimo concluído",
+        "retainUntil": "Conservar até",
+        "rule": "O processo é conservado durante {{years}} anos após o fim das obrigações do crédito.",
+        "terminatedOn": "Fim das obrigações",
+        "title": "Conservação do processo"
+      },
+      "title": "Regras regulamentares deste pedido"
+    },
+    "stageRules": {
+      "attention": "Nenhum pedido deve passar mais de 10 dias sem atenção.",
+      "commitments": "Se os compromissos chegarem a 30% do rendimento, o pedido é suspenso e o cliente é convidado para uma oferta de poupança ou investimento.",
+      "complete": "A etapa fica concluída quando todas as verificações obrigatórias são cumpridas e os 4 blocos têm pontos.",
+      "title": "Regras da etapa 3"
+    },
+    "crmStatuses": {
+      "BUREAU_CONSULTED": "Central de crédito consultada",
+      "SCORE_EVALUATION": "Avaliação da pontuação",
+      "PROPOSAL": "Proposta",
+      "CONFIRMATION": "Confirmação"
     }
   },
   "acquisition": {
@@ -1025,7 +1407,8 @@
     "errors": {
       "forbidden": "Não tem permissão para ver este estado de aquisição.",
       "notFound": "Não foi encontrado o estado de aquisição desta conta.",
-      "generic": "Não foi possível carregar o estado de aquisição. Tente novamente."
+      "generic": "Não foi possível carregar o estado de aquisição. Tente novamente.",
+      "mismatch": "Esta conta não pertence ao cliente selecionado."
     },
     "stages": {
       "ONBOARDING": "Registo comercial / Integração",
@@ -1097,6 +1480,218 @@
       "CLOSED": "Fechada",
       "PRE_MATURE_CLOSURE": "Encerramento antecipado",
       "MATURED": "Vencida"
+    },
+    "accessLog": {
+      "description": "As últimas consultas feitas no Mifos X, incluindo esta. As consultas feitas noutros sistemas não são listadas.",
+      "title": "Histórico de consultas ao processo"
+    },
+    "actionRequired": "Ação necessária",
+    "aging": {
+      "orange": "6–10 dias",
+      "red": "Mais de 10 dias",
+      "rule": "Nenhum potencial cliente deve ficar sem acompanhamento durante mais de 10 dias.",
+      "title": "Dias sem ação",
+      "yellow": "1–5 dias"
+    },
+    "banner": {
+      "ambiguous": {
+        "message": "Várias Oportunidades do Twenty CRM estão associadas a esta conta. Nenhuma é apresentada até a associação ser corrigida.",
+        "title": "Mais do que uma Oportunidade associada"
+      },
+      "blocked": {
+        "message": "A conta foi rejeitada, retirada ou encerrada no Mifos X."
+      },
+      "lost": {
+        "message": "O Twenty CRM marcou a Oportunidade como Perdida, pelo que as etapas restantes foram canceladas.",
+        "title": "Oportunidade perdida"
+      },
+      "notLinked": {
+        "message": "Nenhuma Oportunidade do Twenty CRM está associada a esta conta, pelo que só é apresentada a informação do Mifos X.",
+        "title": "Sem Oportunidade associada"
+      },
+      "operating": {
+        "message": "Ativada em {{activated}}. Primeiro depósito em {{deposit}}.",
+        "title": "Conta ativa e em funcionamento"
+      },
+      "overdue": {
+        "message": "{{days}} dias sem ação na etapa {{stage}}. O limite é de 10 dias.",
+        "title": "Em atraso"
+      },
+      "pendingActivation": {
+        "message": "A Oportunidade está Ganha, mas a conta ainda não foi ativada no Mifos X.",
+        "title": "Ativação pendente"
+      },
+      "stale": {
+        "message": "A última sincronização tem mais de um minuto, pelo que as etapas do CRM não são apresentadas. A informação da conta provém do Mifos X.",
+        "title": "A informação do Twenty CRM está desatualizada"
+      },
+      "unavailable": {
+        "message": "De momento, não é possível confirmar as etapas do CRM. A informação da conta provém do Mifos X.",
+        "title": "O Twenty CRM não está disponível"
+      },
+      "unknownState": {
+        "message": "O Twenty CRM comunicou um estado que este painel não reconhece, pelo que as etapas do CRM não estão confirmadas.",
+        "title": "Estado do CRM desconhecido"
+      }
+    },
+    "crmStates": {
+      "COMPLIANCE_REVIEW": "Revisão de conformidade",
+      "CONFIRMATION": "Confirmação",
+      "DATA_CAPTURED": "Dados recolhidos",
+      "HUMAN_REVIEW": "Revisão manual",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Documentos de identificação e fiscais",
+      "LOST": "Perdido",
+      "NEW": "Novo",
+      "PROPOSAL": "Proposta",
+      "UNDER_VERIFICATION": "Em verificação",
+      "VERIFIED": "Verificado",
+      "WON": "Ganho"
+    },
+    "daysWithoutAction": "Dias sem ação: {{days}}",
+    "documents": {
+      "ACCOUNT_RECORD": "Conta e transações",
+      "BANK_STATEMENTS": "Extratos bancários",
+      "IDENTIFICATION": "Identificação oficial",
+      "INTERNAL_CONTROL_APPROVAL": "Aprovação do controlo interno",
+      "PROOF_OF_ADDRESS": "Comprovativo de morada (máximo 3 meses)",
+      "SIGNED_CONTRACT": "Contrato da conta assinado",
+      "TAX_CERTIFICATE": "Certidão de situação fiscal"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "sameDay": "No mesmo dia",
+      "short": "{{days}} d",
+      "wholeDays": "{{days}} dias"
+    },
+    "events": {
+      "ACCOUNT_ACTIVATED": "Conta ativada",
+      "APPROVAL": "Aprovação da adesão",
+      "DOCUMENTS_RECEIVED": "Documentos recebidos",
+      "DOCUMENT_VALIDATED": "Documento validado",
+      "OFFER_ACCEPTED": "Proposta aceite"
+    },
+    "fileIndex": {
+      "complete": "Completo",
+      "custodian": "Responsável pela custódia",
+      "description": "Onde cada documento é guardado e quem é responsável. O conteúdo dos documentos, a CURP, o RFC e o idHash completo não são apresentados.",
+      "document": "Documento",
+      "error": "Não foi possível carregar o índice do processo. Feche-o e abra-o novamente.",
+      "externalId": "ID externo",
+      "hide": "Ocultar índice do processo",
+      "indexedCount": "Documentos necessários até à data: {{required}}. Indexados: {{indexed}}.",
+      "loading": "A carregar o índice do processo",
+      "missingItems": "Em falta: {{count}}",
+      "noneRequired": "Ainda não são necessários documentos.",
+      "status": "Estado",
+      "statuses": {
+        "INDEXED": "Indexado",
+        "MISSING": "Em falta"
+      },
+      "system": "Sistema",
+      "systems": {
+        "CREDIT_BUREAU": "Central de crédito",
+        "DIDIT": "DIDIT",
+        "MIFIEL": "Mifiel",
+        "REPOSITORY": "Repositório",
+        "SYNTAGE": "Syntage"
+      },
+      "title": "Índice do processo",
+      "unavailable": "O índice do processo não está disponível de momento.",
+      "view": "Ver índice do processo"
+    },
+    "journeyStages": {
+      "ACTIVATION": "Ativação",
+      "APPROVAL": "Aprovação / Controlo interno",
+      "COMPLIANCE": "Processo",
+      "DEPOSIT": "Primeiro depósito",
+      "ONBOARDING": "Registo comercial",
+      "WITHDRAWAL": "Levantamento"
+    },
+    "legacyNotice": "Este servidor não suporta a versão 1.3 deste painel. O percurso mostra apenas o que o Mifos X registou e não foi verificado com o Twenty CRM.",
+    "legalForms": {
+      "ENTITY": "Pessoa coletiva",
+      "PERSON": "Pessoa singular"
+    },
+    "operations": {
+      "balance": "Saldo {{amount}}",
+      "channels": {
+        "ACCOUNT_TRANSFER": "Transferência entre contas",
+        "TELLER": "Caixa"
+      },
+      "deposits": "Depósitos ({{count}})",
+      "empty": "Não foram registados depósitos nem levantamentos.",
+      "firstWithdrawal": "Primeiro levantamento",
+      "registrationToDeposit": "Do registo ao primeiro depósito",
+      "title": "Operações da conta no Mifos X",
+      "viewAll": "Ver todas as transações",
+      "withdrawals": "Levantamentos ({{count}})"
+    },
+    "overview": {
+      "applicationId": "ID do pedido",
+      "availableBalance": "Saldo disponível",
+      "balance": "Saldo atual",
+      "branch": "Agência",
+      "executive": "Executivo comercial",
+      "idHash": "idHash do cliente",
+      "legalForm": "Forma jurídica",
+      "originatingCredit": "Provém do pedido de crédito interrompido {{id}}",
+      "title": "Pedido e conta"
+    },
+    "requirementStatuses": {
+      "NOT_YET_REQUIRED": "Ainda não é necessário",
+      "OPTIONAL": "Opcional",
+      "PENDING_VALIDATION": "Validação pendente",
+      "VALIDATED": "Validado"
+    },
+    "requirementsPanel": {
+      "entity": "Pessoa coletiva: os extratos bancários dos últimos 3 meses são obrigatórios.",
+      "person": "Pessoa singular: os extratos bancários são opcionais.",
+      "title": "Requisitos para verificar o processo",
+      "unknown": "A forma jurídica do cliente não está registada, pelo que não se sabe se os extratos bancários são necessários."
+    },
+    "retention": {
+      "notConfigured": "Não está configurado nenhum prazo para os documentos de depósito. O prazo de dez anos aplica-se apenas aos processos de crédito.",
+      "period": "Prazo de conservação",
+      "privacy": "Dados pessoais",
+      "privacyText": "A CURP, o RFC e os documentos permanecem nos sistemas que guardam o processo. Este painel não os apresenta, nem o idHash completo.",
+      "title": "Conservação dos documentos de depósito",
+      "traceability": "Índice e rastreabilidade do processo",
+      "traceabilityText": "O índice regista o sistema, o ID externo e o responsável pela guarda de cada documento. Cada abertura no Mifos X fica registada.",
+      "years": "{{years}} anos"
+    },
+    "sources": {
+      "MIFOS_X": "Mifos X",
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_AND_MIFOS_X": "Twenty CRM e Mifos X"
+    },
+    "stageDetails": {
+      "accountActivated": "Conta {{account}} ativa no Mifos X",
+      "actionReason": "Motivo da ação necessária",
+      "duration": "Duração",
+      "lastAction": "Última ação",
+      "pending": "Requisitos pendentes",
+      "started": "Iniciado",
+      "title": "Percurso por etapa"
+    },
+    "sync": {
+      "crmReadAt": "Última sincronização do Twenty CRM",
+      "mifosReadAt": "Última leitura do Mifos X",
+      "refreshFailed": "Não foi possível atualizar o painel. Esta informação foi lida em {{time}}.",
+      "statuses": {
+        "AMBIGUOUS": "Associação ambígua",
+        "AVAILABLE": "Atualizado",
+        "NOT_LINKED": "Não associado",
+        "STALE": "Desatualizado",
+        "UNAVAILABLE": "Não disponível"
+      }
+    },
+    "timeline": {
+      "dateNotAvailable": "Data não disponível",
+      "empty": "Não há eventos registados.",
+      "humanDecision": "Decisão humana",
+      "onlyMifos": "De momento, os eventos do Twenty CRM não são apresentados.",
+      "title": "Linha do tempo"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1169,9 +1764,14 @@
     "error.msg.workingCapitalLoanBreachAction.no.breach.reset.to.undo": "Não há nenhuma redefinição ativa para desfazer.",
     "error.msg.workingCapitalLoanBreachAction.no.breach.schedule": "O empréstimo não tem calendário de incumprimento.",
     "error.msg.workingCapitalLoanBreachAction.reset.already.exists.in.current.period": "Este período de incumprimento já foi redefinido. Desfaça a redefinição existente antes de redefinir novamente.",
+    "validation.lienNeedsOverdraftLimit": "Introduza um limite de cheque especial superior a zero quando os ónus são permitidos",
+    "validation.msg.savingsaccount.insufficient.balance": "O valor é superior ao saldo disponível.",
+    "validation.msg.savingsaccount.lien.is.not.allowed.in.product.level": "Esta conta poupança não permite ónus.",
+    "validation.msg.savingsaccount.lien.limit.exceeded": "O valor é superior ao limite máximo do ónus desta conta.",
     "validation.msg.wc.loan.charge.adjustment.invalid.date": "A data do ajuste do encargo não pode ser anterior à data de vencimento do encargo.",
     "validation.msg.wc.loan.charge.adjustment.relation.not.found": "O ajuste do encargo não está associado a nenhum encargo, pelo que não pode ser ajustado.",
     "validation.msg.wc.loan.transaction.adjust.not.supported": "Este tipo de transação não pode ser ajustado num empréstimo de fundo de maneio.",
+    "validation.overdraftLimitAboveLienLimit": "O limite do cheque especial não pode ser superior ao limite máximo do ónus",
     "wc.loan.charge.adjustment.invalid.status": "Os ajustes de encargos não são permitidos para o estado atual do empréstimo.",
     "wc.loan.charge.adjustment.inactive.charge": "Os ajustes de encargos não são permitidos num encargo inativo.",
     "wc.loan.charge.adjustment.invalid.amount": "O montante não pode ser superior ao montante do encargo disponível para ajuste.",
@@ -1626,7 +2226,10 @@
     "validation.emailInvalid": "Email inválido",
     "validation.requiredField": "{{label}} é um campo obrigatório.",
     "validation.mustBeAtLeast": "{{field}} deve ser pelo menos {{min}}",
+    "validation.mustBeAtMost": "{{field}} deve ser no máximo {{max}}",
+    "validation.mustBeBetween": "{{field}} deve estar entre {{min}} e {{max}}",
     "validation.mustBePositive": "{{field}} deve ser um número positivo.",
+    "validation.duplicateLoanRate": "Já existe uma taxa de empréstimo com este nome",
     "breach": {
       "alreadyDisabled": "A avaliação de violações já está desativada para este empréstimo.",
       "noActiveDisableToEnable": "Não existe uma desativação ativa para ativar neste empréstimo.",
@@ -1662,6 +2265,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "O valor é superior ao que ainda pode ser reembolsado nesta cobrança.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -1680,7 +2284,7 @@
     "validation.mustBeGreaterThan": "{{field}} deve ser maior do que {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} deve ser maior do que zero",
     "validation.sharesMinDefaultMaxOrder": "O mínimo deve ser menor ou igual ao valor predefinido, e o predefinido menor ou igual ao máximo",
-    "validation.msg.savingsproduct.insufficient.balance": "Saldo insuficiente. O saldo da sua conta é {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Saldo insuficiente. Pode transferir até {{balance}}.",
     "validation.invalidTime": "Introduza uma hora válida.",
     "officeSchedules": {
       "loadFailed": "Não foi possível obter o horário da agência. Tente novamente.",
@@ -2104,6 +2708,7 @@
       "Clone": "Clonar",
       "Finalize": "Finalizar",
       "New Operation": "Nova operação",
+      "Refund Charge": "Reembolsar encargo",
       "Select Check": "Selecionar cheque",
       "Accept Transfer": "Aceitar transferência",
       "Actions": "Ações",
@@ -2187,6 +2792,8 @@
       "Create Employee": "Criar funcionário",
       "Create Fixed Deposit Product": "Criar produto de depósito fixo",
       "Create Floating Rate": "Criar taxa flutuante",
+      "Create Loan Rate": "Criar taxa de empréstimo",
+      "Use the new total": "Usar o novo total",
       "Create Fund": "Criar Fundo",
       "Create GL Account": "Criar conta contábil",
       "Create Group": "Criar grupo",
@@ -2236,10 +2843,14 @@
       "Download PDF": "Transferir PDF",
       "Download CSV": "Baixar CSV",
       "Draw": "Desenhar",
+      "Duplicate": "Duplicar",
+      "Move Down": "Mover para baixo",
+      "Move Up": "Mover para cima",
       "Edit": "Editar",
       "Edit Code": "Editar código",
       "Edit Criteria Definition": "Editar Definição de Critérios",
       "Edit Job Custom Parameters": "Editar parâmetros personalizados do trabalho",
+      "Edit Payment": "Editar pagamento",
       "Edit Schedule": "Editar agendamento",
       "Edit Survey": "Editar pesquisa",
       "Enable": "Habilitar",
@@ -2346,6 +2957,7 @@
       "Search Instructions": "Instruções de pesquisa",
       "Select All": "Selecionar tudo",
       "Sell Loan": "Vender empréstimo",
+      "Sell to Intermediary": "Vender a intermediário",
       "Settle Cash": "Liquidar dinheiro",
       "Setup Accounting": "Configurar contabilidade",
       "Setup Funds and Reports": "Configurar fundos e relatórios",
@@ -2377,6 +2989,8 @@
       "Undo Rejection": "Desfazer rejeição",
       "Undo Reset": "Desfazer redefinição",
       "Undo Transfer": "Desfazer transferência",
+      "Undo Withdrawal": "Desfazer retirada",
+      "Undo from Client Charge": "Reverter a partir do encargo do cliente",
       "Unpin": "Desafixar",
       "Update Default Savings": "Atualizar economia padrão",
       "Upload": "Carregar",
@@ -2395,6 +3009,7 @@
       "View Inactive Charges": "Ver cobranças inativas",
       "View Incentives": "Ver incentivos",
       "View Journal Entries": "Ver lançamentos contábeis manuais",
+      "View My Requests": "Ver os meus pedidos",
       "View Receipt": "Ver recibo",
       "View Standing Instructions": "Ver instruções permanentes",
       "View Transactions": "Ver transações",
@@ -2454,7 +3069,12 @@
       "Create Fee Refund": "Criar reembolso de taxa",
       "Stay on this page": "Permanecer nesta página",
       "Leave and discard changes": "Sair e descartar alterações",
-      "Clear filters": "Limpar filtros"
+      "Clear filters": "Limpar filtros",
+      "Clear selection": "Limpar seleção",
+      "View Error Log": "Ver registo de erros",
+      "Open": "Abrir",
+      "Bounce": "Marcar como devolvido",
+      "Add Check": "Adicionar cheque"
     },
     "catalogs": {
       "% Amount": "Quantia",
@@ -2488,6 +3108,7 @@
       "Buy Down Fee": "Taxa de compra",
       "Buy Down Fee Adjustment": "Ajuste da taxa de compra",
       "CENTER": "CENTRO",
+      "Charge Refund": "Reembolso de encargo",
       "CLIENT": "CLIENTE",
       "Capitalized Income": "Renda Capitalizada",
       "Capitalized Income Adjustment": "Ajuste de Renda Capitalizada",
@@ -2513,6 +3134,9 @@
       "Days": "Dias",
       "Declining Balance": "Saldo decrescente",
       "Default": "Padrão",
+      "Deferred Charge": "Encargo diferido",
+      "Deferred Charge Amortization": "Amortização de encargo diferido",
+      "Deferred Charge Amortization Adjustment": "Ajuste da amortização de encargo diferido",
       "Deposit": "Depósito",
       "Disbursement": "Desembolso",
       "Disbursement Date": "Data de Desembolso",
@@ -2528,6 +3152,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Pena devida, juros, principal, taxa, multa antecipada, juros, principal, taxa",
       "Due principal": "Principal devido",
       "Early Repayment Strategy": "Estratégia de reembolso antecipado",
+      "Effective rate": "Taxa efetiva",
       "Equal Amortization of Outstanding amount": "Amortização igual do valor em dívida",
       "Equal installments": "Parcelas iguais",
       "Equal principal payments": "Pagamentos de principal iguais",
@@ -2541,13 +3166,18 @@
       "Fees": "Tarifas",
       "Fixed Amount": "Quantia fixa",
       "Flat": "Plano",
+      "FLAT": "Montante fixo",
       "Friday": "Sexta-feira",
       "Full Leap Year": "Ano bissexto completo",
+      "Last day of month": "Último dia do mês",
+      "First day of next month": "Primeiro dia do mês seguinte",
+      "Full loan term": "Prazo total do empréstimo",
       "Fund": "Fundo",
       "GROUP": "GRUPO",
       "Goodwill credit": "Crédito de boa vontade",
       "Group": "Grupo",
       "HeavensFamily Unique": "CéusFamília Única",
+      "Hold": "Retenção",
       "Horizontal": "Horizontal",
       "Id": "Eu ia",
       "In Arrears": "Em Mora",
@@ -2588,6 +3218,7 @@
       "Monthly": "Por mês",
       "Monthly Fee": "Taxa mensal",
       "Months": "Meses",
+      "Number of days": "Número de dias",
       "Semi Monthly": "Quinzenal",
       "New": "Novo",
       "Next installment": "Próxima parcela",
@@ -2613,6 +3244,7 @@
       "Per month": "Por mês",
       "Per year": "Por ano",
       "Percentage": "Percentagem",
+      "PERCENTAGE": "Percentagem",
       "Portfolio": "Portfólio",
       "Principal": "Diretor",
       "Principal only": "Apenas capital",
@@ -2628,6 +3260,7 @@
       "Refund for active loan": "Reembolso para empréstimo ativo",
       "Regular": "Regular",
       "Release": "Liberar",
+      "Reject Transfer": "Rejeitar transferência",
       "Release Amount": "Valor de liberação",
       "Repayment": "Reembolso",
       "Repayment (at time of disbursement)": "Reembolso (no momento do desembolso)",
@@ -2759,7 +3392,11 @@
       "Dates and holidays": "Datas e feriados",
       "Events and integrations": "Eventos e integrações",
       "Locked after setup": "Bloqueada após a configuração inicial",
-      "Security": "Segurança"
+      "Security": "Segurança",
+      "Suspended": "Suspenso",
+      "Failed": "Falhou",
+      "Never run": "Nunca executado",
+      "Succeeded": "Concluído com êxito"
     },
     "commons": {
       "50 characters long": "50 caracteres",
@@ -2837,7 +3474,9 @@
     "heading": {
       "Address & Location": "Endereço e localização",
       "Cash Payment": "Pagamento em numerário",
+      "Charge Amortization": "Amortização de encargos",
       "Confirmation": "Confirmação",
+      "Guarantees": "Garantias",
       "Pricing": "Precificação",
       "Receipt": "Recibo",
       "Unable to Load Receipt": "Não foi possível carregar o recibo",
@@ -3037,6 +3676,7 @@
       "Fixed Deposit Products": "Produtos de Depósito Fixo",
       "Fixed Deposit Transactions": "Transações de depósito fixo",
       "Floating Rates": "Taxas flutuantes",
+      "Loan Rates": "Taxas de empréstimo",
       "For Pre-mature closure": "Para fechamento prematuro",
       "Frequent Activities": "Atividades Frequentes",
       "Frequent Postings": "Postagens frequentes",
@@ -3505,10 +4145,31 @@
       "Connection": "Ligação",
       "Versions": "Versões",
       "Session": "Sessão",
-      "Unsaved Changes": "Alterações não guardadas"
+      "Unsaved Changes": "Alterações não guardadas",
+      "Why the last run failed": "Porque falhou a última execução",
+      "Approved Amount History": "Histórico do montante aprovado",
+      "Post-Dated Checks": "Cheques pré-datados",
+      "Edit Post-Dated Check": "Editar cheque pré-datado",
+      "Bounce Post-Dated Check": "Marcar cheque pré-datado como devolvido",
+      "Balance on Date": "Saldo numa data"
     },
     "inputs": {
+      "Already Refunded": "Já reembolsado",
+      "Amortization Calculation Type": "Tipo de cálculo da amortização",
+      "Amortization Days": "Dias de amortização",
+      "Amortization Income Type": "Tipo de receita da amortização",
+      "Amortization Period Type": "Tipo de período de amortização",
+      "Enable charge amortization": "Ativar amortização de encargos",
+      "Guaranteed Amount": "Montante garantido",
+      "Hold as Lien": "Reter como ónus",
+      "Lien": "Ónus",
+      "Loan Amount": "Montante do empréstimo",
+      "Maximum Lien Limit": "Limite máximo do ónus",
+      "Released Amount": "Montante libertado",
+      "Refund Date": "Data do reembolso",
       "Search by name or GL code": "Pesquisar por nome ou código contabilístico",
+      "Transferred Amount": "Montante transferido",
+      "Symbol": "Símbolo",
       "Usage": "Utilização",
       "Header": "Cabeçalho",
       "Detail": "Detalhe",
@@ -3557,6 +4218,7 @@
       "Allow full term for tranche": "Permitir prazo completo para a tranche",
       "Allow interest calculation period override": "Permitir alterar o período de cálculo de juros",
       "Allow interest method override": "Permitir alterar o método de juro",
+      "Allow Lien": "Permitir ónus",
       "Allow moratorium override": "Permitir alterar a carência",
       "Allow multiple disbursements": "Permitir desembolsos múltiplos",
       "Allow repaid every override": "Permitir alterar a frequência de reembolso",
@@ -3872,6 +4534,7 @@
       "Content Type": "Tipo de conteúdo",
       "Core Report": "Relatório principal",
       "Count": "Contar",
+      "Count starts again every": "A contagem recomeça a cada",
       "Country": "País",
       "Country Code": "Código do país",
       "Country District": "Distrito rural",
@@ -4137,6 +4800,7 @@
       "First repayment on": "Primeiro reembolso em",
       "First repayment day of month": "Primeiro dia de pagamento do mês",
       "Second repayment day of month": "Segundo dia de pagamento do mês",
+      "Due date in shorter months": "Vencimento em meses mais curtos",
       "Fixed Account": "Conta Fixa",
       "Fixed Deposit": "Depósito Fixo",
       "Fixed Deposit Amount": "Valor de depósito fixo",
@@ -4685,6 +5349,7 @@
       "Payment due at": "Pagamento devido em",
       "Payments Left": "Pagamentos restantes",
       "Payments due on non working days": "Pagamentos devidos em dias não úteis",
+      "Pay from savings": "Pagar com a poupança",
       "Payout Amount": "Valor do pagamento",
       "Payout Country": "País do pagamento",
       "Payout Token": "Token de pagamento",
@@ -5340,6 +6005,7 @@
       "Monthly Expenditure Amount": "Montante de despesas mensais",
       "Where do the funds to open the account come from?": "De onde vêm os fundos para abrir a conta?",
       "Allocation of resources for operations": "Afetação de recursos para operações",
+      "Allow free withdrawals": "Permitir levantamentos gratuitos",
       "Number of Shares": "Número de ações",
       "% of Shares": "% de ações",
       "Use: Single family residential building": "Uso: edifício residencial unifamiliar",
@@ -5487,6 +6153,7 @@
       "Company Where You Work": "Empresa donde trabaja",
       "Company Address": "Dirección de la empresa",
       "Number Of Economic Dependents": "Número de dependientes económicos",
+      "Number of free withdrawals": "Número de levantamentos gratuitos",
       "Business Name": "Nombre del negocio",
       "Is Pep": "Es PEP",
       "Pep Details": "Detalles PEP",
@@ -5588,6 +6255,7 @@
       "Annual Fee": "Taxa anual",
       "Annual Fees": "Taxas anuais",
       "Charge Date": "Data do encargo",
+      "Charge only for one payment type": "Cobrar apenas para um tipo de pagamento",
       "Confirm Reject": "Confirmar rejeição",
       "Deposit": "Depósito",
       "Deposit Term In multiple of": "Prazo do depósito em múltiplos de",
@@ -5649,7 +6317,23 @@
       "Total Interest Refund": "Reembolso total de juros",
       "Total Fee Refund": "Reembolso total de taxa",
       "Search reports": "Pesquisar por nome, descrição ou parâmetro",
-      "Search configurations": "Pesquisar por nome, descrição ou valor"
+      "Search configurations": "Pesquisar por nome, descrição ou valor",
+      "Search jobs by name or short name": "Pesquisar trabalhos por nome ou nome curto",
+      "Select all": "Selecionar tudo",
+      "Applied Amount": "Montante solicitado",
+      "Disbursed Amount": "Montante desembolsado",
+      "Expected Tranches": "Tranches previstas",
+      "Available Disbursement Amount": "Montante disponível para desembolso",
+      "New Approved Amount": "Novo montante aprovado",
+      "New Available Disbursement Amount": "Novo montante disponível para desembolso",
+      "Date of Change": "Data da alteração",
+      "Old Approved Amount": "Montante aprovado anterior",
+      "Bank Name": "Nome do banco",
+      "Bounced": "Devolvido",
+      "Add Post-Dated Checks": "Adicionar cheques pré-datados",
+      "Replacement Check Number": "Número do cheque de substituição",
+      "Paid in Advance": "Pago antecipadamente",
+      "Refund Method": "Forma de reembolso"
     },
     "links": {
       "Community": "Comunidade",
@@ -5767,6 +6451,7 @@
       "Select Item": "Selecionar item",
       "Self Service": "Self-service",
       "Sell Loan": "Vender Empréstimo",
+      "Sell to Intermediary": "Vender a intermediário",
       "Settings": "Configurações",
       "Sign Out": "Sair",
       "System": "Sistema",
@@ -5808,7 +6493,10 @@
       "Manage Dashboards": "Gerenciar Painéis",
       "Link to payment system": "Ligar ao sistema de pagamentos",
       "Interbank Transfer": "Transferência interbancária",
-      "Reporting Dashboard": "Painel de relatórios"
+      "Reporting Dashboard": "Painel de relatórios",
+      "Modify Approved Amount": "Alterar montante aprovado",
+      "Modify Available Disbursement Amount": "Alterar montante disponível para desembolso",
+      "Refund Advance Payment": "Reembolsar pagamento antecipado"
     },
     "placeholders": {
       "Add new server": "Adicionar novo servidor",
@@ -5919,11 +6607,22 @@
       "You have unsaved changes on this page": "Tem alterações não guardadas nesta página. Se sair agora, as informações introduzidas serão perdidas."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "A amortização de encargos não é suportada com a contabilidade de caixa",
+      "Guarantees could not be loaded": "Não foi possível carregar as garantias.",
+      "Loans this client guarantees with savings": "Empréstimos que este cliente garante com as suas poupanças.",
+      "In use": "Em uso",
       "Manage offices description": "Escritórios e agências da sua organização e a respetiva hierarquia.",
+      "No savings were put on hold for a loan": "Nenhuma poupança desta conta foi retida para um empréstimo.",
+      "On hold funds could not be loaded": "Não foi possível carregar os fundos retidos.",
+      "Savings on hold as a guarantee for loans": "Poupanças retidas e libertadas como garantia de empréstimos.",
+      "Nothing can be refunded on this charge": "Não há nada a reembolsar neste encargo.",
+      "Not used": "Sem uso",
+      "Removed": "Removida",
       "Showing offices of total": "A mostrar {{shown}} de {{total}} escritórios",
       "No offices match the search": "Nenhum escritório corresponde à pesquisa.",
       "Manage employees description": "Funcionários da sua organização, agrupados pelo escritório onde trabalham.",
       "Showing employees of total": "A mostrar {{shown}} de {{total}} funcionários",
+      "Showing share products of total": "A mostrar {{shown}} de {{total}} produtos de ações",
       "No employees match the search": "Nenhum funcionário corresponde à pesquisa.",
       "Selected offices of total": "{{selected}} de {{total}} escritórios selecionados",
       "Selecting an office also selects its sub-offices": "Ao selecionar um escritório, também são selecionados os seus subescritórios.",
@@ -5946,6 +6645,7 @@
       "Sub-account codes outside parent range": "Os códigos de subconta {{codes}} estão fora do intervalo {{parentCode}} da conta principal. Códigos coerentes facilitam a leitura dos relatórios.",
       "No accounts match the filters": "Nenhuma conta corresponde à pesquisa e aos filtros atuais.",
       "No valid saved coordinates": "O mapa não está disponível porque as coordenadas guardadas estão em falta ou são inválidas.",
+      "The refund is credited to the loan": "O reembolso é creditado no empréstimo. Não é pago dinheiro ao cliente.",
       "The transaction receipt could not be loaded. This may be due to:": "O recibo da transação não pôde ser carregado. Isso pode ser devido a:",
       "Missing or incomplete report configuration": "Configuração do relatório ausente ou incompleta",
       "Report generation service unavailable": "Serviço de geração de relatórios indisponível",
@@ -5969,6 +6669,8 @@
       "Returned check search returned an unexpected response": "A pesquisa de cheques devolvidos devolveu uma resposta inesperada.",
       "Returned check settled successfully": "O cheque devolvido foi liquidado com sucesso.",
       "Settle a returned check with a cash payment": "Liquidar um cheque devolvido com um pagamento em numerário.",
+      "This client does not guarantee any loan": "Este cliente não garante nenhum empréstimo com as suas poupanças.",
+      "Used by": "Usada por",
       "You do not have permission to settle returned checks": "Não tem permissão para liquidar cheques devolvidos.",
       "You do not have permission to view returned check payments": "Não tem permissão para consultar pagamentos de cheques devolvidos.",
       "Select a client from the list": "Selecione um cliente da lista",
@@ -6159,6 +6861,7 @@
       "Create Fixed Deposit Account": "Criar conta de depósito fixo",
       "Create Fixed Deposit Product": "Criar produto de depósito fixo",
       "Create Floating Rate": "Criar taxa flutuante",
+      "Create Loan Rate": "Criar taxa de empréstimo",
       "Create Fund": "Criar Fundo",
       "Create GL Account": "Criar conta contábil",
       "Create GLIM Application": "Criar aplicativo GLIM",
@@ -6220,6 +6923,7 @@
       "Define delinquency day ranges": "Definir intervalos de dias de inadimplência",
       "Define delinquency day ranges and bucket set for loan products": "Definir intervalos de dias de inadimplência e conjuntos de intervalos para produtos de empréstimo",
       "Define floating rates for loan products": "Definir taxas flutuantes para produtos de empréstimo",
+      "Define rates that add up to the interest rate of a loan": "Definir as taxas que, somadas, formam a taxa de juro de um empréstimo",
       "Define holidays for office": "Defina feriados para o escritório",
       "Define near breaches for working capital products": "Definir quase incumprimentos para produtos de fundo de maneio",
       "Define or modify Maker Checker tasks": "Definir ou modificar tarefas do Maker Checker",
@@ -6276,6 +6980,8 @@
       "Edit Fixed Deposit Account": "Editar conta de depósito fixo",
       "Edit Fixed Deposit Product": "Editar produto de depósito fixo",
       "Edit Floating Rate": "Editar taxa flutuante",
+      "Edit Loan Rate": "Editar taxa de empréstimo",
+      "Existing loans keep their interest rate": "Os empréstimos existentes mantêm a sua taxa de juro.",
       "Edit Fund": "Editar fundo",
       "Edit GL Account": "Editar conta contábil",
       "Edit Group": "Editar grupo",
@@ -6352,6 +7058,12 @@
       "Flat": "Plano",
       "Floating Interest Rates": "Taxas de juros flutuantes",
       "Floating Rates": "Taxas flutuantes",
+      "Loan Rates": "Taxas de empréstimo",
+      "Loan rates usage": "As taxas de empréstimo são as partes que compõem a taxa de juro de um empréstimo. Os produtos de empréstimo podem oferecê-las quando a configuração \"sub-rates\" está ativada.",
+      "Loan rates of the product": "Taxas que podem ser escolhidas nos empréstimos deste produto. Usam a mesma frequência que a taxa de juro.",
+      "Loan rates of the loan": "A taxa de juro é a soma das taxas escolhidas. Não escolha nenhuma para a introduzir manualmente.",
+      "Loan rates changed": "As taxas escolhidas somam {{total}}%. O empréstimo mantém a taxa de juro abaixo até que a altere.",
+      "Loan rates not applied": "Estas taxas somam agora {{total}}%. O empréstimo mantém a sua própria taxa de juro.",
       "For more details click": "Para mais detalhes clique",
       "Frequent Postings": "Postagens frequentes",
       "FromAccountId": "Do ID da conta",
@@ -6364,6 +7076,12 @@
       "GLIM account not reloaded": "A ação foi realizada, mas não foi possível carregar os empréstimos atualizados. Atualize antes de continuar.",
       "GLIM action may have been applied": "A ação pode ter sido realizada, mas o Fineract não o confirmou. Atualize para verificar os empréstimos antes de tentar novamente.",
       "GLIM members have different statuses": "Os empréstimos dos membros têm estados diferentes, pelo que algumas ações de grupo não estão disponíveis.",
+      "GSIM account not fully loaded": "Não foi possível carregar todas as contas de poupança dos membros. Atualize antes de continuar.",
+      "GSIM account not reloaded": "A ação foi realizada, mas não foi possível carregar as contas de poupança atualizadas. Atualize antes de continuar.",
+      "Surveys not reloaded": "A pesquisa foi alterada, mas não foi possível carregar as pesquisas atualizadas. Tente novamente antes de alterar outra pesquisa.",
+      "GSIM action may have been applied": "A ação pode ter sido realizada, mas o Fineract não a confirmou. Atualize para verificar as contas de poupança antes de tentar novamente.",
+      "GSIM members have different statuses": "As contas de poupança dos membros têm estados diferentes, pelo que algumas ações de grupo não estão disponíveis.",
+      "GSIM members not changed": "A ação não alterou a conta de poupança de:",
       "GSIM Account View": "Visualização da conta GSM",
       "Gap": "Diferença",
       "General": "Em geral",
@@ -6519,6 +7237,9 @@
       "No dues for collection sheet": "Não há pagamentos de empréstimos ou poupanças devidos na data de reunião selecionada",
       "No report data was generated": "Nenhum dado de relatório foi gerado",
       "No reports match your filters": "Nenhum relatório corresponde aos filtros",
+      "No transactions match the filters": "Nenhuma transação corresponde aos filtros.",
+      "Transactions could not be loaded": "Não foi possível carregar as transações.",
+      "Minimum amount above maximum amount": "O montante mínimo é superior ao montante máximo.",
       "No transaction was found": "Nenhuma transação foi encontrada.",
       "No transactional profile entries yet. Add one below.": "Ainda não existem entradas de perfil transacional. Adicione uma abaixo.",
       "NoDocuments": "Nenhum documento encontrado.",
@@ -6638,6 +7359,7 @@
       "Self service user will no longer be usable": "{{ username }} deixará de poder ser utilizado.",
       "Session timed out": "A sessão expirou",
       "Session timed out after a period of inactivity": "A sessão expirou após um período de inatividade",
+      "VideoPreviewFailed": "Não foi possível reproduzir este vídeo aqui. Transfira o ficheiro para o ver.",
       "You will be signed out because of inactivity in": "Terminará a sessão por inatividade em",
       "Set or update office-level opening balances for GL accounts": "Definir ou atualizar saldos iniciais em nível de escritório para contas contábeis",
       "Settings": "Configurações",
@@ -6763,6 +7485,7 @@
       "View Financial Activity Mapping": "Ver mapeamento de atividades financeiras",
       "View Fixed Deposit Product": "Ver produto de depósito fixo",
       "View Floating Rate": "Ver taxa flutuante",
+      "View Loan Rate": "Ver taxa de empréstimo",
       "View Fund": "Ver Fundo",
       "View GL Account": "Ver conta contábil",
       "View Group": "Ver grupo",
@@ -7021,6 +7744,8 @@
       "Semi-monthly due days last day": "Pagamentos no dia {{first}} e no último dia de cada mês",
       "Last day of the month": "Último dia do mês",
       "First repayment date must fall on a semi-monthly due day": "A data do primeiro pagamento deve cair num dia de vencimento quinzenal",
+      "Due date in shorter months hint": "Usado quando um mês não tem dia 29, 30 ou 31",
+      "Due date in shorter months preview note": "Esta pré-visualização usa a opção do produto para os meses mais curtos. O plano guardado usa \"{{choice}}\", como escolhido para este empréstimo, pelo que os seus vencimentos podem ser diferentes.",
       "Loading enrollment status": "A carregar o estado da inscrição",
       "No enrollment cases found": "Nenhum caso de inscrição encontrado",
       "Unable to load enrollment status": "Não foi possível carregar o estado da inscrição",
@@ -7087,6 +7812,8 @@
       "No eligible payment types available": "Não há tipos de pagamento elegíveis disponíveis",
       "No active savings accounts available": "Não há contas poupança ativas disponíveis.",
       "No active savings accounts available for this customer": "Não há contas poupança ativas disponíveis para este cliente.",
+      "No savings account can pay this charge": "O cliente não tem uma conta poupança que possa pagar este encargo.",
+      "Client charge of the withdrawal could not be checked": "Não foi possível verificar se este levantamento pagou um encargo do cliente. Se pagou, só pode ser revertido a partir desse encargo.",
       "Office Address management requires the Savings Plugin to be deployed": "A gestão de moradas de balcão requer o Savings Plugin implementado.",
       "Office Schedules management requires the Savings Plugin to be deployed": "A gestão de horários de balcão requer o Savings Plugin implementado.",
       "Office Services management requires the Savings Plugin to be deployed": "A gestão de serviços de balcão requer o Savings Plugin implementado.",
@@ -7238,6 +7965,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "No Windows e Linux, as combinações de teclas AltGr em campos de formulário não acionam atalhos.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Executar Relatório usa P e Terminar Sessão usa O para evitar conflitos com atalhos do sistema.",
       "Request sent for approval": "O pedido n.º {{commandId}} foi enviado para aprovação. Terá efeito assim que um verificador o aprovar na caixa de entrada do verificador.",
+      "Reschedule sent but penalties not waived": "O pedido de reprogramação foi enviado para aprovação, mas nem todas as penalidades selecionadas foram perdoadas. Verifique o separador Cobranças.",
       "Sent for approval": "O pedido foi enviado para aprovação. Terá efeito assim que um verificador o aprovar na caixa de entrada do verificador.",
       "No description": "Sem descrição",
       "No reports found": "Nenhum relatório encontrado.",
@@ -7253,7 +7981,47 @@
       "Global configurations description": "Definições de todo o sistema que controlam o comportamento da plataforma.",
       "No configurations found": "Nenhuma configuração encontrada.",
       "No configurations match the filters": "Nenhuma configuração corresponde aos filtros.",
-      "Not set": "Não definido"
+      "Not set": "Não definido",
+      "Scheduler active description": "Os trabalhos ativos são executados automaticamente de acordo com o respetivo agendamento.",
+      "Scheduler suspended description": "Os trabalhos não são executados de acordo com o agendamento até o agendador ser ativado. Pode continuar a executá-los manualmente.",
+      "Jobs selected": "{{count}} selecionados",
+      "Scheduler jobs could not be loaded": "Não foi possível carregar os trabalhos do agendador.",
+      "Scheduler status could not be loaded": "Não foi possível carregar o estado do agendador.",
+      "Not scheduled": "Não agendado",
+      "No jobs match the filters": "Nenhum trabalho corresponde aos filtros.",
+      "No scheduler jobs found": "Não foram encontrados trabalhos do agendador.",
+      "This job has not run yet": "Este trabalho ainda não foi executado.",
+      "No error message was recorded": "Não foi registada nenhuma mensagem de erro.",
+      "No amount can be accepted for this loan": "Nenhum montante cabe no intervalo permitido para este empréstimo.",
+      "The amount limits could not be loaded": "Não foi possível carregar os limites do montante.",
+      "Allowed range": "Permitido: de {{min}} a {{max}}",
+      "After this change": "Após esta alteração o montante aprovado será {{approved}} e ficarão {{available}} disponíveis para desembolso.",
+      "The approved amount has not been changed": "O montante aprovado ainda não foi alterado.",
+      "The approved amount history could not be loaded": "Não foi possível carregar o histórico do montante aprovado.",
+      "Bounced check replacement hint": "Este cheque será marcado como devolvido. Introduza o cheque que o substitui.",
+      "Must be a positive whole number": "Deve ser um número inteiro positivo",
+      "Replacement check number must differ": "O cheque de substituição precisa de outro número de cheque",
+      "No post-dated checks": "Não foram registados cheques pré-datados para este empréstimo. São adicionados no desembolso do empréstimo.",
+      "Repayment schedule could not be loaded": "Não foi possível carregar o plano de pagamentos.",
+      "No installments for post-dated checks": "Este empréstimo não tem prestações por pagar para as quais emitir cheques.",
+      "Only one check per installment": "Cada prestação só pode ter um cheque.",
+      "Check numbers must be unique": "Cada cheque precisa de um número de cheque diferente.",
+      "Post-dated checks could not be loaded": "Não foi possível carregar os cheques pré-datados.",
+      "Post-dated checks are only available for loans": "Os cheques pré-datados só estão disponíveis para empréstimos.",
+      "Nothing was paid in advance on this loan": "Nada foi pago antecipadamente neste empréstimo.",
+      "The savings accounts could not be loaded": "Não foi possível carregar as contas poupança.",
+      "The client has no active savings account in the loan currency": "O cliente não tem uma conta poupança ativa na moeda do empréstimo.",
+      "Outstanding after the refund": "Após este reembolso ficam em aberto {{amount}}.",
+      "This refund cannot be undone": "Este reembolso não pode ser anulado.",
+      "Refund of an advance payment": "Reembolso de um pagamento antecipado",
+      "Balance on date is only available for disbursed loans": "O saldo numa data só está disponível para empréstimos desembolsados.",
+      "Balance on date range": "De {{from}} (desembolso) a {{to}}",
+      "Enter a valid date": "Introduza uma data válida.",
+      "Date before the loan was disbursed": "O empréstimo foi desembolsado em {{date}}. Escolha essa data ou uma posterior.",
+      "Date after the business date": "A data não pode ser posterior a {{date}}.",
+      "Loading the balance on this date": "A carregar o saldo nesta data…",
+      "Balance on this date could not be loaded": "Não foi possível carregar o saldo nesta data.",
+      "Balance on date charges note": "As taxas e penalizações com vencimento após a data escolhida não estão incluídas no saldo nessa data. O saldo de hoje inclui todas as taxas e penalizações do empréstimo."
     },
     "permissions": {
       "actions": {
@@ -7398,6 +8166,7 @@
         "FIXEDDEPOSITACCOUNT": "Conta de Depósito Fixo",
         "FIXEDDEPOSITPRODUCT": "Produto de Depósito Fixo",
         "FLOATINGRATE": "Taxa Flutuante",
+        "RATE": "Taxa de empréstimo",
         "FUND": "Fundo",
         "GLACCOUNT": "Conta Contábil",
         "GLCLOSURE": "Fechamento Contábil",
@@ -7570,6 +8339,7 @@
       "Login": "Conecte-se"
     },
     "messages": {
+      "Charge refunded": "Encargo reembolsado",
       "No Accounts Found": "Nenhuma conta encontrada.",
       "No Active Fixed Deposit Accounts Found": "Nenhuma conta de depósito fixo ativa encontrada",
       "No Active Loan Accounts Found": "Nenhuma conta de empréstimo ativa encontrada",
@@ -7593,7 +8363,10 @@
       "workingCapitalDiscountUpdated": "O desconto do empréstimo de fundo de maneio foi atualizado com sucesso.",
       "identityDescriptionsUpdated": "As descrições de identidade foram atualizadas com sucesso.",
       "identityDescriptionsUpdateFailed": "Algumas descrições de identidade não puderam ser atualizadas.",
-      "unableToAdjustDiscountFee": "Não foi possível ajustar a taxa de desconto."
+      "unableToAdjustDiscountFee": "Não foi possível ajustar a taxa de desconto.",
+      "Approved amount changed": "Montante aprovado alterado",
+      "Available disbursement amount changed": "Montante disponível para desembolso alterado",
+      "Advance payment refunded": "Pagamento antecipado reembolsado"
     },
     "selections": {
       "standingInstructions": {
@@ -8122,12 +8895,72 @@
       },
       "defaultHint": "Nível predefinido do catálogo: a Conformidade não definiu um nível para esta entrada."
     },
+    "meetingSchedule": {
+      "monthlyType": "Repete-se todos os meses em",
+      "onDay": "Dia do mês",
+      "onWeekday": "Dia da semana",
+      "lastDay": "Último dia do mês",
+      "dayHint": "Os dias 29 a 31 estão disponíveis quando a data de início é nesse dia.",
+      "week": "Semana do mês",
+      "meetingTime": "Hora da reunião",
+      "nextDates": "Próximas datas de reunião",
+      "skipsMonths": "Os meses sem o dia {{day}} não terão reunião. Para reunir todos os meses, escolha um dia anterior ou o último dia do mês.",
+      "startDayTooLate": "Com esta opção, as reuniões calhariam em datas erradas se a data de início for posterior ao dia 28. Escolha uma data de início entre o dia 1 e o dia 28 do mês.",
+      "weeks": {
+        "first": "1.º/ª",
+        "second": "2.º/ª",
+        "third": "3.º/ª",
+        "fourth": "4.º/ª",
+        "last": "último/a"
+      },
+      "rules": {
+        "daily": "Todos os dias",
+        "everyDays": "A cada {{interval}} dias",
+        "weekly": "Todas as semanas: {{weekday}}",
+        "everyWeeks": "A cada {{interval}} semanas: {{weekday}}",
+        "monthlyDay": "Todos os meses, no dia {{day}}",
+        "everyMonthsDay": "A cada {{interval}} meses, no dia {{day}}",
+        "monthlyLastDay": "Todos os meses, no último dia",
+        "everyMonthsLastDay": "A cada {{interval}} meses, no último dia",
+        "monthlyWeekday": "Todos os meses: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "A cada {{interval}} meses: {{week}} {{weekday}}",
+        "yearly": "Todos os anos, a {{date}}",
+        "everyYears": "A cada {{interval}} anos, a {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Diminuir {{label}}",
       "increase": "Aumentar {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Calculadora de liquidação",
+      "intro": "Pré-visualize um plano de reembolso sem criar um empréstimo. Introduza o montante, a taxa de juro e a data de início e, depois, o número de prestações ou o pagamento por período.",
+      "Weeks": "Semanas",
+      "Months": "Meses",
+      "Annual Interest Rate": "Taxa de juro anual",
+      "Frequency Unit": "Período",
+      "Calculate by": "Calcular por",
+      "Number of installments": "Número de prestações",
+      "Fixed payment": "Pagamento fixo",
+      "Payment per period": "Pagamento por período",
+      "fixedPaymentHint": "Pago em cada período até o montante estar liquidado. Tem de cobrir os juros de cada período.",
+      "Calculate": "Calcular",
+      "Repayment Schedule": "Plano de reembolso",
+      "Installments": "Prestações",
+      "Total Principal": "Capital total",
+      "Total Interest": "Juros totais",
+      "Total Repayment": "Reembolso total",
+      "Interest Due": "Juros devidos",
+      "Total": "Total",
+      "Actual": "Real",
+      "mustBeGreaterThanZero": "Tem de ser superior a 0",
+      "maxDecimals": "Use no máximo {{decimals}} casas decimais",
+      "periodRange": "Introduza um número inteiro de 1 a {{max}}",
+      "termTooLong": "O prazo é demasiado longo. Use no máximo {{max}} prestações para esta frequência."
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azerbaijano)",
     "cs-CS": "Čeština (Tcheco)",
     "de-DE": "Deutsch (Alemão)",
     "en-US": "English (Inglês)",
@@ -8147,6 +8980,8 @@
     "Edit Meeting": "Editar reunião",
     "Fields are used to define the minimum, default, and maximum annual EIR": "Os campos definem a EIR anual mínima, padrão e máxima",
     "Fields are used to define the minimum, default, and maximum daily payment amount": "Os campos definem o valor do pagamento diário mínimo, padrão e máximo",
+    "Holds the amount even if it is higher than the available balance": "Retém o valor mesmo que seja superior ao saldo disponível, para que os depósitos posteriores também fiquem retidos",
+    "Indicates whether more than the available balance can be held": "Indica se é possível reter mais do que o saldo disponível marcando a retenção como ónus",
     "Only pending groups can be deleted": "Apenas grupos pendentes podem ser eliminados",
     "A borrower loan counter (cycle)": "Um contador de empréstimo do mutuário (ciclo) é usado para rastrear há quanto tempo o cliente tomou este produto específico.",
     "A loan is in arrears once the number of days": "Um empréstimo fica em atraso quando o número de dias inserido neste campo é excedido. Se este campo estiver em branco, o empréstimo estará em atraso no dia seguinte ao não pagamento programado.",
@@ -8282,6 +9117,7 @@
     "Savings Account": "Conta Poupança",
     "Sets the balance required for interest calculation": "Define o saldo necessário para cálculo de juros",
     "Sets the maximum allowed overdraft amount": "Define o valor máximo permitido de cheque especial para uma conta poupança que pode ter cheque especial",
+    "Sets the maximum amount of a hold marked as a lien": "Define o valor máximo que pode ser retido como ónus",
     "Sets the minimum balance allowed for a saving account": "Define o saldo mínimo permitido para uma conta poupança",
     "Sets the minimum deposit amount": "Define o valor mínimo de depósito necessário para abrir uma conta poupança deste tipo de produto de poupança",
     "Sets the overdraft required for interest calculation": "Define o cheque especial necessário para cálculo de juros",
@@ -8511,7 +9347,7 @@
       },
       "acceptTransfer": {
         "success": "Transferência de cliente aceite com sucesso.",
-        "failure": "Falha ao aceitar a transferência do cliente."
+        "noActiveGroup": "O novo escritório não tem nenhum grupo ativo. Crie ou ative primeiro um grupo nesse escritório."
       },
       "rejectTransfer": {
         "success": "Transferência de cliente rejeitada com sucesso."
@@ -8522,6 +9358,9 @@
       "undoRejection": {
         "success": "Rejeição de cliente desfeita com sucesso.",
         "failure": "Falha ao anular a rejeição do cliente."
+      },
+      "undoWithdrawal": {
+        "success": "Retirada do cliente desfeita com sucesso."
       },
       "transfer": {
         "success": "Transferência de cliente proposta com sucesso.",
@@ -8895,7 +9734,13 @@
       "unresolved": "O resultado do fecho é incerto. Mantenha este pedido inalterado e verifique o estado antes de tentar outro fecho.",
       "statusUnavailable": "Não foi possível verificar o estado da caixa. Carregue o contexto novamente.",
       "refreshFailed": "O recibo confirmado foi preservado, mas a atualização do estado falhou. Verifique o estado novamente.",
-      "checkStatus": "Verificar estado do fecho"
+      "checkStatus": "Verificar estado do fecho",
+      "selfAuthorizationRejected": "O fecho de caixa tem de ser autorizado por outro utilizador.",
+      "supervisorHandoff": "Peça a um supervisor autorizado para abrir esta caixa na sua própria sessão e confirmar a contagem.",
+      "copyRegisterLink": "Copiar ligação da caixa",
+      "validationFailed": "O fecho foi rejeitado. Reveja a caixa e o numerário declarado antes de tentar novamente.",
+      "retrySameRequest": "Repetir o mesmo pedido",
+      "recoveryUnavailable": "O armazenamento de recuperação do fecho está indisponível. Recarregue a página antes de enviar."
     },
     "operation": {
       "confirmText": "Fazer este depósito final para {{cashier}} em {{date}} em {{currency}}? Dinheiro: {{cash}}; cheques: {{checks}}."
@@ -8968,7 +9813,9 @@
       "amount": "Montante",
       "generatedAt": "Gerado em",
       "totalRecords": "Total de registos",
-      "notApplicable": "Não aplicável"
+      "notApplicable": "Não aplicável",
+      "unavailable": "Indisponível",
+      "multipleCurrencies": "Várias moedas"
     },
     "actions": {
       "search": "Pesquisar",
@@ -8977,7 +9824,8 @@
       "denominationDetails": "Detalhes das denominações",
       "reprintReceipt": "Reimprimir recibo",
       "printResults": "Imprimir resultados",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "printSummary": "Imprimir resumo da transação"
     },
     "states": {
       "loadingFilters": "A carregar filtros…",
@@ -8986,7 +9834,10 @@
       "loadingDenominations": "A carregar detalhes das denominações…",
       "noTransactions": "Não foram encontradas transações.",
       "noDenominations": "Não existem detalhes de denominações para esta transação.",
-      "selectTransaction": "Selecione uma transação para ver os detalhes."
+      "selectTransaction": "Selecione uma transação para ver os detalhes.",
+      "denominationsNotApplicable": "Esta transação não movimentou numerário físico, por isso não tem denominações.",
+      "denominationsPartial": "As denominações registadas não correspondem ao montante em numerário desta transação; podem faltar algumas.",
+      "noChange": "Não foi entregue troco."
     },
     "errors": {
       "context": "Não foi possível carregar os filtros do histórico.",
@@ -9001,7 +9852,10 @@
       "report": "Não foi possível carregar o relatório do histórico."
     },
     "receipt": {
-      "reprintNotice": "Reimpressão – cópia do recibo original"
+      "reprintNotice": "Reimpressão – cópia do recibo original",
+      "summaryTitle": "Resumo da transação",
+      "summaryNotice": "Não é um recibo – impresso a partir dos dados registados da transação",
+      "summaryHint": "Em alternativa, pode imprimir um resumo dos dados registados."
     },
     "validation": {
       "dateRange": "A data inicial deve ser anterior ou igual à data final.",
@@ -9010,6 +9864,52 @@
     "denominationTypes": {
       "BANKNOTE": "Nota",
       "COIN": "Moeda"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Depósito de poupança",
+      "CASH_WITHDRAWAL": "Levantamento de numerário",
+      "OPEN_SAVINGS_ACCOUNT": "Abrir conta poupança",
+      "SETTLE_RETURNED_CHECK": "Liquidar cheque devolvido",
+      "PAY_SERVICE": "Pagar serviço",
+      "PAY_CREDIT": "Pagar crédito",
+      "ALLOCATE_CASH": "Atribuir numerário",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Transferência de numerário entre operadores",
+      "CASH_DRAWER_PICKUP": "Levantamento de caixa",
+      "ACCOUNT_TRANSFER": "Transferência entre contas",
+      "CASH_EXCHANGE": "Troca de numerário",
+      "CLOSE_CASHIER": "Fecho de caixa",
+      "DEPOSIT_IN_TRANSIT": "Depósito em trânsito",
+      "BANK_DEPOSIT": "Depósito bancário",
+      "CASH_ALLOCATION": "Atribuição de numerário",
+      "CASH_SETTLEMENT": "Liquidação de numerário",
+      "CASH_IN": "Entrada de numerário",
+      "CASH_OUT": "Saída de numerário",
+      "CASHIER_TRANSACTION": "Transação de caixa",
+      "REVERSE_TRANSACTION": "Anular transação",
+      "SAVINGS_WITHDRAWAL": "Levantamento de poupança",
+      "SAVINGS_ACCOUNT_OPENING": "Abertura de conta poupança",
+      "RETURNED_CHECK_PAYMENT": "Pagamento de cheque devolvido",
+      "LOAN_REPAYMENT": "Reembolso de empréstimo",
+      "SAFE_VAULT_OPENING": "Abertura do cofre",
+      "HEAD_CASHIER_ALLOCATION": "Aprovisionamento do caixa principal",
+      "OPERATIONAL_TELLER_ALLOCATION": "Aprovisionamento do caixa operacional",
+      "CASHIER_RECONCILIATION": "Reconciliação de caixa",
+      "CASH_OPERATION": "Operação de numerário",
+      "NATIVE_CASHIER_TRANSACTION": "Transação de caixa nativa",
+      "SERVICE_PAYMENT": "Pagamento de serviço",
+      "CREDIT_PAYMENT": "Pagamento de crédito",
+      "INTERNAL_MOVEMENT": "Movimento interno",
+      "MIXED": "Misto",
+      "REVERSAL": "Anulação",
+      "PROCESSING": "Em processamento",
+      "OPEN": "Aberta",
+      "DEPOSIT_POSTED": "Depósito registado",
+      "ACCOUNT_CREATED": "Conta criada",
+      "APPROVED": "Aprovada",
+      "ACTIVATED": "Ativada",
+      "FUNDED": "Com fundos",
+      "SETTLED": "Liquidada",
+      "RECONCILIATION_REQUIRED": "Requer reconciliação"
     }
   },
   "enrollmentStatus": {
@@ -9168,7 +10068,10 @@
     "staleInventory": "Não foi possível atualizar as existências. As quantidades apresentadas são um rascunho; atualize novamente as existências antes de concluir.",
     "quantitiesCleared": "Algumas denominações mudaram desde a última atualização, pelo que as respetivas quantidades foram limpas. Reveja a troca.",
     "outcomeUnknown": "Não foi possível confirmar o resultado da troca. Tente novamente para o verificar com a mesma referência; não será processada duas vezes.",
-    "receiptFailed": "A troca foi concluída, mas não foi possível obter o recibo. Imprima novamente o recibo."
+    "receiptFailed": "A troca foi concluída, mas não foi possível obter o recibo. Imprima novamente o recibo.",
+    "sessionActive": "Uma sessão de depósitos múltiplos mantém numerário do cliente nesta caixa. Conclua ou cancele essa sessão antes de trocar numerário em {{currency}}.",
+    "noStock": "Esta caixa não tem numerário em {{currency}} na data comercial atual.",
+    "noStockHint": "Aprovisione a caixa em Abertura e aprovisionamento de caixa e depois atualize as existências."
   },
   "eod": {
     "cashier": "Caixa",
@@ -9229,7 +10132,14 @@
     "viewClosing": "Ver fecho",
     "completedAt": "Concluído em",
     "continue": "Continuar",
-    "checksTitle": "Cheques do fecho final de caixa"
+    "checksTitle": "Cheques do fecho final de caixa",
+    "authorizationTitle": "Autorização do caixa principal",
+    "authorizationRequired": "Um caixa principal tem de autorizar todos os fechos de fim do dia, mesmo os equilibrados. Peça-lhe que introduza aqui o seu próprio nome de utilizador e palavra-passe. Nunca partilhe palavras-passe.",
+    "authorizationEligibility": "O caixa principal tem de ser uma pessoa diferente de si e do operador desta caixa, ter permissão para autorizar fechos e ter recebido hoje uma atribuição de caixa principal em cada moeda que esta caixa utiliza.",
+    "authorizationKeyHint": "A palavra-passe do próprio caixa principal",
+    "authorizationRejected": "Nada foi registado. Verifique o nome de utilizador, a palavra-passe e os requisitos e tente novamente.",
+    "balancesChanged": "Os saldos da caixa mudaram. Reveja os totais atualizados e peça ao caixa principal que os autorize novamente.",
+    "awaitingAuthorization": "A caixa continua aberta e nada foi registado. Para a fechar, selecione Continuar e peça a um caixa principal que autorize o fecho."
   },
   "transactionReversal": {
     "date": "Data da transação",
@@ -9396,7 +10306,13 @@
     "forbidden": "Não tem permissão para esta operação.",
     "conflict": "O inventário mudou ou existe uma transação pendente. Tente novamente.",
     "unavailable": "Não foi possível concluir a recolha",
-    "retryHint": "Resultado desconhecido. Introduza novamente a autorização para repetir a mesma recolha em segurança."
+    "retryHint": "Resultado desconhecido. Introduza novamente a autorização para repetir a mesma recolha em segurança.",
+    "authorizationTitle": "Autorização do caixa principal",
+    "authorizationRequired": "O caixa principal de destino ({{headTeller}}) tem de autorizar todas as recolhas, porque o numerário e os cheques passam para a sua caixa. Peça-lhe que introduza aqui o seu próprio nome de utilizador e palavra-passe. Nunca partilhe palavras-passe.",
+    "authorizationCodeHint": "A palavra-passe do próprio caixa principal",
+    "authorizationRejected": "Nada foi recolhido. Verifique o nome de utilizador e a palavra-passe. Só {{headTeller}} pode autorizar esta recolha, e o seu utilizador precisa de permissão para o fazer.",
+    "selfAuthorization": "Não pode autorizar a sua própria recolha.",
+    "awaitingAuthorization": "Esta recolha ainda não foi efetuada e a sua seleção foi mantida. Quando o caixa principal puder autorizá-la, selecione Continuar."
   },
   "accountTransfer": {
     "title": "Transferências entre contas",
@@ -9552,7 +10468,15 @@
     "unavailable": "Não foi possível concluir a transferência",
     "storage": "Não foi possível guardar os dados de recuperação. Ative o armazenamento de sessão antes de confirmar.",
     "selectionHint": "Selecione um destino e introduza pelo menos uma quantidade inteira dentro do inventário disponível.",
-    "refreshedInventory": "Inventário de origem atualizado"
+    "refreshedInventory": "Inventário de origem atualizado",
+    "notTransferred": "Nenhum numerário foi movimentado.",
+    "cashierBalance": "O seu saldo de numerário no sistema é inferior a este montante, embora a caixa mostre estas notas e moedas. Os empréstimos e levantamentos em numerário registados com o seu utilizador são subtraídos desse saldo, tal como os que não têm tipo de pagamento. Peça a um supervisor que reveja as suas transações de caixa.",
+    "unknownInventory": "Não é possível determinar as notas e moedas de hoje de uma caixa desta transferência, porque foi registado numerário sem denominações. Peça a um supervisor que reveja os seus movimentos de numerário.",
+    "depositSession": "Uma sessão de depósitos múltiplos mantém numerário do cliente numa caixa desta transferência. Conclua ou cancele primeiro essa sessão.",
+    "refused": "O servidor recusou este pedido. Peça ao administrador que reveja as caixas envolvidas.",
+    "createPermission": "A transferência de numerário requer a permissão {{permission}}. Peça a um administrador que a adicione à sua função.",
+    "shortages": "A caixa já não tem a quantidade que introduziu:",
+    "inventoryNotRefreshed": "A transferência está concluída. Apenas não foi possível carregar as existências atualizadas."
   },
   "withdrawal": {
     "staffRequired": "Associe esta conta a um membro ativo do pessoal na Gestão de utilizadores. Se não tiver acesso, peça a alteração a um administrador.",
@@ -10199,6 +11123,7 @@
       "NATIVE_ACCOUNTING_NOT_VERIFIED": "Contabilidade nativa não verificada",
       "NATIVE_ADJUSTMENT_AND_REVERSAL_HAVE_NO_VALIDATION_EVENT": "Os ajustamentos e estornos nativos não têm eventos de validação",
       "MAXIMUM_BALANCE_BASIS_AND_COMPLETE_CREDIT_COVERAGE_UNAPPROVED": "Base do saldo máximo e cobertura completa dos créditos não aprovadas",
+      "MAXIMUM_BALANCE_NOT_APPLIED_TO_INTEREST_POSTINGS_AND_ADJUSTMENTS": "O saldo máximo não se aplica a lançamentos de juros nem a ajustes",
       "RESTRICTION_VERSION_TRANSITION_AND_BACKDATING_UNAPPROVED": "Transições de restrições e retroatividade não aprovadas",
       "OPERATIONS_EXCEPTION_CONTRACT_UNAPPROVED": "Regras de exceção da área de Operações não aprovadas",
       "FREEZING_AND_SPECIAL_PURPOSE_LIFECYCLE_UNSUPPORTED": "Bloqueio de fundos e ciclo de vida de finalidades especiais não suportados"
@@ -10367,7 +11292,44 @@
     "NativeAccountingVerified": "Contabilidade nativa verificada",
     "FinancialRetryAllowed": "Permissão do servidor para nova tentativa financeira",
     "ReconciliationEvidenceNotice": "As verificações individuais são elementos de diagnóstico. Referências correspondentes ou lançamentos equilibrados, por si só, não verificam a contabilidade nativa.",
-    "CancellationNotice": "O cancelamento altera apenas o estado desta configuração. As condições e a revisão são preservadas; continuam a aplicar-se as verificações de políticas do servidor."
+    "CancellationNotice": "O cancelamento altera apenas o estado desta configuração. As condições e a revisão são preservadas; continuam a aplicar-se as verificações de políticas do servidor.",
+    "ChooseMain": "Escolha a conta principal",
+    "ChooseMainHint": "A conta principal financia os investimentos deste cliente. Só são apresentadas contas elegíveis e nenhuma é selecionada por si.",
+    "LinkAsMain": "Associar como conta principal",
+    "LinkAsMainLabel": "Associar a conta {{account}} como conta principal",
+    "LinkMainForbidden": "Não tem permissão para associar uma conta principal. Peça a um utilizador autorizado para associar uma destas contas.",
+    "ConfirmLinkMain": "Associar a conta {{account}} ({{product}}, {{currency}}) como conta principal do cliente {{client}}",
+    "ConfirmAdoptMain": "Esta conta é anterior às regras de conta principal do seu produto e passará a segui-las.",
+    "MainLinked": "A conta principal foi associada.",
+    "MainRestricted": "A conta principal {{account}} não pode financiar um investimento neste momento",
+    "NoLinkableMain": "Nenhuma conta pode ser associada como conta principal",
+    "NoLinkableMainHint": "Os investimentos são pagos a partir da conta principal do cliente, pelo que é necessária uma antes de guardar um pedido.",
+    "MainStepOpen": "Abra uma conta poupança com um produto configurado para contas principais.",
+    "MainStepActivate": "Solicite a aprovação e ativação da conta. É associada automaticamente quando o produto tem regras de conta principal aprovadas.",
+    "MainStepReturn": "Volte aqui e verifique novamente. Um pedido não guardado mantém os seus dados até terminar a sessão ou recarregar a página; uma simulação tem de ser introduzida novamente.",
+    "OpenSavings": "Abrir conta poupança",
+    "OpenSavingsForbidden": "Não tem permissão para abrir contas poupança. Peça a um utilizador autorizado para abrir uma.",
+    "CheckAgain": "Verificar novamente",
+    "NotLinkable": "Contas que não podem ser associadas",
+    "ReviewProduct": "Rever produto de poupança",
+    "ViewAccount": "Ver conta",
+    "ViewAccountLabel": "Ver a conta {{account}}",
+    "MainReason_ACCOUNT_CLOSED": "A conta está encerrada ou nunca foi aberta.",
+    "MainReason_ACCOUNT_RETIRED": "A conta foi retirada como conta principal.",
+    "MainReason_GROUP_ACCOUNT": "A conta pertence a um grupo.",
+    "MainReason_PRODUCT_NOT_CONFIGURED": "O seu produto não tem regras de conta. Um administrador deve configurá-las e aprová-las.",
+    "MainReason_PRODUCT_POLICY_NOT_EFFECTIVE": "As regras de conta do seu produto não estão aprovadas ou ainda não estão em vigor.",
+    "MainReason_PRODUCT_NOT_FOR_MAIN_ACCOUNTS": "O seu produto não se destina a contas principais.",
+    "MainReason_PRODUCT_SETTINGS_CHANGED": "O seu produto mudou depois de as regras de conta serem aprovadas.",
+    "MainReason_ACCOUNT_SETTINGS_DIFFER": "As definições da conta diferem das regras aprovadas do seu produto.",
+    "MainReason_INTEREST_MODE_UNSUPPORTED": "O cálculo de juros do seu produto não é suportado para contas principais.",
+    "MainReason_BALANCE_ABOVE_MAXIMUM": "O saldo excede o máximo permitido para o seu produto.",
+    "MainReason_ANOTHER_ACCOUNT_OF_PRODUCT_OPEN": "O cliente tem outra conta aberta do mesmo produto.",
+    "MainReason_MAIN_ACCOUNT_ALREADY_LINKED": "Já existe outra conta principal associada.",
+    "MainReason_ACCOUNT_NOT_ACTIVE": "A conta não está ativa.",
+    "MainReason_ACCOUNT_BLOCKED": "A conta está bloqueada.",
+    "MainReason_DEBITS_BLOCKED": "Os levantamentos da conta estão bloqueados.",
+    "MainReason_OTHER": "O servidor comunicou outra restrição. Contacte o administrador."
   },
   "ConsolidatedIsr": {
     "Title": "ISR consolidado",
@@ -10521,7 +11483,7 @@
       "readOnly": "A edição requer um cliente ativo e permissão para ler produtos e salvar aplicativos.",
       "draftSaved": "Rascunho do pedido de investimento salvo.",
       "pendingEdits": "As alterações do aplicativo não são salvas. Salve-os da etapa de financiamento antes de prosseguir.",
-      "fundingHint": "A preparação do rascunho requer a conta principal verificada do cliente. A avaliação do financiamento vem da prontidão da aplicação após o salvamento.",
+      "fundingHint": "É necessária uma conta principal associada para guardar um rascunho. O saldo só é exigido quando o investimento é autorizado e nada é debitado antes.",
       "selectMain": "Selecione a conta principal verificada.",
       "staleQuote": "A cotação não está disponível ou não corresponde mais aos preços ou preferências atuais. Obtenha uma nova simulação ou continue com um rascunho manual.",
       "detachQuote": "Remover referência de cotação",
@@ -10561,36 +11523,23 @@
       "contractPrepared": "Registro de preparação de contrato criado.",
       "metadataHint": "Este registro de preparação captura revisões de solicitações e beneficiários para análise.",
       "contractStatus": "Status de preparação do contrato",
-      "approvedTemplate": "Modelo de documento aprovado",
-      "upload": "Upload de documentos",
-      "signature": "Verificação de assinatura",
-      "generate": "Gerar documento de contrato",
-      "documentUnavailable": "A geração de documentos requer um modelo aprovado e um serviço de documentos compatível.",
+      "documentUnavailable": "Não existe um modelo de contrato aprovado, pelo que o contrato não é gerado aqui. Use o documento aprovado da sua instituição.",
       "applicationStatus": "Status do aplicativo",
       "fundingStatus": "Situação de financiamento",
-      "ready": "Pronto",
-      "blocked": "Bloqueado",
       "refresh": "Preparação para atualização",
       "validate": "Verifique os pré-requisitos",
       "checked": "Pré-requisitos verificados.",
-      "financialUnavailable": "A API do aplicativo de investimento está com esta operação desabilitada.",
-      "fundingUnavailable": "O financiamento não está disponível na API do aplicativo de investimento.",
-      "submissionBlockers": "Bloqueadores de envio",
-      "approvalBlockers": "Bloqueadores de aprovação",
       "unknownBlocker": "O servidor relatou um bloqueador adicional. Entre em contato com seu administrador para obter detalhes.",
       "actions": "Ações",
-      "actionsByType": {
-        "readyForSubmission": "Envio",
-        "readyForApproval": "Aprovação",
-        "readyForActivation": "Ativação",
-        "readyForFunding": "Financiamento"
-      },
       "status": {
         "DRAFT": "Rascunho de inscrição",
         "NOT_STARTED": "Não iniciado",
         "PREPARATION_DRAFT": "Rascunho de Preparação",
         "STALE": "Obsoleto",
-        "SUPERSEDED": "Substituído"
+        "SUPERSEDED": "Substituído",
+        "PENDING_AUTHORIZATION": "Autorização pendente",
+        "ACTIVE": "Ativo",
+        "FUNDED": "Financiado"
       },
       "fields": {
         "applicationId": "ID do aplicativo",
@@ -10620,7 +11569,11 @@
         "application": "Outra atualização mudou este aplicativo. Atualize e revise o rascunho mais recente.",
         "beneficiary": "A alocação foi modificada. Atualize e revise os beneficiários mais recentes.",
         "contract": "A versão da aplicação, alocação ou contrato foi alterada. Atualize antes de preparar o registro.",
-        "validate": "A verificação de prontidão não pôde ser confirmada. Atualize e revise o status mais recente."
+        "validate": "A verificação de prontidão não pôde ser confirmada. Atualize e revise o status mais recente.",
+        "document": "A versão do contrato mudou. Atualize antes de associar o documento.",
+        "submission": "Entretanto, o pedido mudou. Atualize para ver o estado atual.",
+        "authorization": "Entretanto, o pedido mudou. Atualize para ver o estado atual.",
+        "return": "Entretanto, o pedido mudou. Atualize para ver o estado atual."
       },
       "history": {
         "application": "Histórico de auditoria de aplicativos",
@@ -10644,7 +11597,12 @@
         "PREREQUISITES_CHECKED": "Pré-requisitos verificados",
         "BENEFICIARY_ADDED": "Beneficiário adicionado",
         "BENEFICIARY_UPDATED": "Beneficiário atualizado",
-        "BENEFICIARY_RETIRED": "Beneficiário removido da repartição"
+        "BENEFICIARY_RETIRED": "Beneficiário removido da repartição",
+        "APPLICATION_SUBMITTED": "Submetido para autorização",
+        "APPLICATION_RECALLED": "Retirado por quem o preparou",
+        "APPLICATION_RETURNED": "Devolvido para correção",
+        "APPLICATION_AUTHORIZED": "Autorizado e aberto",
+        "CONTRACT_DOCUMENT_LINKED": "Contrato assinado associado"
       },
       "groups": {
         "product": "Produto e taxa",
@@ -10678,7 +11636,75 @@
         "CONTRACT_REQUIRED": "Preparar um registro do contrato para a minuta atual e a alocação de beneficiários.",
         "CONTRACT_STALE": "A aplicação ou alocação foi alterada. Revise as revisões mais recentes e prepare um novo registro.",
         "CONTRACT_TEMPLATE_UNAVAILABLE": "Um modelo de documento de contrato aprovado não está disponível.",
-        "SIGNATURE_VERIFICATION_UNAVAILABLE": "O servidor não oferece suporte à verificação de assinatura."
+        "SIGNATURE_VERIFICATION_UNAVAILABLE": "O servidor não oferece suporte à verificação de assinatura.",
+        "CONTRACT_DOCUMENT_REQUIRED": "O contrato assinado deve estar associado à versão atual do contrato.",
+        "START_DATE_PASSED": "A data de início pedida já passou. Escolha uma nova data.",
+        "START_DATE_NOT_REACHED": "O investimento só pode ser autorizado na sua data de início.",
+        "FUNDING_CLEARING_ACCOUNT_MISSING": "Falta a conta de transferência de passivos nos mapeamentos de atividades financeiras.",
+        "MAIN_ACCOUNT_ACCOUNTING_INVALID": "A configuração contabilística do produto da conta principal está incompleta.",
+        "SUBMISSION_REQUIRED": "O pedido tem de ser submetido primeiro.",
+        "INDEPENDENT_AUTHORIZER_REQUIRED": "Preparou este pedido, pelo que outro utilizador tem de o autorizar."
+      },
+      "unfinished": "Pedidos por concluir",
+      "review": "Rever pedido",
+      "continueLabel": "Continuar o pedido {{reference}}",
+      "viewAll": "Ver todos os {{count}} na carteira",
+      "entriesRestored": "Os dados introduzidos anteriormente foram repostos.",
+      "termsFrozen": "As condições já não podem ser editadas porque o pedido foi submetido.",
+      "termsOutdated": "A taxa ou as regras do produto mudaram. Guarde novamente o pedido para aplicar as condições atuais.",
+      "refreshFunding": "Atualizar informações de financiamento",
+      "beneficiariesFirst": "Registe beneficiários com um total de exatamente 100.00% para continuar.",
+      "contractFirst": "Prepare o registo do contrato e associe o contrato assinado para continuar.",
+      "goToStep": "Ir para {{step}}",
+      "signedDocument": "Contrato assinado",
+      "signedDocumentHint": "Carregue o contrato assinado pelo cliente ou selecione-o nos documentos do cliente e associe-o a este pedido.",
+      "signedDocumentLinked": "{{name}} · associado pelo utilizador {{user}} em {{time}} (UTC)",
+      "customerDocument": "Documento do cliente",
+      "customerDocuments": "Documentos do cliente",
+      "linkDocument": "Associar documento",
+      "uploadDocument": "Carregar documento",
+      "documentsForbidden": "Não tem permissão para ver os documentos do cliente.",
+      "documentLinked": "O contrato assinado foi associado.",
+      "submission": "Submissão",
+      "submissionReady": "Todos os requisitos para a submissão estão cumpridos.",
+      "submissionBlocked": "Resolva estes requisitos antes de submeter o pedido.",
+      "authorizationLater": "Estes requisitos têm de estar cumpridos quando o investimento for autorizado.",
+      "submit": "Submeter para autorização",
+      "submitForbidden": "Não tem permissão para submeter pedidos de investimento.",
+      "submitted": "O pedido foi submetido. Nenhum valor é movimentado até outro utilizador o autorizar.",
+      "confirmSubmit": "Submeter este investimento de {{amount}} {{currency}} para autorização",
+      "authorization": "Autorização",
+      "authorizationPending": "Este pedido aguarda a autorização de um utilizador que não o tenha preparado.",
+      "awaitingAuthorizer": "Não tem permissão para autorizar pedidos de investimento.",
+      "confirmations": "Confirme cada verificação",
+      "confirm": {
+        "CUSTOMER_COMPLIANCE": "Verifiquei a identidade do cliente e os requisitos de conformidade.",
+        "BENEFICIARY_REVIEW": "Revi os beneficiários e as respetivas percentagens.",
+        "CONTRACT_SIGNATURE": "Verifiquei o contrato assinado e a assinatura do cliente."
+      },
+      "note": "Nota",
+      "authorize": "Autorizar e abrir investimento",
+      "confirmAuthorize": "Abrir este investimento e debitar {{amount}} {{currency}} da conta principal {{account}}",
+      "returnReason": "Motivo da devolução",
+      "recall": "Retirar para alterações",
+      "returnForCorrection": "Devolver para correção",
+      "returned": "O pedido voltou a ser um rascunho e pode ser editado.",
+      "opened": "O investimento foi aberto e financiado.",
+      "openedTitle": "Investimento aberto",
+      "investmentAccount": "Conta de investimento",
+      "fundedFrom": "Debitado da conta principal {{account}} (transferência {{transfer}})",
+      "openingDate": "Data de abertura",
+      "viewInvestment": "Ver investimento",
+      "openingForbidden": "O investimento não foi aberto e nenhum valor foi movimentado. O seu utilizador precisa de permissão para criar, aprovar e ativar contas de depósito a prazo.",
+      "refused": {
+        "submission": "O pedido não foi submetido porque estes requisitos não estão cumpridos.",
+        "authorization": "O investimento não foi aberto e nenhum valor foi movimentado porque estes requisitos não estão cumpridos."
+      },
+      "remedies": {
+        "policy": "Abrir configuração do produto",
+        "rates": "Abrir publicação de taxas",
+        "accounting": "Abrir mapeamentos de atividades financeiras",
+        "customer": "Abrir cliente"
       }
     },
     "management": {
@@ -10702,29 +11728,21 @@
       "portfolio": {
         "title": "Carteira de investimentos",
         "prepare": "Preparar novo investimento",
-        "discovery": "O backend não disponibiliza uma listagem de investimentos do cliente. Esta carteira mostra os pedidos de investimento verificados para este cliente a partir das referências acompanhadas neste navegador. As contas nativas de depósito a prazo não são classificadas como investimentos.",
-        "trackLabel": "Referência do pedido de investimento",
-        "trackHint": "Introduza o ID do pedido apresentado em Contratação de investimentos.",
-        "track": "Acompanhar investimento",
-        "tracked": "O investimento foi verificado para este cliente e adicionado à carteira.",
-        "alreadyTracked": "Este investimento já está na carteira.",
-        "unclassified": "{{count}} contas nativas de depósito a prazo deste cliente não estão ligadas a um pedido de investimento verificado e não são apresentadas aqui.",
+        "discovery": "Mostra todos os pedidos de investimento deste cliente. Os depósitos a prazo abertos fora do fluxo de investimento são apresentados com as contas do cliente.",
         "viewAccounts": "Ver contas do cliente",
         "search": "Pesquisar investimentos",
         "verifying": "A verificar investimentos…",
-        "empty": "Não há investimentos acompanhados para este cliente. Acompanhe uma referência de pedido ou prepare um novo investimento.",
+        "empty": "Este cliente ainda não tem investimentos.",
         "noMatches": "Nenhum investimento corresponde à pesquisa e aos filtros atuais.",
-        "nativeMismatch": "A conta nativa ligada não está entre as contas de depósito a prazo deste cliente.",
         "open": "Abrir",
         "openLabel": "Abrir o investimento {{reference}}",
-        "remove": "Remover",
-        "removeLabel": "Remover o investimento {{reference}} da carteira",
-        "evidencePartial": "Não foi possível carregar algumas evidências de gestão.",
         "sortBy": "Ordenar por",
         "sortOrder": "Ordem",
         "ascending": "Crescente",
         "descending": "Decrescente",
-        "pagination": "Páginas da carteira de investimentos"
+        "pagination": "Páginas da carteira de investimentos",
+        "accountNumber": "Conta {{account}}",
+        "rangeInvalid": "O intervalo de vencimento deve terminar na data de início ou depois."
       },
       "columns": {
         "reference": "Referência"
@@ -11017,7 +12035,9 @@
         "OPEN": "Aberta",
         "NO_MATCHING_FINDING": "Sem divergência associada",
         "EVIDENCE_ELIGIBLE": "Elegível",
-        "EVIDENCE_INELIGIBLE": "Inelegível"
+        "EVIDENCE_INELIGIBLE": "Inelegível",
+        "PENDING_AUTHORIZATION": "Autorização pendente",
+        "FUNDED": "Financiado"
       },
       "blockers": {
         "BUSINESS_DATE_UNAVAILABLE": "A data operacional do tenant não está disponível.",
@@ -11561,7 +12581,8 @@
         "rateUnknown": "Não foi possível verificar a disponibilidade de uma taxa publicada.",
         "noEffectiveRate": "Sem taxa publicada em vigor",
         "simulationUnavailable": "O serviço de simulação está indisponível.",
-        "simulationForbidden": "É necessária permissão de simulação."
+        "simulationForbidden": "É necessária permissão de simulação.",
+        "rateScheduled": "A taxa aprovada entra em vigor em {{date}}."
       },
       "selectProductFirst": "Selecione primeiro um produto elegível.",
       "amountLabel": "Valor do investimento ({{currency}})",
@@ -11690,6 +12711,12 @@
         "covered": "O saldo cobre o valor proposto, mas a elegibilidade de financiamento não está verificada. Saldos mínimos, restrições e cativos futuros não são avaliados.",
         "quoteOnly": "Todas as simulações são apenas de cotação. A elegibilidade de financiamento não é verificada e os fundos nunca são reservados nem debitados."
       }
+    },
+    "availability": {
+      "unavailable": "Produtos indisponíveis",
+      "noNativeProducts": "Ainda não existe nenhum produto de depósito a prazo. Todos os produtos de investimento começam como produtos de depósito a prazo.",
+      "manage": "Gerir produtos de investimento",
+      "askAdministrator": "Peça a um administrador de produtos para configurar a política de investimento e publicar uma taxa."
     }
   },
   "loanDocuments": {
@@ -11780,7 +12807,17 @@
       "unavailable": "Horário da sucursal indisponível.",
       "invalid": "O horário da sucursal contém dados inválidos.",
       "error": "Não foi possível carregar o horário da sucursal."
-    }
+    },
+    "notLinked": "Não associado",
+    "linkToCatalog": "Associar ao catálogo",
+    "linkHint": "O serviço passará a usar o nome e os requisitos do catálogo. O horário não muda.",
+    "offered": "Oferecido aqui",
+    "requirementCount": "Requisitos: {{count}}",
+    "requirementsUnavailable": "Não foi possível carregar os requisitos.",
+    "catalogService": "Serviço do catálogo",
+    "available": "Disponíveis para adicionar",
+    "noneAvailable": "Não há mais serviços ativos do catálogo para adicionar.",
+    "catalogForbidden": "Não tem permissão para ver o catálogo de serviços."
   },
   "depositDetails": {
     "depositAmount": "Montante a depositar",
@@ -12959,6 +13996,56 @@
     "exporting": "A exportar…",
     "exportFailed": "Não foi possível exportar os empréstimos. Tente novamente."
   },
+  "assetOwner": {
+    "title": "Definições de proprietários de ativos",
+    "inputs": {
+      "intermediaryExternalId": "ID externo do intermediário",
+      "notSet": "Não definido, aplica-se o valor predefinido do Fineract"
+    },
+    "buttons": {
+      "sellToInvestor": "Vender ao investidor",
+      "cancelBuyBack": "Cancelar recompra"
+    },
+    "status": {
+      "PENDING": "Venda solicitada",
+      "PENDING_INTERMEDIATE": "Venda ao intermediário solicitada",
+      "ACTIVE": "Detido pelo investidor",
+      "ACTIVE_INTERMEDIATE": "Detido pelo intermediário",
+      "BUYBACK": "Recompra",
+      "BUYBACK_WAITING": "Recompra solicitada",
+      "BUYBACK_INTERMEDIATE": "Recompra ao intermediário",
+      "BUYBACK_INTERMEDIATE_WAITING": "Recompra ao intermediário solicitada",
+      "DECLINED": "Recusado",
+      "CANCELLED": "Cancelado"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Modelo de liquidação",
+      "EXCLUDED_TRANSACTION_TYPES": "Tipos de transação excluídos",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Amortização de rendimentos capitalizados",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Amortização da comissão de redução de taxa"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Determina se um empréstimo é vendido diretamente ao investidor ou primeiro a um intermediário.",
+      "EXCLUDED_TRANSACTION_TYPES": "As transações destes tipos não são incluídas na contabilidade nem nos relatórios do proprietário do ativo."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Venda direta ao investidor",
+      "DELAYED_SETTLEMENT": "Venda através de um intermediário",
+      "DEFERRED": "Diferida",
+      "IMMEDIATE": "Imediata"
+    },
+    "hints": {
+      "productSettings": "Estas definições são copiadas para um empréstimo na sua primeira venda. As alterações posteriores não afetam os empréstimos já vendidos.",
+      "settingsUnavailable": "Este servidor Fineract não disponibiliza definições de proprietários de ativos ou não foi possível carregá-las.",
+      "delayedSettlement": "Este empréstimo é vendido através de um intermediário: primeiro ao intermediário e depois ao investidor.",
+      "settlementUnknown": "Não foi possível carregar as definições de liquidação deste empréstimo, pelo que podem faltar algumas ações. Recarregue a página para tentar novamente.",
+      "transfersIncomplete": "Não foi possível carregar todas as transferências deste empréstimo, pelo que não são apresentadas ações. Recarregue a página para tentar novamente.",
+      "waitingWithoutCancel": "O pedido é executado no fecho do dia na data de liquidação. O Fineract não pode cancelar uma venda a um intermediário nem uma recompra ao mesmo.",
+      "intermediarySale": "O empréstimo passa primeiro para o intermediário. Depois de executada essa venda, pode vendê-lo ao investidor.",
+      "investorSale": "O empréstimo passa do intermediário para o investidor.",
+      "notAvailable": "Esta ação não está disponível para o empréstimo neste momento. Consulte o separador Proprietário de ativo externo para ver o estado atual."
+    }
+  },
   "creditProductPolicy": {
     "title": "Configuração unificada de crédito",
     "intro": "Política de crédito CSAF, C.Simple e Auto associada a este produto de empréstimo nativo. Este ecrã guarda apenas configuração: nunca cria empréstimos, planos de pagamento, encargos ou lançamentos contabilísticos.",
@@ -13923,6 +15010,835 @@
       "RECOVERED_GRACE_INTEREST": "Juros de carência recuperados",
       "INTEREST_VAT": "IVA sobre juros",
       "FEE_VAT": "IVA sobre encargos"
+    }
+  },
+  "mxIva": {
+    "statement": {
+      "range": "From {{from}} (disbursement). Dates after {{today}} show a projection.",
+      "futureUnavailable": "The statement for dates after the business date is not available.",
+      "projection": "Projection: no payments after {{date}} are assumed.",
+      "general": "General information",
+      "date": "Date",
+      "loanAmount": "Loan amount",
+      "disbursedOn": "Disbursement date",
+      "maturityDate": "Maturity date",
+      "nextInstallment": "Next installment",
+      "nextInterest": "Next interest",
+      "installmentNumber": "Installment number",
+      "overdueInstallments": "Overdue installments",
+      "balances": "Balances",
+      "availableToDisburse": "Available to disburse",
+      "outstandingPrincipal": "Outstanding principal",
+      "interestAndCharges": "Interest and charges on this date",
+      "current": "Current",
+      "principalPayment": "Principal payment",
+      "interest": "Interest",
+      "interestVat": "Interest VAT",
+      "insurance": "Insurance",
+      "overdue": "Overdue",
+      "overduePrincipal": "Overdue principal",
+      "overdueInterest": "Overdue interest",
+      "overdueInterestVat": "Overdue interest VAT",
+      "lateInterest": "Late interest",
+      "lateInterestVat": "Late interest VAT",
+      "chargesVat": "Charges VAT",
+      "lateInterestProjected": "Late interest is projected to this date with the formula of the product.",
+      "lateInterestNotConfigured": "The product has no late interest formula: only the late interest already charged is shown.",
+      "credit": "Loan",
+      "queryType": "Query type",
+      "branch": "Branch",
+      "client": "Client",
+      "status": "Status",
+      "loanType": "Loan type",
+      "company": "Company",
+      "currency": "Currency",
+      "modality": "Modality",
+      "onTimePaymentDiscount": "On-time payment discount",
+      "requestedAsOf": "Requested as of",
+      "usgaapDate": "US GAAP date",
+      "bankBalance": "Bank balance",
+      "fundBalance": "Fund balance",
+      "codes": {
+        "NORMAL": "Normal",
+        "SOLICITADO": "Submitted",
+        "APROBADO": "Approved",
+        "VIGENTE": "Active",
+        "RETIRADO": "Withdrawn",
+        "RECHAZADO": "Rejected",
+        "LIQUIDADO": "Closed",
+        "CASTIGADO": "Written off",
+        "SOBREPAGADO": "Overpaid",
+        "SI": "Yes",
+        "NO": "No"
+      },
+      "issue": {
+        "forbidden": "Your user cannot read the MX IVA statement (permission READ_IVA_LOAN). The native Fineract balance is shown instead.",
+        "rejected": "The MX IVA plugin rejected this date. The native Fineract balance is shown instead.",
+        "unavailable": "The MX IVA statement did not answer. The native Fineract balance is shown instead."
+      }
+    },
+    "summary": {
+      "principal": "Capital",
+      "ordinaryInterestVat": "IVA dos juros remuneratórios",
+      "fees": "Comissões",
+      "feeVat": "IVA das comissões",
+      "moratoryInterestVat": "IVA dos juros de mora"
+    },
+    "loading": "A carregar a discriminação do IVA…",
+    "forbidden": "Não tem permissão para consultar a discriminação do IVA.",
+    "stale": "A discriminação do IVA não corresponde aos montantes apresentados. Recarregue o empréstimo para a ver.",
+    "unavailableService": "A discriminação do IVA não está disponível. São apresentados os montantes originais.",
+    "ordinaryInterest": "Juros ordinários",
+    "lateInterest": "Juros de mora",
+    "otherPenalties": "Outras penalizações"
+  },
+  "serviceManagement": {
+    "title": "Gestão de serviços",
+    "description": "Defina os serviços oferecidos pelas agências e o que os clientes devem apresentar.",
+    "createTitle": "Criar serviço",
+    "editTitle": "Editar serviço",
+    "fields": {
+      "code": "Código",
+      "name": "Nome",
+      "category": "Categoria",
+      "noCategory": "Sem categoria",
+      "description": "Descrição",
+      "customerInstructions": "Instruções para o cliente",
+      "status": "Estado",
+      "actions": "Ações",
+      "type": "Tipo",
+      "documentTypes": "Tipos de documento aceites",
+      "requirementDescription": "Descrição mostrada ao cliente",
+      "mandatory": "Obrigatório"
+    },
+    "hints": {
+      "code": "O código não pode ser alterado depois de o serviço ser atribuído a uma agência.",
+      "customerInstructions": "Indique aos clientes como se preparar para este serviço.",
+      "noCategories": "Para disponibilizar categorias, adicione valores ao código “{{code}}” em Sistema > Códigos.",
+      "categoriesUnavailable": "Não foi possível carregar as categorias."
+    },
+    "filters": {
+      "search": "Pesquisar por código ou nome",
+      "allCategories": "Todas as categorias",
+      "ALL": "Todos",
+      "ACTIVE": "Ativos",
+      "INACTIVE": "Inativos"
+    },
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo"
+    },
+    "actions": {
+      "activate": "Ativar",
+      "deactivate": "Desativar"
+    },
+    "requirements": {
+      "title": "Requisitos",
+      "description": "O que o cliente deve apresentar, na ordem indicada.",
+      "add": "Adicionar requisito",
+      "item": "Requisito {{number}}",
+      "moveUp": "Mover o requisito {{number}} para cima",
+      "moveDown": "Mover o requisito {{number}} para baixo",
+      "remove": "Remover o requisito {{number}}",
+      "empty": "Este serviço ainda não tem requisitos.",
+      "documentTypesUnavailable": "Não foi possível carregar os tipos de documento. As seleções existentes são mantidas."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Documento de identidade",
+      "PROOF_OF_ADDRESS": "Comprovativo de morada",
+      "REFERENCE_NUMBER": "Número de referência",
+      "DOCUMENT": "Documento",
+      "OTHER": "Outro"
+    },
+    "states": {
+      "loading": "A carregar serviços…",
+      "loadingService": "A carregar o serviço…",
+      "unavailable": "O catálogo de serviços não está disponível neste servidor.",
+      "empty": "Ainda não foram criados serviços.",
+      "noMatches": "Nenhum serviço corresponde aos filtros."
+    },
+    "dialogs": {
+      "activateTitle": "Ativar serviço",
+      "activate": "Voltar a disponibilizar “{{name}}” às agências",
+      "deactivateTitle": "Desativar serviço",
+      "deactivate": "Deixar de oferecer “{{name}}” em todas as agências",
+      "inUseTitle": "Este serviço está em uso",
+      "deactivateInstead": "“{{name}}” está atribuído a pelo menos uma agência, por isso não pode ser eliminado. Desativá-lo em vez disso"
+    },
+    "notices": {
+      "activated": "“{{name}}” está ativo.",
+      "deactivated": "“{{name}}” está inativo.",
+      "deleted": "“{{name}}” foi eliminado.",
+      "inUse": "“{{name}}” está atribuído a pelo menos uma agência, por isso não pode ser eliminado. Peça a alguém que possa editar serviços para o desativar.",
+      "inUseInactive": "“{{name}}” está atribuído a pelo menos uma agência, por isso não pode ser eliminado. Já está inativo."
+    },
+    "errors": {
+      "required": "Este campo é obrigatório.",
+      "duplicate": "Outro serviço já usa este código.",
+      "immutable": "O código não pode ser alterado porque este serviço foi atribuído a uma agência. Reponha “{{code}}”.",
+      "load": "Não foi possível carregar os serviços.",
+      "loadService": "Não foi possível carregar o serviço.",
+      "notFound": "Este serviço já não existe.",
+      "change": "Não foi possível fazer a alteração.",
+      "changeUnknown": "O servidor não confirmou a alteração, que pode ou não ter sido feita. Verifique a lista antes de tentar novamente.",
+      "save": "Não foi possível guardar o serviço.",
+      "partlySaved": "Apenas algumas alterações foram guardadas. Guarde novamente para concluir.",
+      "outcomeUnknown": "O servidor não confirmou a última alteração, que pode ou não ter sido guardada. Volte à lista e abra novamente o serviço antes de fazer mais alterações."
+    }
+  },
+  "treasury": {
+    "title": "Operações de Tesouraria",
+    "description": "Acompanhe os lotes de tesouraria do dia e reveja os que precisam da sua autorização.",
+    "nav": {
+      "dashboard": "Painel",
+      "inbox": "Caixa de Autorizações",
+      "exceptions": "Exceções executivas",
+      "configuration": "Limites e regras"
+    },
+    "filters": {
+      "all": "Todos",
+      "clear": "Limpar filtros",
+      "dateInvalid": "Introduza uma data válida."
+    },
+    "fields": {
+      "request": "Pedido",
+      "requestNumber": "Pedido n.º {{id}}",
+      "batch": "Lote",
+      "reference": "Referência",
+      "businessDate": "Data operacional",
+      "office": "Agência",
+      "service": "Serviço",
+      "channel": "Canal",
+      "classification": "Classificação",
+      "transactionType": "Tipo de transação",
+      "currency": "Moeda",
+      "amount": "Montante",
+      "transactions": "Transações",
+      "transactionCount": "Transações: {{count}}",
+      "submitted": "Submetido",
+      "risk": "Risco",
+      "requirement": "Autorização necessária",
+      "authorizationStatus": "Estado da autorização",
+      "processingStatus": "Estado do processamento",
+      "permittedActions": "As suas ações",
+      "account": "Conta",
+      "policy": "Referência da política",
+      "configurationVersion": "Versão da configuração",
+      "contentHash": "Impressão digital do conteúdo (SHA-256)",
+      "authorizedAmount": "Montante autorizado",
+      "limit": "Limite",
+      "evaluated": "Avaliado",
+      "warning": "Aviso a partir de",
+      "maximum": "Máximo",
+      "ceiling": "Máximo absoluto",
+      "outcome": "Resultado",
+      "customer": "Cliente",
+      "clientNumber": "Cliente n.º {{id}}",
+      "loanNumber": "Empréstimo n.º {{id}}",
+      "destination": "Conta de destino",
+      "exceededLimits": "Limites excedidos",
+      "exceptionReason": "Motivo da exceção",
+      "userNumber": "Utilizador {{id}}",
+      "you": "o próprio"
+    },
+    "errors": {
+      "load": "Não foi possível carregar a informação.",
+      "showingEarlier": "A última informação recebida continua visível.",
+      "filters": "O servidor não aceitou estes filtros. Limpe-os e tente novamente.",
+      "forbidden": "Não tem permissão para ver esta informação.",
+      "headOffice": "Só os utilizadores da sede podem ver esta informação.",
+      "notFound": "Este registo não existe ou pertence a uma agência que não pode ver.",
+      "notInstalled": "As operações de tesouraria não estão disponíveis neste servidor."
+    },
+    "dashboard": {
+      "loading": "A carregar o painel…",
+      "updatedAt": "Atualizado: {{time}}",
+      "branchOnly": "Os números do processamento, as integrações e os lotes diários destinam-se apenas a utilizadores da sede. Pode rever os pedidos da sua agência na caixa de autorizações.",
+      "openInbox": "Abrir a caixa",
+      "figures": "Números da tesouraria",
+      "unavailable": "Não disponível",
+      "integrations": "Estado das integrações",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Agente de tesouraria",
+      "daily": "Processamento diário",
+      "environment": "Ambiente",
+      "ordersAwaitingAnswer": "Ordens a aguardar resposta",
+      "unknownOrders": "Ordens com resultado desconhecido",
+      "agentInterval": "Configurado para ser executado a cada {{minutes}} minutos",
+      "lastAttempt": "Última execução",
+      "lastSuccess": "Última execução com êxito",
+      "nextRun": "Próxima execução",
+      "never": "Ainda nenhuma",
+      "dailyEnabled": "Os lotes diários estão ativados.",
+      "dailyDisabled": "Os lotes diários estão desativados.",
+      "cutoff": "Hora de corte",
+      "deadline": "Hora-limite de autorização",
+      "transmission": "Hora de transmissão",
+      "timezone": "Fuso horário",
+      "lastEndOfDay": "Último fecho do dia",
+      "runs": "Execuções recentes",
+      "noRuns": "Ainda não há execuções",
+      "batchesProcessed": "Lotes processados: {{count}}",
+      "separation": "Separação de fundos",
+      "separationDay": "Data operacional {{date}}, fechada em {{time}}",
+      "external": "Registadas fora de um lote",
+      "noMovements": "Sem transações",
+      "noDay": "Ainda não foi fechada nenhuma data operacional. Estes totais aparecem depois do fecho do dia.",
+      "batches": "Lotes diários",
+      "batchesHelp": "Abra um lote para ver a agência, o progresso e o pedido de autorização.",
+      "loadingBatches": "A carregar lotes…",
+      "scope": "Lotes apresentados",
+      "scopeDaily": "Lotes diários",
+      "scopeAll": "Todos os lotes",
+      "noBatches": "Ainda não há lotes diários.",
+      "noMatches": "Nenhum lote corresponde aos filtros.",
+      "branchCards": {
+        "checker": "Pendentes de autorização",
+        "exception": "Pendentes de aprovação executiva",
+        "scope": "Pedidos das agências que pode ver"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Pendentes de autorização",
+          "scope": "Lotes de hoje, incluindo os ainda não submetidos"
+        },
+        "awaitingTransmission": {
+          "title": "Autorizados, a aguardar transmissão",
+          "scope": "Lotes de hoje que não foram enviados a um banco"
+        },
+        "pendingResponses": {
+          "title": "Respostas bancárias pendentes",
+          "scope": "Lotes enviados de qualquer data sem resposta final"
+        },
+        "rejectedOrFailed": {
+          "title": "Lotes rejeitados ou falhados",
+          "scope": "Lotes de hoje"
+        },
+        "reconciliation": {
+          "title": "Por reconciliar",
+          "scope": "Transações de qualquer data"
+        },
+        "issues": {
+          "title": "Problemas de processamento em aberto",
+          "scope": "Problemas de qualquer data que alguém tem de resolver"
+        }
+      },
+      "figure": {
+        "expiredBatches": "Não enviados em datas anteriores",
+        "unknownOutcomes": "Resultado desconhecido",
+        "rejectedBatches": "Rejeitados",
+        "failedBatches": "Falhados",
+        "rejectedMovements": "Transações rejeitadas",
+        "waitingRetries": "A aguardar nova tentativa"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "Não há nenhuma configuração em vigor.",
+        "DISABLED": "Desativado na configuração atual.",
+        "UNAVAILABLE": "Nada pode ser trocado até os problemas abaixo serem resolvidos.",
+        "TEST": "Preparado para um ambiente de testes, não para pagamentos reais.",
+        "PRODUCTION": "Preparado para produção. Isto não confirma que o banco está a responder."
+      }
+    },
+    "inbox": {
+      "view": "Pedidos apresentados",
+      "checker": "Caixa do autorizador",
+      "mine": "Os meus pedidos",
+      "search": "Procurar por referência",
+      "referenceInvalid": "Use apenas letras, algarismos e . _ : -",
+      "loading": "A carregar pedidos…",
+      "review": "Rever",
+      "own": "O seu pedido",
+      "viewOnly": "Só consulta",
+      "emptyChecker": "Nada está a aguardar um autorizador.",
+      "emptyMine": "Não submeteu nenhum pedido.",
+      "noMatches": "Nenhum pedido corresponde aos filtros."
+    },
+    "detail": {
+      "title": "Pedido de autorização",
+      "back": "Voltar à caixa de autorizações",
+      "loading": "A carregar o pedido…",
+      "batch": "Dados do lote",
+      "totals": "Totais por tipo de transação",
+      "signatures": "Assinaturas",
+      "maker": "Preparador",
+      "checker": "Autorizador",
+      "executive": "Executivo",
+      "notSigned": "Ainda não assinado",
+      "limits": "Risco e limites",
+      "noLimits": "Não foi possível avaliar os limites.",
+      "transactions": "Transações",
+      "loadingTransactions": "A carregar transações…",
+      "masked": "Os dados do cliente, do empréstimo e do destino estão ocultos porque não tem permissão para ver clientes.",
+      "withheld": "Oculto",
+      "history": "Histórico",
+      "moreHistory": "Mostrar mais",
+      "changedTo": "mudou para",
+      "system": "Sistema",
+      "notPaid": "Autorizado não significa pago: este lote não foi enviado ao banco.",
+      "own": "Submeteu este pedido, por isso outro utilizador tem de o rever.",
+      "noPermission": "Pode ver este pedido, mas não tem permissão para o autorizar.",
+      "notPermitted": "Não pode decidir sobre este pedido no estado atual.",
+      "waitingForExecutive": "O autorizador aprovou. Agora um executivo tem de decidir sobre a exceção."
+    },
+    "decision": {
+      "reason": "Motivo",
+      "reasonOptional": "Comentário (opcional)",
+      "reasonRequired": "Introduza um motivo.",
+      "reasonTooLong": "Use no máximo {{max}} caracteres.",
+      "sendsNothing": "A sua decisão não envia nada ao banco.",
+      "sending": "A enviar a sua decisão…",
+      "unknown": "O servidor não confirmou a sua decisão, que pode ou não ter sido registada. Consulte o pedido ou envie novamente a mesma decisão: só conta uma vez.",
+      "check": "Consultar o pedido",
+      "sendAgain": "Enviar novamente",
+      "stillPending": "O pedido continua pendente.",
+      "noLongerPending": "O pedido já não está pendente. O estado atual é apresentado abaixo.",
+      "signInChanged": "A sua sessão mudou. Volte a abrir este pedido para o rever.",
+      "reviewAgain": "O pedido foi carregado novamente. Reveja-o antes de decidir.",
+      "reviewed": "Já o revi",
+      "title": {
+        "APPROVE": "Aprovar lote",
+        "REFER": "Encaminhar lote para um executivo",
+        "REJECT": "Rejeitar lote",
+        "APPROVE_EXCEPTION": "Aprovar a exceção",
+        "REJECT_EXCEPTION": "Rejeitar a exceção"
+      },
+      "explanation": {
+        "APPROVE": "Autoriza este lote como autorizador. Nada é enviado agora ao banco e nenhum fundo é movimentado.",
+        "REFER": "Este lote ultrapassa os limites. A sua aprovação encaminha-o para um executivo, que toma a decisão final. Nada é enviado agora ao banco.",
+        "REJECT": "O lote é cancelado e as transações são libertadas, para que o preparador as possa corrigir e submeter um novo lote.",
+        "APPROVE_EXCEPTION": "Esta é a terceira assinatura. Permite que apenas este lote exceda os limites indicados e mantém todos os limites como estão. Nada é enviado a um banco e nenhum dinheiro é movimentado agora.",
+        "REJECT_EXCEPTION": "O lote é cancelado e as transações são libertadas, para que o preparador as possa corrigir e submeter um novo lote."
+      },
+      "confirm": {
+        "APPROVE": "Aprovar",
+        "REFER": "Aprovar e encaminhar",
+        "REJECT": "Rejeitar",
+        "APPROVE_EXCEPTION": "Aprovar exceção",
+        "REJECT_EXCEPTION": "Rejeitar exceção"
+      },
+      "done": {
+        "AUTHORIZED": "O lote está autorizado. Nada foi enviado ao banco.",
+        "PENDING_EXCEPTION": "A sua aprovação foi registada. O lote aguarda agora um executivo.",
+        "REJECTED": "O lote foi rejeitado. As transações podem ser corrigidas e submetidas num novo lote.",
+        "VOIDED": "O pedido foi retirado."
+      },
+      "refused": {
+        "conflict": "O pedido mudou ou outra pessoa decidiu primeiro. A sua decisão não foi registada.",
+        "configuration_changed": "A configuração da tesouraria mudou depois de este pedido ser submetido. A sua decisão não foi registada.",
+        "content_changed": "O conteúdo do lote mudou depois de ser submetido. A sua decisão não foi registada.",
+        "authorization_expired": "O prazo para autorizar este lote terminou. A sua decisão não foi registada.",
+        "limits_not_evaluated": "Não foi possível avaliar os limites deste lote. A sua decisão não foi registada.",
+        "authorization_not_found": "Este pedido já não existe ou pertence a uma agência que não pode ver.",
+        "self_approval": "Não pode decidir sobre um pedido que submeteu.",
+        "limit_exceeded": "O lote ultrapassa um limite que ninguém pode exceder. A sua decisão não foi registada.",
+        "limit_not_configured": "Um limite aplicável a este lote não está configurado. A sua decisão não foi registada.",
+        "other": "A sua decisão não foi registada."
+      }
+    },
+    "batch": {
+      "title": "Lote de tesouraria",
+      "back": "Voltar ao painel",
+      "loading": "A carregar o lote…",
+      "daily": "Formado pelo processo diário",
+      "manual": "Não faz parte do processo diário",
+      "officeUnknown": "Apresentada depois de o lote ser submetido",
+      "file": "Ficheiro bancário",
+      "noFile": "Não gerado",
+      "issue": "Problema de processamento",
+      "openRequest": "Abrir pedido de autorização",
+      "noRequest": "Este lote não foi submetido para autorização.",
+      "results": "Transações por estado",
+      "outcomes": "Etapas do processamento",
+      "noOutcomes": "Ainda não há etapas registadas"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Não necessária",
+        "UNSUBMITTED": "Não submetido",
+        "PENDING_CHECKER": "Pendente do autorizador",
+        "PENDING_EXCEPTION": "Pendente do executivo",
+        "AUTHORIZED": "Autorizado",
+        "REJECTED": "Rejeitado",
+        "VOIDED": "Retirado"
+      },
+      "processing": {
+        "DRAFT": "Rascunho",
+        "READY_FOR_TRANSMISSION": "Pronto a enviar",
+        "TRANSMITTING": "A enviar",
+        "TRANSMITTED": "Enviado",
+        "ACKNOWLEDGED": "Recebido pelo banco",
+        "UNCERTAIN": "Resultado desconhecido",
+        "ACCEPTED": "Aceite pelo banco",
+        "SETTLED": "Liquidado",
+        "REJECTED": "Rejeitado",
+        "FAILED": "Falhado",
+        "CANCELLED": "Cancelado"
+      },
+      "risk": {
+        "GREEN": "Baixo (verde)",
+        "AMBER": "Médio (âmbar)",
+        "RED": "Alto (vermelho)",
+        "UNAVAILABLE": "Não disponível"
+      },
+      "requirement": {
+        "STANDARD": "Aprovação de um autorizador",
+        "REINFORCED": "Aprovação de um autorizador, com motivo",
+        "EXCEPTION": "Aprovação de um autorizador e de um executivo, com motivos"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "O serviço não tem limites configurados"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Configuração alterada",
+        "AUTHORIZATION_EXPIRED": "Expirado",
+        "CONTENT_CHANGED": "Conteúdo alterado",
+        "LIMITS_NOT_EVALUATED": "Limites não avaliados"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "A configuração da tesouraria mudou depois de este pedido ser submetido, por isso já não pode ser aprovado. O preparador tem de submeter um novo lote.",
+        "AUTHORIZATION_EXPIRED": "O prazo para autorizar este lote terminou, por isso já não pode ser aprovado. O preparador tem de submeter um novo lote.",
+        "CONTENT_CHANGED": "O conteúdo do lote já não é o que foi submetido, por isso não pode ser aprovado.",
+        "LIMITS_NOT_EVALUATED": "Não foi possível avaliar os limites deste lote, por isso não pode ser aprovado."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "Não há nenhuma configuração aprovada.",
+        "TRANSMISSION_DISABLED": "A transmissão está desativada.",
+        "EXCHANGE_NOT_INSTALLED": "A troca de ficheiros não está instalada no servidor.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "O servidor não tem os dados de ligação ao banco.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Os dados de ligação pertencem a outro ambiente.",
+        "STP_DISABLED": "O STP está desativado.",
+        "STP_NOT_INSTALLED": "A ligação ao STP não está instalada no servidor.",
+        "STP_PROFILE_NOT_AVAILABLE": "O servidor não tem os dados de ligação ao STP.",
+        "STP_ENVIRONMENT_MISMATCH": "Os dados do STP pertencem a outro ambiente.",
+        "STP_CONTRACT_NOT_AVAILABLE": "A versão configurada da interface do STP não está disponível.",
+        "STP_CONTRACT_NOT_CERTIFIED": "A versão da interface do STP não está certificada para este ambiente.",
+        "STP_SECRET_NOT_AVAILABLE": "O servidor não tem a chave de assinatura do STP."
+      },
+      "limit": {
+        "TRANSACTION": "Maior transação",
+        "BATCH": "Montante do lote",
+        "ITEM": "Transações do lote",
+        "DAILY": "Montante do dia",
+        "DAILY_OPERATION": "Transações do dia"
+      },
+      "outcome": {
+        "WITHIN": "Dentro do limite",
+        "WARNING": "Nível de aviso atingido",
+        "EXCEEDED": "Acima do limite",
+        "PROHIBITED": "Acima do máximo absoluto",
+        "NOT_CONFIGURED": "Não configurado"
+      },
+      "classification": {
+        "CUSTOMER": "Fundos de clientes",
+        "ENTITY": "Fundos da entidade",
+        "CREDIT_ACCESSORY": "Acessórios de crédito",
+        "ADMINISTRATIVE": "Administrativo",
+        "UNCLASSIFIED": "Não classificado"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Interno"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Depósito referenciado",
+        "CUSTOMER_WITHDRAWAL": "Levantamento de cliente",
+        "CREDIT_DISBURSEMENT": "Desembolso de crédito",
+        "STP_INCOMING": "STP recebido",
+        "STP_OUTGOING": "STP enviado",
+        "CREDIT_ACCESSORY": "Acessório de crédito",
+        "OPERATIONAL_INCOME": "Receita operacional",
+        "OPERATIONAL_EXPENSE": "Despesa operacional",
+        "SUPPLIER_PAYMENT": "Pagamento a fornecedor",
+        "SERVICE_PAYMENT": "Pagamento de serviço",
+        "INTERNAL_TREASURY_MOVEMENT": "Transferência interna de tesouraria",
+        "PAYROLL": "Salários",
+        "OTHER_ADMINISTRATIVE": "Outro administrativo",
+        "UNCLASSIFIED": "Não classificado"
+      },
+      "action": {
+        "APPROVE": "Aprovar",
+        "REFER": "Encaminhar",
+        "REJECT": "Rejeitar",
+        "APPROVE_EXCEPTION": "Aprovar",
+        "REJECT_EXCEPTION": "Rejeitar"
+      },
+      "decision": {
+        "APPROVED": "Aprovou",
+        "REJECTED": "Rejeitou"
+      },
+      "event": {
+        "BATCH_CREATED": "Lote criado",
+        "STATUS_CHANGED": "Estado alterado",
+        "FILE_REGISTERED": "Ficheiro bancário registado",
+        "ITEM_RESULT_RECORDED": "Resultado da transação registado",
+        "ATTEMPT_BLOCKED": "Tentativa bloqueada",
+        "FUNDS_HELD": "Fundos retidos",
+        "FUNDS_RELEASED": "Fundos libertados",
+        "RETRY_REQUESTED": "Nova tentativa pedida",
+        "ISSUE_CLOSED": "Problema encerrado",
+        "STATEMENT_DECIDED": "Extrato bancário reconciliado",
+        "SETTLEMENT_BOOKED": "Liquidação contabilizada"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Não configurado",
+        "DISABLED": "Desativado",
+        "UNAVAILABLE": "Indisponível",
+        "TEST": "Ambiente de testes",
+        "PRODUCTION": "Preparado para produção",
+        "STOPPED": "Não agendado",
+        "NOT_RUN": "Ainda sem execuções"
+      },
+      "job": {
+        "DAILY_BATCH": "Lotes diários",
+        "AGENT_CYCLE": "Ciclo do agente",
+        "END_OF_DAY": "Fecho do dia"
+      },
+      "run": {
+        "RUNNING": "Em execução",
+        "COMPLETED": "Concluída",
+        "COMPLETED_WITH_EXCEPTIONS": "Concluída com exceções",
+        "FAILED": "Falhada",
+        "INTERRUPTED": "Interrompida"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Processamento falhado",
+        "PENDING_AUTHORIZATION": "Autorização pendente",
+        "PENDING_BANK_RESPONSE": "Resposta bancária pendente",
+        "COMPLETED_WITH_EXCEPTIONS": "Concluída com exceções",
+        "RECONCILIATION_REQUIRED": "Reconciliação necessária",
+        "COMPLETED": "Concluída"
+      },
+      "environment": {
+        "DISABLED": "Nenhum",
+        "TEST": "Testes",
+        "PRODUCTION": "Produção"
+      },
+      "file": {
+        "GENERATED": "Gerado",
+        "ENCRYPTED": "Cifrado",
+        "PUBLISHING": "Em entrega",
+        "PUBLISHED": "Entregue ao banco",
+        "OUTCOME_UNKNOWN": "Entrega não confirmada",
+        "FAILED": "Falhado",
+        "ARCHIVED": "Arquivado"
+      },
+      "issue": {
+        "WAITING": "A aguardar nova tentativa",
+        "OPEN": "Aberto",
+        "CLOSED": "Fechado"
+      },
+      "stage": {
+        "PREPARATION": "Preparação do lote",
+        "OUTBOUND": "Envio ao banco",
+        "INBOUND": "Receção do banco",
+        "RESPONSES": "Respostas do banco",
+        "RECONCILIATION": "Reconciliação",
+        "DAY_SUMMARY": "Resumo do fecho do dia"
+      },
+      "result": {
+        "SUCCEEDED": "Concluído",
+        "RETRY_SCHEDULED": "Será repetido",
+        "REVIEW_REQUIRED": "Precisa de revisão",
+        "FAILED": "Falhado",
+        "NOT_RUN": "Não executado"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "A aguardar aprovação",
+        "APPROVED": "Aprovada",
+        "REJECTED": "Rejeitada"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Proibir",
+        "EXCEPTION_APPROVAL": "Permitir com aprovação executiva"
+      },
+      "section": {
+        "schemaVersion": "Versão do formato",
+        "treasuryEnabled": "Ativação das operações de tesouraria",
+        "businessTimezone": "Fuso horário da atividade",
+        "currencies": "Moedas",
+        "hostToHost": "Ligação Host to Host",
+        "dailyBatch": "Horário do lote diário",
+        "accounts": "Contas",
+        "services": "Serviços",
+        "classificationRules": "Regras de classificação",
+        "dailyLimits": "Limites diários",
+        "authorization": "Regras de autorização",
+        "stp": "Ligação STP",
+        "reconciliation": "Reconciliação"
+      }
+    },
+    "configuration": {
+      "title": "Limites e regras de autorização",
+      "description": "Os limites determinam a cor de risco de um lote e as assinaturas de que necessita. Alterar um limite também exige duas pessoas.",
+      "propose": "Propor uma alteração",
+      "loading": "A carregar a configuração",
+      "back": "Voltar aos limites e regras",
+      "inForce": "Política em vigor",
+      "version": "Versão {{version}}",
+      "notStated": "Não definido",
+      "none": "Ainda não foi aprovada nenhuma configuração, pelo que não é possível submeter lotes. A primeira tem de ser criada através da API, com as suas contas e serviços.",
+      "disabled": "As operações de tesouraria estão desativadas nesta configuração.",
+      "fields": {
+        "version": "Versão",
+        "status": "Estado",
+        "maker": "Proposta por",
+        "checker": "Decidida por",
+        "reason": "Motivo",
+        "changes": "Alterações",
+        "currencies": "Moedas",
+        "policyReference": "Referência da política",
+        "limitExceeded": "Quando um lote excede um máximo",
+        "maximumTransactionAmount": "Máximo por transação",
+        "maximumBatchAmount": "Máximo por lote",
+        "warningBatchAmount": "Aviso por lote",
+        "maximumBatchItems": "Máximo de transações por lote",
+        "ceilingTransactionAmount": "Máximo absoluto por transação",
+        "ceilingBatchAmount": "Máximo absoluto por lote",
+        "ceilingBatchItems": "Máximo absoluto de transações por lote",
+        "warningAmount": "Montante de aviso",
+        "maximumAmount": "Montante máximo",
+        "maximumOperations": "Máximo de transações",
+        "ceilingAmount": "Montante máximo absoluto",
+        "ceilingOperations": "Máximo absoluto de transações"
+      },
+      "tiers": {
+        "warning": "Aviso",
+        "warningHint": "A partir deste montante, o autorizador tem de deixar um comentário.",
+        "maximum": "Máximo",
+        "maximumHint": "Acima dele, o lote segue a regra para limites excedidos.",
+        "ceiling": "Máximo absoluto",
+        "ceilingHint": "Ninguém pode aprovar um lote acima dele."
+      },
+      "rules": {
+        "title": "Regras de autorização",
+        "referenceHint": "Nome que a sua instituição dá a esta política",
+        "effect": {
+          "PROHIBITED": "O máximo é definitivo: um lote acima dele não pode ser submetido e os máximos absolutos não são utilizados.",
+          "EXCEPTION_APPROVAL": "Um lote acima de um máximo precisa de um autorizador e depois de um executivo. Um máximo absoluto continua a não poder ser excedido."
+        }
+      },
+      "services": {
+        "title": "Limites por serviço",
+        "description": "Os montantes estão na moeda da conta a partir da qual cada serviço paga.",
+        "empty": "Esta configuração não tem serviços."
+      },
+      "daily": {
+        "title": "Limites diários",
+        "description": "Tudo o que é submetido para a mesma data operacional ({{timezone}}). As moedas nunca são somadas entre si.",
+        "allGroups": "Todos os grupos em conjunto",
+        "empty": "Não está definido nenhum limite diário, pelo que não é possível submeter lotes.",
+        "number": "Limite diário {{number}}",
+        "add": "Adicionar um limite diário",
+        "remove": "Remover",
+        "removeNumber": "Remover o limite diário {{number}}"
+      },
+      "signatures": {
+        "title": "Assinaturas exigidas por cada cor",
+        "GREEN": "O preparador e um autorizador.",
+        "AMBER": "O preparador e um autorizador, que o analisa com mais pormenor e deixa um comentário.",
+        "RED_PROHIBITED": "Ninguém o pode aprovar: com esta política, um lote acima de um máximo não pode ser submetido.",
+        "RED_EXCEPTION_APPROVAL": "O preparador, um autorizador e um executivo, três pessoas diferentes. Acima de um máximo absoluto, ou quando o pedido deixa de estar atualizado, ninguém o pode aprovar.",
+        "UNAVAILABLE": "Falta um limite. Isso não significa que seja ilimitado: o lote não pode ser submetido."
+      },
+      "pending": {
+        "title": "A versão {{version}} aguarda aprovação.",
+        "notInForce": "Os seus valores não estão em vigor.",
+        "review": "Rever a proposta"
+      },
+      "history": {
+        "title": "Histórico de versões",
+        "inForce": "Em vigor",
+        "changes": "Valores alterados: {{count}}",
+        "first": "Primeira configuração",
+        "otherSections": "Também altera outras definições",
+        "older": "Mostrar versões anteriores ({{count}})",
+        "empty": "Ainda não existem versões."
+      },
+      "changes": {
+        "setting": "Definição",
+        "previous": "Aprovado antes",
+        "proposed": "Proposto",
+        "added": "Novo",
+        "removed": "Removido",
+        "none": "Nenhum limite nem regra de autorização é alterado.",
+        "comparedWith": "Comparada com a versão {{version}}, aprovada anteriormente.",
+        "otherTitle": "Outras definições também mudam",
+        "other": "Esta versão altera também as seguintes definições. Os seus valores não são apresentados aqui; confirme-os com quem a propôs antes de assinar."
+      },
+      "blocked": {
+        "none": "Não existe uma configuração aprovada a partir da qual começar.",
+        "pending": "Já existe uma proposta a aguardar aprovação. Tem de ser decidida antes de se fazer outra.",
+        "incomplete": "O servidor não enviou a configuração completa. Propor uma alteração agora poderia apagar definições, pelo que a edição está bloqueada."
+      },
+      "editor": {
+        "title": "Propor outros limites e regras",
+        "description": "Com base na versão {{version}}. Tudo o que não alterar aqui fica como está.",
+        "review": "Rever a alteração",
+        "checkAgain": "Verificar novamente",
+        "startAgain": "Descartar e carregar a política atual"
+      },
+      "review": {
+        "title": "Rever a proposta",
+        "description": "Substituiria a versão {{version}}.",
+        "notInForce": "A proposta só produz efeito quando outro utilizador a aprovar. Até lá, a política atual mantém-se em vigor.",
+        "back": "Continuar a editar",
+        "submit": "Submeter para aprovação"
+      },
+      "decision": {
+        "approveTitle": "Aprovar a versão {{version}}",
+        "rejectTitle": "Rejeitar a versão {{version}}",
+        "approve": "Aprovar",
+        "reject": "Rejeitar",
+        "approveEffect": "A nova política produz efeito de imediato. Os lotes que ainda não foram enviados ao banco têm então de ser reconstruídos e assinados novamente, mesmo os que já estão autorizados.",
+        "rejectEffect": "A política em vigor não muda.",
+        "own": "Propôs esta versão, pelo que outro utilizador tem de decidir sobre ela.",
+        "noPermission": "Esta versão aguarda um utilizador que possa aprovar configurações."
+      },
+      "notices": {
+        "proposed": "A proposta foi submetida e aguarda aprovação. A política atual mantém-se em vigor.",
+        "APPROVED": "A versão foi aprovada e está agora em vigor.",
+        "REJECTED": "A proposta foi rejeitada. A política em vigor não mudou.",
+        "invalid": "Corrija primeiro os valores assinalados.",
+        "unchanged": "Nada foi alterado, pelo que não há nada a propor.",
+        "checking": "O servidor não respondeu. A verificar se registou o pedido…",
+        "notRecorded": "A proposta não ficou registada. Pode submetê-la novamente.",
+        "notDecided": "A decisão não ficou registada. Pode decidir novamente.",
+        "unverified": "O servidor não respondeu, pelo que não se sabe se o pedido ficou registado. Verifique antes de tentar novamente.",
+        "signInChanged": "A sua sessão mudou. Volte a abrir esta página antes de continuar."
+      },
+      "refused": {
+        "pending": "Outra proposta já aguarda aprovação. A sua não ficou registada.",
+        "selfApproval": "Quem propôs uma versão não pode decidir sobre ela.",
+        "notFound": "Esta versão não existe.",
+        "invalid": "O servidor recusou estes valores. Nada ficou registado.",
+        "forbidden": "Não tem permissão para fazer isto.",
+        "outdated": "Entretanto, outra pessoa alterou a configuração. Nada ficou registado; reveja o seu estado atual.",
+        "other": "O servidor recusou o pedido. Nada ficou registado."
+      },
+      "errors": {
+        "required": "Introduza um valor.",
+        "amount": "Introduza um montante superior a zero, apenas com algarismos e ponto decimal, por exemplo 1500000.50.",
+        "precision": "A moeda não tem tantas casas decimais.",
+        "count": "Introduza um número inteiro superior a zero.",
+        "aboveBatchMaximum": "Não pode exceder o máximo por lote.",
+        "aboveMaximum": "Não pode exceder o montante máximo.",
+        "aboveBatchCeiling": "Não pode exceder o máximo absoluto por lote.",
+        "belowMaximum": "Não pode ser inferior ao máximo.",
+        "ceilingRequired": "Defina um máximo absoluto, porque esta política permite exceções.",
+        "policyReference": "Utilize de 1 a 60 letras, algarismos, pontos, hífenes ou sublinhados, sem espaços.",
+        "duplicateDailyLimit": "Dois limites diários aplicam-se à mesma moeda e ao mesmo grupo. Remova um deles.",
+        "missingDailyLimit": "Cada moeda em que os serviços pagam precisa de um limite diário para todos os grupos em conjunto. Em falta: {{currencies}}."
+      }
+    },
+    "exceptions": {
+      "empty": "Nenhum lote aguarda uma decisão executiva.",
+      "exceeded": "Limites excedidos por este lote",
+      "excess": "Acima do máximo",
+      "scope": "Uma exceção abrange apenas este lote, com exatamente este conteúdo. Não altera nenhum limite.",
+      "checkedByYou": "Assinou este lote como autorizador, pelo que outra pessoa tem de decidir sobre a exceção.",
+      "notStated": "Não definido"
     }
   }
 }

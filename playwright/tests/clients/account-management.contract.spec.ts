@@ -141,6 +141,30 @@ async function installReadContracts(page: Page, permissions = ['ALL_FUNCTIONS'])
         guaranteeRelease: false,
         blockers: []
       };
+    else if (/^\/savings\/account-relationships\/clients\/\d+\/main\/candidates$/.test(p))
+      response = {
+        clientId: client,
+        mainAccountId: null,
+        linkingPermitted: true,
+        balancesPermitted: true,
+        accounts: [
+          {
+            savingsAccountId: 28,
+            accountNo: 'S28',
+            savingsProductId: 4,
+            productName: 'Fixture Main product',
+            currencyCode: 'USD',
+            status: 'ACTIVE',
+            accountBalance: '1000.00',
+            availableBalance: '1000.00',
+            linked: false,
+            linkable: true,
+            requiresAdoption: true,
+            linkBlockers: [],
+            fundingBlockers: []
+          }
+        ]
+      };
     else if (/^\/savings\/account-relationships\/clients\/\d+\/main$/.test(p))
       response = {
         clientId: client,
@@ -411,6 +435,8 @@ test('route changes clear customer data and missing BE-10 is explicit', async ({
   await expect(view).toContainText('100.25 USD');
   await page.goto('/#/clients/8/account-management');
   await expect(view).toContainText('No Main account relationship');
+  // The profile offers the account it found, and links nothing on its own.
+  await expect(view.getByRole('button', { name: 'Link account S28 as Main Account' })).toBeEnabled();
   await expect(view).not.toContainText('100.25 USD');
   await page.route('**/savings/planned-savings/template', (route) => route.fulfill({ status: 404, json: {} }));
   await tab(page, 'Planned main account');

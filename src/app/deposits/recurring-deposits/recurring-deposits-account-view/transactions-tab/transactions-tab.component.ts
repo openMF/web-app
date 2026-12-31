@@ -159,6 +159,14 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   /**
+   * Stops the propagation to view pages.
+   * @param $event Mouse Event
+   */
+  routeEdit($event: MouseEvent) {
+    $event.stopPropagation();
+  }
+
+  /**
    * Checks transaction status.
    */
   checkStatus() {

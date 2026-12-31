@@ -1,0 +1,111 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="requirements-editor" aria-labelledby="requirements-title">
+  <div class="heading">
+    <div>
+      <h3 id="requirements-title">{{ 'serviceManagement.requirements.title' | translate }}</h3>
+      <p>{{ 'serviceManagement.requirements.description' | translate }}</p>
+    </div>
+    @if (canAdd()) {
+      <button mat-stroked-button type="button" (click)="add()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        {{ 'serviceManagement.requirements.add' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (documentTypes() === null) {
+    <p class="hint" role="status">{{ 'serviceManagement.requirements.documentTypesUnavailable' | translate }}</p>
+  }
+
+  <div cdkDropList (cdkDropListDropped)="drop($event)" class="rows">
+    @for (row of requirements().controls; track row; let index = $index; let first = $first; let last = $last) {
+      <div
+        cdkDrag
+        cdkDragLockAxis="y"
+        class="requirement"
+        role="group"
+        [formGroup]="row"
+        [attr.aria-label]="'serviceManagement.requirements.item' | translate: { number: index + 1 }"
+      >
+        <div class="row-heading">
+          <mat-icon cdkDragHandle class="handle" aria-hidden="true">drag_indicator</mat-icon>
+          <strong>{{ 'serviceManagement.requirements.item' | translate: { number: index + 1 } }}</strong>
+          <span class="row-actions">
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="first"
+              (click)="move(index, index - 1)"
+              [attr.aria-label]="'serviceManagement.requirements.moveUp' | translate: { number: index + 1 }"
+            >
+              <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="last"
+              (click)="move(index, index + 1)"
+              [attr.aria-label]="'serviceManagement.requirements.moveDown' | translate: { number: index + 1 }"
+            >
+              <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+            </button>
+            @if (canRemove(row)) {
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                (click)="remove(index)"
+                [attr.aria-label]="'serviceManagement.requirements.remove' | translate: { number: index + 1 }"
+              >
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            }
+          </span>
+        </div>
+
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>{{ 'serviceManagement.fields.name' | translate }}</mat-label>
+            <input matInput required maxlength="255" formControlName="name" />
+            <mat-error>{{ 'serviceManagement.errors.required' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'serviceManagement.fields.type' | translate }}</mat-label>
+            <mat-select required formControlName="requirementType">
+              @for (type of typeOptions(row); track type) {
+                <mat-option [value]="type">
+                  {{ isKnownType(type) ? ('serviceManagement.types.' + type | translate) : type }}
+                </mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ 'serviceManagement.errors.required' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'serviceManagement.fields.documentTypes' | translate }}</mat-label>
+            <mat-select multiple formControlName="documentTypeIds">
+              @for (type of documentOptions(row); track type.id) {
+                <mat-option [value]="type.id">{{ type.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="wide">
+            <mat-label>{{ 'serviceManagement.fields.requirementDescription' | translate }}</mat-label>
+            <textarea matInput rows="2" formControlName="description"></textarea>
+          </mat-form-field>
+          <mat-checkbox formControlName="mandatory">
+            {{ 'serviceManagement.fields.mandatory' | translate }}
+          </mat-checkbox>
+        </div>
+      </div>
+    } @empty {
+      <p class="hint">{{ 'serviceManagement.requirements.empty' | translate }}</p>
+    }
+  </div>
+</section>

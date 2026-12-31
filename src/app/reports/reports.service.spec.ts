@@ -148,6 +148,36 @@ describe('ReportsService report output formats', () => {
       'en',
       {},
       'en'
+    ],
+    [
+      'cs-CS',
+      {},
+      'cs_CZ'
+    ],
+    [
+      'ko-KO',
+      {},
+      'ko_KR'
+    ],
+    [
+      'sw-SW',
+      {},
+      'sw_KE'
+    ],
+    [
+      'ne-NE',
+      {},
+      'ne_NP'
+    ],
+    [
+      'cs_CS',
+      {},
+      'cs_CZ'
+    ],
+    [
+      'en',
+      { locale: 'ko-KO' },
+      'ko_KR'
     ]
   ])('sends the effective BIRT locale in Fineract format (%s, %j)', (locale, formData, expected) => {
     service.getBirtRunReportData('Client Details', formData, 'default', locale, 'dd MMMM yyyy').subscribe();

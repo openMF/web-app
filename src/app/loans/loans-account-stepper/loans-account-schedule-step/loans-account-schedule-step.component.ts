@@ -6,14 +6,17 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { LoansService } from 'app/loans/loans.service';
 import { RepaymentSchedule } from 'app/loans/models/loan-account.model';
 import { SettingsService } from 'app/settings/settings.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RepaymentScheduleTabComponent } from '../../loans-view/repayment-schedule-tab/repayment-schedule-tab.component';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
+import { monthEndDueDateLabel, monthEndDueDateStrategyId } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -40,7 +43,10 @@ export class LoansAccountScheduleStepComponent {
   /** Loans Account Template */
   @Input() loansAccountTemplate: Record<string, unknown>;
   /** Loans Account Product Template */
-  @Input() loansAccountProductTemplate: { calendarOptions?: unknown };
+  @Input() loansAccountProductTemplate: {
+    calendarOptions?: unknown;
+    product?: { monthEndDueDateStrategy?: unknown };
+  };
   /** Loans Account Data */
   @Input() loansAccount: Record<string, unknown>;
 
@@ -48,11 +54,27 @@ export class LoansAccountScheduleStepComponent {
 
   loanId: string | null = null;
 
+  private readonly destroyRef = inject(DestroyRef);
+  private scheduleRequest?: Subscription;
+
   constructor() {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
+  /**
+   * The rule of this loan for a due date in a month without its day, when it is not the product's. The
+   * calculation always follows the product, so its dates can differ from the saved schedule.
+   */
+  get overriddenMonthEndDueDateLabel(): string | null {
+    const productStrategy = this.loansAccountProductTemplate?.product?.monthEndDueDateStrategy;
+    return this.loansAccount?.['monthEndDueDateStrategy'] === monthEndDueDateStrategyId(productStrategy)
+      ? null
+      : monthEndDueDateLabel(this.loansAccount);
+  }
+
   showRepaymentInfo(): void {
+    // An answer that is still on its way belongs to older terms and must not replace the new schedule.
+    this.scheduleRequest?.unsubscribe();
     this.repaymentScheduleDetails = null;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -65,10 +87,15 @@ export class LoansAccountScheduleStepComponent {
     );
     delete payload['enableInstallmentLevelDelinquency'];
     delete payload['externalId'];
+    // The calculation refuses this field; the template tells the user when that matters.
+    delete payload['monthEndDueDateStrategy'];
 
-    this.loansService.calculateLoanSchedule(payload).subscribe((response: RepaymentSchedule) => {
-      this.repaymentScheduleDetails = response;
-      this.cdr.markForCheck();
-    });
+    this.scheduleRequest = this.loansService
+      .calculateLoanSchedule(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response: RepaymentSchedule) => {
+        this.repaymentScheduleDetails = response;
+        this.cdr.markForCheck();
+      });
   }
 }

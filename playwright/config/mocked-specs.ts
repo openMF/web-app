@@ -21,8 +21,10 @@
  * still runs, just in the slower backend job.
  */
 export const MOCKED_SPECS: string[] = [
+  'account-transfers/make-account-transfer.spec.ts',
   'audit-workspace.spec.ts',
   'backend-info-status-bar.spec.ts',
+  'base-teller-transaction-history-receipts.spec.ts',
   'cash-allocation-readiness.spec.ts',
   'cash-multi-deposit.spec.ts',
   'cash-register-closing.spec.ts',
@@ -36,9 +38,11 @@ export const MOCKED_SPECS: string[] = [
   'clients/legal-figures.spec.ts',
   'commercial-pipeline.spec.ts',
   'credit-origination-dashboard.spec.ts',
+  'end-of-day-closing.spec.ts',
   'kyc/export-kyc.spec.ts',
   'loan-approval-workspace.spec.ts',
   'loans/loan-documents.spec.ts',
+  'loans/loan-summary-iva.spec.ts',
   'loans/loan-transactions.spec.ts',
   'login-connection-card.spec.ts',
   'mass-rejection.spec.ts',
@@ -49,9 +53,14 @@ export const MOCKED_SPECS: string[] = [
   'organization/office-change-history.contract.spec.ts',
   'organization/office-hours.contract.spec.ts',
   'organization/office-services.contract.spec.ts',
+  'organization/service-management.contract.spec.ts',
+  'organization/treasury.contract.spec.ts',
+  'organization/treasury-exceptions.contract.spec.ts',
+  'organization/treasury-limits.contract.spec.ts',
   'savings-deposit-confirmation.spec.ts',
   'savings-deposit-details.spec.ts',
   'savings-deposit-selection.spec.ts',
   'savings/acquisition-status.spec.ts',
-  'savings/unified-savings-integration.contract.spec.ts'
+  'savings/unified-savings-integration.contract.spec.ts',
+  'shares/shares-account-actions.spec.ts'
 ].map((spec) => `**/playwright/tests/${spec}`);

@@ -9,6 +9,7 @@
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 
 import {
+  addDeletedChartSlabs,
   depositProductChartSlabsValidator,
   getDepositProductChartSlabsErrorKey,
   normalizeDepositProductInterestRateCharts
@@ -637,5 +638,105 @@ describe('WEB-1365 grouped slab regression', () => {
       `errors.validation.msg.${productType}.chart.slabs.range.overlapping`
     );
     expect(getDepositProductChartSlabsErrorKey(null, productType)).toBeNull();
+  });
+});
+
+describe('addDeletedChartSlabs', () => {
+  const savedChart = { id: 7, chartSlabs: [
+      { id: 1 },
+      { id: 2 },
+      { id: 3 }
+    ] };
+
+  it('sends the removed slabs with delete true', () => {
+    const charts = addDeletedChartSlabs(
+      [{ id: 7, chartSlabs: [
+            { id: 1 },
+            { description: 'New slab' }
+          ] }],
+      savedChart
+    );
+
+    expect(charts[0].chartSlabs).toEqual([
+      { id: 2, delete: true },
+      { id: 3, delete: true },
+      { id: 1 },
+      { description: 'New slab' }
+    ]);
+  });
+
+  it('finds the saved chart when the active chart is a list', () => {
+    const otherChart = { id: 8, chartSlabs: [{ id: 9 }] };
+    const charts = addDeletedChartSlabs(
+      [{ id: 7, chartSlabs: [
+            { id: 1 },
+            { id: 2 }
+          ] }],
+      [
+        otherChart,
+        savedChart
+      ]
+    );
+
+    expect(charts).toEqual([{ id: 7, chartSlabs: [
+          { id: 3, delete: true },
+          { id: 1 },
+          { id: 2 }
+        ] }]);
+  });
+
+  it('works when the saved chart has a single slab and not a list', () => {
+    const chart = { id: 7, chartSlabs: { id: 1 } };
+
+    expect(addDeletedChartSlabs([{ id: 7, chartSlabs: [{ id: 1 }] }], chart)[0].chartSlabs).toEqual([{ id: 1 }]);
+    expect(addDeletedChartSlabs([{ id: 7, chartSlabs: [{ id: 2 }] }], chart)[0].chartSlabs).toEqual([
+      { id: 1, delete: true },
+      { id: 2 }
+    ]);
+  });
+
+  it('sends the removed incentives of a slab with delete true', () => {
+    const chart = { id: 7, chartSlabs: [{ id: 1, incentives: [
+            { id: 11 },
+            { id: 12 }
+          ] }] };
+    const charts = addDeletedChartSlabs(
+      [{ id: 7, chartSlabs: [{ id: 1, incentives: [
+                { id: 12 },
+                { amount: 2 }
+              ] }] }],
+      chart
+    );
+
+    expect(charts[0].chartSlabs).toEqual([
+      { id: 1, incentives: [
+          { id: 11, delete: true },
+          { id: 12 },
+          { amount: 2 }
+        ] }
+    ]);
+  });
+
+  it('adds nothing when no incentive was removed', () => {
+    const charts = [{ id: 7, chartSlabs: [{ id: 1, incentives: [{ id: 11 }] }] }];
+
+    expect(addDeletedChartSlabs(charts, charts[0])).toEqual(charts);
+  });
+
+  it('adds nothing when no slab was removed', () => {
+    const charts = [{ id: 7, chartSlabs: [
+          { id: 1 },
+          { id: 2 },
+          { id: 3 }
+        ] }];
+
+    expect(addDeletedChartSlabs(charts, savedChart)).toEqual(charts);
+  });
+
+  it('does not change a new chart or a product without a saved chart', () => {
+    const charts = [{ chartSlabs: [{ description: 'New slab' }] }];
+
+    expect(addDeletedChartSlabs(charts, savedChart)).toEqual(charts);
+    expect(addDeletedChartSlabs(charts, undefined)).toEqual(charts);
   });
 });

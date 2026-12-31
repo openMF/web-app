@@ -95,10 +95,14 @@
             </div>
           </div>
         }
+      </div>
 
+      <h3 class="mat-h3">{{ 'labels.heading.Delinquency Ranges' | translate }}</h3>
+      <mifosx-aging-timeline [ranges]="ranges" [scale]="scale" [axis]="true"></mifosx-aging-timeline>
+
+      <div class="layout-row-wrap bucket-ranges-header">
         <div class="flex-60 mat-body-strong">
           {{ 'labels.inputs.Classification' | translate }}
-          {{ 'labels.inputs.Name' | translate }}
         </div>
 
         <div class="mat-body-strong flex-20">
@@ -110,7 +114,7 @@
         </div>
       </div>
 
-      @for (range of delinquencyBucketData.ranges; track range) {
+      @for (range of ranges; track range.id) {
         <div class="layout-row-wrap bucket-range">
           <div class="flex-60">
             {{ range.classification }}

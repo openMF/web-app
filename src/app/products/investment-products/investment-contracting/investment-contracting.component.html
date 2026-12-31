@@ -33,16 +33,7 @@
     }
 
     @if (!requestedApplication()) {
-      <form class="resume" (submit)="$event.preventDefault(); resume()">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'Investment.contracting.fields.applicationId' | translate }}</mat-label>
-          <input matInput [formControl]="resumeId" maxlength="36" autocomplete="off" />
-          <mat-error>{{ 'Investment.contracting.invalidId' | translate }}</mat-error>
-        </mat-form-field>
-        <button mat-stroked-button type="submit" [disabled]="busy">
-          {{ 'Investment.contracting.resume' | translate }}
-        </button>
-      </form>
+      <mifosx-investment-unfinished [clientId]="client.id" />
     }
 
     @if (workflow.application(); as draft) {
@@ -51,7 +42,7 @@
           >{{ 'Investment.contracting.fields.applicationId' | translate }}
           <strong>{{ draft.applicationId }}</strong></span
         >
-        <span>{{ 'Investment.contracting.status.DRAFT' | translate }}</span>
+        <span>{{ 'Investment.contracting.status.' + draft.applicationStatus | translate }}</span>
         <span
           >{{ 'Investment.contracting.fields.applicationRevision' | translate }}
           <strong>{{ draft.revision }}</strong></span
@@ -65,10 +56,15 @@
     <mifosx-investment-feedback
       [loading]="workflow.loading() || workflow.saving() || workflow.refreshing()"
       [message]="
-        workflow.message() || (requestedApplication() && workflow.application() && step() === 2 ? bannerMessage() : '')
+        workflow.message() ||
+        (!requestedApplication() || (workflow.application() && step() === 2) ? bannerMessage() : '')
       "
       [error]="workflow.error()"
     />
+
+    @if (workflow.refusal().length) {
+      <mifosx-investment-contracting-blockers [blockers]="workflow.refusal()" (goTo)="goTo($event)" />
+    }
 
     @if (workflow.issue(); as issue) {
       <button
@@ -82,6 +78,19 @@
             | translate
         }}
       </button>
+    }
+    @if (detailsError(); as error) {
+      <div class="details-error">
+        <mifosx-investment-feedback [error]="error" />
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="workflow.saving() || workflow.refreshing()"
+          (click)="workflow.checkLatest()"
+        >
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
     }
     @if (workflow.latestApplication(); as latest) {
       <div class="notice" role="status">
@@ -97,10 +106,10 @@
       </div>
     }
 
-    @if (!requestedApplication() || workflow.application()) {
+    @if (landed() && (!requestedApplication() || workflow.application())) {
       <mat-stepper
+        [linear]="true"
         [orientation]="orientation()"
-        [selectedIndex]="step()"
         (selectionChange)="step.set($event.selectedIndex)"
         [attr.aria-label]="'Investment.contracting.title' | translate"
       >
@@ -114,10 +123,22 @@
             >
             <mat-card-content>
               @if (!canEdit()) {
-                <p class="notice" role="status">{{ 'Investment.contracting.readOnly' | translate }}</p>
+                <p class="notice" role="status">
+                  {{
+                    (workflow.editable() ? 'Investment.contracting.readOnly' : 'Investment.contracting.termsFrozen')
+                      | translate
+                  }}
+                </p>
+              }
+              @if (termsOutdated()) {
+                <p class="notice" role="status">{{ 'Investment.contracting.termsOutdated' | translate }}</p>
               }
               @if (workflow.application(); as draft) {
-                <mifosx-investment-contract-facts [application]="draft" [productName]="productName()" />
+                <mifosx-investment-contract-facts
+                  [application]="draft"
+                  [productName]="productName()"
+                  [investment]="workflow.investment()"
+                />
               }
               @if (canEdit()) {
                 <mifosx-investment-feedback [loading]="catalogLoading() || policyRetrying()" />
@@ -139,17 +160,15 @@
                     </button>
                   </div>
                 }
+                @if (!catalogLoading() && !catalogError() && !selectable().length) {
+                  <mifosx-investment-product-availability [entries]="catalog()" (leave)="keepEntries()" />
+                }
                 <div class="fields" [formGroup]="form">
                   <mat-form-field appearance="outline">
                     <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
                     <mat-select formControlName="productId">
-                      @for (entry of catalog(); track entry.native.id) {
-                        @if (
-                          entry.configuration?.validation?.policyValidated ||
-                          entry.native.id === workflow.application()?.request?.productId
-                        ) {
-                          <mat-option [value]="entry.native.id">{{ entry.native.name }}</mat-option>
-                        }
+                      @for (entry of selectable(); track entry.native.id) {
+                        <mat-option [value]="entry.native.id">{{ entry.native.name }}</mat-option>
                       }
                     </mat-select>
                     <mat-error>{{ 'Investment.contracting.invalidField' | translate }}</mat-error>
@@ -286,15 +305,13 @@
           </mat-card>
         </mat-step>
 
-        <mat-step
-          [label]="'Investment.contracting.funding' | translate"
-          [completed]="!!workflow.application() || saveEnabled()"
-        >
+        <mat-step [label]="'Investment.contracting.funding' | translate" [completed]="!!workflow.application()">
           <mat-card appearance="outlined">
             <mat-card-content>
               <mifosx-investment-funding-context
                 [state]="safeFunding()"
                 [showQuoteGuidance]="false"
+                [showAccountNumber]="true"
                 [assessment]="fundingAssessment()"
                 [amount]="amountError() ? null : value().investmentAmount"
                 [currencyCode]="rules()?.currencyCode"
@@ -316,7 +333,17 @@
                   {{ 'Investment.contracting.blockers.' + fundingBlocker() | translate }}
                 </p>
               }
-              @if (workflow.readiness()?.blockers?.includes('INSUFFICIENT_AVAILABLE_FUNDS')) {
+              @if (needsMainAccount()) {
+                <mifosx-main-account-candidates
+                  [clientId]="client.id"
+                  (linked)="mainAccountLinked()"
+                  (leave)="keepEntries()"
+                />
+                <button mat-stroked-button type="button" (click)="loadFunding()">
+                  {{ 'Investment.contracting.refreshFunding' | translate }}
+                </button>
+              }
+              @if (workflow.readiness()?.approvalBlockers?.includes('INSUFFICIENT_AVAILABLE_FUNDS')) {
                 <p class="notice" role="status">
                   {{ 'Investment.contracting.blockers.INSUFFICIENT_AVAILABLE_FUNDS' | translate }}
                 </p>
@@ -327,7 +354,7 @@
                     <mat-label>{{ 'Investment.contracting.fields.fundingAccountId' | translate }}</mat-label>
                     <mat-select formControlName="fundingAccountId">
                       <mat-option [value]="source.account.id">
-                        {{ 'Investment.simulator.funding.mainAccount' | translate }} · {{ source.account.id }}
+                        {{ 'Investment.simulator.funding.mainAccount' | translate }} · {{ source.account.accountNo }}
                       </mat-option>
                     </mat-select>
                     <mat-error>{{ 'Investment.contracting.selectMain' | translate }}</mat-error>
@@ -342,13 +369,7 @@
                   {{ 'Investment.contracting.summary' | translate }}
                 </button>
                 @if (canEdit()) {
-                  <button
-                    mat-flat-button
-                    color="primary"
-                    type="button"
-                    [disabled]="!saveEnabled() || (!!workflow.application() && !form.dirty)"
-                    (click)="save()"
-                  >
+                  <button mat-flat-button color="primary" type="button" [disabled]="!canSave()" (click)="save()">
                     {{ 'Investment.contracting.save' | translate }}
                   </button>
                 }
@@ -358,40 +379,54 @@
                   </button>
                 }
               </div>
+              @if (!workflow.application()) {
+                <p class="step-hint">{{ 'Investment.contracting.saveFirst' | translate }}</p>
+              }
             </mat-card-content>
           </mat-card>
         </mat-step>
 
-        <mat-step [label]="'Investment.contracting.beneficiaries' | translate" [completed]="workflow.complete()">
+        <mat-step [label]="'Investment.contracting.beneficiaries' | translate" [completed]="beneficiariesDone()">
           <mifosx-investment-beneficiaries [locked]="writesBlocked() || form.dirty" />
           <div class="actions">
             <button mat-button type="button" matStepperPrevious>
               {{ 'Investment.contracting.funding' | translate }}
             </button>
-            <button mat-stroked-button type="button" matStepperNext>
+            <button mat-stroked-button type="button" matStepperNext [disabled]="!beneficiariesDone()">
               {{ 'Investment.contracting.contract' | translate }}
             </button>
           </div>
+          @if (workflow.readiness() && !beneficiariesDone()) {
+            <p class="step-hint">{{ 'Investment.contracting.beneficiariesFirst' | translate }}</p>
+          }
         </mat-step>
 
-        <mat-step
-          [label]="'Investment.contracting.contract' | translate"
-          [completed]="workflow.contract()?.contractStatus === 'PREPARATION_DRAFT' && !dirty"
-        >
-          <mifosx-investment-contract-review [productName]="productName()" [locked]="writesBlocked() || dirty" />
+        <mat-step [label]="'Investment.contracting.contract' | translate" [completed]="contractDone() && !dirty">
+          <mifosx-investment-contract-review
+            [productName]="productName()"
+            [locked]="writesBlocked() || dirty"
+            (goTo)="goTo($event)"
+          />
           <ng-container [ngTemplateOutlet]="quotePanel" />
           <div class="actions">
             <button mat-button type="button" matStepperPrevious>
               {{ 'Investment.contracting.beneficiaries' | translate }}
             </button>
-            <button mat-stroked-button type="button" matStepperNext>
+            <button mat-stroked-button type="button" matStepperNext [disabled]="!contractDone() || dirty">
               {{ 'Investment.contracting.readiness' | translate }}
             </button>
           </div>
+          @if (workflow.readiness() && !contractDone()) {
+            <p class="step-hint">{{ 'Investment.contracting.contractFirst' | translate }}</p>
+          }
         </mat-step>
 
-        <mat-step [label]="'Investment.contracting.readiness' | translate">
-          <mifosx-investment-readiness [locked]="writesBlocked() || dirty" />
+        <!-- Without its own state Material counts a visited step as completed and offers it while it is locked. -->
+        <mat-step
+          [label]="'Investment.contracting.readiness' | translate"
+          [completed]="workflow.application()?.applicationStatus === 'ACTIVE'"
+        >
+          <mifosx-investment-readiness [locked]="writesBlocked() || dirty" (goTo)="goTo($event)" />
           <div class="actions">
             <button mat-button type="button" matStepperPrevious>
               {{ 'Investment.contracting.contract' | translate }}

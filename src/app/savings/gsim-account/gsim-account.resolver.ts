@@ -13,24 +13,25 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 /** rxjs Imports */
 import { Observable } from 'rxjs';
 
-/** Custom Services */
-import { SavingsService } from '../savings.service';
+/** Custom Imports */
+import { GsimAccount } from './gsim-account.model';
+import { GsimAccountService } from './gsim-account.service';
 
 /**
  * GSIM Account data resolver.
  */
 @Injectable()
 export class GSIMViewResolver {
-  private savingsService = inject(SavingsService);
+  private gsimAccountService = inject(GsimAccountService);
 
   /**
-   * Returns the Savings Account data.
+   * Returns the GSIM account with its member accounts.
    * @param {ActivatedRouteSnapshot} route Route Snapshot
-   * @returns {Observable<any>}
+   * @returns {Observable<GsimAccount>}
    */
-  resolve(route: ActivatedRouteSnapshot): Observable<any> {
+  resolve(route: ActivatedRouteSnapshot): Observable<GsimAccount> {
     const groupId = route.paramMap.get('groupId');
-    const savingAccountId = route.paramMap.get('savingAccountId');
-    return this.savingsService.getGSIMAccountData(savingAccountId, groupId);
+    const accountNumber = route.paramMap.get('savingAccountId');
+    return this.gsimAccountService.getAccount(accountNumber, groupId);
   }
 }

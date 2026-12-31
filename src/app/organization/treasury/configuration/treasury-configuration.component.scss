@@ -1,0 +1,112 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../shared/treasury';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+header,
+.heading {
+  @include treasury.heading;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.progress {
+  height: 4px;
+}
+
+mat-card {
+  @include treasury.panel;
+
+  padding: 0;
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  @include treasury.message;
+}
+
+.secondary {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+dl {
+  @include treasury.facts;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.table {
+  @include treasury.table(960px);
+
+  .absent {
+    color: var(--ds-text-2);
+    font-style: italic;
+  }
+
+  .reason {
+    overflow-wrap: anywhere;
+  }
+}
+
+.limits {
+  @include treasury.table(1040px);
+
+  th.number {
+    white-space: normal;
+  }
+}
+
+.signatures {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+
+    > mifosx-treasury-status {
+      min-width: 144px;
+    }
+
+    > span {
+      flex: 1 1 240px;
+    }
+  }
+}
+
+.older {
+  align-self: start;
+}
+
+.empty {
+  @include treasury.empty;
+}

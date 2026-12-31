@@ -6,18 +6,442 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.roles {
+  --roles-accent: var(--brand-primary-500, #1074b9);
+  --roles-enabled: #2e7d32;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .roles {
+  --roles-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --roles-enabled: #81c784;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .roles-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.roles-icon-start {
+  margin-inline-end: 8px;
+}
+
+.roles-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.roles-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--roles-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.roles-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--roles-accent);
+  background-color: color-mix(in srgb, var(--roles-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.roles-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.roles-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.roles-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Filter chips =====
+.roles-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--roles-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--roles-accent);
   }
 }
 
-.true {
-  color: #32cd32;
+.roles-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
-.false {
-  color: #f44366;
+// ===== Layout =====
+.roles-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.roles-card,
+.roles-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.roles-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.roles-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.roles-search {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.roles-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.roles-chips {
+  margin-inline-start: auto;
+}
+
+// ===== Table =====
+.roles-table-wrapper {
+  overflow-x: auto;
+}
+
+.roles-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+// The details panel shows the description, so the column makes room for it. It is hidden here because
+// changing the columns of the table would replace its rows, and the selected one would lose the focus.
+@media (width > 1100px) {
+  .roles-table-compact .mat-column-description {
+    display: none;
+  }
+}
+
+.roles-name-cell {
+  min-width: 160px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+// Long descriptions are cut after two lines. The details panel shows them in full.
+.roles-description {
+  display: -webkit-box;
+  max-width: 640px;
+  overflow: hidden;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.roles-actions-cell {
+  --mat-icon-button-icon-size: 16px;
+
+  text-align: end;
+  white-space: nowrap;
+
+  button {
+    vertical-align: middle;
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.roles-row {
+  --roles-row-background: transparent;
+
+  background-color: var(--roles-row-background);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    --roles-row-background: color-mix(in srgb, var(--roles-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--roles-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--roles-accent);
+    outline-offset: -2px;
+  }
+}
+
+.roles-row.roles-row-selected {
+  --roles-row-background: color-mix(in srgb, var(--roles-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--roles-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .roles .roles-table .roles-row {
+  background-color: var(--roles-row-background) !important;
+}
+
+// ===== Empty message =====
+.roles-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.roles-badge {
+  --roles-badge-tone: var(--ds-text-2);
+  --roles-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--roles-badge-tone);
+  background-color: var(--roles-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.roles-badge-enabled {
+  --roles-badge-tone: var(--roles-enabled);
+  --roles-badge-bg: color-mix(in srgb, var(--roles-enabled) 12%, transparent);
+}
+
+// ===== Details panel =====
+.roles-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.roles-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.roles-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.roles-detail-description {
+  margin: 16px 0 0;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+}
+
+// ===== Permissions of the selected role =====
+.roles-permissions {
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ds-border);
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.roles-permissions-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.roles-permissions-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roles-note {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--roles-accent) 8%, transparent);
+  font-size: 13px;
+
+  fa-icon {
+    color: var(--roles-accent);
+  }
+}
+
+.roles-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 240px;
+  padding-block: 8px;
+  padding-inline: 0 8px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.roles-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.roles-group-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.roles-group-count {
+  flex: none;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.roles-group-bar {
+  height: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--ds-surface-alt);
+
+  span {
+    display: block;
+    height: 100%;
+    min-width: 4px;
+    border-radius: 2px;
+    background-color: var(--roles-accent);
+  }
+}
+
+.roles-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .roles-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .roles-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .roles {
+    padding: 16px 0;
+  }
+
+  .roles-summary {
+    flex-wrap: wrap;
+  }
+
+  .roles-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .roles-chips {
+    margin-inline-start: 0;
+  }
 }

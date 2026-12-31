@@ -85,6 +85,18 @@ export class AccountTransfersService {
     return this.http.post(`/accounttransfers`, data);
   }
 
+  /**
+   * Refunds money paid in advance on an active loan into a savings account. Fineract rejects an
+   * ordinary account transfer from such a loan, which is not overpaid.
+   * @param data Account transfer from the loan to the savings account
+   * @param idempotencyKey Reuse it only to retry this exact request
+   */
+  refundLoanByTransfer(data: Record<string, unknown>, idempotencyKey: string): Observable<any> {
+    return this.http.post(`/accounttransfers/refundByTransfer`, data, {
+      headers: { 'Idempotency-Key': idempotencyKey }
+    });
+  }
+
   undoAccountTransfer(transferId: any): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     const httpParams = new HttpParams().set('command', 'undo');

@@ -15,6 +15,16 @@
       </mat-form-field>
     }
 
+    @if (partialLoadError) {
+      <div class="state" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ 'labels.text.Failed to load' | translate }}</p>
+        <button mat-stroked-button color="primary" (click)="loadTasks()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    }
+
     @if (loading) {
       <div class="state" role="status">
         <mat-spinner diameter="40"></mat-spinner>

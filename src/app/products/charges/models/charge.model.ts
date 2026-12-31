@@ -27,7 +27,11 @@ export interface Charge {
   chargePaymentMode: OptionData;
   feeInterval?: number;
   feeFrequency?: OptionData;
-  feeOnMonthDay?: number[];
+  feeOnMonthDay?: string | number[];
+  minCap?: number;
+  maxCap?: number;
+  taxGroup?: { id: number; name: string };
+  incomeOrLiabilityAccount?: { id: number; name: string; glCode?: string };
   paymentTypeOptions?: PaymentTypeOption;
 }
 

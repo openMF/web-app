@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -33,6 +33,20 @@ import {
   DOWN_PAYMENT_CHARGE_TIME_TYPE_ID,
   isDownPaymentPercentageCharge
 } from 'app/products/charges/models/charge.model';
+import {
+  addChargeAmortization,
+  CHARGE_AMORTIZATION_GROUP,
+  chargeAmortizationPayload,
+  ChargeAmortizationFormGroup
+} from 'app/products/charges/models/charge-amortization';
+import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields/charge-amortization-fields.component';
+import {
+  addWithdrawalFeeRules,
+  WITHDRAWAL_FEE_RULES_GROUP,
+  WithdrawalFeeRulesFormGroup,
+  withdrawalFeeRulesPayload
+} from 'app/products/charges/models/withdrawal-fee-rules';
+import { WithdrawalFeeRulesFieldsComponent } from '../withdrawal-fee-rules-fields/withdrawal-fee-rules-fields.component';
 
 /**
  * Create charge component.
@@ -46,7 +60,9 @@ import {
     MatDivider,
     MatCheckbox,
     ValidateOnFocusDirective,
-    GlAccountSelectorComponent
+    GlAccountSelectorComponent,
+    ChargeAmortizationFieldsComponent,
+    WithdrawalFeeRulesFieldsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -57,6 +73,7 @@ export class CreateChargeComponent implements OnInit {
   private router = inject(Router);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
+  private destroyRef = inject(DestroyRef);
 
   /** Charge form. */
   chargeForm: UntypedFormGroup;
@@ -109,6 +126,8 @@ export class CreateChargeComponent implements OnInit {
     this.createChargeForm();
     this.setChargeForm();
     this.setConditionalControls();
+    addChargeAmortization(this.chargeForm, this.chargesTemplateData, this.destroyRef);
+    addWithdrawalFeeRules(this.chargeForm, this.destroyRef);
   }
 
   /**
@@ -239,6 +258,18 @@ export class CreateChargeComponent implements OnInit {
     );
   }
 
+  /** Free withdrawals and payment type rules, while the charge is a savings withdrawal fee. */
+  get withdrawalFeeRulesForm(): WithdrawalFeeRulesFormGroup | null {
+    const group = this.chargeForm.get(WITHDRAWAL_FEE_RULES_GROUP) as WithdrawalFeeRulesFormGroup | null;
+    return group?.enabled ? group : null;
+  }
+
+  /** Amortization settings, while the charge can be amortized and the server supports it. */
+  get amortizationForm(): ChargeAmortizationFormGroup | null {
+    const group = this.chargeForm.get(CHARGE_AMORTIZATION_GROUP) as ChargeAmortizationFormGroup | null;
+    return group?.enabled ? group : null;
+  }
+
   showMinMaxCap(): boolean {
     const chargeAppliesTo = this.chargeForm.controls.chargeAppliesTo.value;
     const chargeCalculationType = this.chargeForm.controls.chargeCalculationType.value;
@@ -366,7 +397,9 @@ export class CreateChargeComponent implements OnInit {
    * if successful redirects to charges.
    */
   submit() {
-    const chargeFormData = this.chargeForm.value;
+    const chargeFormData = { ...this.chargeForm.value };
+    delete chargeFormData[CHARGE_AMORTIZATION_GROUP];
+    delete chargeFormData[WITHDRAWAL_FEE_RULES_GROUP];
     const locale = this.settingsService.language.code;
     const prevFeeOnMonthDay: Date = this.chargeForm.value.feeOnMonthDay;
     const monthDayFormat = 'dd MMM';
@@ -375,6 +408,8 @@ export class CreateChargeComponent implements OnInit {
     }
     const data = {
       ...chargeFormData,
+      ...chargeAmortizationPayload(this.chargeForm),
+      ...withdrawalFeeRulesPayload(this.chargeForm),
       monthDayFormat,
       locale
     };

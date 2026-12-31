@@ -5,6 +5,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
+<mifosx-branch-banner #branchBanner [officeId]="multiDeposit?.session()?.cashier?.officeId ?? cashierOfficeId" />
 
 <div class="container base-teller-deposit">
   <mat-card class="workflow-card">
@@ -1045,7 +1046,7 @@
                         [disabled]="isLoadingDetails"
                         data-testid="retry-deposit-currency"
                       >
-                        {{ 'depositSelection.retry' | translate }}
+                        {{ 'labels.buttons.Retry' | translate }}
                       </button>
                     </div>
                   }
@@ -1138,7 +1139,7 @@
                         mat-flat-button
                         color="primary"
                         (click)="confirmReview()"
-                        [disabled]="!canConfirmReview"
+                        [disabled]="branchBanner.blocked() || !canConfirmReview"
                         data-testid="confirm-deposit"
                       >
                         {{ 'multiDeposit.postDeposit' | translate }}
@@ -1609,7 +1610,9 @@
                         type="button"
                         color="primary"
                         (click)="submit()"
-                        [disabled]="!amlPostingAvailable || !canContinueDetails || workflowLocked"
+                        [disabled]="
+                          branchBanner.blocked() || !amlPostingAvailable || !canContinueDetails || workflowLocked
+                        "
                         *mifosxHasPermission="'DEPOSIT_SAVINGSACCOUNT'"
                       >
                         @if (isSubmitting) {

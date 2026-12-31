@@ -10,6 +10,11 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { HttpContext } from '@angular/common/http';
+
+/** rxjs Imports */
+import { of } from 'rxjs';
+import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { LoansService } from 'app/loans/loans.service';
@@ -40,6 +45,7 @@ import {
 } from '@angular/material/table';
 import { LoanTransactionType } from 'app/loans/models/loan-transaction-type.model';
 import { AlertService } from 'app/core/alert/alert.service';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { TranslateService } from '@ngx-translate/core';
 import { NgClass, CurrencyPipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -162,6 +168,8 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
   loanScheduleType: { code?: string } | null = null;
 
   paymentTypeOptions: {}[] = [];
+  /** Notes recorded against the transaction on screen. */
+  transactionNotes: { id: number; note: string }[] = [];
   transactionRelations = new MatTableDataSource();
   /** Columns to be displayed in Transaction Relations table. */
   displayedColumns: string[] = [
@@ -285,6 +293,30 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
   }
 
   ngOnInit(): void {
+    // The loan notes endpoint also returns the notes entered on each transaction.
+    this.route.data
+      .pipe(
+        switchMap(({ loansAccountTransaction }) => {
+          if (!this.loanProductService.isLoanProduct) {
+            return of([]);
+          }
+          // The note is optional, so a user who may not read notes gets no error toast.
+          const context = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true);
+          // Read per request: the component is reused when only the route ids change.
+          const loanId = this.route.snapshot.params['loanId'] || this.route.parent?.snapshot.params['loanId'];
+          return this.loansService.getLoanNotes(loanId, context).pipe(
+            map((notes: any[]) => notes.filter((note) => note.loanTransactionId === loansAccountTransaction.id)),
+            catchError(() => of([])),
+            // Clears the previous transaction's notes while the next ones load.
+            startWith([])
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((notes) => {
+        this.transactionNotes = notes;
+        this.cdr.markForCheck();
+      });
     if (this.allowChargeback) {
       this.organizationService
         .getPaymentTypesWithCode()
@@ -395,7 +427,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
 
           this.loansService
             .loanActionButtons(accountId, 'undoContractTermination', payload)
-            .subscribe(() => this.navigateToTransactionList());
+            .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
         });
     } else if (this.isWorkingCapitalChargeOff) {
       this.undoWorkingCapitalChargeOff(accountId);
@@ -433,7 +465,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
           const undoRequest = this.loanProductService.isWorkingCapital
             ? this.loansService.applyWorkingCapitalLoanActionCommand(accountId, data, command, transactionId)
             : this.loansService.executeLoansAccountTransactionsCommand(accountId, command, data, transactionId);
-          undoRequest.subscribe(() => this.navigateToTransactionList());
+          undoRequest.subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
         }
       });
     }
@@ -484,7 +516,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         appendReversalFields(payload, response.data.value);
         this.loansService
           .executeLoansAccountTransactionsCommand(accountId, 'adjust', payload, this.transactionData.id)
-          .subscribe(() => this.navigateToTransactionList());
+          .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
       });
   }
 
@@ -513,12 +545,17 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         }
         this.loansService
           .executeLoansAccountTransactionsCommand(accountId, 'undo-charge-off', {})
-          .subscribe(() => this.navigateToTransactionList());
+          .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
       });
   }
 
-  /** Returns to the transaction list so every resolver refetches the rewritten loan data. */
-  private navigateToTransactionList(): void {
+  /**
+   * Returns to the transaction list so every resolver refetches the rewritten loan data.
+   * When maker-checker held the command, says so first: the list still shows the transaction unchanged.
+   * @param commandResponse Response body of the submitted command.
+   */
+  private navigateToTransactionList(commandResponse?: unknown): void {
+    this.pendingApproval.handle(commandResponse);
     this.router.navigate(['../'], {
       queryParams: {
         productType: this.loanProductService.productType.value
@@ -548,7 +585,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         // The undo charge-off command targets the loan, not a single transaction.
         this.loansService
           .applyWorkingCapitalLoanActionCommand(accountId, payload, 'undoChargeOff')
-          .subscribe(() => this.navigateToTransactionList());
+          .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
       });
   }
 
@@ -592,14 +629,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
           };
           this.loansService
             .executeLoansAccountTransactionsCommand(accountId, 'chargeback', payload, this.transactionData.id)
-            .subscribe(() => {
-              this.router.navigate(['../'], {
-                queryParams: {
-                  productType: this.loanProductService.productType.value
-                },
-                relativeTo: this.route
-              });
-            });
+            .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
         } else {
           this.alertService.alert({
             type: 'BusinessRule',

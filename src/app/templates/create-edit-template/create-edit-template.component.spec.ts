@@ -9,7 +9,10 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
@@ -115,6 +118,87 @@ describe('CreateEditComponent', () => {
       text: '<p>Created</p>'
     });
     expect(templatesService.updateTemplate).not.toHaveBeenCalled();
+  });
+
+  describe('mappers', () => {
+    const clientMapper = {
+      mapperorder: 0,
+      mapperkey: 'client',
+      mappervalue: 'clients/{{clientId}}?tenantIdentifier=default'
+    };
+    const loanMapper = {
+      mapperorder: 1,
+      mapperkey: 'loan',
+      mappervalue: 'loans/{{loanId}}?associations=all&tenantIdentifier=default'
+    };
+
+    it('keeps the saved mappers when only the name of a template is changed', () => {
+      const mappers = [
+        clientMapper,
+        loanMapper
+      ];
+      const component = createComponent('edit', {
+        ...templateData,
+        template: { ...templateData.template, mappers }
+      });
+      component.templateForm.get('name').setValue('Renamed');
+
+      component.submit();
+
+      const [payload] = templatesService.updateTemplate.mock.calls[0];
+      expect(payload.name).toBe('Renamed');
+      expect(payload.mappers).toEqual(mappers);
+    });
+
+    it('sends the default mapper of a new template with the field names of the API', () => {
+      const component = createComponent('create');
+
+      component.submit();
+
+      expect(templatesService.createTemplate.mock.calls[0][0].mappers).toEqual([clientMapper]);
+    });
+
+    it('lets the user add a mapper to a template that has none', async () => {
+      const updateTemplate = jest.fn().mockReturnValue(of({ resourceId: 76 }));
+      await TestBed.configureTestingModule({
+        imports: [
+          CreateEditComponent,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { data: of({ templateData: withText('Hello'), mode: 'edit' }) } },
+          { provide: TemplatesService, useValue: { updateTemplate } },
+          { provide: ThemingService, useValue: { theme: of('light-theme') } }
+        ]
+      }).compileComponents();
+      TestBed.inject(FaIconLibrary).addIcons(faMinus, faPlus);
+      jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const fixture = TestBed.createComponent(CreateEditComponent);
+      fixture.detectChanges();
+      const click = (label: string) => {
+        const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
+        const button = buttons.find((element) => element.textContent.trim() === label);
+        expect(button).toBeDefined();
+        button.click();
+        fixture.detectChanges();
+      };
+
+      click('labels.buttons.Advanced Options');
+      click('labels.buttons.Add');
+      const inputs: HTMLInputElement[] = Array.from(fixture.nativeElement.querySelectorAll('.mapper-row input'));
+      expect(inputs).toHaveLength(2);
+      [
+        clientMapper.mapperkey,
+        clientMapper.mappervalue
+      ].forEach((value, index) => {
+        inputs[index].value = value;
+        inputs[index].dispatchEvent(new Event('input'));
+      });
+      fixture.componentInstance.submit();
+
+      expect(updateTemplate.mock.calls[0][0].mappers).toEqual([clientMapper]);
+    });
   });
 
   describe('text format', () => {

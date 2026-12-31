@@ -210,6 +210,15 @@ export class ClientsViewComponent implements OnInit {
     return this.clientViewData.status.value === 'Active';
   }
 
+  /** A client on hold can be transferred again, so it also needs the button. */
+  canTransfer(): boolean {
+    return [
+      'Active',
+      'Transfer in progress',
+      'Transfer on hold'
+    ].includes(this.clientViewData.status.value);
+  }
+
   /**
    * Performs action button/option action.
    * @param {string} name action name.
@@ -229,6 +238,7 @@ export class ClientsViewComponent implements OnInit {
       case 'Reject Transfer':
       case 'Reactivate':
       case 'Undo Rejection':
+      case 'Undo Withdrawal':
       case 'Add Charge':
       case 'Create Collateral':
       case 'Client Screen Reports':

@@ -33,10 +33,32 @@
       @if (loading || busy || printing) {
         <p role="status" aria-live="polite">{{ 'cashTellerTransfer.loading' | translate }}</p>
       }
-      @if (error && error !== inventoryError) {
-        <p role="alert" class="error">{{ error | translate }}</p>
+      @if ((error && error !== inventoryError) || shortages.length) {
+        <section class="error-panel" role="alert">
+          @if (error && error !== inventoryError) {
+            <p class="error">{{ error | translate }}</p>
+          }
+          @if (notTransferred) {
+            <p>{{ 'cashTellerTransfer.notTransferred' | translate }}</p>
+          }
+          @if (createPermissionMissing) {
+            <p>{{ 'cashTellerTransfer.createPermission' | translate: { permission: createPermission } }}</p>
+          }
+          @if (shortages.length) {
+            <p>{{ 'cashTellerTransfer.shortages' | translate }}</p>
+            <ul>
+              @for (line of shortages; track line) {
+                <li>
+                  {{ line.currencyCode }} {{ line.denominationValue | withdrawalMoney: line.decimalPlaces }} ·
+                  {{ 'cashTellerTransfer.quantity' | translate }}: {{ line.quantity }} ·
+                  {{ 'cashTellerTransfer.available' | translate }}: {{ line.availableQuantity }}
+                </li>
+              }
+            </ul>
+          }
+        </section>
       }
-      @if (inventoryError) {
+      @if (inventoryError && step < 3) {
         <section
           class="setup-panel"
           [class.setup-required]="sourceSetupRequired"
@@ -74,9 +96,6 @@
           </div>
         </section>
       }
-      @if (pending && !pending.requiresReview) {
-        <p role="status">{{ 'cashTellerTransfer.uncertain' | translate }}</p>
-      }
       @if (pending?.requiresReview) {
         <section class="setup-panel" role="alert">
           <div class="setup-body">
@@ -94,6 +113,7 @@
       }
       @if (context && !hasPermission('CREATE')) {
         <p>{{ 'accountTransfer.readOnly' | translate }}</p>
+        <p>{{ 'cashTellerTransfer.createPermission' | translate: { permission: createPermission } }}</p>
       }
       @if (step < 2 && context && !pending) {
         <section class="selectors">
@@ -131,7 +151,7 @@
                     ><th mat-header-cell *matHeaderCellDef>{{ 'cashTellerTransfer.denomination' | translate }}</th>
                     <td mat-cell *matCellDef="let line">
                       <span class="mobile-label">{{ 'cashTellerTransfer.denomination' | translate }}: </span
-                      >{{ line.denominationValue }}
+                      >{{ line.denominationValue | withdrawalMoney: row.decimalPlaces }}
                     </td></ng-container
                   >
                   <ng-container matColumnDef="type"
@@ -156,7 +176,7 @@
                       <mat-form-field>
                         <mat-label
                           >{{ 'cashTellerTransfer.quantity' | translate }} · {{ row.currencyCode }}
-                          {{ line.denominationValue }}</mat-label
+                          {{ line.denominationValue | withdrawalMoney: row.decimalPlaces }}</mat-label
                         >
                         <input
                           matInput
@@ -181,7 +201,7 @@
                     ><th mat-header-cell *matHeaderCellDef>{{ 'cashTellerTransfer.amount' | translate }}</th>
                     <td mat-cell *matCellDef="let line; let i = index">
                       <span class="mobile-label">{{ 'cashTellerTransfer.amount' | translate }}: </span
-                      >{{ amount(row, i) }}
+                      >{{ amount(row, i) | withdrawalMoney: row.decimalPlaces }}
                     </td></ng-container
                   >
                   <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -189,10 +209,19 @@
                 </table>
               </div>
               <div class="totals" aria-live="polite">
-                <p>{{ 'cashTellerTransfer.totalBills' | translate }}: {{ total(row, 'BILL') }}</p>
-                <p>{{ 'cashTellerTransfer.totalCoins' | translate }}: {{ total(row, 'COIN') }}</p>
                 <p>
-                  <strong>{{ 'cashTellerTransfer.total' | translate }}: {{ row.currencyCode }} {{ total(row) }}</strong>
+                  {{ 'cashTellerTransfer.totalBills' | translate }}:
+                  {{ total(row, 'BILL') | withdrawalMoney: row.decimalPlaces }}
+                </p>
+                <p>
+                  {{ 'cashTellerTransfer.totalCoins' | translate }}:
+                  {{ total(row, 'COIN') | withdrawalMoney: row.decimalPlaces }}
+                </p>
+                <p>
+                  <strong
+                    >{{ 'cashTellerTransfer.total' | translate }}: {{ row.currencyCode }}
+                    {{ total(row) | withdrawalMoney: row.decimalPlaces }}</strong
+                  >
                 </p>
               </div>
             </section>
@@ -211,12 +240,15 @@
           <h3>{{ 'cashTellerTransfer.success' | translate }}</h3>
         </div>
         <mifosx-cash-transfer-summary [record]="result" />
+        @if (inventoryError) {
+          <p role="status">{{ 'cashTellerTransfer.inventoryNotRefreshed' | translate }}</p>
+        }
         @if (context) {
           <h3>{{ 'cashTellerTransfer.refreshedInventory' | translate }}</h3>
           @for (currency of context.currencies; track currency.currencyCode) {
             @for (line of currency.denominations; track line.denominationId) {
               <p>
-                {{ currency.currencyCode }} · {{ line.denominationValue }} ·
+                {{ currency.currencyCode }} · {{ line.denominationValue | withdrawalMoney: currency.decimalPlaces }} ·
                 {{ 'cashTellerTransfer.available' | translate }}: {{ line.availableQuantity }}
               </p>
             }
@@ -252,9 +284,9 @@
             {{ 'cashTellerTransfer.continue' | translate }}
           </button>
         }
-        @if (step === 2 && hasPermission('CREATE') && !pending?.requiresReview) {
+        @if (step === 2 && canSubmit) {
           <button mat-flat-button color="primary" (click)="confirm()" [disabled]="!canConfirm">
-            {{ (pending ? 'cashTellerTransfer.retry' : 'cashTellerTransfer.confirm') | translate }}
+            {{ (pending?.uncertain ? 'cashTellerTransfer.retry' : 'cashTellerTransfer.confirm') | translate }}
           </button>
         }
         @if (step === 3 && result) {

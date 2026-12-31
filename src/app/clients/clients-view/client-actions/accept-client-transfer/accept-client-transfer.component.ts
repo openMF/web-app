@@ -9,7 +9,7 @@
 /** Angular Imports */
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
@@ -48,13 +48,16 @@ export class AcceptClientTransferComponent implements OnInit {
   clientId: any;
   /** Transfer Date */
   transferDate: any;
+  /** Active groups of the new office, or null if the client does not need a group */
+  groups: any[] | null = null;
 
   /**
    * constructor
    */
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { clientActionData: any }) => {
-      this.transferDate = data.clientActionData;
+      this.transferDate = data.clientActionData.transferDate;
+      this.groups = data.clientActionData.groups;
     });
     this.clientId = this.route.parent.snapshot.params['clientId'];
   }
@@ -74,6 +77,9 @@ export class AcceptClientTransferComponent implements OnInit {
       transferDate: { value: this.dateUtils.parseDate(this.transferDate), disabled: true },
       note: ['']
     });
+    if (this.groups) {
+      this.acceptClientTransferForm.addControl('destinationGroupId', this.formBuilder.control('', Validators.required));
+    }
   }
 
   /**
@@ -93,7 +99,9 @@ export class AcceptClientTransferComponent implements OnInit {
     this.clientsService.executeClientCommand(this.clientId, 'acceptTransfer', data).subscribe({
       next: (response) =>
         this.notifier.notifyAndNavigate('clients.actions.acceptTransfer.success', this.route, response),
-      error: () => this.notifier.notify('clients.actions.acceptTransfer.failure')
+      error: () => {
+        // The error handler interceptor already shows the reason
+      }
     });
   }
 }

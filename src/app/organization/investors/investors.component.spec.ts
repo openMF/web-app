@@ -17,6 +17,7 @@ import { faSearch, faStop, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { ExternalAssetOwnerService } from 'app/loans/services/external-asset-owner.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -78,6 +79,7 @@ describe('InvestorsComponent', () => {
           }
         },
         { provide: MatDialog, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         {
           provide: Dates,
           useValue: {
@@ -107,6 +109,18 @@ describe('InvestorsComponent', () => {
     expect(panels()).toBe(1);
     expect(isLoading()).toBe(false);
     expect(showsNoData()).toBe(false);
+  });
+
+  it('offers to cancel only a sale that still waits', () => {
+    const cancelButtons = () => page.querySelectorAll('.record-actions button').length;
+
+    respond([{ ...transfer, effectiveTo: '2026-12-01' }]);
+    expect(cancelButtons()).toBe(0);
+
+    page.querySelector<HTMLButtonElement>('.search-button').click();
+    fixture.detectChanges();
+    respond([{ ...transfer, effectiveTo: '9999-12-31' }]);
+    expect(cancelButtons()).toBe(1);
   });
 
   it('replaces the previous transfers when a new search finds none', () => {

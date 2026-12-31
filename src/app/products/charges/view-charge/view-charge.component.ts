@@ -13,12 +13,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { TranslateService } from '@ngx-translate/core';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { GlAccountDisplayComponent } from '../../../shared/accounting/gl-account-display/gl-account-display.component';
+import { ChargeAmortizationDetailsComponent } from '../charge-amortization-details/charge-amortization-details.component';
+import { WithdrawalFeeRulesDetailsComponent } from '../withdrawal-fee-rules-details/withdrawal-fee-rules-details.component';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -33,6 +36,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     GlAccountDisplayComponent,
+    ChargeAmortizationDetailsComponent,
+    WithdrawalFeeRulesDetailsComponent,
     YesnoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,6 +48,7 @@ export class ViewChargeComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Charge data. */
   chargeData: any;
@@ -77,8 +83,12 @@ export class ViewChargeComponent {
       data: { deleteContext: this.translateService.instant('labels.inputs.Charge') + ' ' + this.chargeData.id }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.productsService.deleteCharge(this.chargeData.id).subscribe(() => {
+      if (response?.delete) {
+        this.productsService.deleteCharge(this.chargeData.id).subscribe((result) => {
+          // A held delete leaves the charge in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/products/charges']);
         });
       }

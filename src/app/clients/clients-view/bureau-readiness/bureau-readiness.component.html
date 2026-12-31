@@ -1,5 +1,6 @@
 <!--
   Copyright since 2025 Mifos Initiative
+
   This Source Code Form is subject to the terms of the Mozilla Public
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -9,7 +10,7 @@
   <mat-card class="cbild-role-card">
     <mat-card-content>
       <mat-form-field appearance="outline">
-        <mat-label>Your CB-ILD Role</mat-label>
+        <mat-label>{{ 'labels.inputs.Your CB-ILD Role' | translate }}</mat-label>
         <mat-select [(ngModel)]="selectedRole" (ngModelChange)="onRoleChange($event)">
           @for (role of roles; track role.value) {
             <mat-option [value]="role.value">{{ role.label }}</mat-option>
@@ -58,7 +59,7 @@
         <!-- KYC Score bar -->
         <div class="cbild-score-section">
           <div class="cbild-score-header">
-            <span class="cbild-score-label">KYC Completeness Score</span>
+            <span class="cbild-score-label">{{ 'labels.inputs.KYC Completeness Score' | translate }}</span>
             <span class="cbild-score-value">{{ result.score }} / 100</span>
           </div>
           <mat-progress-bar [color]="getScoreColor()" mode="determinate" [value]="result.score"> </mat-progress-bar>
@@ -75,7 +76,7 @@
         @if (result.ficoScore !== null) {
           <div class="cbild-fico-row">
             <div>
-              <span class="cbild-fico-label">CDC FICO Score</span>
+              <span class="cbild-fico-label">{{ 'labels.inputs.CDC FICO Score' | translate }}</span>
               <span class="cbild-fico-value">{{ result.ficoScore }}</span>
             </div>
             @if (result.pulledAt) {

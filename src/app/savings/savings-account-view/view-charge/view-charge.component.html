@@ -112,6 +112,12 @@
           {{ chargeData.chargeCalculationType.value | translateKey: 'catalogs' }}
         </div>
 
+        @if (isWithdrawalFee) {
+          <mifosx-withdrawal-fee-rules-details [charge]="chargeData"></mifosx-withdrawal-fee-rules-details>
+          <mifosx-withdrawal-fee-payment-type *mifosxHasPermission="'READ_CHARGE'" [chargeId]="chargeData.chargeId">
+          </mifosx-withdrawal-fee-payment-type>
+        }
+
         <div class="flex-50 mat-body-strong">
           {{ 'labels.inputs.Due' | translate }}
         </div>

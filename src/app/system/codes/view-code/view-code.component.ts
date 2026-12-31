@@ -20,6 +20,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { SystemService } from 'app/system/system.service';
 
 /** Custom Components */
@@ -58,6 +59,7 @@ export class ViewCodeComponent implements OnInit {
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
+  private pendingApprovalService = inject(PendingApprovalService);
 
   /** Code Data */
   codeData: any;
@@ -189,13 +191,11 @@ export class ViewCodeComponent implements OnInit {
     this.systemService
       .deleteCodeValue(this.codeData.id, codeValueId)
       .pipe(finalize(() => this.finishRowRequest(row)))
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        if (this.pendingApprovalService.handle(response)) return;
         const currentIndex = this.codeValues.controls.indexOf(row);
         if (currentIndex < 0) return;
-        this.codeValuesData.splice(currentIndex, 1);
-        this.codeValues.removeAt(currentIndex);
-        this.codeValueRowStatus.splice(currentIndex, 1);
-        this.cdr.markForCheck();
+        this.removeRow(currentIndex);
       });
   }
 
@@ -205,9 +205,14 @@ export class ViewCodeComponent implements OnInit {
    */
   removeNewCodeValue(index: number) {
     if (this.pendingRows.has(this.codeValues.at(index))) return;
+    this.removeRow(index);
+  }
+
+  private removeRow(index: number) {
     this.codeValuesData.splice(index, 1);
     this.codeValues.removeAt(index);
     this.codeValueRowStatus.splice(index, 1);
+    this.cdr.markForCheck();
   }
 
   /**
@@ -223,9 +228,15 @@ export class ViewCodeComponent implements OnInit {
     this.systemService
       .updateCodeValue(this.codeData.id, savedValue.id, updatedCodeValue)
       .pipe(finalize(() => this.finishRowRequest(row)))
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        const held = this.pendingApprovalService.handle(response);
         const currentIndex = this.codeValues.controls.indexOf(row);
         if (currentIndex < 0) return;
+        if (held) {
+          // Nothing is saved yet, so show the saved value again unless the row was edited meanwhile.
+          if (this.isUnchanged(row, updatedCodeValue)) this.restoreRow(currentIndex);
+          return;
+        }
         this.codeValuesData[currentIndex] = { ...savedValue, ...updatedCodeValue, active: updatedCodeValue.isActive };
         this.finishSave(row, currentIndex, updatedCodeValue);
       });
@@ -240,7 +251,8 @@ export class ViewCodeComponent implements OnInit {
     });
     deleteCodeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.systemService.deleteCode(this.codeData.id).subscribe(() => {
+        this.systemService.deleteCode(this.codeData.id).subscribe((deleteResponse: any) => {
+          if (this.pendingApprovalService.handle(deleteResponse)) return;
           this.router.navigate(['/system/codes']);
         });
       }
@@ -253,6 +265,11 @@ export class ViewCodeComponent implements OnInit {
    */
   disableRow(index: number) {
     if (this.pendingRows.has(this.codeValues.at(index))) return;
+    this.restoreRow(index);
+  }
+
+  /** Puts the saved values back in the row and locks it. */
+  private restoreRow(index: number) {
     this.codeValues.at(index).get('name').setValue(this.codeValuesData[index].name);
     this.codeValues.at(index).get('description').setValue(this.codeValuesData[index].description);
     this.codeValues.at(index).get('position').setValue(this.codeValuesData[index].position);
@@ -275,17 +292,29 @@ export class ViewCodeComponent implements OnInit {
       .createCodeValue(this.codeData.id, newCodeValue)
       .pipe(finalize(() => this.finishRowRequest(row)))
       .subscribe((response: any) => {
+        const held = this.pendingApprovalService.handle(response);
         const currentIndex = this.codeValues.controls.indexOf(row);
         if (currentIndex < 0) return;
+        if (held) {
+          // The value does not exist yet, so it has no ID to edit or delete it with.
+          // The row goes even if it was edited meanwhile, so the same value is not sent for approval twice.
+          this.removeRow(currentIndex);
+          return;
+        }
         this.codeValuesData[currentIndex] = { id: response.subResourceId, ...newCodeValue };
         this.finishSave(row, currentIndex, newCodeValue);
       });
   }
 
+  /** Whether the row still holds the values that were sent. */
+  private isUnchanged(row: AbstractControl, submitted: Record<string, unknown>): boolean {
+    const current = row.getRawValue();
+    return Object.keys(submitted).every((key) => current[key] === submitted[key]);
+  }
+
   /** Preserve edits made after the request was sent. */
   private finishSave(row: AbstractControl, index: number, submitted: Record<string, unknown>) {
-    const current = row.getRawValue();
-    if (Object.keys(submitted).every((key) => current[key] === submitted[key])) {
+    if (this.isUnchanged(row, submitted)) {
       row.reset(submitted);
       row.disable();
       this.codeValueRowStatus[index] = 'disabled';

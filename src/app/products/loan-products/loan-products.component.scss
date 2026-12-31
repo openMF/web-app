@@ -6,16 +6,441 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.loan-products {
+  --loan-products-accent: var(--brand-primary-500, #1074b9);
+  --loan-products-active: #2e7d32;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .loan-products {
+  --loan-products-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --loan-products-active: #81c784;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .loan-products-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.loan-products-icon-start {
+  margin-inline-end: 8px;
+}
+
+.loan-products-icon-end {
+  margin-inline-start: 8px;
+}
+
+.loan-products-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.loan-products-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--loan-products-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.loan-products-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--loan-products-accent);
+  background-color: color-mix(in srgb, var(--loan-products-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.loan-products-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.loan-products-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.loan-products-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Chips: product types and statuses =====
+.loan-products-chips .mat-mdc-chip {
+  --mat-chip-container-height: 40px;
+  --mat-chip-container-shape-radius: 20px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--loan-products-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--loan-products-accent);
   }
 }
 
-.form-container {
+.loan-products-types {
+  margin-bottom: 16px;
+}
+
+.loan-products-chips-small .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+}
+
+.loan-products-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.loan-products-body {
   display: flex;
-  flex-direction: row;
-  gap: 2%;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.loan-products-card,
+.loan-products-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.loan-products-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.loan-products-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.loan-products-search {
+  flex: 1 1 200px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+// Material gives the fields a fixed width, which would push the statuses to a second line.
+.loan-products-search,
+.loan-products-select {
+  ::ng-deep .mat-mdc-form-field-infix {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.loan-products-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.loan-products-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.loan-products-select {
+  flex: 0 0 112px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.loan-products-select-wide {
+  flex-basis: 176px;
+}
+
+.loan-products-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.loan-products-table-wrapper {
+  overflow-x: auto;
+}
+
+.loan-products-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.loan-products-name-cell {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+
+.loan-products-name {
+  display: block;
+  font-weight: 500;
+}
+
+.loan-products-value-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .loan-products-secondary {
+    display: block;
+  }
+}
+
+.loan-products-empty {
+  color: var(--ds-text-3);
+}
+
+.loan-products-actions-cell {
+  width: 56px;
+  text-align: end;
+
+  button {
+    --mat-icon-button-icon-size: 18px;
+
+    color: var(--ds-text-3);
+  }
+
+  button:hover,
+  button:focus-visible {
+    color: var(--loan-products-accent);
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.loan-products-row {
+  --loan-products-row-background: transparent;
+
+  background-color: var(--loan-products-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --loan-products-row-background: color-mix(in srgb, var(--loan-products-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--loan-products-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--loan-products-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.loan-products-row.loan-products-row-selected {
+  --loan-products-row-background: color-mix(in srgb, var(--loan-products-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--loan-products-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .loan-products .loan-products-table .loan-products-row {
+  background-color: var(--loan-products-row-background) !important;
+}
+
+// ===== Empty message =====
+.loan-products-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.loan-products-badge {
+  --loan-products-badge-tone: var(--ds-text-2);
+  --loan-products-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--loan-products-badge-tone);
+  background-color: var(--loan-products-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.loan-products-badge-active {
+  --loan-products-badge-tone: var(--loan-products-active);
+  --loan-products-badge-bg: color-mix(in srgb, var(--loan-products-active) 12%, transparent);
+}
+
+// ===== Details panel =====
+.loan-products-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.loan-products-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.loan-products-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.loan-products-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .loan-products-secondary {
+    display: block;
+    font-weight: 400;
+  }
+}
+
+.loan-products-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loan-products-detail-description {
+  margin: 16px 0 0;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+}
+
+.loan-products-detail-subtitle {
+  padding-top: 16px;
+  margin: 16px 0 8px;
+  border-top: 1px solid var(--ds-border);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.loan-products-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .loan-products-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loan-products-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .loan-products {
+    padding: 16px 0;
+  }
+
+  .loan-products-filters {
+    margin-inline-start: 0;
+  }
+
+  .loan-products-select {
+    flex: 1 1 144px;
+  }
 }

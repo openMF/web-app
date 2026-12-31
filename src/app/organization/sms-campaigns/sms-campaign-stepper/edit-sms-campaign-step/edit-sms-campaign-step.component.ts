@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Output, Input, EventEmitter, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  Output,
+  Input,
+  EventEmitter,
+  inject
+} from '@angular/core';
 import { FormGroup, Validators, FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { take } from 'rxjs';
 
@@ -41,6 +50,7 @@ export class EditSmsCampaignStepComponent implements OnInit {
   private reportService = inject(ReportsService);
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
 
   /** SMS Campaign Template */
   @Input() smsCampaignTemplate: any;
@@ -124,6 +134,7 @@ export class EditSmsCampaignStepComponent implements OnInit {
       .pipe(take(1))
       .subscribe((response: ReportParameter[]) => {
         this.paramData = response;
+        this.cdr.markForCheck();
       });
     this.smsCampaignDetailsForm.disable();
   }

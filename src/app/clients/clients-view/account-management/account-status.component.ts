@@ -140,6 +140,13 @@ export const ACCOUNT_STATUS_KEYS: Readonly<Record<string, string>> = {
   SAVINGS_400: 'labels.inputs.Withdrawn by applicant',
   SAVINGS_500: 'labels.inputs.Rejected',
   SAVINGS_600: 'labels.text.Closed',
+  // The Main Account candidates carry the native status by name.
+  SAVINGS_SUBMITTED_AND_PENDING_APPROVAL: 'labels.inputs.Submitted and pending approval',
+  SAVINGS_APPROVED: 'labels.inputs.Approved',
+  SAVINGS_ACTIVE: 'labels.inputs.Active',
+  SAVINGS_WITHDRAWN_BY_APPLICANT: 'labels.inputs.Withdrawn by applicant',
+  SAVINGS_REJECTED: 'labels.inputs.Rejected',
+  SAVINGS_CLOSED: 'labels.text.Closed',
   LOAN_100: 'labels.inputs.Submitted and pending approval',
   LOAN_200: 'labels.inputs.Approved',
   LOAN_300: 'labels.inputs.Active',

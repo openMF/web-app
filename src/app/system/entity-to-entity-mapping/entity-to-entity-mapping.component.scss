@@ -6,8 +6,169 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  .select-row {
-    cursor: pointer;
+// The matrix and the details panel use these colours too.
+.access {
+  --access-accent: var(--brand-primary-500, #1074b9);
+  --access-on-accent: #fff;
+  --access-inherited: color-mix(in srgb, var(--access-accent) 16%, var(--ds-surface));
+  --access-selected: color-mix(in srgb, var(--access-accent) 12%, var(--ds-surface));
+  --access-add: #2e7d32;
+  --access-add-bg: #e8f5e9;
+  --access-remove: #c62828;
+  --access-warning: #9a5b00;
+
+  color: var(--ds-text-1);
+}
+
+:host-context(.dark-theme) .access {
+  --access-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --access-on-accent: #0d1b2a;
+  --access-add: #81c784;
+  --access-add-bg: #172b1a;
+  --access-remove: #ef9a9a;
+  --access-warning: #ffb74d;
+}
+
+// ===== Types of mapping =====
+.access-tabs {
+  margin-bottom: 16px;
+}
+
+.access-tab-icon {
+  margin-inline-end: 8px;
+}
+
+.access-tab-arrow {
+  margin: 0 8px;
+  font-size: 12px;
+}
+
+:host-context([dir='rtl']) .access-tab-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.access-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface);
+  font-size: 14px;
+
+  fa-icon {
+    color: var(--access-warning);
+  }
+
+  a {
+    color: var(--access-accent);
+  }
+}
+
+// ===== Search, filter and edit =====
+.access-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .mat-mdc-form-field {
+    margin: 0;
+  }
+}
+
+.access-search {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+
+.access-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.access-edit {
+  margin-inline-start: auto;
+}
+
+// ===== Matrix and details =====
+.access-board {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.access-matrix {
+  flex: 1;
+  min-width: 0;
+}
+
+.access-details {
+  flex: 0 0 320px;
+}
+
+.access-card {
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.access-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Unsaved changes =====
+.access-save {
+  position: sticky;
+  z-index: 4;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  box-shadow: var(--ds-shadow-md);
+}
+
+@media (width <= 1200px) {
+  .access-board {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .access-matrix,
+  .access-details {
+    flex: none;
+  }
+}
+
+@media (width <= 600px) {
+  .access-search {
+    max-width: none;
+  }
+
+  .access-edit {
+    margin-inline-start: 0;
   }
 }

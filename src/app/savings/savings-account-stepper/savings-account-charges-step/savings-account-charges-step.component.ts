@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, OnChanges, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  OnChanges,
+  Input,
+  inject
+} from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { FormControl } from '@angular/forms';
 
@@ -76,6 +85,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
   private dateUtils = inject(Dates);
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Savings Account Product Template */
   @Input() savingsAccountProductTemplate: any;
@@ -125,32 +135,38 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
   ];
 
   ngOnInit() {
-    if (this.savingsAccountTemplate) {
-      if (!this.isChargesPatched && this.savingsAccountTemplate.charges) {
-        // An account charge holds the calculated amount in `amount`; the value entered for the charge
-        // (flat amount or percentage) is `amountOrPercentage`, which is what the form sends back.
-        this.chargesDataSource =
-          this.savingsAccountTemplate.charges.map((charge: any) => ({
-            ...charge,
-            id: charge.chargeId,
-            amount: charge.amountOrPercentage ?? charge.amount
-          })) || [];
-        this.isChargesPatched = true;
-      } else {
-        this.chargesDataSource = [];
-      }
+    if (this.savingsAccountTemplate?.id) {
+      this.loadAccountCharges();
     }
   }
 
   ngOnChanges() {
     if (this.savingsAccountProductTemplate) {
       this.chargeData = this.savingsAccountProductTemplate.chargeOptions;
-      // When modifying an application, keep the charges loaded from the account in ngOnInit.
-      if (!this.isChargesPatched) {
-        this.chargesDataSource =
-          this.savingsAccountProductTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
+      const isSavedProduct =
+        this.savingsAccountTemplate?.id &&
+        this.savingsAccountTemplate.savingsProductId === this.savingsAccountProductTemplate.savingsProductId;
+      if (!isSavedProduct) {
+        this.chargesDataSource = (this.savingsAccountProductTemplate.charges || []).map((charge: any) => ({
+          ...charge,
+          id: charge.chargeId
+        }));
+        this.isChargesPatched = false;
+      } else if (!this.isChargesPatched) {
+        this.loadAccountCharges();
       }
     }
+  }
+
+  private loadAccountCharges(): void {
+    // An account charge holds the calculated amount in `amount`; the value entered for the charge
+    // (flat amount or percentage) is `amountOrPercentage`, which is what the form sends back.
+    this.chargesDataSource = (this.savingsAccountTemplate.charges || []).map((charge: any) => ({
+      ...charge,
+      id: charge.chargeId,
+      amount: charge.amountOrPercentage ?? charge.amount
+    }));
+    this.isChargesPatched = true;
   }
 
   /**
@@ -161,6 +177,21 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
     this.chargesDataSource = this.chargesDataSource.concat([charge.value]);
     charge.value = '';
     this.pristine = false;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Replaces an existing charge in `chargesDataSource`, marks the step dirty, and triggers OnPush check.
+   */
+  private replaceCharge(oldCharge: any, newCharge: any): void {
+    const index = this.chargesDataSource.indexOf(oldCharge);
+    if (index === -1 || !newCharge) {
+      return;
+    }
+    this.chargesDataSource.splice(index, 1, newCharge);
+    this.chargesDataSource = this.chargesDataSource.concat([]);
+    this.pristine = false;
+    this.cdr.markForCheck();
   }
 
   /**
@@ -185,12 +216,9 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
     const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
-        const newCharge = { ...charge, amount: response.data.value.amount };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.replaceCharge(charge, { ...charge, amount: response.data.value.amount });
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -217,24 +245,25 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
-        const dateFormat = 'dd MMMM yyyy';
-        const date = this.dateUtils.formatDate(response.data.value.date, dateFormat);
-        switch (charge.chargeTimeType.value) {
+        const date = response.data.value.date;
+        switch (charge.chargeTimeType?.value) {
           case 'Specified due date':
           case 'Weekly Fee':
+            // Keep the picked date itself. As text with a Spanish month it could not be read again.
             newCharge = { ...charge, dueDate: date };
             break;
           case 'Annual Fee':
-          case 'Monthly Fee':
-            const dateMonthDay = this.dateUtils.formatDate(response.data.value.date, 'dd MMMM');
+          case 'Monthly Fee': {
+            const dateMonthDay = this.dateUtils.formatDate(date, 'dd MMMM');
             newCharge = { ...charge, feeOnMonthDay: dateMonthDay };
             break;
+          }
+          default:
+            return;
         }
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.replaceCharge(charge, newCharge);
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -259,12 +288,9 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
     const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
-        const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.replaceCharge(charge, { ...charge, feeInterval: response.data.value.feeInterval });
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -275,6 +301,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
     this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1);
     this.chargesDataSource = this.chargesDataSource.concat([]);
     this.pristine = false;
+    this.cdr.markForCheck();
   }
 
   /**

@@ -31,3 +31,13 @@ export function sanitizeCsvValue(value: any): string {
   }
   return str;
 }
+
+/**
+ * Sanitizes a cell of a spreadsheet export like sanitizeCsvValue, but keeps a number as a number, so the spreadsheet
+ * can add it up and sort it. A number cannot hold a formula.
+ * @param {any} value The cell value to sanitize.
+ * @returns {string | number} The number as it is, or the sanitized string value.
+ */
+export function sanitizeExportValue(value: any): string | number {
+  return typeof value === 'number' ? value : sanitizeCsvValue(value);
+}

@@ -200,19 +200,139 @@ describe('Dates', () => {
     });
   });
 
+  describe('language', () => {
+    const getItem = localStorage.getItem as jest.Mock;
+
+    afterEach(() => {
+      getItem.mockReset();
+    });
+
+    it('returns { code: "en" } when no UI language is stored', () => {
+      getItem.mockReturnValue(null);
+      expect(service.language).toEqual({ code: 'en' });
+    });
+
+    it('returns { code: "en" } when stored UI language is malformed JSON', () => {
+      getItem.mockReturnValue('{invalid-json');
+      expect(service.language).toEqual({ code: 'en' });
+    });
+
+    it('returns { code: "en" } when stored UI language has no valid code', () => {
+      getItem.mockReturnValue(JSON.stringify({ name: 'English' }));
+      expect(service.language).toEqual({ code: 'en' });
+
+      getItem.mockReturnValue(JSON.stringify({ name: 'English', code: '   ' }));
+      expect(service.language).toEqual({ code: 'en' });
+
+      getItem.mockReturnValue(JSON.stringify('es'));
+      expect(service.language).toEqual({ code: 'en' });
+    });
+
+    it('returns the parsed language object when valid', () => {
+      const stored = { name: 'Español', code: 'es-MX' };
+      getItem.mockReturnValue(JSON.stringify(stored));
+      expect(service.language).toEqual(stored);
+    });
+  });
+
   describe('formatDate', () => {
+    const getItem = localStorage.getItem as jest.Mock;
+
+    afterEach(() => {
+      getItem.mockReset();
+    });
+
+    it('uses DatePipe with "en" directly when no UI language is stored', () => {
+      getItem.mockReturnValue(null);
+      const fallbackSpy = jest.spyOn(service, 'formatDateAsString');
+      const result = service.formatDate(new Date(2025, 0, 15), 'yyyy-MM-dd');
+      expect(result).toBe('2025-01-15');
+      expect(fallbackSpy).not.toHaveBeenCalled();
+    });
+
+    it('formats safely when stored UI language is malformed JSON', () => {
+      getItem.mockReturnValue('{invalid-json');
+      const fallbackSpy = jest.spyOn(service, 'formatDateAsString');
+      const result = service.formatDate(new Date(2025, 0, 15), 'yyyy-MM-dd');
+      expect(result).toBe('2025-01-15');
+      expect(fallbackSpy).not.toHaveBeenCalled();
+    });
+
     it('should fall back to moment formatting for a valid date when locale is unregistered', () => {
-      localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'xx', code: 'xx' }));
+      getItem.mockReturnValue(JSON.stringify({ name: 'xx', code: 'xx' }));
+      const fallbackSpy = jest.spyOn(service, 'formatDateAsString');
       const date = new Date(2025, 0, 15);
       const result = service.formatDate(date, 'yyyy-MM-dd');
       expect(result).toBe('2025-01-15');
-      localStorage.removeItem('mifosXLanguage');
+      expect(fallbackSpy).toHaveBeenCalledWith(date, 'yyyy-MM-dd');
     });
 
     it('should throw for an invalid timestamp instead of returning "Invalid date"', () => {
-      localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'xx', code: 'xx' }));
+      getItem.mockReturnValue(JSON.stringify({ name: 'xx', code: 'xx' }));
       expect(() => service.formatDate('not-a-date', 'yyyy-MM-dd')).toThrow();
-      localStorage.removeItem('mifosXLanguage');
+    });
+  });
+
+  describe('parseDatetime', () => {
+    it('should read the month of a Fineract date time correctly', () => {
+      expect(
+        service.parseDatetime([
+          2026,
+          6,
+          10,
+          9,
+          30,
+          0
+        ])
+      ).toEqual(new Date(2026, 5, 10, 9, 30));
+    });
+
+    it('should read a December date time', () => {
+      expect(
+        service.parseDatetime([
+          2025,
+          12,
+          31,
+          23,
+          45,
+          0
+        ])
+      ).toEqual(new Date(2025, 11, 31, 23, 45));
+    });
+
+    it('should still read a date time sent as text', () => {
+      expect(service.parseDatetime('2026-06-10T09:30:00')).toEqual(new Date(2026, 5, 10, 9, 30));
+    });
+  });
+
+  describe('toDatetimeInputValue', () => {
+    it('should return the text a date time box can show', () => {
+      expect(
+        service.toDatetimeInputValue([
+          2026,
+          6,
+          10,
+          9,
+          5,
+          0
+        ])
+      ).toBe('2026-06-10T09:05');
+    });
+
+    it('should use plain digits even when moment is set to Nepali', () => {
+      const previousLocale = moment.locale();
+      moment.locale('ne');
+      expect(
+        service.toDatetimeInputValue([
+          2026,
+          6,
+          10,
+          9,
+          5,
+          0
+        ])
+      ).toBe('2026-06-10T09:05');
+      moment.locale(previousLocale);
     });
   });
 });

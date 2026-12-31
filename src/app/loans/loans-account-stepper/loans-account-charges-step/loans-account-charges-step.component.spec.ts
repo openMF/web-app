@@ -54,6 +54,115 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
     return component;
   }
 
+  it.each([
+    [
+      'flat installment fee',
+      8,
+      'chargeCalculationType.flat',
+      10
+    ],
+    [
+      'flat disbursement fee',
+      1,
+      'chargeCalculationType.flat',
+      120
+    ],
+    [
+      'percentage installment fee',
+      8,
+      'chargeCalculationType.percent.of.amount',
+      2
+    ]
+  ])('uses the editable amount for a saved %s', (_, timeId, code, expected) => {
+    const saved = {
+      ...charge,
+      id: 42,
+      chargeTimeType: { id: timeId },
+      chargeCalculationType: { code },
+      amount: 120,
+      amountOrPercentage: 10,
+      percentage: 2
+    };
+    const component = createComponent(null);
+    component.loansAccountTemplate = { charges: [saved] };
+    component.ngOnInit();
+
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 42, amount: expected });
+    expect(saved.amount).toBe(120);
+  });
+
+  it('opens a reloaded installment fee with its per-installment amount and keeps a confirmed edit', () => {
+    const component = createComponent({ data: { value: { amount: 15 } } });
+    component.loanId = 1;
+    component.loansAccountTemplate = {
+      charges: [{ ...charge, id: 42, chargeTimeType: { id: 8 }, amount: 120, amountOrPercentage: 10 }]
+    };
+    component.loansAccountProductTemplate = { chargeOptions: [] };
+    component.ngOnChanges({
+      loansAccountProductTemplate: new SimpleChange(null, component.loansAccountProductTemplate, false)
+    });
+
+    component.editChargeAmount(component.chargesDataSource[0]);
+
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[0][1].data.formfields[0].value).toBe(10);
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 42, amount: 15 });
+  });
+
+  it.each([
+    { scenario: 'null', fields: { amountOrPercentage: null }, expected: 120 },
+    { scenario: 'missing', fields: {}, expected: 120 },
+    { scenario: 'zero', fields: { amountOrPercentage: 0 }, expected: 0 },
+    { scenario: 'decimal', fields: { amountOrPercentage: 10.25 }, expected: 10.25 }
+  ])('uses the same amount for editing and submission when amountOrPercentage is $scenario', ({ fields, expected }) => {
+    const component = createComponent(null);
+    component.loansAccountTemplate = {
+      charges: [{ ...charge, id: 88, chargeTimeType: { id: 8 }, amount: 120, ...fields }]
+    };
+    component.ngOnInit();
+
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 88, amount: expected });
+    component.editChargeAmount(component.chargesDataSource[0]);
+
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[0][1].data.formfields[0].value).toBe(expected);
+  });
+
+  it('keeps a new installment fee separate from saved percentage and flat charges', () => {
+    const component = createComponent(null);
+    const types = [
+      'percent.of.amount',
+      'percent.of.interest',
+      'percent.of.amount.and.interest',
+      'percent.of.disbursement.amount',
+      'flat'
+    ];
+    component.loansAccountTemplate = {
+      charges: types.map((type, index) => ({
+        ...charge,
+        id: 50 + index,
+        chargeId: 30 + index,
+        chargeCalculationType: { code: 'chargeCalculationType.' + type },
+        chargeTimeType: { id: 1 },
+        amount: 123,
+        amountOrPercentage: 10,
+        percentage: 2 + index
+      }))
+    };
+    component.ngOnInit();
+
+    component.addCharge({ value: { ...charge, id: 99, chargeTimeType: { id: 8 }, amount: 3.75 } });
+
+    expect(component.loansAccountCharges.charges).toMatchObject([
+      { id: 50, amount: 2 },
+      { id: 51, amount: 3 },
+      { id: 52, amount: 4 },
+      { id: 53, amount: 5 },
+      { id: 54, amount: 123 },
+      { chargeId: 99, amount: 3.75 }
+    ]);
+  });
+
   it('refreshes the table after the charge amount is edited', () => {
     const component = createComponent({ data: { value: { amount: 13 } } });
 
@@ -97,6 +206,75 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
 
     expect(component.chargesDataSource).toEqual([charge]);
     expect(markForCheck).not.toHaveBeenCalled();
+  });
+});
+
+describe('LoansAccountChargesStepComponent - several charges of the same type', () => {
+  const visitFee = { id: 4, name: 'Visit fee', amount: 50 };
+  let component: LoansAccountChargesStepComponent;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of({ delete: true }) }) } },
+        { provide: Dates, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '1' } } } },
+        { provide: SettingsService, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    });
+    component = TestBed.runInInjectionContext(() => new LoansAccountChargesStepComponent());
+  });
+
+  it('returns every charge shown in the table', () => {
+    const charges = [
+      { id: 21, chargeId: 4, amount: 50, dueDate: [
+          2026,
+          3,
+          10
+        ] },
+      { id: 22, chargeId: 4, amount: 50, dueDate: [
+          2026,
+          4,
+          10
+        ] },
+      { id: 23, chargeId: 7, amount: 15 }
+    ];
+    component.chargesDataSource = charges;
+
+    expect(component.loansAccountCharges.charges).toEqual(charges);
+  });
+
+  it('adds the same charge twice without giving it the id of a saved loan charge', () => {
+    component.addCharge({ value: visitFee });
+    component.addCharge({ value: visitFee });
+
+    expect(component.loansAccountCharges.charges).toEqual([
+      { chargeId: 4, name: 'Visit fee', amount: 50 },
+      { chargeId: 4, name: 'Visit fee', amount: 50 }
+    ]);
+    expect(component.pristine).toBe(false);
+  });
+
+  it('keeps the ids of the remaining saved charges when one is deleted and a new one is added', () => {
+    const savedFee = (id: number) => ({ id, chargeId: 4, name: 'Visit fee', amount: 50 });
+    const deleted = savedFee(22);
+    component.chargesDataSource = [
+      savedFee(21),
+      deleted,
+      savedFee(23)
+    ];
+
+    component.deleteCharge(deleted);
+    component.addCharge({ value: visitFee });
+
+    expect(component.loansAccountCharges.charges).toEqual([
+      savedFee(21),
+      savedFee(23),
+      { chargeId: 4, name: 'Visit fee', amount: 50 }
+    ]);
   });
 });
 
@@ -214,6 +392,61 @@ describe('LoansAccountChargesStepComponent - down payment fee eligibility', () =
     component.ngOnInit();
 
     expect(chargeIds(component.chargesDataSource)).toEqual([6]);
+  });
+});
+
+describe('LoansAccountChargesStepComponent - modify an application without charges', () => {
+  const disbursementFee = { name: 'Disbursement fee', amount: 15, chargeTimeType: { id: 1 } };
+  /** The saved application, which Fineract sends without a charges list when it has no charges. */
+  const savedLoan = { id: 17, loanProductId: 8, product: { id: 8 }, chargeOptions: [{ ...disbursementFee, id: 4 }] };
+
+  /**
+   * Builds the step the way Modify Application does: first the saved application is both inputs, then the template
+   * of the selected product replaces the product template.
+   * @param productId The product picked in the Details step.
+   * @returns The component after the product template arrived.
+   */
+  function modifyWithProduct(productId: number): LoansAccountChargesStepComponent {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: {} },
+        { provide: Dates, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '17' } } } },
+        { provide: SettingsService, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new LoansAccountChargesStepComponent());
+    component.loansAccountTemplate = savedLoan;
+    component.loansAccountProductTemplate = savedLoan;
+    component.ngOnChanges({
+      loansAccountTemplate: new SimpleChange(undefined, savedLoan, true),
+      loansAccountProductTemplate: new SimpleChange(undefined, savedLoan, true)
+    });
+    component.ngOnInit();
+
+    const productTemplate = {
+      product: { id: productId },
+      charges: [{ ...disbursementFee, chargeId: 4 }],
+      chargeOptions: [{ ...disbursementFee, id: 4 }]
+    };
+    component.loansAccountProductTemplate = productTemplate;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(savedLoan, productTemplate, false) });
+    return component;
+  }
+
+  it('does not add the product charges to a saved application that has none', () => {
+    const component = modifyWithProduct(8);
+
+    expect(component.chargesDataSource).toEqual([]);
+  });
+
+  it('still adds the charges of another product the officer picks', () => {
+    const component = modifyWithProduct(9);
+
+    expect(component.chargesDataSource.map((charge: any) => charge.chargeId)).toEqual([4]);
   });
 });
 

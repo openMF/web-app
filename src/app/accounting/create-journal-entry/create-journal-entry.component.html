@@ -65,7 +65,15 @@
                 </mifosx-gl-account-selector>
                 <mat-form-field class="flex-48">
                   <mat-label>{{ 'labels.inputs.Debit Amount' | translate }}</mat-label>
-                  <input type="number" matInput required formControlName="amount" min="0" step="any" />
+                  <input
+                    type="number"
+                    matInput
+                    mifosxPositiveNumber
+                    required
+                    formControlName="amount"
+                    min="0"
+                    step="any"
+                  />
                   @if (debits.at(i).controls.amount.hasError('required')) {
                     <mat-error>
                       {{ 'labels.inputs.Debit Amount' | translate }} {{ 'labels.commons.is' | translate }}
@@ -123,7 +131,15 @@
                 </mifosx-gl-account-selector>
                 <mat-form-field class="flex-48">
                   <mat-label>{{ 'labels.inputs.Credit Amount' | translate }}</mat-label>
-                  <input type="number" matInput required formControlName="amount" min="0" step="any" />
+                  <input
+                    type="number"
+                    matInput
+                    mifosxPositiveNumber
+                    required
+                    formControlName="amount"
+                    min="0"
+                    step="any"
+                  />
                   @if (credits.at(i).controls.amount.hasError('required')) {
                     <mat-error>
                       {{ 'labels.inputs.Credit Amount' | translate }} {{ 'labels.commons.is' | translate }}

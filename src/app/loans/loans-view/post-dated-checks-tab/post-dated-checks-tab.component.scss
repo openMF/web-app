@@ -1,0 +1,39 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.tab-container {
+  padding: 8px;
+  margin: 8px;
+}
+
+.load-error {
+  padding: 8px 16px;
+  color: var(--mat-sys-error, #c62828);
+}
+
+table {
+  width: 100%;
+  margin-top: 8px;
+
+  .r-amount {
+    text-align: right;
+    padding-right: 24px;
+  }
+
+  .account-action-button {
+    min-width: 32px;
+    padding: 0 8px;
+    margin: 4px;
+    line-height: 24px;
+  }
+
+  .no-data-cell {
+    padding: 16px;
+    text-align: center;
+  }
+}

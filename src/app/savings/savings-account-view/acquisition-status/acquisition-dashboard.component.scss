@@ -1,0 +1,319 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: grid;
+  gap: 16px;
+  container-type: inline-size;
+}
+
+.banner {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--tone-color);
+  border-inline-start-width: 4px;
+  border-radius: 8px;
+  color: var(--acquisition-text);
+  background: color-mix(in srgb, var(--tone-color) 8%, var(--acquisition-surface));
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--tone-color);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.banner-title {
+  font-weight: 600;
+}
+
+.origin {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  color: var(--acquisition-text);
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--acquisition-primary);
+  }
+}
+
+.facts,
+.stage-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* stylelint-disable-line unit-allowed-list */
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
+dt {
+  color: var(--acquisition-muted);
+  font-size: 0.8125rem;
+}
+
+dd {
+  margin: 0;
+  color: var(--acquisition-text);
+  font-weight: 500;
+}
+
+.amount {
+  font-weight: 600;
+}
+
+/* Narrow containers: a vertical list with the marker beside each stage. */
+.track {
+  --marker-size: 48px;
+
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 24px 0 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    min-width: 0;
+
+    &:not(:last-child)::after {
+      position: absolute;
+      inset-block: var(--marker-size) -16px;
+      inset-inline-start: calc(var(--marker-size) / 2 - 1px);
+      width: 2px;
+      background: var(--acquisition-outline);
+      content: '';
+    }
+
+    &.connected:not(:last-child)::after {
+      background: var(--acquisition-completed);
+    }
+  }
+}
+
+.marker {
+  display: grid;
+  flex: 0 0 var(--marker-size);
+  width: var(--marker-size);
+  height: var(--marker-size);
+  box-sizing: border-box;
+  border: 2px solid var(--tone-color);
+  border-radius: 50%;
+  color: var(--acquisition-text);
+  background: var(--acquisition-surface);
+  font-weight: 600;
+  place-items: center;
+
+  &.filled {
+    background: color-mix(in srgb, var(--tone-color) 20%, var(--acquisition-surface));
+  }
+
+  &.tone-completed {
+    color: var(--acquisition-surface);
+    background: var(--tone-color);
+  }
+}
+
+.track-text {
+  display: grid;
+  min-width: 0;
+}
+
+.track-label {
+  color: var(--acquisition-text);
+  font-weight: 600;
+}
+
+.track-status {
+  color: var(--acquisition-muted);
+  font-size: 0.8125rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-top: 16px;
+  margin-top: 24px;
+  border-top: 1px solid var(--acquisition-outline);
+  color: var(--acquisition-text);
+  font-size: 0.8125rem;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-color);
+}
+
+.columns,
+.column {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.stages {
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+
+  > li {
+    padding: 16px;
+    border-top: 1px solid var(--acquisition-outline);
+
+    &.current {
+      border-inline-start: 4px solid var(--tone-color);
+      background: color-mix(in srgb, var(--tone-color) 6%, transparent);
+    }
+  }
+}
+
+.stage-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+
+  h4 {
+    margin: 0;
+    color: var(--acquisition-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.stage-origin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 8px 0 0;
+  color: var(--acquisition-muted);
+
+  strong {
+    color: var(--acquisition-text);
+  }
+}
+
+.stage-note {
+  margin: 8px 0 0;
+  color: var(--acquisition-text);
+
+  ul {
+    padding-inline-start: 24px;
+    margin: 0;
+  }
+}
+
+.requirements {
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-top: 1px solid var(--acquisition-outline);
+
+    // The status stays beside its document unless there is no room for both.
+    > div {
+      flex: 1 1 128px;
+      min-width: 0;
+    }
+  }
+
+  .panel-note {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+  }
+}
+
+.requirement-title {
+  margin: 0;
+  color: var(--acquisition-text);
+  font-weight: 600;
+}
+
+.retention {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+
+  dt {
+    color: var(--acquisition-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  dd {
+    color: var(--acquisition-muted);
+    font-weight: 400;
+  }
+}
+
+/* Wide containers: the connected horizontal journey of the specification. */
+@container (width >= 800px) {
+  .track {
+    grid-template-columns: repeat(6, minmax(0, 1fr)); /* stylelint-disable-line unit-allowed-list */
+
+    li {
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+
+      &:not(:last-child)::after {
+        inset-block: calc(var(--marker-size) / 2 - 1px) auto;
+        inset-inline-start: calc(50% + var(--marker-size) / 2);
+        width: calc(100% + 16px - var(--marker-size));
+        height: 2px;
+      }
+    }
+  }
+}
+
+@container (width >= 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* stylelint-disable-line unit-allowed-list */
+  }
+}

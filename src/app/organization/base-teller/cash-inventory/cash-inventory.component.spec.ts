@@ -12,6 +12,8 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
@@ -168,6 +170,144 @@ describe('CashInventoryComponent', () => {
     expect(text).toContain('10,000.00');
     expect(text).toContain('45,000.00');
     expect(text).toContain('cashInventory.lastUpdated');
+  });
+
+  /** The visible text of each cell, one array per data row. */
+  const cellTexts = (): string[][] =>
+    Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row:not(.mat-mdc-no-data-row)')).map(
+      (row) =>
+        Array.from<HTMLElement>(row.querySelectorAll('td.mat-mdc-cell')).map((cell) =>
+          cell.textContent.replace(/\s+/g, ' ').trim()
+        )
+    );
+
+  it('shows the currency code only in the Currency column, not beside each amount', () => {
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(cellTexts()).toEqual([
+      [
+        'ada',
+        'Ada Teller',
+        'cashInventory.types.CASH',
+        'MXN',
+        '50,000.00',
+        '20,000.00',
+        '15,000.00',
+        '10,000.00',
+        '45,000.00'
+      ],
+      [
+        'ada',
+        'Ada Teller',
+        'cashInventory.types.CHECK',
+        'USD',
+        '100.00',
+        '50.00',
+        '25.00',
+        '10.00',
+        '115.00'
+      ]
+    ]);
+    expect(fixture.nativeElement.querySelector('.balance-cell strong').textContent.trim()).toBe('45,000.00');
+  });
+
+  it('shows the last cut-off amount without a currency code', () => {
+    component.filterForm.controls.showLastCutOff.setValue(true);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const cutOff: HTMLElement = fixture.nativeElement.querySelector('.balance-cell small');
+
+    expect(cutOff.textContent.replace(/\s+/g, ' ')).toMatch(/· 10,000\.00 $/);
+    expect(cutOff.textContent).not.toContain('MXN');
+  });
+
+  it('formats zero, negative, large and string amounts at each currency precision', () => {
+    service.getInventory.mockReturnValue(
+      of([
+        {
+          ...rows[0],
+          initialBalance: 0,
+          accumulatedInflows: -1500.5,
+          accumulatedOutflows: 1234567890.12,
+          cutOffs: '8000.00',
+          balance: -1234567890.5
+        },
+        {
+          ...rows[1],
+          inventoryType: 'CASH',
+          currencyCode: 'JPY',
+          decimalPlaces: 0,
+          initialBalance: 10000,
+          accumulatedInflows: 0,
+          accumulatedOutflows: -250,
+          cutOffs: '1500',
+          balance: 9750
+        },
+        {
+          ...rows[1],
+          inventoryType: 'CASH',
+          currencyCode: 'BHD',
+          decimalPlaces: 3,
+          initialBalance: 1.5,
+          accumulatedInflows: 0,
+          accumulatedOutflows: -0.125,
+          cutOffs: '2.000',
+          balance: 1.375
+        }
+      ])
+    );
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(cellTexts().map((cells) => cells.slice(3))).toEqual([
+      [
+        'MXN',
+        '0.00',
+        '-1,500.50',
+        '1,234,567,890.12',
+        '8,000.00',
+        '-1,234,567,890.50'
+      ],
+      [
+        'JPY',
+        '10,000',
+        '0',
+        '-250',
+        '1,500',
+        '9,750'
+      ],
+      [
+        'BHD',
+        '1.500',
+        '0.000',
+        '-0.125',
+        '2.000',
+        '1.375'
+      ]
+    ]);
+  });
+
+  it('labels the user filter and column as User in English and Spanish', () => {
+    const catalog = (code: string) =>
+      JSON.parse(readFileSync(join(__dirname, `../../../../assets/translations/${code}.json`), 'utf8')).cashInventory;
+    const english = catalog('en-US');
+    const spanish = catalog('es-MX');
+
+    expect(english.filters.custodian).toBe('User');
+    expect(english.columns.user).toBe('User');
+    expect(spanish.filters.custodian).toBe('Usuario');
+    expect(spanish.columns.user).toBe('Usuario');
+    expect(catalog('es-CL').columns.user).toBe('Usuario');
+    // The keys keep their custodian names; only the visible text changes.
+    const values = (node: unknown): string[] =>
+      typeof node === 'string' ? [node] : Object.values(node as object).flatMap(values);
+    expect(
+      values([
+        english,
+        spanish
+      ]).filter((text) => /custodian|custodio\b/i.test(text))
+    ).toEqual([]);
   });
 
   it('keeps the loading state separate from the empty state', () => {

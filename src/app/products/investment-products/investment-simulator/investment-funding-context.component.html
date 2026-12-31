@@ -35,8 +35,14 @@
       <dl class="investment-metadata funding-facts">
         <div>
           <dt>{{ 'Investment.simulator.funding.mainAccount' | translate }}</dt>
-          <dd>{{ maskAccountNumber(main.account.accountNo) }}</dd>
+          <dd>{{ showAccountNumber() ? main.account.accountNo : maskAccountNumber(main.account.accountNo) }}</dd>
         </div>
+        @if (main.account.savingsProductName) {
+          <div>
+            <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+            <dd>{{ main.account.savingsProductName }}</dd>
+          </div>
+        }
         <div>
           <dt>{{ 'labels.inputs.Status' | translate }}</dt>
           <dd><mifosx-account-status [code]="'SAVINGS_' + main.account.status.id" /></dd>

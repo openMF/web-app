@@ -9,7 +9,9 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   Renderer2,
   ViewChild,
@@ -17,7 +19,11 @@ import {
   SecurityContext,
   inject
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
+
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { DomSanitizer } from '@angular/platform-browser';
@@ -43,6 +49,8 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
   private formBuilder = inject(UntypedFormBuilder);
   private sanitizer = inject(DomSanitizer);
   private renderer = inject(Renderer2);
+  private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Production Mode Flag */
   productionMode = environment.productionMode === true;
@@ -53,6 +61,8 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
   templatesData: any;
   /** HTML Template */
   template: any;
+  /** Report request that is still waiting for its answer */
+  private reportRequest?: Subscription;
 
   /** Screen report output reference */
   @ViewChild('screenReport', { static: true }) screenReportRef!: ElementRef;
@@ -94,8 +104,9 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
     if (templateWindow) {
       templateWindow.document.write('<html><head>');
       templateWindow.document.write('</head><body>');
-      templateWindow.document.write(this.template);
+      templateWindow.document.write(this.template ?? '');
       templateWindow.document.write('</body></html>');
+      templateWindow.document.close();
       templateWindow.print();
       templateWindow.close();
     }
@@ -107,10 +118,16 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
   generate() {
     const templateId = this.loanScreenReportForm.get('templateId')?.value;
     if (templateId) {
-      this.loanService.getTemplateData(templateId, this.loanId).subscribe((response: any) => {
-        this.template = this.sanitizer.sanitize(SecurityContext.HTML, response);
-        this.renderer.setProperty(this.screenReportRef.nativeElement, 'innerHTML', this.template);
-      });
+      // Only the newest report counts, so a late answer for another report cannot replace it.
+      this.reportRequest?.unsubscribe();
+      this.reportRequest = this.loanService
+        .getTemplateData(templateId, this.loanId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((response: any) => {
+          this.template = this.sanitizer.sanitize(SecurityContext.HTML, response);
+          this.renderer.setProperty(this.screenReportRef.nativeElement, 'innerHTML', this.template);
+          this.changeDetectorRef.markForCheck();
+        });
     }
   }
 }

@@ -8,12 +8,16 @@
 
 import { Page, Route } from '@playwright/test';
 import { serializeInvestmentJson } from '../../src/app/products/investment-products/investment-json';
-import { InvestmentApplication } from '../../src/app/products/investment-products/investment-contracting/investment-contracting.models';
+import {
+  Investment,
+  InvestmentApplication
+} from '../../src/app/products/investment-products/investment-contracting/investment-contracting.models';
 import {
   otherServicingId,
   servicingApplication,
   servicingCycle,
   servicingId,
+  servicingInvestment,
   servicingMaturity,
   servicingObservation,
   servicingPreview,
@@ -26,6 +30,7 @@ import {
   NativeTransfer,
   ServicingObservation
 } from '../../src/app/products/investment-products/investment-management/investment-management.models';
+import { listInvestments } from './investment-listing';
 import { simulatorBackend } from './investment-simulator';
 
 export const noteId = servicingId;
@@ -50,6 +55,33 @@ const foreign: InvestmentApplication = {
   applicationId: foreignId,
   request: { ...servicingApplication.request, clientId: 8 }
 };
+
+/** The same applications as the customer listing returns them; the foreign one never appears for customer 7. */
+const investments: Investment[] = [
+  { ...servicingInvestment, productName: 'Synthetic Investment' },
+  {
+    ...servicingInvestment,
+    applicationId: cedeId,
+    productId: 42,
+    productName: 'Synthetic CEDE',
+    investmentType: 'CEDE',
+    lifecycle: 'DRAFT',
+    applicationStatus: 'DRAFT',
+    fundingStatus: 'NOT_STARTED',
+    revision: 1,
+    principal: '2500.50',
+    annualRatePercent: '8.5',
+    termDays: 180,
+    openingDate: null,
+    maturityDate: null,
+    nativeAccountId: null,
+    nativeAccountNo: null,
+    nativeAccountStatus: null,
+    fundingTransferId: null,
+    createdAtUtc: '2026-11-21T15:00:00Z'
+  },
+  { ...servicingInvestment, applicationId: foreignId, clientId: 8 }
+];
 
 const postings: NativeTransaction[] = [
   {
@@ -132,6 +164,7 @@ export async function managementBackend(page: Page) {
   const state = {
     /** Relative path prefixes answered with an error status, e.g. ['/renewals', 404]. */
     failures: new Map<string, number>(),
+    investments: [...investments],
     /** Store the next recorded observation but answer with this status (a lost response). */
     loseNextRecord: 0,
     reads: [] as string[],
@@ -168,7 +201,7 @@ export async function managementBackend(page: Page) {
   );
 
   await page.route(
-    (url) => url.pathname.includes('/investment-applications/'),
+    (url) => /\/investment-applications(\/|$)/.test(url.pathname),
     async (route) => {
       const request = route.request();
       const url = new URL(request.url());
@@ -182,6 +215,10 @@ export async function managementBackend(page: Page) {
           key: request.headers()['idempotency-key'] ?? null,
           body: request.postData()
         });
+      if (path === root) {
+        const status = state.failures.get(root);
+        return status ? json(route, { errors: [] }, status) : json(route, listInvestments(state.investments, url));
+      }
       const match = /^\/v1\/investment-applications\/([0-9a-f-]{36})(\/.*)?$/.exec(path);
       const application = match && applications[match[1]];
       if (!application) return json(route, { errors: [] }, 404);

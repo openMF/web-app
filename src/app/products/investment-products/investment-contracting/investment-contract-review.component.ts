@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,7 +14,9 @@ import { InvestmentFeedbackComponent } from '../investment-feedback.component';
 import { InvestmentContractFactsComponent } from './investment-contract-facts.component';
 import { InvestmentContractingBlockersComponent } from './investment-contracting-blockers.component';
 import { InvestmentContractingHistoryComponent } from './investment-contracting-history.component';
+import { ContractReadiness } from './investment-contracting.models';
 import { InvestmentContractingState } from './investment-contracting.state';
+import { InvestmentSignedDocumentComponent } from './investment-signed-document.component';
 
 @Component({
   selector: 'mifosx-investment-contract-review',
@@ -25,7 +27,8 @@ import { InvestmentContractingState } from './investment-contracting.state';
     InvestmentFeedbackComponent,
     InvestmentContractFactsComponent,
     InvestmentContractingBlockersComponent,
-    InvestmentContractingHistoryComponent
+    InvestmentContractingHistoryComponent,
+    InvestmentSignedDocumentComponent
   ],
   styleUrls: [
     '../investment-products.scss',
@@ -44,7 +47,11 @@ import { InvestmentContractingState } from './investment-contracting.state';
           } @else {
             <mifosx-investment-feedback [error]="workflow.contractError()" />
             @if (workflow.contract(); as contract) {
-              <mifosx-investment-contract-facts [application]="app" [productName]="productName()" />
+              <mifosx-investment-contract-facts
+                [application]="app"
+                [productName]="productName()"
+                [investment]="workflow.investment()"
+              />
               <dl class="investment-metadata">
                 <div>
                   <dt>{{ 'Investment.contracting.fields.applicationRevision' | translate }}</dt>
@@ -70,7 +77,7 @@ import { InvestmentContractingState } from './investment-contracting.state';
                 </div>
               </dl>
               <p>{{ 'Investment.contracting.metadataHint' | translate }}</p>
-              @if (workflow.canPrepare) {
+              @if (workflow.canPrepare && workflow.editable()) {
                 <div class="section-actions">
                   <button
                     mat-flat-button
@@ -90,41 +97,19 @@ import { InvestmentContractingState } from './investment-contracting.state';
                   </button>
                 </div>
               }
-              <mifosx-investment-contracting-blockers [blockers]="blockers()" />
+              @if (contract.contractStatus === 'PREPARATION_DRAFT') {
+                <mifosx-investment-signed-document [locked]="locked()" />
+              }
               @if (workflow.contractTemplate(); as template) {
-                <dl class="investment-metadata">
-                  <div>
-                    <dt>{{ 'Investment.contracting.approvedTemplate' | translate }}</dt>
-                    <dd>
-                      {{
-                        (template.approvedTemplateAvailable ? 'Investment.supported' : 'Investment.unsupported')
-                          | translate
-                      }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'Investment.contracting.upload' | translate }}</dt>
-                    <dd>
-                      {{ (template.uploadSupported ? 'Investment.supported' : 'Investment.unsupported') | translate }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'Investment.contracting.signature' | translate }}</dt>
-                    <dd>
-                      {{
-                        (template.signatureVerificationSupported ? 'Investment.supported' : 'Investment.unsupported')
-                          | translate
-                      }}
-                    </dd>
-                  </div>
-                </dl>
-                @if (workflow.has('PREPARE_INVESTMENT_CONTRACT')) {
-                  <button mat-stroked-button type="button" disabled aria-describedby="document-restriction">
-                    {{ 'Investment.contracting.generate' | translate }}
-                  </button>
-                  <p id="document-restriction">{{ 'Investment.contracting.documentUnavailable' | translate }}</p>
+                @if (!template.approvedTemplateAvailable) {
+                  <p>{{ 'Investment.contracting.documentUnavailable' | translate }}</p>
                 }
               }
+              <mifosx-investment-contracting-blockers
+                current="contract"
+                [blockers]="otherBlockers(contract)"
+                (goTo)="goTo.emit($event)"
+              />
             }
           }
           @if (workflow.has('READ_INVESTMENT_CONTRACT_AUDIT')) {
@@ -141,8 +126,12 @@ export class InvestmentContractReviewComponent {
   readonly workflow = inject(InvestmentContractingState);
   readonly locked = input(false);
   readonly productName = input<string | null>(null);
-  readonly blockers = computed(() => [
-    ...(this.workflow.contract()?.blockers ?? []),
-    ...(this.workflow.contractTemplate()?.blockers ?? [])
-  ]);
+  readonly goTo = output<number>();
+
+  /** The signed document section already asks for the missing document. */
+  otherBlockers(contract: ContractReadiness): string[] {
+    return contract.contractStatus === 'PREPARATION_DRAFT'
+      ? contract.blockers.filter((code) => code !== 'CONTRACT_DOCUMENT_REQUIRED')
+      : contract.blockers;
+  }
 }

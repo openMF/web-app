@@ -207,9 +207,9 @@ export class EditClientComponent implements OnInit {
       submittedOnDate:
         this.clientDataAndTemplate.timeline.submittedOnDate &&
         this.dateUtils.parseDate(this.clientDataAndTemplate.timeline.submittedOnDate),
+      // The timeline does not have this date during a transfer
       activationDate:
-        this.clientDataAndTemplate.timeline.activatedOnDate &&
-        this.dateUtils.parseDate(this.clientDataAndTemplate.timeline.activatedOnDate)
+        this.clientDataAndTemplate.activationDate && this.dateUtils.parseDate(this.clientDataAndTemplate.activationDate)
     });
     if (this.clientDataAndTemplate.legalForm) {
       this.legalFormId = this.clientDataAndTemplate.legalForm.id;
@@ -777,7 +777,7 @@ export class EditClientComponent implements OnInit {
   }
 
   private buildDatatablePayload(section: PersonalDataTableSection, form: FormGroup): any {
-    const payload: any = { locale: this.settingsService.language.code };
+    const payload: any = { locale: Datatables.LOCALE };
     const formValue = form.getRawValue();
     const dateFormat = this.datatableDateFormat(section);
     let hasDateValue = false;

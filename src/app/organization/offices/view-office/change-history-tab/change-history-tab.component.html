@@ -13,6 +13,9 @@
       <h2>{{ messages.permission | translate }}</h2>
     </div>
   } @else {
+    @if (canRead && officeId) {
+      <mifosx-status-history />
+    }
     <div class="filter-toolbar" [formGroup]="filters">
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="history-search">
         <mat-label>{{ messages.search | translate }}</mat-label>
