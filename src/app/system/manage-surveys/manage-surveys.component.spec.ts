@@ -286,11 +286,14 @@ describe('ManageSurveysComponent', () => {
     expect(names()[0]).toBe('Survey 1');
   });
 
-  it('offers to edit only with the permission', () => {
+  it.each([
+    { permission: 'UPDATE_SURVEY', buttons: 2 },
+    { permission: 'UPDATE_REPORT', buttons: 0 }
+  ])('offers $buttons edit buttons with $permission', ({ permission, buttons }) => {
     environment.productionModeEnableRBAC = true;
-    open(undefined, ['READ_REPORT']);
+    open(undefined, [permission]);
 
-    expect(all('[aria-label^="labels.buttons.Edit"]')).toHaveLength(0);
+    expect(all('[aria-label^="labels.buttons.Edit"]')).toHaveLength(buttons);
     expect(names()).toHaveLength(2);
   });
 });
