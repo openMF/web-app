@@ -29,7 +29,22 @@ import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faEye, faReceipt, faTableCells, faUndo } from '@fortawesome/free-solid-svg-icons';
+import {
+  faArrowDown,
+  faArrowRight,
+  faArrowUp,
+  faCircle,
+  faExchangeAlt,
+  faEye,
+  faFilter,
+  faLock,
+  faLockOpen,
+  faPercent,
+  faReceipt,
+  faTableCells,
+  faTimes,
+  faUndo
+} from '@fortawesome/free-solid-svg-icons';
 import {
   TransactionsTabComponent,
   UndoTransferDetails,
@@ -350,6 +365,50 @@ describe('TransactionsTabComponent', () => {
       expect(savingsServiceStub.searchSavingsTransactions.mock.lastCall[0]).toBe('2');
     });
 
+    it('shows nothing of the old account when the route is reused, until the new transactions arrive', () => {
+      queryParams$ = new BehaviorSubject<Params>({});
+      const route = createRouteStub();
+      const account = (id: number) => ({ savingsAccountData: { id, status: { value: 'Active' } } });
+      const data$ = new BehaviorSubject(account(1));
+      route.parent.parent.data = data$;
+      const component = createComponent({ route });
+      component.select(component.transactions[0]);
+
+      data$.next(account(1));
+      expect(component.selected).toEqual(mockTransaction);
+
+      savingsServiceStub.searchSavingsTransactions.mockReturnValue(new Subject());
+      data$.next(account(2));
+      expect(component.selected).toBeNull();
+      expect(component.transactions).toEqual([]);
+      expect(component.rows).toEqual([]);
+      expect(component.days).toEqual([]);
+    });
+
+    it('still knows that the selected withdrawal paid a client charge after the list is loaded again', () => {
+      const component = createComponent();
+      clientsServiceStub.getChargesPaidFromSavings.mockReturnValue(
+        of(
+          new Map([[
+              1,
+              7
+            ]])
+        )
+      );
+      component.select(component.transactions[0]);
+      expect(component.canUndoTransaction(component.selected)).toBe(false);
+
+      queryParams$.next({ sort: 'asc' });
+
+      expect(component.canUndoTransaction(component.selected)).toBe(false);
+      expect(component.chargeWithdrawals.chargeRoute(component.selected)).toEqual([
+        '/clients',
+        100,
+        'charges',
+        7
+      ]);
+    });
+
     it('hides the reversed transactions of the page', () => {
       const page = of({ total: 2, content: [
           mockTransaction,
@@ -398,6 +457,105 @@ describe('TransactionsTabComponent', () => {
 
       expect(component.loadFailed).toBe(false);
       expect(component.transactions).toEqual([mockTransaction]);
+    });
+  });
+
+  describe('statement', () => {
+    const deposit = (id: number, month: number, runningBalance: number): any => ({
+      ...mockTransaction,
+      id,
+      date: [
+        2026,
+        month,
+        5
+      ],
+      transactionType: { id: 1, deposit: true },
+      runningBalance
+    });
+    const page = of({ total: 2, content: [
+        deposit(2, 2, 200),
+        deposit(1, 1, 100)
+      ] });
+
+    it('lists the transactions under their months and gives the balances to the chart', () => {
+      const component = createComponent({ page });
+
+      expect(component.rows.map(({ kind }) => kind)).toEqual([
+        'month',
+        'transaction',
+        'month',
+        'transaction'
+      ]);
+      expect(component.days.map(({ balance }) => balance)).toEqual([
+        100,
+        200
+      ]);
+    });
+
+    it('draws no chart when a filter leaves gaps in the balance, but does when only dates or accruals are filtered', () => {
+      expect(createComponent({ page, queryParams: { entryType: 'credit' } }).days).toEqual([]);
+      expect(createComponent({ page, queryParams: { type: '1' } }).days).toEqual([]);
+      expect(createComponent({ page, queryParams: { fromAmount: '5' } }).days).toEqual([]);
+      expect(
+        createComponent({ page, queryParams: { fromDate: '2026-01-01', hideAccruals: 'true' } }).days
+      ).toHaveLength(2);
+    });
+
+    it('leaves the day that goes on on the next page out of the chart', () => {
+      const longList = of({ total: 60, content: [
+          deposit(1, 1, 100),
+          deposit(2, 2, 200)
+        ] });
+
+      const component = createComponent({ page: longList, queryParams: { sort: 'asc' } });
+
+      expect(component.days.map(({ balance }) => balance)).toEqual([100]);
+    });
+
+    it('adds the entry type to the filters that were filled in', () => {
+      const component = createComponent();
+      component.filterForm.patchValue({ toAmount: 40 });
+
+      component.setEntryType('debit');
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toMatchObject({ entryType: 'debit', toAmount: 40 });
+    });
+
+    it('still changes the entry type when the amounts are not valid', () => {
+      const component = createComponent();
+      component.filterForm.patchValue({ fromAmount: 20, toAmount: 10 });
+
+      component.setEntryType('credit');
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ entryType: 'credit', page: null });
+    });
+
+    it('lists the filters that are on and removes one at a time', () => {
+      const component = createComponent({ queryParams: { fromDate: '2026-01-05', type: '2', hideAccruals: 'true' } });
+      expect(component.appliedFilters.map(({ param }) => param)).toEqual([
+        'fromDate',
+        'type'
+      ]);
+      expect(component.appliedType).toBe('Withdrawal');
+
+      component.removeFilter(component.appliedFilters[0]);
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ fromDate: null, page: null });
+    });
+
+    it('does not list Hide Accruals as a type filter', () => {
+      expect(createComponent({ queryParams: { hideAccruals: 'true' } }).appliedFilters).toEqual([]);
+    });
+
+    it('closes the details when the transaction is no longer listed', () => {
+      const component = createComponent({ page });
+      component.select(component.transactions[0]);
+      expect(component.selected.id).toBe(2);
+      savingsServiceStub.searchSavingsTransactions.mockReturnValue(of({ total: 1, content: [deposit(1, 1, 100)] }));
+
+      queryParams$.next({ toDate: '2026-01-31' });
+
+      expect(component.selected).toBeNull();
     });
   });
 
@@ -901,6 +1059,7 @@ describe('TransactionsTabComponent template', () => {
           useValue: {
             executeSavingsAccountTransactionsCommand: jest.fn(() => of({})),
             searchSavingsTransactions: () => page$,
+            getSavingsAccountTransaction: () => of({ note: 'Paid at the counter' }),
             getSavingsTransactionExternalIds: () => of(new Map())
           }
         },
@@ -925,7 +1084,22 @@ describe('TransactionsTabComponent template', () => {
       ]
     });
 
-    TestBed.inject(FaIconLibrary).addIcons(faEye, faReceipt, faTableCells, faUndo);
+    TestBed.inject(FaIconLibrary).addIcons(
+      faArrowDown,
+      faArrowRight,
+      faArrowUp,
+      faCircle,
+      faExchangeAlt,
+      faEye,
+      faFilter,
+      faLock,
+      faLockOpen,
+      faPercent,
+      faReceipt,
+      faTableCells,
+      faTimes,
+      faUndo
+    );
 
     const fixture = TestBed.createComponent(TransactionsTabComponent);
     fixture.detectChanges();
@@ -967,6 +1141,105 @@ describe('TransactionsTabComponent template', () => {
 
     expect(element.querySelector('[role="progressbar"]')).toBeNull();
     expect(element.querySelector('table')?.classList).not.toContain('searching');
+  });
+
+  it('opens the details of a transaction beside the list, and closes them with Escape', () => {
+    const fixture = createTab(['UNDOTRANSACTION_SAVINGSACCOUNT']);
+    const element: HTMLElement = fixture.nativeElement;
+    const row = element.querySelector<HTMLElement>('tr[data-transaction="3"]');
+
+    row.click();
+    fixture.detectChanges();
+    const panel = element.querySelector('mifosx-transaction-panel');
+    expect(panel.textContent).toContain('Paid at the counter');
+    expect(panel.textContent).toContain('tooltips.Undo Transaction');
+    expect(row.getAttribute('aria-selected')).toBe('true');
+
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(element.querySelector('mifosx-transaction-panel')).toBeNull();
+  });
+
+  describe('details opened from the chart', () => {
+    const page = of({
+      total: 2,
+      content: [
+        { ...transaction, id: 4, date: [
+            2026,
+            4,
+            1
+          ], runningBalance: 600 },
+        { ...transaction, runningBalance: 300 }
+      ]
+    });
+
+    function openFromChart() {
+      const fixture = createTab([], page);
+      const element: HTMLElement = fixture.nativeElement;
+      document.body.appendChild(element);
+      const chart = element.querySelector<HTMLElement>('mifosx-balance-chart .plot');
+      chart.focus();
+      chart.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      const details = () => element.querySelector('mifosx-transaction-panel');
+      const pressEscape = (target: Element) => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+      };
+      return { chart, details, pressEscape };
+    }
+
+    it('moves the focus into them, where Escape closes them', () => {
+      const { details, pressEscape } = openFromChart();
+      expect(details().contains(document.activeElement)).toBe(true);
+
+      pressEscape(document.activeElement);
+
+      expect(details()).toBeNull();
+    });
+
+    it('closes them with Escape on the chart', () => {
+      const { chart, details, pressEscape } = openFromChart();
+      expect(details()).not.toBeNull();
+      chart.focus();
+
+      pressEscape(chart);
+
+      expect(details()).toBeNull();
+    });
+  });
+
+  it('goes back to the row when the details are closed', () => {
+    const fixture = createTab([]);
+    document.body.appendChild(fixture.nativeElement);
+    const row: HTMLElement = fixture.nativeElement.querySelector('tr[data-transaction="3"]');
+    row.click();
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('mifosx-transaction-panel header button').click();
+    fixture.detectChanges();
+    TestBed.tick();
+
+    expect(document.activeElement).toBe(row);
+  });
+
+  it('does not offer Undo in the details to a user who may not undo', () => {
+    const fixture = createTab(['READ_SAVINGSACCOUNT']);
+    fixture.nativeElement.querySelector('tr[data-transaction="3"]').click();
+    fixture.detectChanges();
+
+    const panel: HTMLElement = fixture.nativeElement.querySelector('mifosx-transaction-panel');
+    expect(panel.textContent).toContain('labels.text.View Transaction');
+    expect(panel.textContent).not.toContain('tooltips.Undo Transaction');
+  });
+
+  it('opens the row menu without opening the details', () => {
+    const fixture = createTab([]);
+    fixture.nativeElement.querySelector('table button.action-button').click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mifosx-transaction-panel')).toBeNull();
   });
 
   it('shows Undo Transaction to a user who may undo a savings transaction', () => {

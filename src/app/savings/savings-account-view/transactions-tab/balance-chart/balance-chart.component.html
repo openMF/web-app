@@ -1,0 +1,72 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="chart">
+  <div class="axis" aria-hidden="true">
+    @for (tick of ticks(); track tick) {
+      <span class="tick" [style.bottom.%]="heightOf(tick)">{{ tickLabel(tick) }}</span>
+    }
+  </div>
+
+  <div class="frame">
+    <div
+      class="plot"
+      role="slider"
+      tabindex="0"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="days().length"
+      [attr.aria-valuenow]="points().indexOf(marked()) + 1"
+      [attr.aria-label]="'labels.inputs.Balance' | translate"
+      [attr.aria-valuetext]="
+        (marked().day.date | dateFormat) +
+        ', ' +
+        (marked().day.balance | currency: currencyCode() : 'symbol-narrow' : '1.2-2')
+      "
+      (pointermove)="point($event)"
+      (pointerdown)="point($event)"
+      (pointerleave)="active.set(null)"
+      (focus)="focus()"
+      (blur)="active.set(null)"
+      (click)="click($event)"
+      (keydown)="move($event)"
+      (keydown.enter)="pick($event)"
+      (keydown.space)="pick($event)"
+    >
+      @for (tick of ticks(); track tick) {
+        <span class="grid-line" [class.zero]="tick === 0" [style.bottom.%]="heightOf(tick)"></span>
+      }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="area" [attr.d]="area()"></path>
+        <path class="line" [attr.d]="line()"></path>
+      </svg>
+      @if (hint(); as point) {
+        <span class="crosshair" [style.left.%]="point.x"></span>
+      }
+      <span class="marker" [style.left.%]="marked().x" [style.bottom.%]="marked().y"></span>
+      @if (hint(); as point) {
+        <div class="hint" [class.before]="point.x > 50" [style.left.%]="point.x">
+          <strong>{{ point.day.balance | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</strong>
+          <span>{{ point.day.date | dateFormat }}</span>
+          @if (point.day.in) {
+            <span>+{{ point.day.in | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</span>
+          }
+          @if (point.day.out) {
+            <span>−{{ point.day.out | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</span>
+          }
+        </div>
+      }
+    </div>
+    <div class="dates" aria-hidden="true">
+      @for (item of dates(); track item.date.getTime()) {
+        <span [class.start]="item.left < 4" [class.end]="item.left > 96" [style.left.%]="item.left">
+          {{ item.date | dateFormat: item.format }}
+        </span>
+      }
+    </div>
+  </div>
+</div>

@@ -7,7 +7,17 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  inject,
+  viewChild,
+  ChangeDetectorRef
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, EMPTY, Observable, combineLatest, of, throwError } from 'rxjs';
 import { catchError, finalize, map, shareReplay, switchMap, tap } from 'rxjs/operators';
@@ -21,7 +31,7 @@ import {
 } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
-import { CurrencyPipe, NgClass } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import {
   MatTable,
   MatColumnDef,
@@ -36,10 +46,7 @@ import {
 } from '@angular/material/table';
 import { ActivatedRoute, ParamMap, Params, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
-import {
-  SavingsAccountTransaction,
-  SavingsAccountTransactionType
-} from 'app/savings/models/savings-account-transaction.model';
+import { SavingsAccountTransaction } from 'app/savings/models/savings-account-transaction.model';
 import {
   ACCRUAL_TRANSACTION_TYPE_ID,
   SAVINGS_TRANSACTION_TYPES,
@@ -55,7 +62,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { Currency } from 'app/shared/models/general.model';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { ExternalIdentifierComponent } from '../../../shared/external-identifier/external-identifier.component';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatChipRemove, MatChipRow, MatChipSet } from '@angular/material/chips';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -71,6 +79,9 @@ import { canUndoLoanAccountTransfer } from 'app/loans/loans-view/loan-transactio
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { environment } from '../../../../environments/environment';
+import { BalanceChartComponent } from './balance-chart/balance-chart.component';
+import { TransactionPanelComponent } from './transaction-panel/transaction-panel.component';
+import { DayBalance, StatementRow, buildStatement, dailyBalances } from './statement';
 
 /** Fineract returns at most 100 transactions per page, so a larger size would leave some out. */
 const PAGE_SIZE_OPTIONS = [
@@ -79,6 +90,37 @@ const PAGE_SIZE_OPTIONS = [
 ];
 
 const ISO_DATE = 'yyyy-MM-dd';
+
+/** Total of the whole account, whatever the filters are. */
+interface AccountTotal {
+  labelKey: string;
+  amount: number;
+}
+
+/** A filter that is on, with the query parameter that turns it off. */
+interface AppliedFilter {
+  param: 'fromDate' | 'toDate' | 'fromAmount' | 'toAmount' | 'type';
+  labelKey: string;
+}
+
+const APPLIED_FILTERS: AppliedFilter[] = [
+  { param: 'fromDate', labelKey: 'labels.inputs.From Date' },
+  { param: 'toDate', labelKey: 'labels.inputs.To Date' },
+  { param: 'fromAmount', labelKey: 'labels.inputs.Minimum Amount' },
+  { param: 'toAmount', labelKey: 'labels.inputs.Maximum Amount' },
+  { param: 'type', labelKey: 'labels.inputs.Transaction Type' }
+];
+
+/** Icon per transaction type id. Other types get one from what they do to the balance. */
+const TYPE_ICONS: Record<number, string> = {
+  3: 'percent',
+  4: 'receipt',
+  5: 'receipt',
+  6: 'receipt',
+  7: 'receipt',
+  20: 'lock',
+  21: 'lock-open'
+};
 
 /** What the URL says the tab shows: the page and filters to request, and the two checkboxes. */
 interface TransactionsView {
@@ -130,8 +172,6 @@ export interface UndoTransferLoanTransaction {
     MatSortHeader,
     MatCellDef,
     MatCell,
-    NgClass,
-    ExternalIdentifierComponent,
     MatIconButton,
     MatMenuTrigger,
     MatIcon,
@@ -144,6 +184,13 @@ export interface UndoTransferLoanTransaction {
     MatRow,
     MatPaginator,
     MatProgressBar,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+    MatChipSet,
+    MatChipRow,
+    MatChipRemove,
+    BalanceChartComponent,
+    TransactionPanelComponent,
     DateFormatPipe,
     CurrencyPipe,
     PageLoaderComponent
@@ -164,6 +211,7 @@ export class TransactionsTabComponent implements OnInit {
   private pendingApproval = inject(PendingApprovalService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
+  private injector = inject(Injector);
 
   /** Savings Account Status */
   status: any;
@@ -191,18 +239,29 @@ export class TransactionsTabComponent implements OnInit {
   );
   readonly transactionTypes = SAVINGS_TRANSACTION_TYPES;
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
-  /** Columns to be displayed in transactions table. */
-  displayedColumns: string[] = [
-    'row',
-    'id',
+  /** Columns of the transactions, and of the headings of their months. */
+  readonly displayedColumns: string[] = [
     'date',
-    'externalId',
     'transactionType',
-    'debit',
-    'credit',
+    'amount',
     'balance',
     'actions'
   ];
+  readonly monthColumns: string[] = [
+    'month',
+    'monthTotals',
+    'monthBalance',
+    'monthEnd'
+  ];
+  /** Transactions that are shown, under their months. */
+  rows: StatementRow[] = [];
+  /** Balance per day for the chart. Empty when the transactions do not tell how the balance moved. */
+  days: DayBalance[] = [];
+  accountTotals: AccountTotal[] = [];
+  filtersOpen = false;
+  private readonly panel = viewChild(TransactionPanelComponent);
+  /** Transaction whose details are shown beside the statement. */
+  selectedId: number | null = null;
 
   /** Page and filters of the current request, read from the URL. */
   search: SavingsTransactionsSearch = { pageIndex: 0, pageSize: PAGE_SIZE_OPTIONS[0], sortOrder: 'desc' };
@@ -236,9 +295,16 @@ export class TransactionsTabComponent implements OnInit {
     this.route.parent.parent.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { savingsAccountData: any }) => {
-        this.accountId = String(data.savingsAccountData.id);
+        const accountId = String(data.savingsAccountData.id);
+        if (accountId !== this.accountId) {
+          // Nothing of the other account may be shown or selected until the new transactions arrive.
+          this.selectedId = null;
+          this.clearTransactions();
+        }
+        this.accountId = accountId;
         this.status = data.savingsAccountData.status.value;
         this.currency = data.savingsAccountData.currency || null;
+        this.accountTotals = this.readTotals(data.savingsAccountData.summary);
         this.chargeWithdrawals.setClient(data.savingsAccountData.clientId);
       });
   }
@@ -264,6 +330,81 @@ export class TransactionsTabComponent implements OnInit {
     const { fromDate, toDate, fromAmount, toAmount, types, entryType } = this.search;
     return !!(fromDate || toDate || fromAmount != null || toAmount != null || types?.length || entryType);
   }
+
+  /** The transaction whose details are shown. Null when a filter or another page took it off the list. */
+  get selected(): SavingsAccountTransaction | null {
+    return this.transactions.find(({ id }) => id === this.selectedId) ?? null;
+  }
+
+  /** The filters of the panel that are on. The entry type is left out, as its buttons are always visible. */
+  get appliedFilters(): AppliedFilter[] {
+    const { fromDate, toDate, fromAmount, toAmount, types } = this.search;
+    const isOn = {
+      fromDate: !!fromDate,
+      toDate: !!toDate,
+      fromAmount: fromAmount != null,
+      toAmount: toAmount != null,
+      type: types?.length === 1
+    };
+    return APPLIED_FILTERS.filter(({ param }) => isOn[param]);
+  }
+
+  /** Label of the transaction type that is filtered on. */
+  get appliedType(): string {
+    return SAVINGS_TRANSACTION_TYPES.find(({ id }) => id === this.search.types?.[0])?.label ?? '';
+  }
+
+  removeFilter(filter: AppliedFilter): void {
+    this.updateUrl({ [filter.param]: null, page: null });
+  }
+
+  /** Shows money in, money out or both, together with the filters that were filled in. */
+  setEntryType(entryType: SavingsEntryType | null): void {
+    this.filterForm.controls.entryType.setValue(entryType);
+    if (this.filterForm.valid) {
+      this.applyFilters();
+    } else {
+      this.updateUrl({ entryType, page: null });
+    }
+  }
+
+  select(transaction: SavingsAccountTransaction): void {
+    this.selectedId = transaction.id;
+    this.checkUndo(transaction);
+    // Not done by the panel itself, which also comes back when a filter that hid the transaction is removed.
+    afterNextRender(() => this.panel()?.focus(), { injector: this.injector });
+  }
+
+  /** Selects the transaction picked on the chart and brings its row into view. */
+  selectFromChart(id: number, table: HTMLElement): void {
+    const transaction = this.transactions.find((shown) => shown.id === id);
+    if (transaction) {
+      this.select(transaction);
+      table.querySelector(`[data-transaction="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  /** Closes the details and goes back to the row they were opened from. */
+  closeDetails(table: HTMLElement): void {
+    const row = table.querySelector<HTMLElement>(`[data-transaction="${this.selectedId}"]`);
+    this.selectedId = null;
+    afterNextRender(() => row?.focus(), { injector: this.injector });
+  }
+
+  icon({ transaction, flow }: { transaction: SavingsAccountTransaction; flow: 'in' | 'out' | 'none' }): string {
+    if (transaction.transfer) {
+      return 'exchange-alt';
+    }
+    const byFlow = { in: 'arrow-down', out: 'arrow-up', none: 'circle' };
+    return TYPE_ICONS[transaction.transactionType.id] ?? byFlow[flow];
+  }
+
+  /** Keeps the rows, and the focus on them, when the external ids are added. */
+  trackRow = (_: number, row: StatementRow): number | string =>
+    row.kind === 'month' ? row.date.toDateString() : row.transaction.id;
+
+  isMonth = (_: number, row: StatementRow): boolean => row.kind === 'month';
+  isTransaction = (_: number, row: StatementRow): boolean => row.kind === 'transaction';
 
   applyFilters(): void {
     if (this.filterForm.invalid) {
@@ -370,9 +511,7 @@ export class TransactionsTabComponent implements OnInit {
       switchMap((page) => this.showPage(page)),
       catchError(() => {
         // ErrorHandlerInterceptor already alerts the user. Do not leave rows that do not match the filters.
-        this.transactionsData = [];
-        this.transactions = [];
-        this.totalTransactions = 0;
+        this.clearTransactions();
         this.isSearching = false;
         this.loadFailed = true;
         this.cdr.markForCheck();
@@ -388,6 +527,10 @@ export class TransactionsTabComponent implements OnInit {
     this.transactionsData = page.content;
     this.chargeWithdrawals.reset();
     this.filterReversed();
+    if (this.selected) {
+      // The details stay open, so what they offer to undo has to be checked again.
+      this.checkUndo(this.selected);
+    }
     this.cdr.markForCheck();
 
     if (!page.content.length) {
@@ -412,28 +555,43 @@ export class TransactionsTabComponent implements OnInit {
     );
   }
 
+  private clearTransactions(): void {
+    this.transactionsData = [];
+    this.totalTransactions = 0;
+    this.filterReversed();
+  }
+
   /** The search has no filter for reversed transactions, so they are hidden from the page that was loaded. */
   private filterReversed(): void {
     this.transactions = this.hideReversedParam.value
       ? this.transactionsData.filter((transaction) => !transaction.reversed)
       : this.transactionsData;
+
+    const { pageIndex, pageSize, sortOrder, fromAmount, toAmount, types, entryType } = this.search;
+    // Dates still leave a whole stretch of transactions. The other filters leave gaps in the balance.
+    const isFiltered = fromAmount != null || toAmount != null || types?.length === 1 || !!entryType;
+    const options = {
+      sortOrder,
+      continuesBefore: pageIndex > 0,
+      continuesAfter: (pageIndex + 1) * pageSize < this.totalTransactions,
+      isFiltered
+    };
+    this.rows = buildStatement(this.transactions, options);
+    this.days = isFiltered ? [] : dailyBalances(this.transactionsData, options);
   }
 
-  /**
-   * Checks if transaction is debit.
-   * @param {any} transactionType Transaction Type
-   */
-  isDebit(transactionType: SavingsAccountTransactionType) {
-    return (
-      transactionType.withdrawal === true ||
-      transactionType.feeDeduction === true ||
-      transactionType.overdraftInterest === true ||
-      transactionType.withholdTax === true
-    );
-  }
-
-  isAccrual(transactionType: SavingsAccountTransactionType): boolean {
-    return transactionType.accrual || transactionType.code === 'savingsAccountTransactionType.accrual';
+  private readTotals(summary: Record<string, number | undefined> | undefined): AccountTotal[] {
+    const sum = (...names: string[]) => names.reduce((total, name) => total + (summary?.[name] ?? 0), 0);
+    const totals = [
+      { labelKey: 'labels.inputs.Total Deposits', amount: sum('totalDeposits') },
+      { labelKey: 'labels.inputs.Total Withdrawals', amount: sum('totalWithdrawals') },
+      { labelKey: 'labels.inputs.Interest Posted', amount: sum('totalInterestPosted') },
+      {
+        labelKey: 'labels.inputs.Charges',
+        amount: sum('totalWithdrawalFees', 'totalAnnualFees', 'totalFeeCharge', 'totalPenaltyCharge')
+      }
+    ];
+    return totals.filter(({ amount }) => amount !== 0);
   }
 
   /**
@@ -493,18 +651,6 @@ export class TransactionsTabComponent implements OnInit {
 
   hideReversed() {
     this.updateUrl({ hideReversed: this.hideReversedParam.value || null });
-  }
-
-  savingsTransactionColor(transaction: SavingsAccountTransaction): string {
-    if (transaction.reversed) {
-      return 'strike';
-    } else if (transaction.transfer) {
-      return 'transfer';
-    } else if (transaction.transactionType.accrual) {
-      return 'accrual';
-    } else {
-      return '';
-    }
   }
 
   undoTransaction(transactionData: SavingsAccountTransaction): void {
@@ -582,6 +728,17 @@ export class TransactionsTabComponent implements OnInit {
           });
       }
     });
+  }
+
+  /** True when Undo Transaction is offered. Transfers and payments of a client charge are undone elsewhere. */
+  canUndoTransaction(transaction: SavingsAccountTransaction): boolean {
+    return (
+      !transaction.reversed &&
+      !transaction.transfer &&
+      !transaction.transactionType.amountHold &&
+      !transaction.transactionType.amountRelease &&
+      this.chargeWithdrawals.canChange(transaction)
+    );
   }
 
   /** Checks what the row menu needs to know before it offers an undo. */

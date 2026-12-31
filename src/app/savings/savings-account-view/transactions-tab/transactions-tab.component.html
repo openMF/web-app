@@ -6,13 +6,92 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container">
+<div class="container statement">
   @if (isLoading) {
     <mifosx-page-loader [message]="'labels.inputs.Loading savings transactions' | translate"></mifosx-page-loader>
   }
 
+  @if (!isLoading && (accountTotals.length || days.length > 1)) {
+    <section class="overview">
+      @if (accountTotals.length) {
+        <dl class="totals">
+          @for (total of accountTotals; track total.labelKey) {
+            <div>
+              <dt>{{ total.labelKey | translate }}</dt>
+              <dd>{{ total.amount | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}</dd>
+            </div>
+          }
+        </dl>
+      }
+      @if (days.length > 1) {
+        <div class="trend" [class.searching]="isSearching">
+          <h3>{{ 'labels.inputs.Balance' | translate }}</h3>
+          <mifosx-balance-chart
+            [days]="days"
+            [currencyCode]="currency?.code || 'USD'"
+            [selectedId]="selectedId"
+            (picked)="selectFromChart($event, list)"
+            (keydown.escape)="closeDetails(list)"
+          ></mifosx-balance-chart>
+        </div>
+      }
+    </section>
+  }
+
   <div [hidden]="isLoading">
-    <form class="filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="toolbar">
+      <mat-button-toggle-group
+        [value]="search.entryType ?? null"
+        (change)="setEntryType($event.value)"
+        [attr.aria-label]="'labels.inputs.Entry Type' | translate"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle [value]="null">{{ 'labels.inputs.All' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="credit">
+          <fa-icon icon="arrow-down" size="sm" class="in"></fa-icon> {{ 'labels.inputs.Credit' | translate }}
+        </mat-button-toggle>
+        <mat-button-toggle value="debit">
+          <fa-icon icon="arrow-up" size="sm"></fa-icon> {{ 'labels.inputs.Debit' | translate }}
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="filter-toggle"
+        aria-controls="transaction-filters"
+        [attr.aria-expanded]="filtersOpen"
+        (click)="filtersOpen = !filtersOpen"
+      >
+        <fa-icon icon="filter" size="sm"></fa-icon>
+        {{ 'labels.buttons.Filter' | translate }}
+        @if (appliedFilters.length) {
+          ({{ appliedFilters.length }})
+        }
+      </button>
+
+      @if (checkStatus()) {
+        <div class="toolbar-end">
+          <mat-checkbox [formControl]="hideReversedParam" (change)="hideReversed()">
+            {{ 'labels.inputs.Hide Reversed' | translate }}
+          </mat-checkbox>
+          <mat-checkbox [formControl]="hideAccrualsParam" (change)="hideAccruals()">
+            {{ 'labels.inputs.Hide Accruals' | translate }}
+          </mat-checkbox>
+          <button mat-raised-button color="primary" [routerLink]="['export']">
+            {{ 'labels.buttons.Export' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <form
+      id="transaction-filters"
+      class="filters"
+      [hidden]="!filtersOpen"
+      [formGroup]="filterForm"
+      (ngSubmit)="applyFilters()"
+    >
       <mat-form-field>
         <mat-label>{{ 'labels.inputs.From Date' | translate }}</mat-label>
         <input
@@ -36,14 +115,6 @@
         <mat-datepicker #toDatePicker></mat-datepicker>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>{{ 'labels.inputs.Minimum Amount' | translate }}</mat-label>
-        <input matInput type="number" min="0" step="any" formControlName="fromAmount" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ 'labels.inputs.Maximum Amount' | translate }}</mat-label>
-        <input matInput type="number" min="0" step="any" formControlName="toAmount" />
-      </mat-form-field>
-      <mat-form-field>
         <mat-label>{{ 'labels.inputs.Transaction Type' | translate }}</mat-label>
         <mat-select formControlName="type">
           <mat-option [value]="null">{{ 'labels.inputs.All' | translate }}</mat-option>
@@ -53,19 +124,19 @@
         </mat-select>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>{{ 'labels.inputs.Entry Type' | translate }}</mat-label>
-        <mat-select formControlName="entryType">
-          <mat-option [value]="null">{{ 'labels.inputs.All' | translate }}</mat-option>
-          <mat-option value="debit">{{ 'labels.inputs.Debit' | translate }}</mat-option>
-          <mat-option value="credit">{{ 'labels.inputs.Credit' | translate }}</mat-option>
-        </mat-select>
+        <mat-label>{{ 'labels.inputs.Minimum Amount' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="fromAmount" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Maximum Amount' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="toAmount" />
       </mat-form-field>
       <div class="filter-buttons">
+        <button type="button" mat-button (click)="resetFilters()">
+          {{ 'labels.buttons.Reset Filters' | translate }}
+        </button>
         <button mat-raised-button color="primary" [disabled]="filterForm.invalid">
           {{ 'labels.buttons.Search' | translate }}
-        </button>
-        <button type="button" mat-raised-button (click)="resetFilters()">
-          {{ 'labels.buttons.Reset Filters' | translate }}
         </button>
       </div>
       @if (filterForm.hasError('amountRange')) {
@@ -75,21 +146,38 @@
       }
     </form>
 
-    <div class="layout-row align-end">
-      @if (checkStatus()) {
-        <div class="action-button m-b-20 layout-row gap-20px">
-          <mat-checkbox [formControl]="hideReversedParam" (change)="hideReversed()" class="accruals">
-            {{ 'labels.inputs.Hide Reversed' | translate }}</mat-checkbox
-          >
-          <mat-checkbox [formControl]="hideAccrualsParam" (change)="hideAccruals()" class="accruals">
-            {{ 'labels.inputs.Hide Accruals' | translate }}</mat-checkbox
-          >
-          <button mat-raised-button color="primary" [routerLink]="['export']">
-            {{ 'labels.buttons.Export' | translate }}
-          </button>
-        </div>
-      }
-    </div>
+    @if (appliedFilters.length) {
+      <div class="applied">
+        <mat-chip-set [attr.aria-label]="'labels.inputs.Filters' | translate">
+          @for (filter of appliedFilters; track filter.param) {
+            <mat-chip-row (removed)="removeFilter(filter)">
+              {{ filter.labelKey | translate }}:
+              @switch (filter.param) {
+                @case ('type') {
+                  {{ appliedType | translateKey: 'catalogs' }}
+                }
+                @case ('fromDate') {
+                  {{ search.fromDate | dateFormat }}
+                }
+                @case ('toDate') {
+                  {{ search.toDate | dateFormat }}
+                }
+                @default {
+                  {{
+                    (filter.param === 'fromAmount' ? search.fromAmount : search.toAmount)
+                      | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2'
+                  }}
+                }
+              }
+              <button matChipRemove [attr.aria-label]="'labels.buttons.Clear' | translate">
+                <fa-icon icon="times" size="sm"></fa-icon>
+              </button>
+            </mat-chip-row>
+          }
+        </mat-chip-set>
+        <button type="button" mat-button (click)="resetFilters()">{{ 'labels.buttons.Clear All' | translate }}</button>
+      </div>
+    }
   </div>
 
   @if (isSearching) {
@@ -99,210 +187,263 @@
     ></mat-progress-bar>
   }
 
-  <div class="mat-elevation-z1 m-b-25" [hidden]="!totalTransactions || isLoading">
-    <table
-      mat-table
-      [class.searching]="isSearching"
-      [dataSource]="transactions"
-      matSort
-      matSortActive="date"
-      [matSortDirection]="search.sortOrder"
-      matSortDisableClear
-      (matSortChange)="changeSort($event)"
-    >
-      <ng-container matColumnDef="row">
-        <th mat-header-cell *matHeaderCellDef>#</th>
-        <td mat-cell *matCellDef="let transaction; let idx = index" (click)="showTransactions(transaction)">
-          {{ search.pageIndex * search.pageSize + idx + 1 }}
-        </td>
-      </ng-container>
+  <div class="body" [hidden]="!totalTransactions || isLoading">
+    <div class="list" #list>
+      <table
+        mat-table
+        [class.searching]="isSearching"
+        [dataSource]="rows"
+        [trackBy]="trackRow"
+        matSort
+        matSortActive="date"
+        [matSortDirection]="search.sortOrder"
+        matSortDisableClear
+        (matSortChange)="changeSort($event)"
+      >
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Date' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="day" [class.repeated]="!row.startsDay">
+            {{ row.transaction.date | dateFormat: 'dd MMM' }}
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Id' | translate }}</th>
-        <td
-          mat-cell
-          *matCellDef="let transaction"
-          class="td-select"
-          [ngClass]="savingsTransactionColor(transaction)"
-          (click)="showTransactions(transaction)"
-        >
-          {{ transaction.id }}
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="transactionType">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Transaction' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="what">
+              <span class="icon" [class.in]="row.flow === 'in' && !row.transaction.reversed" aria-hidden="true">
+                <fa-icon [icon]="icon(row)" size="sm"></fa-icon>
+              </span>
+              <div>
+                <span class="type">{{ row.transaction.transactionType.value | translateKey: 'catalogs' }}</span>
+                @if (row.transaction.reversed) {
+                  <span class="tag">{{ 'labels.inputs.Reversed' | translate }}</span>
+                }
+                <span class="note">
+                  #{{ row.transaction.id }}
+                  @if (row.transaction.transfer?.transferDescription; as description) {
+                    · {{ description }}
+                  }
+                  @if (row.transaction.externalId; as externalId) {
+                    <span class="external-id">· {{ externalId }}</span>
+                  }
+                </span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="date">
-        <th mat-header-cell class="center" *matHeaderCellDef mat-sort-header>
-          {{ 'labels.inputs.Transaction Date' | translate }}
-        </th>
-        <td
-          mat-cell
-          *matCellDef="let transaction"
-          [ngClass]="savingsTransactionColor(transaction)"
-          (click)="showTransactions(transaction)"
-        >
-          {{ transaction.date | dateFormat }}
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef class="money">{{ 'labels.inputs.Amount' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="money amount" [class.in]="row.flow === 'in'">
+            {{ row.flow === 'in' ? '+' : row.flow === 'out' ? '−' : ''
+            }}{{ row.transaction.amount | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="externalId">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.External Id' | translate }}</th>
-        <td mat-cell *matCellDef="let transaction" [ngClass]="savingsTransactionColor(transaction)">
-          <mifosx-external-identifier externalId="{{ transaction.externalId }}"></mifosx-external-identifier>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="balance">
+          <th mat-header-cell *matHeaderCellDef class="money">{{ 'labels.inputs.Balance' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="money">
+            @if (!row.transaction.reversed) {
+              {{ row.transaction.runningBalance | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}
+            }
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="transactionType">
-        <th mat-header-cell class="center" *matHeaderCellDef>{{ 'labels.inputs.Transaction Type' | translate }}</th>
-        <td
-          mat-cell
-          *matCellDef="let transaction"
-          [ngClass]="savingsTransactionColor(transaction)"
-          (click)="showTransactions(transaction)"
-        >
-          {{ transaction.transactionType.value | translateKey: 'catalogs' }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="debit">
-        <th mat-header-cell class="r-amount" *matHeaderCellDef>{{ 'labels.inputs.Debit' | translate }}</th>
-        <td
-          mat-cell
-          class="r-amount"
-          *matCellDef="let transaction"
-          [ngClass]="savingsTransactionColor(transaction)"
-          (click)="showTransactions(transaction)"
-        >
-          {{
-            isDebit(transaction.transactionType)
-              ? (transaction.amount | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2')
-              : 'N/A'
-          }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="credit">
-        <th mat-header-cell class="r-amount" *matHeaderCellDef>{{ 'labels.inputs.Credit' | translate }}</th>
-        <td
-          mat-cell
-          class="r-amount"
-          *matCellDef="let transaction"
-          [ngClass]="savingsTransactionColor(transaction)"
-          (click)="showTransactions(transaction)"
-        >
-          {{
-            !isDebit(transaction.transactionType)
-              ? (transaction.amount | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2')
-              : 'N/A'
-          }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="balance">
-        <th mat-header-cell class="r-amount" *matHeaderCellDef>{{ 'labels.inputs.Balance' | translate }}</th>
-        <td
-          mat-cell
-          class="r-amount"
-          *matCellDef="let transaction"
-          [ngClass]="savingsTransactionColor(transaction)"
-          (click)="showTransactions(transaction)"
-        >
-          {{ transaction.runningBalance | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell class="center" *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-        <td mat-cell class="center" *matCellDef="let transaction">
-          <button
-            mat-icon-button
-            [matMenuTriggerFor]="transactionMenu"
-            (menuOpened)="checkUndo(transaction)"
-            aria-label=""
-            class="action-button"
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="menu">
+            <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="menu"
+            (click)="routeEdit($event)"
+            (keydown)="$event.stopPropagation()"
           >
-            <mat-icon>more_vert</mat-icon>
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="transactionMenu"
+              (menuOpened)="checkUndo(row.transaction)"
+              [attr.aria-label]="'labels.inputs.Actions' | translate"
+              class="action-button"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #transactionMenu="matMenu">
+              <button mat-menu-item (click)="showTransactions(row.transaction)">
+                <mat-icon><fa-icon icon="eye" size="sm"></fa-icon></mat-icon>
+                <span>{{ 'labels.text.View Transaction' | translate }}</span>
+              </button>
+              @if (canUndoTransaction(row.transaction)) {
+                <span>
+                  <button
+                    mat-menu-item
+                    *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+                    (click)="undoTransaction(row.transaction)"
+                  >
+                    <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
+                    <span>{{ 'tooltips.Undo Transaction' | translate }}</span>
+                  </button>
+                </span>
+              }
+              @if (chargeWithdrawals.chargeRoute(row.transaction); as chargeRoute) {
+                <span>
+                  <button
+                    mat-menu-item
+                    *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+                    [routerLink]="chargeRoute"
+                    [queryParams]="{ savingsTransactionId: row.transaction.id }"
+                  >
+                    <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
+                    <span>{{ 'labels.buttons.Undo from Client Charge' | translate }}</span>
+                  </button>
+                </span>
+              }
+              @if (canUndoTransfer(row.transaction)) {
+                <span>
+                  <button
+                    mat-menu-item
+                    *mifosxHasPermission="'UNDO_ACCOUNTTRANSFER'"
+                    (click)="undoTransfer(row.transaction)"
+                  >
+                    <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
+                    <span>{{ 'labels.buttons.undo_account_transfer' | translate }}</span>
+                  </button>
+                </span>
+              }
+              <button mat-menu-item [routerLink]="[row.transaction.id, 'reciept']">
+                <mat-icon><fa-icon icon="receipt" size="sm"></fa-icon></mat-icon>
+                <span>{{ 'tooltips.View Receipts' | translate }}</span>
+              </button>
+              <button
+                mat-menu-item
+                [routerLink]="['/', 'accounting', 'journal-entry', 'view', 'S' + row.transaction.id]"
+              >
+                <mat-icon><fa-icon icon="table-cells" size="sm"></fa-icon></mat-icon>
+                <span>{{ 'tooltips.View Journal Entries' | translate }}</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <!-- Headings of the months -->
+        <ng-container matColumnDef="month">
+          <td mat-cell *matCellDef="let row" colspan="2" class="month-name">
+            {{ row.date | dateFormat: 'MMMM yyyy' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="monthTotals">
+          <td mat-cell *matCellDef="let row" class="money">
+            @if (row.totals?.in) {
+              <span class="total in"
+                >+{{ row.totals.in | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}</span
+              >
+            }
+            @if (row.totals?.out) {
+              <span class="total"
+                >−{{ row.totals.out | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}</span
+              >
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="monthBalance">
+          <td mat-cell *matCellDef="let row" class="money">
+            @if (row.closingBalance !== null) {
+              {{ row.closingBalance | currency: currency?.code || 'USD' : 'symbol-narrow' : '1.2-2' }}
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="monthEnd">
+          <td mat-cell *matCellDef="let row"></td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: monthColumns; when: isMonth" class="month-row"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns; when: isTransaction"
+          class="select-row"
+          tabindex="0"
+          [attr.data-transaction]="row.transaction.id"
+          [attr.aria-selected]="row.transaction.id === selectedId"
+          [class.selected]="row.transaction.id === selectedId"
+          [class.reversed]="row.transaction.reversed"
+          (click)="select(row.transaction)"
+          (keydown.enter)="select(row.transaction)"
+          (keydown.space)="select(row.transaction); $event.preventDefault()"
+          (keydown.escape)="closeDetails(list)"
+        ></tr>
+      </table>
+
+      <mat-paginator
+        [length]="totalTransactions"
+        [pageIndex]="search.pageIndex"
+        [pageSize]="search.pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="changePage($event)"
+        showFirstLastButtons
+      ></mat-paginator>
+    </div>
+
+    @if (selected; as transaction) {
+      <mifosx-transaction-panel
+        class="details"
+        [accountId]="accountId"
+        [transaction]="transaction"
+        [currencyCode]="currency?.code || 'USD'"
+        (closed)="closeDetails(list)"
+        (keydown.escape)="closeDetails(list)"
+      >
+        <button type="button" mat-raised-button color="primary" (click)="showTransactions(transaction)">
+          {{ 'labels.text.View Transaction' | translate }}
+        </button>
+        <button type="button" mat-stroked-button [routerLink]="[transaction.id, 'reciept']">
+          {{ 'tooltips.View Receipts' | translate }}
+        </button>
+        <button
+          type="button"
+          mat-stroked-button
+          [routerLink]="['/', 'accounting', 'journal-entry', 'view', 'S' + transaction.id]"
+        >
+          {{ 'tooltips.View Journal Entries' | translate }}
+        </button>
+        @if (canUndoTransaction(transaction)) {
+          <button
+            type="button"
+            mat-button
+            color="warn"
+            *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+            (click)="undoTransaction(transaction)"
+          >
+            {{ 'tooltips.Undo Transaction' | translate }}
           </button>
-          <mat-menu #transactionMenu="matMenu">
-            <button mat-menu-item (click)="showTransactions(transaction)">
-              <mat-icon><fa-icon icon="eye" size="sm"></fa-icon></mat-icon>
-              <span>{{ 'labels.text.View Transaction' | translate }}</span>
-            </button>
-            @if (
-              !transaction.reversed &&
-              !transaction.transfer &&
-              !transaction.transactionType.amountHold &&
-              !transaction.transactionType.amountRelease &&
-              chargeWithdrawals.canChange(transaction)
-            ) {
-              <span>
-                <button
-                  mat-menu-item
-                  *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
-                  (click)="undoTransaction(transaction, $event)"
-                >
-                  <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
-                  <span>{{ 'tooltips.Undo Transaction' | translate }}</span>
-                </button>
-              </span>
-            }
-            @if (chargeWithdrawals.chargeRoute(transaction); as chargeRoute) {
-              <span>
-                <button
-                  mat-menu-item
-                  *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
-                  [routerLink]="chargeRoute"
-                  [queryParams]="{ savingsTransactionId: transaction.id }"
-                >
-                  <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
-                  <span>{{ 'labels.buttons.Undo from Client Charge' | translate }}</span>
-                </button>
-              </span>
-            }
-            @if (canUndoTransfer(transaction)) {
-              <span>
-                <button
-                  mat-menu-item
-                  *mifosxHasPermission="'UNDO_ACCOUNTTRANSFER'"
-                  (click)="undoTransfer(transaction, $event)"
-                >
-                  <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
-                  <span>{{ 'labels.buttons.undo_account_transfer' | translate }}</span>
-                </button>
-              </span>
-            }
-            <button
-              mat-menu-item
-              class="account-action-button"
-              (click)="routeEdit($event)"
-              [routerLink]="[transaction.id, 'reciept']"
-            >
-              <mat-icon><fa-icon icon="receipt" size="sm"></fa-icon></mat-icon>
-              <span>{{ 'tooltips.View Receipts' | translate }}</span>
-            </button>
-            <button
-              mat-menu-item
-              (click)="routeEdit($event)"
-              [routerLink]="['/', 'accounting', 'journal-entry', 'view', 'S' + transaction.id]"
-            >
-              <mat-icon><fa-icon icon="table-cells" size="sm"></fa-icon></mat-icon>
-              <span>{{ 'tooltips.View Journal Entries' | translate }}</span>
-            </button>
-          </mat-menu>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
-    </table>
-
-    <mat-paginator
-      [length]="totalTransactions"
-      [pageIndex]="search.pageIndex"
-      [pageSize]="search.pageSize"
-      [pageSizeOptions]="pageSizeOptions"
-      (page)="changePage($event)"
-      showFirstLastButtons
-    ></mat-paginator>
+        }
+        @if (chargeWithdrawals.chargeRoute(transaction); as chargeRoute) {
+          <button
+            type="button"
+            mat-button
+            color="warn"
+            *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+            [routerLink]="chargeRoute"
+            [queryParams]="{ savingsTransactionId: transaction.id }"
+          >
+            {{ 'labels.buttons.Undo from Client Charge' | translate }}
+          </button>
+        }
+        @if (canUndoTransfer(transaction)) {
+          <button
+            type="button"
+            mat-button
+            color="warn"
+            *mifosxHasPermission="'UNDO_ACCOUNTTRANSFER'"
+            (click)="undoTransfer(transaction)"
+          >
+            {{ 'labels.buttons.undo_account_transfer' | translate }}
+          </button>
+        }
+      </mifosx-transaction-panel>
+    }
   </div>
 
   @if (loadFailed) {
