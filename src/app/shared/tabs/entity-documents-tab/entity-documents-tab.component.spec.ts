@@ -452,6 +452,129 @@ describe('EntityDocumentsTabComponent', () => {
       expect(component.spreadsheetPreviews[57].sheets[0].name).toBe('New');
     });
 
+    describe('while its spreadsheet preview is loading', () => {
+      const sheet = (name: string) => ({ sheets: [{ name, rows: [[name]], hiddenRows: 0, hiddenColumns: 0 }] }) as any;
+      let reads: { resolve: (preview: any) => void; reject: (error: Error) => void }[];
+      const openedSheets = () =>
+        dialog.open.mock.calls
+          .filter(([dialogComponent]) => dialogComponent === SpreadsheetPreviewDialogComponent)
+          .map(
+            ([
+              ,
+              config
+            ]) => (config as any).data.preview.sheets[0].name
+          );
+
+      beforeEach(() => {
+        reads = [];
+        documentPreviewService.getPreviewType.mockReturnValue('spreadsheet');
+        spreadsheetPreviewService.load.mockImplementation(
+          () => new Promise((resolve, reject) => reads.push({ resolve, reject }))
+        );
+        component.callbackReplace = jest.fn(() => of({ resourceId: 57 }));
+        dialog.open.mockReturnValue({ afterClosed: () => of({ fileName: 'Rules', file, delete: true }) } as any);
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+      });
+
+      const clickPreview = async () => {
+        fixture.detectChanges();
+        const opened = component.openPreview(component.entityDocuments[0]);
+        await flushMicrotasks();
+        return opened;
+      };
+
+      /** Clicks the preview and replaces the document before the file has been read. */
+      const replaceWhileOpening = async () => {
+        fixture.detectChanges();
+        const opened = component.openPreview(stored);
+        await flushMicrotasks();
+        component.replaceDocument(stored);
+        await flushMicrotasks();
+        expect(reads).toHaveLength(2);
+        return { opened };
+      };
+
+      it.each([
+        { last: 'new', order: [
+            0,
+            1
+          ] },
+        { last: 'old', order: [
+            1,
+            0
+          ] }
+      ])('does not open the viewer with the old file when the $last one is read last', async ({ order }) => {
+        const { opened } = await replaceWhileOpening();
+
+        for (const index of order) {
+          reads[index].resolve(sheet(index ? 'New' : 'Old'));
+          await flushMicrotasks();
+        }
+        await opened;
+        expect(openedSheets()).toEqual([]);
+
+        await clickPreview();
+        expect(openedSheets()).toEqual(['New']);
+        expect(reads).toHaveLength(2);
+      });
+
+      it('opens the viewer with the new file when it is clicked before that file is read', async () => {
+        const { opened } = await replaceWhileOpening();
+
+        const reopened = component.openPreview(component.entityDocuments[0]);
+        reads[0].resolve(sheet('Old'));
+        await opened;
+        reads[1].resolve(sheet('New'));
+        await reopened;
+
+        expect(openedSheets()).toEqual(['New']);
+      });
+
+      it('does not report a failure to read the old file', async () => {
+        const { opened } = await replaceWhileOpening();
+
+        reads[0].reject(new Error('not a spreadsheet'));
+        await opened;
+
+        expect(openedSheets()).toEqual([]);
+        expect(alertService.alert).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        'read',
+        'failed'
+      ])('does not open the viewer or an alert for a deleted document once its file is %s', async (result) => {
+        fixture.detectChanges();
+        const opened = component.openPreview(stored);
+        await flushMicrotasks();
+        component.deleteDocument(57 as any, 'Rules');
+
+        if (result === 'read') {
+          reads[0].resolve(sheet('Old'));
+        } else {
+          reads[0].reject(new Error('not found'));
+        }
+        await opened;
+
+        expect(openedSheets()).toEqual([]);
+        expect(alertService.alert).not.toHaveBeenCalled();
+      });
+
+      it('still opens the viewer when the parent reloads the list with the same document', async () => {
+        fixture.detectChanges();
+        const opened = component.openPreview(stored);
+        await flushMicrotasks();
+        fixture.componentRef.setInput('entityDocuments', [{ ...stored }]);
+        fixture.detectChanges();
+
+        reads[0].resolve(sheet('Current'));
+        await opened;
+
+        expect(openedSheets()).toEqual(['Current']);
+        expect(reads).toHaveLength(1);
+      });
+    });
+
     it('keeps the new video frame when the old one is taken last', async () => {
       const frames: ((frame: string) => void)[] = [];
       const video = { ...stored, fileName: 'rules.webm', size: 1024 };
@@ -545,6 +668,7 @@ describe('EntityDocumentsTabComponent', () => {
 
       expect(clientsService.downloadClientDocument).toHaveBeenCalledTimes(1);
       expect(spreadsheetPreviewService.load).toHaveBeenCalledTimes(1);
+      expect(dialog.open).toHaveBeenCalledTimes(1);
     });
 
     it('does not open a dialog when the spreadsheet cannot be read', async () => {
