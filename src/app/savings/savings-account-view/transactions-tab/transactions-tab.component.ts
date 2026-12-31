@@ -697,11 +697,10 @@ export class TransactionsTabComponent implements OnInit {
     return permissions.includes('ALL_FUNCTIONS') || permissions.includes('UNDO_ACCOUNTTRANSFER');
   }
 
+  /** Loads the account again. The owner in the URL can be a client, a group or a center. */
   private reload() {
-    const clientId = this.route.parent.parent.snapshot.params['clientId'];
     const url: string = this.router.url;
-    this.router
-      .navigateByUrl(`/clients/${clientId}/savings-accounts`, { skipLocationChange: true })
-      .then(() => this.router.navigateByUrl(url));
+    const accountsUrl = url.slice(0, url.indexOf('savings-accounts') + 'savings-accounts'.length);
+    this.router.navigateByUrl(accountsUrl, { skipLocationChange: true }).then(() => this.router.navigateByUrl(url));
   }
 }
