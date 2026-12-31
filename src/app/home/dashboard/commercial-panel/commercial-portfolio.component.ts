@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
+import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -32,8 +33,6 @@ import {
   catchError,
   filter,
   forkJoin,
-  fromEvent,
-  interval,
   map,
   merge,
   of,
@@ -48,13 +47,34 @@ import {
   CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET,
   CreditCustomerProfile
 } from 'app/loans/models/credit-origination-dashboard.model';
+import { CreditOriginationFileIndexComponent } from 'app/loans/loans-view/credit-origination-status/credit-origination-file-index.component';
+import { historyEntry } from 'app/loans/loans-view/credit-origination-status/credit-origination-history';
 import {
-  STATUS_LABELS,
+  APPLICATION_TYPE_LABELS,
+  COMPONENT_LABELS,
+  CreditOriginationBadge,
+  bureauReasonLabel,
+  evidenceSourceLabel,
+  fileDocumentLabel,
+  fileIndexBadge,
+  historyReasonLabel,
+  regulatoryReasonLabel,
+  requirementBadge,
+  sourceStatusLabel,
   stageStatusLabel
 } from 'app/loans/loans-view/credit-origination-status/credit-origination-labels';
+import { CreditOriginationMomentPipe } from 'app/loans/loans-view/credit-origination-status/credit-origination-moment.pipe';
+import {
+  CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS,
+  creditOriginationRefresh
+} from 'app/loans/loans-view/credit-origination-status/credit-origination-refresh';
+import { CreditOriginationRegulatoryComponent } from 'app/loans/loans-view/credit-origination-status/credit-origination-regulatory.component';
+import { DateFormatPipe } from '@pipes/date-format.pipe';
+import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from 'environments/environment';
 import { COMMERCIAL_STAGES } from './commercial-pipeline.model';
+import { CommercialPortfolioRegulatoryComponent } from './commercial-portfolio-regulatory.component';
 import { COMMERCIAL_PORTFOLIO_SOURCE, PortfolioListResult } from './commercial-portfolio-source';
 import {
   CommercialPortfolio,
@@ -65,15 +85,16 @@ import {
   PortfolioApplication,
   PortfolioDetail,
   PortfolioFilterOption,
+  PortfolioPendingItem,
   PortfolioQuery,
   PortfolioScope,
-  PortfolioTimelineEntry,
   SCORE_BUCKETS
 } from './commercial-portfolio.model';
 
-type RequestState = 'loading' | 'ready' | 'error' | 'forbidden' | 'unavailable' | 'invalid' | 'validation';
+type RequestState =
+  'loading' | 'ready' | 'error' | 'offline' | 'busy' | 'forbidden' | 'unavailable' | 'invalid' | 'validation';
 type DetailState = RequestState | 'crmUnavailable';
-type AttentionReason = 'atRisk' | 'overdue' | 'blocked' | 'actionRequired' | 'pending';
+type AttentionReason = 'atRisk' | 'overdue' | 'blocked' | 'paused' | 'actionRequired' | 'pending';
 
 /** Aggregates of the active filters without the aging category, for the category controls. */
 interface CategoryCounts {
@@ -87,29 +108,22 @@ type LoadResult =
   | { state: 'legacy' }
   | { state: Exclude<RequestState, 'loading' | 'ready'> };
 
-const REQUEST_TIMEOUT_MS = 25000;
-const HISTORY_EVENT_TYPES = [
-  'STAGE_EVENT',
-  'SCORE_COMPONENT_EVENT',
-  'PROSPECT_REGISTERED',
-  'LOAN_SUBMITTED',
-  'LOAN_APPROVED',
-  'LOAN_DISBURSED',
-  'CRM_STAGE_ENTERED',
-  'CRM_STAGE_COMPLETED',
-  'CRM_STAGE_ACTION',
-  'CRM_SCORE_COMPONENT',
-  'CRM_HUMAN_DECISION',
-  'CRM_DEPOSIT_OFFER'
-];
-/** Twenty CRM human decision types, labelled as on the enrollment status view. */
-const DECISION_LABELS: Record<string, string> = {
-  HUMAN_REVIEW: extract('enrollmentStatus.decisions.humanReview'),
-  CREDIT_BUREAU_AUTHORIZATION: extract('enrollmentStatus.decisions.creditBureau'),
-  AML_DECISION: extract('enrollmentStatus.decisions.aml'),
-  ONBOARDING_APPROVAL: extract('enrollmentStatus.decisions.onboardingApproval'),
-  COMMITTEE_DECISION: extract('labels.text.Committee')
-};
+/** Failures that may pass: the last history read for the application stays visible, marked as stale. */
+const KEEPS_LAST_DETAIL = new Set<DetailState>([
+  'error',
+  'busy',
+  'offline'
+]);
+
+const HALTED_STATUSES = new Set([
+  'BLOCKED',
+  'REJECTED',
+  'FAILED',
+  'CANCELLED',
+  'WITHDRAWN',
+  'WRITTEN_OFF',
+  'LOST'
+]);
 
 @Component({
   selector: 'mifosx-commercial-portfolio',
@@ -117,9 +131,20 @@ const DECISION_LABELS: Record<string, string> = {
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatIcon,
+    MatIconButton,
     MatPaginator,
     MatProgressBar,
-    MatTableModule
+    MatTableModule,
+    CommercialPortfolioRegulatoryComponent,
+    CreditOriginationFileIndexComponent,
+    CreditOriginationMomentPipe,
+    CreditOriginationRegulatoryComponent,
+    DateFormatPipe,
+    DatetimeFormatPipe
+  ],
+  providers: [
+    DateFormatPipe,
+    DatetimeFormatPipe
   ],
   templateUrl: './commercial-portfolio.component.html',
   styleUrls: ['./commercial-portfolio.component.scss'],
@@ -178,10 +203,16 @@ export class CommercialPortfolioComponent implements OnInit {
     'inactivity',
     'crm',
     'score',
-    'responsible'
+    'file',
+    'responsible',
+    'summary'
   ];
   readonly buckets = SCORE_BUCKETS;
   readonly statusLabel = stageStatusLabel;
+  readonly crmStatusLabel = sourceStatusLabel;
+  readonly fileDocumentLabel = fileDocumentLabel;
+  readonly fileIndexBadge = fileIndexBadge;
+  readonly evidenceSourceLabel = evidenceSourceLabel;
 
   readonly data = signal<CommercialPortfolio | null>(null);
   readonly state = signal<RequestState>('loading');
@@ -189,6 +220,13 @@ export class CommercialPortfolioComponent implements OnInit {
   readonly detail = signal<PortfolioDetail | null>(null);
   readonly detailState = signal<DetailState>('unavailable');
   readonly categoryCounts = signal<CategoryCounts | null>(null);
+  /** Recorded events with the labels of the individual board. */
+  readonly timeline = computed(() => (this.detail()?.timeline ?? []).map(historyEntry));
+  /** Rebuilds the file index of the summary for every selected application, so an open index is never carried over. */
+  readonly fileOwner = computed(() => {
+    const row = this.selected();
+    return row && this.fullPortfolio() ? [row] : [];
+  });
   /** Applications of the current page that need attention; portfolio-wide counts come from the metrics. */
   readonly attention = computed(() =>
     (this.data()?.rows ?? []).flatMap((row) => {
@@ -207,7 +245,7 @@ export class CommercialPortfolioComponent implements OnInit {
           this.detailState.set('loading');
           const scope = this.scope() ?? 'overdue';
           return this.source.detail(row, scope).pipe(
-            timeout(REQUEST_TIMEOUT_MS),
+            timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS),
             map((detail) => {
               this.detailState.set(detail ? 'ready' : 'invalid');
               return detail;
@@ -221,7 +259,7 @@ export class CommercialPortfolioComponent implements OnInit {
                   ? 'crmUnavailable'
                   : this.failureState(error);
               this.detailState.set(state);
-              if (state === 'error' && this.detail()) return of(this.detail());
+              if (KEEPS_LAST_DETAIL.has(state) && this.detail()) return of(this.detail());
               return of(null);
             })
           );
@@ -247,7 +285,7 @@ export class CommercialPortfolioComponent implements OnInit {
           this.staffLookup = { officeId, failed: false };
           return this.canReadStaff
             ? this.source.executives(officeId).pipe(
-                timeout(REQUEST_TIMEOUT_MS),
+                timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS),
                 catchError(() => of(null))
               )
             : of(null);
@@ -259,14 +297,11 @@ export class CommercialPortfolioComponent implements OnInit {
         this.executives.set(options);
       });
 
-    const background = merge(interval(60000), fromEvent(this.document, 'visibilitychange')).pipe(
-      filter(() => !this.document.hidden)
-    );
     merge(
       this.filters.valueChanges.pipe(map(() => 'filters')),
       this.search.valueChanges.pipe(map(() => 'search')),
       this.pageChanges.pipe(map(() => 'page')),
-      merge(this.reload, background).pipe(
+      merge(this.reload, creditOriginationRefresh(this.document)).pipe(
         filter(() => this.state() !== 'loading' && this.state() !== 'forbidden'),
         map(() => 'refresh')
       )
@@ -404,6 +439,8 @@ export class CommercialPortfolioComponent implements OnInit {
         return extract('commercialPipeline.overdue');
       case 'blocked':
         return extract('creditOrigination.statuses.BLOCKED');
+      case 'paused':
+        return extract('creditOrigination.scoring.paused');
       case 'actionRequired':
         return extract('commercialPortfolio.actionRequired');
       default:
@@ -432,32 +469,57 @@ export class CommercialPortfolioComponent implements OnInit {
       case 'validation':
         return extract('creditOrigination.dashboard.errors.validation');
       default:
-        return extract('commercialPortfolio.error');
+        return this.passingCause(this.state()) ?? extract('commercialPortfolio.error');
     }
   }
 
-  /** A recorded status: its translated stage-status label when one exists, otherwise the recorded code. */
-  recordedStatus(status: string): string {
-    return Object.hasOwn(STATUS_LABELS, status) ? STATUS_LABELS[status] : status;
+  /** Why a read failed when trying again later may work. Results that stay visible are shown with it. */
+  passingCause(state: DetailState): string | null {
+    if (state === 'busy') return extract('commercialPortfolio.serviceUnavailable');
+    return state === 'offline' ? extract('creditOrigination.dashboard.errors.network') : null;
   }
 
-  eventLabel(entry: PortfolioTimelineEntry): string {
-    if (HISTORY_EVENT_TYPES.includes(entry.type)) return `commercialPortfolio.events.${entry.type}`;
-    return Object.hasOwn(DECISION_LABELS, entry.type) ? DECISION_LABELS[entry.type] : entry.decision || entry.type;
+  /** A pending item names a score component, a rule or the CRM status that recorded it. */
+  pendingLabel(item: PortfolioPendingItem): string {
+    const code = item.code ?? '';
+    return Object.hasOwn(COMPONENT_LABELS, code) ? COMPONENT_LABELS[code] : sourceStatusLabel(code);
   }
 
-  /** Stage, subject, status and decision of a timeline entry; a CRM human decision names its type as subject. */
-  eventDetails(entry: PortfolioTimelineEntry): string[] {
-    const subject =
-      entry.type === 'CRM_HUMAN_DECISION' && entry.subject && Object.hasOwn(DECISION_LABELS, entry.subject)
-        ? DECISION_LABELS[entry.subject]
-        : entry.subject;
-    return [
-      entry.stage ? this.stageLabel(entry.stage) : null,
-      subject,
-      entry.status ? this.recordedStatus(entry.status) : null,
-      entry.decision && this.eventLabel(entry) !== entry.decision ? entry.decision : null
-    ].filter((part): part is string => !!part);
+  /** The label of a known reason code, or the recorded text. A code without a label, like SOME_CODE, is left out. */
+  reasonText(reason: string | null): string | null {
+    const label = historyReasonLabel(reason) ?? bureauReasonLabel(reason) ?? regulatoryReasonLabel(reason);
+    return label ?? (reason && /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(reason) ? null : reason);
+  }
+
+  /** A decision that Twenty CRM sends as a known code, or the text it recorded. */
+  decisionText(decision: string): string {
+    const label = sourceStatusLabel(decision);
+    return label === stageStatusLabel(null) ? decision : label;
+  }
+
+  typeLabel(row: PortfolioApplication): string | null {
+    const type = row.application?.type;
+    return type && Object.hasOwn(APPLICATION_TYPE_LABELS, type) ? APPLICATION_TYPE_LABELS[type] : null;
+  }
+
+  /** Account of the verified previous loan, or the reference that Twenty CRM gives for it. */
+  previousLoan(row: PortfolioApplication): string | null {
+    const previous = row.application?.previousLoan;
+    return previous?.accountNo ?? previous?.reference ?? null;
+  }
+
+  /** What an unmet regulatory rule holds back, else a stage recorded as blocked. It ignores the inactivity. */
+  blockBadge(row: PortfolioApplication): CreditOriginationBadge | null {
+    const step = blockedStep(row);
+    if (step) return requirementBadge('', step);
+    return row.currentStageStatus === 'BLOCKED' ? { label: stageStatusLabel('BLOCKED'), status: 'rejected' } : null;
+  }
+
+  /** The reason of the rule that blocks, or null: a rule that blocks nothing explains no block. */
+  blockReason(row: PortfolioApplication): string | null {
+    const { updatedBureau, c0441 } = row.regulatory ?? {};
+    if (updatedBureau?.blocks) return bureauReasonLabel(updatedBureau.reason);
+    return c0441?.blocks ? regulatoryReasonLabel(c0441.reason) : null;
   }
 
   select(row: PortfolioApplication | null): void {
@@ -475,6 +537,11 @@ export class CommercialPortfolioComponent implements OnInit {
     return row.currentStage === code ? row.currentStageStatus : null;
   }
 
+  /** A stage that ended without completing. */
+  isHalted(status: string | null): boolean {
+    return !!status && HALTED_STATUSES.has(status);
+  }
+
   private hasPermission(...permissions: string[]): boolean {
     const granted = this.auth.getCredentials()?.permissions ?? [];
     return !environment.productionModeEnableRBAC || permissions.some((permission) => granted.includes(permission));
@@ -488,9 +555,17 @@ export class CommercialPortfolioComponent implements OnInit {
     return this.hasPermission('READ_STAFF', 'ALL_FUNCTIONS', 'ALL_FUNCTIONS_READ');
   }
 
-  /** Individual board of a linked Fineract application only; a CRM Application ID never forms a loan route. */
+  /** The board of the loan, or of the CRM Application ID while there is no loan. That ID never forms a loan route. */
   applicationRoute(row: PortfolioApplication): (string | number)[] | null {
-    if (!this.canReadClient || !row.clientId || !row.creditApplicationId) return null;
+    if (!row.creditApplicationId) {
+      return row.applicationId ? [
+            '/dashboard',
+            'origination',
+            'prospects',
+            row.applicationId
+          ] : null;
+    }
+    if (!this.canReadClient || !row.clientId) return null;
     return [
       '/clients',
       row.clientId,
@@ -532,7 +607,7 @@ export class CommercialPortfolioComponent implements OnInit {
   stageLabel(code: string | null): string {
     return code && this.stages.some((stage) => stage.code === code)
       ? `commercialPipeline.stages.${code}`
-      : code || extract('commercialPipeline.unknown');
+      : extract('commercialPipeline.unknown');
   }
 
   currentCrmStage() {
@@ -575,7 +650,7 @@ export class CommercialPortfolioComponent implements OnInit {
   private load(query: PortfolioQuery, cause: string): Observable<LoadResult> {
     const scope = this.scope();
     const list = (request: PortfolioQuery, target: PortfolioScope) =>
-      this.source.list(request, target).pipe(timeout(REQUEST_TIMEOUT_MS));
+      this.source.list(request, target).pipe(timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS));
     const main: Observable<PortfolioListResult> =
       scope === null
         ? list(query, 'portfolio').pipe(
@@ -640,10 +715,12 @@ export class CommercialPortfolioComponent implements OnInit {
     };
   }
 
-  private failureState(error: unknown): 'forbidden' | 'unavailable' | 'validation' | 'error' {
+  private failureState(error: unknown): 'forbidden' | 'unavailable' | 'validation' | 'busy' | 'offline' | 'error' {
     if (!(error instanceof HttpErrorResponse)) return 'error';
     if (error.status === 401 || error.status === 403) return 'forbidden';
     if (error.status === 400) return 'validation';
+    if (error.status === 503) return 'busy';
+    if (error.status === 0) return 'offline';
     return error.status === 404 || error.status === 501 ? 'unavailable' : 'error';
   }
 }
@@ -664,12 +741,18 @@ function baselineKey(query: PortfolioQuery): string {
   ]);
 }
 
-/** Recorded evidence only: traffic light, blocked or Action Required stage, and recorded pending items. */
+/** The step that an unmet regulatory rule holds back, as the backend reports it. The nearest one comes first. */
+function blockedStep(row: PortfolioApplication): string | null {
+  return row.regulatory?.updatedBureau?.blocks ?? row.regulatory?.c0441?.blocks ?? null;
+}
+
+/** Recorded evidence only: traffic light, blocked, paused or Action Required stage, and recorded pending items. */
 function attentionReasons(row: PortfolioApplication): AttentionReason[] {
   const reasons: AttentionReason[] = [];
   if (row.aging === 'ORANGE') reasons.push('atRisk');
   if (row.aging === 'RED') reasons.push('overdue');
-  if (row.currentStageStatus === 'BLOCKED') reasons.push('blocked');
+  if (row.currentStageStatus === 'BLOCKED' || blockedStep(row)) reasons.push('blocked');
+  if (row.paused) reasons.push('paused');
   if (
     row.crmStatus === 'ACTION_REQUIRED' ||
     (row.currentStage === 'FILE_INTEGRATION' && row.aging !== 'NOT_APPLICABLE')

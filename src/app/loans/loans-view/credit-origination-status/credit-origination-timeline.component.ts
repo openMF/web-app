@@ -11,101 +11,22 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatCard, MatCardContent } from '@angular/material/card';
-import { TranslatePipe, _ as extract } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DateFormatPipe } from '@pipes/date-format.pipe';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { catchError, map, of, switchMap, timeout } from 'rxjs';
 
-import {
-  PortfolioDetail,
-  PortfolioTimelineEntry,
-  readPortfolioHistory
-} from 'app/home/dashboard/commercial-panel/commercial-portfolio.model';
+import { PortfolioDetail, readPortfolioHistory } from 'app/home/dashboard/commercial-panel/commercial-portfolio.model';
 import type { CreditOriginationBoard } from '../../models/credit-origination-board.model';
 import { LoansService, localCreditOriginationContext } from '../../loans.service';
-import {
-  COMPONENT_LABELS,
-  DECISION_LABELS,
-  evidenceSourceLabel,
-  historyReasonLabel,
-  sourceStatusLabel,
-  stageLabel
-} from './credit-origination-labels';
+import { CreditOriginationTimelineEntry, historyEntry } from './credit-origination-history';
+import { evidenceSourceLabel, historyReasonLabel, stageLabel } from './credit-origination-labels';
 import { CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS } from './credit-origination-refresh';
 import { CreditOriginationMomentPipe } from './credit-origination-moment.pipe';
-
-/** One recorded event. `kind` is a translation key that may name the stage. */
-export interface CreditOriginationTimelineEntry {
-  on: string | null;
-  /** `on` is a date without a time. */
-  isDate?: boolean;
-  kind: string;
-  stage: string;
-  subject?: string | null;
-  status?: string | null;
-  source?: string | null;
-  actor?: string | number | null;
-  decision?: string | null;
-  reason?: string | null;
-  humanDecision?: boolean;
-}
 
 type TimelineFilter = 'all' | 'stage' | 'human';
 
 const PAGE = 20;
-
-/** Event types of the history endpoint, with the labels the commercial portfolio already uses. */
-const EVENT_LABELS: Record<string, string> = {
-  STAGE_EVENT: extract('commercialPortfolio.events.STAGE_EVENT'),
-  SCORE_COMPONENT_EVENT: extract('commercialPortfolio.events.SCORE_COMPONENT_EVENT'),
-  PROSPECT_REGISTERED: extract('commercialPortfolio.events.PROSPECT_REGISTERED'),
-  LOAN_SUBMITTED: extract('commercialPortfolio.events.LOAN_SUBMITTED'),
-  LOAN_APPROVED: extract('commercialPortfolio.events.LOAN_APPROVED'),
-  LOAN_DISBURSED: extract('commercialPortfolio.events.LOAN_DISBURSED'),
-  CRM_STAGE_ENTERED: extract('commercialPortfolio.events.CRM_STAGE_ENTERED'),
-  CRM_STAGE_COMPLETED: extract('commercialPortfolio.events.CRM_STAGE_COMPLETED'),
-  CRM_STAGE_ACTION: extract('commercialPortfolio.events.CRM_STAGE_ACTION'),
-  CRM_SCORE_COMPONENT: extract('commercialPortfolio.events.CRM_SCORE_COMPONENT'),
-  CRM_DEPOSIT_OFFER: extract('commercialPortfolio.events.CRM_DEPOSIT_OFFER')
-};
-
-/** Loan dates of Fineract. Every other event has a time. */
-const DATE_EVENTS = new Set([
-  'LOAN_SUBMITTED',
-  'LOAN_APPROVED',
-  'LOAN_DISBURSED'
-]);
-
-function historyEntry(event: PortfolioTimelineEntry): CreditOriginationTimelineEntry {
-  if (event.humanDecision) {
-    // The history names a decision either as the event itself or as the subject of a CRM_HUMAN_DECISION event.
-    const type = event.type === 'CRM_HUMAN_DECISION' ? (event.subject ?? '') : event.type;
-    const decision = Object.hasOwn(DECISION_LABELS, type) ? DECISION_LABELS[type] : null;
-    return {
-      on: event.timestamp,
-      kind: decision?.label ?? extract('creditOrigination.timeline.humanDecision'),
-      stage: event.stage ?? decision?.stage ?? '',
-      decision: event.decision ?? event.status,
-      actor: event.actor,
-      source: event.source,
-      reason: event.reason,
-      humanDecision: true
-    };
-  }
-  return {
-    on: event.timestamp,
-    isDate: DATE_EVENTS.has(event.type),
-    kind: Object.hasOwn(EVENT_LABELS, event.type)
-      ? EVENT_LABELS[event.type]
-      : extract('creditOrigination.timeline.recordedEvent'),
-    stage: event.stage ?? '',
-    subject: event.subject && Object.hasOwn(COMPONENT_LABELS, event.subject) ? COMPONENT_LABELS[event.subject] : null,
-    status: event.status ? sourceStatusLabel(event.status) : null,
-    actor: event.actor,
-    source: event.source,
-    reason: event.reason
-  };
-}
 
 /**
  * The recorded history of the application, from the endpoint the commercial portfolio uses. It is read again with

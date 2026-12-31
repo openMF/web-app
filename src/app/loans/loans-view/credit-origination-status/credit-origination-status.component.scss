@@ -6,30 +6,19 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+@use './credit-origination-palette' as palette;
+
 /* stylelint-disable unit-allowed-list -- Fractional units keep responsive grid columns within the shell. */
 
 :host {
   display: block;
   min-width: 0;
 
-  --origination-surface: var(--mat-card-elevated-container-color, #fff);
-  --origination-ink: var(--mat-app-text-color, #252b33);
-  --origination-primary: var(--md-sys-color-primary, #1074b9);
-  --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
-  --origination-muted: color-mix(in srgb, var(--origination-ink) 78%, var(--origination-surface));
-  --origination-success: #2e7d32;
-  --origination-pending: #a06000;
-  --origination-danger: #c62828;
-  --origination-yellow: #806000;
-  --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
+  @include palette.tokens;
 }
 
 :host-context(.dark-theme) {
-  --origination-primary: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 64%, #fff);
-  --origination-success: #81c784;
-  --origination-pending: #ffb74d;
-  --origination-danger: #f2a6a6;
-  --origination-yellow: #ffe082;
+  @include palette.dark-tokens;
 }
 
 .credit-origination-status {

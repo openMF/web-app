@@ -1,0 +1,148 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section aria-labelledby="portfolio-regulatory-title">
+  <h3 id="portfolio-regulatory-title">{{ 'commercialPortfolio.regulatory.title' | translate }}</h3>
+  <p class="note">{{ 'commercialPortfolio.regulatory.scope' | translate }}</p>
+  <div class="cards">
+    <mat-card data-card="file-index">
+      <mat-card-content>
+        <h4>{{ 'creditOrigination.fileIndex.title' | translate }}</h4>
+        @if (summary()?.fileIndex; as file) {
+          <p class="figure">
+            <strong>{{ file.complete | number }}</strong>
+            {{ 'commercialPortfolio.regulatory.completeOf' | translate: { total: file.total | number } }}
+          </p>
+          @if (completeShare() !== null) {
+            <mat-progress-bar
+              [value]="completeShare()"
+              [attr.aria-label]="'creditOrigination.fileIndex.complete' | translate"
+            ></mat-progress-bar>
+          }
+          <dl>
+            <div [class.attention]="file.missingItems > 0">
+              <dt>{{ 'commercialPortfolio.regulatory.missingItems' | translate }}</dt>
+              <dd>{{ file.missingItems | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'commercialPortfolio.regulatory.missingDocuments' | translate }}</dt>
+              <dd>{{ file.missingDocuments | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOrigination.guidance.notVerified' | translate }}</dt>
+              <dd>{{ file.unknown | number }}</dd>
+            </div>
+          </dl>
+          @if (file.unknown > 0) {
+            <p class="note">{{ 'commercialPortfolio.regulatory.notVerifiedNote' | translate }}</p>
+          }
+        } @else {
+          <p class="unavailable">{{ 'commercialPortfolio.regulatory.unavailable' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card data-card="updated-bureau">
+      <mat-card-content>
+        <h4>{{ 'commercialPortfolio.regulatory.renewals' | translate }}</h4>
+        @if (summary()?.updatedBureau; as bureau) {
+          <p class="figure">
+            <strong>{{ bureau.total | number }}</strong>
+            {{
+              'commercialPortfolio.regulatory.renewalSplit'
+                | translate: { renewals: bureau.renewals | number, restructurings: bureau.restructurings | number }
+            }}
+          </p>
+          <dl>
+            <div>
+              <dt>{{ 'commercialPortfolio.regulatory.updatedConsultation' | translate }}</dt>
+              <dd>{{ bureau.satisfied | number }}</dd>
+            </div>
+            <div [class.attention]="bureau.blockedBeforeProposal > 0">
+              <dt>{{ 'commercialPortfolio.regulatory.blockedBeforeProposal' | translate }}</dt>
+              <dd>{{ bureau.blockedBeforeProposal | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOrigination.bureau.missingConsultation' | translate }}</dt>
+              <dd>{{ bureau.missingConsultation | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOrigination.bureau.missingAuthorization' | translate }}</dt>
+              <dd>{{ bureau.missingAuthorization | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOrigination.guidance.notVerified' | translate }}</dt>
+              <dd>{{ bureau.unknown | number }}</dd>
+            </div>
+          </dl>
+          @if (bureau.typeUnknown > 0) {
+            <p class="note">
+              {{ 'commercialPortfolio.regulatory.typeUnknown' | translate: { count: bureau.typeUnknown | number } }}
+            </p>
+          }
+        } @else {
+          <p class="unavailable">{{ 'commercialPortfolio.regulatory.unavailable' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card data-card="c0441">
+      <mat-card-content>
+        <h4>{{ 'creditOrigination.regulatory.c0441.title' | translate }}</h4>
+        @if (summary()?.c0441; as c0441) {
+          <p class="figure">
+            <strong>{{ c0441.legalEntities | number }}</strong>
+            {{ 'commercialPortfolio.regulatory.legalEntities' | translate }}
+          </p>
+          <dl>
+            <div>
+              <dt>{{ 'commercialPortfolio.regulatory.c0441Applicable' | translate }}</dt>
+              <dd>{{ c0441.applicable | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'commercialPortfolio.regulatory.c0441Complete' | translate }}</dt>
+              <dd>{{ c0441.complete | number }}</dd>
+            </div>
+            <div [class.attention]="c0441.incomplete > 0">
+              <dt>{{ 'creditOrigination.regulatory.incomplete' | translate }}</dt>
+              <dd>{{ c0441.incomplete | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOrigination.regulatory.notYetApplicable' | translate }}</dt>
+              <dd>{{ c0441.beforeEffectiveDate | number }}</dd>
+            </div>
+            @if (c0441.otherCreditClass > 0) {
+              <div>
+                <dt>{{ 'commercialPortfolio.regulatory.otherCreditClass' | translate }}</dt>
+                <dd>{{ c0441.otherCreditClass | number }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'creditOrigination.guidance.notVerified' | translate }}</dt>
+              <dd>{{ c0441.dataUnknown + c0441.applicabilityUnknown | number }}</dd>
+            </div>
+          </dl>
+          @if (c0441.effectiveFrom) {
+            <p class="note">
+              {{ 'creditOrigination.regulatory.c0441.rule' | translate: { date: (c0441.effectiveFrom | dateFormat) } }}
+            </p>
+          }
+          @if (c0441.profileUnknown > 0) {
+            <p class="note">
+              {{
+                'commercialPortfolio.regulatory.profileUnknown' | translate: { count: c0441.profileUnknown | number }
+              }}
+            </p>
+          }
+        } @else {
+          <p class="unavailable">{{ 'commercialPortfolio.regulatory.unavailable' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+</section>

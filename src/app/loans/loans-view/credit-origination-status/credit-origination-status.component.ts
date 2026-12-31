@@ -80,10 +80,8 @@ import {
 import { CreditOriginationFileIndexComponent } from './credit-origination-file-index.component';
 import { CreditOriginationProjectionComponent } from './credit-origination-projection.component';
 import { CreditOriginationRegulatoryComponent } from './credit-origination-regulatory.component';
-import {
-  CreditOriginationTimelineComponent,
-  CreditOriginationTimelineEntry
-} from './credit-origination-timeline.component';
+import { CreditOriginationTimelineEntry } from './credit-origination-history';
+import { CreditOriginationTimelineComponent } from './credit-origination-timeline.component';
 import { CreditOriginationMomentPipe, isDateSource } from './credit-origination-moment.pipe';
 
 function decisionStage(decision: CreditOriginationDecision): string | null {

@@ -1,0 +1,82 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional units keep responsive grid columns within the shell. */
+
+/* The colours come from the --portfolio-* and --origination-* tokens of the portfolio that hosts the cards. */
+h3,
+h4 {
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+mat-card {
+  min-width: 0;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 16px;
+}
+
+.figure {
+  margin: 8px 0 16px;
+}
+
+.figure strong {
+  font-size: 1.5rem;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--origination-muted);
+  font-size: 0.875rem;
+}
+
+.unavailable {
+  margin: 16px 0 0;
+  padding: 16px;
+  border: 1px dashed var(--portfolio-border);
+  border-radius: 8px;
+  color: var(--origination-muted);
+}
+
+dl {
+  margin: 16px 0 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--portfolio-border);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.attention dd {
+  color: var(--origination-danger);
+}
+
+@media (width <= 959px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -412,7 +412,7 @@ function normalizeProjection(value: unknown, max: number): CreditScoreProjection
   };
 }
 
-function normalizeOffer(value: unknown): CreditScoreOffer | null {
+export function normalizeOffer(value: unknown): CreditScoreOffer | null {
   if (!isRecord(value)) return null;
   const occurredOn = normalizeTimestamp(value.occurredOn);
   return occurredOn ? { occurredOn, reference: stringOrNull(value.sourceReference) } : null;
@@ -613,7 +613,7 @@ export function normalizeCreditOriginationStage(stage: unknown): CreditOriginati
   };
 }
 
-function normalizeApplication(value: unknown): CreditOriginationApplication | null {
+export function normalizeApplication(value: unknown): CreditOriginationApplication | null {
   if (!isRecord(value)) return null;
   const previous = value.previousLoan;
   return {
@@ -632,7 +632,7 @@ function normalizeApplication(value: unknown): CreditOriginationApplication | nu
   };
 }
 
-function normalizeRegulatory(value: unknown): CreditOriginationRegulatory | null {
+export function normalizeRegulatory(value: unknown): CreditOriginationRegulatory | null {
   if (!isRecord(value)) return null;
   const { updatedBureau: bureau, c0441, microcredit, retention } = value;
   return {

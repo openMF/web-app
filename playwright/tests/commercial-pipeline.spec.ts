@@ -478,8 +478,8 @@ test.describe('WEB-1669 portfolio data', () => {
     await expect(portfolio.locator('tr.selected-row')).toContainText('Awaiting verification');
     await expect(portfolio.locator('tr.selected-row')).toContainText('84');
     await expect(portfolio.locator('.timeline')).toContainText('Synthetic Reviewer');
-    await portfolio.getByRole('button', { name: 'SOL-2', exact: true }).click();
-    await expect(portfolio.getByRole('link', { name: 'Open individual dashboard' })).toHaveAttribute(
+    await portfolio.getByRole('button', { name: 'View summary of SOL-2', exact: true }).click();
+    await expect(portfolio.getByRole('link', { name: 'Open individual dashboard', exact: true })).toHaveAttribute(
       'href',
       /clients\/101\/loans-accounts\/2\/origination-status$/
     );
@@ -573,10 +573,14 @@ interface PortfolioRow {
   days: number | null;
   light: string;
   pendingReason?: string;
+  type?: 'NEW' | 'RENEWAL';
+  previousLoan?: string;
+  /** Types of the missing documents; absent when no source system reports the file. */
+  missing?: string[];
 }
 
 const portfolioStages = stageCodes.slice(0, 8);
-const portfolioEvidence = '../WEB-1693-evidence';
+const portfolioEvidence = '../WEB-1840-evidence/browser';
 
 function portfolioRows(): PortfolioRow[] {
   const rows: PortfolioRow[] = [
@@ -590,6 +594,8 @@ function portfolioRows(): PortfolioRow[] {
       stage: 'COMPLIANCE',
       days: 14,
       light: 'RED',
+      type: 'NEW',
+      missing: [],
       pendingReason: 'Proof of address pending'
     },
     {
@@ -612,7 +618,10 @@ function portfolioRows(): PortfolioRow[] {
       staffId: 7,
       stage: 'CREDIT_ANALYSIS',
       days: 2,
-      light: 'YELLOW'
+      light: 'YELLOW',
+      type: 'RENEWAL',
+      previousLoan: '000000090',
+      missing: ['PROOF_OF_ADDRESS']
     },
     {
       applicationId: 'CRM-0004',
@@ -675,6 +684,7 @@ function portfolioResponse(rows: PortfolioRow[], url: URL) {
   const offset = Number(param('offset')),
     limit = Number(param('limit'));
   const within = count('NONE') + count('YELLOW') + count('ORANGE');
+  const renewals = matching.filter((row) => row.type === 'RENEWAL').length;
   return {
     filters: {
       q: param('q'),
@@ -708,6 +718,38 @@ function portfolioResponse(rows: PortfolioRow[], url: URL) {
       businessHourSlaCompliance: null,
       businessHourSlaAvailability: 'UNDEFINED'
     },
+    regulatory: {
+      fileIndex: {
+        total: matching.length,
+        complete: matching.filter((row) => row.missing?.length === 0).length,
+        missingItems: renewals,
+        unknown: matching.filter((row) => !row.missing).length,
+        missingDocuments: renewals
+      },
+      updatedBureau: {
+        total: renewals,
+        renewals,
+        restructurings: 0,
+        satisfied: 0,
+        missingConsultation: renewals,
+        missingAuthorization: 0,
+        unknown: 0,
+        blockedBeforeProposal: renewals,
+        typeUnknown: matching.filter((row) => !row.type).length
+      },
+      c0441: {
+        effectiveFrom: '2028-01-01',
+        legalEntities: matching.length,
+        applicable: 0,
+        complete: 0,
+        incomplete: 0,
+        dataUnknown: 0,
+        beforeEffectiveDate: matching.length,
+        otherCreditClass: 0,
+        applicabilityUnknown: 0,
+        profileUnknown: 0
+      }
+    },
     stages: portfolioStages.map((code) => {
       const atStage = matching.filter((row) => row.stage === code);
       return {
@@ -718,6 +760,7 @@ function portfolioResponse(rows: PortfolioRow[], url: URL) {
         orange: count('ORANGE', atStage),
         red: count('RED', atStage),
         unknownAging: count('UNKNOWN', atStage),
+        blocked: atStage.filter((row) => row.type === 'RENEWAL').length,
         conversion: { percent: matching.length ? 50 : null }
       };
     }),
@@ -756,6 +799,34 @@ function portfolioResponse(rows: PortfolioRow[], url: URL) {
         pendingItems: row.pendingReason
           ? [{ code: 'UNDER_VERIFICATION', status: 'CURRENT', reason: row.pendingReason }]
           : [],
+        application: {
+          type: row.type ?? 'UNKNOWN',
+          submittedOn: '2026-11-01T06:00:00Z',
+          maskedIdHash: '••••••••••9f3a',
+          previousLoan: row.previousLoan ? { loanId: 90, accountNo: row.previousLoan, reference: '90' } : null
+        },
+        regulatory: {
+          updatedBureau:
+            row.type === 'RENEWAL'
+              ? { status: 'MISSING_CONSULTATION', reason: 'NO_CONSULTATION', blocks: 'PROPOSAL' }
+              : { status: row.type ? 'NOT_APPLICABLE' : 'UNKNOWN' },
+          c0441: { status: 'NOT_APPLICABLE', reason: 'BEFORE_EFFECTIVE_DATE', effectiveFrom: '2028-01-01' },
+          retention: {
+            status: 'NOT_STARTED',
+            reason: 'OBLIGATIONS_OUTSTANDING',
+            periodYears: 10,
+            legalHold: false
+          }
+        },
+        fileIndexSummary: row.missing
+          ? {
+              status: row.missing.length ? 'MISSING_ITEMS' : 'COMPLETE',
+              requiredCount: 9,
+              indexedCount: 9 - row.missing.length,
+              missingCount: row.missing.length,
+              missingDocuments: row.missing
+            }
+          : { status: 'UNKNOWN' },
         crmSync: { status: 'AVAILABLE' }
       }))
     },
@@ -822,7 +893,7 @@ test.describe('WEB-1693 commercial portfolio data', () => {
 
   const portfolio = (page: Page) => page.locator('mifosx-commercial-portfolio');
   const categories = (page: Page) => portfolio(page).getByRole('group', { name: 'Days without action' });
-  const folios = (page: Page) => portfolio(page).locator('tbody tr td:first-child button');
+  const folios = (page: Page) => portfolio(page).locator('tbody td:first-child > a, tbody td:first-child > strong');
 
   test('shows eligible prospects and switches aging categories on the server', async ({ page }) => {
     await open(page);
@@ -951,25 +1022,84 @@ test.describe('WEB-1693 commercial portfolio data', () => {
     await expect(portfolio(page)).not.toContainText('Unable to load');
   });
 
-  test('loads history for linked and CRM-only applications without a CRM loan route', async ({ page }) => {
+  test('loads history and links the board of linked and CRM-only applications', async ({ page }) => {
     await open(page);
     await expect(folios(page)).toHaveCount(10);
     expect(histories).toEqual([]);
-    await portfolio(page).locator('tbody').getByRole('button', { name: 'SOL-0001', exact: true }).click();
+    await portfolio(page)
+      .locator('tbody')
+      .getByRole('button', { name: 'View summary of SOL-0001', exact: true })
+      .click();
     await expect(portfolio(page).locator('.timeline')).toContainText('Requested proof of address');
     expect(histories[0]).toBe('/commercial-portfolio/applications/1/history');
-    await expect(portfolio(page).getByRole('link', { name: 'Open individual dashboard' })).toHaveAttribute(
+    await expect(portfolio(page).getByRole('link', { name: 'Open individual dashboard', exact: true })).toHaveAttribute(
       'href',
       /clients\/101\/loans-accounts\/1\/origination-status$/
     );
-    await portfolio(page).locator('tbody').getByRole('button', { name: 'CRM-0002', exact: true }).click();
+    await portfolio(page)
+      .locator('tbody')
+      .getByRole('button', { name: 'View summary of CRM-0002', exact: true })
+      .click();
     await expect(portfolio(page).locator('.timeline')).toContainText('Prospect registered');
     expect(histories.at(-1)).toBe('/commercial-portfolio/prospects/CRM-0002/history');
-    await expect(portfolio(page).getByRole('link', { name: 'Open individual dashboard' })).toHaveCount(0);
+    await expect(portfolio(page).getByRole('link', { name: 'Open individual dashboard', exact: true })).toHaveAttribute(
+      'href',
+      /dashboard\/origination\/prospects\/CRM-0002$/
+    );
     await expect(portfolio(page).locator('.attention-card')).toContainText('SOL-0001');
     await expect(portfolio(page).locator('.attention-card')).toContainText('1 overdue');
     await portfolio(page).locator('.detail-grid').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${portfolioEvidence}/after-traceability-1280.png`, fullPage: true });
+    expect(writes).toEqual([]);
+  });
+
+  test('follows the regulatory requirements and opens the audited file index only on request', async ({ page }) => {
+    const fileReads: string[] = [];
+    await page.route('**/v2/credit-applications/3/origination-board/file-index', (route) => {
+      fileReads.push(route.request().url());
+      return route.fulfill({
+        json: {
+          creditApplicationId: 3,
+          applicationId: 'SOL-0003',
+          status: 'MISSING_ITEMS',
+          requiredCount: 9,
+          indexedCount: 8,
+          missingCount: 1,
+          entries: [{ document: 'PROOF_OF_ADDRESS', stage: 'ONBOARDING', status: 'MISSING' }],
+          accessLog: [{ user: 'Synthetic Reviewer', role: 'Origination', accessedAt: '2026-11-26T10:00:00Z' }]
+        }
+      });
+    });
+    await open(page);
+    const card = (name: string) => portfolio(page).locator(`[data-card="${name}"]`);
+    await expect(card('file-index')).toContainText('of 14 files complete to date');
+    await expect(card('updated-bureau')).toContainText('Renewals: 1 · Restructurings: 0');
+    await expect(card('c0441')).toContainText('issued, renewed or restructured from');
+    const renewal = portfolio(page).locator('tbody tr', { hasText: 'SOL-0003' });
+    await expect(renewal).toContainText('Renewal');
+    await expect(renewal).toContainText('Previous loan · 000000090');
+    await expect(renewal).toContainText('Blocks Proposal');
+    await expect(renewal).toContainText('Missing to date: 1');
+    await expect(renewal.getByRole('link', { name: 'Open individual dashboard of SOL-0003' })).toHaveAttribute(
+      'href',
+      /clients\/103\/loans-accounts\/3\/origination-status$/
+    );
+    await renewal.getByRole('button', { name: 'View summary of SOL-0003' }).click();
+    const alert = portfolio(page).locator('.block-alert');
+    await expect(alert).toContainText('No consultation is recorded for this application.');
+    await expect(portfolio(page).locator('[data-missing-documents]')).toHaveText('Proof of address');
+    await portfolio(page).getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(portfolio(page).getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled();
+    expect(fileReads).toEqual([]);
+    await portfolio(page).getByRole('button', { name: 'Open file index' }).click();
+    await expect(portfolio(page).getByRole('table', { name: 'File index' })).toContainText('Proof of address');
+    expect(fileReads).toHaveLength(1);
+    // The cards keep the whole filtered population; a filter narrows them together with the table.
+    await categories(page)
+      .getByRole('button', { name: /^Overdue/ })
+      .click();
+    await expect(card('file-index')).toContainText('of 1 files complete to date');
+    await expect(card('updated-bureau')).toContainText('Renewals: 0 · Restructurings: 0');
     expect(writes).toEqual([]);
   });
 

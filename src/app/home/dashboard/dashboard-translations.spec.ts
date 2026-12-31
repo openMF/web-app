@@ -71,12 +71,15 @@ function leafKeys(node: Record<string, any>, prefix = ''): string[] {
   );
 }
 
-describe('Credit origination translations', () => {
-  const english = JSON.parse(readFileSync(join(translationsDirectory, 'en-US.json'), 'utf8')).creditOrigination;
+describe.each([
+  'creditOrigination',
+  'commercialPortfolio'
+])('%s translations', (namespace) => {
+  const english = JSON.parse(readFileSync(join(translationsDirectory, 'en-US.json'), 'utf8'))[namespace];
   const keys = leafKeys(english);
 
-  it.each(localeFiles)('defines every credit origination key with matching placeholders in %s', (localeFile) => {
-    const translations = JSON.parse(readFileSync(join(translationsDirectory, localeFile), 'utf8')).creditOrigination;
+  it.each(localeFiles)('defines every key with matching placeholders in %s', (localeFile) => {
+    const translations = JSON.parse(readFileSync(join(translationsDirectory, localeFile), 'utf8'))[namespace];
 
     keys.forEach((key) => {
       const translation = translationAtPath(translations, key);
