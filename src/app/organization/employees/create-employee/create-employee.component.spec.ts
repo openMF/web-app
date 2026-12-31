@@ -6,11 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { OrganizationService } from '../../organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -95,5 +95,97 @@ describe('CreateEmployeeComponent - mobile number', () => {
     component.submit();
 
     expect(createEmployee).toHaveBeenCalledWith(expect.objectContaining({ mobileNo: '+1234567890' }));
+  });
+});
+
+describe('CreateEmployeeComponent - openDialog', () => {
+  let component: CreateEmployeeComponent;
+  let dialogOpen: jest.Mock;
+  let navigate: jest.Mock;
+  let routeMock: {
+    data: Observable<{ offices: { id: number; name: string }[] }>;
+    snapshot: { queryParamMap: ReturnType<typeof convertToParamMap> };
+  };
+  let routerMock: {
+    navigate: jest.Mock;
+    routeReuseStrategy: { shouldReuseRoute: () => boolean };
+    onSameUrlNavigation: string;
+  };
+  let configWizardMock: { showEmployeeForm: boolean; showDefineWorkingDays: boolean };
+
+  beforeEach(() => {
+    dialogOpen = jest.fn();
+    navigate = jest.fn();
+    routeMock = {
+      data: of({ offices: [{ id: 1, name: 'Office 1' }] }),
+      snapshot: { queryParamMap: convertToParamMap({}) }
+    };
+    routerMock = {
+      navigate,
+      routeReuseStrategy: { shouldReuseRoute: () => true },
+      onSameUrlNavigation: 'ignore'
+    };
+    configWizardMock = { showEmployeeForm: true, showDefineWorkingDays: false };
+
+    TestBed.configureTestingModule({
+      providers: [
+        FormBuilder,
+        { provide: ActivatedRoute, useValue: routeMock },
+        { provide: Router, useValue: routerMock },
+        { provide: OrganizationService, useValue: { createEmployee: jest.fn(() => of({ resourceId: 1 })) } },
+        {
+          provide: SettingsService,
+          useValue: { businessDate: new Date(), language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' }
+        },
+        { provide: Dates, useValue: { formatDate: () => '15 January 2024' } },
+        { provide: ConfigurationWizardService, useValue: configWizardMock },
+        { provide: PopoverService, useValue: {} },
+        { provide: MatDialog, useValue: { open: dialogOpen } }
+      ]
+    });
+
+    component = TestBed.runInInjectionContext(() => new CreateEmployeeComponent());
+  });
+
+  it('does nothing when the continue setup dialog is dismissed with undefined', fakeAsync(() => {
+    dialogOpen.mockReturnValue({ afterClosed: () => of(undefined) });
+
+    expect(() => {
+      component.openDialog();
+      tick();
+    }).not.toThrow();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(configWizardMock.showEmployeeForm).toBe(true);
+    expect(configWizardMock.showDefineWorkingDays).toBe(false);
+  }));
+
+  it('navigates back when step 1 is selected', () => {
+    dialogOpen.mockReturnValue({ afterClosed: () => of({ step: 1 }) });
+
+    component.openDialog();
+
+    expect(configWizardMock.showEmployeeForm).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['../'], { relativeTo: routeMock });
+  });
+
+  it('reloads create employee when step 2 is selected', () => {
+    dialogOpen.mockReturnValue({ afterClosed: () => of({ step: 2 }) });
+
+    component.openDialog();
+
+    expect(configWizardMock.showEmployeeForm).toBe(true);
+    expect(routerMock.routeReuseStrategy.shouldReuseRoute()).toBe(false);
+    expect(routerMock.onSameUrlNavigation).toBe('reload');
+    expect(navigate).toHaveBeenCalledWith(['/organization/employees/create']);
+  });
+
+  it('advances to working days when step 3 is selected', () => {
+    dialogOpen.mockReturnValue({ afterClosed: () => of({ step: 3 }) });
+
+    component.openDialog();
+
+    expect(configWizardMock.showEmployeeForm).toBe(false);
+    expect(configWizardMock.showDefineWorkingDays).toBe(true);
+    expect(navigate).toHaveBeenCalledWith(['/organization']);
   });
 });

@@ -289,7 +289,10 @@ export class CreateOfficeComponent implements OnInit, AfterViewInit {
         stepName: 'office'
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showOfficeForm = false;
         this.router.navigate(['../'], { relativeTo: this.route });

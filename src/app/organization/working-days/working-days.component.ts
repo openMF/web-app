@@ -319,7 +319,10 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
         stepPercentage: 30
       }
     });
-    nextStepDialogRef.afterClosed().subscribe((response: { nextStep: boolean }) => {
+    nextStepDialogRef.afterClosed().subscribe((response?: { nextStep?: boolean }) => {
+      if (!response) {
+        return;
+      }
       if (response.nextStep) {
         this.configurationWizardService.showDefineWorkingDays = false;
         this.configurationWizardService.showDatatables = true;
