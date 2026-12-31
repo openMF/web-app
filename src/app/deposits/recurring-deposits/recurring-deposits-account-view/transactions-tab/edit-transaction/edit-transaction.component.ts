@@ -101,6 +101,19 @@ export class EditTransactionComponent implements OnInit {
       transactionAmount: this.transactionTemplateData.amount,
       paymentTypeId: this.transactionTemplateData.paymentDetailData?.paymentType?.id ?? ''
     });
+    // Show the saved payment details, so editing only the amount does not remove them.
+    const paymentDetail = this.transactionTemplateData.paymentDetailData;
+    const paymentFields = [
+      'accountNumber',
+      'checkNumber',
+      'routingCode',
+      'receiptNumber',
+      'bankNumber'
+    ];
+    if (paymentFields.some((field) => paymentDetail?.[field])) {
+      this.addPaymentDetails();
+      paymentFields.forEach((field) => this.editTransactionForm.get(field).setValue(paymentDetail[field] ?? ''));
+    }
   }
 
   /**
@@ -125,18 +138,14 @@ export class EditTransactionComponent implements OnInit {
    */
   addPaymentDetails() {
     this.addPaymentDetailsFlag = !this.addPaymentDetailsFlag;
+    // Turning the toggle off only hides the fields, so the saved payment details are not lost.
+    // addControl does nothing if the field is already there.
     if (this.addPaymentDetailsFlag) {
       this.editTransactionForm.addControl('accountNumber', new UntypedFormControl(''));
       this.editTransactionForm.addControl('checkNumber', new UntypedFormControl(''));
       this.editTransactionForm.addControl('routingCode', new UntypedFormControl(''));
       this.editTransactionForm.addControl('receiptNumber', new UntypedFormControl(''));
       this.editTransactionForm.addControl('bankNumber', new UntypedFormControl(''));
-    } else {
-      this.editTransactionForm.removeControl('accountNumber');
-      this.editTransactionForm.removeControl('checkNumber');
-      this.editTransactionForm.removeControl('routingCode');
-      this.editTransactionForm.removeControl('receiptNumber');
-      this.editTransactionForm.removeControl('bankNumber');
     }
   }
 

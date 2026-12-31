@@ -78,4 +78,65 @@ describe('Recurring Deposits EditTransactionComponent', () => {
 
     expect(component.editTransactionForm.controls.paymentTypeId.value).toBe('');
   });
+
+  it('does not open the payment details when the transaction has none', () => {
+    const component = createComponent();
+
+    expect(component.addPaymentDetailsFlag).toBe(false);
+    expect(component.editTransactionForm.controls['receiptNumber']).toBeUndefined();
+  });
+
+  it('sends the saved cheque, receipt and bank numbers again when only the amount is changed', () => {
+    const component = createComponent({
+      ...depositTemplate,
+      paymentDetailData: {
+        id: 3,
+        paymentType: { id: 4, name: 'Cash' },
+        checkNumber: 'CHK-5501',
+        receiptNumber: 'RCPT-77',
+        bankNumber: 'BNK-9'
+      }
+    });
+    const service = TestBed.inject(RecurringDepositsService) as any;
+
+    expect(component.addPaymentDetailsFlag).toBe(true);
+    component.editTransactionForm.patchValue({ transactionAmount: 120 });
+    component.submit();
+
+    expect(service.executeRecurringDepositsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '1',
+      'modify',
+      expect.objectContaining({
+        transactionAmount: 120,
+        paymentTypeId: 4,
+        accountNumber: '',
+        checkNumber: 'CHK-5501',
+        routingCode: '',
+        receiptNumber: 'RCPT-77',
+        bankNumber: 'BNK-9'
+      }),
+      1
+    );
+  });
+
+  it('keeps the saved receipt number when the payment details are hidden and shown again', () => {
+    const component = createComponent({
+      ...depositTemplate,
+      paymentDetailData: { id: 3, paymentType: { id: 4, name: 'Cash' }, receiptNumber: 'R-1' }
+    });
+    const service = TestBed.inject(RecurringDepositsService) as any;
+
+    component.addPaymentDetails();
+    expect(component.addPaymentDetailsFlag).toBe(false);
+    component.submit();
+    expect(service.executeRecurringDepositsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '1',
+      'modify',
+      expect.objectContaining({ receiptNumber: 'R-1' }),
+      1
+    );
+
+    component.addPaymentDetails();
+    expect(component.editTransactionForm.controls['receiptNumber'].value).toBe('R-1');
+  });
 });
