@@ -238,7 +238,10 @@ export class CreateEmployeeComponent implements OnInit, AfterViewInit {
         stepName: 'employee'
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showEmployeeForm = false;
         this.router.navigate(['../'], { relativeTo: this.route });

@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -188,5 +189,53 @@ describe('WorkingDaysComponent', () => {
     expect(fixture.nativeElement.querySelector('.no-working-day')).not.toBeNull();
     fixture.componentInstance.submit();
     expect(sent).toEqual([]);
+  });
+
+  it('does nothing when the next step dialog is dismissed with undefined', fakeAsync(() => {
+    createComponent();
+    const configWizard = TestBed.inject(ConfigurationWizardService);
+    configWizard.showDefineWorkingDays = true;
+    configWizard.showDatatables = false;
+    jest.spyOn(fixture.debugElement.injector.get(MatDialog), 'open').mockReturnValue({
+      afterClosed: () => of(undefined)
+    } as any);
+
+    expect(() => {
+      fixture.componentInstance.openNextStepDialog();
+      tick();
+    }).not.toThrow();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(configWizard.showDefineWorkingDays).toBe(true);
+    expect(configWizard.showDatatables).toBe(false);
+  }));
+
+  it('advances to system datatables when nextStep is true', () => {
+    createComponent();
+    const configWizard = TestBed.inject(ConfigurationWizardService);
+    configWizard.showDefineWorkingDays = true;
+    configWizard.showDatatables = false;
+    jest.spyOn(fixture.debugElement.injector.get(MatDialog), 'open').mockReturnValue({
+      afterClosed: () => of({ nextStep: true })
+    } as any);
+
+    fixture.componentInstance.openNextStepDialog();
+
+    expect(configWizard.showDefineWorkingDays).toBe(false);
+    expect(configWizard.showDatatables).toBe(true);
+    expect(navigate).toHaveBeenCalledWith(['/system']);
+  });
+
+  it('navigates home when nextStep is false', () => {
+    createComponent();
+    const configWizard = TestBed.inject(ConfigurationWizardService);
+    configWizard.showDefineWorkingDays = true;
+    jest.spyOn(fixture.debugElement.injector.get(MatDialog), 'open').mockReturnValue({
+      afterClosed: () => of({ nextStep: false })
+    } as any);
+
+    fixture.componentInstance.openNextStepDialog();
+
+    expect(configWizard.showDefineWorkingDays).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/home']);
   });
 });
