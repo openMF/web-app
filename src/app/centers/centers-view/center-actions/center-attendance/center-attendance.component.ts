@@ -7,13 +7,18 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+/** rxjs Imports */
+import { EMPTY, Observable, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+
 /** Custom Services */
 import { CentersService } from 'app/centers/centers.service';
+import { GroupsService, MAX_MEETINGS } from 'app/groups/groups.service';
 import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Dialogs */
@@ -79,10 +84,12 @@ export class CenterAttendanceComponent implements OnInit {
   private dateUtils = inject(Dates);
   private router = inject(Router);
   private centersService = inject(CentersService);
+  private groupsService = inject(GroupsService);
   private settingsService = inject(SettingsService);
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private pendingApproval = inject(PendingApprovalService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Members data. */
   membersData: any;
@@ -101,6 +108,12 @@ export class CenterAttendanceComponent implements OnInit {
   meetingDates: any[];
   /** Data source for client members table. */
   dataSource: {}[] = [];
+  /** Id of the saved meeting on the selected date, if there is one */
+  meetingId: number | null = null;
+  /** True once the attendance of the selected date is loaded */
+  attendanceLoaded = false;
+  /** True when the selected date is older than the meetings that Fineract sends */
+  tooOldToCheck = false;
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum date allowed. */
@@ -127,21 +140,101 @@ export class CenterAttendanceComponent implements OnInit {
    */
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
-    if (this.membersData !== undefined && this.membersData !== null) {
-      this.dataSource = this.membersData.map((member: any) => ({ clientId: member.id, attendanceType: 1 }));
-    }
+    this.setAttendance(null);
     this.meetingDates = this.centerData.collectionMeetingCalendar.recurringDates.filter(
       (date: any) => !this.dateUtils.isAfter(this.dateUtils.parseDate(date), this.settingsService.businessDate)
     );
     this.getAttendanceOptions();
+    this.loadAttendanceOnDateChange();
   }
 
   /**
-   * Gets attendance type options based on calendar id.
+   * Loads the saved attendance when a meeting date is selected.
+   */
+  loadAttendanceOnDateChange() {
+    this.meetingDate.valueChanges
+      .pipe(
+        switchMap((date: any) => {
+          this.attendanceLoaded = false;
+          this.tooOldToCheck = false;
+          this.setAttendance(null);
+          return this.getSavedMeeting(date).pipe(
+            catchError(() => {
+              // Clear the date, so the same date can be selected again
+              this.meetingDate.reset(null, { emitEvent: false });
+              return EMPTY;
+            })
+          );
+        })
+      )
+      .subscribe((meeting: any) => {
+        this.setAttendance(meeting);
+        this.attendanceLoaded = true;
+        this.changeDetectorRef.markForCheck();
+      });
+  }
+
+  /**
+   * Gets the saved meeting of a date, or null if there is none. Emits nothing when the date is too old to check.
+   * @param {any} date Meeting Date
+   */
+  getSavedMeeting(date: any): Observable<any> {
+    return this.groupsService.getMeetings('centers', this.centerData.id).pipe(
+      switchMap((meetings: any[]) => {
+        const savedMeeting = meetings.find((meeting: any) => this.toDay(meeting.meetingDate) === this.toDay(date));
+        if (savedMeeting) {
+          return this.groupsService.getMeeting('centers', this.centerData.id, savedMeeting.id);
+        }
+        if (this.isOlderThanAll(date, meetings)) {
+          // The date can have a saved meeting that is not in the list, so do not show new attendance
+          this.tooOldToCheck = true;
+          this.dataSource = [];
+          this.changeDetectorRef.markForCheck();
+          return EMPTY;
+        }
+        return of(null);
+      })
+    );
+  }
+
+  /**
+   * Fills the table from the saved meeting. A member without saved attendance is Present.
+   * @param {any} meeting Saved meeting or null
+   */
+  setAttendance(meeting: any) {
+    this.meetingId = meeting?.id ?? null;
+    this.dataSource = (this.membersData ?? []).map((member: any) => {
+      const saved = meeting?.clientsAttendance?.find((attendance: any) => attendance.clientId === member.id);
+      const savedType = saved?.attendanceType?.id;
+      return { clientId: member.id, attendanceType: savedType ?? 1, savedType };
+    });
+  }
+
+  /** True when the list of meetings is full and all of them are after the date */
+  private isOlderThanAll(date: any, meetings: any[]): boolean {
+    const day = this.dateUtils.parseDate(date);
+    return (
+      meetings.length >= MAX_MEETINGS &&
+      meetings.every((meeting: any) => this.dateUtils.isAfter(this.dateUtils.parseDate(meeting.meetingDate), day))
+    );
+  }
+
+  /** Same text for a date that comes as an array or as a string */
+  private toDay(date: any): string {
+    return this.dateUtils.getDate(this.dateUtils.parseDate(date));
+  }
+
+  /**
+   * Gets the attendance type options. They are the same for every meeting, and the template of a group
+   * also works where the template of a center fails (Fineract on PostgreSQL).
    */
   getAttendanceOptions() {
-    this.centersService
-      .getMeetingsTemplate(this.centerData.id, this.centerData.collectionMeetingCalendar.id)
+    const group = this.centerData.groupMembers?.[0];
+    if (!group) {
+      return;
+    }
+    this.groupsService
+      .getMeetingsTemplate(group.id, this.centerData.collectionMeetingCalendar.id)
       .subscribe((response: any) => {
         this.attendanceTypeOptions = response.attendanceTypeOptions;
       });
@@ -175,6 +268,7 @@ export class CenterAttendanceComponent implements OnInit {
         const updatedMemeber = { ...member, ...response.data.value };
         this.dataSource.splice(this.dataSource.indexOf(member), 1, updatedMemeber);
         this.dataSource = this.dataSource.concat([]);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -187,21 +281,31 @@ export class CenterAttendanceComponent implements OnInit {
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const prevMeetingDate: Date = this.dateUtils.parseDate(this.meetingDate.value);
+    // For a saved meeting send only the changes, so that a change by another user is kept
+    const attendance = this.meetingId
+      ? this.dataSource.filter((member: any) => member.attendanceType !== member.savedType)
+      : this.dataSource;
     const data = {
       meetingDate: this.dateUtils.formatDate(prevMeetingDate, dateFormat),
       calendarId: this.centerData.collectionMeetingCalendar.id,
-      clientsAttendance: this.dataSource.map((attendance: any) => ({
-        clientId: attendance.clientId,
-        attendanceType: { id: attendance.attendanceType }
+      clientsAttendance: attendance.map((member: any) => ({
+        clientId: member.clientId,
+        attendanceType: { id: member.attendanceType }
       })),
       dateFormat,
       locale
     };
-    this.centersService
-      .assignCenterAttendance(this.centerData.id, this.centerData.collectionMeetingCalendar.id, data)
-      .subscribe((response: any) => {
-        this.pendingApproval.handle(response);
-        this.router.navigate(['../../'], { relativeTo: this.route });
-      });
+    // Fineract allows only one meeting for a date, so update it if it is already saved
+    const request = this.meetingId
+      ? this.centersService.updateCenterAttendance(this.centerData.id, this.meetingId, data)
+      : this.centersService.assignCenterAttendance(
+          this.centerData.id,
+          this.centerData.collectionMeetingCalendar.id,
+          data
+        );
+    request.subscribe((response: any) => {
+      this.pendingApproval.handle(response);
+      this.router.navigate(['../../'], { relativeTo: this.route });
+    });
   }
 }

@@ -7267,6 +7267,7 @@
       "Payments sent": "Gesendete Zahlungen",
       "Collection sheet payments may have been posted": "Die Zahlungen wurden möglicherweise gebucht, aber Fineract hat es nicht bestätigt. Aktualisieren Sie den Bogen, um zu sehen, was gebucht wurde, bevor Sie erneut Zahlungen erfassen.",
       "Recorded attendance unavailable": "Die für diese Sitzung bereits erfasste Anwesenheit konnte nicht geladen werden. Wählen Sie vor dem Speichern die Anwesenheit jedes Kunden.",
+      "Meeting too old to check": "Die Anwesenheit für dieses Datum konnte nicht geprüft werden, da nur die 100 neuesten Sitzungen gelesen werden können. Bitte wählen Sie ein neueres Datum.",
       "No dues for collection sheet": "Für das ausgewählte Besprechungsdatum sind keine Kredit- oder Sparzahlungen fällig",
       "No report data was generated": "Es wurden keine Berichtsdaten generiert",
       "No reports match your filters": "Keine Berichte entsprechen deinen Filtern",

@@ -16,6 +16,9 @@ import { Observable } from 'rxjs';
 /** Custom Imports */
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
+/** The most meetings that Fineract sends in one response, the newest ones. There are no more pages. */
+export const MAX_MEETINGS = 100;
+
 /**
  * Groups service.
  */
@@ -315,11 +318,14 @@ export class GroupsService {
   /**
    * @param {string} entityType groups or centers
    * @param {any} entityId Group or Center Id
-   * @returns {Observable<any>} Saved meetings, without the attendance
+   * @returns {Observable<any>} Newest saved meetings, without the attendance
    */
   getMeetings(entityType: string, entityId: any): Observable<any> {
+    // Fineract sends the 10 newest meetings when there is no limit
+    const httpParams = new HttpParams().set('limit', MAX_MEETINGS);
     // Always read fresh, another user can save the same meeting
     return this.http.get(`/${entityType}/${entityId}/meetings`, {
+      params: httpParams,
       context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
     });
   }

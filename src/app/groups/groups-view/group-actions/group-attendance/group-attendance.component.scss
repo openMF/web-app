@@ -9,3 +9,18 @@
 .container {
   max-width: 37rem;
 }
+
+.alert {
+  background-color: rgb(253 236 234);
+  padding: 8px 16px;
+  border-radius: 4px;
+
+  .message {
+    padding: 8px 0;
+  }
+
+  .alert-check {
+    color: #f44336;
+    margin-right: 8px;
+  }
+}

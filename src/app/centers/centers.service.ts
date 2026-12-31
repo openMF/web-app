@@ -12,6 +12,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 /**
  * Clients service.
@@ -229,14 +230,31 @@ export class CentersService {
     return this.http.get(`/centers/${centerId}`, { params: httpParams });
   }
 
-  getMeetingsTemplate(centerId: any, calendarId: any): Observable<any> {
-    const httpParams = new HttpParams().set('calenderId', calendarId);
-    return this.http.get(`/centers/${centerId}/meetings/template`);
+  /**
+   * @param {any} groupId Id of a group in the center
+   * @returns {Observable<any[]>} Active clients of the group. Fineract leaves the list out when it is empty.
+   */
+  getActiveClientsOfGroup(groupId: any): Observable<any[]> {
+    const httpParams = new HttpParams().set('associations', 'activeClientMembers');
+    return this.http
+      .get(`/groups/${groupId}`, { params: httpParams })
+      .pipe(map((group: any) => group.activeClientMembers ?? []));
   }
 
   assignCenterAttendance(centerId: any, calendarId: any, data: any): Observable<any> {
     const httpParams = new HttpParams().set('calenderId', calendarId);
     return this.http.post(`/centers/${centerId}/meetings`, data, { params: httpParams });
+  }
+
+  /**
+   * @param {any} centerId Center Id
+   * @param {any} meetingId Id of the saved meeting
+   * @param {any} data Attendance Data
+   * @returns {Observable<any>}
+   */
+  updateCenterAttendance(centerId: any, meetingId: any, data: any): Observable<any> {
+    const httpParams = new HttpParams().set('command', 'saveOrUpdateAttendance');
+    return this.http.post(`/centers/${centerId}/meetings/${meetingId}`, data, { params: httpParams });
   }
 
   getCalendarTemplate(centerId: any): Observable<any> {

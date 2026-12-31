@@ -21,6 +21,15 @@
       >
     </mat-form-field>
 
+    @if (tooOldToCheck) {
+      <div class="alert" role="alert">
+        <div class="message">
+          <fa-icon icon="exclamation-circle" class="alert-check"></fa-icon>
+          {{ 'labels.text.Meeting too old to check' | translate }}
+        </div>
+      </div>
+    }
+
     <table class="mat-elevation-z1" mat-table [dataSource]="dataSource">
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.name' | translate }}</th>

@@ -7267,6 +7267,7 @@
       "Payments sent": "Odeslané platby",
       "Collection sheet payments may have been posted": "Platby mohly být zaúčtovány, ale Fineract to nepotvrdil. Před dalším zadáním plateb obnovte list a podívejte se, co bylo zaúčtováno.",
       "Recorded attendance unavailable": "Docházku již zaznamenanou pro tuto schůzku se nepodařilo načíst. Před uložením vyberte docházku každého klienta.",
+      "Meeting too old to check": "Docházku pro toto datum se nepodařilo ověřit, protože lze načíst pouze 100 nejnovějších schůzek. Vyberte prosím novější datum.",
       "No dues for collection sheet": "Pro vybrané datum schůzky nejsou splatné žádné platby úvěrů ani spoření",
       "No report data was generated": "Nebyla vygenerována žádná data přehledu",
       "No reports match your filters": "Žádné sestavy neodpovídají filtrům",
