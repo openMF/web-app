@@ -109,6 +109,51 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
     expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 42, amount: 15 });
   });
 
+  it('opens a new percentage fee with the rate shown in the table', () => {
+    const component = createComponent(null);
+    // A charge option from the loan template has the rate in amount and no amountOrPercentage.
+    const option = {
+      id: 8,
+      name: 'Percent fee',
+      amount: 2,
+      chargeTimeType: { id: 1 },
+      chargeCalculationType: { code: 'chargeCalculationType.percent.of.amount' }
+    };
+    component.addCharge({ value: option });
+    expect(component.loansAccountCharges.charges[1]).toMatchObject({ chargeId: 8, amount: 2 });
+
+    component.editChargeAmount(component.chargesDataSource[1]);
+
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[0][1].data.formfields[0].value).toBe(2);
+  });
+
+  it('opens a saved percentage fee with the rate confirmed last, not the saved one', () => {
+    const component = createComponent({ data: { value: { amount: 4 } } });
+    component.loansAccountTemplate = {
+      charges: [
+        {
+          ...charge,
+          id: 20,
+          chargeTimeType: { id: 1 },
+          chargeCalculationType: { code: 'chargeCalculationType.percent.of.amount' },
+          amount: 35,
+          amountOrPercentage: 3.5,
+          percentage: 3.5
+        }
+      ]
+    };
+    component.ngOnInit();
+
+    component.editChargeAmount(component.chargesDataSource[0]);
+    component.editChargeAmount(component.chargesDataSource[0]);
+
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[0][1].data.formfields[0].value).toBe(3.5);
+    expect(open.mock.calls[1][1].data.formfields[0].value).toBe(4);
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 20, amount: 4 });
+  });
+
   it.each([
     { scenario: 'null', fields: { amountOrPercentage: null }, expected: 120 },
     { scenario: 'missing', fields: {}, expected: 120 },
