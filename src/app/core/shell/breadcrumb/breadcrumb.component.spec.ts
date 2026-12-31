@@ -14,7 +14,7 @@ import { PopoverService } from 'app/configuration-wizard/popover/popover.service
 import { BreadcrumbComponent } from './breadcrumb.component';
 import { Breadcrumb } from './breadcrumb.model';
 
-describe('BreadcrumbComponent accessible names', () => {
+describe('BreadcrumbComponent', () => {
   let fixture: ComponentFixture<BreadcrumbComponent>;
   let translate: TranslateService;
 
@@ -53,13 +53,13 @@ describe('BreadcrumbComponent accessible names', () => {
     fixture.detectChanges();
   });
 
-  it('uses the selected language', () => {
+  it('uses the selected language for the accessible names', () => {
     expect(ariaLabel('nav.breadcrumb-wrapper')).toBe('Navigation');
     expect(ariaLabel('ol.breadcrumb-trail')).toBe('Breadcrumbs');
     expect(ariaLabel('a.breadcrumb-link--home')).toBe('Home');
   });
 
-  it('updates when the language changes', () => {
+  it('updates the accessible names when the language changes', () => {
     translate.use('es');
     // The component rebuilds its breadcrumbs from the route on language change; restore the test ones.
     fixture.componentInstance.breadcrumbs = breadcrumbs;
@@ -68,5 +68,18 @@ describe('BreadcrumbComponent accessible names', () => {
     expect(ariaLabel('nav.breadcrumb-wrapper')).toBe('Navegación');
     expect(ariaLabel('ol.breadcrumb-trail')).toBe('Migas de pan');
     expect(ariaLabel('a.breadcrumb-link--home')).toBe('Inicio');
+  });
+
+  it('shows the last breadcrumb as the title', () => {
+    expect(fixture.nativeElement.querySelector('.breadcrumb-title').textContent.trim()).toBe('Clients');
+  });
+
+  it('shows no title or trail, and does not fail, when the route has no breadcrumbs', () => {
+    const emptyFixture = TestBed.createComponent(BreadcrumbComponent);
+    emptyFixture.componentInstance.breadcrumbs = [];
+
+    expect(() => emptyFixture.detectChanges()).not.toThrow();
+    expect(emptyFixture.nativeElement.querySelector('.breadcrumb-title')).toBeNull();
+    expect(emptyFixture.nativeElement.querySelector('.breadcrumb-trail')).toBeNull();
   });
 });

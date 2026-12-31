@@ -24,6 +24,11 @@ const routes: Routes = [
       path: '',
       children: [
         {
+          path: '',
+          redirectTo: 'collection-sheet',
+          pathMatch: 'full'
+        },
+        {
           path: 'individual-collection-sheet',
           data: {
             title: 'Individual Collection Sheet',
