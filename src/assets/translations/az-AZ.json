@@ -11531,6 +11531,28 @@
       "NO_ACCOUNTS": "Hesab yoxdur"
     }
   },
+  "depositGrowth": {
+    "title": "Müddətin sonuna qədər artım",
+    "growing": "{{date}} tarixinə qədər artır",
+    "waitingApproval": "Təsdiq gözlənilir",
+    "waitingDeposit": "Təsdiqlənib, depozit gözlənilir",
+    "matured": "{{date}} tarixində müddəti bitib",
+    "closed": "{{date}} tarixində bağlanıb",
+    "closedEarly": "{{date}} tarixində vaxtından əvvəl bağlanıb",
+    "interestSoFar": "İndiyədək faiz",
+    "ofExpected": "Gözlənilən {{amount}} məbləğinin {{percent}} hissəsi",
+    "paidOut": "Ödənilib",
+    "daysLeft": "Qalan günlər: {{days}}",
+    "daysSinceMaturity": "Müddətin bitməsindən keçən günlər: {{days}}",
+    "daysHeld": "Saxlanılan günlər: {{days}}",
+    "plan": "Bu tarixlər plandır. Depozit başqa gün başlasa, dəyişəcək.",
+    "earlyTitle": "Vaxtından əvvəl bağlansa",
+    "balanceThatDay": "Həmin günkü qalıq",
+    "lessThanMaturity": "Müddətin sonundakından az",
+    "payoutNote": "Dəqiq ödəniş vaxtından əvvəl bağlama səhifəsində hesablanır və daha az ola bilər.",
+    "pickDay": "Günü qrafikdə də seçə bilərsiniz.",
+    "notYet": "Hesab yalnız həmin gün gələndə bağlana bilər."
+  },
   "branchHistory": {
     "title": "Dəyişiklik tarixçəsi",
     "search": "Sahə və ya dəyər üzrə axtar",

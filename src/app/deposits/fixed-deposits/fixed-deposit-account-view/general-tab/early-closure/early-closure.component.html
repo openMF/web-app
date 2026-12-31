@@ -1,0 +1,45 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h3 class="title">{{ 'depositGrowth.earlyTitle' | translate }}</h3>
+
+<mat-form-field class="date">
+  <mat-label>{{ 'labels.inputs.Premature Close Date' | translate }}</mat-label>
+  <input
+    matInput
+    [min]="from()"
+    [max]="until()"
+    [matDatepicker]="datePicker"
+    [value]="date()"
+    (dateChange)="pick($event.value); $event.target.value = date()"
+  />
+  <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+  <mat-datepicker #datePicker></mat-datepicker>
+  <mat-hint>{{ 'depositGrowth.pickDay' | translate }}</mat-hint>
+</mat-form-field>
+
+<dl aria-live="polite">
+  <div class="main">
+    <dt>{{ 'depositGrowth.balanceThatDay' | translate }}</dt>
+    <dd>{{ balance() | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'depositGrowth.lessThanMaturity' | translate }}</dt>
+    <dd>{{ lessThanMaturity() | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd>
+  </div>
+</dl>
+
+<p class="note">{{ 'depositGrowth.payoutNote' | translate }}</p>
+
+@if (isToday()) {
+  <button mat-stroked-button type="button" class="close" (click)="closeAccount.emit()">
+    {{ 'Premature Close' | translateKey: 'menus' }}
+  </button>
+} @else {
+  <p class="note">{{ 'depositGrowth.notYet' | translate }}</p>
+}
