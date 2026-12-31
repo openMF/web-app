@@ -200,6 +200,8 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
         this.loansAccountDetailsForm.patchValue({
           loanOfficerId: this.loansAccountTemplate.loanOfficerId,
           loanPurposeId: this.loansAccountTemplate.loanPurposeId,
+          linkAccountId: this.loansAccountTemplate.linkedAccount?.id ?? '',
+          createStandingInstructionAtDisbursement: this.loansAccountTemplate.createStandingInstructionAtDisbursement,
           originatorExternalId: (this.loansAccountTemplate.originators ?? []).map(
             (originator: LoanOriginator) => originator.externalId
           )
@@ -362,6 +364,16 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
   /** Clears all the selected loan originator values. */
   clearOriginator($event: Event): void {
     this.loansAccountDetailsForm.get('originatorExternalId')?.setValue([]);
+    this.loansAccountDetailsForm.markAsDirty();
+    $event.stopPropagation();
+  }
+
+  /**
+   * Clears the linked savings account, so that saving the loan removes the link. The standing instruction
+   * pays from that account, and the server would save it without one and never create it.
+   */
+  clearLinkedAccount($event: Event): void {
+    this.loansAccountDetailsForm.patchValue({ linkAccountId: '', createStandingInstructionAtDisbursement: false });
     this.loansAccountDetailsForm.markAsDirty();
     $event.stopPropagation();
   }

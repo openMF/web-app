@@ -96,6 +96,7 @@ import {
 } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
 import { LoanRate, ratesByIds, selectableRates, sumRates } from 'app/shared/loan/loan-rates/loan-rate';
+import { readMeetingRule } from 'app/shared/meeting-schedule/meeting-recurrence';
 import {
   NumberRange,
   numberRange,
@@ -596,6 +597,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
               expectedFirstRepaymentOnDate && this.dateUtils.parseDate(expectedFirstRepaymentOnDate)
           });
         }
+        if (this.isEditingLoan()) {
+          this.patchOptionalTermsOfSavedLoan();
+        }
         if (this.isDelinquencyEnabled()) {
           this.loansAccountTermsForm.addControl(
             'enableInstallmentLevelDelinquency',
@@ -865,6 +869,20 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   /** True when the form edits an existing loan application rather than creating one. */
   private isEditingLoan(): boolean {
     return this.loanId != null && !!this.loansAccountTemplate?.accountNo;
+  }
+
+  /** Fills in the terms that only a loan has: the template of its product never brings them. */
+  private patchOptionalTermsOfSavedLoan(): void {
+    const { interestChargedFromDate, meeting, isTopup, closureLoanId } = this.loansAccountTemplate;
+    // The server returns "on the first Monday" as the calendar of the loan, not as repayment terms.
+    const rule = meeting && readMeetingRule(meeting, this.dateUtils.parseDate(meeting.startDate));
+    this.loansAccountTermsForm.patchValue({
+      interestChargedFromDate: interestChargedFromDate ? this.dateUtils.parseDate(interestChargedFromDate) : '',
+      repaymentFrequencyNthDayType: rule?.week ?? '',
+      repaymentFrequencyDayOfWeekType: rule?.week ? rule.weekday : '',
+      isTopup,
+      loanIdToClose: closureLoanId || ''
+    });
   }
 
   /**
@@ -1722,6 +1740,11 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     } else if (propertyName === 'nearBreachId') {
       this.loansAccountTermsForm.patchValue({
         nearBreachId: ''
+      });
+    } else if (propertyName === 'repaymentFrequencyNthDayType') {
+      this.loansAccountTermsForm.patchValue({
+        repaymentFrequencyNthDayType: '',
+        repaymentFrequencyDayOfWeekType: ''
       });
     }
     this.loansAccountTermsForm.markAsDirty();

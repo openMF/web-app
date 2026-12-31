@@ -529,6 +529,17 @@
               </mat-option>
             }
           </mat-select>
+          @if (loansAccountTermsForm.controls.repaymentFrequencyNthDayType.value) {
+            <button
+              type="button"
+              matSuffix
+              mat-icon-button
+              [attr.aria-label]="'labels.buttons.Clear' | translate"
+              (click)="clearProperty($event, 'repaymentFrequencyNthDayType')"
+            >
+              <fa-icon icon="close" size="md"></fa-icon>
+            </button>
+          }
         </mat-form-field>
       }
 

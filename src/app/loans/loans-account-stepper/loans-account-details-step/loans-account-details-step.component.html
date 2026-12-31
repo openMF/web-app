@@ -189,6 +189,17 @@
               </mat-option>
             }
           </mat-select>
+          @if (loansAccountDetailsForm.get('linkAccountId')?.value) {
+            <button
+              type="button"
+              matSuffix
+              mat-icon-button
+              [attr.aria-label]="'labels.buttons.Clear' | translate"
+              (click)="clearLinkedAccount($event)"
+            >
+              <fa-icon icon="close" size="md"></fa-icon>
+            </button>
+          }
         </mat-form-field>
         <mat-checkbox class="flex-48" formControlName="createStandingInstructionAtDisbursement">
           <p>{{ 'labels.inputs.Create standing instructions at disbursement' | translate }}</p>

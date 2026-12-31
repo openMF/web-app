@@ -2024,3 +2024,65 @@ describe('LoansAccountTermsStepComponent — due date in shorter months', () => 
     expect(productArrives(monthly(FIRST))).toBe('LAST_DAY_OF_MONTH');
   });
 });
+
+describe('LoansAccountTermsStepComponent — optional terms of a saved loan', () => {
+  function editLoan(saved: Record<string, unknown>): LoansAccountTermsStepComponent {
+    TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '10' }, queryParamMap: new Map() } } }
+      ]
+    }).overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } });
+    const fixture = TestBed.createComponent(LoansAccountTermsStepComponent);
+    const loan = loanTemplate({
+      accountNo: '000000010',
+      termPeriodFrequencyType: { id: MONTHS },
+      repaymentFrequencyType: { id: MONTHS },
+      transactionProcessingStrategyOptions: [],
+      ...saved
+    });
+    fixture.componentRef.setInput('loansAccountTemplate', loan);
+    fixture.componentRef.setInput('loansAccountProductTemplate', loan);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
+  const firstMonday = { frequency: { id: 3 }, repeatsOnNthDayOfMonth: { id: 1 }, repeatsOnDay: { id: 1 } };
+
+  it('clears the week and the weekday of the repayments together', () => {
+    const component = editLoan({ meeting: firstMonday });
+    expect(component.loansAccountTerms).toMatchObject({
+      repaymentFrequencyNthDayType: 1,
+      repaymentFrequencyDayOfWeekType: 1
+    });
+
+    component.clearProperty(new Event('click'), 'repaymentFrequencyNthDayType');
+
+    expect(component.loansAccountTerms).toMatchObject({
+      repaymentFrequencyNthDayType: '',
+      repaymentFrequencyDayOfWeekType: ''
+    });
+    expect(component.loansAccountTermsForm.dirty).toBe(true);
+  });
+
+  it('leaves them empty when the loan follows a day of the month and tops up no other loan', () => {
+    const component = editLoan({
+      meeting: { frequency: { id: 3 }, repeatsOnNthDayOfMonth: { id: -2 }, repeatsOnDay: { id: 0 } },
+      isTopup: false,
+      closureLoanId: 0
+    });
+
+    expect(component.loansAccountTerms).toMatchObject({
+      repaymentFrequencyNthDayType: '',
+      repaymentFrequencyDayOfWeekType: '',
+      interestChargedFromDate: '',
+      isTopup: false,
+      loanIdToClose: ''
+    });
+  });
+});
