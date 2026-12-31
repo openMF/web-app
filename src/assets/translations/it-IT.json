@@ -599,7 +599,13 @@
       "transferAmount": "Importo da trasferire",
       "decrease": "Rimuovi un pezzo da {{value}}",
       "increase": "Aggiungi un pezzo da {{value}}",
-      "quantityOf": "Quantità di {{value}}"
+      "quantityOf": "Quantità di {{value}}",
+      "inVault": "{{count}} nel caveau",
+      "onlyInVault": "Solo {{count}} nel caveau",
+      "noCoins": "Non ci sono monete nel caveau.",
+      "piecesUnknown": "I pezzi nel caveau non sono noti, quindi si controlla solo il totale.",
+      "staysInVault": "Resta nel caveau",
+      "registerReceives": "La cassa riceve"
     },
     "summary": {
       "title": "Riepilogo",
@@ -633,7 +639,14 @@
       "receiverMissing": "Manca la conferma di chi riceve",
       "custodianSigned": "Il secondo custode ha firmato",
       "receiverSigned": "Il cassiere che riceve ha firmato",
-      "signaturePending": "In attesa della seconda firma"
+      "signaturePending": "In attesa della seconda firma",
+      "enoughPieces": "Pezzi sufficienti per ogni taglio",
+      "notEnoughPieces": "Pezzi insufficienti per un taglio",
+      "piecesUnknown": "Non è stato possibile verificare i pezzi nel caveau",
+      "registerMissing": "Scegli la cassa che riceve i contanti",
+      "registerClosed": "{{register}} è chiusa oggi",
+      "registerPreviousDay": "{{register}} ha un giorno precedente da chiudere",
+      "registerReady": "{{register}} può ricevere contanti"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "L'apertura avviene una sola volta per data e valuta. I contanti aggiunti al caveau in seguito passano da <strong>{{restock}}</strong>, che può mostrare l'anteprima di un deposito ma non può ancora registrarlo.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} pezzi",
       "to": "Per {{name}}",
       "error": "Impossibile gestire la richiesta."
+    },
+    "registers": {
+      "open": "Aperta",
+      "opensWithSupply": "Si apre con questo rifornimento",
+      "closed": "Chiusa",
+      "unassigned": "Nessun cassiere assegnato",
+      "previousDayOpen": "Giorno precedente non chiuso"
     }
   },
   "denominationCatalog": {

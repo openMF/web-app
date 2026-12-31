@@ -399,6 +399,20 @@
       border-color: var(--ds-blue-700);
       background: color-mix(in srgb, var(--ds-blue-700) 4%, transparent);
     }
+
+    /* Nothing counted from what the vault holds: quieter, but still usable. */
+    &.unused {
+      background: var(--ds-surface-alt);
+    }
+
+    /* The vault holds none, so there is nothing to count. */
+    &.none-held {
+      border-style: dashed;
+
+      .stepper {
+        opacity: 0.5;
+      }
+    }
   }
 
   .face {
@@ -411,6 +425,11 @@
     border-radius: 6px;
     color: var(--ds-text-1);
     background: var(--ds-blue-50);
+  }
+
+  .tile.unused .face {
+    color: var(--ds-text-2);
+    background: var(--ds-surface-head);
   }
 
   .tile.coin .face {
@@ -491,6 +510,28 @@
       height: 18px;
       font-size: 18px;
     }
+  }
+
+  .tile-held {
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--ds-text-2);
+
+    &.used-up {
+      font-weight: 600;
+      color: var(--ds-partial);
+    }
+
+    &.exceeded {
+      font-weight: 600;
+      color: var(--ds-alert);
+    }
+  }
+
+  .count-note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ds-text-2);
   }
 
   .tile-error {
@@ -624,6 +665,41 @@
       strong {
         font-size: 1.375rem;
       }
+    }
+  }
+
+  .movements {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--ds-surface-alt);
+  }
+
+  .movement {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    justify-content: flex-end;
+
+    .movement-name {
+      flex: 1 1 100%;
+      font-size: 0.8125rem;
+      color: var(--ds-text-2);
+    }
+
+    mat-icon {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      color: var(--ds-text-2);
+    }
+
+    strong {
+      font-size: 1.125rem;
     }
   }
 
@@ -889,6 +965,18 @@
       flex-basis: calc(50% - 6px);
     }
   }
+}
+
+/* Shown in the select's overlay, outside .cash-allocation. */
+.register-option {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+}
+
+.register-detail {
+  font-size: 0.8125rem;
+  color: var(--ds-text-2);
 }
 
 .cash-allocation .receipt-signatures {

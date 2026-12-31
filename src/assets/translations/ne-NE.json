@@ -599,7 +599,13 @@
       "transferAmount": "स्थानान्तरण रकम",
       "decrease": "{{value}} को एक थान घटाउनुहोस्",
       "increase": "{{value}} को एक थान थप्नुहोस्",
-      "quantityOf": "{{value}} को संख्या"
+      "quantityOf": "{{value}} को संख्या",
+      "inVault": "भल्टमा {{count}}",
+      "onlyInVault": "भल्टमा {{count}} मात्र",
+      "noCoins": "भल्टमा सिक्का छैन।",
+      "piecesUnknown": "भल्टमा कति थान छन् थाहा छैन, त्यसैले जम्मा रकम मात्र जाँचिन्छ।",
+      "staysInVault": "भल्टमा बाँकी रहन्छ",
+      "registerReceives": "काउन्टरले पाउँछ"
     },
     "summary": {
       "title": "सारांश",
@@ -633,7 +639,14 @@
       "receiverMissing": "प्राप्तकर्ताको पुष्टि छैन",
       "custodianSigned": "दोस्रो संरक्षकले हस्ताक्षर गर्नुभयो",
       "receiverSigned": "प्राप्त गर्ने क्यासियरले हस्ताक्षर गर्नुभयो",
-      "signaturePending": "दोस्रो हस्ताक्षर पर्खँदै"
+      "signaturePending": "दोस्रो हस्ताक्षर पर्खँदै",
+      "enoughPieces": "हरेक मूल्यका पर्याप्त थान छन्",
+      "notEnoughPieces": "कुनै मूल्यका पर्याप्त थान छैनन्",
+      "piecesUnknown": "भल्टका थान जाँच्न सकिएन",
+      "registerMissing": "नगद पाउने काउन्टर छान्नुहोस्",
+      "registerClosed": "{{register}} आज बन्द छ",
+      "registerPreviousDay": "{{register}} को अघिल्लो दिन बन्द गर्न बाँकी छ",
+      "registerReady": "{{register}} ले नगद पाउन सक्छ"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "सुरुवात प्रति मिति र मुद्रा एक पटक मात्र हुन्छ। पछि भल्टमा थपिने नगद <strong>{{restock}}</strong> मार्फत जान्छ, जसले जम्माको पूर्वावलोकन गर्न सक्छ तर अहिले रेकर्ड गर्न सक्दैन।",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} थान",
       "to": "{{name}} लाई",
       "error": "अनुरोधमा निर्णय गर्न सकिएन।"
+    },
+    "registers": {
+      "open": "खुला",
+      "opensWithSupply": "यो आपूर्तिले खोल्छ",
+      "closed": "बन्द",
+      "unassigned": "क्यासियर तोकिएको छैन",
+      "previousDayOpen": "अघिल्लो दिन बन्द गरिएको छैन"
     }
   },
   "denominationCatalog": {

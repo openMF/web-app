@@ -599,7 +599,13 @@
       "transferAmount": "Amount to transfer",
       "decrease": "Remove one {{value}}",
       "increase": "Add one {{value}}",
-      "quantityOf": "Quantity of {{value}}"
+      "quantityOf": "Quantity of {{value}}",
+      "inVault": "{{count}} in vault",
+      "onlyInVault": "Only {{count}} in vault",
+      "noCoins": "No coins in the vault.",
+      "piecesUnknown": "The pieces in the vault are unknown, so only the total is checked.",
+      "staysInVault": "Stays in the vault",
+      "registerReceives": "The register receives"
     },
     "summary": {
       "title": "Summary",
@@ -633,7 +639,14 @@
       "receiverMissing": "Receiving cashier confirmation missing",
       "custodianSigned": "Second custodian signed",
       "receiverSigned": "Receiving cashier signed",
-      "signaturePending": "Waiting for the second signature"
+      "signaturePending": "Waiting for the second signature",
+      "enoughPieces": "Enough pieces of each denomination",
+      "notEnoughPieces": "Not enough pieces of a denomination",
+      "piecesUnknown": "The pieces in the vault could not be checked",
+      "registerMissing": "Choose the register that receives the cash",
+      "registerClosed": "{{register}} is closed today",
+      "registerPreviousDay": "{{register}} has an earlier day to close",
+      "registerReady": "{{register}} can receive cash"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "The opening happens only once per date and currency. Cash added to the vault later goes through <strong>{{restock}}</strong>, which can preview a deposit but cannot record one yet.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} pieces",
       "to": "To {{name}}",
       "error": "The request could not be decided."
+    },
+    "registers": {
+      "open": "Open",
+      "opensWithSupply": "Opens with this supply",
+      "closed": "Closed",
+      "unassigned": "No cashier assigned",
+      "previousDayOpen": "Earlier day not closed"
     }
   },
   "denominationCatalog": {

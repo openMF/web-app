@@ -389,10 +389,34 @@
                 @if (operationType !== 'SAFE_VAULT_OPENING') {
                   <mat-form-field class="full-width">
                     <mat-label>{{ 'cashAllocation.labels.transferTo' | translate }}</mat-label>
-                    <mat-select formControlName="destinationCashierId" required>
+                    <mat-select
+                      formControlName="destinationCashierId"
+                      required
+                      data-testid="cash-allocation-transfer-to"
+                    >
+                      <mat-select-trigger>
+                        {{ receivingCashier?.cashierName }} — {{ receivingCashier?.tellerName }}
+                      </mat-select-trigger>
                       @for (cashier of destinationCashiers; track cashier.cashierId) {
-                        <mat-option [value]="cashier.cashierId">
-                          {{ cashier.cashierName }} — {{ cashier.tellerName }}
+                        @let status = registerStatus(cashier);
+                        <mat-option [value]="cashier.cashierId" [disabled]="registerClosed(cashier)">
+                          <span class="register-option">
+                            <span>{{ cashier.cashierName }} — {{ cashier.tellerName }}</span>
+                            <span class="register-detail">
+                              @if (status) {
+                                {{ status | translate }} ·
+                              }
+                              {{ formatAmount(cashier.currentBalance) }}
+                            </span>
+                          </span>
+                        </mat-option>
+                      }
+                      @for (teller of unassignedTellers; track teller.tellerId) {
+                        <mat-option [value]="'unassigned-' + teller.tellerId" disabled>
+                          <span class="register-option">
+                            <span>{{ teller.tellerName }}</span>
+                            <span class="register-detail">{{ 'cashAllocation.registers.unassigned' | translate }}</span>
+                          </span>
                         </mat-option>
                       }
                     </mat-select>
@@ -518,14 +542,24 @@
                       </div>
                     </div>
 
+                    @if (vaultPiecesUnknown) {
+                      <p class="count-note" data-testid="cash-allocation-pieces-unknown">
+                        {{ 'cashAllocation.count.piecesUnknown' | translate }}
+                      </p>
+                    }
                     @for (group of denominationGroups; track group.type) {
                       <h4 class="group-label">{{ group.labelKey | translate }}</h4>
                       <div class="tiles">
                         @for (denomination of group.controls; track denomination.controls.denominationId.value) {
                           @let face = formatAmount(denomination.controls.value.value, true);
+                          @let held = heldPieces(denomination);
+                          @let exceeded = exceedsHeld(denomination);
+                          @let heldId = 'cash-allocation-held-' + group.type + '-' + $index;
                           <div
                             class="tile"
                             [class.filled]="(denomination.controls.quantity.value ?? 0) > 0"
+                            [class.unused]="held !== undefined && denomination.controls.quantity.value === 0"
+                            [class.none-held]="noneHeld(denomination)"
                             [class.coin]="group.type === 'COIN'"
                             [formGroup]="denomination"
                             [attr.data-testid]="'cash-allocation-tile-' + denomination.controls.denominationId.value"
@@ -554,6 +588,10 @@
                                 inputmode="numeric"
                                 min="0"
                                 step="1"
+                                [attr.max]="held"
+                                [readonly]="noneHeld(denomination)"
+                                [attr.aria-describedby]="held === undefined ? null : heldId"
+                                [attr.aria-invalid]="exceeded ? 'true' : null"
                                 formControlName="quantity"
                                 [attr.aria-label]="'cashAllocation.count.quantityOf' | translate: { value: face }"
                               />
@@ -561,13 +599,27 @@
                                 type="button"
                                 class="step"
                                 data-testid="cash-allocation-increase"
-                                [disabled]="allocationForm.disabled"
+                                [disabled]="!canIncrease(denomination)"
                                 [attr.aria-label]="'cashAllocation.count.increase' | translate: { value: face }"
                                 (click)="step(denomination, 1)"
                               >
                                 <mat-icon aria-hidden="true">add</mat-icon>
                               </button>
                             </div>
+                            @if (held !== undefined) {
+                              <span
+                                class="tile-held"
+                                role="status"
+                                [id]="heldId"
+                                [class.used-up]="usesAllHeld(denomination)"
+                                [class.exceeded]="exceeded"
+                                data-testid="cash-allocation-held"
+                                >{{
+                                  (exceeded ? 'cashAllocation.count.onlyInVault' : 'cashAllocation.count.inVault')
+                                    | translate: { count: held }
+                                }}</span
+                              >
+                            }
                             @if (denomination.controls.quantity.hasError('integer')) {
                               <span class="tile-error" role="alert">{{
                                 'cashAllocation.errors.integerQuantity' | translate
@@ -579,19 +631,38 @@
                       </div>
                     }
 
+                    @if (noCoinsHeld) {
+                      <h4 class="group-label">{{ 'cashAllocation.count.coinsHeading' | translate }}</h4>
+                      <p class="count-note" data-testid="cash-allocation-no-coins">
+                        {{ 'cashAllocation.count.noCoins' | translate }}
+                      </p>
+                    }
+
                     <div class="count-totals" data-testid="cash-allocation-totals">
-                      <div>
-                        <span>{{ 'cashAllocation.count.bills' | translate }}</span>
-                        <strong>{{ formatAmount(billsTotal) }}</strong>
-                      </div>
-                      <div>
-                        <span>{{ 'cashAllocation.count.coins' | translate }}</span>
-                        <strong>{{ formatAmount(coinsTotal) }}</strong>
-                      </div>
+                      @if (!suppliesFromVault) {
+                        <div>
+                          <span>{{ 'cashAllocation.count.bills' | translate }}</span>
+                          <strong>{{ formatAmount(billsTotal) }}</strong>
+                        </div>
+                        <div>
+                          <span>{{ 'cashAllocation.count.coins' | translate }}</span>
+                          <strong>{{ formatAmount(coinsTotal) }}</strong>
+                        </div>
+                      }
                       <div>
                         <span>{{ 'cashAllocation.count.pieces' | translate }}</span>
                         <strong>{{ pieces }}</strong>
                       </div>
+                      @if (suppliesFromVault) {
+                        <div>
+                          <span>{{ 'cashAllocation.count.staysInVault' | translate }}</span>
+                          <strong>{{ formatAmount(summaryBalance?.after) }}</strong>
+                        </div>
+                        <div>
+                          <span>{{ 'cashAllocation.count.registerReceives' | translate }}</span>
+                          <strong>{{ formatAmount(total) }}</strong>
+                        </div>
+                      }
                       <div class="grand-total">
                         <span>{{
                           (operationType === 'SAFE_VAULT_OPENING'
@@ -663,7 +734,34 @@
                   aria-labelledby="cash-allocation-summary-title"
                 >
                   <h3 id="cash-allocation-summary-title">{{ 'cashAllocation.summary.title' | translate }}</h3>
-                  @if (summaryBalance; as balance) {
+                  @if (suppliesFromVault) {
+                    <div class="movements" data-testid="cash-allocation-movements">
+                      @if (summaryBalance; as vault) {
+                        <div class="movement">
+                          <span class="movement-name">{{ 'cashAllocation.labels.vault' | translate }}</span>
+                          <span>{{ formatAmount(vault.before) }}</span>
+                          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                          <span class="cdk-visually-hidden">{{
+                            'cashAllocation.summary.afterTransfer' | translate
+                          }}</span>
+                          <strong data-testid="cash-allocation-summary-after">{{ formatAmount(vault.after) }}</strong>
+                        </div>
+                      }
+                      @if (registerBalance; as register) {
+                        <div class="movement">
+                          <span class="movement-name">{{ receivingCashier?.tellerName }}</span>
+                          <span>{{ formatAmount(register.before) }}</span>
+                          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                          <span class="cdk-visually-hidden">{{
+                            'cashAllocation.summary.afterTransfer' | translate
+                          }}</span>
+                          <strong data-testid="cash-allocation-register-after">{{
+                            formatAmount(register.after)
+                          }}</strong>
+                        </div>
+                      }
+                    </div>
+                  } @else if (summaryBalance; as balance) {
                     <div class="balance-box">
                       <div>
                         <span>{{

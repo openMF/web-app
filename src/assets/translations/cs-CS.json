@@ -599,7 +599,13 @@
       "transferAmount": "Částka k převodu",
       "decrease": "Odebrat jeden kus {{value}}",
       "increase": "Přidat jeden kus {{value}}",
-      "quantityOf": "Počet {{value}}"
+      "quantityOf": "Počet {{value}}",
+      "inVault": "V trezoru: {{count}}",
+      "onlyInVault": "V trezoru jen {{count}}",
+      "noCoins": "V trezoru nejsou žádné mince.",
+      "piecesUnknown": "Kusy v trezoru nejsou známy, proto se kontroluje jen celková částka.",
+      "staysInVault": "Zůstane v trezoru",
+      "registerReceives": "Pokladna obdrží"
     },
     "summary": {
       "title": "Souhrn",
@@ -633,7 +639,14 @@
       "receiverMissing": "Chybí potvrzení příjemce",
       "custodianSigned": "Druhý správce podepsal",
       "receiverSigned": "Přijímající pokladník podepsal",
-      "signaturePending": "Čeká se na druhý podpis"
+      "signaturePending": "Čeká se na druhý podpis",
+      "enoughPieces": "Dostatek kusů každé nominální hodnoty",
+      "notEnoughPieces": "Některé nominální hodnoty není dostatek kusů",
+      "piecesUnknown": "Kusy v trezoru nebylo možné zkontrolovat",
+      "registerMissing": "Vyberte pokladnu, která hotovost přijme",
+      "registerClosed": "{{register}}: dnes uzavřená",
+      "registerPreviousDay": "{{register}}: předchozí den není uzavřen",
+      "registerReady": "{{register}}: může přijmout hotovost"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "Otevření probíhá jen jednou za datum a měnu. Hotovost přidaná do trezoru později prochází přes <strong>{{restock}}</strong>, které umí zobrazit náhled vkladu, ale zatím ho nemůže zaznamenat.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} ks",
       "to": "Pro {{name}}",
       "error": "Žádost se nepodařilo vyřídit."
+    },
+    "registers": {
+      "open": "Otevřená",
+      "opensWithSupply": "Otevře se tímto zásobením",
+      "closed": "Uzavřená",
+      "unassigned": "Bez přiřazeného pokladníka",
+      "previousDayOpen": "Předchozí den není uzavřen"
     }
   },
   "denominationCatalog": {

@@ -34,6 +34,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectTrigger } from '@angular/material/select';
 import {
   EMPTY,
   Subject,
@@ -69,6 +70,7 @@ import {
   CashAllocationRequest,
   CashAllocationSignatureRequest,
   CashAllocationStandardFund,
+  CashAllocationTeller,
   CashAllocationType,
   FineractId
 } from '../base-teller.service';
@@ -186,7 +188,8 @@ function canConfigureAccountingMappings(permissions: readonly string[]): boolean
     ...STANDALONE_SHARED_IMPORTS,
     MatProgressSpinnerModule,
     MatButtonToggleModule,
-    MatIconModule
+    MatIconModule,
+    MatSelectTrigger
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -414,6 +417,33 @@ export class CashAllocationComponent implements OnInit {
     return (this.context?.cashiers ?? []).filter((cashier) => String(cashier.cashierId) !== String(sourceId));
   }
 
+  /** Registers nobody runs today: listed under "Transfer to" so their absence is explained, but never selectable. */
+  get unassignedTellers(): CashAllocationTeller[] {
+    return Array.isArray(this.context?.unassignedTellers) ? this.context!.unassignedTellers : [];
+  }
+
+  /**
+   * What "Transfer to" says about a register's day, or undefined when the deployment does not report it. A register
+   * without cash today is not closed: its first supply opens it, unless an earlier day still has to be closed.
+   */
+  registerStatus(cashier: CashAllocationCashier): string | undefined {
+    if (this.registerClosed(cashier)) return extract('cashAllocation.registers.closed');
+    if (cashier.previousUnclosedBusinessDate) return extract('cashAllocation.registers.previousDayOpen');
+    switch (cashier.dayStatus) {
+      case 'SUPPLIED':
+        return extract('cashAllocation.registers.open');
+      case 'NOT_SUPPLIED':
+        return extract('cashAllocation.registers.opensWithSupply');
+      default:
+        return undefined;
+    }
+  }
+
+  /** A register closed for the day receives nothing: the backend refuses it with `drawer.closed`. */
+  registerClosed(cashier: CashAllocationCashier): boolean {
+    return cashier.dayStatus === 'CLOSED';
+  }
+
   get previousUnclosedDrawer(): CashAllocationCashier | undefined {
     if (this.operationType === 'SAFE_VAULT_OPENING') return undefined;
     const destinationId = this.allocationForm.controls.destinationCashierId.value;
@@ -437,12 +467,83 @@ export class CashAllocationComponent implements OnInit {
     return Number.isInteger(value) && value! >= 0 && value! <= 12 ? value! : 0;
   }
 
-  /** The count's tiles, bills then coins; empty groups are left out. */
+  /** The count's tiles, bills then coins; empty groups are left out, and so are coins the vault does not hold. */
   get denominationGroups(): Array<{ type: string; labelKey: string; controls: DenominationGroup[] }> {
     return DENOMINATION_GROUPS.map((group) => ({
       ...group,
       controls: this.denominations.controls.filter((control) => control.controls.type.value === group.type)
-    })).filter((group) => group.controls.length > 0);
+    })).filter((group) => group.controls.length > 0 && !(group.type === 'COIN' && this.noCoinsHeld));
+  }
+
+  /** The operation counts pieces out of the vault, so the tiles are measured against what the vault holds. */
+  get suppliesFromVault(): boolean {
+    return this.operationType === 'HEAD_CASHIER_ALLOCATION';
+  }
+
+  /**
+   * Pieces the vault holds by lowercase denomination ID, for a supply from the vault. Undefined for the other
+   * operations and when the composition is unknown, which never means that the vault is empty.
+   */
+  private get vaultPieces(): Map<string, number> | undefined {
+    const holdings = this.context?.vaultHoldings;
+    if (!this.suppliesFromVault || !Array.isArray(holdings)) return undefined;
+    const known = holdings.every(
+      (line) => typeof line?.denominationId === 'string' && Number.isSafeInteger(line.quantity) && line.quantity >= 0
+    );
+    if (!known) return undefined;
+    return new Map(
+      holdings.map((line) => [
+        line.denominationId.toLowerCase(),
+        line.quantity
+      ])
+    );
+  }
+
+  /** A supply from a vault whose bills and coins are unknown: only the total can be checked. */
+  get vaultPiecesUnknown(): boolean {
+    return this.suppliesFromVault && this.vaultPieces === undefined;
+  }
+
+  /** How many pieces of a denomination the vault can give, or undefined when there is nothing to measure against. */
+  heldPieces(control: DenominationGroup): number | undefined {
+    const pieces = this.vaultPieces;
+    return pieces && (pieces.get(control.controls.denominationId.value.toLowerCase()) ?? 0);
+  }
+
+  /** More pieces are counted than the vault holds. */
+  exceedsHeld(control: DenominationGroup): boolean {
+    const held = this.heldPieces(control);
+    return held !== undefined && (control.controls.quantity.value ?? 0) > held;
+  }
+
+  /** Every piece the vault holds of this denomination is in the count. */
+  usesAllHeld(control: DenominationGroup): boolean {
+    const held = this.heldPieces(control);
+    return held !== undefined && held > 0 && control.controls.quantity.value === held;
+  }
+
+  /**
+   * The vault has none of this denomination, so there is nothing to count. A quantity left from another operation, or
+   * a field being edited, keeps the tile usable so it can be brought back to zero.
+   */
+  noneHeld(control: DenominationGroup): boolean {
+    return this.heldPieces(control) === 0 && control.controls.quantity.value === 0;
+  }
+
+  /** The + button stops at the pieces the vault holds. */
+  canIncrease(control: DenominationGroup): boolean {
+    const held = this.heldPieces(control);
+    return !this.allocationForm.disabled && (held === undefined || (control.controls.quantity.value ?? 0) < held);
+  }
+
+  /** The catalog has coins but the vault has none: one line replaces their tiles. */
+  get noCoinsHeld(): boolean {
+    const coins = this.denominations.controls.filter((control) => control.controls.type.value === 'COIN');
+    return coins.length > 0 && coins.every((control) => this.noneHeld(control));
+  }
+
+  get exceedsHeldPieces(): boolean {
+    return this.denominations.controls.some((control) => this.exceedsHeld(control));
   }
 
   get billsTotal(): string {
@@ -487,7 +588,7 @@ export class CashAllocationComponent implements OnInit {
 
   /** Adds or removes one piece; a blank or invalid quantity counts as zero. */
   step(control: DenominationGroup, delta: 1 | -1): void {
-    if (this.allocationForm.disabled) return;
+    if (this.allocationForm.disabled || (delta === 1 && !this.canIncrease(control))) return;
     const current = control.controls.quantity.value;
     const quantity = Number.isSafeInteger(current) && current! >= 0 ? current! : 0;
     const next = Math.max(0, quantity + delta);
@@ -673,6 +774,15 @@ export class CashAllocationComponent implements OnInit {
     return { before: this.fromUnits(units, precision), after: this.fromUnits(after, precision) };
   }
 
+  /** The receiving register's balance around a supply from the vault. Undefined until a register is chosen. */
+  get registerBalance(): { before: string; after: string } | undefined {
+    const register = this.suppliesFromVault ? this.receivingCashier : undefined;
+    if (!register) return undefined;
+    const precision = this.precision;
+    const units = this.toUnits(register.currentBalance, precision);
+    return { before: this.fromUnits(units, precision), after: this.fromUnits(units + this.totalUnits, precision) };
+  }
+
   /** The vault limit of an opening, when the office has one for this currency. */
   get vaultLimit(): string | undefined {
     const limit = this.context?.vaultLimit;
@@ -728,11 +838,11 @@ export class CashAllocationComponent implements OnInit {
           : { state: 'ok', key: extract('cashAllocation.checks.withinSource') }
       );
     }
-    checks.push(
-      this.denominations.length > 0
-        ? { state: 'ok', key: extract('cashAllocation.checks.denominations'), params: { currency } }
-        : { state: 'error', key: extract('cashAllocation.checks.noDenominations'), params: { currency } }
-    );
+    if (this.denominations.length === 0)
+      checks.push({ state: 'error', key: extract('cashAllocation.checks.noDenominations'), params: { currency } });
+    else if (this.suppliesFromVault) checks.push(this.piecesCheck);
+    else checks.push({ state: 'ok', key: extract('cashAllocation.checks.denominations'), params: { currency } });
+    if (this.suppliesFromVault) checks.push(this.registerCheck);
     if (this.vaultLimit !== undefined)
       checks.push(
         this.overVaultLimit
@@ -757,6 +867,26 @@ export class CashAllocationComponent implements OnInit {
           : extract('cashAllocation.checks.receiverMissing')
       });
     return checks;
+  }
+
+  /** Whether the vault holds every piece counted. An unknown composition is said, not failed: the total still counts. */
+  private get piecesCheck(): CashAllocationCheck {
+    if (this.vaultPiecesUnknown) return { state: 'pending', key: extract('cashAllocation.checks.piecesUnknown') };
+    return this.exceedsHeldPieces
+      ? { state: 'error', key: extract('cashAllocation.checks.notEnoughPieces') }
+      : { state: 'ok', key: extract('cashAllocation.checks.enoughPieces') };
+  }
+
+  /** Whether the chosen register can receive cash today. */
+  private get registerCheck(): CashAllocationCheck {
+    const register = this.receivingCashier;
+    if (!register) return { state: 'pending', key: extract('cashAllocation.checks.registerMissing') };
+    const params = { register: register.tellerName };
+    if (this.registerClosed(register))
+      return { state: 'error', key: extract('cashAllocation.checks.registerClosed'), params };
+    return register.previousUnclosedBusinessDate
+      ? { state: 'error', key: extract('cashAllocation.checks.registerPreviousDay'), params }
+      : { state: 'ok', key: extract('cashAllocation.checks.registerReady'), params };
   }
 
   /** Operation names the rule sentence points to, in the user's language. */
@@ -819,6 +949,7 @@ export class CashAllocationComponent implements OnInit {
       this.hasRequiredCashiers() &&
       !this.previousUnclosedDrawer &&
       !this.insufficientSourceBalance &&
+      !this.exceedsHeldPieces &&
       !this.overVaultLimit &&
       this.denominations.length > 0 &&
       this.totalUnits > 0n
@@ -1927,7 +2058,8 @@ export class CashAllocationComponent implements OnInit {
       return true;
     }
     const destinationId = this.allocationForm.controls.destinationCashierId.value;
-    if (!this.destinationCashiers.some((cashier) => String(cashier.cashierId) === String(destinationId))) return false;
+    const destination = this.destinationCashiers.find((cashier) => String(cashier.cashierId) === String(destinationId));
+    if (!destination || this.registerClosed(destination)) return false;
     return (
       this.operationType !== 'OPERATIONAL_TELLER_ALLOCATION' ||
       this.sourceCashiers.some(

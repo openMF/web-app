@@ -599,7 +599,13 @@
       "transferAmount": "Kiasi cha kuhamisha",
       "decrease": "Ondoa kipande kimoja cha {{value}}",
       "increase": "Ongeza kipande kimoja cha {{value}}",
-      "quantityOf": "Idadi ya {{value}}"
+      "quantityOf": "Idadi ya {{value}}",
+      "inVault": "{{count}} kwenye sefu",
+      "onlyInVault": "{{count}} tu kwenye sefu",
+      "noCoins": "Hakuna sarafu kwenye sefu.",
+      "piecesUnknown": "Idadi ya vipande kwenye sefu haijulikani, hivyo jumla pekee ndiyo inakaguliwa.",
+      "staysInVault": "Inabaki kwenye sefu",
+      "registerReceives": "Droo inapokea"
     },
     "summary": {
       "title": "Muhtasari",
@@ -633,7 +639,14 @@
       "receiverMissing": "Uthibitisho wa anayepokea haupo",
       "custodianSigned": "Mlinzi wa pili amesaini",
       "receiverSigned": "Mtunza fedha anayepokea amesaini",
-      "signaturePending": "Inasubiri sahihi ya pili"
+      "signaturePending": "Inasubiri sahihi ya pili",
+      "enoughPieces": "Vipande vya kutosha vya kila thamani",
+      "notEnoughPieces": "Vipande havitoshi kwa thamani moja",
+      "piecesUnknown": "Vipande kwenye sefu havikuweza kukaguliwa",
+      "registerMissing": "Chagua droo inayopokea fedha",
+      "registerClosed": "{{register}} imefungwa leo",
+      "registerPreviousDay": "{{register}} ina siku iliyotangulia ya kufunga",
+      "registerReady": "{{register}} inaweza kupokea fedha"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "Ufunguzi hufanyika mara moja tu kwa tarehe na sarafu. Fedha zinazoongezwa kwenye sefu baadaye hupitia <strong>{{restock}}</strong>, ambayo inaweza kuonyesha amana kabla lakini bado haiwezi kuirekodi.",
@@ -671,6 +684,13 @@
       "pieces": "Vipande {{count}}",
       "to": "Kwa {{name}}",
       "error": "Ombi halikuweza kuamuliwa."
+    },
+    "registers": {
+      "open": "Wazi",
+      "opensWithSupply": "Inafunguliwa na ugavi huu",
+      "closed": "Imefungwa",
+      "unassigned": "Hakuna mtunza fedha aliyepangwa",
+      "previousDayOpen": "Siku iliyotangulia haijafungwa"
     }
   },
   "denominationCatalog": {

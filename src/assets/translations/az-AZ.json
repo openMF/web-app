@@ -599,7 +599,13 @@
       "transferAmount": "Köçürüləcək məbləğ",
       "decrease": "{{value}} bir ədəd çıxar",
       "increase": "{{value}} bir ədəd əlavə et",
-      "quantityOf": "{{value}} sayı"
+      "quantityOf": "{{value}} sayı",
+      "inVault": "Seyfdə {{count}}",
+      "onlyInVault": "Seyfdə yalnız {{count}}",
+      "noCoins": "Seyfdə sikkə yoxdur.",
+      "piecesUnknown": "Seyfdəki ədədlər məlum deyil, buna görə yalnız ümumi məbləğ yoxlanılır.",
+      "staysInVault": "Seyfdə qalır",
+      "registerReceives": "Kassa alır"
     },
     "summary": {
       "title": "Xülasə",
@@ -633,7 +639,14 @@
       "receiverMissing": "Qəbul edənin təsdiqi yoxdur",
       "custodianSigned": "İkinci mühafizəçi imzaladı",
       "receiverSigned": "Qəbul edən kassir imzaladı",
-      "signaturePending": "İkinci imza gözlənilir"
+      "signaturePending": "İkinci imza gözlənilir",
+      "enoughPieces": "Hər nominaldan kifayət qədər ədəd var",
+      "notEnoughPieces": "Bir nominaldan kifayət qədər ədəd yoxdur",
+      "piecesUnknown": "Seyfdəki ədədləri yoxlamaq mümkün olmadı",
+      "registerMissing": "Nağd pulu alacaq kassanı seçin",
+      "registerClosed": "{{register}} bu gün bağlıdır",
+      "registerPreviousDay": "{{register}} üzrə əvvəlki gün bağlanmayıb",
+      "registerReady": "{{register}} nağd pul qəbul edə bilər"
     },
     "rules": {
       "SAFE_VAULT_OPENING": "Açılış hər tarix və valyuta üçün yalnız bir dəfə edilir. Sonra seyfə əlavə edilən nağd pul <strong>{{restock}}</strong> vasitəsilə keçir; o, depoziti önizləyə bilər, lakin hələ qeydə ala bilmir.",
@@ -671,6 +684,13 @@
       "pieces": "{{count}} ədəd",
       "to": "{{name}} üçün",
       "error": "Sorğu üzrə qərar verilə bilmədi."
+    },
+    "registers": {
+      "open": "Açıq",
+      "opensWithSupply": "Bu təchizatla açılır",
+      "closed": "Bağlı",
+      "unassigned": "Kassir təyin edilməyib",
+      "previousDayOpen": "Əvvəlki gün bağlanmayıb"
     }
   },
   "denominationCatalog": {
