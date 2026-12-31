@@ -48,6 +48,8 @@ export class AddClientCollateralComponent implements OnInit {
   clientId: any;
   /** Collateral Details, not set until the selected collateral is loaded */
   collateralDetails: any;
+  /** True from Submit until the request fails, so a second click does not add the collateral again. */
+  isSubmitting = false;
 
   /**
    * Retirives Collateral Form from `resolve`
@@ -140,6 +142,9 @@ export class AddClientCollateralComponent implements OnInit {
    * Submits Client Collateral
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const collateralId = this.clientCollateralForm.value.collateralId;
     const quantity = this.clientCollateralForm.value.quantity;
     const locale = this.settingsService.language.code;
@@ -148,10 +153,15 @@ export class AddClientCollateralComponent implements OnInit {
       quantity,
       locale
     };
+    this.isSubmitting = true;
     this.clientsService.createClientCollateral(this.clientId, clientCollateral).subscribe({
       next: (response) =>
         this.notifier.notifyAndNavigate('clients.actions.addCollateral.success', this.route, response),
-      error: () => this.notifier.notify('clients.actions.addCollateral.failure')
+      error: () => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+        this.notifier.notify('clients.actions.addCollateral.failure');
+      }
     });
   }
 }
