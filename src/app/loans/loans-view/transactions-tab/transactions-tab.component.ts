@@ -73,7 +73,10 @@ import {
   canUndoLoanAccountTransfer,
   isAccountTransferTransaction,
   loanAllowsReversal,
-  WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION
+  WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION,
+  WORKING_CAPITAL_ADJUST_PERMISSION,
+  WORKING_CAPITAL_UNDO_PERMISSION,
+  WORKING_CAPITAL_UNDO_WRITE_OFF_PERMISSION
 } from '../loan-transaction-adjust.helper';
 import {
   appendReversalFields,
@@ -546,7 +549,20 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
 
   /** Permission of the adjust command the row posts, which differs per product. */
   get adjustPermission(): string {
-    return this.loanProductService.isWorkingCapital ? 'ADJUST_WORKINGCAPITALLOAN' : 'ADJUST_LOAN';
+    return this.loanProductService.isWorkingCapital ? WORKING_CAPITAL_ADJUST_PERMISSION : 'ADJUST_LOAN';
+  }
+
+  /**
+   * Permission of the command `undoTransaction()` posts for the row.
+   * @param transaction Transaction of the row
+   */
+  undoPermission(transaction: LoanTransaction): string {
+    if (!this.loanProductService.isWorkingCapital) {
+      return 'ADJUST_LOAN';
+    }
+    return this.isWriteOff(transaction.type)
+      ? WORKING_CAPITAL_UNDO_WRITE_OFF_PERMISSION
+      : WORKING_CAPITAL_UNDO_PERMISSION;
   }
 
   /** Permission of the Working Capital delta based adjustment, gated apart from Adjust. */

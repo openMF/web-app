@@ -66,7 +66,10 @@ import {
   canReverseLoanTransaction,
   isAccountTransferTransaction,
   loanAllowsReversal,
-  WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION
+  WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION,
+  WORKING_CAPITAL_ADJUST_PERMISSION,
+  WORKING_CAPITAL_UNDO_PERMISSION,
+  WORKING_CAPITAL_UNDO_WRITE_OFF_PERMISSION
 } from '../../loan-transaction-adjust.helper';
 import {
   appendReversalFields,
@@ -233,12 +236,16 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         this.undoPermission = 'UNDOCHARGEOFF_WORKINGCAPITALLOAN';
       } else if (this.isTermLoanChargeOff) {
         this.undoPermission = 'UNDOCHARGEOFF_LOAN';
+      } else if (this.isWorkingCapital) {
+        this.undoPermission = this.isWriteOff(this.transactionType)
+          ? WORKING_CAPITAL_UNDO_WRITE_OFF_PERMISSION
+          : WORKING_CAPITAL_UNDO_PERMISSION;
       } else {
         this.undoPermission = DEFAULT_UNDO_PERMISSION;
       }
       // Each product has its own adjust command and gate; Working Capital
       // keeps its own reversal rules on top of that.
-      this.adjustPermission = this.isWorkingCapital ? 'ADJUST_WORKINGCAPITALLOAN' : DEFAULT_UNDO_PERMISSION;
+      this.adjustPermission = this.isWorkingCapital ? WORKING_CAPITAL_ADJUST_PERMISSION : DEFAULT_UNDO_PERMISSION;
       this.allowEdition = this.isWorkingCapital
         ? canAdjustWorkingCapitalTransaction(this.transactionType, alreadyReversed)
         : canAdjustLoanTransaction(this.transactionType, alreadyReversed);

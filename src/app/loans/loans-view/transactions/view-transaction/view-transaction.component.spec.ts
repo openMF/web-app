@@ -292,7 +292,7 @@ describe('ViewTransactionComponent', () => {
       const component = createComponent(workingCapitalTransaction(2), { isWorkingCapital: true });
 
       expect(component.allowEdition).toBe(true);
-      expect(component.adjustPermission).toBe('ADJUST_WORKINGCAPITALLOAN');
+      expect(component.adjustPermission).toBe('ADJUST_WORKINGCAPITALLOANTRANSACTION');
     });
 
     it('offers the adjustment on every repayment like Working Capital type', () => {
@@ -470,6 +470,15 @@ describe('ViewTransactionComponent', () => {
           .undoPermission
       ).toBe('UNDOCHARGEOFF_WORKINGCAPITALLOAN');
       expect(createComponent(transaction(2)).undoPermission).toBe('ADJUST_LOAN');
+    });
+
+    it('gates the undo of a Working Capital transaction with the permission of the command it posts', () => {
+      const undoPermission = (data: any) => createComponent(data, { isWorkingCapital: true }).undoPermission;
+
+      expect(undoPermission(workingCapitalTransaction(2))).toBe('UNDO_WORKINGCAPITALLOANTRANSACTION');
+      expect(undoPermission(transaction(6, { type: { id: 6, code: 'loanTransactionType.writeOff' } }))).toBe(
+        'UNDOWRITEOFF_WORKINGCAPITALLOAN'
+      );
     });
 
     it('names the button after the command that performs the action', () => {

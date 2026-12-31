@@ -268,7 +268,7 @@
               showSkipDownPaymentFee === null ||
               postDatedChecksNotReady
             "
-            *mifosxHasPermission="'DISBURSE_LOAN'"
+            *mifosxHasPermission="isWorkingCapital ? 'DISBURSE_WORKINGCAPITALLOAN' : 'DISBURSE_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
           </button>

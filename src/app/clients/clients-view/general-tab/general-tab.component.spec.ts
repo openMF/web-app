@@ -390,6 +390,43 @@ describe('GeneralTabComponent accounts', () => {
     });
   });
 
+  describe('loan shortcut permissions', () => {
+    let rbacEnabled: boolean;
+
+    beforeEach(() => {
+      rbacEnabled = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+    });
+
+    afterEach(() => {
+      environment.productionModeEnableRBAC = rbacEnabled;
+    });
+
+    it.each([
+      { permission: 'APPROVE_WORKINGCAPITALLOAN', icon: '.fa-check', product: 'workingCapitalLoanAccounts' },
+      { permission: 'DISBURSE_WORKINGCAPITALLOAN', icon: '.fa-flag', product: 'workingCapitalLoanAccounts' },
+      { permission: 'APPROVE_LOAN', icon: '.fa-check', product: 'loanAccounts' },
+      { permission: 'DISBURSE_LOAN', icon: '.fa-flag', product: 'loanAccounts' }
+    ])('offers the $icon shortcut with $permission only on $product', ({ permission, icon, product }) => {
+      jest
+        .spyOn(TestBed.inject(AuthenticationService), 'getCredentials')
+        .mockReturnValue({ permissions: [permission] } as any);
+      const status =
+        icon === '.fa-check'
+          ? { code: 'loanStatusType.submitted.and.pending.approval', pendingApproval: true }
+          : { code: 'loanStatusType.approved', waitingForDisbursal: true };
+
+      const shortcuts = (loanProduct: string) => {
+        load({ [loanProduct]: [{ id: 7, status }] });
+        expect(rows()).toHaveLength(1);
+        return rows()[0].querySelectorAll(icon).length;
+      };
+
+      expect(shortcuts('loanAccounts')).toBe(product === 'loanAccounts' ? 1 : 0);
+      expect(shortcuts('workingCapitalLoanAccounts')).toBe(product === 'workingCapitalLoanAccounts' ? 1 : 0);
+    });
+  });
+
   describe('loan repayment progress', () => {
     const loan = (code: string, flags: any, amounts: any) => ({
       id: 7,

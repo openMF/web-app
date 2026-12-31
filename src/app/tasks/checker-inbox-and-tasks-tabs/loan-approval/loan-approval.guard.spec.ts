@@ -52,6 +52,35 @@ describe('Loan approval authorization and batch lifecycle', () => {
       TestBed.runInInjectionContext(() => loanApprovalActionGuard({ params: { action: 'Approve' } } as any, {} as any))
     ).toBe(true);
   });
+  it.each([
+    [
+      'working-capital',
+      'APPROVE_WORKINGCAPITALLOAN',
+      true
+    ],
+    [
+      'working-capital',
+      'APPROVE_LOAN',
+      denied
+    ],
+    [
+      'loan',
+      'APPROVE_LOAN',
+      true
+    ],
+    [
+      'loan',
+      'APPROVE_WORKINGCAPITALLOAN',
+      denied
+    ]
+  ])('checks the approval permission of the product type: %s with %s', (productType, grant, expected) => {
+    permissions = [grant];
+    expect(
+      TestBed.runInInjectionContext(() =>
+        loanApprovalActionGuard({ params: { action: 'Approve' }, queryParams: { productType } } as any, {} as any)
+      )
+    ).toBe(expected);
+  });
   it('preserves unrelated loan action routing', () =>
     expect(
       TestBed.runInInjectionContext(() => loanApprovalActionGuard({ params: { action: 'Disburse' } } as any, {} as any))

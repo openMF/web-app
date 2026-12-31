@@ -111,6 +111,15 @@ const WORKING_CAPITAL_DELTA_ADJUSTABLE_TRANSACTION_TYPE_IDS: ReadonlySet<number>
  */
 export const WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION = 'ADJUSTBYDELTA_WORKINGCAPITALLOANTRANSACTION';
 
+/** Permission of the Working Capital adjust command. */
+export const WORKING_CAPITAL_ADJUST_PERMISSION = 'ADJUST_WORKINGCAPITALLOANTRANSACTION';
+
+/** Permission of the Working Capital undo command. */
+export const WORKING_CAPITAL_UNDO_PERMISSION = 'UNDO_WORKINGCAPITALLOANTRANSACTION';
+
+/** Permission of the Working Capital undo write-off command, which acts on the loan and not on the transaction. */
+export const WORKING_CAPITAL_UNDO_WRITE_OFF_PERMISSION = 'UNDOWRITEOFF_WORKINGCAPITALLOAN';
+
 /**
  * Interest refund and Fee refund are repayment like, so they clear gate 1, but
  * the backend rejects them before reaching that check: they can be neither

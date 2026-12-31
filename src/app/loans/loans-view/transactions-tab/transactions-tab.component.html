@@ -246,7 +246,11 @@
               </button>
             }
             @if (allowUndoTransaction(transaction)) {
-              <button mat-menu-item *mifosxHasPermission="'ADJUST_LOAN'" (click)="undoTransaction(transaction, $event)">
+              <button
+                mat-menu-item
+                *mifosxHasPermission="undoPermission(transaction)"
+                (click)="undoTransaction(transaction, $event)"
+              >
                 <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
                 <span>{{ undoLabelKey(transaction) | translate }}</span>
               </button>

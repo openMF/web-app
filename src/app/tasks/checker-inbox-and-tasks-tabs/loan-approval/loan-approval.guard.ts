@@ -9,6 +9,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, CanDeactivateFn, Router } from '@angular/router';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
 
 export const loanApprovalReadGuard: CanActivateFn = () => {
   const permissions = inject(AuthenticationService).getCredentials()?.permissions ?? [];
@@ -24,10 +25,11 @@ export const loanApprovalReadGuard: CanActivateFn = () => {
 export const loanApprovalActionGuard: CanActivateFn = (route) => {
   if (route.params['action'] !== 'Approve') return true;
   const permissions = inject(AuthenticationService).getCredentials()?.permissions ?? [];
+  const isWorkingCapital = route.queryParams?.['productType'] === LOAN_PRODUCT_TYPE.WORKING_CAPITAL;
   return (
     permissions.some((permission: string) => [
         'ALL_FUNCTIONS',
-        'APPROVE_LOAN'
+        isWorkingCapital ? 'APPROVE_WORKINGCAPITALLOAN' : 'APPROVE_LOAN'
       ].includes(permission)) || inject(Router).createUrlTree(['/'])
   );
 };
