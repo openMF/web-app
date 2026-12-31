@@ -1,0 +1,103 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.events {
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    padding-bottom: 16px;
+
+    &:not(:last-child)::before {
+      position: absolute;
+      inset-block: 32px 0;
+      inset-inline-start: 15px;
+      width: 2px;
+      background: var(--enrollment-outline);
+      content: '';
+    }
+  }
+}
+
+.event-icon {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--enrollment-muted);
+  background: var(--enrollment-panel);
+  font-size: 16px;
+  place-items: center;
+}
+
+.human-decision .event-icon {
+  color: var(--enrollment-success);
+}
+
+.event-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.event-detail {
+  margin: 4px 0 0;
+  color: var(--enrollment-muted);
+  font-size: 0.8125rem;
+}
+
+.status-chip {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+}
+
+h4 {
+  padding-top: 16px;
+  margin: 0;
+  border-top: 1px solid var(--enrollment-outline);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.dot-yellow {
+  --tone: var(--enrollment-yellow);
+}
+
+.dot-orange {
+  --tone: var(--enrollment-orange);
+}
+
+.dot-red {
+  --tone: var(--enrollment-error);
+}

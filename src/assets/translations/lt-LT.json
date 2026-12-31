@@ -9957,18 +9957,16 @@
     "empty": "Registracijos informacijos nėra",
     "notAvailable": "Nėra duomenų",
     "stages": {
-      "registration": "Komercinė registracija",
-      "onboarding": "Įtraukimas",
-      "kyc": "Biometrija ir KYC",
+      "registration": "Komercinė registracija arba įtraukimas",
+      "kyc": "Biometrija ir KYC (1, 2 arba 3 lygis)",
       "kycLevel1": "KYC 1 lygis",
       "kycLevel2": "KYC 2 lygis",
       "kycLevel3": "KYC 3 lygis",
-      "compliance": "Atitiktis",
-      "activation": "Aktyvinimas",
+      "compliance": "Dokumentų patvirtinimas atitikties skyriuje",
+      "activation": "Aktyvinimas (Komercija / Operacijos)",
       "commercialActivation": "Aktyvinimas — Komercinė registracija",
       "operationsActivation": "Aktyvinimas — Operacijos",
-      "activeCustomer": "Aktyvus klientas",
-      "documentValidation": "Dokumentų patvirtinimas"
+      "activeCustomer": "Aktyvus klientas"
     },
     "statuses": {
       "COMPLETED": "Užbaigta",
@@ -9999,12 +9997,17 @@
       "reason": "Reikalaujamo veiksmo priežastis",
       "requirements": "Neįvykdyti reikalavimai",
       "mifosClientId": "Mifos kliento ID",
-      "lastVerified": "Paskutinį kartą patikrinta"
+      "lastVerified": "Paskutinį kartą patikrinta",
+      "applicationId": "Paraiškos ID",
+      "idHash": "Kliento idHash",
+      "duration": "Trukmė",
+      "lastAction": "Paskutinis veiksmas",
+      "activatedOn": "Aktyvinimo data"
     },
     "traffic": {
       "yellow": "Geltona (1–5 dienos)",
       "orange": "Oranžinė (6–10 dienų)",
-      "red": "Raudona (daugiau nei 10 dienų) — reikia dėmesio",
+      "red": "Raudona (daugiau nei 10 dienų)",
       "needsAttention": "Reikia dėmesio",
       "overdue": "Pradelsta"
     },
@@ -10018,7 +10021,12 @@
       "missing": "Atitinkamo registracijos įrašo nėra.",
       "stale": "Registracijos duomenys pasenę.",
       "activationPending": "Kliento aktyvinimas dar nepatvirtintas.",
-      "noRequirements": "Neįvykdytų reikalavimų neužregistruota"
+      "noRequirements": "Neįvykdytų reikalavimų neužregistruota",
+      "kycLevelNotAvailable": "KYC lygis nepateiktas",
+      "mifosIdAssignedOnWon": "Priskiriamas pasiekus būseną „Laimėta“",
+      "complianceRelease": "Šį patvirtinimą gali suteikti tik įgaliotas atitikties pareigūnas. Jis suteikiamas ne šiame skydelyje.",
+      "overdueRule": "Viršyta ne daugiau kaip 10 dienų be veiksmų taisyklė.",
+      "activeClient": "Aktyvus klientas „Mifos X“ sistemoje"
     },
     "crmStatuses": {
       "NEW": "Nauja",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Registracijos patvirtinimas",
       "decision": "Sprendimas",
       "recordedAt": "Data ir laikas"
+    },
+    "responsible": {
+      "commercialExecutive": "Komercijos vadybininkas",
+      "systemCompliance": "Sistema · Atitiktis",
+      "complianceAml": "Atitikties pareigūnas · AML",
+      "operations": "Operacijos"
+    },
+    "duration": {
+      "days": "{{days}} d. {{hours}} val.",
+      "hours": "{{hours}} val. {{minutes}} min."
+    },
+    "missingSteps": "Ko trūksta iki aktyvinimo",
+    "fileIndex": {
+      "title": "Bylos rodyklė",
+      "description": "Kur saugomas kiekvienas dokumentas ir kas už jį atsakingas. Dokumentų turinys nerodomas.",
+      "complete": "Užbaigta",
+      "missingItems": "Trūksta: {{count}}",
+      "indexedCount": "Iki šiol reikalingi dokumentai: {{required}}. Įtraukta: {{indexed}}.",
+      "noneRequired": "Dokumentų dar nereikia.",
+      "view": "Rodyti bylos rodyklę",
+      "hide": "Slėpti bylos rodyklę",
+      "loading": "Įkeliama bylos rodyklė",
+      "empty": "Bylos rodyklėje dokumentų nėra.",
+      "error": "Nepavyko įkelti bylos rodyklės. Uždarykite ją ir atidarykite iš naujo.",
+      "notFound": "Šio kliento bylos rodyklės nėra.",
+      "document": "Dokumentas",
+      "system": "Sistema",
+      "externalId": "Išorinis ID",
+      "custodian": "Saugotojas",
+      "status": "Būsena",
+      "statuses": {
+        "INDEXED": "Įtraukta",
+        "MISSING": "Trūksta",
+        "NOT_YET_REQUIRED": "Dar nereikia"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Kredito biuras",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Saugykla",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Bylos peržiūros",
+      "description": "Kiekvienas rodyklės atidarymas „Mifos“ sistemoje registruojamas, įskaitant šį.",
+      "empty": "Peržiūrų neužregistruota."
+    },
+    "timeline": {
+      "title": "Laiko juosta",
+      "empty": "Įvykių neužregistruota.",
+      "humanDecision": "Žmogaus sprendimas",
+      "rule": "Joks potencialus klientas neturėtų likti be veiksmų ilgiau nei 10 dienų."
+    },
+    "regulatory": {
+      "title": "Reguliavimo būsena",
+      "fileIndex": "Bylos rodyklė ir atsekamumas",
+      "retention": "Bylos saugojimas",
+      "retentionRule": "Kredito byla saugoma 10 metų pasibaigus įsipareigojimams.",
+      "retainedUntil": "Saugoma iki:",
+      "extended": "Terminas pratęstas",
+      "extensions": {
+        "AUDIT": "Pratęsta dėl audito",
+        "LITIGATION": "Pratęsta dėl teisminio ginčo",
+        "PROCEEDING": "Pratęsta dėl vykstančios procedūros"
+      },
+      "notApplicable": "Netaikoma",
+      "incomplete": "Neužbaigta",
+      "c0441": "Ataskaitos C-0441 duomenys",
+      "c0441Blocking": "Paskola negali pasiekti būsenos „Laimėta“, kol šie duomenys neužbaigti.",
+      "c0441Scope": "Taikoma komercinėms paskoloms juridiniams asmenims nuo 2028 m. sausio 1 d."
     }
   },
   "cashExchange": {

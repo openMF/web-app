@@ -9950,18 +9950,16 @@
     "empty": "No Enrollment Information",
     "notAvailable": "Not available",
     "stages": {
-      "registration": "Commercial Registration",
-      "onboarding": "Onboarding",
-      "kyc": "Biometrics and KYC",
+      "registration": "Commercial registration or onboarding",
+      "kyc": "Biometric and KYC (level 1, 2 or 3)",
       "kycLevel1": "KYC Level 1",
       "kycLevel2": "KYC Level 2",
       "kycLevel3": "KYC Level 3",
-      "compliance": "Compliance",
-      "activation": "Activation",
+      "compliance": "Document validation by compliance",
+      "activation": "Activation (Commercial / Operations)",
       "commercialActivation": "Activation — Commercial Registration",
       "operationsActivation": "Activation — Operations",
-      "activeCustomer": "Active Customer",
-      "documentValidation": "Document Validation"
+      "activeCustomer": "Active Customer"
     },
     "statuses": {
       "COMPLETED": "Completed",
@@ -9992,12 +9990,17 @@
       "reason": "Reason for action",
       "requirements": "Pending requirements",
       "mifosClientId": "Mifos client ID",
-      "lastVerified": "Last verified"
+      "lastVerified": "Last verified",
+      "applicationId": "Application ID",
+      "idHash": "Client idHash",
+      "duration": "Duration",
+      "lastAction": "Last action",
+      "activatedOn": "Activation date"
     },
     "traffic": {
       "yellow": "Yellow (1–5 days)",
       "orange": "Orange (6–10 days)",
-      "red": "Red (more than 10 days) — Needs Attention",
+      "red": "Red (more than 10 days)",
       "needsAttention": "Needs Attention",
       "overdue": "Overdue"
     },
@@ -10011,13 +10014,18 @@
       "missing": "No matching enrollment record is available.",
       "stale": "Enrollment data is out of date.",
       "activationPending": "Customer activation has yet to be confirmed.",
-      "noRequirements": "No pending requirements recorded"
+      "noRequirements": "No pending requirements recorded",
+      "kycLevelNotAvailable": "KYC level not available",
+      "mifosIdAssignedOnWon": "Assigned on reaching Won",
+      "complianceRelease": "Only an authorized compliance officer can release this validation. It is released outside this dashboard.",
+      "overdueRule": "The rule of no more than 10 days without action has been exceeded.",
+      "activeClient": "Active client in Mifos X"
     },
     "crmStatuses": {
       "NEW": "New",
-      "DATA_COLLECTED": "Data collected",
+      "DATA_COLLECTED": "Data captured",
       "IDENTIFICATION_AND_TAX_DOCUMENTS": "Identification and tax documents",
-      "UNDER_VERIFICATION": "Under verification",
+      "UNDER_VERIFICATION": "In verification",
       "ACTION_REQUIRED": "Action required",
       "VERIFIED": "Verified",
       "HUMAN_REVIEW": "Human review",
@@ -10034,6 +10042,79 @@
       "onboardingApproval": "Onboarding approval",
       "decision": "Decision",
       "recordedAt": "Date and Time"
+    },
+    "responsible": {
+      "commercialExecutive": "Commercial executive",
+      "systemCompliance": "System · Compliance",
+      "complianceAml": "Compliance officer · AML",
+      "operations": "Operations"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min"
+    },
+    "missingSteps": "What is missing to activate",
+    "fileIndex": {
+      "title": "File index",
+      "description": "Where each document is kept and who is responsible for it. The contents of the documents are not shown.",
+      "complete": "Complete",
+      "missingItems": "Missing items: {{count}}",
+      "indexedCount": "Documents required so far: {{required}}. Indexed: {{indexed}}.",
+      "noneRequired": "No documents are required yet.",
+      "view": "View file index",
+      "hide": "Hide file index",
+      "loading": "Loading file index",
+      "empty": "No documents are listed in the file index.",
+      "error": "Unable to load the file index. Close it and open it again.",
+      "notFound": "The file index is not available for this client.",
+      "document": "Document",
+      "system": "System",
+      "externalId": "External ID",
+      "custodian": "Custodian",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "Indexed",
+        "MISSING": "Missing",
+        "NOT_YET_REQUIRED": "Not yet required"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Credit Bureau",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Repository",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "File access log",
+      "description": "Every time the index is opened in Mifos, the access is recorded, including this view.",
+      "empty": "No accesses recorded."
+    },
+    "timeline": {
+      "title": "Timeline",
+      "empty": "No events recorded.",
+      "humanDecision": "Human decision",
+      "rule": "No prospect should go more than 10 days without action."
+    },
+    "regulatory": {
+      "title": "Regulatory status",
+      "fileIndex": "File index and traceability",
+      "retention": "File retention",
+      "retentionRule": "The credit file is kept for 10 years after obligations cease.",
+      "retainedUntil": "Retained until:",
+      "extended": "Period extended",
+      "extensions": {
+        "AUDIT": "Extended due to an audit",
+        "LITIGATION": "Extended due to litigation",
+        "PROCEEDING": "Extended due to an ongoing proceeding"
+      },
+      "notApplicable": "Not applicable",
+      "incomplete": "Incomplete",
+      "c0441": "C-0441 report data",
+      "c0441Blocking": "The loan cannot reach Won until this data is complete.",
+      "c0441Scope": "Applies to commercial loans to legal entities from January 1, 2028."
     }
   },
   "cashExchange": {

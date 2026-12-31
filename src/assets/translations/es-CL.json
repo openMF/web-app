@@ -9957,18 +9957,16 @@
     "empty": "No hay información de enrolamiento",
     "notAvailable": "No disponible",
     "stages": {
-      "registration": "Registro comercial",
-      "onboarding": "Incorporación",
-      "kyc": "Biometría y KYC",
+      "registration": "Registro comercial u onboarding",
+      "kyc": "Biometría y KYC (nivel 1, 2 o 3)",
       "kycLevel1": "KYC nivel 1",
       "kycLevel2": "KYC nivel 2",
       "kycLevel3": "KYC nivel 3",
-      "compliance": "Cumplimiento",
-      "activation": "Activación",
+      "compliance": "Validación de documentos por cumplimiento",
+      "activation": "Activación (Comercial / Operaciones)",
       "commercialActivation": "Activación — Registro comercial",
       "operationsActivation": "Activación — Operaciones",
-      "activeCustomer": "Cliente activo",
-      "documentValidation": "Validación de documentos"
+      "activeCustomer": "Cliente activo"
     },
     "statuses": {
       "COMPLETED": "Terminado",
@@ -9999,12 +9997,17 @@
       "reason": "Motivo de la acción requerida",
       "requirements": "Requisitos pendientes",
       "mifosClientId": "ID del cliente en Mifos",
-      "lastVerified": "Última verificación"
+      "lastVerified": "Última verificación",
+      "applicationId": "ID de la solicitud",
+      "idHash": "idHash del cliente",
+      "duration": "Duración",
+      "lastAction": "Última acción",
+      "activatedOn": "Fecha de activación"
     },
     "traffic": {
       "yellow": "Amarillo (1–5 días)",
       "orange": "Naranjo (6–10 días)",
-      "red": "Rojo (más de 10 días) — requiere atención",
+      "red": "Rojo (más de 10 días)",
       "needsAttention": "Requiere atención",
       "overdue": "Vencido"
     },
@@ -10018,7 +10021,12 @@
       "missing": "No hay un registro de incorporación que coincida.",
       "stale": "Los datos de incorporación están desactualizados.",
       "activationPending": "Aún no se ha confirmado la activación del cliente.",
-      "noRequirements": "No se registraron requisitos pendientes"
+      "noRequirements": "No se registraron requisitos pendientes",
+      "kycLevelNotAvailable": "Nivel de KYC no disponible",
+      "mifosIdAssignedOnWon": "Se asigna al llegar a Ganado",
+      "complianceRelease": "Solo un oficial de cumplimiento autorizado puede liberar esta validación. Se libera fuera de este tablero.",
+      "overdueRule": "Se superó la regla de un máximo de 10 días sin acción.",
+      "activeClient": "Cliente activo en Mifos X"
     },
     "crmStatuses": {
       "NEW": "Nuevo",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Aprobación de la incorporación",
       "decision": "Decisión",
       "recordedAt": "Fecha y hora"
+    },
+    "responsible": {
+      "commercialExecutive": "Ejecutivo comercial",
+      "systemCompliance": "Sistema · Cumplimiento",
+      "complianceAml": "Oficial de cumplimiento · PLD",
+      "operations": "Operaciones"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min"
+    },
+    "missingSteps": "Qué falta para activar",
+    "fileIndex": {
+      "title": "Índice del expediente",
+      "description": "Dónde se resguarda cada documento y quién es responsable. No se muestra el contenido de los documentos.",
+      "complete": "Completo",
+      "missingItems": "Faltantes: {{count}}",
+      "indexedCount": "Documentos requeridos a la fecha: {{required}}. Indexados: {{indexed}}.",
+      "noneRequired": "Aún no se requieren documentos.",
+      "view": "Ver índice del expediente",
+      "hide": "Ocultar índice del expediente",
+      "loading": "Cargando índice del expediente",
+      "empty": "El índice del expediente no lista documentos.",
+      "error": "No se pudo cargar el índice del expediente. Ciérrelo y vuelva a abrirlo.",
+      "notFound": "El índice del expediente no está disponible para este cliente.",
+      "document": "Documento",
+      "system": "Sistema",
+      "externalId": "ID externo",
+      "custodian": "Responsable de resguardo",
+      "status": "Estado",
+      "statuses": {
+        "INDEXED": "Indexado",
+        "MISSING": "Falta",
+        "NOT_YET_REQUIRED": "Aún no corresponde"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Buró de Crédito",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Repositorio",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Consultas al expediente",
+      "description": "Cada vez que se abre el índice en Mifos, la consulta queda registrada, incluida esta.",
+      "empty": "No hay consultas registradas."
+    },
+    "timeline": {
+      "title": "Línea de tiempo",
+      "empty": "No hay eventos registrados.",
+      "humanDecision": "Decisión humana",
+      "rule": "Ningún prospecto debe pasar más de 10 días sin atención."
+    },
+    "regulatory": {
+      "title": "Estado regulatorio",
+      "fileIndex": "Índice y trazabilidad del expediente",
+      "retention": "Conservación del expediente",
+      "retentionRule": "El expediente de crédito se conserva 10 años después del cese de las obligaciones.",
+      "retainedUntil": "Se conserva hasta:",
+      "extended": "Plazo ampliado",
+      "extensions": {
+        "AUDIT": "Ampliado por auditoría",
+        "LITIGATION": "Ampliado por litigio",
+        "PROCEEDING": "Ampliado por un procedimiento en curso"
+      },
+      "notApplicable": "No aplica",
+      "incomplete": "Incompleto",
+      "c0441": "Datos del reporte C-0441",
+      "c0441Blocking": "El crédito no puede llegar a Ganado hasta que estos datos estén completos.",
+      "c0441Scope": "Aplica a créditos comerciales a personas jurídicas desde el 1 de enero de 2028."
     }
   },
   "cashExchange": {

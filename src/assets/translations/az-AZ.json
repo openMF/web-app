@@ -9434,18 +9434,16 @@
     "empty": "Qeydiyyat məlumatı yoxdur",
     "notAvailable": "Mövcud deyil",
     "stages": {
-      "registration": "Kommersiya qeydiyyatı",
-      "onboarding": "Qeydiyyata qəbul",
-      "kyc": "Biometriya və KYC",
+      "registration": "Kommersiya qeydiyyatı və ya onboardinq",
+      "kyc": "Biometriya və KYC (səviyyə 1, 2 və ya 3)",
       "kycLevel1": "Müştərini tanıma səviyyəsi 1",
       "kycLevel2": "Müştərini tanıma səviyyəsi 2",
       "kycLevel3": "Müştərini tanıma səviyyəsi 3",
-      "compliance": "Tələblərə uyğunluq",
-      "activation": "Aktivləşdirmə",
+      "compliance": "Sənədlərin uyğunluq xidməti tərəfindən yoxlanılması",
+      "activation": "Aktivləşdirmə (Kommersiya / Əməliyyatlar)",
       "commercialActivation": "Aktivləşdirmə — Kommersiya qeydiyyatı",
       "operationsActivation": "Aktivləşdirmə — Əməliyyatlar",
-      "activeCustomer": "Aktiv müştəri",
-      "documentValidation": "Sənədlərin yoxlanılması"
+      "activeCustomer": "Aktiv müştəri"
     },
     "statuses": {
       "COMPLETED": "Tamamlanıb",
@@ -9476,12 +9474,17 @@
       "reason": "Tələb olunan tədbirin səbəbi",
       "requirements": "Gözləyən tələblər",
       "mifosClientId": "Mifos müştəri ID-si",
-      "lastVerified": "Son təsdiqləmə"
+      "lastVerified": "Son təsdiqləmə",
+      "applicationId": "Müraciət ID-si",
+      "idHash": "Müştərinin idHash dəyəri",
+      "duration": "Müddət",
+      "lastAction": "Son tədbir",
+      "activatedOn": "Aktivləşdirmə tarixi"
     },
     "traffic": {
       "yellow": "Sarı (1–5 gün)",
       "orange": "Narıncı (6–10 gün)",
-      "red": "Qırmızı (10 gündən çox) — diqqət tələb edir",
+      "red": "Qırmızı (10 gündən çox)",
       "needsAttention": "Diqqət tələb edir",
       "overdue": "Müddəti keçib"
     },
@@ -9495,7 +9498,12 @@
       "missing": "Uyğun qeydiyyat qeydi yoxdur.",
       "stale": "Qeydiyyat məlumatları köhnəlib.",
       "activationPending": "Müştərinin aktivləşdirilməsi hələ təsdiqlənməyib.",
-      "noRequirements": "Gözləyən tələb qeydə alınmayıb"
+      "noRequirements": "Gözləyən tələb qeydə alınmayıb",
+      "kycLevelNotAvailable": "KYC səviyyəsi mövcud deyil",
+      "mifosIdAssignedOnWon": "\"Qazanılıb\" mərhələsinə çatdıqda təyin edilir",
+      "complianceRelease": "Bu yoxlamanı yalnız səlahiyyətli uyğunluq məmuru təsdiqləyə bilər. Təsdiq bu paneldən kənarda aparılır.",
+      "overdueRule": "Tədbirsiz 10 gündən çox keçməməsi qaydası pozulub.",
+      "activeClient": "Mifos X-də aktiv müştəri"
     },
     "crmStatuses": {
       "NEW": "Yeni",
@@ -9518,6 +9526,79 @@
       "onboardingApproval": "Qeydiyyatın təsdiqi",
       "decision": "Qərar",
       "recordedAt": "Tarix və vaxt"
+    },
+    "responsible": {
+      "commercialExecutive": "Kommersiya meneceri",
+      "systemCompliance": "Sistem · Uyğunluq",
+      "complianceAml": "Uyğunluq məmuru · AML",
+      "operations": "Əməliyyatlar"
+    },
+    "duration": {
+      "days": "{{days}} gün {{hours}} saat",
+      "hours": "{{hours}} saat {{minutes}} dəq"
+    },
+    "missingSteps": "Aktivləşdirmə üçün nə çatışmır",
+    "fileIndex": {
+      "title": "İş qovluğunun indeksi",
+      "description": "Hər sənədin harada saxlandığı və kimin cavabdeh olduğu. Sənədlərin məzmunu göstərilmir.",
+      "complete": "Tamdır",
+      "missingItems": "Çatışmır: {{count}}",
+      "indexedCount": "İndiyə qədər tələb olunan sənədlər: {{required}}. İndeksləşdirilib: {{indexed}}.",
+      "noneRequired": "Hələ heç bir sənəd tələb olunmur.",
+      "view": "İndeksə bax",
+      "hide": "İndeksi gizlət",
+      "loading": "İndeks yüklənir",
+      "empty": "İndeksdə heç bir sənəd göstərilməyib.",
+      "error": "İndeksi yükləmək mümkün olmadı. Onu bağlayıb yenidən açın.",
+      "notFound": "Bu müştəri üçün indeks mövcud deyil.",
+      "document": "Sənəd",
+      "system": "Sistem",
+      "externalId": "Xarici ID",
+      "custodian": "Saxlamağa cavabdeh",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "İndeksləşdirilib",
+        "MISSING": "Çatışmır",
+        "NOT_YET_REQUIRED": "Hələ tələb olunmur"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Kredit bürosu",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Repozitoriya",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "İş qovluğuna girişlər",
+      "description": "İndeksin Mifos-da hər açılışı, bu baxış da daxil olmaqla, qeydə alınır.",
+      "empty": "Heç bir giriş qeydə alınmayıb."
+    },
+    "timeline": {
+      "title": "Zaman xətti",
+      "empty": "Heç bir hadisə qeydə alınmayıb.",
+      "humanDecision": "İnsan qərarı",
+      "rule": "Heç bir potensial müştəri tədbirsiz 10 gündən çox qalmamalıdır."
+    },
+    "regulatory": {
+      "title": "Tənzimləmə statusu",
+      "fileIndex": "İş qovluğunun indeksi və izlənmə",
+      "retention": "İş qovluğunun saxlanması",
+      "retentionRule": "Kredit qovluğu öhdəliklər bitdikdən sonra 10 il saxlanılır.",
+      "retainedUntil": "Saxlanma müddətinin sonu:",
+      "extended": "Müddət uzadılıb",
+      "extensions": {
+        "AUDIT": "Audit səbəbindən uzadılıb",
+        "LITIGATION": "Məhkəmə çəkişməsi səbəbindən uzadılıb",
+        "PROCEEDING": "Davam edən icraat səbəbindən uzadılıb"
+      },
+      "notApplicable": "Tətbiq edilmir",
+      "incomplete": "Tam deyil",
+      "c0441": "C-0441 hesabatının məlumatları",
+      "c0441Blocking": "Bu məlumatlar tamamlanana qədər kredit \"Qazanılıb\" mərhələsinə keçə bilməz.",
+      "c0441Scope": "1 yanvar 2028-ci ildən hüquqi şəxslərə verilən kommersiya kreditlərinə tətbiq edilir."
     }
   },
   "creditOrigination": {

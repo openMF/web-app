@@ -16,11 +16,13 @@ import { SettingsService } from 'app/settings/settings.service';
 import type {
   EnrollmentDashboard,
   EnrollmentDashboardStage,
-  EnrollmentDashboardStageName
+  EnrollmentDashboardStageName,
+  EnrollmentFileIndex
 } from 'app/tasks/enrollment-dashboard.models';
 import { EnrollmentCasesResponse, TasksService } from 'app/tasks/tasks.service';
 import azAz from 'assets/translations/az-AZ.json';
 import enUs from 'assets/translations/en-US.json';
+import esMx from 'assets/translations/es-MX.json';
 import { EnrollmentStatusComponent } from './enrollment-status.component';
 
 const entryDate = '2026-12-09T12:00:00Z';
@@ -62,6 +64,41 @@ const dashboard: EnrollmentDashboard = {
   humanDecisions: []
 };
 
+const activeClient: Partial<EnrollmentDashboard> = {
+  crmState: 'WON',
+  status: 'COMPLETED',
+  currentStage: 'ACTIVATION',
+  mifosClientActive: true,
+  stages: [{ name: 'ACTIVATION', status: 'COMPLETED', completedAt: '2026-12-15T12:00:00Z' }]
+};
+
+const v13Fields: Partial<EnrollmentDashboard> = {
+  applicationId: 'OPP-42',
+  maskedIdHash: '9f2c…81ae',
+  timeline: [],
+  fileIndexSummary: { status: 'MISSING_ITEMS', indexedCount: 1, requiredCount: 3, missingCount: 2 },
+  retention: { status: 'NOT_STARTED', retainUntil: null, extended: null, extensionReason: null },
+  c0441: { status: 'INCOMPLETE' }
+};
+
+const fileIndex: EnrollmentFileIndex = {
+  status: 'MISSING_ITEMS',
+  indexedCount: 1,
+  requiredCount: 3,
+  missingCount: 2,
+  entries: [
+    {
+      documentType: 'Official identification',
+      stage: 'BIOMETRICS_KYC',
+      system: 'DIDIT',
+      externalId: 'didit-1',
+      custodian: 'Compliance',
+      status: 'INDEXED'
+    }
+  ],
+  accessLog: []
+};
+
 function response(changes: Partial<EnrollmentDashboard> = {}, clientId = 42): EnrollmentCasesResponse {
   return { pageItems: [{ clientId, enrollmentDashboard: { ...dashboard, ...changes } }] };
 }
@@ -69,6 +106,7 @@ function response(changes: Partial<EnrollmentDashboard> = {}, clientId = 42): En
 describe('EnrollmentStatusComponent', () => {
   let fixture: ComponentFixture<EnrollmentStatusComponent>;
   let readCases: jest.Mock<Observable<EnrollmentCasesResponse>>;
+  let readFileIndex: jest.Mock<Observable<EnrollmentFileIndex>>;
   let clientParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let visibility: jest.SpyInstance<DocumentVisibilityState>;
 
@@ -76,6 +114,7 @@ describe('EnrollmentStatusComponent', () => {
     visibility = jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     clientParams = new BehaviorSubject(convertToParamMap({ clientId: '42' }));
     readCases = jest.fn(() => of(response()));
+    readFileIndex = jest.fn(() => of(fileIndex));
     TestBed.configureTestingModule({
       imports: [
         EnrollmentStatusComponent,
@@ -91,7 +130,7 @@ describe('EnrollmentStatusComponent', () => {
             language: { code: 'en', name: 'en-US' }
           }
         },
-        { provide: TasksService, useValue: { getEnrollmentCases: readCases } },
+        { provide: TasksService, useValue: { getEnrollmentCases: readCases, getEnrollmentFileIndex: readFileIndex } },
         { provide: ActivatedRoute, useValue: { parent: { paramMap: clientParams.asObservable() } } }
       ]
     });
@@ -112,6 +151,35 @@ describe('EnrollmentStatusComponent', () => {
     return fixture.nativeElement.querySelector(`[data-stage="${id}"]`);
   }
 
+  function find(selector: string): HTMLElement | null {
+    return fixture.nativeElement.querySelector(selector);
+  }
+
+  function identifiers(): string[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('.case-identifiers dd'), (node: HTMLElement) =>
+      node.textContent!.trim()
+    );
+  }
+
+  function steps(): string[] {
+    return Array.from(
+      fixture.nativeElement.querySelectorAll('.missing-steps .step-title'),
+      (step: HTMLElement) => step.textContent!
+    );
+  }
+
+  /** Last action, days since it and responsible party of the action required banner. */
+  function bannerDetails(): string[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('.action-required dd'), (node: HTMLElement) =>
+      node.textContent!.replace(/\s+/g, ' ').trim()
+    );
+  }
+
+  function toggleFileIndex() {
+    find('mifosx-enrollment-file-index button')!.click();
+    fixture.detectChanges();
+  }
+
   it('loads the current profile and renders the four connected WEB-1056 stages in business order', () => {
     render();
 
@@ -126,8 +194,371 @@ describe('EnrollmentStatusComponent', () => {
     expect(stage('kyc').getAttribute('aria-current')).toBe('step');
     expect(track.querySelector('table')).toBeNull();
     expect(azAz.enrollmentStatus.statuses.ACTIVE).toBe('Aktiv');
-    expect(enUs.enrollmentStatus.stages.documentValidation).toBeTruthy();
   });
+
+  it('names the four stages as defined in v1.3, in English and Mexican Spanish', () => {
+    render();
+    const names = (catalog: typeof enUs) =>
+      Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.stage-header h3')).map(
+        (heading) =>
+          catalog.enrollmentStatus.stages[
+            heading.textContent!.split('.').at(-1) as keyof typeof catalog.enrollmentStatus.stages
+          ]
+      );
+    expect(names(enUs)).toEqual([
+      'Commercial registration or onboarding',
+      'Biometric and KYC (level 1, 2 or 3)',
+      'Document validation by compliance',
+      'Activation (Commercial / Operations)'
+    ]);
+    expect(names(esMx as typeof enUs)).toEqual([
+      'Alta comercial u onboarding',
+      'Biométrico y KYC (nivel 1, 2 o 3)',
+      'Validación de documentos por cumplimiento',
+      'Activación (Comercial / Operaciones)'
+    ]);
+  });
+
+  it('names the default party of a stage as a role until the CRM supplies one', () => {
+    render();
+    expect(stage('registration').querySelector('.assignment')?.textContent).toContain(
+      'enrollmentStatus.responsible.commercialExecutive'
+    );
+    expect(stage('kyc').querySelector('.assignment')?.textContent).toContain('Synthetic reviewer');
+    expect(stage('kyc').textContent).not.toContain('enrollmentStatus.responsible');
+    expect(stage('compliance').textContent).toContain('enrollmentStatus.responsible.complianceAml');
+    expect(stage('activation').textContent).toContain('enrollmentStatus.responsible.operations');
+  });
+
+  it('numbers the stages after the current one as pending and leaves an earlier one without evidence open', () => {
+    render(response({ crmState: 'HUMAN_REVIEW', currentStage: 'COMPLIANCE', stages: [registration] }));
+    expect(stage('kyc').querySelector('.stage-status')?.textContent).toBe('enrollmentStatus.notAvailable');
+    expect(stage('activation').querySelector('.stage-status')?.textContent).toBe('enrollmentStatus.statuses.PENDING');
+    expect(stage('activation').querySelector('.stage-marker')?.textContent?.trim()).toBe('4');
+  });
+
+  it.each([
+    [
+      '2026-12-07T09:30:00Z',
+      'enrollmentStatus.duration.days'
+    ],
+    [
+      '2026-12-09T09:30:00Z',
+      'enrollmentStatus.duration.hours'
+    ],
+    [
+      entryDate,
+      'enrollmentStatus.duration.hours'
+    ],
+    [
+      '2026-12-10T12:00:00Z',
+      null
+    ],
+    [
+      'not a date',
+      null
+    ],
+    [
+      null,
+      null
+    ]
+  ])('shows how long a completed stage entered at %s took', (enteredAt, label) => {
+    render(
+      response({ stages: [
+          kyc,
+          { ...registration, enteredAt }
+        ] })
+    );
+    if (label) expect(stage('registration').textContent).toContain(label);
+    else expect(stage('registration').textContent).not.toContain('enrollmentStatus.fields.duration');
+    expect(stage('kyc').textContent).not.toContain('enrollmentStatus.fields.duration');
+  });
+
+  it('states that only compliance can release an unfinished compliance stage', () => {
+    render();
+    expect(stage('compliance').textContent).toContain('enrollmentStatus.messages.complianceRelease');
+    fixture.destroy();
+    render(response({ stages: [{ name: 'COMPLIANCE', status: 'COMPLETED' }] }));
+    expect(stage('compliance').textContent).not.toContain('enrollmentStatus.messages.complianceRelease');
+  });
+
+  it.each([
+    [
+      10,
+      false
+    ],
+    [
+      11,
+      true
+    ]
+  ])('details an action required for %i days', (days, overdue) => {
+    const lastActionAt = '2026-12-05T10:00:00Z';
+    render(
+      response({
+        stages: [
+          {
+            ...kyc,
+            lastActionAt,
+            lastAction: 'Requested a new identification',
+            aging: { days, trafficLight: 'RED', source: 'TWENTY_CRM_TIMELINE' }
+          }
+        ]
+      })
+    );
+    const banner = find('[role="status"] .action-required')!;
+    expect(banner.textContent).toContain('Identification proof was rejected');
+    expect(banner.querySelector('time')?.getAttribute('datetime')).toBe(lastActionAt);
+    expect(bannerDetails()).toEqual([
+      expect.stringMatching(/^2026-12-05 \d\d:\d\d · Requested a new identification$/),
+      String(days),
+      expect.stringContaining('Synthetic reviewer')
+    ]);
+    expect(banner.textContent?.includes('enrollmentStatus.messages.overdueRule')).toBe(overdue);
+  });
+
+  it('shows the action banner only for that CRM state and says what the CRM did not supply', () => {
+    render(response({ stages: [{ name: 'BIOMETRICS_KYC', status: 'IN_PROGRESS' }] }));
+    expect(find('.action-required time')).toBeNull();
+    expect(bannerDetails()).toEqual([
+      'enrollmentStatus.notAvailable',
+      'enrollmentStatus.notAvailable',
+      'enrollmentStatus.responsible.systemCompliance'
+    ]);
+    fixture.destroy();
+    render(response({ stages: [{ name: 'BIOMETRICS_KYC', status: 'IN_PROGRESS', lastAction: 'Called the client' }] }));
+    expect(bannerDetails()[0]).toBe('enrollmentStatus.notAvailable · Called the client');
+    fixture.destroy();
+    render(response({ crmState: 'UNDER_VERIFICATION' }));
+    expect(find('.action-required')).toBeNull();
+  });
+
+  it.each([
+    [
+      [{ name: 'ACTIVATION', status: 'COMPLETED', completedAt: '2026-12-14' }],
+      '2026-12-14'
+    ],
+    [
+      undefined,
+      '2026-12-15'
+    ]
+  ] as const)('announces an active client with the activation date from %j', (enrollmentStages, date) => {
+    render({
+      pageItems: [
+        {
+          clientId: 42,
+          enrollmentStages: enrollmentStages && [...enrollmentStages],
+          enrollmentDashboard: { ...dashboard, ...activeClient }
+        }
+      ]
+    });
+    expect(find('.active-client')?.textContent).toContain('enrollmentStatus.fields.mifosClientId: 42');
+    expect(find('.active-client')?.textContent).toContain(date);
+    expect(identifiers()).toEqual(['42']);
+    expect(find('.missing-steps')).toBeNull();
+  });
+
+  it('keeps the Mifos ID hidden until the client is won and active', () => {
+    render();
+    expect(identifiers()).toEqual(['enrollmentStatus.messages.mifosIdAssignedOnWon']);
+    fixture.destroy();
+    render(response({ ...activeClient, mifosClientActive: false }));
+    expect(find('.active-client')).toBeNull();
+    expect(identifiers()).toEqual(['enrollmentStatus.notAvailable']);
+  });
+
+  it('lists the current requirements first and then the remaining stages', () => {
+    render();
+    const remaining = [
+      'enrollmentStatus.stages.compliance',
+      'enrollmentStatus.stages.activation'
+    ];
+    expect(steps()).toEqual([
+      ...kyc.pendingRequirements!,
+      ...remaining
+    ]);
+    fixture.destroy();
+    render(response({ stages: [{ ...kyc, pendingRequirements: null }] }));
+    expect(steps()).toEqual([
+      'enrollmentStatus.stages.kyc',
+      ...remaining
+    ]);
+  });
+
+  it.each([
+    { crmState: 'VERIFIED', status: 'IN_PROGRESS' },
+    { crmState: 'UNDER_VERIFICATION', status: 'COMPLETED' }
+  ] as const)('does not list a current stage that is $crmState and $status as missing', ({ crmState, status }) => {
+    render(response({ crmState, stages: [{ ...kyc, status, pendingRequirements: [] }] }));
+    expect(steps()).toEqual([
+      'enrollmentStatus.stages.compliance',
+      'enrollmentStatus.stages.activation'
+    ]);
+    fixture.destroy();
+    render(response({ crmState, stages: [{ ...kyc, status, pendingRequirements: ['Confirm address'] }] }));
+    expect(steps()[0]).toBe('Confirm address');
+  });
+
+  it('lists what a won client still needs until it is active', () => {
+    const won = (status: 'IN_PROGRESS' | 'COMPLETED', pendingRequirements: string[]) =>
+      response({
+        ...activeClient,
+        status,
+        mifosClientActive: status === 'COMPLETED',
+        stages: [{ name: 'ACTIVATION', status, pendingRequirements }]
+      });
+    render(won('IN_PROGRESS', ['Sign the account contract']));
+    expect(steps()).toEqual(['Sign the account contract']);
+    fixture.destroy();
+    render(won('IN_PROGRESS', []));
+    expect(steps()).toEqual(['enrollmentStatus.stages.activation']);
+    fixture.destroy();
+    render(won('COMPLETED', ['Sign the account contract']));
+    expect(find('.missing-steps')).toBeNull();
+  });
+
+  it('claims nothing about the remaining stages of a lost Opportunity', () => {
+    render(response({ crmState: 'LOST', status: 'LOST', currentStage: null, stages: [registration] }));
+    expect(find('.missing-steps')).toBeNull();
+    expect(stage('activation').textContent).toContain('enrollmentStatus.notAvailable');
+    expect(find('.progress-track')?.textContent).not.toContain('enrollmentStatus.statuses.PENDING');
+    expect(identifiers()).toEqual(['enrollmentStatus.notAvailable']);
+  });
+
+  it('hides the sections an older backend does not support', () => {
+    render();
+    expect(find('mifosx-enrollment-file-index, mifosx-enrollment-timeline, mifosx-enrollment-regulatory')).toBeNull();
+    expect(identifiers()).toHaveLength(1);
+  });
+
+  it.each([
+    'AVAILABLE',
+    'STALE'
+  ] as const)('shows null v1.3 fields of a source that is %s as not available', (sourceStatus) => {
+    // A source that is not current must not vouch for the values it still carries.
+    const unset: Partial<EnrollmentDashboard> = {
+      applicationId: null,
+      maskedIdHash: null,
+      timeline: null,
+      fileIndexSummary: null,
+      retention: null,
+      c0441: null
+    };
+    const fields = sourceStatus === 'STALE' ? v13Fields : unset;
+    render(response({ ...fields, sourceStatus }));
+    expect(identifiers().slice(0, 2)).toEqual([
+      'enrollmentStatus.notAvailable',
+      'enrollmentStatus.notAvailable'
+    ]);
+    for (const section of [
+      'file-index',
+      'timeline',
+      'regulatory'
+    ]) expect(find(`mifosx-enrollment-${section}`)?.textContent).toContain('enrollmentStatus.notAvailable');
+    expect(find('mifosx-enrollment-file-index button')).toBeNull();
+  });
+
+  it('shows the v1.3 fields', () => {
+    render(response(v13Fields));
+    expect(identifiers().slice(0, 2)).toEqual([
+      'OPP-42',
+      '9f2c…81ae'
+    ]);
+    expect(find('mifosx-enrollment-file-index')?.textContent).toContain('enrollmentStatus.fileIndex.missingItems');
+    expect(find('mifosx-enrollment-timeline')?.textContent).toContain('enrollmentStatus.timeline.empty');
+    expect(find('mifosx-enrollment-regulatory')?.textContent).toContain('enrollmentStatus.regulatory.c0441Blocking');
+  });
+
+  it('reads the file index once per opening and keeps it open through refreshes and errors', fakeAsync(() => {
+    readCases.mockReturnValue(of(response(v13Fields)));
+    render();
+    tick(30_000);
+    expect(readFileIndex).not.toHaveBeenCalled();
+
+    toggleFileIndex();
+    expect(readFileIndex.mock.calls).toEqual([['42']]);
+    expect(find('#file-index-details')?.textContent).toContain('didit-1');
+
+    readCases.mockReturnValueOnce(throwError(() => ({ status: 500 })));
+    tick(30_000);
+    fixture.detectChanges();
+    expect(find('mifosx-enrollment-file-index')).toBeNull();
+    tick(30_000);
+    fixture.detectChanges();
+    expect(find('#file-index-details')?.textContent).toContain('didit-1');
+    expect(readFileIndex).toHaveBeenCalledTimes(1);
+
+    toggleFileIndex();
+    expect(find('#file-index-details')?.textContent?.trim()).toBe('');
+    toggleFileIndex();
+    expect(readFileIndex).toHaveBeenCalledTimes(2);
+    fixture.destroy();
+  }));
+
+  it('keeps the focused control in place when the dashboard refreshes', fakeAsync(() => {
+    readCases.mockImplementation(() => of(response(v13Fields)));
+    render();
+    document.body.appendChild(fixture.nativeElement);
+    const button = find('mifosx-enrollment-file-index button')!;
+    button.focus();
+    tick(30_000);
+    fixture.detectChanges();
+    expect(readCases).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(button);
+    fixture.destroy();
+  }));
+
+  it('drops the file index of the previous client, even when it arrives late', () => {
+    const late = new Subject<EnrollmentFileIndex>();
+    readCases.mockImplementation(() => of(response(v13Fields, Number(clientParams.value.get('clientId')))));
+    readFileIndex.mockReturnValueOnce(late);
+    render();
+    toggleFileIndex();
+    expect(find('#file-index-details')?.textContent).toContain('enrollmentStatus.fileIndex.loading');
+
+    clientParams.next(convertToParamMap({ clientId: '84' }));
+    late.next(fileIndex);
+    fixture.detectChanges();
+    expect(find('#file-index-details')?.textContent?.trim()).toBe('');
+    expect(readFileIndex).toHaveBeenCalledTimes(1);
+
+    toggleFileIndex();
+    expect(readFileIndex).toHaveBeenLastCalledWith('84');
+    clientParams.next(convertToParamMap({ clientId: '42' }));
+    fixture.detectChanges();
+    expect(find('#file-index-details')?.textContent?.trim()).toBe('');
+  });
+
+  it.each([
+    [
+      403,
+      'enrollmentStatus.errors.forbidden'
+    ],
+    [
+      404,
+      'enrollmentStatus.fileIndex.notFound'
+    ],
+    [
+      500,
+      'enrollmentStatus.fileIndex.error'
+    ]
+  ])('reports an HTTP %i of the file index inside its section only', (status, label) => {
+    readFileIndex.mockReturnValue(throwError(() => ({ status, message: 'Synthetic private error' })));
+    render(response(v13Fields));
+    toggleFileIndex();
+    expect(find('#file-index-details [role="alert"]')?.textContent).toContain(label);
+    expect(fixture.nativeElement.textContent).not.toContain('Synthetic private error');
+    expect(stage('kyc').textContent).toContain('Synthetic reviewer');
+  });
+
+  it('gives up on a file index that never arrives', fakeAsync(() => {
+    readFileIndex.mockReturnValue(new Subject());
+    render(response(v13Fields));
+    toggleFileIndex();
+    tick(25_000);
+    fixture.detectChanges();
+    expect(find('#file-index-details [role="alert"]')?.textContent).toContain('enrollmentStatus.fileIndex.error');
+    fixture.destroy();
+  }));
 
   it('shows loading while the first read is in flight', () => {
     readCases.mockReturnValue(new Subject());

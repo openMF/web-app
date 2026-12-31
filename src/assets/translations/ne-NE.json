@@ -9957,18 +9957,16 @@
     "empty": "दर्ता जानकारी उपलब्ध छैन",
     "notAvailable": "उपलब्ध छैन",
     "stages": {
-      "registration": "व्यावसायिक दर्ता",
-      "onboarding": "अनबोर्डिङ",
-      "kyc": "बायोमेट्रिक्स र KYC",
+      "registration": "व्यावसायिक दर्ता वा अनबोर्डिङ",
+      "kyc": "बायोमेट्रिक र KYC (स्तर १, २ वा ३)",
       "kycLevel1": "KYC स्तर १",
       "kycLevel2": "KYC स्तर २",
       "kycLevel3": "KYC स्तर ३",
-      "compliance": "अनुपालन",
-      "activation": "सक्रियता",
+      "compliance": "अनुपालनद्वारा कागजात प्रमाणीकरण",
+      "activation": "सक्रियता (व्यावसायिक / सञ्चालन)",
       "commercialActivation": "सक्रियता — व्यावसायिक दर्ता",
       "operationsActivation": "सक्रियता — सञ्चालन",
-      "activeCustomer": "सक्रिय ग्राहक",
-      "documentValidation": "कागजात प्रमाणीकरण"
+      "activeCustomer": "सक्रिय ग्राहक"
     },
     "statuses": {
       "COMPLETED": "पूरा भयो",
@@ -9999,12 +9997,17 @@
       "reason": "कारबाही आवश्यक हुनुको कारण",
       "requirements": "बाँकी आवश्यकताहरू",
       "mifosClientId": "Mifos ग्राहक आईडी",
-      "lastVerified": "अन्तिम प्रमाणीकरण"
+      "lastVerified": "अन्तिम प्रमाणीकरण",
+      "applicationId": "आवेदन ID",
+      "idHash": "ग्राहकको idHash",
+      "duration": "अवधि",
+      "lastAction": "अन्तिम कारबाही",
+      "activatedOn": "सक्रियता मिति"
     },
     "traffic": {
       "yellow": "पहेंलो (१–५ दिन)",
       "orange": "सुन्तला (६–१० दिन)",
-      "red": "रातो (१० दिनभन्दा बढी) — ध्यान आवश्यक",
+      "red": "रातो (१० दिनभन्दा बढी)",
       "needsAttention": "ध्यान आवश्यक",
       "overdue": "समय नाघेको"
     },
@@ -10018,7 +10021,12 @@
       "missing": "मिल्दो दर्ता अभिलेख उपलब्ध छैन।",
       "stale": "दर्ताको जानकारी अद्यावधिक छैन।",
       "activationPending": "ग्राहक सक्रिय भएको पुष्टि हुन बाँकी छ।",
-      "noRequirements": "कुनै बाँकी आवश्यकता अभिलेख गरिएको छैन"
+      "noRequirements": "कुनै बाँकी आवश्यकता अभिलेख गरिएको छैन",
+      "kycLevelNotAvailable": "KYC स्तर उपलब्ध छैन",
+      "mifosIdAssignedOnWon": "सफल अवस्थामा पुगेपछि तोकिन्छ",
+      "complianceRelease": "यो प्रमाणीकरण अधिकृत अनुपालन अधिकारीले मात्र जारी गर्न सक्छन्। यो काम यस ड्यासबोर्डबाहिर गरिन्छ।",
+      "overdueRule": "कारबाहीविना १० दिनभन्दा बढी नहुने नियम नाघेको छ।",
+      "activeClient": "Mifos X मा सक्रिय ग्राहक"
     },
     "crmStatuses": {
       "NEW": "नयाँ",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "दर्ता स्वीकृति",
       "decision": "निर्णय",
       "recordedAt": "मिति र समय"
+    },
+    "responsible": {
+      "commercialExecutive": "व्यावसायिक कार्यकारी",
+      "systemCompliance": "प्रणाली · अनुपालन",
+      "complianceAml": "अनुपालन अधिकारी · AML",
+      "operations": "सञ्चालन"
+    },
+    "duration": {
+      "days": "{{days}} दिन {{hours}} घण्टा",
+      "hours": "{{hours}} घण्टा {{minutes}} मिनेट"
+    },
+    "missingSteps": "सक्रिय गर्न के बाँकी छ",
+    "fileIndex": {
+      "title": "फाइल अनुक्रमणिका",
+      "description": "प्रत्येक कागजात कहाँ राखिएको छ र को जिम्मेवार छ। कागजातको सामग्री देखाइँदैन।",
+      "complete": "पूर्ण",
+      "missingItems": "नपुगेका: {{count}}",
+      "indexedCount": "हालसम्म आवश्यक कागजात: {{required}}। अनुक्रमित: {{indexed}}।",
+      "noneRequired": "अहिलेसम्म कुनै कागजात आवश्यक छैन।",
+      "view": "फाइल अनुक्रमणिका हेर्नुहोस्",
+      "hide": "फाइल अनुक्रमणिका लुकाउनुहोस्",
+      "loading": "फाइल अनुक्रमणिका लोड हुँदै",
+      "empty": "फाइल अनुक्रमणिकामा कुनै कागजात सूचीबद्ध छैन।",
+      "error": "फाइल अनुक्रमणिका लोड गर्न सकिएन। बन्द गरेर फेरि खोल्नुहोस्।",
+      "notFound": "यो ग्राहकको फाइल अनुक्रमणिका उपलब्ध छैन।",
+      "document": "कागजात",
+      "system": "प्रणाली",
+      "externalId": "बाह्य ID",
+      "custodian": "संरक्षक",
+      "status": "स्थिति",
+      "statuses": {
+        "INDEXED": "अनुक्रमित",
+        "MISSING": "नपुगेको",
+        "NOT_YET_REQUIRED": "अहिले आवश्यक छैन"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "कर्जा सूचना केन्द्र",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "भण्डार",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "फाइल पहुँच अभिलेख",
+      "description": "Mifos मा अनुक्रमणिका खोल्दा हरेक पटक, यो हेराइसहित, अभिलेख राखिन्छ।",
+      "empty": "कुनै पहुँच अभिलेख छैन।"
+    },
+    "timeline": {
+      "title": "समयरेखा",
+      "empty": "कुनै घटना अभिलेख छैन।",
+      "humanDecision": "मानवीय निर्णय",
+      "rule": "कुनै पनि सम्भावित ग्राहक १० दिनभन्दा बढी कारबाहीविना रहनु हुँदैन।"
+    },
+    "regulatory": {
+      "title": "नियामक स्थिति",
+      "fileIndex": "फाइल अनुक्रमणिका र अनुगमनयोग्यता",
+      "retention": "फाइल संरक्षण",
+      "retentionRule": "दायित्व समाप्त भएपछि कर्जा फाइल १० वर्षसम्म राखिन्छ।",
+      "retainedUntil": "संरक्षण अवधि:",
+      "extended": "अवधि थपिएको",
+      "extensions": {
+        "AUDIT": "लेखापरीक्षणका कारण थपिएको",
+        "LITIGATION": "मुद्दाका कारण थपिएको",
+        "PROCEEDING": "जारी प्रक्रियाका कारण थपिएको"
+      },
+      "notApplicable": "लागू हुँदैन",
+      "incomplete": "अपूर्ण",
+      "c0441": "C-0441 प्रतिवेदनको विवरण",
+      "c0441Blocking": "यो विवरण पूरा नभएसम्म कर्जा सफल अवस्थामा पुग्न सक्दैन।",
+      "c0441Scope": "सन् २०२८ जनवरी १ देखि कानुनी संस्थालाई दिइने व्यावसायिक कर्जामा लागू हुन्छ।"
     }
   },
   "cashExchange": {

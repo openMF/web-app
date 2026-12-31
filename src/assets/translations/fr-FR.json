@@ -9957,18 +9957,16 @@
     "empty": "Aucune information d’inscription",
     "notAvailable": "Non disponible",
     "stages": {
-      "registration": "Immatriculation commerciale",
-      "onboarding": "Intégration",
-      "kyc": "Données biométriques et KYC",
+      "registration": "Enregistrement commercial ou intégration",
+      "kyc": "Biométrie et KYC (niveau 1, 2 ou 3)",
       "kycLevel1": "KYC niveau 1",
       "kycLevel2": "KYC niveau 2",
       "kycLevel3": "KYC niveau 3",
-      "compliance": "Conformité",
-      "activation": "Activation",
+      "compliance": "Validation des documents par la conformité",
+      "activation": "Activation (Commercial / Opérations)",
       "commercialActivation": "Activation — Immatriculation commerciale",
       "operationsActivation": "Activation — Opérations",
-      "activeCustomer": "Client actif",
-      "documentValidation": "Validation des documents"
+      "activeCustomer": "Client actif"
     },
     "statuses": {
       "COMPLETED": "Complété",
@@ -9999,12 +9997,17 @@
       "reason": "Motif de l’action requise",
       "requirements": "Exigences en attente",
       "mifosClientId": "Identifiant client Mifos",
-      "lastVerified": "Dernière vérification"
+      "lastVerified": "Dernière vérification",
+      "applicationId": "ID de la demande",
+      "idHash": "idHash du client",
+      "duration": "Durée",
+      "lastAction": "Dernière action",
+      "activatedOn": "Date d’activation"
     },
     "traffic": {
       "yellow": "Jaune (1 à 5 jours)",
       "orange": "Orange (6 à 10 jours)",
-      "red": "Rouge (plus de 10 jours) — attention requise",
+      "red": "Rouge (plus de 10 jours)",
       "needsAttention": "Attention requise",
       "overdue": "En retard"
     },
@@ -10018,7 +10021,12 @@
       "missing": "Aucun dossier d’inscription correspondant n’est disponible.",
       "stale": "Les données d’inscription sont obsolètes.",
       "activationPending": "L’activation du client reste à confirmer.",
-      "noRequirements": "Aucune exigence en attente enregistrée"
+      "noRequirements": "Aucune exigence en attente enregistrée",
+      "kycLevelNotAvailable": "Niveau KYC non disponible",
+      "mifosIdAssignedOnWon": "Attribué au passage à Gagné",
+      "complianceRelease": "Seul un responsable conformité habilité peut autoriser cette validation. L’autorisation se fait en dehors de ce tableau de bord.",
+      "overdueRule": "La règle de 10 jours maximum sans action est dépassée.",
+      "activeClient": "Client actif dans Mifos X"
     },
     "crmStatuses": {
       "NEW": "Nouveau",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Approbation de l’inscription",
       "decision": "Décision",
       "recordedAt": "Date et l'heure"
+    },
+    "responsible": {
+      "commercialExecutive": "Chargé de clientèle",
+      "systemCompliance": "Système · Conformité",
+      "complianceAml": "Responsable conformité · LCB",
+      "operations": "Opérations"
+    },
+    "duration": {
+      "days": "{{days}} j {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min"
+    },
+    "missingSteps": "Ce qu’il manque pour activer",
+    "fileIndex": {
+      "title": "Index du dossier",
+      "description": "Où chaque document est conservé et qui en est responsable. Le contenu des documents n’est pas affiché.",
+      "complete": "Complet",
+      "missingItems": "Éléments manquants : {{count}}",
+      "indexedCount": "Documents requis à ce jour : {{required}}. Indexés : {{indexed}}.",
+      "noneRequired": "Aucun document n’est encore requis.",
+      "view": "Voir l’index du dossier",
+      "hide": "Masquer l’index du dossier",
+      "loading": "Chargement de l’index du dossier",
+      "empty": "Aucun document ne figure dans l’index du dossier.",
+      "error": "Impossible de charger l’index du dossier. Fermez-le puis rouvrez-le.",
+      "notFound": "L’index du dossier n’est pas disponible pour ce client.",
+      "document": "Document",
+      "system": "Système",
+      "externalId": "ID externe",
+      "custodian": "Dépositaire",
+      "status": "Statut",
+      "statuses": {
+        "INDEXED": "Indexé",
+        "MISSING": "Manquant",
+        "NOT_YET_REQUIRED": "Pas encore requis"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Bureau de crédit",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Référentiel",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Consultations du dossier",
+      "description": "Chaque ouverture de l’index dans Mifos est enregistrée, y compris celle-ci.",
+      "empty": "Aucune consultation enregistrée."
+    },
+    "timeline": {
+      "title": "Chronologie",
+      "empty": "Aucun événement enregistré.",
+      "humanDecision": "Décision humaine",
+      "rule": "Aucun prospect ne doit rester plus de 10 jours sans action."
+    },
+    "regulatory": {
+      "title": "Statut réglementaire",
+      "fileIndex": "Index et traçabilité du dossier",
+      "retention": "Conservation du dossier",
+      "retentionRule": "Le dossier de crédit est conservé 10 ans après la fin des obligations.",
+      "retainedUntil": "Conservé jusqu’au :",
+      "extended": "Durée prolongée",
+      "extensions": {
+        "AUDIT": "Prolongé en raison d’un audit",
+        "LITIGATION": "Prolongé en raison d’un litige",
+        "PROCEEDING": "Prolongé en raison d’une procédure en cours"
+      },
+      "notApplicable": "Sans objet",
+      "incomplete": "Incomplet",
+      "c0441": "Données du rapport C-0441",
+      "c0441Blocking": "Le prêt ne peut pas passer à Gagné tant que ces données ne sont pas complètes.",
+      "c0441Scope": "S’applique aux prêts commerciaux aux personnes morales à partir du 1er janvier 2028."
     }
   },
   "cashExchange": {

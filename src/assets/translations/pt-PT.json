@@ -9957,18 +9957,16 @@
     "empty": "Sem informação de inscrição",
     "notAvailable": "Não disponível",
     "stages": {
-      "registration": "Registo comercial",
-      "onboarding": "Integração",
-      "kyc": "Biometria e KYC",
+      "registration": "Registo comercial ou integração",
+      "kyc": "Biometria e KYC (nível 1, 2 ou 3)",
       "kycLevel1": "KYC nível 1",
       "kycLevel2": "KYC nível 2",
       "kycLevel3": "KYC nível 3",
-      "compliance": "Conformidade",
-      "activation": "Ativação",
+      "compliance": "Validação de documentos pela conformidade",
+      "activation": "Ativação (Comercial / Operações)",
       "commercialActivation": "Ativação — Registo comercial",
       "operationsActivation": "Ativação — Operações",
-      "activeCustomer": "Cliente ativo",
-      "documentValidation": "Validação documental"
+      "activeCustomer": "Cliente ativo"
     },
     "statuses": {
       "COMPLETED": "Concluído",
@@ -9999,12 +9997,17 @@
       "reason": "Motivo da ação necessária",
       "requirements": "Requisitos pendentes",
       "mifosClientId": "ID do cliente no Mifos",
-      "lastVerified": "Última verificação"
+      "lastVerified": "Última verificação",
+      "applicationId": "ID do pedido",
+      "idHash": "idHash do cliente",
+      "duration": "Duração",
+      "lastAction": "Última ação",
+      "activatedOn": "Data de ativação"
     },
     "traffic": {
       "yellow": "Amarelo (1–5 dias)",
       "orange": "Laranja (6–10 dias)",
-      "red": "Vermelho (mais de 10 dias) — requer atenção",
+      "red": "Vermelho (mais de 10 dias)",
       "needsAttention": "Requer atenção",
       "overdue": "Em atraso"
     },
@@ -10018,7 +10021,12 @@
       "missing": "Não há um registo de adesão correspondente.",
       "stale": "Os dados de adesão estão desatualizados.",
       "activationPending": "A ativação do cliente ainda não foi confirmada.",
-      "noRequirements": "Não há requisitos pendentes registados"
+      "noRequirements": "Não há requisitos pendentes registados",
+      "kycLevelNotAvailable": "Nível de KYC não disponível",
+      "mifosIdAssignedOnWon": "Atribuído ao chegar a Ganho",
+      "complianceRelease": "Só um responsável de conformidade autorizado pode libertar esta validação. A libertação é feita fora deste painel.",
+      "overdueRule": "Foi excedida a regra de um máximo de 10 dias sem ação.",
+      "activeClient": "Cliente ativo no Mifos X"
     },
     "crmStatuses": {
       "NEW": "Novo",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Aprovação da adesão",
       "decision": "Decisão",
       "recordedAt": "Data e hora"
+    },
+    "responsible": {
+      "commercialExecutive": "Executivo comercial",
+      "systemCompliance": "Sistema · Conformidade",
+      "complianceAml": "Responsável de conformidade · AML",
+      "operations": "Operações"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min"
+    },
+    "missingSteps": "O que falta para ativar",
+    "fileIndex": {
+      "title": "Índice do processo",
+      "description": "Onde cada documento é guardado e quem é responsável. O conteúdo dos documentos não é apresentado.",
+      "complete": "Completo",
+      "missingItems": "Em falta: {{count}}",
+      "indexedCount": "Documentos necessários até à data: {{required}}. Indexados: {{indexed}}.",
+      "noneRequired": "Ainda não são necessários documentos.",
+      "view": "Ver índice do processo",
+      "hide": "Ocultar índice do processo",
+      "loading": "A carregar o índice do processo",
+      "empty": "O índice do processo não lista documentos.",
+      "error": "Não foi possível carregar o índice do processo. Feche-o e abra-o novamente.",
+      "notFound": "O índice do processo não está disponível para este cliente.",
+      "document": "Documento",
+      "system": "Sistema",
+      "externalId": "ID externo",
+      "custodian": "Responsável pela custódia",
+      "status": "Estado",
+      "statuses": {
+        "INDEXED": "Indexado",
+        "MISSING": "Em falta",
+        "NOT_YET_REQUIRED": "Ainda não é necessário"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Central de crédito",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Repositório",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Consultas ao processo",
+      "description": "Cada abertura do índice no Mifos fica registada, incluindo esta.",
+      "empty": "Não há consultas registadas."
+    },
+    "timeline": {
+      "title": "Linha do tempo",
+      "empty": "Não há eventos registados.",
+      "humanDecision": "Decisão humana",
+      "rule": "Nenhum potencial cliente deve passar mais de 10 dias sem ação."
+    },
+    "regulatory": {
+      "title": "Estado regulamentar",
+      "fileIndex": "Índice e rastreabilidade do processo",
+      "retention": "Conservação do processo",
+      "retentionRule": "O processo de crédito é conservado durante 10 anos após a cessação das obrigações.",
+      "retainedUntil": "Conservado até:",
+      "extended": "Prazo prolongado",
+      "extensions": {
+        "AUDIT": "Prolongado devido a auditoria",
+        "LITIGATION": "Prolongado devido a litígio",
+        "PROCEEDING": "Prolongado devido a um processo em curso"
+      },
+      "notApplicable": "Não aplicável",
+      "incomplete": "Incompleto",
+      "c0441": "Dados do relatório C-0441",
+      "c0441Blocking": "O empréstimo não pode chegar a Ganho enquanto estes dados não estiverem completos.",
+      "c0441Scope": "Aplica-se a empréstimos comerciais a pessoas coletivas a partir de 1 de janeiro de 2028."
     }
   },
   "cashExchange": {

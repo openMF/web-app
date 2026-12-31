@@ -21,7 +21,85 @@
       </div>
     }
     @case ('dashboard') {
+      <dl class="case-identifiers">
+        @if (state.applicationId !== undefined) {
+          <div>
+            <dt>{{ 'enrollmentStatus.fields.applicationId' | translate }}</dt>
+            <dd>{{ state.applicationId || ('enrollmentStatus.notAvailable' | translate) }}</dd>
+          </div>
+        }
+        @if (state.maskedIdHash !== undefined) {
+          <div>
+            <dt>{{ 'enrollmentStatus.fields.idHash' | translate }}</dt>
+            <dd>{{ state.maskedIdHash || ('enrollmentStatus.notAvailable' | translate) }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'enrollmentStatus.fields.mifosClientId' | translate }}</dt>
+          <dd>
+            {{
+              state.activeClientId ??
+                ((state.mifosIdPending
+                  ? 'enrollmentStatus.messages.mifosIdAssignedOnWon'
+                  : 'enrollmentStatus.notAvailable'
+                ) | translate)
+            }}
+          </dd>
+        </div>
+      </dl>
+
       <div class="source-status" role="status">
+        @if (state.actionRequired; as action) {
+          <div class="notice action-required">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <div>
+              <p class="notice-title">{{ 'enrollmentStatus.crmStatuses.ACTION_REQUIRED' | translate }}</p>
+              @if (action.stage.data?.actionRequiredReason; as reason) {
+                <p>{{ reason }}</p>
+              }
+              <dl class="notice-details">
+                <div>
+                  <dt>{{ 'enrollmentStatus.fields.lastAction' | translate }}</dt>
+                  <dd>
+                    @if (action.stage.data?.lastActionAt; as lastActionAt) {
+                      <time [attr.datetime]="lastActionAt">{{ lastActionAt | datetimeFormat }}</time>
+                    } @else {
+                      {{ 'enrollmentStatus.notAvailable' | translate }}
+                    }
+                    @if (action.stage.data?.lastAction; as lastAction) {
+                      · {{ lastAction }}
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'enrollmentStatus.fields.daysSinceAction' | translate }}</dt>
+                  <dd>{{ (action.stage.days | number) ?? ('enrollmentStatus.notAvailable' | translate) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
+                  <dd>
+                    <ng-container *ngTemplateOutlet="responsible; context: { $implicit: action.stage }" />
+                  </dd>
+                </div>
+              </dl>
+              @if (action.overdue) {
+                <p class="notice-title">{{ 'enrollmentStatus.messages.overdueRule' | translate }}</p>
+              }
+            </div>
+          </div>
+        }
+        @if (state.activeClientId !== null) {
+          <div class="notice active-client">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <div>
+              <p class="notice-title">{{ 'enrollmentStatus.messages.activeClient' | translate }}</p>
+              <p>{{ 'enrollmentStatus.fields.mifosClientId' | translate }}: {{ state.activeClientId }}</p>
+              @if (state.activatedOn; as activatedOn) {
+                <p>{{ 'enrollmentStatus.fields.activatedOn' | translate }}: {{ activatedOn | dateFormat }}</p>
+              }
+            </div>
+          </div>
+        }
         @if (state.notice) {
           <div class="notice">
             <mat-icon aria-hidden="true">info_outline</mat-icon>
@@ -44,14 +122,18 @@
             @for (stage of state.stages; track stage.name) {
               <li class="stage-node" [attr.data-stage]="stage.id" [attr.aria-current]="stage.current ? 'step' : null">
                 <div [class]="'stage-marker stage-' + stage.markerColor" aria-hidden="true">
-                  <mat-icon>{{ stage.markerIcon }}</mat-icon>
+                  @if (stage.pending) {
+                    <span>{{ stage.number }}</span>
+                  } @else {
+                    <mat-icon>{{ stage.markerIcon }}</mat-icon>
+                  }
                 </div>
 
                 <div class="stage-content">
                   <header class="stage-header">
                     <h3>{{ stage.label | translate }}</h3>
-                    @if (stage.secondary || stage.kycLevelLabel) {
-                      <p class="stage-secondary">{{ stage.secondary || stage.kycLevelLabel | translate }}</p>
+                    @if (stage.kycLevelLabel) {
+                      <p class="stage-secondary">{{ stage.kycLevelLabel | translate }}</p>
                     }
                   </header>
 
@@ -63,6 +145,13 @@
                   @if (stage.name === 'ACTIVATION' && state.activeClientId !== null) {
                     <p class="stage-detail active-confirmation">
                       {{ 'enrollmentStatus.stages.activeCustomer' | translate }}
+                    </p>
+                  }
+
+                  @if (stage.releaseRestricted) {
+                    <p class="stage-detail release-note">
+                      <mat-icon aria-hidden="true">lock</mat-icon>
+                      <span>{{ 'enrollmentStatus.messages.complianceRelease' | translate }}</span>
                     </p>
                   }
 
@@ -87,6 +176,12 @@
                         </dd>
                       </div>
                     }
+                    @if (stage.duration; as duration) {
+                      <div>
+                        <dt>{{ 'enrollmentStatus.fields.duration' | translate }}</dt>
+                        <dd>{{ duration.label | translate: duration.values }}</dd>
+                      </div>
+                    }
                     @if (stage.days !== null) {
                       <div>
                         <dt>{{ 'enrollmentStatus.fields.daysSinceAction' | translate }}</dt>
@@ -101,26 +196,12 @@
                         </dd>
                       </div>
                     }
-                    @if (
-                      stage.data?.responsibleOfficer ||
-                      stage.data?.responsibleRole ||
-                      (stage.current && stage.name === 'COMPLIANCE')
-                    ) {
-                      <div>
-                        <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
-                        <dd class="assignment">
-                          @if (stage.data?.responsibleOfficer; as officer) {
-                            <span>{{ officer }}</span>
-                          }
-                          @if (stage.data?.responsibleRole; as role) {
-                            <span>{{ role }}</span>
-                          }
-                          @if (!stage.data?.responsibleOfficer && !stage.data?.responsibleRole) {
-                            {{ 'enrollmentStatus.notAvailable' | translate }}
-                          }
-                        </dd>
-                      </div>
-                    }
+                    <div>
+                      <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
+                      <dd class="assignment">
+                        <ng-container *ngTemplateOutlet="responsible; context: { $implicit: stage }" />
+                      </dd>
+                    </div>
                     @if (stage.actionRequired) {
                       <div>
                         <dt>{{ 'enrollmentStatus.fields.reason' | translate }}</dt>
@@ -162,40 +243,89 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="decision-history" aria-labelledby="decision-history-title" role="region">
-        <mat-card-content>
-          <h3 id="decision-history-title">{{ 'enrollmentStatus.decisions.title' | translate }}</h3>
-          @if (state.decisions === null) {
-            <p>{{ 'enrollmentStatus.notAvailable' | translate }}</p>
-          } @else if (!state.decisions.length) {
-            <p>{{ 'enrollmentStatus.decisions.empty' | translate }}</p>
-          } @else {
-            <ul class="decisions" role="list">
-              @for (decision of state.decisions; track $index) {
-                <li class="decision">
-                  <h4>{{ decisionLabels[decision.type] | translate }}</h4>
-                  <dl class="decision-details">
-                    <div>
-                      <dt>{{ 'enrollmentStatus.decisions.decision' | translate }}</dt>
-                      <dd>{{ decision.decision || ('enrollmentStatus.notAvailable' | translate) }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
-                      <dd>{{ decision.responsibleUser }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'enrollmentStatus.decisions.recordedAt' | translate }}</dt>
-                      <dd>
-                        <time [attr.datetime]="decision.decidedAt">{{ decision.decidedAt | datetimeFormat }}</time>
-                      </dd>
-                    </div>
-                  </dl>
+      @if (state.missingSteps.length) {
+        <mat-card class="missing-steps" role="region" aria-labelledby="missing-steps-title">
+          <mat-card-content>
+            <h3 id="missing-steps-title">{{ 'enrollmentStatus.missingSteps' | translate }}</h3>
+            <ol role="list">
+              @for (step of state.missingSteps; track $index) {
+                <li>
+                  <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
+                  <div>
+                    <p class="step-title">{{ step.requirement ?? (step.stage.label | translate) }}</p>
+                    <p>
+                      @if (step.requirement !== null) {
+                        {{ step.stage.label | translate }} ·
+                      }
+                      <ng-container *ngTemplateOutlet="responsible; context: { $implicit: step.stage }" />
+                    </p>
+                  </div>
                 </li>
               }
-            </ul>
+            </ol>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      <div class="panels">
+        <div class="main-panels">
+          @if (state.fileIndexSummary !== undefined) {
+            <mifosx-enrollment-file-index
+              [summary]="state.fileIndexSummary"
+              [view]="fileIndex()"
+              (toggled)="toggleFileIndex($event)"
+            />
           }
-        </mat-card-content>
-      </mat-card>
+
+          <mat-card class="decision-history" aria-labelledby="decision-history-title" role="region">
+            <mat-card-content>
+              <h3 id="decision-history-title">{{ 'enrollmentStatus.decisions.title' | translate }}</h3>
+              @if (state.decisions === null) {
+                <p>{{ 'enrollmentStatus.notAvailable' | translate }}</p>
+              } @else if (!state.decisions.length) {
+                <p>{{ 'enrollmentStatus.decisions.empty' | translate }}</p>
+              } @else {
+                <ul class="decisions" role="list">
+                  @for (decision of state.decisions; track $index) {
+                    <li class="decision">
+                      <h4>{{ decisionLabels[decision.type] | translate }}</h4>
+                      <dl class="decision-details">
+                        <div>
+                          <dt>{{ 'enrollmentStatus.decisions.decision' | translate }}</dt>
+                          <dd>{{ decision.decision || ('enrollmentStatus.notAvailable' | translate) }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'enrollmentStatus.fields.responsible' | translate }}</dt>
+                          <dd>{{ decision.responsibleUser }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'enrollmentStatus.decisions.recordedAt' | translate }}</dt>
+                          <dd>
+                            <time [attr.datetime]="decision.decidedAt">{{ decision.decidedAt | datetimeFormat }}</time>
+                          </dd>
+                        </div>
+                      </dl>
+                    </li>
+                  }
+                </ul>
+              }
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        @if (state.timeline !== undefined || state.retention !== undefined || state.c0441 !== undefined) {
+          <div class="side-panels">
+            @if (state.timeline !== undefined) {
+              <mifosx-enrollment-timeline [events]="state.timeline" />
+            }
+            <mifosx-enrollment-regulatory
+              [fileIndex]="state.fileIndexSummary"
+              [retention]="state.retention"
+              [c0441]="state.c0441"
+            />
+          </div>
+        }
+      </div>
     }
     @default {
       <div
@@ -209,3 +339,16 @@
     }
   }
 </section>
+
+<ng-template #responsible let-stage>
+  @if (stage.data?.responsibleOfficer || stage.data?.responsibleRole) {
+    @if (stage.data.responsibleOfficer) {
+      <span>{{ stage.data.responsibleOfficer }}</span>
+    }
+    @if (stage.data.responsibleRole) {
+      <span>{{ stage.data.responsibleRole }}</span>
+    }
+  } @else {
+    <span>{{ stage.responsible | translate }}</span>
+  }
+</ng-template>

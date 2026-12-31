@@ -33,6 +33,13 @@ export interface EnrollmentDashboard {
   mifosClientActive: boolean;
   stages: EnrollmentDashboardStage[];
   humanDecisions: EnrollmentDecision[] | null;
+  // Backends before v1.3 omit the fields below. Null means that the CRM did not supply the value.
+  applicationId?: string | null;
+  maskedIdHash?: string | null;
+  timeline?: EnrollmentTimelineEvent[] | null;
+  fileIndexSummary?: EnrollmentFileIndexSummary | null;
+  retention?: EnrollmentRetention | null;
+  c0441?: { status: 'COMPLETE' | 'INCOMPLETE' | 'NOT_APPLICABLE' | 'UNKNOWN' } | null;
 }
 
 export interface EnrollmentDashboardStage {
@@ -61,4 +68,52 @@ export interface EnrollmentDecision {
   decision: string | null;
   responsibleUser: string;
   decidedAt: string;
+}
+
+export interface EnrollmentTimelineEvent {
+  occurredAt: string;
+  stage: EnrollmentDashboardStageName | null;
+  title: string | null;
+  actor: string | null;
+  humanDecision: boolean;
+  source: 'TWENTY_CRM' | 'MIFOS_X' | null;
+}
+
+/** The counts cover the documents needed up to the current stage and are null while the status is UNKNOWN. */
+export interface EnrollmentFileIndexSummary {
+  status: 'COMPLETE' | 'MISSING_ITEMS' | 'UNKNOWN';
+  indexedCount: number | null;
+  requiredCount: number | null;
+  missingCount: number | null;
+}
+
+export interface EnrollmentRetention {
+  status: 'NOT_STARTED' | 'ACTIVE' | 'NOT_APPLICABLE' | 'UNKNOWN';
+  /** Calendar date without a time zone. */
+  retainUntil: string | null;
+  extended: boolean | null;
+  extensionReason: 'AUDIT' | 'LITIGATION' | 'PROCEEDING' | null;
+}
+
+/** Reading it is an audited access to the client's file. */
+export interface EnrollmentFileIndex extends EnrollmentFileIndexSummary {
+  entries: EnrollmentFileIndexEntry[] | null;
+  accessLog: EnrollmentFileAccess[] | null;
+}
+
+export interface EnrollmentFileIndexEntry {
+  documentType: string | null;
+  stage: EnrollmentDashboardStageName | null;
+  system: 'DIDIT' | 'SYNTAGE' | 'CREDIT_BUREAU' | 'MIFIEL' | 'MIFOS_X' | 'REPOSITORY' | null;
+  externalId: string | null;
+  custodian: string | null;
+  /** Null when it is not known whether the document is needed yet. */
+  status: 'INDEXED' | 'MISSING' | 'NOT_YET_REQUIRED' | null;
+}
+
+export interface EnrollmentFileAccess {
+  accessedAt: string;
+  user: string;
+  role: string;
+  resource: 'FILE_INDEX';
 }

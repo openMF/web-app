@@ -9957,18 +9957,16 @@
     "empty": "Hakuna taarifa za usajili",
     "notAvailable": "Haipatikani",
     "stages": {
-      "registration": "Usajili wa biashara",
-      "onboarding": "Usajili",
-      "kyc": "Biometriki na KYC",
+      "registration": "Usajili wa kibiashara au uandikishaji",
+      "kyc": "Biometriki na KYC (kiwango cha 1, 2 au 3)",
       "kycLevel1": "KYC kiwango cha 1",
       "kycLevel2": "KYC kiwango cha 2",
       "kycLevel3": "KYC kiwango cha 3",
-      "compliance": "Uzingatiaji",
-      "activation": "Uanzishaji",
+      "compliance": "Uthibitishaji wa nyaraka na idara ya uzingatiaji",
+      "activation": "Uanzishaji (Biashara / Uendeshaji)",
       "commercialActivation": "Uanzishaji — Usajili wa biashara",
       "operationsActivation": "Uanzishaji — Uendeshaji",
-      "activeCustomer": "Mteja anayetumika",
-      "documentValidation": "Uthibitishaji wa nyaraka"
+      "activeCustomer": "Mteja anayetumika"
     },
     "statuses": {
       "COMPLETED": "Imekamilika",
@@ -9999,12 +9997,17 @@
       "reason": "Sababu ya hatua inayohitajika",
       "requirements": "Mahitaji ambayo hayajatimizwa",
       "mifosClientId": "Kitambulisho cha mteja katika Mifos",
-      "lastVerified": "Uthibitishaji wa mwisho"
+      "lastVerified": "Uthibitishaji wa mwisho",
+      "applicationId": "Kitambulisho cha ombi",
+      "idHash": "idHash ya mteja",
+      "duration": "Muda",
+      "lastAction": "Hatua ya mwisho",
+      "activatedOn": "Tarehe ya uanzishaji"
     },
     "traffic": {
       "yellow": "Njano (siku 1–5)",
       "orange": "Machungwa (siku 6–10)",
-      "red": "Nyekundu (zaidi ya siku 10) — inahitaji kushughulikiwa",
+      "red": "Nyekundu (zaidi ya siku 10)",
       "needsAttention": "Inahitaji kushughulikiwa",
       "overdue": "Imechelewa"
     },
@@ -10018,7 +10021,12 @@
       "missing": "Hakuna rekodi inayolingana ya usajili.",
       "stale": "Taarifa za usajili zimepitwa na wakati.",
       "activationPending": "Uamilishaji wa mteja bado haujathibitishwa.",
-      "noRequirements": "Hakuna mahitaji ambayo hayajatimizwa yaliyorekodiwa"
+      "noRequirements": "Hakuna mahitaji ambayo hayajatimizwa yaliyorekodiwa",
+      "kycLevelNotAvailable": "Kiwango cha KYC hakipatikani",
+      "mifosIdAssignedOnWon": "Hutolewa inapofikia Imefanikiwa",
+      "complianceRelease": "Afisa uzingatiaji aliyeidhinishwa pekee ndiye anayeweza kuidhinisha uthibitishaji huu. Uidhinishaji hufanyika nje ya dashibodi hii.",
+      "overdueRule": "Kanuni ya kutozidi siku 10 bila hatua imevukwa.",
+      "activeClient": "Mteja hai katika Mifos X"
     },
     "crmStatuses": {
       "NEW": "Mpya",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Idhini ya usajili",
       "decision": "Uamuzi",
       "recordedAt": "Tarehe na Wakati"
+    },
+    "responsible": {
+      "commercialExecutive": "Afisa biashara",
+      "systemCompliance": "Mfumo · Uzingatiaji",
+      "complianceAml": "Afisa uzingatiaji · AML",
+      "operations": "Uendeshaji"
+    },
+    "duration": {
+      "days": "siku {{days}} saa {{hours}}",
+      "hours": "saa {{hours}} dakika {{minutes}}"
+    },
+    "missingSteps": "Kinachohitajika ili kuanzisha",
+    "fileIndex": {
+      "title": "Faharasa ya faili",
+      "description": "Mahali kila hati inapohifadhiwa na anayewajibika. Maudhui ya hati hayaonyeshwi.",
+      "complete": "Imekamilika",
+      "missingItems": "Zinazokosekana: {{count}}",
+      "indexedCount": "Hati zinazohitajika hadi sasa: {{required}}. Zilizoorodheshwa: {{indexed}}.",
+      "noneRequired": "Hakuna hati zinazohitajika bado.",
+      "view": "Tazama faharasa ya faili",
+      "hide": "Ficha faharasa ya faili",
+      "loading": "Inapakia faharasa ya faili",
+      "empty": "Hakuna hati zilizoorodheshwa kwenye faharasa ya faili.",
+      "error": "Imeshindwa kupakia faharasa ya faili. Ifunge kisha uifungue tena.",
+      "notFound": "Faharasa ya faili haipatikani kwa mteja huyu.",
+      "document": "Hati",
+      "system": "Mfumo",
+      "externalId": "Kitambulisho cha nje",
+      "custodian": "Mhifadhi",
+      "status": "Hali",
+      "statuses": {
+        "INDEXED": "Imeorodheshwa",
+        "MISSING": "Inakosekana",
+        "NOT_YET_REQUIRED": "Haihitajiki bado"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Ofisi ya mikopo",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Hazina",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Kumbukumbu za kufungua faili",
+      "description": "Kila faharasa inapofunguliwa katika Mifos, tukio hurekodiwa, ikiwemo hili.",
+      "empty": "Hakuna ufunguzi uliorekodiwa."
+    },
+    "timeline": {
+      "title": "Mfuatano wa matukio",
+      "empty": "Hakuna matukio yaliyorekodiwa.",
+      "humanDecision": "Uamuzi wa binadamu",
+      "rule": "Hakuna mteja mtarajiwa anayepaswa kukaa zaidi ya siku 10 bila hatua."
+    },
+    "regulatory": {
+      "title": "Hali ya udhibiti",
+      "fileIndex": "Faharasa ya faili na ufuatiliaji",
+      "retention": "Uhifadhi wa faili",
+      "retentionRule": "Faili ya mkopo huhifadhiwa kwa miaka 10 baada ya wajibu kukoma.",
+      "retainedUntil": "Inahifadhiwa hadi:",
+      "extended": "Muda umeongezwa",
+      "extensions": {
+        "AUDIT": "Umeongezwa kutokana na ukaguzi",
+        "LITIGATION": "Umeongezwa kutokana na kesi mahakamani",
+        "PROCEEDING": "Umeongezwa kutokana na shauri linaloendelea"
+      },
+      "notApplicable": "Haihusiki",
+      "incomplete": "Haijakamilika",
+      "c0441": "Data ya ripoti ya C-0441",
+      "c0441Blocking": "Mkopo hauwezi kufikia Imefanikiwa hadi data hii ikamilike.",
+      "c0441Scope": "Inahusu mikopo ya kibiashara kwa taasisi za kisheria kuanzia Januari 1, 2028."
     }
   },
   "cashExchange": {

@@ -9957,18 +9957,16 @@
     "empty": "등록 정보가 없습니다",
     "notAvailable": "사용할 수 없음",
     "stages": {
-      "registration": "사업자 등록",
-      "onboarding": "온보딩",
-      "kyc": "생체 인식 및 KYC",
+      "registration": "영업 등록 또는 온보딩",
+      "kyc": "생체 인식 및 KYC(1, 2 또는 3단계)",
       "kycLevel1": "KYC 1단계",
       "kycLevel2": "KYC 2단계",
       "kycLevel3": "KYC 3단계",
-      "compliance": "규정 준수",
-      "activation": "활성화",
+      "compliance": "준법 부서의 문서 검증",
+      "activation": "활성화(영업 / 운영)",
       "commercialActivation": "활성화 — 사업자 등록",
       "operationsActivation": "활성화 — 운영",
-      "activeCustomer": "활성 고객",
-      "documentValidation": "문서 검증"
+      "activeCustomer": "활성 고객"
     },
     "statuses": {
       "COMPLETED": "완전한",
@@ -9999,12 +9997,17 @@
       "reason": "조치가 필요한 이유",
       "requirements": "미완료 요구 사항",
       "mifosClientId": "Mifos 고객 ID",
-      "lastVerified": "마지막 확인"
+      "lastVerified": "마지막 확인",
+      "applicationId": "신청 ID",
+      "idHash": "고객 idHash",
+      "duration": "소요 시간",
+      "lastAction": "마지막 조치",
+      "activatedOn": "활성화 날짜"
     },
     "traffic": {
       "yellow": "노란색(1~5일)",
       "orange": "주황색(6~10일)",
-      "red": "빨간색(10일 초과) — 주의 필요",
+      "red": "빨간색(10일 초과)",
       "needsAttention": "주의 필요",
       "overdue": "기한 초과"
     },
@@ -10018,7 +10021,12 @@
       "missing": "일치하는 등록 기록이 없습니다.",
       "stale": "등록 데이터가 최신 상태가 아닙니다.",
       "activationPending": "고객 활성화가 아직 확인되지 않았습니다.",
-      "noRequirements": "기록된 미완료 요구 사항이 없습니다"
+      "noRequirements": "기록된 미완료 요구 사항이 없습니다",
+      "kycLevelNotAvailable": "KYC 단계 정보 없음",
+      "mifosIdAssignedOnWon": "성사 단계에 도달하면 부여됨",
+      "complianceRelease": "권한이 있는 준법 책임자만 이 검증을 승인할 수 있습니다. 승인은 이 대시보드 밖에서 이루어집니다.",
+      "overdueRule": "조치 없이 10일을 넘기지 않는다는 규칙을 초과했습니다.",
+      "activeClient": "Mifos X의 활성 고객"
     },
     "crmStatuses": {
       "NEW": "신규",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "가입 승인",
       "decision": "결정",
       "recordedAt": "날짜와 시간"
+    },
+    "responsible": {
+      "commercialExecutive": "영업 담당자",
+      "systemCompliance": "시스템 · 준법",
+      "complianceAml": "준법 책임자 · AML",
+      "operations": "운영"
+    },
+    "duration": {
+      "days": "{{days}}일 {{hours}}시간",
+      "hours": "{{hours}}시간 {{minutes}}분"
+    },
+    "missingSteps": "활성화까지 남은 단계",
+    "fileIndex": {
+      "title": "파일 색인",
+      "description": "각 문서의 보관 위치와 담당자입니다. 문서의 내용은 표시되지 않습니다.",
+      "complete": "완료",
+      "missingItems": "누락 항목: {{count}}",
+      "indexedCount": "현재까지 필요한 문서: {{required}}. 색인됨: {{indexed}}.",
+      "noneRequired": "아직 필요한 문서가 없습니다.",
+      "view": "파일 색인 보기",
+      "hide": "파일 색인 숨기기",
+      "loading": "파일 색인을 불러오는 중",
+      "empty": "파일 색인에 등록된 문서가 없습니다.",
+      "error": "파일 색인을 불러올 수 없습니다. 닫은 후 다시 여십시오.",
+      "notFound": "이 고객의 파일 색인을 사용할 수 없습니다.",
+      "document": "문서",
+      "system": "시스템",
+      "externalId": "외부 ID",
+      "custodian": "보관 책임자",
+      "status": "상태",
+      "statuses": {
+        "INDEXED": "색인됨",
+        "MISSING": "누락",
+        "NOT_YET_REQUIRED": "아직 필요하지 않음"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "신용정보기관",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "저장소",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "파일 열람 기록",
+      "description": "Mifos에서 색인을 열 때마다 이번 열람을 포함하여 기록됩니다.",
+      "empty": "기록된 열람이 없습니다."
+    },
+    "timeline": {
+      "title": "타임라인",
+      "empty": "기록된 이벤트가 없습니다.",
+      "humanDecision": "사람의 결정",
+      "rule": "어떤 잠재 고객도 조치 없이 10일을 넘겨서는 안 됩니다."
+    },
+    "regulatory": {
+      "title": "규제 상태",
+      "fileIndex": "파일 색인 및 추적성",
+      "retention": "파일 보존",
+      "retentionRule": "신용 파일은 의무 종료 후 10년간 보존됩니다.",
+      "retainedUntil": "보존 기한:",
+      "extended": "기간 연장됨",
+      "extensions": {
+        "AUDIT": "감사로 인해 연장됨",
+        "LITIGATION": "소송으로 인해 연장됨",
+        "PROCEEDING": "진행 중인 절차로 인해 연장됨"
+      },
+      "notApplicable": "해당 없음",
+      "incomplete": "미완료",
+      "c0441": "C-0441 보고서 데이터",
+      "c0441Blocking": "이 데이터가 완료될 때까지 대출은 성사 단계에 도달할 수 없습니다.",
+      "c0441Scope": "2028년 1월 1일부터 법인에 대한 상업 대출에 적용됩니다."
     }
   },
   "cashExchange": {

@@ -9959,18 +9959,16 @@
     "empty": "Keine Registrierungsinformationen verfügbar",
     "notAvailable": "Nicht verfügbar",
     "stages": {
-      "registration": "Handelsregistereintrag",
-      "onboarding": "Onboarding",
-      "kyc": "Biometrie und KYC",
+      "registration": "Kommerzielle Registrierung oder Onboarding",
+      "kyc": "Biometrie und KYC (Stufe 1, 2 oder 3)",
       "kycLevel1": "KYC-Stufe 1",
       "kycLevel2": "KYC-Stufe 2",
       "kycLevel3": "KYC-Stufe 3",
-      "compliance": "Compliance",
-      "activation": "Aktivierung",
+      "compliance": "Dokumentenprüfung durch Compliance",
+      "activation": "Aktivierung (Vertrieb / Betrieb)",
       "commercialActivation": "Aktivierung — Handelsregistereintrag",
       "operationsActivation": "Aktivierung — Betrieb",
-      "activeCustomer": "Aktiver Kunde",
-      "documentValidation": "Dokumentenprüfung"
+      "activeCustomer": "Aktiver Kunde"
     },
     "statuses": {
       "COMPLETED": "Vollendet",
@@ -10001,12 +9999,17 @@
       "reason": "Grund für den Handlungsbedarf",
       "requirements": "Offene Anforderungen",
       "mifosClientId": "Mifos-Kunden-ID",
-      "lastVerified": "Zuletzt verifiziert"
+      "lastVerified": "Zuletzt verifiziert",
+      "applicationId": "Antrags-ID",
+      "idHash": "idHash des Kunden",
+      "duration": "Dauer",
+      "lastAction": "Letzte Aktion",
+      "activatedOn": "Aktivierungsdatum"
     },
     "traffic": {
       "yellow": "Gelb (1–5 Tage)",
       "orange": "Orange (6–10 Tage)",
-      "red": "Rot (mehr als 10 Tage) — Handlungsbedarf",
+      "red": "Rot (mehr als 10 Tage)",
       "needsAttention": "Handlungsbedarf",
       "overdue": "Überfällig"
     },
@@ -10020,7 +10023,12 @@
       "missing": "Es ist kein passender Registrierungseintrag verfügbar.",
       "stale": "Die Registrierungsdaten sind veraltet.",
       "activationPending": "Die Kundenaktivierung wurde noch nicht bestätigt.",
-      "noRequirements": "Keine offenen Anforderungen erfasst"
+      "noRequirements": "Keine offenen Anforderungen erfasst",
+      "kycLevelNotAvailable": "KYC-Stufe nicht verfügbar",
+      "mifosIdAssignedOnWon": "Wird bei Erreichen von „Gewonnen“ vergeben",
+      "complianceRelease": "Nur ein befugter Compliance-Beauftragter kann diese Prüfung freigeben. Die Freigabe erfolgt außerhalb dieses Dashboards.",
+      "overdueRule": "Die Regel von höchstens 10 Tagen ohne Aktion ist überschritten.",
+      "activeClient": "Aktiver Kunde in Mifos X"
     },
     "crmStatuses": {
       "NEW": "Neu",
@@ -10043,6 +10051,79 @@
       "onboardingApproval": "Onboarding-Genehmigung",
       "decision": "Entscheidung",
       "recordedAt": "Datum und Uhrzeit"
+    },
+    "responsible": {
+      "commercialExecutive": "Vertriebsmitarbeiter",
+      "systemCompliance": "System · Compliance",
+      "complianceAml": "Compliance-Beauftragter · AML",
+      "operations": "Betrieb"
+    },
+    "duration": {
+      "days": "{{days}} T. {{hours}} Std.",
+      "hours": "{{hours}} Std. {{minutes}} Min."
+    },
+    "missingSteps": "Was für die Aktivierung fehlt",
+    "fileIndex": {
+      "title": "Aktenverzeichnis",
+      "description": "Wo jedes Dokument aufbewahrt wird und wer dafür verantwortlich ist. Der Inhalt der Dokumente wird nicht angezeigt.",
+      "complete": "Vollständig",
+      "missingItems": "Fehlend: {{count}}",
+      "indexedCount": "Bisher erforderliche Dokumente: {{required}}. Erfasst: {{indexed}}.",
+      "noneRequired": "Es sind noch keine Dokumente erforderlich.",
+      "view": "Aktenverzeichnis anzeigen",
+      "hide": "Aktenverzeichnis ausblenden",
+      "loading": "Aktenverzeichnis wird geladen",
+      "empty": "Im Aktenverzeichnis sind keine Dokumente aufgeführt.",
+      "error": "Das Aktenverzeichnis konnte nicht geladen werden. Schließen und öffnen Sie es erneut.",
+      "notFound": "Für diesen Kunden ist kein Aktenverzeichnis verfügbar.",
+      "document": "Dokument",
+      "system": "System",
+      "externalId": "Externe ID",
+      "custodian": "Verwahrungsverantwortung",
+      "status": "Status",
+      "statuses": {
+        "INDEXED": "Erfasst",
+        "MISSING": "Fehlt",
+        "NOT_YET_REQUIRED": "Noch nicht erforderlich"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Kreditauskunftei",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Ablage",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Zugriffe auf die Akte",
+      "description": "Jedes Öffnen des Verzeichnisses in Mifos wird protokolliert, auch dieser Aufruf.",
+      "empty": "Keine Zugriffe protokolliert."
+    },
+    "timeline": {
+      "title": "Zeitachse",
+      "empty": "Keine Ereignisse erfasst.",
+      "humanDecision": "Menschliche Entscheidung",
+      "rule": "Kein Interessent sollte länger als 10 Tage ohne Aktion bleiben."
+    },
+    "regulatory": {
+      "title": "Regulatorischer Status",
+      "fileIndex": "Aktenverzeichnis und Nachvollziehbarkeit",
+      "retention": "Aufbewahrung der Akte",
+      "retentionRule": "Die Kreditakte wird nach dem Ende der Verpflichtungen 10 Jahre aufbewahrt.",
+      "retainedUntil": "Aufbewahrt bis:",
+      "extended": "Frist verlängert",
+      "extensions": {
+        "AUDIT": "Wegen einer Prüfung verlängert",
+        "LITIGATION": "Wegen eines Rechtsstreits verlängert",
+        "PROCEEDING": "Wegen eines laufenden Verfahrens verlängert"
+      },
+      "notApplicable": "Nicht zutreffend",
+      "incomplete": "Unvollständig",
+      "c0441": "Daten für den Bericht C-0441",
+      "c0441Blocking": "Der Kredit kann „Gewonnen“ erst erreichen, wenn diese Daten vollständig sind.",
+      "c0441Scope": "Gilt für gewerbliche Kredite an juristische Personen ab dem 1. Januar 2028."
     }
   },
   "cashExchange": {
