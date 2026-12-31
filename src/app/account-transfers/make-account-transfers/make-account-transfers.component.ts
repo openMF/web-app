@@ -438,6 +438,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
         this.transferReferenceId = response?.resourceId || response?.transactionId || '';
         this.transferStepper.next();
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       (error: any) => {
         this.transferComplete = true;
@@ -448,6 +449,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
           this.translateService.instant('errors.generic.unexpectedShort');
         this.transferStepper.next();
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     );
   }
@@ -488,6 +490,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
         this.transferReferenceId = trnsfr?.transactionId || trnsfr?.homeTransactionId || '';
         this.transferStepper.next();
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       (error) => {
         console.error('Interbank transfer error:', error);
@@ -499,6 +502,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
           this.translateService.instant('errors.generic.unexpectedRetry');
         this.transferStepper.next();
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     );
   }
