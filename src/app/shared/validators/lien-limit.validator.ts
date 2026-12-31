@@ -19,22 +19,33 @@ import {
 /** Custom Validators */
 import { positiveAmountValidator } from './positive-amount.validator';
 
+/** Tracks lien-limit controls already wired to recheck overdraft limits so repeated sync calls do not stack listeners. */
+const wiredLienLimitControls = new WeakSet<AbstractControl>();
+
+function parseNumericInput(value: unknown): number | null {
+  if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 /**
  * Checks the overdraft limit of a savings product or account against its lien settings. With liens on,
  * the overdraft needs a limit (`lienNeedsOverdraftLimit`), and it can not be higher than the lien limit
  * (`aboveLienLimit`). Reads `lienAllowed` and `maxAllowedLienLimit` from the control's form.
  */
 export const overdraftWithinLienLimitValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const form = control.parent;
+  const form = control?.parent;
   if (!form?.get('lienAllowed')?.value) {
     return null;
   }
-  const overdraftLimit = Number(control.value);
-  if (!overdraftLimit) {
+  const overdraftLimit = parseNumericInput(control.value);
+  if (overdraftLimit === null || overdraftLimit <= 0) {
     return { lienNeedsOverdraftLimit: true };
   }
-  const lienLimit = Number(form.get('maxAllowedLienLimit')?.value);
-  return lienLimit && overdraftLimit > lienLimit ? { aboveLienLimit: true } : null;
+  const lienLimit = parseNumericInput(form.get('maxAllowedLienLimit')?.value);
+  return lienLimit !== null && overdraftLimit > lienLimit ? { aboveLienLimit: true } : null;
 };
 
 /**
@@ -43,15 +54,24 @@ export const overdraftWithinLienLimitValidator: ValidatorFn = (control: Abstract
  * @param form Form with a `lienAllowed` control
  */
 export function syncLienControls(form: UntypedFormGroup): void {
+  if (!form) {
+    return;
+  }
   if (!form.get('lienAllowed')?.value) {
     form.removeControl('maxAllowedLienLimit');
-  } else if (!form.contains('maxAllowedLienLimit')) {
-    const lienLimit = new UntypedFormControl('', [
-      Validators.required,
-      positiveAmountValidator()
-    ]);
-    form.addControl('maxAllowedLienLimit', lienLimit);
-    lienLimit.valueChanges.subscribe(() => recheckOverdraftLimit(form));
+  } else {
+    let lienLimit = form.contains('maxAllowedLienLimit') ? form.get('maxAllowedLienLimit') : null;
+    if (!lienLimit) {
+      lienLimit = new UntypedFormControl('', [
+        Validators.required,
+        positiveAmountValidator()
+      ]);
+      form.addControl('maxAllowedLienLimit', lienLimit);
+    }
+    if (!wiredLienLimitControls.has(lienLimit)) {
+      wiredLienLimitControls.add(lienLimit);
+      lienLimit.valueChanges.subscribe(() => recheckOverdraftLimit(form));
+    }
   }
   recheckOverdraftLimit(form);
 }
@@ -75,8 +95,12 @@ function recheckOverdraftLimit(form: UntypedFormGroup): void {
  * @param savedLimits Limits the product or account may already have
  */
 export function lienLimitToClear(
-  formValue: { lienAllowed?: boolean },
+  formValue: { lienAllowed?: boolean } | null | undefined,
   ...savedLimits: (number | null | undefined)[]
 ): { maxAllowedLienLimit?: null } {
-  return !formValue.lienAllowed && savedLimits.some((limit) => Number(limit) > 0) ? { maxAllowedLienLimit: null } : {};
+  const hasSavedLimit = savedLimits.some((limit) => {
+    const parsed = parseNumericInput(limit);
+    return parsed !== null && parsed > 0;
+  });
+  return !formValue?.lienAllowed && hasSavedLimit ? { maxAllowedLienLimit: null } : {};
 }
