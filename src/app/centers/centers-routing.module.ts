@@ -21,6 +21,7 @@ import { NotesTabComponent } from './centers-view/notes-tab/notes-tab.component'
 import { DatatableTabComponent } from './centers-view/datatable-tab/datatable-tab.component';
 import { EditCenterComponent } from './edit-center/edit-center.component';
 import { CenterActionsComponent } from './centers-view/center-actions/center-actions.component';
+import { RecordDocumentsTabComponent } from 'app/shared/tabs/record-documents-tab/record-documents-tab.component';
 
 /** Custom Resolvers */
 import { OfficesResolver } from 'app/accounting/common-resolvers/offices.resolver';
@@ -29,6 +30,7 @@ import { SavingsAccountResolver } from './common-resolvers/savings-account.resol
 import { CenterResourceResolver } from './common-resolvers/center-resource.resolver';
 import { CenterSummaryResolver } from './common-resolvers/center-summary.resolver';
 import { CenterNotesResolver } from './common-resolvers/center-notes.resolver';
+import { RecordDocumentsResolver } from 'app/shared/tabs/record-documents-tab/record-documents.resolver';
 import { CenterDatatableResolver } from './common-resolvers/center-datatable.resolver';
 import { CenterDatatablesResolver } from './common-resolvers/center-datatables.resolver';
 import { CenterActionsResolver } from './common-resolvers/center-actions.resolver';
@@ -82,6 +84,20 @@ const routes: Routes = [
                     centerSummaryData: CenterSummaryResolver,
                     centerViewData: CenterResourceResolver,
                     savingsAccountData: SavingsAccountResolver
+                  }
+                },
+                {
+                  path: 'documents',
+                  component: RecordDocumentsTabComponent,
+                  data: {
+                    title: 'Center Documents',
+                    breadcrumb: 'Documents',
+                    routeParamBreadcrumb: false,
+                    documentsResource: 'centers',
+                    documentsRecordParam: 'centerId'
+                  },
+                  resolve: {
+                    recordDocuments: RecordDocumentsResolver
                   }
                 },
                 {

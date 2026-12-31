@@ -54,6 +54,10 @@ export class UploadDocumentDialogComponent implements OnInit {
   statusOptions: any[] = [];
   /** Edit mode for identifiers */
   editIdentifier = false;
+  /** Replaces the file of `data.document` instead of adding a document */
+  replaceDocument = false;
+  /** File types to choose from. The server only takes a replacement of the same type as the stored file. */
+  acceptFilter: string;
 
   /**
    * @param {MatDialogRef} dialogRef Dialog reference element
@@ -68,6 +72,8 @@ export class UploadDocumentDialogComponent implements OnInit {
     this.allowedDocumentTypes = data.allowedDocumentTypes || [];
     this.statusOptions = data.statusOptions || [];
     this.editIdentifier = data.editIdentifier || false;
+    this.replaceDocument = data.replaceDocument || false;
+    this.acceptFilter = this.replaceDocument ? this.sameTypeFilter(data.document?.fileName) : undefined;
   }
 
   ngOnInit() {
@@ -111,13 +117,16 @@ export class UploadDocumentDialogComponent implements OnInit {
       const document = this.data.document || {};
       this.uploadDocumentForm = this.formBuilder.group({
         fileName: [
-          document.fileName || document.name || '',
+          (this.replaceDocument && document.name) || document.fileName || document.name || '',
           Validators.required
         ],
         description: [document.description || ''],
         issuanceDate: [this.parseDate(document.issuanceDate)],
         expiryDate: [this.parseDate(document.expiryDate)],
-        file: ['']
+        file: [
+          '',
+          this.replaceDocument ? Validators.required : []
+        ]
       });
     }
   }
@@ -130,9 +139,19 @@ export class UploadDocumentDialogComponent implements OnInit {
   onFileSelect($event: any) {
     if ($event.target.files.length > 0) {
       const file = $event.target.files[0];
-      this.uploadDocumentForm.get('fileName').setValue(file.name);
+      if (!this.replaceDocument) {
+        this.uploadDocumentForm.get('fileName').setValue(file.name);
+      }
       this.uploadDocumentForm.get('file').setValue(file);
     }
+  }
+
+  private sameTypeFilter(fileName: string): string | undefined {
+    const extension = /\.\w+$/.exec(fileName ?? '')?.[0].toLowerCase();
+    return [
+      '.jpg',
+      '.jpeg'
+    ].includes(extension) ? '.jpg,.jpeg' : extension;
   }
 
   private parseIdentifierDate(value: any): Date | string {

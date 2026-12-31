@@ -24,12 +24,14 @@ import { DatatableTabsComponent } from './groups-view/datatable-tabs/datatable-t
 import { AddRoleComponent } from './groups-view/add-role/add-role.component';
 import { GroupActionsComponent } from './groups-view/group-actions/group-actions.component';
 import { EditGroupComponent } from './edit-group/edit-group.component';
+import { RecordDocumentsTabComponent } from 'app/shared/tabs/record-documents-tab/record-documents-tab.component';
 
 /** Custom Resolvers */
 import { GroupViewResolver } from './common-resolvers/group-view.resolver';
 import { GroupAccountsResolver } from './common-resolvers/group-account.resolver';
 import { GroupSummaryResolver } from './common-resolvers/group-summary.resolver';
 import { GroupNotesResolver } from './common-resolvers/group-notes.resolver';
+import { RecordDocumentsResolver } from 'app/shared/tabs/record-documents-tab/record-documents.resolver';
 import { OfficesResolver } from 'app/accounting/common-resolvers/offices.resolver';
 import { GroupDatatablesResolver } from './common-resolvers/group-datatables.resolver';
 import { GroupDatatableResolver } from './common-resolvers/group-datatable.resolver';
@@ -88,6 +90,20 @@ const routes: Routes = [
                     groupSummary: GroupSummaryResolver,
                     gsimData: GSIMAccountsResolver,
                     glimData: GLIMAccountsResolver
+                  }
+                },
+                {
+                  path: 'documents',
+                  component: RecordDocumentsTabComponent,
+                  data: {
+                    title: 'Group Documents',
+                    breadcrumb: 'Documents',
+                    routeParamBreadcrumb: false,
+                    documentsResource: 'groups',
+                    documentsRecordParam: 'groupId'
+                  },
+                  resolve: {
+                    recordDocuments: RecordDocumentsResolver
                   }
                 },
                 {

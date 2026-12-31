@@ -7,12 +7,10 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
+import { RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { DateFormatPipe } from '../../../pipes/date-format.pipe';
-import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -25,21 +23,12 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
-    DateFormatPipe,
-    YesnoPipe
+    MatTabNav,
+    MatTabLink,
+    MatTabNavPanel,
+    RouterLinkActive,
+    RouterOutlet
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ViewEmployeeComponent {
-  private route = inject(ActivatedRoute);
-  private destroyRef = inject(DestroyRef);
-
-  /** Employee data. */
-  employeeData: any;
-
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { employee: any }) => {
-      this.employeeData = data.employee;
-    });
-  }
-}
+export class ViewEmployeeComponent {}

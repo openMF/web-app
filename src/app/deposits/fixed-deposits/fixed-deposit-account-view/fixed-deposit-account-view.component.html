@@ -189,6 +189,16 @@
       }
       <a
         mat-tab-link
+        *mifosxHasPermission="'READ_DOCUMENT'"
+        [routerLink]="['./documents']"
+        routerLinkActive
+        #documents="routerLinkActive"
+        [active]="documents.isActive"
+      >
+        {{ 'labels.inputs.Documents' | translate }}
+      </a>
+      <a
+        mat-tab-link
         *mifosxHasPermission="'READ_SAVINGNOTE'"
         [routerLink]="['./notes']"
         routerLinkActive
