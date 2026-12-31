@@ -118,6 +118,9 @@ export class ShareProductCurrencyStepComponent implements OnInit {
 
     if (formValue.inMultiplesOf !== '' && formValue.inMultiplesOf !== null && formValue.inMultiplesOf !== undefined) {
       result.inMultiplesOf = formValue.inMultiplesOf;
+    } else if (this.shareProductsTemplate.id) {
+      // Fineract saves the currency of an existing product only when all three fields are sent.
+      result.inMultiplesOf = null;
     }
 
     return result;
