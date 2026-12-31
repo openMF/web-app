@@ -111,7 +111,7 @@ describe('TransactionsTabComponent', () => {
       getCredentials: jest.fn(() => ({ permissions: overrides.permissions ?? ['ALL_FUNCTIONS'] }))
     };
     routerStub = {
-      url: '/clients/100/savings-accounts/1/transactions?fromDate=2026-01-01&page=2',
+      url: overrides.url ?? '/clients/100/savings-accounts/1/transactions?fromDate=2026-01-01&page=2',
       navigate: jest.fn().mockResolvedValue(true),
       navigateByUrl: jest.fn().mockResolvedValue(true)
     };
@@ -585,6 +585,44 @@ describe('TransactionsTabComponent', () => {
 
       expect(alertServiceStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
       expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('reload after an undo', () => {
+    it.each([
+      '/clients/100',
+      '/groups/7',
+      '/centers/8'
+    ])(
+      'goes through the savings accounts of %s and back to the same page',
+      fakeAsync((owner: string) => {
+        const url = `${owner}/savings-accounts/1/transactions?page=2`;
+        const component = createComponent({ url });
+
+        component.undoTransaction(mockTransaction);
+        confirmDialog();
+        tick();
+
+        expect(routerStub.navigateByUrl.mock.calls).toEqual([
+          [
+            `${owner}/savings-accounts`,
+            { skipLocationChange: true }
+          ],
+          [url]
+        ]);
+      })
+    );
+
+    it('does the same after the undo of a transfer on a group account', fakeAsync(() => {
+      const component = createComponent({ url: '/groups/7/savings-accounts/1/transactions' });
+
+      component.undoTransfer(mockTransferTransaction);
+      confirmDialog();
+      tick();
+
+      expect(routerStub.navigateByUrl).toHaveBeenNthCalledWith(1, '/groups/7/savings-accounts', {
+        skipLocationChange: true
+      });
     }));
   });
 
