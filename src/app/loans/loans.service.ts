@@ -393,8 +393,8 @@ export class LoansService {
     return this.http.delete(`/loans/${loanId}/postdatedchecks/${checkId}`);
   }
 
-  deleteLoanAccount(loanId: any): Observable<any> {
-    return this.http.delete(`/loans/${loanId}`);
+  deleteLoanAccount(loanAccountPath: LoanAccountPath, loanId: any): Observable<any> {
+    return this.http.delete(`/${loanAccountPath}/${loanId}`);
   }
 
   getDelinquencyTags(loanId: string): Observable<any> {

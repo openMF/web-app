@@ -77,6 +77,7 @@ describe('LoansViewComponent', () => {
             isLoanProduct: productType.isLoanProduct,
             isWorkingCapital: productType.isWorkingCapital,
             productType: { value: productType.isWorkingCapital ? 'working-capital' : 'loan' },
+            loanAccountPath: productType.isWorkingCapital ? 'working-capital-loans' : 'loans',
             initialize: jest.fn()
           }
         },
@@ -343,6 +344,52 @@ describe('LoansViewComponent', () => {
       // and never picks up the loan-product entry or Add Interest Pause.
       expect(names.filter((name) => name === 'Prepay Loan')).toHaveLength(1);
       expect(names).not.toContain('Add Interest Pause');
+    });
+  });
+
+  describe('actions that Fineract only has for term loans', () => {
+    const workingCapitalLoan = { isLoanProduct: false, isWorkingCapital: true };
+
+    function menuNames(component: LoansViewComponent): string[] {
+      const options = component.buttonConfig.options.map(({ name }: { name: string }) => name);
+      return [
+        ...options,
+        ...buttonNames(component)
+      ];
+    }
+
+    it.each([
+      'Submitted and pending approval',
+      'Approved',
+      'Active'
+    ])('are not offered on a Working Capital loan that is %s', (value) => {
+      routeData$.next({ loanDetailsData: { ...loanDetailsData, status: { value } } });
+
+      const names = menuNames(createComponent(workingCapitalLoan));
+
+      expect(names).not.toContain('Assign Loan Officer');
+      expect(names).not.toContain('Withdrawn by Client');
+    });
+
+    it('are still offered on a term loan', () => {
+      const names = menuNames(createComponent());
+
+      expect(names).toContain('Assign Loan Officer');
+      expect(names).toContain('Withdrawn by Client');
+    });
+
+    it.each([
+      { product: 'a Working Capital loan', productType: workingCapitalLoan, path: 'working-capital-loans' },
+      { product: 'a term loan', productType: { isLoanProduct: true, isWorkingCapital: false }, path: 'loans' }
+    ])('deletes $product through /$path', ({ productType, path }) => {
+      loansServiceStub.deleteLoanAccount = jest.fn(() => new Subject());
+      const component = createComponent(productType);
+      component.loanId = 1;
+      (TestBed.inject(MatDialog).open as jest.Mock).mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+      component.loanAction('Delete');
+
+      expect(loansServiceStub.deleteLoanAccount).toHaveBeenCalledWith(path, 1);
     });
   });
 

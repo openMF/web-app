@@ -360,12 +360,16 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       });
     }
 
+    // The Working Capital API has no loan officer command, and the term loan one
+    // would change the term loan that has the same id.
     if (this.status === 'Submitted and pending approval') {
-      this.buttonConfig.addOption({
-        name: this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer',
-        icon: 'user-tie',
-        taskPermissionName: 'UPDATELOANOFFICER_LOAN'
-      });
+      if (this.loanProductService.isLoanProduct) {
+        this.buttonConfig.addOption({
+          name: this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer',
+          icon: 'user-tie',
+          taskPermissionName: 'UPDATELOANOFFICER_LOAN'
+        });
+      }
 
       if (this.loanProductService.isLoanProduct && this.loanDetailsData.isVariableInstallmentsAllowed) {
         this.buttonConfig.addOption({
@@ -374,7 +378,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
           taskPermissionName: 'CREATESCHEDULEEXCEPTIONS_LOAN'
         });
       }
-    } else if (this.status === 'Approved') {
+    } else if (this.status === 'Approved' && this.loanProductService.isLoanProduct) {
       this.buttonConfig.addButton({
         name: this.loanDetailsData.loanOfficerName ? 'Change Loan Officer' : 'Assign Loan Officer',
         icon: 'user-tie',
@@ -445,7 +449,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       }
       // loan officer not assigned to loan, below logic
       // helps to display otherwise not
-      if (!this.loanDetailsData.loanOfficerName) {
+      if (this.loanProductService.isLoanProduct && !this.loanDetailsData.loanOfficerName) {
         this.buttonConfig.addButton({
           name: 'Assign Loan Officer',
           icon: 'user-tie',
@@ -856,7 +860,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
         return;
       }
       if (response.delete) {
-        this.loansService.deleteLoanAccount(this.loanId).subscribe(() => {
+        this.loansService.deleteLoanAccount(this.loanProductService.loanAccountPath, this.loanId).subscribe(() => {
           this.router.navigate(['../../'], { relativeTo: this.route });
         });
       }
