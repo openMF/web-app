@@ -132,7 +132,7 @@ export class EditFamilyMemberComponent implements OnInit {
       professionId: [familyMember.professionId],
       maritalStatusId: [familyMember.maritalStatusId],
       dateOfBirth: [
-        familyMember.dateOfBirth ? this.dateUtils.formatDate(familyMember.dateOfBirth, 'yyyy-MM-dd') : null
+        familyMember.dateOfBirth ? this.dateUtils.parseDate(familyMember.dateOfBirth) : null
       ]
     });
   }
