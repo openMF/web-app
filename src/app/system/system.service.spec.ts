@@ -74,4 +74,13 @@ describe('SystemService datatable entries', () => {
     expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush({ externalEventConfiguration: [] });
   });
+
+  it('reads the newest runs of a job first, and any page and order', () => {
+    service.getHistoryScheduler('7').subscribe();
+    service.getHistoryScheduler('7', 'start_time', 'ASC', 20, 50).subscribe();
+
+    const url = '/jobs/7/runhistory';
+    httpMock.expectOne(`${url}?orderBy=version&sortOrder=DESC&offset=0&limit=10`).flush({});
+    httpMock.expectOne(`${url}?orderBy=start_time&sortOrder=ASC&offset=20&limit=50`).flush({});
+  });
 });
