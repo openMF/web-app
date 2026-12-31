@@ -209,8 +209,8 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       formfields: formfields
     };
     const closeCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
-    closeCampaignDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    closeCampaignDialogRef.afterClosed().subscribe((response?: { data?: FormGroup }) => {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -250,8 +250,8 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       formfields: formfields
     };
     const activateCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
-    activateCampaignDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    activateCampaignDialogRef.afterClosed().subscribe((response?: { data?: FormGroup }) => {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
@@ -291,8 +291,8 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       formfields: formfields
     };
     const reactivateCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
-    reactivateCampaignDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    reactivateCampaignDialogRef.afterClosed().subscribe((response?: { data?: FormGroup }) => {
+      if (response?.data) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const dataObject = {
