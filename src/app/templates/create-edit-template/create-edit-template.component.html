@@ -89,6 +89,10 @@
                 </button>
               }
             </div>
+          } @empty {
+            <button mat-raised-button color="primary" (click)="addMapper()">
+              <fa-icon icon="plus" class="m-r-10"></fa-icon>{{ 'labels.buttons.Add' | translate }}
+            </button>
           }
         </ng-container>
       }
