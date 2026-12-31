@@ -1,0 +1,53 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../account-type' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.account-field {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  width: 100%;
+  margin-bottom: 0;
+}
+
+// The options are rendered in an overlay, but keep the scope of this component.
+.account-option {
+  @include account-type-tones;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.account-code {
+  flex: none;
+  min-width: 64px;
+  color: var(--ds-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-type {
+  @include account-type-badge;
+}
+
+.account-more {
+  font-size: 12px;
+}

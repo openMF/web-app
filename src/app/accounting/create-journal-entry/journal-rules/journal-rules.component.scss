@@ -1,0 +1,100 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+}
+
+.rules-search {
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 12px;
+
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.rules-list {
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 480px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rules-item {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 40px 16px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  color: var(--ds-text-1);
+  background-color: var(--ds-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--journal-accent);
+    background-color: color-mix(in srgb, var(--journal-accent) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--journal-accent);
+    outline-offset: -2px;
+  }
+}
+
+.rules-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rules-office {
+  margin-bottom: 4px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.rules-side {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.rules-side-label {
+  flex: none;
+  min-width: 48px;
+  color: var(--ds-text-2);
+}
+
+.rules-accounts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rules-icon {
+  position: absolute;
+  top: 16px;
+  color: var(--journal-accent);
+  inset-inline-end: 16px;
+}
+
+.rules-empty {
+  padding: 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+}

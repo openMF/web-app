@@ -14,12 +14,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 
 import { AlertService } from 'app/core/alert/alert.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
 import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 import { AccountingService } from '../accounting.service';
 import { CreateJournalEntryComponent } from './create-journal-entry.component';
+import { createLineForm } from './journal-lines';
 
 describe('CreateJournalEntryComponent unsaved changes', () => {
   let component: CreateJournalEntryComponent;
@@ -41,6 +43,7 @@ describe('CreateJournalEntryComponent unsaved changes', () => {
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: AccountingService, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
         { provide: SettingsService, useValue: { businessDate: new Date(2026, 0, 1) } },
         { provide: Dates, useValue: {} },
         { provide: MatDialog, useValue: {} },
@@ -59,8 +62,8 @@ describe('CreateJournalEntryComponent unsaved changes', () => {
     expect(component.hasUnsavedChanges()).toBe(false);
   });
 
-  it('does not count an empty debit or credit row as unsaved changes', () => {
-    component.addAffectedGLEntry(component.debits);
+  it('does not count a blank line as unsaved changes', () => {
+    component.lineForms.push(createLineForm());
     expect(component.hasUnsavedChanges()).toBe(false);
   });
 

@@ -1,0 +1,84 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'labels.buttons.Import' | translate }}: {{ 'labels.heading.Journal Entries' | translate }}</h2>
+
+<mat-dialog-content>
+  <p class="import-columns">
+    <fa-icon icon="table" aria-hidden="true"></fa-icon>
+    <span>{{ 'labels.inputs.GL Code' | translate }}</span>
+    <span>{{ 'labels.inputs.Debit' | translate }}</span>
+    <span>{{ 'labels.inputs.Credit' | translate }}</span>
+  </p>
+  <mat-form-field class="import-field" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'labels.text.Rows' | translate }}</mat-label>
+    <textarea
+      #field
+      matInput
+      cdkFocusInitial
+      rows="6"
+      spellcheck="false"
+      [placeholder]="example"
+      (input)="text.set(field.value)"
+    ></textarea>
+  </mat-form-field>
+
+  @if (rows().length) {
+    <table class="import-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'labels.inputs.GL Account' | translate }}</th>
+          <th scope="col" class="import-amount">{{ 'labels.inputs.Debit' | translate }}</th>
+          <th scope="col" class="import-amount">{{ 'labels.inputs.Credit' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track $index) {
+          <tr>
+            <td>
+              @if (row.account) {
+                ({{ row.account.glCode }}) {{ row.account.name }}
+              } @else {
+                <span class="import-problem">
+                  <fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon>
+                  {{
+                    'errors.http.notFound.contextMessage'
+                      | translate: { context: row.accountText || ('labels.inputs.GL Account' | translate) }
+                  }}
+                </span>
+              }
+            </td>
+            @if (row.hasAmountProblem) {
+              <td colspan="2" class="import-amount import-problem">
+                <fa-icon icon="exclamation-circle" aria-hidden="true"></fa-icon>
+                {{ 'labels.inputs.Amount' | translate }}: {{ 'labels.commons.invalid' | translate }}
+              </td>
+            } @else {
+              <td class="import-amount">{{ row.debit | formatNumber: '' : decimals() }}</td>
+              <td class="import-amount">{{ row.credit | formatNumber: '' : decimals() }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{ 'labels.inputs.Total' | translate }}</th>
+          <td class="import-amount">{{ totals().debit | formatNumber: '' : decimals() }}</td>
+          <td class="import-amount">{{ totals().credit | formatNumber: '' : decimals() }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-button mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
+  <button type="button" mat-raised-button color="primary" [disabled]="!rows().length" (click)="add()">
+    {{ 'labels.buttons.Add' | translate }}
+  </button>
+</mat-dialog-actions>

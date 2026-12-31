@@ -1,0 +1,38 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (hasSearch()) {
+  <mat-form-field class="rules-search" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'labels.text.Search' | translate }}</mat-label>
+    <input #field matInput type="search" (input)="search.set(field.value)" (keydown.enter)="$event.preventDefault()" />
+  </mat-form-field>
+}
+
+<ul class="rules-list">
+  @for (row of rows(); track row.rule.id) {
+    <li>
+      <button type="button" class="rules-item" (click)="picked.emit(row.rule)">
+        <span class="rules-name">{{ row.rule.name }}</span>
+        @if (row.rule.officeName) {
+          <span class="rules-office">{{ row.rule.officeName }}</span>
+        }
+        <span class="rules-side">
+          <span class="rules-side-label">{{ 'labels.inputs.Debit' | translate }}</span>
+          <span class="rules-accounts" [title]="row.debit">{{ row.debit || '-' }}</span>
+        </span>
+        <span class="rules-side">
+          <span class="rules-side-label">{{ 'labels.inputs.Credit' | translate }}</span>
+          <span class="rules-accounts" [title]="row.credit">{{ row.credit || '-' }}</span>
+        </span>
+        <fa-icon class="rules-icon" icon="plus" aria-hidden="true"></fa-icon>
+      </button>
+    </li>
+  } @empty {
+    <li class="rules-empty">{{ 'labels.text.No results found' | translate }}</li>
+  }
+</ul>
