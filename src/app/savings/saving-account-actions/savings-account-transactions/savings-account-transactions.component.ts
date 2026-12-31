@@ -23,6 +23,7 @@ import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 
 /** Custom Services */
 import { financialRestrictionError } from '../../shared/financial-restriction-error';
+import { smallestTransactionAmount } from '../../shared/smallest-transaction-amount';
 import { SavingsService } from '../../savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -96,8 +97,7 @@ export class SavingsAccountTransactionsComponent implements OnInit {
   isSubmitting: boolean = false;
 
   get minimumTransactionAmount(): number {
-    const decimalPlaces = Math.min(this.currency?.decimalPlaces ?? 6, 6);
-    return 1 / Math.pow(10, decimalPlaces);
+    return smallestTransactionAmount(this.currency);
   }
 
   /**

@@ -15,6 +15,7 @@ import { Dates } from 'app/core/utils/dates';
 
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
+import { smallestTransactionAmount } from 'app/savings/shared/smallest-transaction-amount';
 import { SettingsService } from 'app/settings/settings.service';
 import { Currency } from 'app/shared/models/general.model';
 import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
@@ -65,6 +66,10 @@ export class EditTransactionComponent implements OnInit {
   /** Transaction Template */
   transactionTemplateData: any;
   currency: Currency;
+
+  get minimumTransactionAmount(): number {
+    return smallestTransactionAmount(this.currency);
+  }
 
   /**
    * Retrieves the Saving Account transaction template data from `resolve`.
@@ -125,7 +130,10 @@ export class EditTransactionComponent implements OnInit {
       ],
       transactionAmount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          Validators.min(this.minimumTransactionAmount)
+        ]
       ],
       paymentTypeId: ['']
     });
