@@ -20,6 +20,7 @@ import { Dates } from 'app/core/utils/dates';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { startsWithLetterValidator } from 'app/shared/validators/starts-with-letter.validator';
 
 /**
  * Create teller component.
@@ -95,7 +96,7 @@ export class CreateTellerComponent implements OnInit {
         '',
         [
           Validators.required,
-          Validators.pattern('(^[A-Za-z]).*')
+          startsWithLetterValidator
         ]
       ],
       description: [''],

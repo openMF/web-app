@@ -36,6 +36,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { startsWithLetterValidator } from 'app/shared/validators/starts-with-letter.validator';
 
 /**
  * Create Client Component
@@ -187,15 +188,15 @@ export class ClientGeneralStepComponent implements OnInit {
             'firstname',
             new FormControl('', [
               Validators.required,
-              Validators.pattern('(^[A-Za-z]).*')
+              startsWithLetterValidator
             ])
           );
-          this.createClientForm.addControl('middlename', new FormControl('', Validators.pattern('(^[A-Za-z]).*')));
+          this.createClientForm.addControl('middlename', new FormControl('', startsWithLetterValidator));
           this.createClientForm.addControl(
             'lastname',
             new FormControl('', [
               Validators.required,
-              Validators.pattern('(^[A-Za-z]).*')
+              startsWithLetterValidator
             ])
           );
         } else {
@@ -206,7 +207,7 @@ export class ClientGeneralStepComponent implements OnInit {
             'fullname',
             new FormControl('', [
               Validators.required,
-              Validators.pattern('(^[A-Za-z]).*')
+              startsWithLetterValidator
             ])
           );
           this.createClientForm.addControl(

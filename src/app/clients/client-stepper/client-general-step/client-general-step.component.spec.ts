@@ -566,3 +566,43 @@ describe('ClientGeneralStepComponent WEB-1640 office change', () => {
     expect(component.staffOptions).toEqual([{ id: 99, displayName: 'New Office Staff' }]);
   });
 });
+
+describe('ClientGeneralStepComponent names', () => {
+  function nameControls(legalFormId: LegalFormId) {
+    TestBed.configureTestingModule({
+      imports: [
+        ClientGeneralStepComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        { provide: Dates, useValue: {} },
+        { provide: SettingsService, useValue: { language: { code: 'en-US' } } },
+        { provide: ClientsService, useValue: {} }
+      ]
+    }).overrideTemplate(ClientGeneralStepComponent, '');
+    const fixture = TestBed.createComponent(ClientGeneralStepComponent);
+    fixture.componentInstance.clientTemplate = {};
+    fixture.detectChanges();
+    const form = fixture.componentInstance.createClientForm;
+    form.get('legalFormId').setValue(legalFormId);
+    return (legalFormId === LegalFormId.PERSON ? [
+            'firstname',
+            'middlename',
+            'lastname'
+          ] : ['fullname']).map((name) => form.get(name));
+  }
+
+  it.each([
+    LegalFormId.PERSON,
+    LegalFormId.ENTITY
+  ])('start with a letter of any alphabet, but not with a number (legal form %s)', (legalFormId) => {
+    nameControls(legalFormId).forEach((control) => {
+      control.setValue('Ángel');
+      expect(control.valid).toBe(true);
+      control.setValue('कुमारी');
+      expect(control.valid).toBe(true);
+      control.setValue('1Angel');
+      expect(control.hasError('pattern')).toBe(true);
+    });
+  });
+});

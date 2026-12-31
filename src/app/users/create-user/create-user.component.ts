@@ -37,6 +37,7 @@ import { ContinueSetupDialogComponent } from 'app/configuration-wizard/continue-
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { startsWithLetterValidator } from 'app/shared/validators/starts-with-letter.validator';
 
 /**
  * Create user component.
@@ -150,14 +151,14 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
           '',
           [
             Validators.required,
-            Validators.pattern('(^[A-Za-z]).*')
+            startsWithLetterValidator
           ]
         ],
         lastname: [
           '',
           [
             Validators.required,
-            Validators.pattern('(^[A-Za-z]).*')
+            startsWithLetterValidator
           ]
         ],
         sendPasswordToEmail: [true],
