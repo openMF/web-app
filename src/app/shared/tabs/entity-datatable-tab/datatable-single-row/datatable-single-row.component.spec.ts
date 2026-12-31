@@ -19,8 +19,8 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faEdit, faEye, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { of, Subject } from 'rxjs';
-import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+import { config, of, Subject } from 'rxjs';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -35,6 +35,12 @@ describe('DatatableSingleRowComponent', () => {
   let fixture: ComponentFixture<DatatableSingleRowComponent>;
   let component: DatatableSingleRowComponent;
   let matDialog: { open: jest.Mock };
+  let systemService: {
+    getEntityDatatable: jest.Mock;
+    addEntityDatatableEntry: jest.Mock;
+    editEntityDatatableEntry: jest.Mock;
+    deleteDatatableContent: jest.Mock;
+  };
 
   const createDataObject = () => ({
     columnHeaders: [
@@ -97,6 +103,12 @@ describe('DatatableSingleRowComponent', () => {
     };
 
     matDialog = { open: jest.fn(() => ({ afterClosed: () => of({}) })) };
+    systemService = {
+      getEntityDatatable: jest.fn(),
+      addEntityDatatableEntry: jest.fn(() => of({})),
+      editEntityDatatableEntry: jest.fn(() => of({})),
+      deleteDatatableContent: jest.fn(() => of({}))
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -124,7 +136,7 @@ describe('DatatableSingleRowComponent', () => {
         DecimalPipe,
         DateFormatPipe,
         DatetimeFormatPipe,
-        { provide: SystemService, useValue: { getEntityDatatable: jest.fn() } },
+        { provide: SystemService, useValue: systemService },
         { provide: UsersService, useValue: { getUser: jest.fn(() => of({})) } },
         {
           provide: SettingsService,
@@ -146,6 +158,12 @@ describe('DatatableSingleRowComponent', () => {
     component.entityId = '99';
     component.entityType = 'Client';
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    config.onUnhandledError = null;
+    jest.useRealTimers();
+    jest.clearAllMocks();
   });
 
   it('displays the configured field name for a Code Value column label', () => {
@@ -355,6 +373,128 @@ describe('DatatableSingleRowComponent', () => {
       next_visit: null,
       dateFormat: 'yyyy-MM-dd HH:mm',
       locale: 'en'
+    });
+  });
+
+  describe('dialog afterClosed handling', () => {
+    it.each<[
+        string,
+        'add' | 'edit' | 'delete',
+        undefined | null
+      ]>([
+      [
+        'add dialog dismissed with undefined',
+        'add',
+        undefined
+      ],
+      [
+        'add dialog dismissed with null',
+        'add',
+        null
+      ],
+      [
+        'edit dialog dismissed with undefined',
+        'edit',
+        undefined
+      ],
+      [
+        'edit dialog dismissed with null',
+        'edit',
+        null
+      ],
+      [
+        'delete dialog dismissed with undefined',
+        'delete',
+        undefined
+      ],
+      [
+        'delete dialog dismissed with null',
+        'delete',
+        null
+      ]
+    ])('does not throw or call SystemService when %s', (_label, action, dismissResult) => {
+      const unhandledErrors: unknown[] = [];
+      config.onUnhandledError = (err: unknown) => {
+        unhandledErrors.push(err);
+      };
+      jest.useFakeTimers();
+      matDialog.open.mockReturnValue({ afterClosed: () => of(dismissResult) });
+
+      expect(() => component[action]()).not.toThrow();
+      jest.runAllTimers();
+
+      expect(unhandledErrors).toEqual([]);
+      expect(systemService.addEntityDatatableEntry).not.toHaveBeenCalled();
+      expect(systemService.editEntityDatatableEntry).not.toHaveBeenCalled();
+      expect(systemService.deleteDatatableContent).not.toHaveBeenCalled();
+      expect(systemService.getEntityDatatable).not.toHaveBeenCalled();
+      expect(component.isLoading).toBe(false);
+    });
+
+    it('submits and refreshes data when add dialog returns form data', () => {
+      const updatedDataObject = createDataObject();
+      systemService.getEntityDatatable.mockReturnValue(of(updatedDataObject));
+      matDialog.open.mockReturnValue({
+        afterClosed: () => of({ data: { value: { first_name: 'Grace' } } })
+      });
+
+      component.add();
+
+      expect(systemService.addEntityDatatableEntry).toHaveBeenCalledWith('99', 'client_extra_data', {
+        first_name: 'Grace',
+        locale: 'en'
+      });
+      expect(systemService.getEntityDatatable).toHaveBeenCalledWith('99', 'client_extra_data');
+      expect(component.dataObject).toBe(updatedDataObject);
+      expect(component.isLoading).toBe(false);
+    });
+
+    it('submits and refreshes data when edit dialog returns form data', () => {
+      const updatedDataObject = createDataObject();
+      systemService.getEntityDatatable.mockReturnValue(of(updatedDataObject));
+      matDialog.open.mockReturnValue({
+        afterClosed: () => of({ data: { value: { first_name: 'Grace' } } })
+      });
+
+      component.edit();
+
+      expect(systemService.editEntityDatatableEntry).toHaveBeenCalledWith('99', 'client_extra_data', {
+        first_name: 'Grace',
+        locale: 'en'
+      });
+      expect(systemService.getEntityDatatable).toHaveBeenCalledWith('99', 'client_extra_data');
+      expect(component.dataObject).toBe(updatedDataObject);
+      expect(component.isLoading).toBe(false);
+    });
+
+    it('deletes and refreshes data when delete dialog is confirmed', () => {
+      const emptyDataObject: DatatableSingleRowComponent['dataObject'] = {
+        columnHeaders: createDataObject().columnHeaders,
+        data: []
+      };
+      systemService.getEntityDatatable.mockReturnValue(of(emptyDataObject));
+      matDialog.open.mockReturnValue({
+        afterClosed: () => of({ delete: true })
+      });
+
+      component.delete();
+
+      expect(systemService.deleteDatatableContent).toHaveBeenCalledWith('99', 'client_extra_data');
+      expect(systemService.getEntityDatatable).toHaveBeenCalledWith('99', 'client_extra_data');
+      expect(component.dataObject).toBe(emptyDataObject);
+      expect(component.isLoading).toBe(false);
+    });
+
+    it('does not delete when delete dialog returns delete: false', () => {
+      matDialog.open.mockReturnValue({
+        afterClosed: () => of({ delete: false })
+      });
+
+      component.delete();
+
+      expect(systemService.deleteDatatableContent).not.toHaveBeenCalled();
+      expect(systemService.getEntityDatatable).not.toHaveBeenCalled();
+      expect(component.isLoading).toBe(false);
     });
   });
 });
