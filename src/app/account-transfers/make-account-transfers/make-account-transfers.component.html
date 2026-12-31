@@ -23,7 +23,8 @@
     </ng-template>
 
     <!-- ==================== STEP 1: Beneficiary Selection ==================== -->
-    <mat-step [stepControl]="beneficiaryForm" [editable]="!transferComplete">
+    <!-- Closed while a transfer is sent: the answer would move on to Transfer Details, where Submit sends it again. -->
+    <mat-step [stepControl]="beneficiaryForm" [editable]="!transferComplete && !isLoading">
       <ng-template matStepLabel>{{ 'labels.heading.Beneficiary Selection' | translate }}</ng-template>
 
       <!-- Source Account Details (Read-Only) -->

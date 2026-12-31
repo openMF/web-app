@@ -10,10 +10,23 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { ChangeDetectorRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import {
+  faArrowLeft,
+  faArrowRight,
+  faCheck,
+  faCheckCircle,
+  faExclamationTriangle,
+  faList,
+  faPencilAlt,
+  faTimesCircle
+} from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 
 import { MakeAccountTransfersComponent } from './make-account-transfers.component';
@@ -22,6 +35,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
 import { AlertService } from 'app/core/alert/alert.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 describe('MakeAccountTransfersComponent', () => {
   it('limits a transfer from an overpaid loan to the overpaid amount', () => {
@@ -240,6 +254,139 @@ describe('MakeAccountTransfersComponent', () => {
       expect(component.transferReferenceId).toBe(42);
       expect(component.transferStepper.next).toHaveBeenCalled();
       expect(navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('on the page', () => {
+    const client = { id: 14, displayName: 'Ana Silva', officeId: 1 };
+    let reply: Subject<any>;
+    let createAccountTransfer: jest.Mock;
+    let fixture: ComponentFixture<MakeAccountTransfersComponent>;
+    let component: MakeAccountTransfersComponent;
+
+    const render = () => fixture.detectChanges();
+    const stepHeader = (index: number): HTMLElement => fixture.nativeElement.querySelectorAll('mat-step-header')[index];
+    const submitButton = (): HTMLButtonElement =>
+      Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button')).find((button) =>
+        button.textContent.includes('labels.buttons.Submit')
+      );
+
+    beforeEach(() => {
+      reply = new Subject<any>();
+      createAccountTransfer = jest.fn(() => reply);
+      const office = { id: 1, name: 'Head Office' };
+      const type = { id: 2, value: 'Savings Account' };
+      const template = {
+        fromClient: client,
+        fromOffice: office,
+        fromAccountType: type,
+        fromAccount: { id: 52, accountNo: '000000052', productName: 'BT Product' },
+        currency: { code: 'USD', name: 'US Dollar', decimalPlaces: 2 },
+        toOfficeOptions: [office],
+        toAccountTypeOptions: [type],
+        toAccountOptions: [{ id: 53, accountNo: '000000053', productName: 'BT Product' }]
+      };
+      TestBed.configureTestingModule({
+        imports: [
+          MakeAccountTransfersComponent,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          provideRouter([]),
+          provideNativeDateAdapter(),
+          provideNoopAnimations(),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              data: of({ accountTransferTemplate: template }),
+              snapshot: { queryParams: { accountType: 'fromsavings', savingsId: '52', interbank: 'false' } }
+            }
+          },
+          {
+            provide: AuthenticationService,
+            useValue: { getCredentials: () => ({ permissions: ['CREATE_ACCOUNTTRANSFER'] }) }
+          },
+          {
+            provide: AccountTransfersService,
+            useValue: { createAccountTransfer, newAccountTranferResource: () => of(template) }
+          },
+          {
+            provide: SettingsService,
+            useValue: { businessDate: new Date(2026, 11, 31), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } }
+          },
+          { provide: ClientsService, useValue: {} },
+          { provide: Dates, useValue: { formatDate: () => '31 December 2026' } }
+        ]
+      });
+      TestBed.inject(FaIconLibrary).addIcons(
+        faArrowLeft,
+        faArrowRight,
+        faCheck,
+        faCheckCircle,
+        faExclamationTriangle,
+        faList,
+        faPencilAlt,
+        faTimesCircle
+      );
+      fixture = TestBed.createComponent(MakeAccountTransfersComponent);
+      component = fixture.componentInstance;
+      component.balance = 100;
+      render();
+      component.beneficiaryForm.patchValue({ toOfficeId: 1, toClientId: client, toAccountType: 2, toAccountId: 53 });
+      component.transferStepper.next();
+      component.transferDetailsForm.patchValue({ transferAmount: 12.34, transferDescription: 'Rent' });
+      render();
+    });
+
+    it('lets the officer go back to Beneficiary Selection before Submit', () => {
+      stepHeader(0).click();
+      render();
+
+      expect(component.transferStepper.selectedIndex).toBe(0);
+    });
+
+    it('stays on Transfer Details while the transfer is sent, so the answer does not offer Submit again', () => {
+      submitButton().click();
+      render();
+      stepHeader(0).click();
+      render();
+
+      expect(component.transferStepper.selectedIndex).toBe(1);
+
+      reply.next({ savingsId: 52, resourceId: 11 });
+      render();
+
+      expect(component.transferStepper.selectedIndex).toBe(2);
+
+      stepHeader(0).click();
+      render();
+
+      expect(component.transferStepper.selectedIndex).toBe(2);
+    });
+
+    it.each([
+      [
+        'is made',
+        (answer: Subject<any>) => answer.next({ savingsId: 52, resourceId: 11 })
+      ],
+      [
+        'is refused',
+        (answer: Subject<any>) => answer.error({ error: { defaultUserMessage: 'Insufficient balance' } })
+      ]
+    ])('keeps Transfer Details closed when the transfer %s while the officer is on Transfer Status', (_, answer) => {
+      submitButton().click();
+      render();
+      stepHeader(2).click();
+      render();
+
+      expect(component.transferStepper.selectedIndex).toBe(2);
+
+      answer(reply);
+      render();
+      stepHeader(1).click();
+      render();
+
+      expect(component.transferStepper.selectedIndex).toBe(2);
     });
   });
 });
