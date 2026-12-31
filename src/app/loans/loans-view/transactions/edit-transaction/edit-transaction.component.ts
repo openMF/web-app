@@ -70,7 +70,7 @@ function nonZeroAmount(control: AbstractControl): ValidationErrors | null {
   return value !== null && value !== '' && Number(value) === 0 ? { zeroAmount: true } : null;
 }
 
-/** Payment detail controls, shown and cleared as a single block. */
+/** Payment detail controls, shown and reset as a single block. */
 const PAYMENT_DETAIL_CONTROLS = [
   'accountNumber',
   'checkNumber',
@@ -210,6 +210,10 @@ export class EditTransactionComponent extends LoanAccountActionsBaseComponent im
       transactionAmount: this.isDeltaMode ? null : this.originalAmount,
       paymentTypeId: template.paymentDetailData?.paymentType?.id ?? null
     });
+    // The replacement gets only the payment details that are submitted, so the
+    // saved ones are filled in, and shown, to be kept.
+    this.resetPaymentDetails();
+    this.showPaymentDetails = PAYMENT_DETAIL_CONTROLS.some((name) => !!this.editTransactionForm.controls[name].value);
   }
 
   /** True when the loaded transaction accepts the adjust command with a new amount. */
@@ -275,13 +279,22 @@ export class EditTransactionComponent extends LoanAccountActionsBaseComponent im
 
   /**
    * Method to show or hide the payment detail fields. Collapsing the section
-   * clears them so a value typed and then hidden never reaches the payload.
+   * puts the saved values back, so a value typed and then hidden never reaches
+   * the payload and a saved one is not lost.
    */
   addPaymentDetails() {
     this.showPaymentDetails = !this.showPaymentDetails;
     if (!this.showPaymentDetails) {
-      PAYMENT_DETAIL_CONTROLS.forEach((controlName) => this.editTransactionForm.controls[controlName].reset(null));
+      this.resetPaymentDetails();
     }
+  }
+
+  /** Sets the payment detail fields to the values saved with the transaction, or empties them. */
+  private resetPaymentDetails() {
+    const saved = this.transactionTemplateData.paymentDetailData;
+    PAYMENT_DETAIL_CONTROLS.forEach((controlName) =>
+      this.editTransactionForm.controls[controlName].reset(saved?.[controlName] ?? null)
+    );
   }
 
   /**
