@@ -259,7 +259,8 @@ export class CreateGlimAccountComponent {
       clientId: client.id,
       totalLoan: totalLoan,
       loanType: 'glim',
-      amortizationType: 1,
+      // A member without an own purpose gets the one of the Details step.
+      loanPurposeId: client.loanPurposeId ?? this.loansAccount.loanPurposeId,
       // Fineract links every member loan of one application through this id. It creates the GLIM account
       // for the loan that carries isParentAccount (checked by presence, so the other loans must omit it)
       // and stops adding loans to it after the one marked lastApplication.

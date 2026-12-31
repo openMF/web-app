@@ -80,7 +80,11 @@ describe('CreateGlimAccountComponent', () => {
 
 describe('CreateGlimAccountComponent batch request', () => {
   /** Builds the /batches body for a GLIM application with the given member principals and data table steps. */
-  function batchFor(principals: number[], datatableEntries?: any[]): any[] {
+  function batchFor(
+    principals: number[],
+    datatableEntries?: any[],
+    choices: { members?: any[]; details?: any; terms?: any } = {}
+  ): any[] {
     TestBed.configureTestingModule({
       providers: [
         {
@@ -98,12 +102,21 @@ describe('CreateGlimAccountComponent batch request', () => {
       ]
     });
     const component = TestBed.runInInjectionContext(() => new CreateGlimAccountComponent());
-    const members = principals.map((principal, index) => ({ id: index + 4, principal, selected: true }));
+    const members = principals.map((principal, index) => ({
+      id: index + 4,
+      principal,
+      selected: true,
+      ...choices.members?.[index]
+    }));
     component.loansActiveClientMembers = { selectedClientMembers: { selectedMembers: members } } as any;
     // submit() takes the selection from the members step before building the batch
     component.selectedMembers = component.loansActiveClientMembers.selectedClientMembers;
-    component.loansAccountDetailsStep = { loansAccountDetails: { productId: 6 } } as any;
-    component.loansAccountTermsStep = { loansAccountTerms: {}, loanCollateral: {}, disbursementData: {} } as any;
+    component.loansAccountDetailsStep = { loansAccountDetails: { productId: 6, ...choices.details } } as any;
+    component.loansAccountTermsStep = {
+      loansAccountTerms: { ...choices.terms },
+      loanCollateral: {},
+      disbursementData: {}
+    } as any;
     component.loansAccountChargesStep = { loansAccountCharges: { charges: [] } } as any;
     if (datatableEntries) {
       const datatables = new QueryList<any>();
@@ -167,6 +180,26 @@ describe('CreateGlimAccountComponent batch request', () => {
         purpose
       ]
     ]);
+  });
+
+  it('sends the purpose picked for each member, or the one of the Details step', () => {
+    const bodies = batchFor(
+      [
+        400,
+        600
+      ],
+      undefined,
+      { members: [{ loanPurposeId: 12 }], details: { loanPurposeId: 11 } }
+    );
+    expect(bodies.map((body) => body.loanPurposeId)).toEqual([
+      12,
+      11
+    ]);
+  });
+
+  it('sends the amortization type of the Terms step', () => {
+    const [body] = batchFor([500], undefined, { terms: { amortizationType: 0 } });
+    expect(body.amortizationType).toBe(0);
   });
 
   it('sends no datatables when the product has no data table step', () => {

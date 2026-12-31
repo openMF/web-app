@@ -57,6 +57,8 @@ export class LoansActiveClientMembersComponent implements OnInit {
   loanId: any = null;
   @Input() activeClientMembers?: any;
   @Input() loansAccountFormValid: boolean;
+  /** Loan Purpose Options of the loan template */
+  @Input() loanPurposeOptions: { id: number; name: string }[] = [];
 
   constructor() {
     this.loanId = this.route.snapshot.params['loanId'];
@@ -64,8 +66,6 @@ export class LoansActiveClientMembersComponent implements OnInit {
   dataSource: any;
   /** Check for select all the Clients List */
   selectAllItems = false;
-  /** Loan Purpose Options */
-  loanPurposeOptions: string[] = [];
   /** Table Displayed Columns */
   displayedColumn: string[] = [
     'check',
