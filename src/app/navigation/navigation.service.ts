@@ -31,20 +31,45 @@ export class NavigationService {
 
   /**
    * @param {number} officeId Office Id to get employees from.
-   * @returns {Observable<any>} Employees
+   * @returns {Observable<any>} Employees, with the inactive ones as they can still have centers and groups
    */
   getEmployees(officeId: number): Observable<any> {
-    const httpParams = new HttpParams().set('officeId', officeId.toString());
+    const httpParams = new HttpParams().set('officeId', officeId.toString()).set('status', 'all');
     return this.http.get('/staff', { params: httpParams });
   }
 
   /**
-   * @param {number} staffId Staff Id to get centers from.
+   * @param {object} owner Staff member or office of the centers.
    * @returns {Observable<any>} Centers
    */
-  getCentersFromStaffId(staffId: number): Observable<any> {
-    const httpParams = new HttpParams().set('R_staffId', staffId.toString()).set('genericResultSet', false.toString());
-    return this.http.get('/runreports/GroupNamesByStaff', { params: httpParams });
+  getCenters(owner: { staffId: number } | { officeId: number }): Observable<any> {
+    return this.http.get('/centers', { params: new HttpParams({ fromObject: { ...owner } }) });
+  }
+
+  /**
+   * @param {object} owner Staff member or office of the groups.
+   * @returns {Observable<any>} Groups that are not in a center
+   */
+  getGroupsWithoutCenter(owner: { staffId: number } | { officeId: number }): Observable<any> {
+    const httpParams = new HttpParams({ fromObject: { ...owner, orphansOnly: true } });
+    return this.http.get('/groups', { params: httpParams });
+  }
+
+  /**
+   * @param {number} officeId Office Id of the clients.
+   * @param {number} offset Number of clients to skip.
+   * @param {number} limit Number of clients to get.
+   * @param {string} name Part of the name of the clients.
+   * @returns {Observable<any>} Page of the clients that are not in a group
+   */
+  getClientsWithoutGroup(officeId: number, offset: number, limit: number, name: string): Observable<any> {
+    let httpParams = new HttpParams({
+      fromObject: { officeId, orphansOnly: true, offset, limit, orderBy: 'displayName', sortOrder: 'ASC' }
+    });
+    if (name) {
+      httpParams = httpParams.set('displayName', name);
+    }
+    return this.http.get('/clients', { params: httpParams });
   }
 
   /**
@@ -52,7 +77,7 @@ export class NavigationService {
    * @returns {Observable<any>} Center
    */
   getCenter(centerId: number): Observable<any> {
-    const httpParams = new HttpParams().set('associations', 'groupMembers');
+    const httpParams = new HttpParams().set('associations', 'groupMembers,collectionMeetingCalendar');
     return this.http.get(`/centers/${centerId}`, { params: httpParams });
   }
 

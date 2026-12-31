@@ -1714,6 +1714,12 @@
       "title": "Cronologia"
     }
   },
+  "navigationExplorer": {
+    "start": "Seleziona una filiale per vedere personale, centri, gruppi e clienti",
+    "clientsWithoutGroup": "Clienti senza gruppo",
+    "groupsWithoutCenter": "Gruppi senza centro",
+    "empty": "Niente da mostrare qui"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "Collegato come",
   "Remember me": "Ricordati di me",

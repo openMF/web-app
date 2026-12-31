@@ -1714,6 +1714,12 @@
       "title": "Časová osa"
     }
   },
+  "navigationExplorer": {
+    "start": "Vyberte pobočku a zobrazte její zaměstnance, centra, skupiny a klienty",
+    "clientsWithoutGroup": "Klienti bez skupiny",
+    "groupsWithoutCenter": "Skupiny bez centra",
+    "empty": "Není zde nic k zobrazení"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "Přihlášen jako",
   "Remember me": "Zapamatuj si mě",

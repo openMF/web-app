@@ -13,11 +13,13 @@ const translationsDirectory = join(process.cwd(), 'src/assets/translations');
 const localeFiles = readdirSync(translationsDirectory).filter((file) => file.endsWith('.json'));
 
 const profileNavigationKeys = [
-  'labels.heading.Details',
   'labels.heading.Loan Accounts',
   'labels.heading.Savings Accounts',
   'labels.heading.Share Accounts',
-  'labels.heading.Group Members'
+  'navigationExplorer.start',
+  'navigationExplorer.clientsWithoutGroup',
+  'navigationExplorer.groupsWithoutCenter',
+  'navigationExplorer.empty'
 ];
 
 function translationAtPath(translations: Record<string, any>, key: string): unknown {
@@ -25,7 +27,7 @@ function translationAtPath(translations: Record<string, any>, key: string): unkn
 }
 
 describe('Profile navigation translations', () => {
-  it.each(localeFiles)('defines every profile navigation tab key in %s', (localeFile) => {
+  it.each(localeFiles)('defines every profile navigation key in %s', (localeFile) => {
     const translations = JSON.parse(readFileSync(join(translationsDirectory, localeFile), 'utf8'));
     const isEnglish = localeFile === 'en-US.json';
 

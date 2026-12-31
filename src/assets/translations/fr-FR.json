@@ -1714,6 +1714,12 @@
       "title": "Chronologie"
     }
   },
+  "navigationExplorer": {
+    "start": "Sélectionnez une agence pour voir son personnel, ses centres, ses groupes et ses clients",
+    "clientsWithoutGroup": "Clients sans groupe",
+    "groupsWithoutCenter": "Groupes sans centre",
+    "empty": "Rien à afficher ici"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "connecté en tant que",
   "Remember me": "Souviens-toi de moi",

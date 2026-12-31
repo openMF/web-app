@@ -1714,6 +1714,12 @@
       "title": "Línea de tiempo"
     }
   },
+  "navigationExplorer": {
+    "start": "Seleccione una oficina para ver su personal, centros, grupos y clientes",
+    "clientsWithoutGroup": "Clientes sin grupo",
+    "groupsWithoutCenter": "Grupos sin centro",
+    "empty": "No hay nada que mostrar aquí"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "Conectado como",
   "Remember me": "Recordar me",

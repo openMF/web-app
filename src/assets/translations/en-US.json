@@ -1714,6 +1714,12 @@
       "title": "Timeline"
     }
   },
+  "navigationExplorer": {
+    "start": "Select an office to see its staff, centers, groups and clients",
+    "clientsWithoutGroup": "Clients without a group",
+    "groupsWithoutCenter": "Groups without a center",
+    "empty": "Nothing to show here"
+  },
   "APP_NAME": "Mifos® X WebApp",
   "Logged in as": "Logged in as",
   "Remember me": "Remember me",
