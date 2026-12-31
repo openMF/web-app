@@ -439,10 +439,6 @@ export class LoansAccountButtonConfiguration {
       case 'Submitted and pending approval':
         this.optionArray = [
           {
-            name: 'Withdrawn by Client',
-            taskPermissionName: 'WITHDRAW_LOAN'
-          },
-          {
             name: 'Delete',
             taskPermissionName: 'DELETE_LOAN'
           }
