@@ -15,7 +15,7 @@ import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { CreateChargeComponent } from './create-charge.component';
 
-describe('CreateChargeComponent - down payment fee', () => {
+describe('CreateChargeComponent - charge time types', () => {
   const chargesTemplate = {
     chargePaymetModeOptions: [{ id: 0 }],
     incomeOrLiabilityAccountOptions: {
@@ -26,6 +26,7 @@ describe('CreateChargeComponent - down payment fee', () => {
     loanChargeTimeTypeOptions: [
       { id: 1 },
       { id: 2 },
+      { id: 9 },
       { id: 17 }
     ],
     loanChargeCalculationTypeOptions: [
@@ -60,6 +61,58 @@ describe('CreateChargeComponent - down payment fee', () => {
     component.chargeForm.patchValue({ chargeTimeType });
     return component;
   }
+
+  it.each([
+    false,
+    true
+  ])('restores and submits penalty=%s after leaving Overdue Fee', (initialPenalty) => {
+    const component = createComponent(2);
+    const form = component.chargeForm;
+    if (initialPenalty) {
+      form.patchValue({ penalty: true });
+    }
+
+    form.patchValue({ chargeTimeType: 9 });
+    expect(form.get('penalty').value).toBe(true);
+    form.patchValue({ chargeTimeType: 2 });
+    expect(form.get('penalty').value).toBe(initialPenalty);
+
+    component.submit();
+    expect(TestBed.inject(ProductsService).createCharge).toHaveBeenCalledWith(
+      expect.objectContaining({ chargeTimeType: 2, penalty: initialPenalty })
+    );
+  });
+
+  it('remembers the latest selection across repeated Overdue Fee transitions', () => {
+    const form = createComponent(2).chargeForm;
+    for (const penalty of [
+      true,
+      false
+    ]) {
+      form.patchValue({ penalty });
+      form.patchValue({ chargeTimeType: 9 });
+      form.patchValue({ chargeTimeType: 9 });
+      form.patchValue({ chargeTimeType: 1 });
+      expect(form.get('penalty').value).toBe(penalty);
+    }
+  });
+
+  it('respects the down payment restriction when leaving Overdue Fee', () => {
+    const form = createComponent(2).chargeForm;
+    form.patchValue({ penalty: true });
+    form.patchValue({ chargeTimeType: 9 });
+    form.patchValue({ chargeTimeType: 17 });
+    expect(form.get('penalty').disabled).toBe(true);
+    expect(form.get('penalty').value).toBe(false);
+  });
+
+  it('clears the penalty when switching from an overdue loan fee to shares', () => {
+    const form = createComponent(2).chargeForm;
+    form.patchValue({ penalty: true });
+    form.patchValue({ chargeTimeType: 9 });
+    form.patchValue({ chargeAppliesTo: 4 });
+    expect(form.get('penalty').value).toBe(false);
+  });
 
   it('offers only Flat and % Amount', () => {
     const component = createComponent(17);

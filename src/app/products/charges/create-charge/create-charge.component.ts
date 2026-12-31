@@ -322,13 +322,23 @@ export class CreateChargeComponent implements OnInit {
       this.chargeForm.get('chargeCalculationType').reset();
       this.chargeForm.get('chargeTimeType').reset();
     });
+    const overdueFee = 9;
+    const penalty = this.chargeForm.get('penalty');
+    let penaltyBeforeOverdue: boolean | undefined;
     this.chargeForm.get('chargeTimeType').valueChanges.subscribe((chargeTimeType) => {
       this.chargeForm.removeControl('feeFrequency');
       this.chargeForm.removeControl('feeInterval');
       this.chargeForm.removeControl('feeOnMonthDay');
       this.chargeForm.removeControl('addFeeFrequency');
-      if (this.chargeForm.get('chargeAppliesTo').value !== 4) {
-        this.chargeForm.get('penalty').enable();
+      const isShares = this.chargeForm.get('chargeAppliesTo').value === 4;
+      if (!isShares) {
+        penalty.enable();
+      }
+      if (chargeTimeType !== overdueFee && penaltyBeforeOverdue !== undefined) {
+        if (!isShares && chargeTimeType !== DOWN_PAYMENT_CHARGE_TIME_TYPE_ID) {
+          penalty.setValue(penaltyBeforeOverdue);
+        }
+        penaltyBeforeOverdue = undefined;
       }
       switch (chargeTimeType) {
         case 6: // Annual Fee
@@ -347,8 +357,9 @@ export class CreateChargeComponent implements OnInit {
           );
           this.repeatEveryLabel = 'Months';
           break;
-        case 9: // Overdue Fee
-          this.chargeForm.get('penalty').setValue(true);
+        case overdueFee:
+          penaltyBeforeOverdue ??= penalty.value;
+          penalty.setValue(true);
           this.chargeForm.addControl('addFeeFrequency', new UntypedFormControl(false));
           this.chargeForm.get('addFeeFrequency').valueChanges.subscribe((addFeeFrequency) => {
             if (addFeeFrequency) {
@@ -377,8 +388,8 @@ export class CreateChargeComponent implements OnInit {
           this.repeatEveryLabel = 'Weeks';
           break;
         case DOWN_PAYMENT_CHARGE_TIME_TYPE_ID:
-          this.chargeForm.get('penalty').setValue(false);
-          this.chargeForm.get('penalty').disable();
+          penalty.setValue(false);
+          penalty.disable();
           if (!DOWN_PAYMENT_CHARGE_CALCULATION_TYPE_IDS.includes(this.chargeForm.get('chargeCalculationType').value)) {
             this.chargeForm.get('chargeCalculationType').reset();
           }
