@@ -102,6 +102,7 @@ export interface RepaymentSchedulePeriod {
   totalCredits: number;
   period?: number;
   fromDate?: number[];
+  obligationsMetOnDate?: number[];
   complete?: boolean;
   isAdditional?: boolean;
   downPaymentPeriod?: boolean;

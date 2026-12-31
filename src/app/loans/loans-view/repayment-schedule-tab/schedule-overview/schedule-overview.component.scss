@@ -1,0 +1,306 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.schedule {
+  // Blue and red stay apart for people who can't tell green from red.
+  --schedule-paid: var(--ds-blue-600);
+  --schedule-overdue: var(--ds-alert);
+  --schedule-left: color-mix(in srgb, var(--schedule-paid) 28%, var(--ds-surface));
+
+  padding: 16px 0;
+  color: var(--ds-text-1);
+}
+
+:host-context(.dark-theme) .schedule {
+  --schedule-paid: var(--ds-blue-700);
+  --schedule-overdue: #e57373;
+  --schedule-left: color-mix(in srgb, var(--schedule-paid) 36%, var(--ds-surface));
+}
+
+.empty {
+  padding: 32px;
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+// ===== Figures =====
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.figure {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.figure {
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--schedule-paid);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--schedule-paid);
+    outline-offset: 2px;
+  }
+}
+
+.figure-progress {
+  flex-grow: 2;
+}
+
+button.figure-overdue {
+  border-color: var(--schedule-overdue);
+  background-color: var(--ds-alert-bg);
+
+  &:hover {
+    border-color: var(--schedule-overdue);
+    box-shadow: var(--ds-shadow-sm);
+  }
+}
+
+.overdue-icon {
+  color: var(--schedule-overdue);
+}
+
+.figure-label,
+.figure-note {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.figure-value {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+// ===== Chart =====
+.card {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+// ===== Toolbar =====
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0 16px;
+}
+
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-inline-start: auto;
+}
+
+.count {
+  margin-inline-start: 4px;
+  opacity: 0.72;
+}
+
+.unseen {
+  display: none;
+}
+
+// ===== Table =====
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.table-card {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+
+  table {
+    width: 100%;
+    background-color: transparent;
+  }
+
+  th {
+    background-color: var(--ds-surface-head);
+    color: var(--ds-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  td {
+    color: var(--ds-text-1);
+  }
+
+  // The global stripes would compete with the states and the years, so the cells carry the color.
+  tr {
+    background-color: transparent !important;
+  }
+}
+
+.details {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 392px;
+  min-width: 0;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.money {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.state {
+  white-space: nowrap;
+}
+
+.state-icon {
+  display: inline-block;
+  width: 16px;
+  margin-inline-end: 4px;
+  color: var(--ds-text-2);
+}
+
+.is-paid .state-icon {
+  color: var(--schedule-paid);
+}
+
+.is-overdue {
+  font-weight: 500;
+
+  .state-icon {
+    color: var(--schedule-overdue);
+  }
+}
+
+.note {
+  margin-inline-start: 8px;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tag {
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: var(--ds-surface-head);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.part-paid {
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin-top: 4px;
+  margin-inline-start: auto;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--schedule-left);
+
+  span {
+    display: block;
+    height: 100%;
+    background-color: var(--schedule-paid);
+  }
+}
+
+.installment {
+  cursor: pointer;
+
+  &:hover td {
+    background-color: color-mix(in srgb, var(--schedule-paid) 8%, transparent);
+  }
+
+  &.selected td {
+    background-color: color-mix(in srgb, var(--schedule-paid) 16%, transparent);
+  }
+
+  &.selected .part-paid {
+    background-color: var(--ds-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--schedule-paid);
+    outline-offset: -2px;
+  }
+}
+
+.year-row td {
+  background-color: var(--ds-surface-alt);
+  font-weight: 500;
+}
+
+.year-toggle {
+  padding: 8px 8px 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.year-icon {
+  display: inline-block;
+  width: 16px;
+  margin-inline-end: 8px;
+  color: var(--ds-text-2);
+}
+
+@media (width <= 1280px) {
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .details {
+    position: static;
+    flex: none;
+    order: -1;
+  }
+}

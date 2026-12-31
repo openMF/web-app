@@ -1,0 +1,146 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.panel {
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  color: var(--ds-text-1);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.state {
+  margin: 0;
+  font-weight: 500;
+}
+
+.state-icon {
+  color: var(--ds-text-2);
+}
+
+.is-paid .state-icon {
+  color: var(--schedule-paid);
+}
+
+.is-overdue .state-icon {
+  color: var(--schedule-overdue);
+}
+
+.muted {
+  color: var(--ds-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface-alt);
+}
+
+.amount-label {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.amount-value {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.section {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.parts-scroll {
+  overflow-x: auto;
+}
+
+.parts {
+  width: 100%;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 8px 0 8px 8px;
+    border-bottom: 1px solid var(--ds-border);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  th {
+    color: var(--ds-text-2);
+    font-weight: 400;
+
+    &:first-child {
+      padding-inline-start: 0;
+      text-align: start;
+    }
+  }
+
+  // Overrides the global stripes.
+  tbody tr {
+    background-color: transparent !important;
+  }
+
+  .none {
+    color: var(--ds-text-2);
+  }
+
+  tfoot th,
+  tfoot td {
+    border-bottom: 0;
+    color: var(--ds-text-1);
+    font-weight: 500;
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 13px;
+
+  dt,
+  dd {
+    box-sizing: border-box;
+    width: 50%;
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}

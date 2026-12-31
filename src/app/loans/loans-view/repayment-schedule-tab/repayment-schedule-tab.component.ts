@@ -106,6 +106,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
   @Input() forEditing = false;
   /** True when the row edit changes the principal of the installment, see EditRepaymentScheduleComponent.editPrincipal. */
   @Input() editPrincipal = false;
+  /** False when the parent has its own button for exportToPDF. */
+  @Input() showExport = true;
   /** Loan Repayment Schedule Details Data */
   @Input() repaymentScheduleDetails: RepaymentSchedule | null = null;
   loanDetailsDataRepaymentSchedule: RepaymentSchedule | null = null;

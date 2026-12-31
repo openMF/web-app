@@ -1,0 +1,147 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<aside class="panel mat-elevation-z2" [attr.aria-label]="'labels.inputs.Installment' | translate">
+  <header class="head">
+    <h3 class="title">{{ 'labels.inputs.Installment' | translate }} {{ installment().number }}</h3>
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="!hasPrevious()"
+      (click)="stepped.emit(-1)"
+      [matTooltip]="'labels.buttons.Previous' | translate"
+      [attr.aria-label]="'labels.buttons.Previous' | translate"
+    >
+      <fa-icon icon="chevron-left"></fa-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="!hasNext()"
+      (click)="stepped.emit(1)"
+      [matTooltip]="'labels.buttons.Next' | translate"
+      [attr.aria-label]="'labels.buttons.Next' | translate"
+    >
+      <fa-icon icon="chevron-right"></fa-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="closed.emit()"
+      [matTooltip]="'labels.buttons.Close' | translate"
+      [attr.aria-label]="'labels.buttons.Close' | translate"
+    >
+      <fa-icon icon="times"></fa-icon>
+    </button>
+  </header>
+
+  <p
+    class="state"
+    [class.is-paid]="installment().state === 'PAID'"
+    [class.is-overdue]="installment().state === 'OVERDUE'"
+  >
+    <fa-icon [icon]="stateIcons[installment().state]" class="state-icon"></fa-icon>
+    {{ stateLabels[installment().state] | translate }}
+    @if (installment().downPayment) {
+      <span class="muted">· {{ 'labels.heading.Down Payment' | translate }}</span>
+    }
+  </p>
+
+  <div class="amount">
+    <span class="amount-label">{{ 'labels.inputs.Outstanding' | translate }}</span>
+    <span class="amount-value">{{ installment().outstanding | formatNumber }}</span>
+    <span class="muted">
+      {{ 'labels.inputs.Paid' | translate }} {{ installment().paid | formatNumber }} {{ 'labels.text.of' | translate }}
+      {{ installment().due | formatNumber }}
+    </span>
+  </div>
+
+  <h4 class="section">{{ 'labels.inputs.Breakdown' | translate }}</h4>
+  <div class="parts-scroll">
+    <table class="parts">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span class="cdk-visually-hidden">{{ 'labels.inputs.Breakdown' | translate }}</span>
+          </th>
+          <th scope="col">{{ 'labels.inputs.Due' | translate }}</th>
+          <th scope="col">{{ 'labels.inputs.Paid' | translate }}</th>
+          @if (showWaived()) {
+            <th scope="col">{{ 'labels.inputs.Waived' | translate }}</th>
+          }
+          @if (showWrittenOff()) {
+            <th scope="col">{{ 'labels.inputs.Written Off' | translate }}</th>
+          }
+          <th scope="col">{{ 'labels.inputs.Outstanding' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (part of installment().parts; track part.labelKey) {
+          <tr [class.none]="!part.due">
+            <th scope="row">{{ part.labelKey | translate }}</th>
+            <td>{{ part.due | formatNumber }}</td>
+            <td>{{ part.paid | formatNumber }}</td>
+            @if (showWaived()) {
+              <td>{{ part.waived | formatNumber }}</td>
+            }
+            @if (showWrittenOff()) {
+              <td>{{ part.writtenOff | formatNumber }}</td>
+            }
+            <td>{{ part.outstanding | formatNumber }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{ 'labels.inputs.Total' | translate }}</th>
+          <td>{{ installment().due | formatNumber }}</td>
+          <td>{{ installment().paid | formatNumber }}</td>
+          @if (showWaived()) {
+            <td>{{ installment().waived | formatNumber }}</td>
+          }
+          @if (showWrittenOff()) {
+            <td>{{ installment().writtenOff | formatNumber }}</td>
+          }
+          <td>{{ installment().outstanding | formatNumber }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <h4 class="section">{{ 'labels.inputs.Details' | translate }}</h4>
+  <dl class="facts">
+    @if (installment().fromDate) {
+      <dt>{{ 'labels.inputs.From' | translate }}</dt>
+      <dd>{{ installment().fromDate | dateFormat }}</dd>
+    }
+    <dt>{{ 'labels.inputs.Due Date' | translate }}</dt>
+    <dd>{{ installment().dueDate | dateFormat }}</dd>
+    @if (installment().days !== null) {
+      <dt>{{ 'labels.inputs.Days' | translate }}</dt>
+      <dd>{{ installment().days }}</dd>
+    }
+    @if (installment().paidDate) {
+      <dt>{{ 'labels.inputs.Paid Date' | translate }}</dt>
+      <dd>{{ installment().paidDate | dateFormat }}</dd>
+    }
+    @if (timing(); as when) {
+      <dt>{{ when.labelKey | translate }}</dt>
+      <dd>{{ 'labels.inputs.Days' | translate }}: {{ when.days }}</dd>
+    }
+    @if (installment().paidInAdvance) {
+      <dt>{{ 'labels.inputs.Paid in Advance' | translate }}</dt>
+      <dd>{{ installment().paidInAdvance | formatNumber }}</dd>
+    }
+    @if (installment().paidLate) {
+      <dt>{{ 'labels.inputs.Paid' | translate }} ({{ 'labels.inputs.Late' | translate }})</dt>
+      <dd>{{ installment().paidLate | formatNumber }}</dd>
+    }
+    <dt>{{ 'labels.inputs.Balance Of Loan' | translate }}</dt>
+    <dd>{{ installment().balance | formatNumber }}</dd>
+  </dl>
+</aside>
