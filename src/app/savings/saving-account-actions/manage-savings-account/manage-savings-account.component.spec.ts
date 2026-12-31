@@ -123,6 +123,9 @@ describe('ManageSavingsAccountComponent', () => {
         .mockReturnValueOnce(of({ resourceId: 6232 }));
 
       confirmButton().click();
+      // Render the pending state first, so only the error handler can enable Confirm again.
+      fixture.detectChanges();
+      expect(confirmButton().disabled).toBe(true);
       refused.error(new Error('Refused'));
       fixture.detectChanges();
       expect(confirmButton().disabled).toBe(false);
