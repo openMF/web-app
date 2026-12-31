@@ -227,6 +227,12 @@
             </mat-form-field>
           }
 
+          @if (isFromSavings) {
+            <mat-checkbox class="flex-48" formControlName="allowPartialTransfer">
+              {{ 'labels.inputs.Allow partial transfer' | translate }}
+            </mat-checkbox>
+          }
+
           <mat-form-field class="flex-48" (click)="validFromDatePicker.open()">
             <mat-label>{{ 'labels.inputs.Validity from' | translate }}</mat-label>
             <input

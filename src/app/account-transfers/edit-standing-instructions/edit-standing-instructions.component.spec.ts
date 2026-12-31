@@ -8,8 +8,12 @@
 
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { AccountTransfersService } from '../account-transfers.service';
@@ -28,7 +32,7 @@ describe('EditStandingInstructionsComponent', () => {
     transferType: { value: 'Loan Repayment' },
     priority: { id: 1 },
     status: { id: 1 },
-    fromAccountType: { value: 'Savings Account' },
+    fromAccountType: { id: 2, value: 'Savings Account' },
     fromAccount: { productName: 'Savings' },
     toOffice: { name: 'Head Office' },
     toAccountType: { value: 'Loan Account' },
@@ -57,8 +61,15 @@ describe('EditStandingInstructionsComponent', () => {
     );
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
+      imports: [
+        EditStandingInstructionsComponent,
+        TranslateModule.forRoot()
+      ],
       providers: [
         FormBuilder,
+        provideNativeDateAdapter(),
+        provideNoopAnimations(),
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         { provide: ActivatedRoute, useValue: { data: of({ standingInstructionsDataAndTemplate: data }) } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: AccountTransfersService, useValue: accountTransfersService },
@@ -159,5 +170,50 @@ describe('EditStandingInstructionsComponent', () => {
     expect(sent).not.toHaveProperty('recurrenceFrequency');
     expect(sent).not.toHaveProperty('recurrenceInterval');
     expect(sent).not.toHaveProperty('amount');
+  });
+
+  describe('allow partial transfer', () => {
+    const fromLoan = { fromAccountType: { id: 1, value: 'Loan Account' } };
+
+    it('should load the saved value and turn it off again', () => {
+      const component = createComponent(standingInstruction({ allowPartialTransfer: true }));
+      expect(component.editStandingInstructionsForm.value.allowPartialTransfer).toBe(true);
+
+      component.editStandingInstructionsForm.patchValue({ allowPartialTransfer: false });
+      component.submit();
+
+      const data = accountTransfersService.updateStandingInstructionsData.mock.calls[0][1];
+      expect(data.allowPartialTransfer).toBe(false);
+    });
+
+    it('should be off when nothing is saved, and sent when turned on', () => {
+      const component = createComponent(standingInstruction());
+      expect(component.editStandingInstructionsForm.value.allowPartialTransfer).toBe(false);
+
+      component.editStandingInstructionsForm.patchValue({ allowPartialTransfer: true });
+      component.submit();
+
+      const data = accountTransfersService.updateStandingInstructionsData.mock.calls[0][1];
+      expect(data.allowPartialTransfer).toBe(true);
+    });
+
+    it('should not be sent for a loan account', () => {
+      createComponent(standingInstruction(fromLoan)).submit();
+
+      const data = accountTransfersService.updateStandingInstructionsData.mock.calls[0][1];
+      expect(data).not.toHaveProperty('allowPartialTransfer');
+    });
+
+    it.each([
+      { source: 'savings', overrides: {}, shown: true },
+      { source: 'loan', overrides: fromLoan, shown: false }
+    ])('should show the option for a $source account: $shown', ({ overrides, shown }) => {
+      createComponent(standingInstruction(overrides));
+      const fixture = TestBed.createComponent(EditStandingInstructionsComponent);
+      fixture.detectChanges();
+
+      const option = fixture.nativeElement.querySelector('[formControlName="allowPartialTransfer"]');
+      expect(option !== null).toBe(shown);
+    });
   });
 });

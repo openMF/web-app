@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -23,7 +24,16 @@ describe('ListStandingInstructionsComponent', () => {
     id: index + 1,
     fromClient,
     fromAccount: { accountNo: `source-${index + 1}` },
-    fromAccountType: { value: 'Savings Account' }
+    fromAccountType: { value: 'Savings Account' },
+    // Only the first one allows partial transfers and has run.
+    ...(index === 0 && {
+      allowPartialTransfer: true,
+      lastRunDate: [
+        2026,
+        12,
+        29
+      ]
+    })
   }));
   let requests: StandingInstructionSearch[];
   /** When set, the next request fails, as when Fineract answers with an error. */
@@ -52,6 +62,7 @@ describe('ListStandingInstructionsComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        DatePipe,
         provideNoopAnimations(),
         provideRouter([]),
         { provide: AccountTransfersService, useValue: { getStandingInstructions } },
@@ -149,5 +160,20 @@ describe('ListStandingInstructionsComponent', () => {
     expect(requests.at(-1).offset).toBe(10);
     expect(fixture.componentInstance.paginator.pageIndex).toBe(0);
     expect(table.textContent).toContain('source-1 ');
+  });
+
+  it('should show whether partial transfers are allowed and the last run date', async () => {
+    const fixture = await render();
+    const cells = (column: string) =>
+      [...fixture.nativeElement.querySelectorAll(`td.mat-column-${column}`)].map((cell) => cell.textContent.trim());
+
+    expect(cells('allowPartialTransfer').slice(0, 2)).toEqual([
+      'labels.buttons.Yes',
+      'labels.buttons.No'
+    ]);
+    expect(cells('lastRunDate').slice(0, 2)).toEqual([
+      '29 December 2026',
+      'labels.catalogs.No successful run yet'
+    ]);
   });
 });
