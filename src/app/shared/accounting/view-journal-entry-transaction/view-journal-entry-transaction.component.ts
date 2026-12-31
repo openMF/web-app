@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { ViewJournalEntryComponent } from '../view-journal-entry/view-journal-entry.component';
 import { RevertTransactionComponent } from 'app/accounting/revert-transaction/revert-transaction.component';
 import { AccountingService } from 'app/accounting/accounting.service';
@@ -67,6 +67,7 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
   dialog = inject(MatDialog);
   private location = inject(Location);
   private pendingApproval = inject(PendingApprovalService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   title: string;
   journalEntriesData: any[];
@@ -119,6 +120,8 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
       }
       this.setTransaction();
       this.computeTotals();
+      // The router keeps this component when only the transaction in the address changes.
+      this.changeDetectorRef.markForCheck();
     });
   }
 
@@ -232,6 +235,7 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
               return;
             }
             this.dataSource.data[0].reversed = true;
+            this.changeDetectorRef.markForCheck();
             this.revertTransaction(reversedTransaction.transactionId);
           });
       } else if (response.redirect) {
