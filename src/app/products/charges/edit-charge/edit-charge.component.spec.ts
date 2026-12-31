@@ -6,10 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { Dates } from 'app/core/utils/dates';
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { EditChargeComponent } from './edit-charge.component';
@@ -49,7 +51,8 @@ describe('EditChargeComponent - down payment fee', () => {
         { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: ProductsService, useValue: { updateCharge: jest.fn(() => of({})) } },
-        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
@@ -211,7 +214,8 @@ describe('EditChargeComponent - amortization', () => {
         { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: ProductsService, useValue: { updateCharge } },
-        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
@@ -278,7 +282,8 @@ describe('EditChargeComponent - withdrawal fee rules', () => {
         { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: ProductsService, useValue: { updateCharge } },
-        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
@@ -347,7 +352,8 @@ describe('EditChargeComponent - client charge and taxGroupId', () => {
         { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: ProductsService, useValue: { updateCharge } },
-        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
@@ -387,5 +393,107 @@ describe('EditChargeComponent - client charge and taxGroupId', () => {
     component.chargeForm.get('taxGroupId').setValue(7);
     component.submit();
     expect(updateCharge).toHaveBeenCalledWith('12', expect.objectContaining({ taxGroupId: 7 }));
+  });
+});
+
+describe('EditChargeComponent - savings fee due day and interval', () => {
+  function setup(chargeTimeType: number, extra: Record<string, unknown> = {}) {
+    const updateCharge = jest.fn((_id: string, _payload: Record<string, unknown>) => of({}));
+    const chargesTemplate = {
+      id: 4,
+      name: 'Savings Fee',
+      chargeAppliesTo: { id: 2, value: 'Savings' },
+      currency: { code: 'USD' },
+      amount: 10,
+      active: true,
+      penalty: false,
+      chargeTimeType: { id: chargeTimeType },
+      chargeCalculationType: { id: 1 },
+      savingsChargeTimeTypeOptions: [
+        { id: 6 },
+        { id: 7 },
+        { id: 11 }
+      ],
+      savingsChargeCalculationTypeOptions: [{ id: 1 }],
+      ...extra
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        DatePipe,
+        Dates,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { updateCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
+    component.ngOnInit();
+    return { component, payload: () => (component.submit(), updateCharge.mock.calls[0][1]) };
+  }
+
+  it('populates and submits feeOnMonthDay with monthDayFormat for an annual savings fee', () => {
+    const { component, payload } = setup(6, { feeOnMonthDay: [
+        3,
+        15
+      ] });
+
+    const controlValue = component.chargeForm.get('feeOnMonthDay').value as Date;
+    expect(controlValue).toBeInstanceOf(Date);
+    expect(controlValue.getMonth()).toBe(2);
+    expect(controlValue.getDate()).toBe(15);
+
+    expect(payload()).toMatchObject({
+      feeOnMonthDay: '15 Mar',
+      monthDayFormat: 'dd MMM'
+    });
+  });
+
+  it('populates and edits both due day and interval for a monthly savings fee', () => {
+    const { component, payload } = setup(7, { feeOnMonthDay: '--07-22', feeInterval: 2 });
+
+    expect(component.repeatEveryLabel).toBe('labels.catalogs.Months');
+    component.chargeForm.patchValue({
+      feeOnMonthDay: '',
+      feeInterval: 3
+    });
+    expect(component.chargeForm.get('feeOnMonthDay').hasError('required')).toBe(true);
+
+    component.chargeForm.patchValue({
+      feeOnMonthDay: new Date(2000, 8, 5)
+    });
+
+    expect(payload()).toMatchObject({
+      feeOnMonthDay: '05 Sep',
+      feeInterval: 3,
+      monthDayFormat: 'dd MMM'
+    });
+  });
+
+  it('populates feeInterval for a weekly savings fee without feeOnMonthDay', () => {
+    const { component, payload } = setup(11, { feeInterval: 2 });
+
+    expect(component.repeatEveryLabel).toBe('labels.catalogs.Weeks');
+    expect(component.chargeForm.contains('feeOnMonthDay')).toBe(false);
+    const sent = payload();
+    expect(sent.feeInterval).toBe(2);
+    expect(sent).not.toHaveProperty('monthDayFormat');
+  });
+
+  it('updates controls when switching from annual fee to weekly fee', () => {
+    const { component } = setup(6, {
+      feeOnMonthDay: [
+        3,
+        15
+      ]
+    });
+
+    component.chargeForm.patchValue({ chargeTimeType: 11 });
+
+    expect(component.chargeForm.contains('feeOnMonthDay')).toBe(false);
+    expect(component.chargeForm.contains('feeInterval')).toBe(true);
+    expect(component.repeatEveryLabel).toBe('labels.catalogs.Weeks');
   });
 });

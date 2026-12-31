@@ -141,6 +141,24 @@
           </div>
         }
 
+        @if ((chargeData.chargeTimeType.id === 6 || chargeData.chargeTimeType.id === 7) && dueDate) {
+          <div class="flex-50 mat-body-strong">
+            {{ 'labels.inputs.Due Date' | translate }}
+          </div>
+          <div class="flex-50">
+            {{ dueDate }}
+          </div>
+        }
+
+        @if ((chargeData.chargeTimeType.id === 7 || chargeData.chargeTimeType.id === 11) && chargeData.feeInterval) {
+          <div class="flex-50 mat-body-strong">
+            {{ 'labels.inputs.Repeat Every' | translate }} ({{ repeatUnit | translate }})
+          </div>
+          <div class="flex-50">
+            {{ chargeData.feeInterval }}
+          </div>
+        }
+
         <mifosx-charge-amortization-details [charge]="chargeData"></mifosx-charge-amortization-details>
 
         <mifosx-withdrawal-fee-rules-details [charge]="chargeData"></mifosx-withdrawal-fee-rules-details>
