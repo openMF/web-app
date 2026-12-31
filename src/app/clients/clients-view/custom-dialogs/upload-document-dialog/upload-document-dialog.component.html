@@ -13,6 +13,8 @@
     } @else {
       {{ 'labels.heading.Add Client Identifier' | translate }}
     }
+  } @else if (replaceDocument) {
+    {{ 'labels.heading.Replace Document' | translate }}
   } @else {
     {{ 'labels.heading.Upload' | translate }} {{ entityType }} {{ 'labels.heading.Documents' | translate }}
   }
@@ -113,7 +115,7 @@
       </mat-form-field>
     }
 
-    <mifosx-file-upload flex="60%" (change)="onFileSelect($event)"></mifosx-file-upload>
+    <mifosx-file-upload flex="60%" [acceptFilter]="acceptFilter" (change)="onFileSelect($event)"></mifosx-file-upload>
   </form>
 </mat-dialog-content>
 
@@ -131,6 +133,8 @@
       } @else {
         {{ 'labels.buttons.Add' | translate }}
       }
+    } @else if (replaceDocument) {
+      {{ 'labels.buttons.Replace' | translate }}
     } @else {
       {{ 'labels.buttons.Upload' | translate }}
     }

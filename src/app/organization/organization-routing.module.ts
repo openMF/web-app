@@ -33,6 +33,8 @@ import { OfficesComponent } from './offices/offices.component';
 import { EmployeesComponent } from './employees/employees.component';
 import { CreateEmployeeComponent } from './employees/create-employee/create-employee.component';
 import { ViewEmployeeComponent } from './employees/view-employee/view-employee.component';
+import { GeneralTabComponent as EmployeeGeneralTabComponent } from './employees/view-employee/general-tab/general-tab.component';
+import { RecordDocumentsTabComponent } from 'app/shared/tabs/record-documents-tab/record-documents-tab.component';
 import { CurrenciesComponent } from './currencies/currencies.component';
 import { SmsCampaignsComponent } from './sms-campaigns/sms-campaigns.component';
 import { AdhocQueryComponent } from './adhoc-query/adhoc-query.component';
@@ -118,6 +120,7 @@ import { OfficesResolver } from './offices/common-resolvers/offices.resolver';
 import { EmployeesResolver } from './employees/employees.resolver';
 import { EmployeesOfficesResolver } from './employees/employees-offices.resolver';
 import { EmployeeResolver } from './employees/employee.resolver';
+import { RecordDocumentsResolver } from 'app/shared/tabs/record-documents-tab/record-documents.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
 import { AdhocQueryResolver } from './adhoc-query/common-resolvers/adhoc-query.resolver';
@@ -360,7 +363,39 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: ViewEmployeeComponent
+                  component: ViewEmployeeComponent,
+                  children: [
+                    {
+                      path: '',
+                      redirectTo: 'general',
+                      pathMatch: 'full'
+                    },
+                    {
+                      path: 'general',
+                      component: EmployeeGeneralTabComponent,
+                      data: {
+                        title: 'View Employee',
+                        breadcrumb: 'General',
+                        routeParamBreadcrumb: false,
+                        routeResolveBreadcrumb: false
+                      }
+                    },
+                    {
+                      path: 'documents',
+                      component: RecordDocumentsTabComponent,
+                      data: {
+                        title: 'Employee Documents',
+                        breadcrumb: 'Documents',
+                        routeParamBreadcrumb: false,
+                        routeResolveBreadcrumb: false,
+                        documentsResource: 'staff',
+                        documentsRecordParam: 'id'
+                      },
+                      resolve: {
+                        recordDocuments: RecordDocumentsResolver
+                      }
+                    }
+                  ]
                 },
                 {
                   path: 'edit',

@@ -12,7 +12,7 @@ import { DatePipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faDownload, faEye, faFile, faPlus, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { faDownload, faExchangeAlt, faEye, faFile, faPlus, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
@@ -30,6 +30,7 @@ import { SpreadsheetPreviewDialogComponent } from 'app/shared/documents/spreadsh
 import { VideoPreviewDialogComponent } from 'app/shared/documents/video-preview-dialog/video-preview-dialog.component';
 import { captureVideoFrame } from 'app/shared/documents/video.utils';
 import { EntityDocumentsTabComponent } from './entity-documents-tab.component';
+import { environment } from '../../../../environments/environment';
 
 jest.mock('app/core/utils/file-download.utils', () => ({
   downloadBlob: jest.fn()
@@ -115,7 +116,7 @@ describe('EntityDocumentsTabComponent', () => {
       ]
     }).compileComponents();
 
-    TestBed.inject(FaIconLibrary).addIcons(faDownload, faEye, faFile, faPlus, faTimes);
+    TestBed.inject(FaIconLibrary).addIcons(faDownload, faExchangeAlt, faEye, faFile, faPlus, faTimes);
 
     fixture = TestBed.createComponent(EntityDocumentsTabComponent);
     component = fixture.componentInstance;
@@ -298,6 +299,191 @@ describe('EntityDocumentsTabComponent', () => {
     expect(fixture.nativeElement.querySelector('.placeholder')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.placeholder .hint')).toBeNull();
     expect(fixture.nativeElement.querySelector('.thumb').getAttribute('role')).toBe('button');
+  });
+
+  it('loads the file with the download callback when there is one', () => {
+    const blob = new Blob(['%PDF-1.4']);
+    component.entityType = 'groups';
+    component.callbackDownload = jest.fn(() => of(blob));
+
+    component.downloadDocument({ id: 56, name: 'Rules', fileName: 'rules.pdf' });
+
+    expect(component.callbackDownload).toHaveBeenCalledWith(56);
+    expect(clientsService.downloadClientDocument).not.toHaveBeenCalled();
+    expect(downloadBlob).toHaveBeenCalledWith(blob, 'rules.pdf');
+  });
+
+  it('loads the thumbnail again when a document comes back after a failed delete', async () => {
+    const kept = { id: 58, name: 'Minutes', fileName: 'minutes.pdf' };
+    const restored = { id: 59, name: 'Rules', fileName: 'rules.pdf' };
+    documentPreviewService.resolvePreviewUrl.mockImplementation((document: any) =>
+      Promise.resolve({ url: `blob:${document.id}`, type: 'pdf' })
+    );
+    dialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) } as any);
+    fixture.componentRef.setInput('entityDocuments', [
+      kept,
+      restored
+    ]);
+    fixture.detectChanges();
+    await flushMicrotasks();
+    const keptThumbnail = component.pdfThumbnails[58];
+
+    component.deleteDocument(59 as any, 'Rules');
+    expect(component.pdfThumbnails[59]).toBeUndefined();
+    fixture.componentRef.setInput('entityDocuments', [
+      kept,
+      restored
+    ]);
+    fixture.detectChanges();
+    await flushMicrotasks();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('iframe.pdf-thumb')).toHaveLength(2);
+    // The other card keeps its viewer instead of loading it again.
+    expect(component.pdfThumbnails[58]).toBe(keptThumbnail);
+    expect(documentPreviewService.resolvePreviewUrl).toHaveBeenCalledTimes(3);
+  });
+
+  describe('replacing a document', () => {
+    const stored = {
+      id: 57,
+      name: 'Rules',
+      fileName: 'rules.png',
+      description: 'First version',
+      issuanceDate: '2024-01-02'
+    };
+    const file = new File(['new'], 'rules-signed.png', { type: 'image/png' });
+    const replaceButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.actions button[title="labels.buttons.Replace"]');
+
+    beforeEach(() => {
+      component.entityDocuments = [stored];
+      component.callbackDownload = jest.fn(() => of(new Blob(['image'])));
+    });
+
+    it('is not offered when the record has no replace callback', () => {
+      fixture.detectChanges();
+
+      expect(replaceButton()).toBeNull();
+    });
+
+    it('is hidden from a user without the update permission', () => {
+      const rbacEnabled = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+      TestBed.inject(AuthenticationService).getCredentials = () => ({ permissions: [
+            'READ_DOCUMENT',
+            'CREATE_DOCUMENT'
+          ] }) as any;
+      component.callbackReplace = jest.fn(() => of({}));
+
+      fixture.detectChanges();
+      environment.productionModeEnableRBAC = rbacEnabled;
+
+      expect(replaceButton()).toBeNull();
+      expect(fixture.nativeElement.querySelector('.actions button[color="warn"]')).toBeNull();
+    });
+
+    it('sends the new file, keeps what was left empty and loads the preview again', async () => {
+      component.callbackReplace = jest.fn(() => of({ resourceId: 57 }));
+      dialog.open.mockReturnValue({
+        afterClosed: () =>
+          of({ fileName: 'Signed rules', description: '', issuanceDate: '', expiryDate: new Date(2030, 5, 30), file })
+      } as any);
+      fixture.detectChanges();
+      await flushMicrotasks();
+      documentPreviewService.resolvePreviewUrl.mockResolvedValue({ url: 'blob:signed', type: 'image' });
+
+      replaceButton().click();
+      await flushMicrotasks();
+      fixture.detectChanges();
+
+      expect((dialog.open.mock.calls[0][1] as any).data).toMatchObject({ replaceDocument: true, document: stored });
+      const [
+        documentId,
+        formData
+      ] = (component.callbackReplace as jest.Mock).mock.calls[0] as [
+        number,
+        FormData
+      ];
+      expect(documentId).toBe(57);
+      expect(formData.get('name')).toBe('Signed rules');
+      expect(formData.get('file')).toBe(file);
+      expect(formData.get('expiryDate')).toBe('2030-06-30');
+      // The server answers an empty date with an error.
+      expect(formData.has('issuanceDate')).toBe(false);
+      expect(formData.has('description')).toBe(false);
+      expect(component.entityDocuments).toEqual([
+        expect.objectContaining({
+          id: 57,
+          name: 'Signed rules',
+          fileName: 'rules.png',
+          description: 'First version',
+          issuanceDate: '2024-01-02',
+          expiryDate: '2030-06-30'
+        })
+      ]);
+      expect(documentPreviewService.release).toHaveBeenCalledWith(57);
+      expect(fixture.nativeElement.querySelector('.thumb img').getAttribute('src')).toBe('blob:signed');
+    });
+
+    it('keeps the new spreadsheet preview when the old file is read last', async () => {
+      const sheet = (name: string) => ({ sheets: [{ name, rows: [[name]], hiddenRows: 0, hiddenColumns: 0 }] }) as any;
+      const reads: ((preview: any) => void)[] = [];
+      documentPreviewService.getPreviewType.mockReturnValue('spreadsheet');
+      spreadsheetPreviewService.load.mockImplementation(() => new Promise((resolve) => reads.push(resolve)));
+      component.callbackReplace = jest.fn(() => of({ resourceId: 57 }));
+      dialog.open.mockReturnValue({ afterClosed: () => of({ fileName: 'Rules', file }) } as any);
+      fixture.detectChanges();
+      await flushMicrotasks();
+
+      component.replaceDocument(stored);
+      await flushMicrotasks();
+      expect(reads).toHaveLength(2);
+      reads[0](sheet('Old'));
+      await flushMicrotasks();
+      expect(component.spreadsheetPreviews[57]).toBeUndefined();
+
+      // The old read must also leave the pending new one in place, or it would be downloaded twice.
+      const opened = component.openPreview(component.entityDocuments[0]);
+      reads[1](sheet('New'));
+      await opened;
+
+      expect(spreadsheetPreviewService.load).toHaveBeenCalledTimes(2);
+      expect(component.spreadsheetPreviews[57].sheets[0].name).toBe('New');
+    });
+
+    it('keeps the new video frame when the old one is taken last', async () => {
+      const frames: ((frame: string) => void)[] = [];
+      const video = { ...stored, fileName: 'rules.webm', size: 1024 };
+      component.entityDocuments = [video];
+      documentPreviewService.getPreviewType.mockReturnValue('video');
+      jest
+        .mocked(captureVideoFrame)
+        .mockReset()
+        .mockImplementation(() => new Promise((resolve) => frames.push(resolve)));
+      component.callbackReplace = jest.fn(() => of({ resourceId: 57 }));
+      dialog.open.mockReturnValue({ afterClosed: () => of({ fileName: 'Rules', file }) } as any);
+      fixture.detectChanges();
+      await flushMicrotasks();
+
+      component.replaceDocument(video);
+      await flushMicrotasks();
+      frames[1]('data:new');
+      await flushMicrotasks();
+      frames[0]('data:old');
+      await flushMicrotasks();
+
+      expect(component.previewThumbnails[57]).toBe('data:new');
+    });
+
+    it('changes nothing when the dialog is cancelled', () => {
+      component.callbackReplace = jest.fn(() => of({}));
+
+      component.replaceDocument(stored);
+
+      expect(component.callbackReplace).not.toHaveBeenCalled();
+      expect(component.entityDocuments).toEqual([stored]);
+    });
   });
 
   describe('spreadsheet documents', () => {

@@ -35,7 +35,9 @@ import { RecurringDepositsAccountTransactionResolver } from './common-resolvers/
 import { RecurringDepositsAccountTransactionTemplateResolver } from './common-resolvers/recurring-deposit-account-transaction-template.resolver';
 import { GeneralTabComponent } from './recurring-deposits-account-view/general-tab/general-tab.component';
 import { NotesTabComponent } from './recurring-deposits-account-view/notes-tab/notes-tab.component';
+import { RecordDocumentsTabComponent } from 'app/shared/tabs/record-documents-tab/record-documents-tab.component';
 import { RecurringDepositNotesResolver } from './common-resolvers/recurring-deposit-notes.resolver';
+import { RecordDocumentsResolver } from 'app/shared/tabs/record-documents-tab/record-documents.resolver';
 
 const routes: Routes = [
   {
@@ -102,6 +104,20 @@ const routes: Routes = [
                   title: 'Recurring Deposit Account Standing Instructions',
                   breadcrumb: 'Standing Instructions',
                   routeParamBreadcrumb: false
+                }
+              },
+              {
+                path: 'documents',
+                component: RecordDocumentsTabComponent,
+                data: {
+                  title: 'Recurring Deposit Account Documents',
+                  breadcrumb: 'Documents',
+                  routeParamBreadcrumb: false,
+                  documentsResource: 'savings',
+                  documentsRecordParam: 'recurringDepositAccountId'
+                },
+                resolve: {
+                  recordDocuments: RecordDocumentsResolver
                 }
               },
               {

@@ -16,67 +16,30 @@
 <div class="container">
   <mat-card>
     <mat-card-content>
-      <div class="layout-row-wrap">
-        <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.First Name' | translate }}
-        </div>
-
-        <div class="flex-50">
-          {{ employeeData.firstname }}
-        </div>
-
-        <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.Last Name' | translate }}
-        </div>
-
-        <div class="flex-50">
-          {{ employeeData.lastname }}
-        </div>
-
-        <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.Office' | translate }}
-        </div>
-
-        <div class="flex-50">
-          {{ employeeData.officeName }}
-        </div>
-
-        <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.Is Loan Officer' | translate }}
-        </div>
-
-        <div class="flex-50">
-          {{ employeeData.isLoanOfficer === true | yesNo }}
-        </div>
-
-        @if (employeeData.mobileNo) {
-          <div class="flex-50 mat-body-strong">
-            {{ 'labels.inputs.Mobile Number for SMS' | translate }}
-          </div>
-        }
-
-        @if (employeeData.mobileNo) {
-          <div class="flex-50">
-            {{ employeeData.mobileNo }}
-          </div>
-        }
-
-        <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.Status' | translate }}
-        </div>
-
-        <div class="flex-50">
-          {{ employeeData.isActive === true ? 'Active' : 'Inactive' }}
-        </div>
-
-        <div class="flex-50 mat-body-strong">
-          {{ 'labels.inputs.Joining Date' | translate }}
-        </div>
-
-        <div class="flex-50">
-          {{ employeeData.joiningDate | dateFormat }}
-        </div>
-      </div>
+      <nav mat-tab-nav-bar class="navigation-tabs" [tabPanel]="tabPanel">
+        <a
+          mat-tab-link
+          [routerLink]="['./general']"
+          routerLinkActive
+          #general="routerLinkActive"
+          [active]="general.isActive"
+        >
+          {{ 'labels.inputs.General' | translate }}
+        </a>
+        <a
+          mat-tab-link
+          *mifosxHasPermission="'READ_DOCUMENT'"
+          [routerLink]="['./documents']"
+          routerLinkActive
+          #documents="routerLinkActive"
+          [active]="documents.isActive"
+        >
+          {{ 'labels.inputs.Documents' | translate }}
+        </a>
+      </nav>
+      <mat-tab-nav-panel #tabPanel>
+        <router-outlet></router-outlet>
+      </mat-tab-nav-panel>
     </mat-card-content>
   </mat-card>
 </div>

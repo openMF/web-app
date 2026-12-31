@@ -109,6 +109,18 @@
                 >
                   <fa-icon icon="download"></fa-icon>
                 </button>
+                @if (callbackReplace) {
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="replaceDocument(document)"
+                    [title]="'labels.buttons.Replace' | translate"
+                    [attr.aria-label]="('labels.buttons.Replace' | translate) + ': ' + document.name"
+                    *mifosxHasPermission="'UPDATE_DOCUMENT'"
+                  >
+                    <fa-icon icon="exchange-alt"></fa-icon>
+                  </button>
+                }
                 <button
                   mat-icon-button
                   color="warn"

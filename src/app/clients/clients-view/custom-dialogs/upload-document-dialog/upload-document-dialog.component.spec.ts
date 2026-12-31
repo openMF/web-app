@@ -110,4 +110,33 @@ describe('UploadDocumentDialogComponent', () => {
     expect(fixture.debugElement.query(By.css('input[formControlName="fileName"]')).nativeElement.required).toBe(false);
     expect(fixture.debugElement.query(By.css('mifosx-file-upload'))).toBeTruthy();
   });
+
+  it('asks for a new file of the same type and keeps the name when a document is replaced', async () => {
+    await createComponent({
+      documentIdentifier: false,
+      replaceDocument: true,
+      document: { name: 'Group rules', fileName: 'rules-v1.pdf' }
+    });
+    const replacement = new File(['replacement'], 'rules-v2.pdf', { type: 'application/pdf' });
+
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Replace Document');
+    expect(fixture.nativeElement.querySelector('input[type="file"]').accept).toBe('.pdf');
+    expect(component.uploadDocumentForm.valid).toBe(false);
+
+    component.onFileSelect({ target: { files: [replacement] } });
+
+    expect(component.uploadDocumentForm.valid).toBe(true);
+    expect(component.uploadDocumentForm.get('fileName').value).toBe('Group rules');
+    expect(component.uploadDocumentForm.get('file').value).toBe(replacement);
+  });
+
+  it.each([
+    { fileName: 'photo.JPEG', accept: '.jpg,.jpeg' },
+    { fileName: 'scan.png', accept: '.png' },
+    { fileName: undefined, accept: '.xls,.xlsx,.pdf,.doc,.docx,.png,.jpeg,.jpg' }
+  ])('offers $accept files to replace $fileName', async ({ fileName, accept }) => {
+    await createComponent({ documentIdentifier: false, replaceDocument: true, document: { name: 'Photo', fileName } });
+
+    expect(fixture.nativeElement.querySelector('input[type="file"]').accept).toBe(accept);
+  });
 });

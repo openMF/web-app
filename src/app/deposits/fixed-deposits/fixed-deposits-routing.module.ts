@@ -22,6 +22,7 @@ import { ViewTransactionComponent } from './fixed-deposit-account-view/view-tran
 import { EditTransactionComponent } from './fixed-deposit-account-view/edit-transaction/edit-transaction.component';
 import { CreateFixedDepositAccountComponent } from './create-fixed-deposit-account/create-fixed-deposit-account.component';
 import { EditFixedDepositAccountComponent } from './edit-fixed-deposit-account/edit-fixed-deposit-account.component';
+import { RecordDocumentsTabComponent } from 'app/shared/tabs/record-documents-tab/record-documents-tab.component';
 
 /** Custom Resolvers */
 import { FixedDepositsAccountViewResolver } from './common-resolvers/fixed-deposit-account-view.resolver';
@@ -40,6 +41,7 @@ import {
   ACQUISITION_BOARD_PERMISSIONS,
   acquisitionStatusGuard
 } from 'app/savings/savings-account-view/acquisition-status/acquisition-status.guard';
+import { RecordDocumentsResolver } from 'app/shared/tabs/record-documents-tab/record-documents.resolver';
 
 const routes: Routes = [
   {
@@ -122,6 +124,20 @@ const routes: Routes = [
                   title: 'Fixed Deposit Account Standing Instructions',
                   breadcrumb: 'Standing Instructions',
                   routeParamBreadcrumb: false
+                }
+              },
+              {
+                path: 'documents',
+                component: RecordDocumentsTabComponent,
+                data: {
+                  title: 'Fixed Deposit Account Documents',
+                  breadcrumb: 'Documents',
+                  routeParamBreadcrumb: false,
+                  documentsResource: 'savings',
+                  documentsRecordParam: 'fixedDepositAccountId'
+                },
+                resolve: {
+                  recordDocuments: RecordDocumentsResolver
                 }
               },
               {

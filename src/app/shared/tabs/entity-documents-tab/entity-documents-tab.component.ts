@@ -11,8 +11,10 @@ import {
   Component,
   ElementRef,
   Input,
+  OnChanges,
   OnDestroy,
   OnInit,
+  SimpleChanges,
   ViewChild,
   inject,
   ChangeDetectorRef,
@@ -62,7 +64,7 @@ const THUMBNAIL_COLUMNS = 4;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
+export class EntityDocumentsTabComponent implements OnInit, OnChanges, OnDestroy {
   dialog = inject(MatDialog);
   private cdr = inject(ChangeDetectorRef);
   private savingsService = inject(SavingsService);
@@ -84,6 +86,10 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
 
   @Input() callbackUpload: (documentData: FormData) => Observable<any>;
   @Input() callbackDelete: (documentId: string) => void;
+  /** Shows the Replace action when it is set. */
+  @Input() callbackReplace?: (documentId: string, documentData: FormData) => Observable<any>;
+  /** Loads the file of a document. Client, loan and savings documents do not need it. */
+  @Input() callbackDownload?: (documentId: string) => Observable<Blob>;
 
   previewThumbnails: Record<string, string> = {};
   pdfThumbnails: Record<string, SafeResourceUrl> = {};
@@ -104,6 +110,13 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.prefetchThumbnails();
+  }
+
+  /** A document can come back after a failed delete, and its preview was dropped with it. */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.entityDocuments && !changes.entityDocuments.firstChange) {
+      this.prefetchThumbnails();
+    }
   }
 
   ngOnDestroy(): void {
@@ -152,6 +165,60 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
         });
       }
     });
+  }
+
+  /** Replaces the file of a document. Its id, file name and file type stay the same. */
+  replaceDocument(document: any): void {
+    if (!this.isValidDocumentId(document?.id)) {
+      return;
+    }
+    this.dialog
+      .open(UploadDocumentDialogComponent, {
+        data: { documentIdentifier: false, replaceDocument: true, document },
+        width: '33rem'
+      })
+      .afterClosed()
+      .subscribe((response: any) => {
+        if (!response?.file) {
+          return;
+        }
+        const formData = new FormData();
+        formData.append('name', response.fileName);
+        formData.append('file', response.file);
+        if (response.description) {
+          formData.append('description', response.description);
+        }
+        formData.append('dateFormat', Dates.DEFAULT_DATEFORMAT);
+        formData.append('locale', this.settingsService.language.code);
+        this.appendOptionalDate(formData, 'issuanceDate', response.issuanceDate);
+        this.appendOptionalDate(formData, 'expiryDate', response.expiryDate);
+        this.callbackReplace(document.id, formData).subscribe(() => {
+          // The server keeps the old value of a field that is left empty.
+          this.showReplacedDocument({
+            ...document,
+            name: response.fileName,
+            description: response.description || document.description,
+            issuanceDate: this.formatDocumentDate(response.issuanceDate) || document.issuanceDate,
+            expiryDate: this.formatDocumentDate(response.expiryDate) || document.expiryDate,
+            size: response.file.size
+          });
+        });
+      });
+  }
+
+  /** Shows the new details and drops the preview of the old file, so it is loaded again. */
+  private showReplacedDocument(document: any): void {
+    const index = this.entityDocuments.findIndex((doc: any) => doc.id === document.id);
+    if (index !== -1) {
+      this.entityDocuments[index] = document;
+    }
+    this.documentPreviewService.release(document.id);
+    this.previewThumbnails = { ...this.previewThumbnails, [document.id]: undefined };
+    this.pdfThumbnails = { ...this.pdfThumbnails, [document.id]: undefined };
+    this.spreadsheetPreviews = { ...this.spreadsheetPreviews, [document.id]: undefined };
+    this.spreadsheetLoads.delete(document.id);
+    this.setThumbnail(document);
+    this.cdr.markForCheck();
   }
 
   deleteDocument(documentId: string, name: string): void {
@@ -334,14 +401,23 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     if (pending) {
       return pending;
     }
-    const load = this.loadSpreadsheetPreview(document).finally(() => this.spreadsheetLoads.delete(document.id));
+    // A replaced document starts a new load, and the old one must not touch its result.
+    const isCurrent = () => this.spreadsheetLoads.get(document.id) === load;
+    const load: Promise<SpreadsheetPreview> = this.loadSpreadsheetPreview(document, isCurrent).finally(() => {
+      if (isCurrent()) {
+        this.spreadsheetLoads.delete(document.id);
+      }
+    });
     this.spreadsheetLoads.set(document.id, load);
     return load;
   }
 
-  private async loadSpreadsheetPreview(document: any): Promise<SpreadsheetPreview> {
+  private async loadSpreadsheetPreview(document: any, isCurrent: () => boolean): Promise<SpreadsheetPreview> {
     const blob = await firstValueFrom(this.getDownloadObservable(document.id));
     const preview = await this.spreadsheetPreviewService.load(blob, document.fileName || document.name);
+    if (!isCurrent()) {
+      return preview;
+    }
     // The spreadsheet reader is pulled in with a dynamic import, and that promise is native — zone.js
     // does not patch it — so everything after the await runs outside Angular's zone. Publishing the
     // result there would mark the view dirty without any tick ever being scheduled to flush it, and
@@ -363,6 +439,9 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   private getDownloadObservable(documentId: string): Observable<Blob> {
     if (!this.isValidDocumentId(documentId)) {
       return throwError(() => new Error('Invalid document id.'));
+    }
+    if (this.callbackDownload) {
+      return this.callbackDownload(documentId);
     }
     if (this.entityType === 'savings') {
       return this.savingsService.downloadSavingsDocument(this.entityId, documentId);
@@ -447,6 +526,10 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     this.resolveVideoUrl(document)
       .then((url) => captureVideoFrame(url))
       .then((frame) => {
+        // The document was replaced or deleted while the frame was taken.
+        if (!this.entityDocuments.includes(document)) {
+          return;
+        }
         this.previewThumbnails = { ...this.previewThumbnails, [document.id]: frame };
         this.cdr.markForCheck();
       })
@@ -465,7 +548,9 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     if (!Array.isArray(this.entityDocuments)) {
       return;
     }
-    this.entityDocuments.forEach((doc: any) => this.setThumbnail(doc));
+    this.entityDocuments
+      .filter((doc: any) => !this.previewThumbnails[doc.id] && !this.pdfThumbnails[doc.id])
+      .forEach((doc: any) => this.setThumbnail(doc));
   }
 
   /** The stored file name carries the extension the browser needs to open the download. */
