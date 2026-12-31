@@ -20,6 +20,7 @@ import { FixedDepositAccountTermsStepComponent } from '../fixed-deposit-account-
 import { FixedDepositAccountSettingsStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-settings-step/fixed-deposit-account-settings-step.component';
 import { FixedDepositAccountChargesStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-charges-step/fixed-deposit-account-charges-step.component';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerPayload } from 'app/deposits/deposit-owner';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FixedDepositAccountInterestRateChartStepComponent } from '../fixed-deposit-account-stepper/fixed-deposit-account-interest-rate-chart-step/fixed-deposit-account-interest-rate-chart-step.component';
@@ -166,7 +167,7 @@ export class CreateFixedDepositAccountComponent {
     const monthDayFormat = 'dd MMMM';
     const fixedDepositAccount = {
       ...this.fixedDepositAccount,
-      clientId: this.fixedDepositsAccountTemplate.clientId,
+      ...depositOwnerPayload(this.fixedDepositsAccountTemplate),
       ...(this.fixedDepositsAccountProductTemplate.accountChart?.id && {
         chartId: this.fixedDepositsAccountProductTemplate.accountChart.id
       }),

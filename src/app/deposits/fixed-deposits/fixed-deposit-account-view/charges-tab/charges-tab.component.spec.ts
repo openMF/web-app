@@ -326,3 +326,30 @@ describe('Fixed Deposits ChargesTabComponent with maker-checker', () => {
     expect(navigate).toHaveBeenCalledWith(['/clients/1/fixed-deposits-accounts/3/charges']);
   });
 });
+
+describe('ChargesTabComponent of a group', () => {
+  it('reloads through the page of the group', () => {
+    const navigateByUrl = jest.fn(() => Promise.resolve(true));
+    const account = { groupId: 13, status: { id: 300, value: 'Active' }, charges: [] as unknown[] };
+    const data = of({ fixedDepositsAccountData: account, savingsDatatables: [] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: { data, parent: { data } } },
+        {
+          provide: Router,
+          useValue: { url: '/groups/13/fixed-deposits-accounts/2', navigateByUrl, navigate: jest.fn() }
+        },
+        { provide: SavingsService, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new ChargesTabComponent());
+
+    (component as any).reload({});
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/groups/13/fixed-deposits-accounts', { skipLocationChange: true });
+  });
+});

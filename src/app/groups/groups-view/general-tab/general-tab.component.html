@@ -330,14 +330,14 @@
     </div>
   }
 
-  @if (savingAccounts) {
+  @if (hasAccounts('Savings')) {
     <div>
       <div class="layout-row align-start table-header">
         <div class="m-b-10">
           <h3>{{ 'labels.heading.Saving Accounts' | translate }}</h3>
         </div>
         <div class="action-button m-b-10">
-          @if ((savingAccounts | accountsFilter: 'saving' : 'closed').length) {
+          @if ((savingAccounts | accountsFilter: 'saving' : 'closed' : 'isSavings').length) {
             <button mat-raised-button class="f-right" color="primary" (click)="toggleSavingAccountsOverview()">
               {{ showClosedSavingAccounts ? 'View Active Accounts' : 'View Closed Accounts' }}
             </button>
@@ -346,7 +346,11 @@
       </div>
       <!-- Open Savings Accounts Table -->
       @if (!showClosedSavingAccounts) {
-        <table mat-table [dataSource]="savingAccounts | accountsFilter: 'saving'" class="mat-elevation-z1 m-b-30">
+        <table
+          mat-table
+          [dataSource]="savingAccounts | accountsFilter: 'saving' : 'open' : 'isSavings'"
+          class="mat-elevation-z1 m-b-30"
+        >
           <ng-container matColumnDef="Account No">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Account No' | translate }}.</th>
             <td mat-cell *matCellDef="let element">
@@ -442,7 +446,7 @@
       @if (showClosedSavingAccounts) {
         <table
           mat-table
-          [dataSource]="savingAccounts | accountsFilter: 'saving' : 'closed'"
+          [dataSource]="savingAccounts | accountsFilter: 'saving' : 'closed' : 'isSavings'"
           class="mat-elevation-z1 m-b-30"
         >
           <ng-container matColumnDef="Account No">
@@ -473,5 +477,131 @@
         </table>
       }
     </div>
+  }
+
+  @for (table of depositTables; track table.depositType) {
+    @if (hasAccounts(table.depositType)) {
+      <div>
+        <div class="layout-row align-start table-header">
+          <div class="m-b-10">
+            <h3>{{ table.heading | translate }}</h3>
+          </div>
+          <div class="action-button m-b-10">
+            @if ((savingAccounts | accountsFilter: 'saving' : 'closed' : table.accountsFilter).length) {
+              <button mat-raised-button class="f-right" color="primary" (click)="table.showClosed = !table.showClosed">
+                {{
+                  (table.showClosed ? 'labels.buttons.View Active Accounts' : 'labels.buttons.View Closed Accounts')
+                    | translate
+                }}
+              </button>
+            }
+          </div>
+        </div>
+        <table
+          mat-table
+          [dataSource]="
+            savingAccounts | accountsFilter: 'saving' : (table.showClosed ? 'closed' : 'open') : table.accountsFilter
+          "
+          class="mat-elevation-z1 m-b-30"
+        >
+          <ng-container matColumnDef="Account No">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Account No' | translate }}.</th>
+            <td mat-cell *matCellDef="let element">
+              <i
+                class="fa fa-stop"
+                [ngClass]="element.status.code | statusLookup"
+                [matTooltip]="element.status | statusLabel: 'savings' | translate"
+              ></i>
+              {{ element.accountNo }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="Deposit Account">
+            <th mat-header-cell *matHeaderCellDef>{{ table.productHeading | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.productName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="Last Active">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Last Active' | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.lastActiveTransactionDate | dateFormat }}</td>
+          </ng-container>
+          <ng-container matColumnDef="Balance">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Balance' | translate }}</th>
+            <td mat-cell *matCellDef="let element">
+              @let decimals = element.currency?.decimalPlaces ?? 2;
+              {{
+                element.accountBalance
+                  | currency: element.currency?.code || 'USD' : 'symbol' : '1.' + decimals + '-' + decimals
+              }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
+            <td mat-cell *matCellDef="let element">
+              @if (table.takesDeposits && element.status.active) {
+                <button
+                  *mifosxHasPermission="'DEPOSIT_' + table.permissionEntity"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [attr.aria-label]="'tooltips.Deposit' | translate"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', table.path, element.id, 'actions', 'Deposit']"
+                >
+                  <i class="fa fa-arrow-up" matTooltip="{{ 'tooltips.Deposit' | translate }}"></i>
+                </button>
+              }
+              @if (element.status.submittedAndPendingApproval) {
+                <button
+                  *mifosxHasPermission="'APPROVE_' + table.permissionEntity"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [attr.aria-label]="'tooltips.Approve' | translate"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', table.path, element.id, 'actions', 'Approve']"
+                >
+                  <i class="fa fa-check" matTooltip="{{ 'tooltips.Approve' | translate }}"></i>
+                </button>
+              }
+              @if (element.status.approved) {
+                <button
+                  *mifosxHasPermission="'APPROVALUNDO_' + table.permissionEntity"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [attr.aria-label]="'tooltips.Undo Approval' | translate"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', table.path, element.id, 'actions', 'Undo Approval']"
+                >
+                  <i class="fa fa-undo" matTooltip="{{ 'tooltips.Undo Approval' | translate }}"></i>
+                </button>
+              }
+              @if (element.status.approved) {
+                <button
+                  *mifosxHasPermission="'ACTIVATE_' + table.permissionEntity"
+                  class="account-action-button"
+                  mat-raised-button
+                  color="primary"
+                  [attr.aria-label]="'tooltips.Activate' | translate"
+                  (click)="routeEdit($event)"
+                  [routerLink]="['../', table.path, element.id, 'actions', 'Activate']"
+                >
+                  <i class="fa fa-check-circle" matTooltip="{{ 'tooltips.Activate' | translate }}"></i>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="Closed Date">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Closed Date' | translate }}</th>
+            <td mat-cell *matCellDef="let element">{{ element.timeline?.closedOnDate | dateFormat }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="table.showClosed ? closedDepositsColumns : openDepositsColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: table.showClosed ? closedDepositsColumns : openDepositsColumns"
+            [routerLink]="['../', table.path, row.id, 'general']"
+          ></tr>
+        </table>
+      </div>
+    }
   }
 </div>

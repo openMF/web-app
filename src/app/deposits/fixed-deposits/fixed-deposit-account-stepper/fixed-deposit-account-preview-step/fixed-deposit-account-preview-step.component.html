@@ -164,7 +164,7 @@
     >
   </div>
 
-  <div class="layout-row flex-100">
+  <div class="layout-row flex-100" *ngIf="!isGroupAccount">
     <span class="flex-40">{{ 'labels.inputs.Transfer Interest to Savings Account' | translate }}?</span>
     <span class="flex-60">{{ fixedDepositAccountData.transferInterestToSavings | yesNo }}</span>
   </div>

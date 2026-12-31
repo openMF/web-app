@@ -304,7 +304,7 @@ describe('SearchPageComponent', () => {
     ]);
   });
 
-  it('keeps fixed deposit navigation under clients where its routes live', async () => {
+  it('opens the fixed deposit of a client under the client', async () => {
     await setup([]);
 
     component.navigate(
@@ -322,6 +322,31 @@ describe('SearchPageComponent', () => {
       42,
       'fixed-deposits-accounts',
       16,
+      'transactions'
+    ]);
+  });
+
+  it.each([
+    [
+      'depositAccountType.fixedDeposit',
+      'fixed-deposits-accounts'
+    ],
+    [
+      'depositAccountType.recurringDeposit',
+      'recurring-deposits-accounts'
+    ]
+  ])('opens the %s of a group under the group', async (subEntityType, path) => {
+    await setup([]);
+
+    component.navigate(
+      searchResult({ entityType: 'SAVING', entityId: 42, parentId: 13, parentType: 'group', subEntityType })
+    );
+
+    expect(router.navigate).toHaveBeenCalledWith([
+      'groups',
+      13,
+      path,
+      42,
       'transactions'
     ]);
   });

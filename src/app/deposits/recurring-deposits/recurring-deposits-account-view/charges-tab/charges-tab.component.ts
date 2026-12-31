@@ -39,6 +39,7 @@ import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { Dates } from 'app/core/utils/dates';
+import { depositOwnerUrl } from 'app/deposits/deposit-owner';
 import { TranslateService } from '@ngx-translate/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
@@ -290,10 +291,10 @@ export class ChargesTabComponent implements OnInit {
     if (this.pendingApproval.handle(result)) {
       return;
     }
-    const clientId = this.recurringDepositsAccountData.clientId;
+    const ownerUrl = depositOwnerUrl(this.recurringDepositsAccountData);
     const url: string = this.router.url;
     this.router
-      .navigateByUrl(`/clients/${clientId}/recurring-deposits-accounts`, { skipLocationChange: true })
+      .navigateByUrl(`${ownerUrl}/recurring-deposits-accounts`, { skipLocationChange: true })
       .then(() => this.router.navigate([url]));
   }
 }

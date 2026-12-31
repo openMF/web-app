@@ -71,4 +71,31 @@ describe('CreateRecurringDepositsAccountComponent', () => {
 
     expect(createRecurringDepositAccount.mock.calls[0][0]['isCalendarInherited']).toBe(isCalendarInherited);
   });
+
+  it.each([
+    { owner: { clientId: 12 } },
+    { owner: { groupId: 13 } }
+  ])('saves the account for its owner: $owner', ({ owner }) => {
+    const save = jest.fn((..._args: unknown[]) => of({ resourceId: 5 }));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: { data: of({ recurringDepositsAccountTemplate: { ...owner } }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: RecurringDepositsService, useValue: { createRecurringDepositAccount: save } },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: Dates, useValue: { formatDate: (): null => null } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateRecurringDepositsAccountComponent());
+    component.recurringDepositsAccountDetailsStep = { recurringDepositAccountDetails: { productId: 22 } } as any;
+    component.recurringDepositAccountTermsStep = { recurringDepositAccountTerms: {} } as any;
+    component.recurringDepositAccountSettingsStep = { recurringDepositAccountSettings: {} } as any;
+    component.recurringDepositAccountChargesStep = { recurringDepositAccountCharges: { charges: [] } } as any;
+
+    component.submit();
+
+    const { clientId, groupId } = save.mock.calls[0][0] as { clientId?: number; groupId?: number };
+    expect({ clientId, groupId }).toEqual({ clientId: undefined, groupId: undefined, ...owner });
+  });
 });

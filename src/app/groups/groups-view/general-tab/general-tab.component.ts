@@ -38,6 +38,24 @@ export interface JlgLoanMember {
   active: boolean;
 }
 
+/** One table of deposit accounts on the page. */
+export interface DepositAccountsTable {
+  /** Deposit type of the accounts, as the server names it. */
+  depositType: string;
+  /** Name the accounts filter has for the deposit type. */
+  accountsFilter: string;
+  heading: string;
+  productHeading: string;
+  /** Path of the deposit accounts under the group. */
+  path: string;
+  /** End of the permission names of the actions, e.g. APPROVE_FIXEDDEPOSITACCOUNT. */
+  permissionEntity: string;
+  /** Whether staff can make deposits into an active account. */
+  takesDeposits: boolean;
+  /** Whether the closed accounts are shown and not the open ones. */
+  showClosed: boolean;
+}
+
 /**
  * Groups View General Tab Component.
  */
@@ -87,6 +105,43 @@ export class GeneralTabComponent {
   groupViewData: any;
   /** Group's Client Members */
   groupClientMembers: any;
+  /** Fixed and recurring deposits, which have their own account pages. */
+  depositTables: DepositAccountsTable[] = [
+    {
+      depositType: 'Fixed Deposit',
+      accountsFilter: 'isFixed',
+      heading: 'labels.heading.Fixed Deposit Accounts',
+      productHeading: 'labels.inputs.Fixed Deposit',
+      path: 'fixed-deposits-accounts',
+      permissionEntity: 'FIXEDDEPOSITACCOUNT',
+      takesDeposits: false,
+      showClosed: false
+    },
+    {
+      depositType: 'Recurring Deposit',
+      accountsFilter: 'isRecurring',
+      heading: 'labels.heading.Recurring Deposit Accounts',
+      productHeading: 'labels.inputs.Recurring Deposit',
+      path: 'recurring-deposits-accounts',
+      permissionEntity: 'RECURRINGDEPOSITACCOUNT',
+      takesDeposits: true,
+      showClosed: false
+    }
+  ];
+  /** Columns to be displayed for open deposit accounts tables */
+  openDepositsColumns: string[] = [
+    'Account No',
+    'Deposit Account',
+    'Last Active',
+    'Balance',
+    'Actions'
+  ];
+  /** Columns to be displayed for closed deposit accounts tables */
+  closedDepositsColumns: string[] = [
+    'Account No',
+    'Deposit Account',
+    'Closed Date'
+  ];
   /** Columns to be Displayed for client members table */
   clientMemberColumns: string[] = [
     'Name',
@@ -203,6 +258,14 @@ export class GeneralTabComponent {
    */
   toggleSavingAccountsOverview() {
     this.showClosedSavingAccounts = !this.showClosedSavingAccounts;
+  }
+
+  /**
+   * Whether the group has an account of the deposit type. The server sends savings and deposits in one list.
+   * @param depositType Deposit type, as the server names it
+   */
+  hasAccounts(depositType: string): boolean {
+    return !!this.savingAccounts?.some((account: any) => account.depositType?.value === depositType);
   }
 
   /**

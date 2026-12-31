@@ -273,4 +273,12 @@ describe('PrematureCloseFixedDepositsAccountComponent', () => {
     expect(prematureCloseRequests()).toHaveLength(2);
     expect(router.navigate).toHaveBeenCalledWith(['../../'], { relativeTo: TestBed.inject(ActivatedRoute) });
   });
+
+  it('does not offer a transfer to savings for a group', () => {
+    TestBed.inject(ActivatedRoute).parent.snapshot.params['groupId'] = '13';
+
+    component.prematureCloseAccountForm.get('closedOnDate').setValue(closedOnDate);
+
+    expect(component.onAccountClosureOptions.map((option) => option.id)).toEqual([100]);
+  });
 });

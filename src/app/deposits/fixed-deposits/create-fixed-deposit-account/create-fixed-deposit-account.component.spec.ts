@@ -26,7 +26,8 @@ describe('CreateFixedDepositAccountComponent', () => {
   function createComponent(
     accountChart: any,
     charges: any[] = [],
-    dateFormat = 'dd MMMM yyyy'
+    dateFormat = 'dd MMMM yyyy',
+    owner: { clientId?: number; groupId?: number } = { clientId: 11 }
   ): CreateFixedDepositAccountComponent {
     TestBed.resetTestingModule();
     fixedDepositsService = {
@@ -38,7 +39,7 @@ describe('CreateFixedDepositAccountComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({ fixedDepositsAccountTemplate: { clientId: 11 } })
+            data: of({ fixedDepositsAccountTemplate: owner })
           }
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
@@ -242,5 +243,19 @@ describe('CreateFixedDepositAccountComponent', () => {
 
     component.setTemplate({ depositProductId: 22 });
     expect(component.fixedDepositAccountFormValid).toBe(true);
+  });
+
+  it('creates the account for the client', () => {
+    createComponent({ id: 99 }).submit();
+
+    expect(submittedPayload().clientId).toBe(11);
+    expect(submittedPayload()).not.toHaveProperty('groupId');
+  });
+
+  it('creates the account for the group', () => {
+    createComponent({ id: 99 }, [], undefined, { groupId: 13 }).submit();
+
+    expect(submittedPayload().groupId).toBe(13);
+    expect(submittedPayload()).not.toHaveProperty('clientId');
   });
 });

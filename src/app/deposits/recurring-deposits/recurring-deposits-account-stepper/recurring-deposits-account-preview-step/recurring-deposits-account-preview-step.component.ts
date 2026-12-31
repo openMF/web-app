@@ -31,6 +31,7 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Dates } from 'app/core/utils/dates';
+import { isGroupDeposit } from 'app/deposits/deposit-owner';
 import { SettingsService } from 'app/settings/settings.service';
 
 /**
@@ -79,6 +80,12 @@ export class RecurringDepositsAccountPreviewStepComponent implements OnChanges {
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
   @Input() recurringDepositAccountData: any;
+
+  /** The meeting option is not offered for a group, so it is not shown either. */
+  get isGroupAccount(): boolean {
+    return isGroupDeposit(this.recurringDepositsAccountTemplate);
+  }
+
   /** Output the submit action */
   @Output() submitEvent = new EventEmitter();
 

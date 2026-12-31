@@ -18,6 +18,7 @@ import {
 } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { isGroupDeposit } from 'app/deposits/deposit-owner';
 import { Currency } from 'app/shared/models/general.model';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
@@ -86,6 +87,11 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
       this.recurringDepositAccountSettingsForm.controls;
     this.manualSchedule = { expectedFirstDepositOnDate, recurringFrequency, recurringFrequencyType };
     this.buildDependencies();
+  }
+
+  /** A group account sets its own deposit dates: it is not offered to follow the meeting. */
+  get isGroupAccount(): boolean {
+    return isGroupDeposit(this.recurringDepositsAccountTemplate);
   }
 
   ngOnChanges() {

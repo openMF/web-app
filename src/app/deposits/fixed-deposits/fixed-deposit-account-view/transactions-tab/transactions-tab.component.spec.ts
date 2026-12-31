@@ -107,6 +107,7 @@ describe('Fixed deposit transactions tab filters', () => {
             parent: {
               data: of({
                 fixedDepositsAccountData: {
+                  clientId: 1,
                   transactions: [
                     deposit,
                     reversed,
@@ -115,7 +116,7 @@ describe('Fixed deposit transactions tab filters', () => {
                   status: { value: 'Active' }
                 }
               }),
-              snapshot: { params: { clientId: '1', fixedDepositAccountId: '5' } }
+              snapshot: { params: { fixedDepositAccountId: '5' } }
             }
           }
         },
@@ -279,11 +280,12 @@ describe('Fixed deposit transactions tab undo menu item', () => {
             parent: {
               data: of({
                 fixedDepositsAccountData: {
+                  clientId: 1,
                   transactions,
                   status: { value: 'Active' }
                 }
               }),
-              snapshot: { params: { clientId: '1', fixedDepositAccountId: '5' } }
+              snapshot: { params: { fixedDepositAccountId: '5' } }
             }
           }
         },
@@ -415,11 +417,12 @@ describe('Fixed deposit transactions tab undoTransaction dialog', () => {
             parent: {
               data: of({
                 fixedDepositsAccountData: {
+                  clientId: 1,
                   transactions: [sampleTransaction],
                   status: { value: 'Active' }
                 }
               }),
-              snapshot: { params: { clientId: '1', fixedDepositAccountId: '5' } }
+              snapshot: { params: { fixedDepositAccountId: '5' } }
             }
           }
         },
