@@ -81,6 +81,14 @@ describe('StatusLookupPipe', () => {
       [
         'loanSubStatusType.contractTermination',
         'subStatus-contract-termination'
+      ],
+      [
+        'loanStatusType.transfer.in.progress',
+        'status-transfer-progress'
+      ],
+      [
+        'loanStatusType.transfer.on.hold',
+        'status-transfer-hold'
       ]
     ])('should map "%s" to "%s"', (status, expectedClass) => {
       expect(pipe.transform(status)).toBe(expectedClass);
@@ -115,6 +123,14 @@ describe('StatusLookupPipe', () => {
       [
         'savingsAccountStatusType.matured',
         'status-matured'
+      ],
+      [
+        'savingsAccountStatusType.transfer.in.progress',
+        'status-transfer-progress'
+      ],
+      [
+        'savingsAccountStatusType.transfer.on.hold',
+        'status-transfer-hold'
       ]
     ])('should map "%s" to "%s"', (status, expectedClass) => {
       expect(pipe.transform(status)).toBe(expectedClass);

@@ -52,16 +52,16 @@
   color: $subStatus-contract-termination;
 }
 
+.status-transfer-progress {
+  color: $status-transfer-progress;
+}
+
+.status-transfer-hold {
+  color: $status-transfer-hold;
+}
+
 .mat-step-header .mat-step-icon-state-done {
   background-color: $state-done;
-
-  .status-transfer-progress {
-    color: $status-transfer-progress;
-  }
-
-  .status-transfer-hold {
-    color: $status-transfer-hold;
-  }
 }
 
 /* ── Account status pill ─────────────────────────────────────────
