@@ -43,7 +43,9 @@
                 <mat-error>{{ 'labels.inputs.Invalid JSON' | translate }}</mat-error>
               }
             }
-            @if (isDate(datatableInput.columnDisplayType)) {
+            @if (isDateTime(datatableInput.columnDisplayType)) {
+              <input matInput type="datetime-local" formControlName="{{ datatableInput.controlName }}" />
+            } @else if (isDate(datatableInput.columnDisplayType)) {
               <span (click)="datePicker.open()">
                 <input
                   matInput
