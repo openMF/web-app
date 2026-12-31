@@ -5023,6 +5023,7 @@
       "Is Dependent": "Ist abhängig",
       "Is Dependent?": "Ist abhängig",
       "Differential rate needs a base lending rate": "Ein Differenzzinssatz erfordert einen aktiven Basiskreditzins, und ein Basiskreditzins kann kein Differenzzinssatz sein",
+      "Last upcoming period can not be deleted": "Der letzte bevorstehende Zeitraum kann nicht gelöscht werden. Bearbeiten Sie ihn oder fügen Sie zuerst einen anderen Zeitraum hinzu",
       "Only one base lending rate is allowed": "Es gibt bereits einen anderen aktiven Basiskreditzins. Nur einer ist zulässig",
       "Is Differential": "Ist differenziell",
       "Is Equal Amortization": "Ist gleiche Amortisation",

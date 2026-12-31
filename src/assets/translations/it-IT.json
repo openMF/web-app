@@ -5021,6 +5021,7 @@
       "Is Dependent": "È dipendente",
       "Is Dependent?": "È dipendente",
       "Differential rate needs a base lending rate": "Un tasso differenziale richiede un tasso base sui prestiti attivo, e un tasso base sui prestiti non può essere differenziale",
+      "Last upcoming period can not be deleted": "L'ultimo periodo futuro non può essere eliminato. Modificarlo o aggiungere prima un altro periodo",
       "Only one base lending rate is allowed": "Esiste già un altro tasso base sui prestiti attivo. Ne è consentito solo uno",
       "Is Differential": "È differenziale",
       "Is Equal Amortization": "È uguale all'ammortamento",
