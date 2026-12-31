@@ -146,7 +146,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!newGuarantorForm.valid"
+            [disabled]="!newGuarantorForm.valid || isSubmitting"
             *mifosxHasPermission="'CREATE_GUARANTOR'"
           >
             {{ 'labels.buttons.Submit' | translate }}
