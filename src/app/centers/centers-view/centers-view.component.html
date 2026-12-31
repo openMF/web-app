@@ -113,7 +113,7 @@
                         (click)="doAction('Edit Meeting')"
                         matTooltip="{{ 'tooltips.Edit Meeting' | translate }}"
                         [attr.aria-label]="'tooltips.Edit Meeting' | translate"
-                        *mifosxHasPermission="'UPDATE_MEETING'"
+                        *mifosxHasPermission="'UPDATE_CALENDAR'"
                       >
                         <i class="fa fa-edit"></i>
                       </button>
@@ -225,7 +225,7 @@
       </button>
       @if (centerViewData.status.value === 'Active' && !centerViewData.collectionMeetingCalendar) {
         <span>
-          <button mat-menu-item *mifosxHasPermission="'CREATE_MEETING'" (click)="doAction('Attach Meeting')">
+          <button mat-menu-item *mifosxHasPermission="'CREATE_CALENDAR'" (click)="doAction('Attach Meeting')">
             {{ 'labels.buttons.Attach Meeting' | translate }}
           </button>
         </span>

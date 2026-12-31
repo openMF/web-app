@@ -10,10 +10,14 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { By } from '@angular/platform-browser';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ClientsService } from 'app/clients/clients.service';
 import { AlertService } from 'app/core/alert/alert.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { IconsModule } from 'app/shared/icons.module';
+import { environment } from 'environments/environment';
 import { GroupsService } from 'app/groups/groups.service';
 import { ManageGroupMembersComponent } from './manage-group-members.component';
 
@@ -67,5 +71,43 @@ describe('ManageGroupMembersComponent', () => {
 
     expect(component.clientMembers).toEqual([client]);
     expect(alertStub.alert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'ASSOCIATECLIENTS_GROUP',
+      ['plus']
+    ],
+    [
+      'DISASSOCIATECLIENTS_GROUP',
+      ['trash']
+    ],
+    [
+      'TRANSFERCLIENTS_GROUP',
+      []
+    ]
+  ])('shows for %s only the buttons %j', (permission, expected) => {
+    const rbacEnabled = environment.productionModeEnableRBAC;
+    environment.productionModeEnableRBAC = true;
+    TestBed.configureTestingModule({
+      imports: [
+        ManageGroupMembersComponent,
+        IconsModule,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        { provide: ActivatedRoute, useValue: { data: of({ groupActionData: { id: 4, clientMembers: [client] } }) } },
+        { provide: GroupsService, useValue: {} },
+        { provide: ClientsService, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [permission] }) } }
+      ]
+    });
+    const fixture = TestBed.createComponent(ManageGroupMembersComponent);
+    fixture.detectChanges();
+    environment.productionModeEnableRBAC = rbacEnabled;
+
+    const icons = fixture.debugElement.queryAll(By.css('button fa-icon'));
+    expect(icons.map((icon) => icon.componentInstance.icon())).toEqual(expected);
   });
 });
