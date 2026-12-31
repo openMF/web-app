@@ -112,6 +112,9 @@ describe('WaiveInterestComponent', () => {
     expect(pickedDate).toBeInstanceOf(Date);
 
     submitButton().click();
+    // Render the pending state first, so only the error handler can enable Submit again.
+    fixture.detectChanges();
+    expect(submitButton().disabled).toBe(true);
     refused.error(new Error('Refused'));
     fixture.detectChanges();
     expect(submitButton().disabled).toBe(false);
