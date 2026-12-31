@@ -27,7 +27,6 @@ import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.componen
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
-import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import {
   MatTableDataSource,
@@ -82,7 +81,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 })
 export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
   private dialog = inject(MatDialog);
-  private dateUtils = inject(Dates);
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
   private cdr = inject(ChangeDetectorRef);
@@ -253,11 +251,10 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
             newCharge = { ...charge, dueDate: date };
             break;
           case 'Annual Fee':
-          case 'Monthly Fee': {
-            const dateMonthDay = this.dateUtils.formatDate(date, 'dd MMMM');
-            newCharge = { ...charge, feeOnMonthDay: dateMonthDay };
+          case 'Monthly Fee':
+            // Same for the fee day: the submit formats it with Dates.formatMonthDay.
+            newCharge = { ...charge, feeOnMonthDay: date };
             break;
-          }
           default:
             return;
         }
