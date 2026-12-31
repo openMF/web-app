@@ -258,7 +258,9 @@
               @if (loan.status?.pendingApproval) {
                 <button
                   class="row-action primary"
-                  *mifosxHasPermission="'APPROVE_LOAN'"
+                  *mifosxHasPermission="
+                    loan.productType === 'working-capital' ? 'APPROVE_WORKINGCAPITALLOAN' : 'APPROVE_LOAN'
+                  "
                   matTooltip="{{ 'tooltips.Approve' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Approve']"
@@ -272,7 +274,9 @@
               ) {
                 <button
                   class="row-action primary"
-                  *mifosxHasPermission="'DISBURSE_LOAN'"
+                  *mifosxHasPermission="
+                    loan.productType === 'working-capital' ? 'DISBURSE_WORKINGCAPITALLOAN' : 'DISBURSE_LOAN'
+                  "
                   matTooltip="{{ 'tooltips.Disburse' | translate }}"
                   (click)="routeEdit($event)"
                   [routerLink]="['../', 'loans-accounts', loan.id, 'actions', 'Disburse']"

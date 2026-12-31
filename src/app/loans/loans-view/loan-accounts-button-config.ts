@@ -187,12 +187,12 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Disburse',
             icon: 'hand-holding-usd',
-            taskPermissionName: 'DISBURSE_LOAN'
+            taskPermissionName: 'DISBURSE_WORKINGCAPITALLOAN'
           },
           {
             name: 'Undo Approval',
             icon: 'undo',
-            taskPermissionName: 'APPROVALUNDO_LOAN'
+            taskPermissionName: 'APPROVALUNDO_WORKINGCAPITALLOAN'
           }
         ];
         break;
@@ -223,7 +223,7 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Undo Disbursal',
             icon: 'undo',
-            taskPermissionName: 'DISBURSALUNDO_LOAN'
+            taskPermissionName: 'DISBURSALUNDO_WORKINGCAPITALLOAN'
           }
         ];
         break;
@@ -440,7 +440,7 @@ export class LoansAccountButtonConfiguration {
         this.optionArray = [
           {
             name: 'Delete',
-            taskPermissionName: 'DELETE_LOAN'
+            taskPermissionName: 'DELETE_WORKINGCAPITALLOAN'
           }
         ];
         this.optionPaymentArray = [];
@@ -512,17 +512,17 @@ export class LoansAccountButtonConfiguration {
           {
             name: 'Approve',
             icon: 'check',
-            taskPermissionName: 'APPROVE_LOAN'
+            taskPermissionName: this.isWorkingCapital ? 'APPROVE_WORKINGCAPITALLOAN' : 'APPROVE_LOAN'
           },
           {
             name: 'Modify Application',
             icon: 'edit',
-            taskPermissionName: 'UPDATE_LOAN'
+            taskPermissionName: this.isWorkingCapital ? 'UPDATE_WORKINGCAPITALLOAN' : 'UPDATE_LOAN'
           },
           {
             name: 'Reject',
             icon: 'times',
-            taskPermissionName: 'REJECT_LOAN'
+            taskPermissionName: this.isWorkingCapital ? 'REJECT_WORKINGCAPITALLOAN' : 'REJECT_LOAN'
           },
           {
             name: 'Attach Loan Originator',

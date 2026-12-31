@@ -19,7 +19,12 @@
           <button type="button" mat-raised-button (click)="gotoLoanDefaultView()">
             {{ 'labels.buttons.Cancel' | translate }}
           </button>
-          <button mat-raised-button color="primary" (click)="submit()" *mifosxHasPermission="'APPROVALUNDO_LOAN'">
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="submit()"
+            *mifosxHasPermission="isWorkingCapital ? 'APPROVALUNDO_WORKINGCAPITALLOAN' : 'APPROVALUNDO_LOAN'"
+          >
             {{ 'labels.buttons.Submit' | translate }}
           </button>
         </mat-card-actions>

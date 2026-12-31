@@ -87,7 +87,7 @@
             mat-raised-button
             color="primary"
             [disabled]="!approveLoanForm.valid"
-            *mifosxHasPermission="'APPROVE_LOAN'"
+            *mifosxHasPermission="isWorkingCapital ? 'APPROVE_WORKINGCAPITALLOAN' : 'APPROVE_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}
           </button>

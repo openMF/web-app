@@ -93,6 +93,54 @@ describe('LoansAccountButtonConfiguration - Working Capital', () => {
     expect(permissionOf('Goodwill Credit')).toBe('GOODWILLCREDIT_WORKINGCAPITALLOAN');
   });
 
+  describe('permission of the actions both products share', () => {
+    /** Permission of each action the menu offers, whether as a button or in the More menu. */
+    function permissionsFor(isWorkingCapital: boolean, status: string): Record<string, unknown> {
+      const config = new LoansAccountButtonConfiguration(isWorkingCapital, status, null);
+      return Object.fromEntries(
+        [
+          ...config.singleButtons,
+          ...config.options
+        ].map((action) => [
+          action.name,
+          action.taskPermissionName
+        ])
+      );
+    }
+
+    it('checks the Working Capital permissions on a Working Capital loan', () => {
+      expect(permissionsFor(true, 'Submitted and pending approval')).toMatchObject({
+        Approve: 'APPROVE_WORKINGCAPITALLOAN',
+        'Modify Application': 'UPDATE_WORKINGCAPITALLOAN',
+        Reject: 'REJECT_WORKINGCAPITALLOAN',
+        Delete: 'DELETE_WORKINGCAPITALLOAN'
+      });
+      expect(permissionsFor(true, 'Approved')).toMatchObject({
+        Disburse: 'DISBURSE_WORKINGCAPITALLOAN',
+        'Undo Approval': 'APPROVALUNDO_WORKINGCAPITALLOAN'
+      });
+      expect(permissionsFor(true, 'Active')).toMatchObject({
+        'Undo Disbursal': 'DISBURSALUNDO_WORKINGCAPITALLOAN'
+      });
+    });
+
+    it('checks the term loan permissions on a term loan', () => {
+      expect(permissionsFor(false, 'Submitted and pending approval')).toMatchObject({
+        Approve: 'APPROVE_LOAN',
+        'Modify Application': 'UPDATE_LOAN',
+        Reject: 'REJECT_LOAN',
+        Delete: 'DELETE_LOAN'
+      });
+      expect(permissionsFor(false, 'Approved')).toMatchObject({
+        Disburse: 'DISBURSE_LOAN',
+        'Undo Approval': 'APPROVALUNDO_LOAN'
+      });
+      expect(permissionsFor(false, 'Active')).toMatchObject({
+        'Undo Disbursal': 'DISBURSALUNDO_LOAN'
+      });
+    });
+  });
+
   it('leaves the term loan menu untouched, with its own refund actions and permissions', () => {
     const termLoan = new LoansAccountButtonConfiguration(false, 'Closed (obligations met)', null);
 

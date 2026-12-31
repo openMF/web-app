@@ -688,8 +688,16 @@ describe('TransactionsTabComponent', () => {
     });
 
     it('gates the adjust action with the Working Capital permission', () => {
-      expect(createComponent(true).adjustPermission).toBe('ADJUST_WORKINGCAPITALLOAN');
+      expect(createComponent(true).adjustPermission).toBe('ADJUST_WORKINGCAPITALLOANTRANSACTION');
       expect(createComponent(false).adjustPermission).toBe('ADJUST_LOAN');
+    });
+
+    it('gates the undo action with the permission of the command it posts', () => {
+      const writeOff = transaction(6, { type: { id: 6, code: 'loanTransactionType.writeOff' } });
+
+      expect(createComponent(true).undoPermission(transaction(2))).toBe('UNDO_WORKINGCAPITALLOANTRANSACTION');
+      expect(createComponent(true).undoPermission(writeOff)).toBe('UNDOWRITEOFF_WORKINGCAPITALLOAN');
+      expect(createComponent(false).undoPermission(transaction(2))).toBe('ADJUST_LOAN');
     });
 
     it('opens the adjust form with the product type the resolvers read', () => {
