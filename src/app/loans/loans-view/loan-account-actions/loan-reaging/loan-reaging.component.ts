@@ -93,7 +93,7 @@ export class LoanReagingComponent extends LoanAccountActionsBaseComponent implem
         Validators.required
       ],
       reAgeInterestHandling: [
-        this.reAgeInterestHandlingOptions[0]
+        this.reAgeInterestHandlingOptions[0]?.id
       ],
       transactionAmount: [
         ,
