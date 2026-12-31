@@ -9,6 +9,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Observable } from 'rxjs';
 import { AccountingService } from './accounting.service';
 
 describe('AccountingService', () => {
@@ -139,6 +140,46 @@ describe('AccountingService', () => {
       expect(loaded).not.toHaveBeenCalled();
       expect(failed).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it.each<[
+      string,
+      () => Observable<any>,
+      string | null
+    ]>([
+    [
+      '/provisioningentries',
+      () => service.getProvisioningEntries(),
+      null
+    ],
+    [
+      '/provisioningentries/entries',
+      () => service.getProvisioningEntryEntries('5'),
+      '5'
+    ],
+    [
+      '/journalentries/provisioning',
+      () => service.getProvisioningJournalEntries('5'),
+      '5'
+    ]
+  ])('loads every row of %s', (url, load, entryId) => {
+    const rows = Array.from({ length: 112 }, (_, index) => ({ id: index + 1 }));
+    const loaded = jest.fn();
+    load().subscribe(loaded);
+
+    [
+      0,
+      100
+    ].forEach((offset) => {
+      const request = http.expectOne((r) => r.url === url);
+      expect(request.request.params.get('entryId')).toBe(entryId);
+      expect(request.request.params.get('offset')).toBe(`${offset}`);
+      expect(request.request.params.get('limit')).toBe('100');
+      request.flush({ totalFilteredRecords: 112, pageItems: rows.slice(offset, offset + 100) });
+    });
+
+    expect(loaded).toHaveBeenCalledTimes(1);
+    expect(loaded).toHaveBeenCalledWith({ totalFilteredRecords: 112, pageItems: rows });
   });
 
   it('handles journal entry lookup, safe pagination, optional sorting, and falsy filters in getJournalEntries', () => {
@@ -308,7 +349,7 @@ describe('AccountingService', () => {
     assertEndpoint('POST', '/runaccruals');
 
     service.getProvisioningEntries().subscribe();
-    assertEndpoint('GET', '/provisioningentries');
+    http.expectOne((r) => r.method === 'GET' && r.url === '/provisioningentries').flush({});
 
     service.createProvisioningEntry({ date: '2026-01-31' }).subscribe();
     assertEndpoint('POST', '/provisioningentries');

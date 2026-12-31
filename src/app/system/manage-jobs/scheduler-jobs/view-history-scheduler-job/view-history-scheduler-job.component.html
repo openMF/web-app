@@ -15,7 +15,7 @@
   </div>
 
   <div class="mat-elevation-z8 container">
-    <table mat-table [dataSource]="dataSource" matSort>
+    <table mat-table [dataSource]="runs()" matSort>
       <ng-container matColumnDef="version">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Version' | translate }}</th>
         <td mat-cell *matCellDef="let jobHistoryData">{{ jobHistoryData.version }}</td>
@@ -81,7 +81,12 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
     </table>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    <mat-paginator
+      [length]="totalRuns()"
+      [pageSize]="10"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      showFirstLastButtons
+    ></mat-paginator>
 
     <div class="layout-row layout-align-center">
       <button type="button" color="primary" mat-raised-button [routerLink]="['../']">

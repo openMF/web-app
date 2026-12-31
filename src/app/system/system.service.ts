@@ -365,10 +365,19 @@ export class SystemService {
 
   /*
    * @param jobId Job Id to view the history.
-   * @returns {Observable<any>} Fetches History of the Job.
+   * @param orderBy Column to sort the runs by.
+   * @param sortOrder Sort order: ASC or DESC.
+   * @param offset Number of runs to skip.
+   * @param limit Number of runs in the page, 100 at most.
+   * @returns {Observable<any>} A page of the history of the job, the newest runs first by default.
    */
-  getHistoryScheduler(jobId: string): Observable<any> {
-    return this.http.get(`/jobs/${jobId}/runhistory`);
+  getHistoryScheduler(jobId: string, orderBy = 'version', sortOrder = 'DESC', offset = 0, limit = 10): Observable<any> {
+    const httpParams = new HttpParams()
+      .set('orderBy', orderBy)
+      .set('sortOrder', sortOrder)
+      .set('offset', offset)
+      .set('limit', limit);
+    return this.http.get(`/jobs/${jobId}/runhistory`, { params: httpParams });
   }
 
   /**

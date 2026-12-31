@@ -8,20 +8,24 @@
 
 import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { IconsModule } from 'app/shared/icons.module';
 import { SettingsService } from 'app/settings/settings.service';
+import { SystemService } from 'app/system/system.service';
 import { ViewHistorySchedulerJobComponent } from './view-history-scheduler-job.component';
 
 describe('ViewHistorySchedulerJobComponent', () => {
   let component: ViewHistorySchedulerJobComponent;
   let fixture: ComponentFixture<ViewHistorySchedulerJobComponent>;
   let router: Router;
+  let routeData: BehaviorSubject<any>;
+  const getHistoryScheduler =
+    jest.fn<(id: string, orderBy?: string, sortOrder?: string, offset?: number, limit?: number) => Observable<any>>();
   const afterClosed = jest.fn(() => of(undefined));
   const dialogOpen = jest.fn(() => ({ afterClosed }));
   const sampleHistory = [
@@ -50,6 +54,7 @@ describe('ViewHistorySchedulerJobComponent', () => {
   ];
 
   beforeEach(async () => {
+    routeData = new BehaviorSubject({ jobsSchedulerHistory: { pageItems: sampleHistory } });
     await TestBed.configureTestingModule({
       imports: [
         ViewHistorySchedulerJobComponent,
@@ -69,9 +74,11 @@ describe('ViewHistorySchedulerJobComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({ jobsSchedulerHistory: { pageItems: sampleHistory } })
+            data: routeData,
+            snapshot: { paramMap: convertToParamMap({ id: '7' }) }
           }
         },
+        { provide: SystemService, useValue: { getHistoryScheduler } },
         { provide: MatDialog, useValue: { open: dialogOpen } }
       ]
     }).compileComponents();
@@ -115,37 +122,82 @@ describe('ViewHistorySchedulerJobComponent', () => {
     expect(headerCells).not.toContain('End TimeEnd time');
   });
 
-  it('should attach MatSort and sort rows by version, timestamps, status, and run_type', () => {
-    expect(component.dataSource.sort).toBe(component.sort);
+  describe('pages', () => {
+    /** Runs 151 to 1, the newest first, as Fineract sends them. */
+    const allRuns = Array.from({ length: 151 }, (_, index) => ({ version: 151 - index, status: 'success' }));
+    const versions = () => component.runs().map((run) => run.version);
+    const click = (selector: string) => {
+      fixture.nativeElement.querySelector(selector).click();
+      fixture.detectChanges();
+    };
+    const nextPage = () => click('.mat-mdc-paginator-navigation-next');
+    const range = () => fixture.nativeElement.querySelector('.mat-mdc-paginator-range-label').textContent.trim();
+    const search = (version: string) => {
+      component.applyFilter(version);
+      jest.advanceTimersByTime(500);
+    };
 
-    component.sort.active = 'version';
-    component.sort.direction = 'desc';
-    const sortedByVersionDesc = component.dataSource.sortData([...sampleHistory], component.sort);
-    expect(sortedByVersionDesc.map((r) => r.version)).toEqual([
-      3,
-      2,
-      1
-    ]);
+    beforeEach(() => {
+      getHistoryScheduler.mockImplementation((_id, _orderBy, _sortOrder, offset = 0, limit = 10) =>
+        of({ totalFilteredRecords: 151, pageItems: allRuns.slice(offset, offset + limit) })
+      );
+      routeData.next({ jobsSchedulerHistory: { totalFilteredRecords: 151, pageItems: allRuns.slice(0, 10) } });
+      fixture.detectChanges();
+    });
 
-    component.sort.active = 'run_start_time';
-    component.sort.direction = 'desc';
-    const sortedByStartDesc = component.dataSource.sortData([...sampleHistory], component.sort);
-    expect(sortedByStartDesc.map((r) => r.version)).toEqual([
-      3,
-      2,
-      1
-    ]);
+    afterEach(() => jest.useRealTimers());
 
-    component.sort.active = 'run_end_time';
-    component.sort.direction = 'asc';
-    const sortedByEndAsc = component.dataSource.sortData([...sampleHistory], component.sort);
-    expect(sortedByEndAsc.map((r) => r.version)).toEqual([
-      1,
-      2,
-      3
-    ]);
+    it('should load the next runs from Fineract', () => {
+      expect(range()).toBe('1 – 10 of 151');
 
-    expect(component.dataSource.sortingDataAccessor(sampleHistory[1], 'run_type')).toBe('manual');
-    expect(component.dataSource.sortingDataAccessor(sampleHistory[1], 'status')).toBe('failed');
+      nextPage();
+
+      expect(getHistoryScheduler).toHaveBeenCalledWith('7', undefined, undefined, 10, 10);
+      expect(versions()[0]).toBe(141);
+      expect(range()).toBe('11 – 20 of 151');
+    });
+
+    it('should sort all runs in Fineract and go back to the first page', () => {
+      nextPage();
+
+      click('th.mat-column-run_start_time');
+
+      expect(getHistoryScheduler).toHaveBeenLastCalledWith('7', 'start_time', 'ASC', 0, 10);
+      expect(range()).toBe('1 – 10 of 151');
+    });
+
+    it('should find an old run by its version and show all runs again without a filter', () => {
+      jest.useFakeTimers();
+
+      search('3');
+      expect(getHistoryScheduler).toHaveBeenLastCalledWith('7', 'version', 'DESC', 98, 100);
+      expect(versions()).toEqual([3]);
+      expect(component.totalRuns()).toBe(1);
+
+      search('999');
+      expect(versions()).toEqual([]);
+
+      search('');
+      expect(versions()[0]).toBe(151);
+      expect(component.totalRuns()).toBe(151);
+    });
+
+    it('should show no runs and send no request for a text that is not a version', () => {
+      jest.useFakeTimers();
+      getHistoryScheduler.mockClear();
+
+      search('abc');
+
+      expect(versions()).toEqual([]);
+      expect(getHistoryScheduler).not.toHaveBeenCalled();
+    });
+
+    it('should keep working after a request fails', () => {
+      getHistoryScheduler.mockReturnValueOnce(throwError(() => new Error('failed')));
+      nextPage();
+      nextPage();
+
+      expect(versions()[0]).toBe(131);
+    });
   });
 });

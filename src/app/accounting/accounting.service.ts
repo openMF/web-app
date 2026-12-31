@@ -16,11 +16,11 @@ import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { EMPTY, Observable } from 'rxjs';
 import { expand, map, reduce } from 'rxjs/operators';
 
-/** The most journal entry lines that Fineract returns in one response. */
-const JOURNAL_ENTRY_PAGE_SIZE = 100;
+/** The most rows that Fineract returns in one response. */
+const MAX_PAGE_SIZE = 100;
 
-/** A page of the lines of a journal entry. */
-interface JournalEntryPage {
+/** A page of a list, such as the lines of a journal entry. */
+interface AccountingPage {
   pageItems: any[];
   totalFilteredRecords: number;
 }
@@ -90,43 +90,50 @@ export class AccountingService {
   }
 
   /**
-   * Reads every line of a journal entry. Fineract returns 10 lines when no limit is sent and at most 100
-   * at a time, so all pages are read. If one of them fails, the whole read fails, as a part of the lines
+   * Reads every line of a journal entry. If a page fails, the whole read fails, as a part of the lines
    * would show wrong totals.
    * @param transactionId Transaction ID of journal entries.
-   * @returns {Observable<JournalEntryPage>} All lines of the journal entry, as one page.
+   * @returns {Observable<AccountingPage>} All lines of the journal entry, as one page.
    */
-  getJournalEntry(transactionId: string): Observable<JournalEntryPage> {
-    return this.getJournalEntryPage(transactionId, 0).pipe(
+  getJournalEntry(transactionId: string): Observable<AccountingPage> {
+    const httpParams = new HttpParams().set('transactionId', transactionId).set('transactionDetails', 'true');
+    return this.getAllPages('/journalentries', httpParams);
+  }
+
+  /**
+   * Reads every row of a list. Fineract returns 10 rows when no limit is sent and at most 100 at a time,
+   * so all pages are read. If one of them fails, the whole read fails.
+   * @param url URL of the list.
+   * @param httpParams Other parameters of the request.
+   * @returns {Observable<AccountingPage>} All rows, as one page.
+   */
+  private getAllPages(url: string, httpParams = new HttpParams()): Observable<AccountingPage> {
+    return this.getPage(url, httpParams, 0).pipe(
       map((page) => ({ page, read: page.pageItems.length })),
       expand(({ page, read }) =>
-        // An empty page ends the entry even when the total says that there is more.
+        // An empty page ends the list even when the total says that there is more.
         page.pageItems.length && read < page.totalFilteredRecords
-          ? this.getJournalEntryPage(transactionId, read).pipe(
+          ? this.getPage(url, httpParams, read).pipe(
               map((next) => ({ page: next, read: read + next.pageItems.length }))
             )
           : EMPTY
       ),
       reduce(
-        (entry, { page }) => ({
+        (list, { page }) => ({
           pageItems: [
-            ...entry.pageItems,
+            ...list.pageItems,
             ...page.pageItems
           ],
           totalFilteredRecords: page.totalFilteredRecords
         }),
-        { pageItems: [], totalFilteredRecords: 0 } as JournalEntryPage
+        { pageItems: [], totalFilteredRecords: 0 } as AccountingPage
       )
     );
   }
 
-  private getJournalEntryPage(transactionId: string, offset: number): Observable<JournalEntryPage> {
-    const httpParams = new HttpParams()
-      .set('transactionId', transactionId)
-      .set('transactionDetails', 'true')
-      .set('offset', offset)
-      .set('limit', JOURNAL_ENTRY_PAGE_SIZE);
-    return this.http.get<Partial<JournalEntryPage>>(`/journalentries`, { params: httpParams }).pipe(
+  private getPage(url: string, httpParams: HttpParams, offset: number): Observable<AccountingPage> {
+    const params = httpParams.set('offset', offset).set('limit', MAX_PAGE_SIZE);
+    return this.http.get<Partial<AccountingPage>>(url, { params }).pipe(
       map((page) => ({
         pageItems: page?.pageItems ?? [],
         totalFilteredRecords: page?.totalFilteredRecords ?? 0
@@ -390,10 +397,10 @@ export class AccountingService {
   }
 
   /**
-   * @returns {Observable<any>} Provisioning entries.
+   * @returns {Observable<AccountingPage>} All provisioning entries, as one page.
    */
-  getProvisioningEntries(): Observable<any> {
-    return this.http.get('/provisioningentries');
+  getProvisioningEntries(): Observable<AccountingPage> {
+    return this.getAllPages('/provisioningentries');
   }
 
   /**
@@ -428,20 +435,20 @@ export class AccountingService {
 
   /**
    * @param {string} provisioningEntryId Provisioning entry ID of provisioning entry.
-   * @returns {Observable<any>} Provisioning entry entries.
+   * @returns {Observable<AccountingPage>} All provisioning entry entries, as one page.
    */
-  getProvisioningEntryEntries(provisioningEntryId: string): Observable<any> {
+  getProvisioningEntryEntries(provisioningEntryId: string): Observable<AccountingPage> {
     const httpParams = new HttpParams().set('entryId', provisioningEntryId);
-    return this.http.get('/provisioningentries/entries', { params: httpParams });
+    return this.getAllPages('/provisioningentries/entries', httpParams);
   }
 
   /**
    * @param {string} provisioningEntryId Provisioning entry ID of provisioning entry.
-   * @returns {Observable<any>} Provisioning journal entries.
+   * @returns {Observable<AccountingPage>} All provisioning journal entries, as one page.
    */
-  getProvisioningJournalEntries(provisioningEntryId: string): Observable<any> {
+  getProvisioningJournalEntries(provisioningEntryId: string): Observable<AccountingPage> {
     const httpParams = new HttpParams().set('entryId', provisioningEntryId);
-    return this.http.get('/journalentries/provisioning', { params: httpParams });
+    return this.getAllPages('/journalentries/provisioning', httpParams);
   }
 
   /**
