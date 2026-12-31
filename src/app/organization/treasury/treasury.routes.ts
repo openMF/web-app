@@ -60,6 +60,76 @@ export const TREASURY_ROUTES: Routes = [
         ]
       },
       {
+        path: 'processing',
+        data: { title: 'treasury.nav.processing', breadcrumb: 'treasury.nav.processing' },
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'batches' },
+          ...[
+            'batches',
+            'issues',
+            'runs'
+          ].map((list) => ({
+            path: list,
+            loadComponent: () => import('./processing/processing.component').then((m) => m.ProcessingComponent),
+            data: { list, title: `treasury.operations.${list}`, breadcrumb: `treasury.operations.${list}` }
+          })),
+          {
+            path: 'runs/:runId',
+            loadComponent: () => import('./processing/processing.component').then((m) => m.ProcessingRunComponent),
+            data: { title: 'treasury.operations.runs', breadcrumb: 'treasury.operations.runs', reuseByParam: 'runId' }
+          }
+        ]
+      },
+      {
+        path: 'reconciliation',
+        data: { title: 'treasury.nav.reconciliation', breadcrumb: 'treasury.nav.reconciliation' },
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'records' },
+          ...[
+            'records',
+            'transactions'
+          ].flatMap((list) => [
+            {
+              path: list,
+              loadComponent: () =>
+                import('./reconciliation/reconciliation.component').then((m) => m.ReconciliationComponent),
+              data: {
+                list,
+                title: list === 'records' ? 'treasury.operations.records' : 'treasury.operations.movements',
+                breadcrumb: list === 'records' ? 'treasury.operations.records' : 'treasury.operations.movements'
+              }
+            },
+            {
+              path: `${list}/:entryId`,
+              loadComponent: () =>
+                import('./reconciliation/reconciliation-detail.component').then((m) => m.ReconciliationDetailComponent),
+              data: {
+                list,
+                title: list === 'records' ? 'treasury.operations.bankEvidence' : 'treasury.operations.movementDetail',
+                breadcrumb:
+                  list === 'records' ? 'treasury.operations.bankEvidence' : 'treasury.operations.movementDetail',
+                reuseByParam: 'entryId'
+              }
+            }
+          ])
+        ]
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./reports/treasury-reports.component').then((m) => m.TreasuryReportsComponent),
+        data: { title: 'treasury.nav.reports', breadcrumb: 'treasury.nav.reports' }
+      },
+      {
+        path: 'daily',
+        loadComponent: () => import('./daily/treasury-day.component').then((m) => m.TreasuryDayComponent),
+        data: { title: 'treasury.nav.daily', breadcrumb: 'treasury.nav.daily' }
+      },
+      {
+        path: 'audit',
+        loadComponent: () => import('./audit/treasury-audit.component').then((m) => m.TreasuryAuditComponent),
+        data: { title: 'treasury.nav.audit', breadcrumb: 'treasury.nav.audit' }
+      },
+      {
         path: 'configuration',
         data: { title: 'treasury.nav.configuration', breadcrumb: 'treasury.nav.configuration' },
         children: [

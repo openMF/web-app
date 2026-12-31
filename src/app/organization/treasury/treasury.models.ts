@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import type { ConnectionStatus, ProcessingQuery } from './processing/processing.models';
+
 /**
  * Answers of the treasury API of the savings plugin (`/v2/treasury`).
  *
@@ -184,6 +186,14 @@ export interface TreasuryEvent {
   actor: TreasuryUser | null;
   recordedAt: string;
   reason: string | null;
+  details?: {
+    movement?: string;
+    statementRecord?: number;
+    fileId?: number;
+    line?: number;
+    stpEventId?: number;
+    runId?: number;
+  };
 }
 
 /** The whole body of a decision: the backend refuses any other field. */
@@ -205,14 +215,10 @@ export interface AuthorizationQuery {
   submittedByMe?: boolean;
 }
 
-export interface BatchQuery {
+export interface BatchQuery extends ProcessingQuery {
   daily?: boolean;
   processingStatus?: string;
   authorizationStatus?: string;
-  businessDate?: string;
-  channel?: string;
-  currencyCode?: string;
-  classification?: string;
 }
 
 export interface PageQuery {
@@ -274,6 +280,7 @@ export interface ProcessingFigures {
   pendingAuthorizationBatches: number | null;
   authorizedAwaitingProcessing: number | null;
   expiredBatches: number | null;
+  publishedFiles?: number | null;
   pendingBankResponses: number | null;
   unknownOutcomes: number | null;
   rejectedBatches: number | null;
@@ -290,6 +297,7 @@ export interface ProcessingStatus {
   running: ProcessingRun | null;
   figures: ProcessingFigures;
   stp: StpIntegration | null;
+  operations?: { connections: ConnectionStatus[]; openDiscrepancies?: number | null };
 }
 
 export interface BatchProgress {
@@ -307,10 +315,13 @@ export interface BatchProgress {
   processingStatus: string;
   authorizationStatus: string;
   daily: boolean;
+  fileId?: number | null;
+  fileName?: string | null;
   fileStatus: string | null;
   fileErrorCode: string | null;
   fileAttempts: number | null;
   fileNextAttemptAt: string | null;
+  issueId?: number | null;
   issueStatus: string | null;
   issueErrorCode: string | null;
 }
@@ -326,6 +337,10 @@ export interface BatchOutcome {
   id: number;
   stage: string;
   result: string;
+  serviceCode?: string | null;
+  batchId?: number | null;
+  batchReference?: string | null;
+  fileId?: number | null;
   transactions: number | null;
   errorCode: string | null;
   recordedAt: string;
@@ -359,11 +374,27 @@ export interface DayMovementTotal {
   amount: ExactDecimal;
 }
 
+/** What the end of day counts. Groups of money are never added up. */
+export interface DayFigures {
+  batches: DayBatchTotal[];
+  externalMovements: DayMovementTotal[];
+  /** Payments that were ready at the cutoff and are in no batch. */
+  notBatched: number;
+  /** Payments recorded after the cutoff, for the next daily batch. */
+  nextCycle: number;
+  rejectedMovements: number;
+  openIssues: number;
+  earlierBatchesOpen: number;
+  toReconcile: number;
+  /** `null` in summaries that were recorded before statements were read. */
+  statements: { matched: number; open: number; discrepancies: number; awaitingSettlement: number } | null;
+}
+
 export interface DaySummary {
   id: number;
   businessDate: string;
   status: string;
   conditions: string[];
-  figures: { batches: DayBatchTotal[]; externalMovements: DayMovementTotal[] };
+  figures: DayFigures;
   createdAt: string;
 }

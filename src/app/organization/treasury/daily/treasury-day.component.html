@@ -1,0 +1,181 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <h2>{{ 'treasury.nav.daily' | translate }}</h2>
+  <button mat-stroked-button type="button" (click)="refresh()">{{ 'treasury.operations.refresh' | translate }}</button>
+</div>
+
+@if (options.failure(); as failure) {
+  <p class="message error" role="alert">{{ failure | translate }}</p>
+}
+@if (options.loading() || day.loading()) {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.nav.daily' | translate" />
+}
+
+@if (headOffice() === false) {
+  <p class="message" role="note">{{ 'treasury.errors.headOffice' | translate }}</p>
+} @else if (headOffice()) {
+  <mat-card class="panel">
+    <mifosx-treasury-operations-filters [form]="form" [filters]="filters" />
+    <p class="secondary">{{ 'treasury.daily.help' | translate }}</p>
+  </mat-card>
+
+  @if (future()) {
+    <p class="message error" role="alert">{{ 'treasury.daily.future' | translate }}</p>
+  } @else {
+    @if (day.failure(); as failure) {
+      <p class="message error" role="alert">
+        <span
+          >{{ failure | translate }}
+          @if (day.value()) {
+            {{ 'treasury.errors.showingEarlier' | translate }}
+          }
+        </span>
+      </p>
+    }
+    @if (day.value(); as report) {
+      <div class="comparison">
+        <mat-card class="panel">
+          <div class="heading">
+            <h3>{{ 'treasury.daily.live' | translate }} · {{ report.businessDate | dateFormat }}</h3>
+            @if (report.status) {
+              <mifosx-treasury-status group="day" [code]="report.status" />
+            }
+          </div>
+          <p class="secondary">
+            {{ 'treasury.daily.liveAt' | translate: { time: (report.movements.generatedAt | datetimeFormat) } }}
+          </p>
+          @if (report.status) {
+            <h4>{{ 'treasury.daily.conditions' | translate }}</h4>
+            <ul>
+              @for (condition of report.conditions; track condition) {
+                <li>{{ condition | treasuryLabel: 'day' }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="message warning">{{ 'treasury.daily.notConfigured' | translate }}</p>
+          }
+          <div class="actions">
+            <a
+              mat-stroked-button
+              [routerLink]="reports"
+              [queryParams]="{ fromDate: report.businessDate, toDate: report.businessDate }"
+              >{{ 'treasury.reports.open' | translate }}</a
+            >
+          </div>
+        </mat-card>
+
+        <mat-card class="panel">
+          <div class="heading">
+            <h3>{{ 'treasury.daily.recorded' | translate }}</h3>
+            @if (report.recorded; as recorded) {
+              <mifosx-treasury-status group="day" [code]="recorded.status" />
+            }
+          </div>
+          @if (report.recorded; as recorded) {
+            <p class="secondary">
+              {{ 'treasury.daily.recordedAt' | translate: { time: (recorded.createdAt | datetimeFormat) } }}
+            </p>
+            <h4>{{ 'treasury.daily.conditions' | translate }}</h4>
+            <ul>
+              @for (condition of recorded.conditions; track condition) {
+                <li>{{ condition | treasuryLabel: 'day' }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="message warning">{{ 'treasury.daily.notRecorded' | translate }}</p>
+          }
+        </mat-card>
+      </div>
+
+      <mat-card class="panel">
+        <h3>{{ 'treasury.daily.counts' | translate }}</h3>
+        <div class="counts" role="region" tabindex="0" [attr.aria-label]="'treasury.daily.counts' | translate">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'treasury.daily.count' | translate }}</th>
+                <th scope="col">{{ 'treasury.daily.now' | translate }}</th>
+                <th scope="col">{{ 'treasury.daily.recorded' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (count of counts(); track count.key) {
+                <tr>
+                  <th scope="row">{{ 'treasury.daily.countOf.' + count.key | translate }}</th>
+                  <td>
+                    {{
+                      count.now === null ? ('treasury.dashboard.unavailable' | translate) : (count.now | treasuryCount)
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      count.recorded === null
+                        ? ('treasury.dashboard.unavailable' | translate)
+                        : (count.recorded | treasuryCount)
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+
+      <mat-card class="panel">
+        <h3>{{ 'treasury.daily.batches' | translate }}</h3>
+        <mifosx-treasury-operations-table
+          label="treasury.daily.batches"
+          [columns]="batchColumns"
+          [rows]="batchRows()"
+        />
+        <h3>{{ 'treasury.daily.outsideBatches' | translate }}</h3>
+        <p class="secondary">{{ 'treasury.daily.administrative' | translate }}</p>
+        <mifosx-treasury-operations-table
+          label="treasury.daily.outsideBatches"
+          [columns]="movementColumns"
+          [rows]="movementRows()"
+        />
+      </mat-card>
+
+      <mat-card class="panel">
+        <h3>{{ 'treasury.daily.transactions' | translate }}</h3>
+        <mifosx-treasury-totals [totals]="report.movements.totals" />
+        <mifosx-treasury-figures [figures]="report.movements.figures" />
+      </mat-card>
+
+      <mat-card class="panel">
+        <div class="heading">
+          <h3>{{ 'treasury.daily.earlier' | translate }}</h3>
+          @if (earlierPeriod(); as period) {
+            <a mat-stroked-button [routerLink]="reports" [queryParams]="period">{{
+              'treasury.reports.open' | translate
+            }}</a>
+          }
+        </div>
+        @if (report.earlier.transactions) {
+          <dl class="facts">
+            <div>
+              <dt>{{ 'treasury.daily.oldest' | translate }}</dt>
+              <dd>{{ report.earlier.oldestBusinessDate | dateFormat }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'treasury.fields.transactions' | translate }}</dt>
+              <dd>{{ report.earlier.transactions | treasuryCount }}</dd>
+            </div>
+          </dl>
+          <mifosx-treasury-totals [totals]="report.earlier.totals" />
+          <mifosx-treasury-figures [figures]="report.earlier.figures" />
+        } @else {
+          <p>{{ 'treasury.daily.earlierNone' | translate }}</p>
+        }
+      </mat-card>
+    }
+  }
+}

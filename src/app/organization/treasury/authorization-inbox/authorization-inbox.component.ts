@@ -39,7 +39,7 @@ import {
 import { TreasuryService } from '../treasury.service';
 
 /** An inbox opens on what waits for its signature; this value of the filter shows every status instead. */
-const ANY_STATUS = 'ALL';
+export const ANY_STATUS = 'ALL';
 
 /** The columns the backend can sort by, newest submission first, with the text of their header. */
 const SORT_LABELS: Record<string, string> = {

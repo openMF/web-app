@@ -130,6 +130,20 @@ const processingStatus = (pending: number) => ({
   }
 });
 
+/** No transactions today, as the report service says it. */
+const NO_MOVEMENTS = {
+  fromDate: '2026-12-28',
+  toDate: '2026-12-28',
+  generatedAt: '2026-12-28T18:30:00Z',
+  transactions: 0,
+  totals: [] as object[],
+  figures: [] as object[],
+  discardedDrafts: 0,
+  unmatchedBankRecords: null as object | null,
+  unmatchedStatements: null as number | null,
+  unavailable: [] as string[]
+};
+
 async function openOrganization(page: Page, options: { user?: any; permissions?: string[]; spanish?: boolean } = {}) {
   const user = options.user ?? CHECKER;
   const requests = [
@@ -275,6 +289,8 @@ async function openOrganization(page: Page, options: { user?: any; permissions?:
       json = { totalFilteredRecords: pageItems.length, pageItems };
     } else if (path === '/processing/status') {
       json = processingStatus(requests.filter((one) => one.status === 'PENDING_CHECKER').length);
+    } else if (path === '/reports/summary') {
+      json = NO_MOVEMENTS;
     }
     await route.fulfill({ json });
   });
@@ -325,6 +341,11 @@ test('a checker goes from the menu to a request, authorizes it, and nothing is s
 
   await page.reload();
   await expect(page.getByText('Mariana Checker').first()).toBeVisible();
+  // The role, the name and the date of a signature each have a line of their own; only a reason is in italics.
+  const signature = page.locator('.signatures > li').filter({ hasText: 'Mariana Checker' });
+  await expect(signature.locator('strong')).toHaveCSS('display', 'block');
+  await expect(signature.locator('strong')).toHaveCSS('font-style', 'normal');
+  await testInfo.attach('signatures', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
   await page.getByRole('link', { name: 'Back to the inbox' }).click();
   await expect(page.getByRole('searchbox', { name: 'Search by reference' })).toHaveValue('000001');
   await expect(page.getByText('No requests match the filters.')).toBeVisible();

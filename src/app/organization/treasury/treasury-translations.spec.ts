@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { AUDIT_OPTIONS, REPORT_OPTIONS } from './testing/treasury-report.fixtures';
 import {
   BATCH_AUTHORIZATION_STATUSES,
   CHANNELS,
@@ -80,7 +81,13 @@ describe('treasury translations', () => {
       processing: PROCESSING_STATUSES,
       classification: CLASSIFICATIONS,
       channel: CHANNELS,
-      transactionType: TRANSACTION_TYPES
+      transactionType: TRANSACTION_TYPES,
+      report: REPORT_OPTIONS.reports,
+      direction: REPORT_OPTIONS.directions,
+      reconciliation: REPORT_OPTIONS.reconciliationStatuses,
+      event: AUDIT_OPTIONS.eventTypes,
+      dimension: AUDIT_OPTIONS.dimensions,
+      resource: AUDIT_OPTIONS.resources
     })) {
       for (const code of codes) {
         expect(english.has(`codes.${group}.${code}`)).toBe(true);

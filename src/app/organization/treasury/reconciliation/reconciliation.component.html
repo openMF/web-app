@@ -1,0 +1,116 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <h2>{{ 'treasury.nav.reconciliation' | translate }}</h2>
+  <button mat-stroked-button type="button" (click)="refresh()">{{ 'treasury.operations.refresh' | translate }}</button>
+</div>
+
+<mat-card class="panel">
+  <div class="heading">
+    <h3>{{ 'treasury.operations.summary' | translate }}</h3>
+    @if (summary.value(); as day) {
+      <span>{{ day.businessDate | dateFormat }}</span>
+    }
+  </div>
+  <p>{{ 'treasury.operations.matchingAndSettlement' | translate }}</p>
+  @if (summary.failure(); as failure) {
+    <p class="message error" role="alert">{{ failure | translate }}</p>
+  }
+  @if (summary.loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.operations.summary' | translate" />
+  }
+  @if (summary.value(); as day) {
+    <div class="metrics">
+      @for (metric of metrics(); track metric.label) {
+        <div class="metric">
+          <span>{{ metric.label | translate }}</span
+          ><strong>{{ metric.value }}</strong>
+        </div>
+      }
+    </div>
+    <dl class="facts">
+      <div>
+        <dt>{{ 'treasury.fields.settlementRule' | translate }}</dt>
+        <dd>{{ day.settlementRule || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.blockers' | translate }}</dt>
+        <dd>{{ day.settlementBlocker | treasuryLabel: 'blocker' }}</dd>
+      </div>
+    </dl>
+    <details>
+      <summary>{{ 'treasury.operations.groupedRecords' | translate }}</summary>
+      <mifosx-treasury-operations-table
+        [rows]="groupedStatements()"
+        [columns]="statementGroups"
+        label="treasury.operations.groupedRecords"
+      />
+    </details>
+    <details>
+      <summary>{{ 'treasury.operations.groupedMovements' | translate }}</summary>
+      <mifosx-treasury-operations-table
+        [rows]="groupedMovements()"
+        [columns]="movementGroups"
+        label="treasury.operations.groupedMovements"
+      />
+    </details>
+  }
+</mat-card>
+
+<nav
+  mat-tab-nav-bar
+  [mat-stretch-tabs]="false"
+  [tabPanel]="tables"
+  [attr.aria-label]="'treasury.nav.reconciliation' | translate"
+>
+  <a
+    mat-tab-link
+    [routerLink]="[root, 'records']"
+    [queryParams]="{ businessDate: query.state().filters.businessDate }"
+    routerLinkActive
+    #statements="routerLinkActive"
+    [active]="statements.isActive"
+    >{{ 'treasury.operations.records' | translate }}</a
+  >
+  <a
+    mat-tab-link
+    [routerLink]="[root, 'transactions']"
+    [queryParams]="{ businessDate: query.state().filters.businessDate }"
+    routerLinkActive
+    #movements="routerLinkActive"
+    [active]="movements.isActive"
+    >{{ 'treasury.operations.movements' | translate }}</a
+  >
+</nav>
+<mat-tab-nav-panel #tables>
+  <mat-card class="panel">
+    <mifosx-treasury-operations-filters [form]="form" [filters]="filters" />
+    @if (!date() && listDate(); as businessDate) {
+      <p class="secondary">{{ 'treasury.fields.businessDate' | translate }}: {{ businessDate | dateFormat }}</p>
+    }
+    @if (result.failure(); as failure) {
+      <p class="message error" role="alert">{{ failure | translate }}</p>
+    }
+    @if (result.loading()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="listLabel | translate" />
+    }
+    @if (result.value(); as page) {
+      <mifosx-treasury-operations-table
+        [label]="listLabel"
+        [rows]="page.pageItems"
+        [columns]="tableColumns"
+        [paging]="query.state().page"
+        [total]="page.totalFilteredRecords"
+        [selection]="selected() ?? null"
+        (pageChange)="query.paginate($event)"
+        (sortChange)="query.sort($event)"
+      />
+    }
+  </mat-card>
+</mat-tab-nav-panel>

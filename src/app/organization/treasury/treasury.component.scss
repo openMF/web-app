@@ -15,6 +15,16 @@
   --mat-tab-active-label-text-color: var(--ds-text-1);
   --mat-tab-active-focus-label-text-color: var(--ds-text-1);
   --mat-tab-active-hover-label-text-color: var(--ds-text-1);
+
+  /* Every destination stays in sight: tabs that do not fit go to the next line instead of behind an arrow. */
+  ::ng-deep .mat-mdc-tab-links {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  a {
+    padding-inline: 16px;
+  }
 }
 
 p {

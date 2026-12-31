@@ -1,0 +1,38 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding-inline-start: 24px;
+
+  li > span,
+  li > strong,
+  li > q {
+    display: block;
+  }
+}
+
+.history li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.secondary {
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+q {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-style: italic;
+}

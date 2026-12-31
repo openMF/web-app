@@ -1,0 +1,168 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <h2>{{ 'treasury.nav.audit' | translate }}</h2>
+  <button mat-stroked-button type="button" (click)="refresh()">{{ 'treasury.operations.refresh' | translate }}</button>
+</div>
+
+<mat-card class="panel">
+  <p class="secondary">{{ 'treasury.audit.help' | translate }}</p>
+  <mifosx-treasury-operations-filters [form]="form" [filters]="filters()" />
+  @if (problem(); as refused) {
+    <p class="message error" role="alert">{{ refused.key | translate: refused.params }}</p>
+  } @else {
+    @if (entries.failure() ?? options.failure(); as failure) {
+      <p class="message error" role="alert">
+        <span
+          >{{ failure | translate }}
+          @if (entries.failure() && entries.value()) {
+            {{ 'treasury.errors.showingEarlier' | translate }}
+          }
+        </span>
+      </p>
+    }
+    @if (entries.loading() || access.loading()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.nav.audit' | translate" />
+    }
+    @if (entries.value(); as page) {
+      <mifosx-treasury-operations-table
+        label="treasury.nav.audit"
+        [columns]="columns"
+        [rows]="rows()"
+        [paging]="query.state().page"
+        [total]="page.totalFilteredRecords"
+        [selection]="selected()"
+        (pageChange)="query.paginate($event)"
+        (sortChange)="query.sort($event)"
+      />
+    }
+  }
+</mat-card>
+
+@if (!problem() && event(); as shown) {
+  <section #panel tabindex="-1" aria-labelledby="treasury-audit-event">
+    <mat-card class="panel">
+      <div class="heading">
+        <h3 id="treasury-audit-event">{{ 'treasury.audit.detail' | translate }} {{ shown.entry.id }}</h3>
+        <div class="actions">
+          @if (shown.link; as link) {
+            <a mat-button [routerLink]="link">{{ 'treasury.audit.open' | translate }}</a>
+          }
+          <a mat-button [routerLink]="[]" [queryParams]="{ selected: null }" queryParamsHandling="merge">{{
+            'labels.buttons.Close' | translate
+          }}</a>
+        </div>
+      </div>
+      @if (shown.entry.masked) {
+        <p class="message">{{ 'treasury.audit.masked' | translate }}</p>
+      }
+      <dl class="facts">
+        <div>
+          <dt>{{ 'treasury.fields.eventType' | translate }}</dt>
+          <dd>{{ shown.entry.eventType | treasuryLabel: 'event' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.recordedAt' | translate }}</dt>
+          <dd>{{ shown.entry.recordedAt | datetimeFormat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.businessDate' | translate }}</dt>
+          <dd>{{ shown.entry.businessDate ? (shown.entry.businessDate | dateFormat) : '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.actor' | translate }}</dt>
+          <dd>
+            @if (shown.entry.actor; as actor) {
+              {{ actor.displayName || actor.username }}
+              <span class="secondary">
+                {{ actor.username }} · {{ 'treasury.fields.userNumber' | translate: { id: actor.id } }}
+              </span>
+            } @else {
+              {{ 'treasury.detail.system' | translate }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.source' | translate }}</dt>
+          <dd>{{ shown.entry.source | treasuryLabel: 'eventSource' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.dimension' | translate }}</dt>
+          <dd>{{ shown.entry.dimension | treasuryLabel: 'dimension' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.resource' | translate }}</dt>
+          <dd>{{ shown.entry.resource | treasuryLabel: 'resource' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.resourceId' | translate }}</dt>
+          <dd>{{ shown.entry.resourceId || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.resourceReference' | translate }}</dt>
+          <dd>
+            {{ shown.entry.masked ? ('treasury.detail.withheld' | translate) : shown.entry.reference || '—' }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.correlationReference' | translate }}</dt>
+          <dd>{{ shown.entry.correlationReference || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.office' | translate }}</dt>
+          <dd>{{ shown.office ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.previousStatus' | translate }}</dt>
+          <dd>{{ shown.entry.previousStatus | treasuryLabel: shown.statusGroup }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.newStatus' | translate }}</dt>
+          <dd>{{ shown.entry.newStatus | treasuryLabel: shown.statusGroup }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.reason' | translate }}</dt>
+          <dd>{{ shown.entry.reason || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.clientIp' | translate }}</dt>
+          <dd>{{ shown.entry.clientIp || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.contentHash' | translate }}</dt>
+          <dd>{{ shown.entry.contentHash || '—' }}</dd>
+        </div>
+      </dl>
+      @if (shown.facts.length || shown.more) {
+        <h4>{{ 'treasury.audit.recorded' | translate }}</h4>
+        <dl class="facts">
+          @for (fact of shown.facts; track fact.label) {
+            <div>
+              <dt>{{ fact.label | translate }}</dt>
+              <dd>
+                @if (fact.limitReasons) {
+                  <mifosx-treasury-limit-reasons [reasons]="fact.values" />
+                } @else if (fact.currency) {
+                  {{ fact.values[0] | treasuryMoney: fact.currency }}
+                } @else {
+                  @for (value of fact.values; track $index) {
+                    {{ fact.group ? (value | treasuryLabel: fact.group) : value }}{{ $last ? '' : ', ' }}
+                  }
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+        @if (shown.more) {
+          <p class="secondary">{{ 'treasury.audit.more' | translate }}</p>
+        }
+      }
+    </mat-card>
+  </section>
+}

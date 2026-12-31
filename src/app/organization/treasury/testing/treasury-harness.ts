@@ -90,6 +90,16 @@ export class TreasuryHarness {
     );
   }
 
+  /** Input or list of a filter by its label. */
+  field(label: string): HTMLElement | undefined {
+    this.router.detectChanges();
+    return (
+      Array.from(this.element.querySelectorAll('mat-form-field'))
+        .find((field) => field.querySelector('mat-label')?.textContent!.trim() === label)
+        ?.querySelector<HTMLElement>('input, mat-select') ?? undefined
+    );
+  }
+
   /** The one waiting request to a treasury path (without `/v2/treasury`) or to another API path. */
   request(path: string, match: (request: HttpRequest<unknown>) => boolean = () => true): TestRequest {
     this.router.detectChanges();

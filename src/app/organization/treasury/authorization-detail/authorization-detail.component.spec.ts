@@ -149,6 +149,15 @@ describe('AuthorizationDetailComponent', () => {
       expect(screen.button('Show more')).toBeUndefined();
     });
 
+    it('names a classification in its history by the type of the transaction', async () => {
+      screen = await TreasuryHarness.open(PATH, APPROVER);
+      answerAll(rawDetail(), [
+        event(1, { dimension: 'CLASSIFICATION', fromStatus: 'UNCLASSIFIED', toStatus: 'SUPPLIER_PAYMENT' })
+      ]);
+
+      expect(screen.text()).toContain('Not classified → changed to Supplier payment');
+    });
+
     it('explains why an expired request can only be rejected', async () => {
       await open(rawDetail({ risk: 'RED', problems: ['AUTHORIZATION_EXPIRED'], permittedActions: ['REJECT'] }));
 

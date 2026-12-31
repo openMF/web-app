@@ -38,7 +38,40 @@ export type TreasuryCodeGroup =
   | 'decision'
   | 'configuration'
   | 'section'
-  | 'limitExceeded';
+  | 'limitExceeded'
+  | 'connection'
+  | 'issueKind'
+  | 'issueResolution'
+  | 'statement'
+  | 'source'
+  | 'direction'
+  | 'method'
+  | 'finding'
+  | 'blocker'
+  | 'reconciliation'
+  | 'evidence'
+  | 'eventSource'
+  | 'dimension'
+  | 'resource'
+  | 'accessory'
+  | 'stpEvent'
+  | 'report'
+  | 'metric'
+  | 'unavailable';
+
+/** Which texts name the statuses of an event, by what the event changed. */
+export function dimensionStatusGroup(dimension: string | null): TreasuryCodeGroup {
+  switch (dimension) {
+    case 'CLASSIFICATION':
+      return 'transactionType';
+    case 'AUTHORIZATION':
+      return 'authorization';
+    case 'RECONCILIATION':
+      return 'reconciliation';
+    default:
+      return 'processing';
+  }
+}
 
 /** Text of a backend code. A code this app does not know yet is shown as it came, never hidden. */
 @Pipe({ name: 'treasuryLabel', pure: false })

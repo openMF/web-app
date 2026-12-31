@@ -1,0 +1,371 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <a mat-button [routerLink]="[root, kind]" queryParamsHandling="preserve">{{
+    (kind === 'records' ? 'treasury.operations.records' : 'treasury.operations.movements') | translate
+  }}</a>
+  <button mat-stroked-button type="button" [disabled]="decision.busy()" (click)="refresh()">
+    {{ 'treasury.operations.refresh' | translate }}
+  </button>
+</div>
+@if (decision.notice(); as notice) {
+  <p class="message" [class.error]="notice.error" [class.success]="!notice.error" role="status">
+    {{ notice.key | translate }}
+  </p>
+}
+@if (statement.failure() ?? movement.failure(); as failure) {
+  <p class="message error" role="alert">{{ failure | translate }}</p>
+}
+@if (statement.loading() || movement.loading()) {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.nav.reconciliation' | translate" />
+}
+
+<ng-template #transactionFacts let-transaction>
+  <dl class="facts">
+    <div>
+      <dt>{{ 'treasury.fields.reference' | translate }}</dt>
+      <dd>
+        <a [routerLink]="[root, 'transactions', transaction.id]">{{ transaction.internalReference }}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.transactionType' | translate }}</dt>
+      <dd>{{ transaction.type | treasuryLabel: 'transactionType' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.classification' | translate }}</dt>
+      <dd>{{ transaction.classification | treasuryLabel: 'classification' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.amount' | translate }}</dt>
+      <dd>{{ transaction.amount | treasuryMoney: transaction.currencyCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.currencyCode' | translate }}</dt>
+      <dd>{{ transaction.currencyCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.businessDate' | translate }}</dt>
+      <dd>{{ transaction.businessDate | dateFormat }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.channel' | translate }}</dt>
+      <dd>{{ transaction.channel | treasuryLabel: 'channel' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.direction' | translate }}</dt>
+      <dd>{{ transaction.direction | treasuryLabel: 'direction' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.processingStatus' | translate }}</dt>
+      <dd><mifosx-treasury-status [code]="transaction.processingStatus" group="processing" /></dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.reconciliationStatus' | translate }}</dt>
+      <dd><mifosx-treasury-status [code]="transaction.reconciliationStatus" group="reconciliation" /></dd>
+    </div>
+  </dl>
+</ng-template>
+
+@if (statement.value(); as data) {
+  <div class="comparison">
+    <mat-card class="panel">
+      <div class="heading">
+        <h2>{{ 'treasury.operations.bankEvidence' | translate }}</h2>
+        <mifosx-treasury-status [code]="data.record.status" group="statement" />
+      </div>
+      <dl class="facts">
+        <div>
+          <dt>{{ 'treasury.fields.statementReference' | translate }}</dt>
+          <dd>{{ data.record.statementReference || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.entryReference' | translate }}</dt>
+          <dd>{{ data.record.entryReference || data.record.id }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.source' | translate }}</dt>
+          <dd>{{ data.record.source | treasuryLabel: 'source' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.accountReference' | translate }}</dt>
+          <dd>{{ data.record.accountReference || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.amount' | translate }}</dt>
+          <dd>{{ data.record.amount | treasuryMoney: data.record.currencyCode }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.currencyCode' | translate }}</dt>
+          <dd>{{ data.record.currencyCode || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.operationDate' | translate }}</dt>
+          <dd>{{ data.record.operationDate ? (data.record.operationDate | dateFormat) : '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.valueDate' | translate }}</dt>
+          <dd>{{ data.record.valueDate ? (data.record.valueDate | dateFormat) : '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.direction' | translate }}</dt>
+          <dd>{{ data.record.direction | treasuryLabel: 'direction' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.internalReference' | translate }}</dt>
+          <dd>{{ data.record.internalReference || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.externalReference' | translate }}</dt>
+          <dd>{{ data.record.externalReference || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.fileName' | translate }}</dt>
+          <dd>{{ data.record.fileName ?? data.record.fileId ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.line' | translate }}</dt>
+          <dd>{{ data.record.line ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.resultCode' | translate }}</dt>
+          <dd>{{ data.record.resultCode || '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.receivedAt' | translate }}</dt>
+          <dd>{{ data.record.receivedAt | datetimeFormat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.evidenceStatus' | translate }}</dt>
+          <dd><mifosx-treasury-status [code]="data.record.booked ? 'BOOKED' : 'INTERIM'" group="evidence" /></dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.reasonCode' | translate }}</dt>
+          <dd>{{ data.record.reasonCode | treasuryLabel: 'finding' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.method' | translate }}</dt>
+          <dd>{{ data.record.method | treasuryLabel: 'method' }}</dd>
+        </div>
+        @if (data.record.earlierRecordId) {
+          <div>
+            <dt>{{ 'treasury.fields.earlierRecord' | translate }}</dt>
+            <dd>
+              <a [routerLink]="[root, 'records', data.record.earlierRecordId]" queryParamsHandling="preserve">{{
+                data.record.earlierRecordId
+              }}</a>
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (canDecide() && !participant(data.movement?.transaction)) {
+        <div class="actions">
+          @if (openStatement(data.record.status)) {
+            <button mat-stroked-button type="button" [disabled]="decision.busy()" (click)="disputeStatement(data)">
+              {{ 'treasury.operations.statementAction.discrepancy' | translate }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="decision.busy()"
+              (click)="resolveStatement(data, 'EXPLAINED')"
+            >
+              {{ 'treasury.operations.statementAction.EXPLAINED' | translate }}
+            </button>
+          }
+          @if (openStatement(data.record.status) || data.record.status === 'EXPLAINED') {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="decision.busy()"
+              (click)="resolveStatement(data, 'REEVALUATE')"
+            >
+              {{ 'treasury.operations.statementAction.REEVALUATE' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </mat-card>
+
+    <div class="details">
+      @if (data.movement && data.record.status === 'MATCHED') {
+        <mat-card class="panel">
+          <h3>{{ 'treasury.operations.relatedMovement' | translate }}</h3>
+          <ng-container *ngTemplateOutlet="transactionFacts; context: { $implicit: data.movement.transaction }" />
+          <p>{{ 'treasury.operations.matchingAndSettlement' | translate }}</p>
+          @if (
+            canDecide() &&
+            !participant(data.movement.transaction) &&
+            data.movement.transaction.processingStatus !== 'SETTLED' &&
+            data.movement.transaction.reconciliationStatus !== 'RECONCILED'
+          ) {
+            <button mat-stroked-button type="button" [disabled]="decision.busy()" (click)="undoMatch(data)">
+              {{ 'treasury.operations.undoMatch' | translate }}
+            </button>
+          }
+        </mat-card>
+      }
+      @if (openStatement(data.record.status)) {
+        <h3>{{ 'treasury.operations.candidates' | translate }}</h3>
+        @for (candidate of data.candidates; track candidate.transaction.id) {
+          <mat-card class="panel">
+            <ng-container *ngTemplateOutlet="transactionFacts; context: { $implicit: candidate.transaction }" />
+            @if (candidate.findings.length) {
+              <h3>{{ 'treasury.operations.findings' | translate }}</h3>
+              <ul>
+                @for (finding of candidate.findings; track finding) {
+                  <li>{{ finding | treasuryLabel: 'finding' }}</li>
+                }
+              </ul>
+            }
+            @if (candidate.rejected) {
+              <p class="message">{{ 'treasury.operations.rejectedCandidate' | translate }}</p>
+            } @else if (canDecide() && !participant(candidate.transaction)) {
+              <div class="actions">
+                <button
+                  mat-flat-button
+                  type="button"
+                  [disabled]="decision.busy() || !candidate.confirmable"
+                  (click)="match(data, candidate, 'confirm')"
+                >
+                  {{ 'treasury.operations.statementAction.confirm' | translate }}
+                </button>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="decision.busy()"
+                  (click)="match(data, candidate, 'reject')"
+                >
+                  {{ 'treasury.operations.statementAction.reject' | translate }}
+                </button>
+              </div>
+            }
+          </mat-card>
+        } @empty {
+          <p>{{ 'treasury.operations.noCandidates' | translate }}</p>
+        }
+      }
+    </div>
+  </div>
+}
+
+@if (movement.value(); as data) {
+  <mat-card class="panel">
+    <h2>{{ 'treasury.operations.movementDetail' | translate }} · {{ data.movement.transaction.internalReference }}</h2>
+    <ng-container *ngTemplateOutlet="transactionFacts; context: { $implicit: data.movement.transaction }" />
+    <dl class="facts">
+      <div>
+        <dt>{{ 'treasury.fields.matchedRecords' | translate }}</dt>
+        <dd>{{ data.movement.matchedRecords }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'treasury.fields.blockers' | translate }}</dt>
+        <dd>
+          @if (data.movement.blockers.length) {
+            <ul>
+              @for (blocker of data.movement.blockers; track blocker) {
+                <li>{{ blocker | treasuryLabel: 'blocker' }}</li>
+              }
+            </ul>
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+    </dl>
+    @if (canDecide() && !participant(data.movement.transaction)) {
+      <div class="actions">
+        @if (canDisputeMovement(data)) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="decision.busy()"
+            (click)="decideMovement(data, 'discrepancy')"
+          >
+            {{ 'treasury.operations.disputeMovement' | translate }}
+          </button>
+        }
+        @if (canResolveMovement(data)) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="decision.busy()"
+            (click)="decideMovement(data, 'resolve')"
+          >
+            {{ 'treasury.operations.resolveMovement' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </mat-card>
+  @if (data.settlement; as settlement) {
+    <mat-card class="panel">
+      <h3>{{ 'treasury.operations.settlement' | translate }}</h3>
+      <dl class="facts">
+        <div>
+          <dt>{{ 'treasury.fields.settlementRule' | translate }}</dt>
+          <dd>{{ settlement.ruleVersion }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.configurationVersion' | translate }}</dt>
+          <dd>{{ settlement.configurationVersion }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.settledAt' | translate }}</dt>
+          <dd>{{ settlement.settledAt | datetimeFormat }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.run' | translate }}</dt>
+          <dd>
+            <a [routerLink]="['/organization/treasury/processing/runs', settlement.runId]">{{ settlement.runId }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.postingReferences' | translate }}</dt>
+          <dd>{{ settlement.postingReferences.join(', ') || '—' }}</dd>
+        </div>
+      </dl>
+    </mat-card>
+  }
+  <mat-card class="panel">
+    <h3>{{ 'treasury.operations.bankEvidence' | translate }}</h3>
+    <mifosx-treasury-operations-table
+      label="treasury.operations.bankEvidence"
+      [rows]="records()"
+      [columns]="evidenceColumns"
+    />
+  </mat-card>
+}
+
+@if (statement.value() || movement.value()) {
+  <mat-card class="panel">
+    <h3>{{ 'treasury.detail.history' | translate }}</h3>
+    @if (history.failure(); as failure) {
+      <p class="message error" role="alert">{{ failure | translate }}</p>
+      <button mat-button type="button" (click)="loadHistory(history.value())">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    }
+    @if (history.loading()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.detail.history' | translate" />
+    }
+    @if (history.value(); as events) {
+      @if (events.length) {
+        <mifosx-treasury-history [events]="events" [record]="kind === 'records'" [evidence]="true" />
+      } @else {
+        <p>{{ 'treasury.operations.empty' | translate }}</p>
+      }
+    }
+    @if (moreHistory()) {
+      <button mat-button type="button" [disabled]="history.loading()" (click)="loadHistory(history.value())">
+        {{ 'treasury.detail.moreHistory' | translate }}
+      </button>
+    }
+  </mat-card>
+}

@@ -1,0 +1,181 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="heading">
+  <h2>{{ 'treasury.nav.reports' | translate }}</h2>
+  <div class="actions">
+    <button mat-button type="button" (click)="refresh()">{{ 'treasury.operations.refresh' | translate }}</button>
+    @if (options.value(); as data) {
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="!canExport()"
+        [attr.aria-describedby]="data.canExport ? null : 'treasury-export-forbidden'"
+        (click)="export()"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+        {{ 'treasury.reports.export' | translate }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (options.failure(); as failure) {
+  <p class="message error" role="alert">{{ failure | translate }}</p>
+}
+@if (options.loading()) {
+  <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.nav.reports' | translate" />
+}
+
+@if (options.value(); as data) {
+  @if (!data.canExport) {
+    <p class="secondary" id="treasury-export-forbidden">{{ 'treasury.reports.exportForbidden' | translate }}</p>
+  } @else if (tooLarge()) {
+    <p class="message warning" role="status">
+      {{ 'treasury.reports.exportLimit' | translate: { max: (data.maximumExportedTransactions | treasuryCount) } }}
+    </p>
+  }
+  @if (exporting()) {
+    <div role="status">
+      <p>{{ 'treasury.reports.exporting' | translate }}</p>
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.reports.exporting' | translate" />
+    </div>
+  }
+  @if (notice(); as result) {
+    <p
+      class="message"
+      [class.error]="result.tone === 'error'"
+      [class.success]="result.tone === 'success'"
+      [attr.role]="result.tone === 'error' ? 'alert' : 'status'"
+    >
+      {{ result.key | translate: result.params }}
+    </p>
+  }
+
+  <mat-card class="panel">
+    <mifosx-treasury-operations-filters [form]="form" [filters]="filters()" />
+    @if (problem(); as period) {
+      <p class="message error" role="alert">{{ period.key | translate: period.params }}</p>
+    }
+  </mat-card>
+
+  @if (!problem()) {
+    <mat-card class="panel">
+      <div class="heading">
+        <h3>
+          {{
+            applied().report
+              ? (applied().report | treasuryLabel: 'report')
+              : ('treasury.detail.transactions' | translate)
+          }}
+        </h3>
+        @if (summary.value(); as report) {
+          <span class="secondary">
+            {{ report.fromDate | dateFormat }} – {{ report.toDate | dateFormat }} ·
+            {{ 'treasury.dashboard.updatedAt' | translate: { time: (report.generatedAt | datetimeFormat) } }}
+          </span>
+        }
+      </div>
+      @if (summary.failure(); as failure) {
+        <p class="message error" role="alert">
+          <span
+            >{{ failure | translate }}
+            @if (summary.value()) {
+              {{ 'treasury.errors.showingEarlier' | translate }}
+            }
+          </span>
+        </p>
+      }
+      @if (summary.loading()) {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.reports.totals' | translate" />
+      }
+      @if (summary.value(); as report) {
+        <p>
+          <strong>{{
+            'treasury.fields.transactionCount' | translate: { count: (report.transactions | treasuryCount) }
+          }}</strong>
+          @if (report.discardedDrafts) {
+            · {{ 'treasury.reports.discarded' | translate: { count: (report.discardedDrafts | treasuryCount) } }}
+          }
+        </p>
+        <h4>{{ 'treasury.reports.totals' | translate }}</h4>
+        <mifosx-treasury-totals [totals]="report.totals" />
+        <details open>
+          <summary>{{ 'treasury.reports.figures' | translate }}</summary>
+          <mifosx-treasury-figures [figures]="report.figures" />
+        </details>
+        <h4>{{ 'treasury.reports.outside' | translate }}</h4>
+        <p class="secondary">{{ 'treasury.reports.outsideHelp' | translate }}</p>
+        <dl class="facts">
+          <div>
+            <dt>{{ 'treasury.reports.bankRecords' | translate }}</dt>
+            <dd>
+              @if (report.unmatchedBankRecords; as records) {
+                {{ records.records | treasuryCount }}
+                @for (amount of records.amounts; track amount.currencyCode) {
+                  · {{ amount.amount | treasuryMoney: amount.currencyCode }}
+                }
+              } @else {
+                {{ 'treasury.dashboard.unavailable' | translate }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.reports.statements' | translate }}</dt>
+            <dd>
+              {{
+                report.unmatchedStatements === null
+                  ? ('treasury.dashboard.unavailable' | translate)
+                  : (report.unmatchedStatements | treasuryCount)
+              }}
+            </dd>
+          </div>
+        </dl>
+        @if (report.unavailable.length) {
+          <ul class="secondary">
+            @for (reason of report.unavailable; track reason) {
+              <li>{{ reason | treasuryLabel: 'unavailable' }}</li>
+            }
+          </ul>
+        }
+      }
+    </mat-card>
+
+    <mat-card class="panel">
+      <h3>{{ 'treasury.detail.transactions' | translate }}</h3>
+      @if (!data.canReadClients) {
+        <p class="secondary">{{ 'treasury.reports.masked' | translate }}</p>
+      }
+      @if (transactions.failure(); as failure) {
+        <p class="message error" role="alert">
+          <span
+            >{{ failure | translate }}
+            @if (transactions.value()) {
+              {{ 'treasury.errors.showingEarlier' | translate }}
+            }
+          </span>
+        </p>
+      }
+      @if (transactions.loading()) {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'treasury.detail.transactions' | translate" />
+      }
+      @if (transactions.value(); as page) {
+        <mifosx-treasury-operations-table
+          label="treasury.detail.transactions"
+          [columns]="columns()"
+          [rows]="page.pageItems"
+          [paging]="query.state().page"
+          [total]="page.totalFilteredRecords"
+          (pageChange)="query.paginate($event)"
+          (sortChange)="query.sort($event)"
+        />
+      }
+    </mat-card>
+  }
+}

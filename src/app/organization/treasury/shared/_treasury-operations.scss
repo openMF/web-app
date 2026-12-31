@@ -1,0 +1,120 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use 'treasury';
+
+:host,
+.panels,
+.details {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Keep wide tables inside their scroll regions. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 16px;
+}
+
+.panel {
+  @include treasury.panel;
+
+  min-width: 0;
+  gap: 16px;
+}
+
+.heading {
+  @include treasury.heading;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.metrics {
+  @include treasury.columns(160px);
+}
+
+.metric {
+  @include treasury.panel;
+
+  display: grid;
+  gap: 8px;
+}
+
+.metric strong {
+  font-size: 1.5rem;
+}
+
+.facts {
+  @include treasury.facts;
+}
+
+.message {
+  @include treasury.message;
+}
+
+.comparison {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fractional tracks expand to fill the available width. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 336px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.secondary {
+  color: var(--ds-text-2);
+}
+
+.facts a {
+  @include treasury.link;
+}
+
+.counts {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--ds-border);
+    text-align: start;
+  }
+
+  thead th {
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}

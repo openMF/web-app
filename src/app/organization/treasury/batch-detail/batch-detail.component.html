@@ -12,6 +12,11 @@
       <mat-icon aria-hidden="true">arrow_back</mat-icon>
       {{ 'treasury.batch.back' | translate }}
     </a>
+    @if (batch.value()) {
+      <a mat-button routerLink="/organization/treasury/processing/batches" queryParamsHandling="preserve">
+        {{ 'treasury.nav.processing' | translate }}
+      </a>
+    }
     <button mat-button type="button" [disabled]="batch.loading()" (click)="load()">
       <mat-icon aria-hidden="true">refresh</mat-icon>
       {{ 'labels.buttons.Refresh' | translate }}
@@ -98,6 +103,9 @@
           <dt>{{ 'treasury.batch.file' | translate }}</dt>
           <dd>
             @if (data.batch.fileStatus; as status) {
+              @if (data.batch.fileName) {
+                {{ data.batch.fileName }} ·
+              }
               {{ status | treasuryLabel: 'file' }}
               @if (data.batch.fileErrorCode) {
                 · {{ data.batch.fileErrorCode }}

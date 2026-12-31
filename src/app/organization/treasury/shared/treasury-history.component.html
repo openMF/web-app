@@ -1,0 +1,59 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<ol class="history">
+  @for (event of events(); track event.id) {
+    <li>
+      <div>
+        <strong>{{ event.type | treasuryLabel: 'event' }}</strong>
+        @if (record() && event.type === 'STATEMENT_DECIDED') {
+          <span>{{ (event.details?.runId ? 'AUTOMATIC' : 'MANUAL') | treasuryLabel: 'method' }}</span>
+        }
+        @if (event.toStatus) {
+          <span>
+            @if (event.fromStatus) {
+              {{ event.fromStatus | treasuryLabel: statusGroup(event) }}
+              <span aria-hidden="true">→</span>
+              <span class="cdk-visually-hidden">{{ 'treasury.detail.changedTo' | translate }}</span>
+            }
+            {{ event.toStatus | treasuryLabel: statusGroup(event) }}
+          </span>
+        }
+      </div>
+      <span class="secondary">
+        {{ event.actor?.displayName || event.actor?.username || ('treasury.detail.system' | translate) }} ·
+        {{ event.recordedAt | datetimeFormat }}
+      </span>
+      @if (evidence() && event.details; as details) {
+        @if (details.movement) {
+          <span>{{ 'treasury.fields.internalReference' | translate }} · {{ details.movement }}</span>
+        }
+        @if (details.statementRecord) {
+          <span>{{ 'treasury.operations.records' | translate }} · {{ details.statementRecord }}</span>
+        }
+        @if (details.fileId) {
+          <span
+            >{{ 'treasury.fields.fileId' | translate }} · {{ details.fileId }}
+            @if (details.line) {
+              / {{ details.line }}
+            }
+          </span>
+        }
+        @if (details.stpEventId) {
+          <span>{{ 'treasury.codes.issueKind.STP_EVENT' | translate }} · {{ details.stpEventId }}</span>
+        }
+        @if (details.runId) {
+          <span>{{ 'treasury.fields.run' | translate }} · {{ details.runId }}</span>
+        }
+      }
+      @if (event.reason) {
+        <q>{{ event.reason }}</q>
+      }
+    </li>
+  }
+</ol>
