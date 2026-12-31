@@ -21,11 +21,22 @@
 // Only adding specific alignment needed for this component
 .layout-row-wrap.responsive-column {
   align-items: flex-start;
+
+  @media (width <= 768px) {
+    align-items: stretch;
+    gap: 1rem; // Fixed gap so column-mode spacing doesn't collapse to 0
+  }
 }
 
 // Extending global .flex-48 with min-width constraint for this component
 .flex-48 {
   min-width: 20rem;
+
+  @media (width <= 768px) {
+    flex: 1 1 auto; // Prevent 48% flex-basis from constraining height in column mode
+    min-width: 0; // Avoid horizontal overflow on narrow screens
+    width: 100%;
+  }
 
   @media (width >= 1200px) {
     flex-basis: 48%;
