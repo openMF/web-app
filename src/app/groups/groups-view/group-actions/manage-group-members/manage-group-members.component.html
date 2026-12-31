@@ -24,7 +24,7 @@
     <div class="mat-table">
       <div class="mat-header-row">
         <div class="mat-header-cell">{{ 'labels.inputs.Client Details' | translate }}</div>
-        <button mat-icon-button (click)="addClient()">
+        <button mat-icon-button (click)="addClient()" *mifosxHasPermission="'ASSOCIATECLIENTS_GROUP'">
           <fa-icon icon="plus"></fa-icon>
         </button>
       </div>
@@ -57,6 +57,7 @@
               (click)="removeClient(i, client)"
               matTooltip="{{ 'tooltips.Remove Client from Group' | translate }}"
               matTooltipPosition="left"
+              *mifosxHasPermission="'DISASSOCIATECLIENTS_GROUP'"
             >
               <fa-icon icon="trash"></fa-icon>
             </button>

@@ -20,6 +20,7 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
 import { Dates } from 'app/core/utils/dates';
 import { GroupsService } from 'app/groups/groups.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from 'environments/environment';
 import { EditGroupMeetingComponent } from './edit-group-meeting.component';
 
 describe('EditGroupMeetingComponent', () => {
@@ -30,7 +31,10 @@ describe('EditGroupMeetingComponent', () => {
   const navigate = jest.fn();
   const response = { resourceId: 5 };
 
+  const rbacEnabled = environment.productionModeEnableRBAC;
+
   beforeEach(() => {
+    environment.productionModeEnableRBAC = true;
     jest.clearAllMocks();
     updateGroupMeeting.mockReturnValue(of(response));
     TestBed.configureTestingModule({
@@ -43,7 +47,7 @@ describe('EditGroupMeetingComponent', () => {
         provideNativeDateAdapter(),
         { provide: GroupsService, useValue: { updateGroupMeeting } },
         { provide: PendingApprovalService, useValue: { handle } },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['UPDATE_CALENDAR'] }) } },
         {
           provide: SettingsService,
           useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', maxFutureDate: new Date(2100, 0, 1) }
@@ -77,6 +81,20 @@ describe('EditGroupMeetingComponent', () => {
       return fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
     };
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = rbacEnabled;
+  });
+
+  it('does not show Submit to a user who can only create a meeting', () => {
+    jest
+      .spyOn(TestBed.inject(AuthenticationService), 'getCredentials')
+      .mockReturnValue({ permissions: ['CREATE_MEETING'] } as any);
+    const fixture = TestBed.createComponent(EditGroupMeetingComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]')).toBeNull();
   });
 
   it('updates the picked schedule and goes back to the group', () => {

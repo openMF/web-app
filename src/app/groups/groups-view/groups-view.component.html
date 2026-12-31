@@ -135,6 +135,7 @@
                         (click)="doAction('Edit Meeting')"
                         matTooltip="{{ 'tooltips.Edit Meeting' | translate }}"
                         [attr.aria-label]="'tooltips.Edit Meeting' | translate"
+                        *mifosxHasPermission="'UPDATE_CALENDAR'"
                       >
                         <i class="fa fa-edit"></i>
                       </button>
@@ -166,7 +167,7 @@
   <mat-menu #groupMenu="matMenu">
     @if (!(groupViewData.status.value === 'Active')) {
       <span>
-        <button mat-menu-item *mifosxHasPermission="'UPDATE_GROUP'" (click)="doAction('Activate')">
+        <button mat-menu-item *mifosxHasPermission="'ACTIVATE_GROUP'" (click)="doAction('Activate')">
           <mat-icon matListIcon>
             <fa-icon icon="check-circle" size="sm"></fa-icon>
           </mat-icon>
@@ -180,13 +181,17 @@
       </mat-icon>
       <span>{{ 'labels.buttons.Edit' | translate }}</span>
     </button>
-    <button mat-menu-item *mifosxHasPermission="'ASSOCIATECLIENTS_GROUP'" (click)="doAction('Transfer Clients')">
+    <button mat-menu-item *mifosxHasPermission="'TRANSFERCLIENTS_GROUP'" (click)="doAction('Transfer Clients')">
       <mat-icon matListIcon>
         <fa-icon icon="users" size="sm"></fa-icon>
       </mat-icon>
       <span>{{ 'labels.buttons.Transfer Clients' | translate }}</span>
     </button>
-    <button mat-menu-item *mifosxHasPermission="'TRANSFERCLIENTS_GROUP'" (click)="doAction('Manage Members')">
+    <button
+      mat-menu-item
+      *mifosxHasPermission="['ASSOCIATECLIENTS_GROUP', 'DISASSOCIATECLIENTS_GROUP']"
+      (click)="doAction('Manage Members')"
+    >
       <mat-icon matListIcon>
         <fa-icon icon="user" size="sm"></fa-icon>
       </mat-icon>
@@ -289,7 +294,7 @@
         !(groupViewData.centerId || groupViewData.collectionMeetingCalendar) && groupViewData.status.value === 'Active'
       ) {
         <span>
-          <button mat-menu-item *mifosxHasPermission="'CREATE_MEETING'" (click)="doAction('Attach Meeting')">
+          <button mat-menu-item *mifosxHasPermission="'CREATE_CALENDAR'" (click)="doAction('Attach Meeting')">
             {{ 'labels.buttons.Attach Meeting' | translate }}
           </button></span
         >
