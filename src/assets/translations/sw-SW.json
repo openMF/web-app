@@ -11543,6 +11543,28 @@
       "NO_ACCOUNTS": "Hakuna akaunti"
     }
   },
+  "depositGrowth": {
+    "title": "Ukuaji hadi kukomaa",
+    "growing": "Inakua hadi {{date}}",
+    "waitingApproval": "Inasubiri idhini",
+    "waitingDeposit": "Imeidhinishwa, inasubiri amana",
+    "matured": "Ilikomaa tarehe {{date}}",
+    "closed": "Ilifungwa tarehe {{date}}",
+    "closedEarly": "Ilifungwa mapema tarehe {{date}}",
+    "interestSoFar": "Riba hadi sasa",
+    "ofExpected": "{{percent}} ya {{amount}} inayotarajiwa",
+    "paidOut": "Imelipwa",
+    "daysLeft": "Siku zilizobaki: {{days}}",
+    "daysSinceMaturity": "Siku tangu kukomaa: {{days}}",
+    "daysHeld": "Siku ilizoshikiliwa: {{days}}",
+    "plan": "Tarehe hizi ni mpango. Zinabadilika ikiwa amana itaanza siku nyingine.",
+    "earlyTitle": "Ikifungwa mapema",
+    "balanceThatDay": "Salio la siku hiyo",
+    "lessThanMaturity": "Pungufu kuliko wakati wa kukomaa",
+    "payoutNote": "Malipo kamili hukokotolewa kwenye ukurasa wa kufunga mapema na yanaweza kuwa pungufu.",
+    "pickDay": "Unaweza pia kuchagua siku kwenye chati.",
+    "notYet": "Akaunti inaweza kufungwa tu siku hiyo ikifika."
+  },
   "branchHistory": {
     "title": "Historia ya mabadiliko",
     "search": "Tafuta kwa sehemu au thamani",

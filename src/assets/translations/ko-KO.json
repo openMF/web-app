@@ -11543,6 +11543,28 @@
       "NO_ACCOUNTS": "계좌 없음"
     }
   },
+  "depositGrowth": {
+    "title": "만기까지의 증가",
+    "growing": "{{date}}까지 증가",
+    "waitingApproval": "승인 대기 중",
+    "waitingDeposit": "승인됨, 입금 대기 중",
+    "matured": "{{date}} 만기",
+    "closed": "{{date}}에 해지됨",
+    "closedEarly": "{{date}}에 중도 해지됨",
+    "interestSoFar": "현재까지 이자",
+    "ofExpected": "예상 이자 {{amount}} 중 {{percent}}",
+    "paidOut": "지급액",
+    "daysLeft": "남은 일수: {{days}}",
+    "daysSinceMaturity": "만기 후 경과 일수: {{days}}",
+    "daysHeld": "보유 일수: {{days}}",
+    "plan": "이 날짜는 계획입니다. 예금이 다른 날에 시작되면 바뀝니다.",
+    "earlyTitle": "중도 해지 시",
+    "balanceThatDay": "해당 날짜의 잔액",
+    "lessThanMaturity": "만기 대비 감소액",
+    "payoutNote": "정확한 지급액은 중도 해지 페이지에서 계산되며 더 적을 수 있습니다.",
+    "pickDay": "차트에서 날짜를 선택할 수도 있습니다.",
+    "notYet": "계좌는 해당 날짜가 되어야 해지할 수 있습니다."
+  },
   "branchHistory": {
     "title": "변경 이력",
     "search": "필드 또는 값으로 검색",

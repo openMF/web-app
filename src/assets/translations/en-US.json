@@ -11676,6 +11676,28 @@
       "NO_ACCOUNTS": "No accounts"
     }
   },
+  "depositGrowth": {
+    "title": "Growth to maturity",
+    "growing": "Growing until {{date}}",
+    "waitingApproval": "Waiting for approval",
+    "waitingDeposit": "Approved, waiting for the deposit",
+    "matured": "Matured on {{date}}",
+    "closed": "Closed on {{date}}",
+    "closedEarly": "Closed early on {{date}}",
+    "interestSoFar": "Interest so far",
+    "ofExpected": "{{percent}} of the expected {{amount}}",
+    "paidOut": "Paid out",
+    "daysLeft": "Days left: {{days}}",
+    "daysSinceMaturity": "Days since maturity: {{days}}",
+    "daysHeld": "Days held: {{days}}",
+    "plan": "These dates are a plan. They move if the deposit starts on another day.",
+    "earlyTitle": "If it closes early",
+    "balanceThatDay": "Balance that day",
+    "lessThanMaturity": "Less than at maturity",
+    "payoutNote": "The exact payout is worked out on the Premature Close page and can be lower.",
+    "pickDay": "You can also pick a day on the chart.",
+    "notYet": "The account can only be closed once that day comes."
+  },
   "branchHistory": {
     "title": "Change history",
     "search": "Search by field or value",

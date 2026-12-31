@@ -1,0 +1,83 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="chart">
+  <div class="axis" aria-hidden="true">
+    @for (tick of ticks(); track tick) {
+      <span class="tick" [style.top.%]="topOf(tick)">{{ tickLabel(tick) }}</span>
+    }
+  </div>
+
+  <div class="frame">
+    <div
+      class="plot"
+      role="slider"
+      tabindex="0"
+      aria-valuemin="0"
+      [class.can-pick]="canPick()"
+      [attr.aria-valuemax]="growth().lastDay"
+      [attr.aria-valuenow]="described().day"
+      [attr.aria-label]="'depositGrowth.title' | translate"
+      [attr.aria-valuetext]="
+        (described().date | dateFormat) +
+        ', ' +
+        ((described().isExpected ? 'labels.inputs.Expected' : 'labels.inputs.Balance') | translate) +
+        ' ' +
+        (described().balance | currency: currencyCode() : 'symbol-narrow' : '1.2-2')
+      "
+      (pointermove)="point($event)"
+      (pointerdown)="point($event)"
+      (pointerleave)="active.set(null)"
+      (focus)="focus()"
+      (blur)="active.set(null)"
+      (click)="tap($event)"
+      (keydown)="onKey($event)"
+    >
+      @for (tick of ticks(); track tick) {
+        <span class="grid-line" [style.top.%]="topOf(tick)"></span>
+      }
+      @if (todayLeft() !== null) {
+        <span class="today" [class.near-end]="todayLeft() > 80" [style.left.%]="todayLeft()">
+          <span class="today-label">{{ 'labels.text.Today' | translate }}</span>
+        </span>
+      }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="line expected" [attr.d]="expectedLine()"></path>
+        <path class="line" [attr.d]="actualLine()"></path>
+      </svg>
+      @if (closeMark(); as mark) {
+        <span class="dot close" [style.left.%]="mark.left" [style.top.%]="mark.top"></span>
+      }
+      @if (active() !== null) {
+        <span class="crosshair" [style.left.%]="described().left"></span>
+        <span class="dot" [style.left.%]="described().left" [style.top.%]="described().top"></span>
+        <div class="hint" [class.before]="described().left > 50" [style.left.%]="described().left">
+          <strong>{{ described().balance | currency: currencyCode() : 'symbol-narrow' : '1.2-2' }}</strong>
+          <span>{{ (described().isExpected ? 'labels.inputs.Expected' : 'labels.inputs.Balance') | translate }}</span>
+          <span>{{ described().date | dateFormat }}</span>
+        </div>
+      }
+    </div>
+    <div class="dates" aria-hidden="true">
+      <span>{{ growth().start | dateFormat }}</span>
+      <span>{{ endDate() | dateFormat }}</span>
+    </div>
+  </div>
+</div>
+
+<ul class="legend" aria-hidden="true">
+  @if (growth().actual.length) {
+    <li><span class="key"></span>{{ 'labels.inputs.Balance' | translate }}</li>
+  }
+  @if (growth().expected) {
+    <li><span class="key expected"></span>{{ 'labels.inputs.Expected' | translate }}</li>
+  }
+  @if (closeDate()) {
+    <li><span class="key close"></span>{{ 'depositGrowth.earlyTitle' | translate }}</li>
+  }
+</ul>

@@ -11545,6 +11545,28 @@
       "NO_ACCOUNTS": "Žádné účty"
     }
   },
+  "depositGrowth": {
+    "title": "Růst do splatnosti",
+    "growing": "Roste do {{date}}",
+    "waitingApproval": "Čeká na schválení",
+    "waitingDeposit": "Schváleno, čeká na vklad",
+    "matured": "Splatné od {{date}}",
+    "closed": "Uzavřeno {{date}}",
+    "closedEarly": "Předčasně uzavřeno {{date}}",
+    "interestSoFar": "Dosavadní úroky",
+    "ofExpected": "{{percent}} z očekávaných {{amount}}",
+    "paidOut": "Vyplaceno",
+    "daysLeft": "Zbývající dny: {{days}}",
+    "daysSinceMaturity": "Dny od splatnosti: {{days}}",
+    "daysHeld": "Dny držení: {{days}}",
+    "plan": "Tato data jsou plánovaná. Posunou se, pokud vklad začne v jiný den.",
+    "earlyTitle": "Při předčasném uzavření",
+    "balanceThatDay": "Zůstatek v daný den",
+    "lessThanMaturity": "Méně než při splatnosti",
+    "payoutNote": "Přesná výplata se vypočítá na stránce předčasného uzavření a může být nižší.",
+    "pickDay": "Den můžete vybrat i v grafu.",
+    "notYet": "Účet lze uzavřít, až tento den nastane."
+  },
   "branchHistory": {
     "title": "Historie změn",
     "search": "Hledat podle pole nebo hodnoty",

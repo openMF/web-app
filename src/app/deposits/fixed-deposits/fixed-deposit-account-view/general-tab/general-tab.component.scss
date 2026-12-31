@@ -6,6 +6,123 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.fixed-deposits-account-tables {
-  padding: 1%;
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+  color: var(--ds-text-1);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.card {
+  box-sizing: border-box;
+  flex: 1 1 400px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background-color: var(--ds-surface);
+}
+
+.growth {
+  flex: 3 1 480px;
+}
+
+.early {
+  flex: 1 1 272px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.state,
+.note {
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.note {
+  margin-top: 8px;
+}
+
+.figures,
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.figures {
+  gap: 16px 40px;
+  margin: 16px 0 32px;
+
+  dd {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 32px;
+  }
+
+  .more {
+    color: var(--ds-text-2);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+  }
+}
+
+.facts {
+  gap: 16px 0;
+  margin-top: 16px;
+  font-size: 14px;
+
+  > div {
+    box-sizing: border-box;
+    flex: 0 0 50%;
+    min-width: 0;
+    padding-inline-end: 16px;
+  }
+
+  dd {
+    font-weight: 500;
+    line-height: 24px;
+  }
+}
+
+@media (width <= 600px) {
+  .card {
+    flex-basis: 100%;
+    padding: 16px;
+  }
 }

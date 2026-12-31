@@ -11543,6 +11543,28 @@
       "NO_ACCOUNTS": "Sąskaitų nėra"
     }
   },
+  "depositGrowth": {
+    "title": "Augimas iki termino pabaigos",
+    "growing": "Auga iki {{date}}",
+    "waitingApproval": "Laukiama patvirtinimo",
+    "waitingDeposit": "Patvirtinta, laukiama indėlio",
+    "matured": "Terminas baigėsi {{date}}",
+    "closed": "Uždaryta {{date}}",
+    "closedEarly": "Uždaryta anksčiau laiko {{date}}",
+    "interestSoFar": "Palūkanos iki šiol",
+    "ofExpected": "{{percent}} iš numatytų {{amount}}",
+    "paidOut": "Išmokėta",
+    "daysLeft": "Liko dienų: {{days}}",
+    "daysSinceMaturity": "Dienos nuo termino pabaigos: {{days}}",
+    "daysHeld": "Laikyta dienų: {{days}}",
+    "plan": "Šios datos yra planuojamos. Jos pasikeis, jei indėlis prasidės kitą dieną.",
+    "earlyTitle": "Jei uždaroma anksčiau",
+    "balanceThatDay": "Likutis tą dieną",
+    "lessThanMaturity": "Mažiau nei termino pabaigoje",
+    "payoutNote": "Tiksli išmoka apskaičiuojama uždarymo anksčiau laiko puslapyje ir gali būti mažesnė.",
+    "pickDay": "Dieną galite pasirinkti ir diagramoje.",
+    "notYet": "Sąskaitą galima uždaryti tik atėjus tai dienai."
+  },
   "branchHistory": {
     "title": "Pakeitimų istorija",
     "search": "Ieškoti pagal lauką arba reikšmę",

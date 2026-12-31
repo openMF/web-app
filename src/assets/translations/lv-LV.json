@@ -11543,6 +11543,28 @@
       "NO_ACCOUNTS": "Nav kontu"
     }
   },
+  "depositGrowth": {
+    "title": "Pieaugums līdz termiņa beigām",
+    "growing": "Aug līdz {{date}}",
+    "waitingApproval": "Gaida apstiprinājumu",
+    "waitingDeposit": "Apstiprināts, gaida noguldījumu",
+    "matured": "Termiņš beidzās {{date}}",
+    "closed": "Slēgts {{date}}",
+    "closedEarly": "Slēgts pirms termiņa {{date}}",
+    "interestSoFar": "Procenti līdz šim",
+    "ofExpected": "{{percent}} no gaidāmajiem {{amount}}",
+    "paidOut": "Izmaksāts",
+    "daysLeft": "Atlikušās dienas: {{days}}",
+    "daysSinceMaturity": "Dienas kopš termiņa beigām: {{days}}",
+    "daysHeld": "Turēšanas dienas: {{days}}",
+    "plan": "Šie datumi ir plānoti. Tie mainīsies, ja noguldījums sāksies citā dienā.",
+    "earlyTitle": "Ja slēdz pirms termiņa",
+    "balanceThatDay": "Atlikums tajā dienā",
+    "lessThanMaturity": "Mazāk nekā termiņa beigās",
+    "payoutNote": "Precīzo izmaksu aprēķina pirmstermiņa slēgšanas lapā, un tā var būt mazāka.",
+    "pickDay": "Dienu var izvēlēties arī diagrammā.",
+    "notYet": "Kontu var slēgt tikai tad, kad šī diena pienāk."
+  },
   "branchHistory": {
     "title": "Izmaiņu vēsture",
     "search": "Meklēt pēc lauka vai vērtības",

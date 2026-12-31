@@ -11543,6 +11543,28 @@
       "NO_ACCOUNTS": "Aucun compte"
     }
   },
+  "depositGrowth": {
+    "title": "Croissance jusqu’à l’échéance",
+    "growing": "En croissance jusqu’au {{date}}",
+    "waitingApproval": "En attente d’approbation",
+    "waitingDeposit": "Approuvé, en attente du dépôt",
+    "matured": "Arrivé à échéance le {{date}}",
+    "closed": "Clôturé le {{date}}",
+    "closedEarly": "Clôturé par anticipation le {{date}}",
+    "interestSoFar": "Intérêts à ce jour",
+    "ofExpected": "{{percent}} des {{amount}} attendus",
+    "paidOut": "Versé",
+    "daysLeft": "Jours restants : {{days}}",
+    "daysSinceMaturity": "Jours depuis l’échéance : {{days}}",
+    "daysHeld": "Jours de détention : {{days}}",
+    "plan": "Ces dates sont prévisionnelles. Elles changent si le dépôt commence un autre jour.",
+    "earlyTitle": "En cas de clôture anticipée",
+    "balanceThatDay": "Solde ce jour-là",
+    "lessThanMaturity": "De moins qu’à l’échéance",
+    "payoutNote": "Le versement exact est calculé sur la page de clôture anticipée et peut être inférieur.",
+    "pickDay": "Vous pouvez aussi choisir un jour sur le graphique.",
+    "notYet": "Le compte ne peut être clôturé qu’une fois ce jour arrivé."
+  },
   "branchHistory": {
     "title": "Historique des modifications",
     "search": "Rechercher par champ ou valeur",

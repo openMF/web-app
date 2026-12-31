@@ -11543,6 +11543,28 @@
       "NO_ACCOUNTS": "Nessun conto"
     }
   },
+  "depositGrowth": {
+    "title": "Crescita fino alla scadenza",
+    "growing": "In crescita fino al {{date}}",
+    "waitingApproval": "In attesa di approvazione",
+    "waitingDeposit": "Approvato, in attesa del deposito",
+    "matured": "Scaduto il {{date}}",
+    "closed": "Chiuso il {{date}}",
+    "closedEarly": "Chiuso in anticipo il {{date}}",
+    "interestSoFar": "Interessi finora",
+    "ofExpected": "{{percent}} dei {{amount}} previsti",
+    "paidOut": "Pagato",
+    "daysLeft": "Giorni rimanenti: {{days}}",
+    "daysSinceMaturity": "Giorni dalla scadenza: {{days}}",
+    "daysHeld": "Giorni di durata: {{days}}",
+    "plan": "Queste date sono previste. Cambiano se il deposito inizia in un altro giorno.",
+    "earlyTitle": "In caso di chiusura anticipata",
+    "balanceThatDay": "Saldo in quel giorno",
+    "lessThanMaturity": "In meno rispetto alla scadenza",
+    "payoutNote": "L’importo esatto viene calcolato nella pagina di chiusura anticipata e può essere inferiore.",
+    "pickDay": "Puoi anche scegliere un giorno sul grafico.",
+    "notYet": "Il conto può essere chiuso solo quando arriva quel giorno."
+  },
   "branchHistory": {
     "title": "Cronologia delle modifiche",
     "search": "Cerca per campo o valore",

@@ -11545,6 +11545,28 @@
       "NO_ACCOUNTS": "Keine Konten"
     }
   },
+  "depositGrowth": {
+    "title": "Wachstum bis zur Fälligkeit",
+    "growing": "Wächst bis {{date}}",
+    "waitingApproval": "Wartet auf Genehmigung",
+    "waitingDeposit": "Genehmigt, wartet auf die Einzahlung",
+    "matured": "Fällig seit {{date}}",
+    "closed": "Geschlossen am {{date}}",
+    "closedEarly": "Vorzeitig geschlossen am {{date}}",
+    "interestSoFar": "Bisherige Zinsen",
+    "ofExpected": "{{percent}} der erwarteten {{amount}}",
+    "paidOut": "Ausgezahlt",
+    "daysLeft": "Verbleibende Tage: {{days}}",
+    "daysSinceMaturity": "Tage seit Fälligkeit: {{days}}",
+    "daysHeld": "Gehaltene Tage: {{days}}",
+    "plan": "Diese Daten sind geplant. Sie verschieben sich, wenn die Einlage an einem anderen Tag beginnt.",
+    "earlyTitle": "Bei vorzeitiger Schließung",
+    "balanceThatDay": "Saldo an diesem Tag",
+    "lessThanMaturity": "Weniger als bei Fälligkeit",
+    "payoutNote": "Die genaue Auszahlung wird auf der Seite für die vorzeitige Schließung berechnet und kann niedriger sein.",
+    "pickDay": "Sie können auch einen Tag im Diagramm wählen.",
+    "notYet": "Das Konto kann erst geschlossen werden, wenn dieser Tag erreicht ist."
+  },
   "branchHistory": {
     "title": "Änderungsverlauf",
     "search": "Nach Feld oder Wert suchen",
