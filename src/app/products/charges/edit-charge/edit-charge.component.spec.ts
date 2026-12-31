@@ -271,6 +271,7 @@ describe('EditChargeComponent - withdrawal fee rules', () => {
       isPaymentType: true,
       paymentTypeOptions: { id: 7, name: 'ATM' }
     };
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         UntypedFormBuilder,
@@ -309,5 +310,82 @@ describe('EditChargeComponent - withdrawal fee rules', () => {
 
     expect(component.withdrawalFeeRulesForm).toBeNull();
     expect(payload()).toMatchObject({ enableFreeWithdrawalCharge: false, enablePaymentType: false });
+  });
+});
+
+describe('EditChargeComponent - client charge and taxGroupId', () => {
+  /**
+   * Builds the component for an existing client charge, without rendering the template.
+   * @param taxGroup Optional tax group attached to the charge.
+   * @returns The initialised component, template data, and updateCharge spy.
+   */
+  function createClientComponent(taxGroup?: { id: number }) {
+    const updateCharge = jest.fn().mockReturnValue(of({}));
+    const chargesTemplate: any = {
+      id: 12,
+      name: 'Client Fee',
+      chargeAppliesTo: { id: 3, value: 'Client' },
+      currency: { code: 'USD' },
+      amount: 15,
+      active: true,
+      penalty: false,
+      chargeTimeType: { id: 2 },
+      chargeCalculationType: { id: 1 },
+      incomeOrLiabilityAccount: { id: 42 },
+      clientChargeTimeTypeOptions: [{ id: 2, value: 'Specified due date' }],
+      clientChargeCalculationTypeOptions: [{ id: 1, value: 'Flat' }],
+      loanChargeCalculationTypeOptions: [
+        { id: 1, value: 'Flat' },
+        { id: 2, value: '% Amount' }
+      ],
+      ...(taxGroup ? { taxGroup } : {})
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { updateCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
+    component.ngOnInit();
+    return { component, chargesTemplate, updateCharge };
+  }
+
+  it('populates chargeTimeTypeOptions and chargeCalculationTypeOptions from client options', () => {
+    const { component, chargesTemplate } = createClientComponent();
+
+    expect(component.chargeTimeTypeOptions).toEqual(chargesTemplate.clientChargeTimeTypeOptions);
+    expect(component.chargeCalculationTypeOptions).toEqual(chargesTemplate.clientChargeCalculationTypeOptions);
+  });
+
+  it('initializes taxGroupId as an empty string and omits it on submit when empty, null, or undefined', () => {
+    const { component, updateCharge } = createClientComponent();
+
+    expect(component.chargeForm.get('taxGroupId').value).toBe('');
+    component.submit();
+    expect(updateCharge).toHaveBeenLastCalledWith('12', expect.any(Object));
+    expect(updateCharge.mock.calls.at(-1)[1]).not.toHaveProperty('taxGroupId');
+
+    component.chargeForm.get('taxGroupId').setValue(null);
+    expect(() => component.submit()).not.toThrow();
+    expect(updateCharge).toHaveBeenLastCalledWith('12', expect.any(Object));
+    expect(updateCharge.mock.calls.at(-1)[1]).not.toHaveProperty('taxGroupId');
+
+    component.chargeForm.get('taxGroupId').setValue(undefined);
+    expect(() => component.submit()).not.toThrow();
+    expect(updateCharge).toHaveBeenLastCalledWith('12', expect.any(Object));
+    expect(updateCharge.mock.calls.at(-1)[1]).not.toHaveProperty('taxGroupId');
+  });
+
+  it('includes selected taxGroupId on submit', () => {
+    const { component, updateCharge } = createClientComponent();
+
+    component.chargeForm.get('taxGroupId').setValue(7);
+    component.submit();
+    expect(updateCharge).toHaveBeenCalledWith('12', expect.objectContaining({ taxGroupId: 7 }));
   });
 });
