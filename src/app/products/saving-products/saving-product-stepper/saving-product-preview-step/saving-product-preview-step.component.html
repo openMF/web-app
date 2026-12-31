@@ -180,6 +180,18 @@
   }
 
   <div class="flex-100 layout-row">
+    <span class="flex-40">{{ 'labels.inputs.Allow Lien' | translate }}:</span>
+    <span class="flex-60">{{ savingProduct.lienAllowed | yesNo }}</span>
+  </div>
+
+  @if (savingProduct.lienAllowed) {
+    <div class="flex-100 layout-row">
+      <span class="flex-40">{{ 'labels.inputs.Maximum Lien Limit' | translate }}:</span>
+      <span class="flex-60">{{ savingProduct.maxAllowedLienLimit | formatNumber }}</span>
+    </div>
+  }
+
+  <div class="flex-100 layout-row">
     <span class="flex-40">{{ 'labels.inputs.Enable Dormancy Tracking' | translate }}:</span>
     <span class="flex-60">{{ savingProduct.isDormancyTrackingActive | yesNo }}</span>
   </div>

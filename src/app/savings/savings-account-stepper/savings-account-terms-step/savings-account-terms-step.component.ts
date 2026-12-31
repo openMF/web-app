@@ -21,10 +21,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatDivider } from '@angular/material/divider';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import {
+  lienLimitToClear,
+  overdraftWithinLienLimitValidator,
+  syncLienControls
+} from 'app/shared/validators/lien-limit.validator';
 
 /**
  * Savings Account Terms Step
@@ -36,6 +42,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatCheckbox,
+    MatTooltip,
     MatDivider,
     MatStepperPrevious,
     FaIconComponent,
@@ -133,6 +140,8 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
       overdraftLimit: this.savingsAccountProductTemplate.overdraftLimit ?? '',
       minOverdraftForInterestCalculation: this.savingsAccountProductTemplate.minOverdraftForInterestCalculation ?? '',
       nominalAnnualInterestRateOverdraft: this.savingsAccountProductTemplate.nominalAnnualInterestRateOverdraft ?? '',
+      lienAllowed: Boolean(this.savingsAccountProductTemplate.lienAllowed),
+      maxAllowedLienLimit: this.savingsAccountProductTemplate.maxAllowedLienLimit ?? '',
       enforceMinRequiredBalance: Boolean(this.savingsAccountProductTemplate.enforceMinRequiredBalance),
       minRequiredBalance: this.savingsAccountProductTemplate.minRequiredBalance ?? '',
       withdrawalFeeForTransfers: Boolean(this.savingsAccountProductTemplate.withdrawalFeeForTransfers)
@@ -160,6 +169,8 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
         minOverdraftForInterestCalculation: this.savingsAccountTemplate.minOverdraftForInterestCalculation,
         nominalAnnualInterestRateOverdraft: this.savingsAccountTemplate.nominalAnnualInterestRateOverdraft,
         overdraftLimit: this.savingsAccountTemplate.overdraftLimit,
+        lienAllowed: Boolean(this.savingsAccountTemplate.lienAllowed),
+        maxAllowedLienLimit: this.savingsAccountTemplate.maxAllowedLienLimit,
         enforceMinRequiredBalance: this.savingsAccountTemplate.enforceMinRequiredBalance,
         minRequiredBalance: this.savingsAccountTemplate.minRequiredBalance
       });
@@ -208,6 +219,7 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
       ],
       lockinPeriodFrequencyType: [''],
       allowOverdraft: [false],
+      lienAllowed: [false],
       enforceMinRequiredBalance: [false],
       minRequiredBalance: [
         '',
@@ -236,7 +248,12 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
     for (const controlName of SavingsAccountTermsStepComponent.OVERDRAFT_CONTROL_NAMES) {
       if (allowOverdraft) {
         if (!this.savingsAccountTermsForm.contains(controlName)) {
-          this.savingsAccountTermsForm.addControl(controlName, new FormControl('', Validators.min(0)));
+          const validators = controlName === 'overdraftLimit' ? [
+                  Validators.min(0),
+                  overdraftWithinLienLimitValidator
+                ] : [Validators.min(0)];
+          this.savingsAccountTermsForm.addControl(controlName, new FormControl('', validators));
+          this.savingsAccountTermsForm.get(controlName).updateValueAndValidity({ emitEvent: false });
         }
       } else if (this.savingsAccountTermsForm.contains(controlName)) {
         this.savingsAccountTermsForm.removeControl(controlName);
@@ -263,6 +280,13 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
         this.setOverdraftControls(Boolean(allowOverdraft));
         this.changeDetectorRef.markForCheck();
       });
+    this.savingsAccountTermsForm
+      .get('lienAllowed')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        syncLienControls(this.savingsAccountTermsForm);
+        this.changeDetectorRef.markForCheck();
+      });
   }
 
   /**
@@ -273,6 +297,13 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
     delete payload.currencyCode;
     delete payload.decimal;
     delete payload.minBalanceForInterestCalculation; // Backend is not accepting minBalanceForInterestCalculation value
-    return payload;
+    return {
+      ...payload,
+      ...lienLimitToClear(
+        payload,
+        this.savingsAccountProductTemplate?.maxAllowedLienLimit,
+        this.savingsAccountTemplate?.maxAllowedLienLimit
+      )
+    };
   }
 }
