@@ -169,7 +169,7 @@ export class CreateLoanProvisioningCriteriaComponent implements OnInit {
     };
     const editDefinitionDialogRef = this.dialog.open(FormDialogComponent, { data });
     editDefinitionDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const definitionData = {
           ...response.data.value,
           categoryName: definition.categoryName,
