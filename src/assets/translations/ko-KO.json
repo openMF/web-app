@@ -7138,7 +7138,7 @@
       "Group Actions": "그룹 활동",
       "Groups": "여러 떼",
       "GroupsCreateBusinessEvent": "그룹 만들기비즈니스 이벤트",
-      "Home": "집",
+      "Home": "홈",
       "Identities": "신원",
       "Import employee details from your local device": "이 버튼은 로컬 장치에서 직원 세부 정보를 가져오는 데 사용됩니다.",
       "In Breach": "위반 중",
@@ -7242,7 +7242,7 @@
       "Modify Loans Account": "대출 계정 수정",
       "N/A": "해당 없음",
       "Navigate system selecting entity": "이를 통해 사용자는 시스템 선택 엔터티를 빠르게 탐색할 수 있으며 검색은 탐색을 더욱 강력하게 만듭니다.",
-      "Navigation": "항해",
+      "Navigation": "탐색",
       "Near Breach Configurations": "근접 위반 구성",
       "No Data": "데이터 없음",
       "No Description": "설명이 없습니다",
@@ -8390,7 +8390,7 @@
     },
     "titles": {
       "Dashboard": "계기반",
-      "Home": "집",
+      "Home": "홈",
       "Login": "로그인"
     },
     "messages": {
@@ -9141,7 +9141,7 @@
     "Minimum payment criteria not met": "최소 지급 기준 미충족.",
     "NPA (non performing asset) once the number of days": "이 필드에 입력한 일수가 초과되면 대출은 NPA(비수행 자산)입니다. 이 필드가 비어 있으면 예정된 지불을 놓친 다음 날 대출이 NPA가 됩니다.",
     "Name of the loan product": "대출 계좌의 기반이 되는 대출 상품명",
-    "Navigation": "항해",
+    "Navigation": "탐색",
     "New Loan Application": "신규 대출 신청",
     "No": "아니요",
     "Not Allowed": "허용되지 않음",

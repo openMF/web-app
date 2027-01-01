@@ -7139,7 +7139,7 @@
       "Group Actions": "Azioni di gruppo",
       "Groups": "Gruppi",
       "GroupsCreateBusinessEvent": "GruppiCreateBusinessEvent",
-      "Home": "Casa",
+      "Home": "Home",
       "Identities": "Identità",
       "Import employee details from your local device": "Questo pulsante viene utilizzato per importare i dettagli dei dipendenti dal tuo dispositivo locale.",
       "In Breach": "In Violazione",
@@ -8390,7 +8390,7 @@
     },
     "titles": {
       "Dashboard": "Pannello di controllo",
-      "Home": "Casa",
+      "Home": "Home",
       "Login": "Login"
     },
     "messages": {

@@ -7139,7 +7139,7 @@
       "Group Actions": "Ações de grupo",
       "Groups": "Grupos",
       "GroupsCreateBusinessEvent": "GruposCreateBusinessEvent",
-      "Home": "Lar",
+      "Home": "Início",
       "Identities": "Identidades",
       "Import employee details from your local device": "Este botão é usado para importar detalhes do funcionário do seu dispositivo local.",
       "In Breach": "Em Incumprimento",
@@ -8390,7 +8390,7 @@
     },
     "titles": {
       "Dashboard": "Painel",
-      "Home": "Lar",
+      "Home": "Início",
       "Login": "Conecte-se"
     },
     "messages": {
