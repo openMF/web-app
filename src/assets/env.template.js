@@ -53,7 +53,6 @@
 
   // Show minimal production hero on login page
   window['env']['productionMode'] = '$MIFOS_PRODUCTION_MODE';
-  window['env']['enableGlobalDashboard'] = '$MIFOS_ENABLE_GLOBAL_DASHBOARD';
 
   // Enable Global Dashboard feature
   window['env']['enableGlobalDashboard'] = '$MIFOS_ENABLE_GLOBAL_DASHBOARD';
@@ -153,6 +152,9 @@
 
   // Email format validation regex (optional override; leave unset to use the built-in default)
   window['env']['externalEmailRegex'] = '$EXTERNAL_EMAIL_REGEX';
+
+  // Postal Code Lookup (auto-fill address from postal code via external API)
+  window['env']['enablePostalCodeLookup'] = '$MIFOS_ENABLE_POSTAL_CODE_LOOKUP';
 
   // Client Address Location (latitude, longitude, and map)
   window['env']['enableLegalFigures'] = '$MIFOS_ENABLE_LEGAL_FIGURES';

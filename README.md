@@ -388,6 +388,12 @@ MIFOS_PASSWORD_REGEX=^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,50}$
 
 If `EXTERNAL_EMAIL_REGEX` is not set, or is not a valid regular expression, the application falls back to the default pattern above. The email field is optional; the pattern is only checked when a value is entered.
 
+#### Postal Code Lookup Settings
+
+| Variable                        | Description                                                                         | Default Value |
+| ------------------------------- | ----------------------------------------------------------------------------------- | ------------- |
+| MIFOS_ENABLE_POSTAL_CODE_LOOKUP | Auto-fill city, state and country from the postal code (uses the Zippopotam.us API) | false         |
+
 #### UI Display Settings
 
 | Variable                           | Description                                                         | Default Value |
