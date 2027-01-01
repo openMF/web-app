@@ -176,6 +176,20 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   }
 
   /**
+   * Names a toolbar tab in a tooltip, but only while there is no room for its whole label.
+   * @param event Event of the pointer or the focus that reached the tab.
+   * @param tooltip Tooltip of the tab.
+   * @param label Label of the tab.
+   */
+  nameTab(event: Event, tooltip: MatTooltip, label: HTMLElement) {
+    tooltip.disabled = label.scrollWidth <= label.clientWidth;
+    // The tooltip shows by itself under the pointer. The keyboard focus came before it was enabled.
+    if (event.type === 'focus' && (event.currentTarget as HTMLElement).matches(':focus-visible')) {
+      tooltip.show();
+    }
+  }
+
+  /**
    * Makes a dropdown at least as wide as the tab that opened it, so that the two line up as one shape.
    * @param menu Dropdown that was opened.
    * @param tab Toolbar tab that opened it.

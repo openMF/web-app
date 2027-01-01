@@ -65,5 +65,6 @@ export const MOCKED_SPECS: string[] = [
   'savings-deposit-selection.spec.ts',
   'savings/acquisition-status.spec.ts',
   'savings/unified-savings-integration.contract.spec.ts',
-  'shares/shares-account-actions.spec.ts'
+  'shares/shares-account-actions.spec.ts',
+  'toolbar-responsive.spec.ts'
 ].map((spec) => `**/playwright/tests/${spec}`);

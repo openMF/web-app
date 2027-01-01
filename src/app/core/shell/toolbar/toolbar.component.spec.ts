@@ -11,6 +11,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav } from '@angular/material/sidenav';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -130,5 +132,32 @@ describe('ToolbarComponent navigation', () => {
       'labels.menus.Reports',
       'labels.menus.Admin'
     ]);
+  });
+
+  it.each([
+    [
+      'names a tab whose label has no room',
+      90,
+      1,
+      false
+    ],
+    [
+      'leaves a tab with its whole label alone',
+      90,
+      90,
+      true
+    ]
+  ])('%s in a tooltip (WEB-1373)', async (_case, labelWidth, room, disabled) => {
+    await render(['ALL_FUNCTIONS']);
+    const tab = fixture.debugElement.query(By.css('.accounting-link'));
+    const label = tab.nativeElement.querySelector('.tab-label');
+    Object.defineProperty(label, 'scrollWidth', { value: labelWidth });
+    Object.defineProperty(label, 'clientWidth', { value: room });
+
+    tab.nativeElement.dispatchEvent(new Event('pointerenter'));
+
+    const tooltip = tab.injector.get(MatTooltip);
+    expect(tooltip.message).toBe('labels.menus.Accounting');
+    expect(tooltip.disabled).toBe(disabled);
   });
 });
