@@ -112,6 +112,29 @@ describe('IndividualCollectionSheetComponent', () => {
     expect(component.maxDate).toEqual(new Date(2026, 9, 13));
   });
 
+  it('drops the previous office’s staff filter before the new staff list arrives', () => {
+    const component = createComponent();
+    const staff = new Subject<any[]>();
+    jest.spyOn(TestBed.inject(OrganizationService), 'getStaffs').mockReturnValue(staff);
+    component.loanOfficerData = [{ id: 11 }];
+    component.collectionSheetForm.patchValue({ staffId: 11 });
+
+    component.collectionSheetForm.patchValue({ officeId: 2 });
+    expect(component.loanOfficerData).toEqual([]);
+    component.previewCollectionSheet();
+    const request = collectionsServiceStub.retrieveCollectionSheetData.mock.calls[0][0];
+    expect(request.officeId).toBe(2);
+    expect(request).not.toHaveProperty('staffId');
+
+    staff.next([{ id: 21 }]);
+    expect(component.loanOfficerData).toEqual([{ id: 21 }]);
+    component.collectionSheetForm.patchValue({ staffId: 21 });
+    component.previewCollectionSheet();
+    expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenLastCalledWith(
+      expect.objectContaining({ officeId: 2, staffId: 21 })
+    );
+  });
+
   it('shows the collection sheet once the response arrives', () => {
     const component = createComponent();
     const response$ = new Subject<any>();
@@ -520,8 +543,9 @@ describe('IndividualCollectionSheetComponent', () => {
       expect(submittedPayments()).toEqual({ bulkRepaymentTransactions: [], bulkSavingsDueTransactions: [] });
     });
 
-    it('goes back to the sheet with its payments and date when the user stays', () => {
+    it('restores the original staff, payments and date when the user stays', () => {
       const component = createComponent();
+      component.collectionSheetForm.patchValue({ staffId: 11 });
       component.previewCollectionSheet();
       addPayment(component, 'loans', { paymentTypeId: 1 });
       dialogStub.open.mockReturnValue(discardDialogAnswering(false));
@@ -532,7 +556,7 @@ describe('IndividualCollectionSheetComponent', () => {
 
       expect(component.isCollapsed).toBe(true);
       expect(component.collectionSheetForm.value).toEqual(
-        expect.objectContaining({ officeId: 1, transactionDate: new Date(2026, 9, 13) })
+        expect.objectContaining({ officeId: 1, staffId: 11, transactionDate: new Date(2026, 9, 13) })
       );
 
       expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenCalledTimes(1);
