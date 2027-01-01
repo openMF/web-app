@@ -8077,7 +8077,9 @@
       "Loading the balance on this date": "Loading the balance on this date…",
       "Balance on this date could not be loaded": "The balance on this date could not be loaded.",
       "Balance on date charges note": "Fees and penalties due after the chosen date are not included in the balance on that date. Today’s balance includes all fees and penalties of the loan.",
-      "Sell Loans": "Sell Loans"
+      "Sell Loans": "Sell Loans",
+      "Fixed Deposit Account Notes": "Fixed Deposit Account Notes",
+      "Recurring Deposit Account Notes": "Recurring Deposit Account Notes"
     },
     "permissions": {
       "actions": {
@@ -9261,7 +9263,8 @@
     "Delinquency bucket classification override also unlocks": "Also allows overriding the delinquency grace days and delinquency start type on the loan account.",
     "Breach override also unlocks": "Also allows overriding the near breach, breach grace days and breach start type on the loan account.",
     "Create Fee Refund": "Create Fee Refund",
-    "Refund transactions where fee refund will automatically be calculated": "Refund transactions where fee refund will automatically be calculated"
+    "Refund transactions where fee refund will automatically be calculated": "Refund transactions where fee refund will automatically be calculated",
+    "Reload Settings": "Reload Settings"
   },
   "countries": {
     "AF": "Afghanistan",

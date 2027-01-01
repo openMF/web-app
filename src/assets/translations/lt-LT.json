@@ -3487,7 +3487,8 @@
       "No": "Ne",
       "Yes": "Taip",
       "Only up to 6 decimal places allowed": "Leidžiama iki 6 dešimtainių skaičių.",
-      "pass is required": "yra privalomas (mažiausias ilgis {{min}})"
+      "pass is required": "yra privalomas (mažiausias ilgis {{min}})",
+      "must be greater than 0": "turi būti didesnis už 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Slaptažodis turi būti ne mažiau kaip 1 simbolis ir ne daugiau kaip 50 simbolių",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "Pridėti vėlesne data išrašytus čekius",
       "Replacement Check Number": "Pakaitinio čekio numeris",
       "Paid in Advance": "Sumokėta iš anksto",
-      "Refund Method": "Grąžinimo būdas"
+      "Refund Method": "Grąžinimo būdas",
+      "Interest Rate Chart Overridden": "Palūkanų normų diagrama perrašyta",
+      "Override Product Interest Rate Chart": "Perrašyti produkto palūkanų normų diagramą",
+      "Nominal Annual Interest Rate": "Nominali metinė palūkanų norma"
     },
     "links": {
       "Community": "bendruomenė",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "Įkeliamas likutis šiai datai…",
       "Balance on this date could not be loaded": "Nepavyko įkelti likučio šiai datai.",
       "Balance on date charges note": "Mokesčiai ir baudos, mokėtini po pasirinktos datos, į likutį tai datai neįtraukiami. Šiandienos likutis apima visus paskolos mokesčius ir baudas.",
-      "Sell Loans": "Parduoti paskolas"
+      "Sell Loans": "Parduoti paskolas",
+      "Fixed Deposit Account Notes": "Terminuoto indėlio sąskaitos pastabos",
+      "Recurring Deposit Account Notes": "Pasikartojančios indėlių sąskaitos pastabos"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "Taip pat leidžia paskolos sąskaitoje keisti near breach, breach atidėjimo dienas ir pradžios tipą.",
     "Reporting Dashboard": "CB-ILD ataskaitų skydelis",
     "Create Fee Refund": "Sukurti mokesčio grąžinimą",
-    "Refund transactions where fee refund will automatically be calculated": "Grąžinimo operacijos, kurioms mokesčio grąžinimas bus apskaičiuotas automatiškai"
+    "Refund transactions where fee refund will automatically be calculated": "Grąžinimo operacijos, kurioms mokesčio grąžinimas bus apskaičiuotas automatiškai",
+    "Reload Settings": "Įkelti nustatymus iš naujo"
   },
   "countries": {
     "AF": "Afganistanas",

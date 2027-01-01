@@ -3487,7 +3487,8 @@
       "No": "छैन",
       "Yes": "हो",
       "Only up to 6 decimal places allowed": "अधिकतम ६ दशमलव स्थानहरू मात्र अनुमति छ।",
-      "pass is required": "आवश्यक छ (न्यूनतम लम्बाइ {{min}})"
+      "pass is required": "आवश्यक छ (न्यूनतम लम्बाइ {{min}})",
+      "must be greater than 0": "0 भन्दा ठूलो हुनुपर्छ"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "पासवर्ड कम्तिमा १ क्यारेक्टर र ५० क्यारेक्टरभन्दा बढी नहुने हुनुपर्छ",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "पोस्ट-डेटेड चेकहरू थप्नुहोस्",
       "Replacement Check Number": "सट्टाको चेक नम्बर",
       "Paid in Advance": "अग्रिम भुक्तानी गरिएको",
-      "Refund Method": "फिर्ता गर्ने तरिका"
+      "Refund Method": "फिर्ता गर्ने तरिका",
+      "Interest Rate Chart Overridden": "ब्याज दर चार्ट अधिरोधित",
+      "Override Product Interest Rate Chart": "उत्पादन ब्याज दर चार्ट अधिरोधन गर्नुहोस्",
+      "Nominal Annual Interest Rate": "नाममात्र वार्षिक ब्याज दर"
     },
     "links": {
       "Community": "समुदाय",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "यस मितिको मौज्दात लोड हुँदैछ…",
       "Balance on this date could not be loaded": "यस मितिको मौज्दात लोड गर्न सकिएन।",
       "Balance on date charges note": "छानिएको मितिपछि तिर्नुपर्ने शुल्क र जरिवाना सो मितिको मौज्दातमा समावेश छैनन्। आजको मौज्दातमा ऋणका सबै शुल्क र जरिवाना समावेश छन्।",
-      "Sell Loans": "ऋणहरू बेच्नुहोस्"
+      "Sell Loans": "ऋणहरू बेच्नुहोस्",
+      "Fixed Deposit Account Notes": "फिक्स्ड डिपोजिट खाता नोटहरू",
+      "Recurring Deposit Account Notes": "आवर्ती जम्मा खाता नोटहरू"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "ऋण खातामा near breach, breach छुट दिन र सुरु प्रकार पनि परिवर्तन गर्न अनुमति दिन्छ।",
     "Reporting Dashboard": "CB-ILD प्रतिवेदन ड्यासबोर्ड",
     "Create Fee Refund": "शुल्क फिर्ता सिर्जना गर्नुहोस्",
-    "Refund transactions where fee refund will automatically be calculated": "फिर्ता लेनदेन जहाँ शुल्क फिर्ता स्वचालित रूपमा गणना गरिनेछ"
+    "Refund transactions where fee refund will automatically be calculated": "फिर्ता लेनदेन जहाँ शुल्क फिर्ता स्वचालित रूपमा गणना गरिनेछ",
+    "Reload Settings": "सेटिङहरू पुन: लोड गर्नुहोस्"
   },
   "countries": {
     "AF": "अफगानिस्तान",

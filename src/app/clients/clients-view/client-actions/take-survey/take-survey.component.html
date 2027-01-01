@@ -24,7 +24,7 @@
     <div>
       @for (component of componentGroups; track component) {
         @if (component[0].componentKey) {
-          <h2>component[0].componentKey</h2>
+          <h2>{{ component[0].componentKey }}</h2>
         }
         <div class="layout-column display-questions">
           @for (question of component; track question) {

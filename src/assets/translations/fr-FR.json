@@ -3487,7 +3487,8 @@
       "No": "Non",
       "Yes": "Oui",
       "Only up to 6 decimal places allowed": "Jusqu'à 6 décimales autorisées.",
-      "pass is required": "est obligatoire (longueur minimale {{min}})"
+      "pass is required": "est obligatoire (longueur minimale {{min}})",
+      "must be greater than 0": "doit être supérieur à 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Le mot de passe doit contenir au moins 1 caractère et pas plus de 50 caractères",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "Ajouter des chèques postdatés",
       "Replacement Check Number": "Numéro du chèque de remplacement",
       "Paid in Advance": "Payé d'avance",
-      "Refund Method": "Mode de remboursement"
+      "Refund Method": "Mode de remboursement",
+      "Interest Rate Chart Overridden": "Graphique des taux d'intérêt remplacé",
+      "Override Product Interest Rate Chart": "Remplacer le graphique des taux d'intérêt du produit",
+      "Nominal Annual Interest Rate": "Taux d'intérêt annuel nominal"
     },
     "links": {
       "Community": "Communauté",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "Chargement du solde à cette date…",
       "Balance on this date could not be loaded": "Le solde à cette date n’a pas pu être chargé.",
       "Balance on date charges note": "Les frais et pénalités dus après la date choisie ne sont pas inclus dans le solde à cette date. Le solde d’aujourd’hui inclut tous les frais et pénalités du prêt.",
-      "Sell Loans": "Vendre des prêts"
+      "Sell Loans": "Vendre des prêts",
+      "Fixed Deposit Account Notes": "Notes sur le compte de dépôt fixe",
+      "Recurring Deposit Account Notes": "Notes sur le compte de dépôt récurrent"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "Permet aussi de modifier le near breach, les jours de grâce et le type de début du breach sur le compte de prêt.",
     "Reporting Dashboard": "Tableau de bord des rapports CB-ILD",
     "Create Fee Refund": "Créer un remboursement de frais",
-    "Refund transactions where fee refund will automatically be calculated": "Transactions de remboursement pour lesquelles le remboursement de frais sera automatiquement calculé"
+    "Refund transactions where fee refund will automatically be calculated": "Transactions de remboursement pour lesquelles le remboursement de frais sera automatiquement calculé",
+    "Reload Settings": "Recharger les paramètres"
   },
   "countries": {
     "AF": "Afghanistan",

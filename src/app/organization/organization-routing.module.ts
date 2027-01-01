@@ -283,6 +283,11 @@ const routes: Routes = [
                 },
                 {
                   path: 'route-stops',
+                  data: {
+                    title: 'branch.route',
+                    breadcrumb: 'branch.route',
+                    routeParamBreadcrumb: false
+                  },
                   loadComponent: () =>
                     import('./offices/view-office/route-stops.component').then((m) => m.RouteStopsComponent)
                 },

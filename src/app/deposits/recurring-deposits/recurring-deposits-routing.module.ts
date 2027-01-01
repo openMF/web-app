@@ -124,7 +124,7 @@ const routes: Routes = [
                 path: 'notes',
                 component: NotesTabComponent,
                 data: {
-                  title: 'Recurring Deposit Account Notes',
+                  title: 'labels.text.Recurring Deposit Account Notes',
                   breadcrumb: 'Notes',
                   routeParamBreadcrumb: false
                 },

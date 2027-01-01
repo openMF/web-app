@@ -3487,7 +3487,8 @@
       "No": "No",
       "Yes": "Sì",
       "Only up to 6 decimal places allowed": "Sono consentiti solo fino a 6 decimali.",
-      "pass is required": "è obbligatorio (lunghezza minima {{min}})"
+      "pass is required": "è obbligatorio (lunghezza minima {{min}})",
+      "must be greater than 0": "deve essere maggiore di 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "La password deve contenere almeno 1 carattere e non più di 50 caratteri",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "Aggiungi assegni postdatati",
       "Replacement Check Number": "Numero dell'assegno sostitutivo",
       "Paid in Advance": "Pagato in anticipo",
-      "Refund Method": "Metodo di rimborso"
+      "Refund Method": "Metodo di rimborso",
+      "Interest Rate Chart Overridden": "Grafico dei tassi di interesse sovrascritto",
+      "Override Product Interest Rate Chart": "Sovrascrivi grafico dei tassi di interesse del prodotto",
+      "Nominal Annual Interest Rate": "Tasso di interesse annuo nominale"
     },
     "links": {
       "Community": "Comunità",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "Caricamento del saldo a questa data…",
       "Balance on this date could not be loaded": "Impossibile caricare il saldo a questa data.",
       "Balance on date charges note": "Le commissioni e le penali in scadenza dopo la data scelta non sono incluse nel saldo a tale data. Il saldo di oggi include tutte le commissioni e le penali del prestito.",
-      "Sell Loans": "Vendi prestiti"
+      "Sell Loans": "Vendi prestiti",
+      "Fixed Deposit Account Notes": "Note sul conto di deposito vincolato",
+      "Recurring Deposit Account Notes": "Note sul conto di deposito ricorrente"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "Consente anche di modificare il near breach, i giorni di tolleranza e il tipo di inizio del breach sul conto di prestito.",
     "Reporting Dashboard": "Cruscotto dei report CB-ILD",
     "Create Fee Refund": "Crea rimborso commissione",
-    "Refund transactions where fee refund will automatically be calculated": "Transazioni di rimborso per cui il rimborso commissione sarà calcolato automaticamente"
+    "Refund transactions where fee refund will automatically be calculated": "Transazioni di rimborso per cui il rimborso commissione sarà calcolato automaticamente",
+    "Reload Settings": "Ricarica impostazioni"
   },
   "countries": {
     "AF": "Afghanistan",

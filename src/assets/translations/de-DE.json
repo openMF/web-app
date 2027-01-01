@@ -3489,7 +3489,8 @@
       "No": "Nein",
       "Yes": "Ja",
       "Only up to 6 decimal places allowed": "Nur bis zu 6 Dezimalstellen erlaubt.",
-      "pass is required": "ist erforderlich (Mindestlänge {{min}})"
+      "pass is required": "ist erforderlich (Mindestlänge {{min}})",
+      "must be greater than 0": "muss größer als 0 sein"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Das Passwort muss mindestens 1 Zeichen und nicht mehr als 50 Zeichen lang sein",
@@ -6373,7 +6374,10 @@
       "Add Post-Dated Checks": "Vordatierte Schecks hinzufügen",
       "Replacement Check Number": "Nummer des Ersatzschecks",
       "Paid in Advance": "Im Voraus bezahlt",
-      "Refund Method": "Erstattungsart"
+      "Refund Method": "Erstattungsart",
+      "Interest Rate Chart Overridden": "Zinsdiagramm überschrieben",
+      "Override Product Interest Rate Chart": "Produkt-Zinsdiagramm überschreiben",
+      "Nominal Annual Interest Rate": "Nomineller Jahreszinssatz"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -8078,7 +8082,9 @@
       "Loading the balance on this date": "Der Saldo zu diesem Datum wird geladen…",
       "Balance on this date could not be loaded": "Der Saldo zu diesem Datum konnte nicht geladen werden.",
       "Balance on date charges note": "Gebühren und Strafen, die nach dem gewählten Datum fällig sind, sind im Saldo zu diesem Datum nicht enthalten. Der heutige Saldo enthält alle Gebühren und Strafen des Kredits.",
-      "Sell Loans": "Kredite verkaufen"
+      "Sell Loans": "Kredite verkaufen",
+      "Fixed Deposit Account Notes": "Notizen zum Festgeldkonto",
+      "Recurring Deposit Account Notes": "Notizen zum wiederkehrenden Einlagenkonto"
     },
     "permissions": {
       "actions": {
@@ -9262,7 +9268,8 @@
     "Breach override also unlocks": "Erlaubt auch, Near Breach, Breach-Kulanztage und Breach-Starttyp im Darlehenskonto zu überschreiben.",
     "Reporting Dashboard": "CB-ILD-Berichts-Dashboard",
     "Create Fee Refund": "Gebührenerstattung erstellen",
-    "Refund transactions where fee refund will automatically be calculated": "Erstattungstransaktionen, für die die Gebührenerstattung automatisch berechnet wird"
+    "Refund transactions where fee refund will automatically be calculated": "Erstattungstransaktionen, für die die Gebührenerstattung automatisch berechnet wird",
+    "Reload Settings": "Einstellungen neu laden"
   },
   "countries": {
     "AF": "Afghanistan",

@@ -3487,7 +3487,8 @@
       "No": "아니요",
       "Yes": "예",
       "Only up to 6 decimal places allowed": "6자리 이하의 소수점만 허용됩니다.",
-      "pass is required": "은(는) 필수입니다 (최소 길이 {{min}})"
+      "pass is required": "은(는) 필수입니다 (최소 길이 {{min}})",
+      "must be greater than 0": "0보다 커야 합니다"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "비밀번호는 최소 1자 이상 50자 이하여야 합니다",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "선일자 수표 추가",
       "Replacement Check Number": "대체 수표 번호",
       "Paid in Advance": "선납 금액",
-      "Refund Method": "환불 방법"
+      "Refund Method": "환불 방법",
+      "Interest Rate Chart Overridden": "금리 차트 재정의됨",
+      "Override Product Interest Rate Chart": "상품 금리 차트 재정의",
+      "Nominal Annual Interest Rate": "명목 연이자율"
     },
     "links": {
       "Community": "지역 사회",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "이 날짜의 잔액을 불러오는 중…",
       "Balance on this date could not be loaded": "이 날짜의 잔액을 불러올 수 없습니다.",
       "Balance on date charges note": "선택한 날짜 이후에 납부 기한이 도래하는 수수료와 위약금은 해당 날짜의 잔액에 포함되지 않습니다. 오늘 잔액에는 대출의 모든 수수료와 위약금이 포함됩니다.",
-      "Sell Loans": "대출 판매"
+      "Sell Loans": "대출 판매",
+      "Fixed Deposit Account Notes": "정기예금 계좌 메모",
+      "Recurring Deposit Account Notes": "반복 예금 계좌 메모"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "대출 계좌에서 near breach, breach 유예 일수와 breach 시작 유형도 변경할 수 있습니다.",
     "Reporting Dashboard": "CB-ILD 보고 대시보드",
     "Create Fee Refund": "수수료 환불 생성",
-    "Refund transactions where fee refund will automatically be calculated": "수수료 환불이 자동으로 계산되는 환불 거래"
+    "Refund transactions where fee refund will automatically be calculated": "수수료 환불이 자동으로 계산되는 환불 거래",
+    "Reload Settings": "설정 새로고침"
   },
   "countries": {
     "AF": "아프가니스탄",

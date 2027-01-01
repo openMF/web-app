@@ -3487,7 +3487,8 @@
       "No": "Nē",
       "Yes": "Jā",
       "Only up to 6 decimal places allowed": "Atļauts tikai līdz 6 zīmēm aiz komata.",
-      "pass is required": "ir obligāts (minimālais garums {{min}})"
+      "pass is required": "ir obligāts (minimālais garums {{min}})",
+      "must be greater than 0": "jābūt lielākam par 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Parolei jābūt vismaz 1 rakstzīmei un ne vairāk kā 50 rakstzīmēm",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "Pievienot vēlāk datētus čekus",
       "Replacement Check Number": "Aizstājējčeka numurs",
       "Paid in Advance": "Samaksāts priekšlaicīgi",
-      "Refund Method": "Atmaksas veids"
+      "Refund Method": "Atmaksas veids",
+      "Interest Rate Chart Overridden": "Procentu likmju diagramma pārrakstīta",
+      "Override Product Interest Rate Chart": "Pārrakstīt produkta procentu likmju diagrammu",
+      "Nominal Annual Interest Rate": "Nominālā gada procentu likme"
     },
     "links": {
       "Community": "kopiena",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "Ielādē atlikumu šajā datumā…",
       "Balance on this date could not be loaded": "Neizdevās ielādēt atlikumu šajā datumā.",
       "Balance on date charges note": "Maksas un soda naudas, kuru termiņš ir pēc izvēlētā datuma, nav iekļautas atlikumā šajā datumā. Šodienas atlikums ietver visas aizdevuma maksas un soda naudas.",
-      "Sell Loans": "Pārdot aizdevumus"
+      "Sell Loans": "Pārdot aizdevumus",
+      "Fixed Deposit Account Notes": "Fiksētā depozīta konta piezīmes",
+      "Recurring Deposit Account Notes": "Periodiskā noguldījuma konta piezīmes"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "Ļauj aizdevuma kontā mainīt arī near breach, breach labvēlības dienas un sākuma veidu.",
     "Reporting Dashboard": "CB-ILD pārskatu panelis",
     "Create Fee Refund": "Izveidot maksas atmaksu",
-    "Refund transactions where fee refund will automatically be calculated": "Atmaksas darījumi, kuros maksas atmaksa tiks aprēķināta automātiski"
+    "Refund transactions where fee refund will automatically be calculated": "Atmaksas darījumi, kuros maksas atmaksa tiks aprēķināta automātiski",
+    "Reload Settings": "Pārlādēt iestatījumus"
   },
   "countries": {
     "AF": "Afganistāna",

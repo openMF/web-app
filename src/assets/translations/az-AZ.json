@@ -2978,7 +2978,8 @@
       "Yes": "Bəli",
       "No": "Xeyr",
       "No classification data available": "Təsnifat məlumatları yoxdur",
-      "Only up to 6 decimal places allowed": "Ən çox 6 onluq mərtəbəyə icazə verilir."
+      "Only up to 6 decimal places allowed": "Ən çox 6 onluq mərtəbəyə icazə verilir.",
+      "must be greater than 0": "0-dan böyük olmalıdır"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Parol ən azı 1, ən çox 50 simvoldan ibarət olmalıdır",
@@ -5856,7 +5857,10 @@
       "Add Post-Dated Checks": "Gələcək tarixli çeklər əlavə et",
       "Replacement Check Number": "Əvəzedici çekin nömrəsi",
       "Paid in Advance": "Əvvəlcədən ödənilib",
-      "Refund Method": "Geri qaytarma üsulu"
+      "Refund Method": "Geri qaytarma üsulu",
+      "Interest Rate Chart Overridden": "Faiz dərəcəsi cədvəli əvəz edilib",
+      "Override Product Interest Rate Chart": "Məhsulun faiz dərəcəsi cədvəlini əvəz et",
+      "Nominal Annual Interest Rate": "Nominal illik faiz dərəcəsi"
     },
     "links": {
       "Community": "İcma",
@@ -7561,7 +7565,9 @@
       "Loading the balance on this date": "Bu tarixə qalıq yüklənir…",
       "Balance on this date could not be loaded": "Bu tarixə qalıq yüklənə bilmədi.",
       "Balance on date charges note": "Seçilmiş tarixdən sonra ödənilməli olan komissiyalar və cərimələr həmin tarixə qalığa daxil deyil. Bugünkü qalığa kreditin bütün komissiyaları və cərimələri daxildir.",
-      "Sell Loans": "Kreditlərin satışı"
+      "Sell Loans": "Kreditlərin satışı",
+      "Fixed Deposit Account Notes": "Müddətli əmanət hesabının qeydləri",
+      "Recurring Deposit Account Notes": "Müntəzəm yığımlı əmanət hesabının qeydləri"
     },
     "permissions": {
       "actions": {
@@ -8745,7 +8751,8 @@
     "Delinquency bucket classification override also unlocks": "Kredit hesabında gecikmə üzrə güzəşt günlərini və başlanğıc növünü də dəyişməyə imkan verir.",
     "Breach override also unlocks": "Kredit hesabında near breach, breach güzəşt günlərini və başlanğıc növünü də dəyişməyə imkan verir.",
     "Create Fee Refund": "Komissiya qaytarılmasını yarat",
-    "Refund transactions where fee refund will automatically be calculated": "Komissiya qaytarılmasının avtomatik hesablandığı geri qaytarma əməliyyatları"
+    "Refund transactions where fee refund will automatically be calculated": "Komissiya qaytarılmasının avtomatik hesablandığı geri qaytarma əməliyyatları",
+    "Reload Settings": "Parametrləri yenidən yüklə"
   },
   "countries": {
     "AF": "Əfqanıstan",
