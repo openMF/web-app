@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, AfterViewInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, AfterViewInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatPaginator } from '@angular/material/paginator';
@@ -114,6 +114,11 @@ export class ViewProvisioningEntryComponent implements OnInit, AfterViewInit {
     productName: '',
     categoryName: ''
   };
+  /**
+   * True from Create Journal Entries until they are refused, so a double click does not book the provision twice.
+   * Two requests at once both pass Fineract's check, and each one also reverses the previous provision.
+   */
+  readonly isCreatingJournalEntries = signal(false);
 
   /** Paginator for provisioning entry entries table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -307,17 +312,26 @@ export class ViewProvisioningEntryComponent implements OnInit, AfterViewInit {
    * and redirects to created entries.
    */
   createProvisioningJournalEntries() {
-    this.accountingService.createProvisioningJournalEntries(this.provisioningEntryId).subscribe((response: any) => {
-      if (this.pendingApproval.handle(response)) {
-        return;
-      }
-      this.router.navigate(
-        [
-          '../../journal-entries/view',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
+    if (this.isCreatingJournalEntries()) {
+      return;
+    }
+    this.isCreatingJournalEntries.set(true);
+    this.accountingService.createProvisioningJournalEntries(this.provisioningEntryId).subscribe({
+      next: (response: any) => {
+        // A request sent for approval keeps the button disabled too, so it is not sent for approval twice.
+        if (this.pendingApproval.handle(response)) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../../journal-entries/view',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      // No journal entries were created, so they can be created again.
+      error: () => this.isCreatingJournalEntries.set(false)
     });
   }
 }

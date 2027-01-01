@@ -9,9 +9,9 @@
 import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
@@ -22,6 +22,7 @@ import { ProvisioningEntriesComponent } from './provisioning-entries.component';
 
 describe('ProvisioningEntriesComponent', () => {
   let fixture: ComponentFixture<ProvisioningEntriesComponent>;
+  let recreateProvisioningEntries: jest.Mock;
 
   // The API sends createdDate as [year, month, day].
   const provisioningEntries = [
@@ -58,6 +59,7 @@ describe('ProvisioningEntriesComponent', () => {
   };
 
   beforeEach(async () => {
+    recreateProvisioningEntries = jest.fn();
     await TestBed.configureTestingModule({
       imports: [
         ProvisioningEntriesComponent,
@@ -69,8 +71,8 @@ describe('ProvisioningEntriesComponent', () => {
         provideRouter([]),
         DatePipe,
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
-        { provide: AccountingService, useValue: { createProvisioningEntry: jest.fn() } },
-        { provide: PendingApprovalService, useValue: {} },
+        { provide: AccountingService, useValue: { createProvisioningEntry: jest.fn(), recreateProvisioningEntries } },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
         {
           provide: SettingsService,
           useValue: { dateFormat: 'dd MMMM yyyy', language: { name: 'English', code: 'en' } }
@@ -128,5 +130,50 @@ describe('ProvisioningEntriesComponent', () => {
       'last-year',
       'september'
     ]);
+  });
+
+  describe('Recreate', () => {
+    const recreateButtons = (): HTMLButtonElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('td.mat-column-recreateProvisioning button'));
+
+    it('recreates the entry once when Recreate is clicked again before Fineract answers', () => {
+      const recreated = new Subject<any>();
+      recreateProvisioningEntries.mockReturnValue(recreated);
+      const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      recreateButtons()[0].click();
+      recreateButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(recreateProvisioningEntries).toHaveBeenCalledTimes(1);
+      expect(recreateProvisioningEntries).toHaveBeenCalledWith(1);
+      // No entry can be recreated while another one is.
+      expect(recreateButtons().every((button) => button.disabled)).toBe(true);
+
+      recreated.next({ resourceId: 1 });
+
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate.mock.calls[0][0]).toEqual([
+        'view',
+        1
+      ]);
+    });
+
+    it('lets the user recreate the entry again after Fineract refuses it', () => {
+      const refused = new Subject<any>();
+      recreateProvisioningEntries.mockReturnValueOnce(refused).mockReturnValueOnce(new Subject<any>());
+
+      recreateButtons()[0].click();
+      // Render the pending state first, so only the error handler can enable Recreate again.
+      fixture.detectChanges();
+      expect(recreateButtons()[0].disabled).toBe(true);
+      refused.error(new Error('Refused'));
+      fixture.detectChanges();
+      expect(recreateButtons()[0].disabled).toBe(false);
+
+      recreateButtons()[0].click();
+
+      expect(recreateProvisioningEntries).toHaveBeenCalledTimes(2);
+    });
   });
 });

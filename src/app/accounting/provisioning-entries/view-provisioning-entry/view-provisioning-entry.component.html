@@ -13,7 +13,7 @@
         mat-raised-button
         color="primary"
         (click)="createProvisioningJournalEntries()"
-        [disabled]="provisioningEntry.journalEntry"
+        [disabled]="provisioningEntry.journalEntry || isCreatingJournalEntries()"
         *mifosxHasPermission="'CREATE_PROVISIONJOURNALENTRIES'"
       >
         <fa-icon icon="plus" class="m-r-10"></fa-icon>

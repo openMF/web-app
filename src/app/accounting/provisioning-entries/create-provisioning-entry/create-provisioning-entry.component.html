@@ -46,7 +46,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="!provisioningEntryForm.valid"
+          [disabled]="!provisioningEntryForm.valid || isSubmitting()"
           *mifosxHasPermission="'CREATE_PROVISIONENTRIES'"
         >
           {{ 'labels.buttons.Submit' | translate }}
