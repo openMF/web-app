@@ -48,4 +48,21 @@ describe('CentersService', () => {
     expect(request.request.body).toEqual(data);
     request.flush({});
   });
+
+  it.each([
+    [
+      'MariaDB',
+      { activeClients: 3, overdueGroupLoans: 0 }
+    ],
+    [
+      'PostgreSQL',
+      { activeclients: 3, overduegrouploans: 0 }
+    ]
+  ])('reads the summary counts from %s', (_database, row) => {
+    const loaded = jest.fn();
+    service.getCenterSummary('7').subscribe(loaded);
+    http.expectOne((req) => req.url === '/runreports/GroupSummaryCounts').flush([row]);
+
+    expect(loaded).toHaveBeenCalledWith([{ activeclients: 3, overduegrouploans: 0 }]);
+  });
 });
