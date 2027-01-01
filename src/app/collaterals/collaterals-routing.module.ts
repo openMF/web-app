@@ -19,26 +19,27 @@ import { EditCollateralComponent } from './edit-collateral/edit-collateral.compo
 const routes: Routes = [
   {
     path: '',
-    data: { title: 'Collateral', breadcrumb: 'Collateral', routeParamBreadcrumb: false },
+    data: { title: 'Collateral', breadcrumb: 'Collateral', routeParamBreadcrumb: false, addBreadcrumbLink: false },
     children: [
       {
         path: ':collateralId',
-        data: { title: 'Collateral View', routeParamBreadcrumb: 'collateralId' },
+        data: { title: 'Collateral View', routeResolveBreadcrumb: [
+            'clientCollateralData',
+            'name'
+          ] },
+        resolve: {
+          clientCollateralData: ClientCollateralResolver
+        },
+        runGuardsAndResolvers: 'always',
         children: [
           {
             path: '',
-            component: ViewCollateralComponent,
-            resolve: {
-              clientCollateralData: ClientCollateralResolver
-            }
+            component: ViewCollateralComponent
           },
           {
             path: 'edit',
-            data: { title: 'edit', routeParamBreadcrumb: 'edit' },
-            component: EditCollateralComponent,
-            resolve: {
-              clientCollateralData: ClientCollateralResolver
-            }
+            data: { title: 'Edit Collateral', breadcrumb: 'Edit', routeResolveBreadcrumb: false },
+            component: EditCollateralComponent
           }
         ]
       }
