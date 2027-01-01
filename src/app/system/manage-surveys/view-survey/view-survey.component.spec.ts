@@ -131,9 +131,12 @@ describe('ViewSurveyComponent', () => {
     expect(all('.view-status-active')).toHaveLength(0);
   });
 
-  it('offers to edit only with the permission', () => {
+  it.each([
+    { permission: 'UPDATE_SURVEY', buttons: 1 },
+    { permission: 'UPDATE_REPORT', buttons: 0 }
+  ])('offers $buttons edit buttons with $permission', ({ permission, buttons }) => {
     environment.productionModeEnableRBAC = true;
-    open(survey, ['READ_REPORT']);
-    expect(all('.view-summary button')).toHaveLength(0);
+    open(survey, [permission]);
+    expect(all('.view-summary button')).toHaveLength(buttons);
   });
 });
