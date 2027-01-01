@@ -43,30 +43,6 @@
             <mat-label>{{ 'labels.inputs.External Id' | translate }}</mat-label>
             <input matInput formControlName="externalId" />
           </mat-form-field>
-
-          @if (centerData.status.value === 'Pending') {
-            <ng-container (click)="activatedOnDatePicker.open()">
-              <mat-form-field>
-                <mat-label>{{ 'labels.inputs.Activation Date' | translate }}</mat-label>
-                <input
-                  matInput
-                  [min]="minDate"
-                  [max]="maxDate"
-                  [matDatepicker]="activatedOnDatePicker"
-                  required
-                  formControlName="activationDate"
-                />
-                <mat-datepicker-toggle matSuffix [for]="activatedOnDatePicker"></mat-datepicker-toggle>
-                <mat-datepicker #activatedOnDatePicker></mat-datepicker>
-                @if (editCenterForm.controls.activationDate.hasError('required')) {
-                  <mat-error>
-                    {{ 'labels.inputs.Activation Date' | translate }} {{ 'labels.commons.is' | translate }}
-                    <strong>{{ 'labels.commons.required' | translate }}</strong>
-                  </mat-error>
-                }
-              </mat-form-field>
-            </ng-container>
-          }
         </div>
       </mat-card-content>
 
