@@ -264,5 +264,55 @@ describe('AddClientChargeComponent', () => {
 
       expect(clientsService.createClientCharge).toHaveBeenCalledTimes(1);
     });
+
+    it('adds and renders the feeInterval control for Monthly Fee charges', () => {
+      pickOtherCharge(
+        of({
+          chargeTimeType: { id: 7, value: 'Monthly Fee' },
+          chargeCalculationType: { id: 1 },
+          amount: 50,
+          feeInterval: 2
+        })
+      );
+
+      expect(component.clientChargeForm.contains('feeInterval')).toBe(true);
+      expect(component.clientChargeForm.get('feeInterval')?.value).toBe(2);
+      const feeIntervalInput: HTMLInputElement | null = fixture.nativeElement.querySelector(
+        'input[formControlName="feeInterval"]'
+      );
+      expect(feeIntervalInput).not.toBeNull();
+      expect(feeIntervalInput?.value).toBe('2');
+
+      pickOtherCharge(
+        of({
+          chargeTimeType: { id: 7, value: 'Monthly Fee' },
+          chargeCalculationType: { id: 1 },
+          amount: 60,
+          feeInterval: 6
+        })
+      );
+      expect(component.clientChargeForm.get('feeInterval')?.value).toBe(6);
+      expect(fixture.nativeElement.querySelector('input[formControlName="feeInterval"]')?.value).toBe('6');
+
+      const feeIntervalControl = component.clientChargeForm.get('feeInterval');
+      feeIntervalControl?.setValue('abc');
+      expect(feeIntervalControl?.hasError('pattern')).toBe(true);
+      feeIntervalControl?.setValue('1.5');
+      expect(feeIntervalControl?.hasError('pattern')).toBe(true);
+      feeIntervalControl?.setValue('13');
+      expect(feeIntervalControl?.hasError('max')).toBe(true);
+      feeIntervalControl?.setValue('2');
+      expect(feeIntervalControl?.valid).toBe(true);
+
+      pickOtherCharge(
+        of({
+          chargeTimeType: { id: 2, value: 'Specified due date' },
+          chargeCalculationType: { id: 1 },
+          amount: 250
+        })
+      );
+      expect(component.clientChargeForm.contains('feeInterval')).toBe(false);
+      expect(fixture.nativeElement.querySelector('input[formControlName="feeInterval"]')).toBeNull();
+    });
   });
 });
