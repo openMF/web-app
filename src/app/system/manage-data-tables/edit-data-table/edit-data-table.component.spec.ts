@@ -205,6 +205,31 @@ describe('EditDataTableComponent', () => {
     expect(sortBy('Indexed').pop()).toBe('village');
   });
 
+  it('sends the saved name when an existing column is renamed twice', () => {
+    answerDialog(columnResponse('ren_a'));
+    component.editColumn(columnNamed('existing'));
+
+    answerDialog(columnResponse('ren_b'));
+    component.editColumn(columnNamed('ren_a'));
+
+    // The old name used to be read off the row, which already held ren_a, and Fineract answered
+    // 403: column ren_a does not exist.
+    expect(component.dataTableChangesData.changeColumns).toEqual([
+      expect.objectContaining({ name: 'existing', newName: 'ren_b' })
+    ]);
+  });
+
+  it('drops a renamed column under the name Fineract knows', () => {
+    answerDialog(columnResponse('ren_a'));
+    component.editColumn(columnNamed('existing'));
+
+    answerDialog({ delete: true });
+    component.deleteColumn(columnNamed('ren_a'));
+
+    expect(component.dataTableChangesData.dropColumns).toEqual([{ name: 'existing' }]);
+    expect(component.dataTableChangesData.changeColumns).toEqual([]);
+  });
+
   it('keeps the sorting when a column is added', () => {
     addColumn('village');
     fixture.detectChanges();

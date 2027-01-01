@@ -262,7 +262,9 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
           isColumnIndexed: response.indexed,
           columnLength: response.length,
           columnCode: response.code,
-          type: 'existing'
+          // Every column of a table that does not exist yet is new. Marked 'existing', the dialog opened the
+          // second edit with Type disabled and Length hidden, and the column then lost both in the request.
+          type: 'new'
         };
         this.dataSource.data = this.columnData;
       }

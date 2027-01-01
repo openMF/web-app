@@ -246,6 +246,7 @@ export class EditDataTableComponent implements OnInit {
         this.columnData[index].columnType
       );
       this.columnData[index].type = 'existing';
+      this.columnData[index].originalName = this.columnData[index].columnName;
     }
     this.showEntitySubType = this.dataTableData.applicationTableName === 'm_client';
   }
@@ -387,8 +388,13 @@ export class EditDataTableComponent implements OnInit {
             type: 'new'
           };
         } else if (column.type === 'existing') {
+          // Fineract knows the column under the name it was saved with, so a second edit must still send that
+          // name. Taken from the row, the name was already the one the first edit set, and Fineract answered
+          // 403: column <new name> does not exist.
+          const savedName = column.originalName ?? column.columnName;
           this.columnData[this.columnData.indexOf(column)] = {
             columnName: response.name,
+            originalName: savedName,
             columnDisplayType: column.columnDisplayType,
             isColumnNullable: column.isColumnNullable,
             isColumnUnique: column.unique,
@@ -398,27 +404,19 @@ export class EditDataTableComponent implements OnInit {
             type: 'existing'
           };
 
-          const index = this.dataTableChangesData.changeColumns.findIndex(
-            (newColumn) => newColumn.newName === column.columnName
-          );
+          const index = this.dataTableChangesData.changeColumns.findIndex((newColumn) => newColumn.name === savedName);
+          const change = {
+            name: savedName,
+            newName: response.name,
+            code: column.columnCode,
+            newCode: response.code,
+            mandatory: response.mandatory,
+            length: response.length
+          };
           if (index === -1) {
-            this.dataTableChangesData.changeColumns.push({
-              name: column.columnName,
-              newName: response.name,
-              code: column.columnCode,
-              newCode: response.code,
-              mandatory: response.mandatory,
-              length: response.length
-            });
+            this.dataTableChangesData.changeColumns.push(change);
           } else {
-            this.dataTableChangesData.changeColumns[index] = {
-              name: column.columnName,
-              newName: response.name,
-              code: column.columnCode,
-              newCode: response.code,
-              mandatory: response.mandatory,
-              length: response.length
-            };
+            this.dataTableChangesData.changeColumns[index] = change;
           }
         }
         this.dataSource.data = this.columnData;
@@ -440,8 +438,13 @@ export class EditDataTableComponent implements OnInit {
         this.columnData.splice(this.columnData.indexOf(column), 1);
         this.dataSource.data = this.columnData;
         if (column.type === 'existing') {
+          const savedName = column.originalName ?? column.columnName;
+          // A rename that is dropped again in the same visit must not be sent with the delete.
+          this.dataTableChangesData.changeColumns = this.dataTableChangesData.changeColumns.filter(
+            (changedColumn) => changedColumn.name !== savedName
+          );
           this.dataTableChangesData.dropColumns.push({
-            name: column.columnName
+            name: savedName
           });
         } else if (column.type === 'new') {
           this.dataTableChangesData.addColumns.splice(
