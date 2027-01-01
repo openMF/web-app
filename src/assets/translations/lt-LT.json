@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Įvyko klaida. Bandykite dar kartą.",
+      "beneficiaryVerificationFailed": "Nepavyko patvirtinti gavėjo.",
       "unexpectedRetry": "Įvyko netikėta klaida. Bandykite dar kartą.",
       "unexpectedShort": "Įvyko netikėta klaida."
     },

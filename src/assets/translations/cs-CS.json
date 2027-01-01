@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Došlo k chybě. Zkuste to prosím znovu.",
+      "beneficiaryVerificationFailed": "Příjemce se nepodařilo ověřit.",
       "unexpectedRetry": "Došlo k neočekávané chybě. Zkuste to prosím znovu.",
       "unexpectedShort": "Došlo k neočekávané chybě."
     },

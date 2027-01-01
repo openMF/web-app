@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription, takeUntil } from 'rxjs';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, FormsModule } from '@angular/forms';
 
 /** Custom Services */
@@ -120,9 +120,12 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   private optionsRequest?: Subscription;
   /** interbank transfer */
   interbank: boolean = false;
-  /** Interbank transfer form flag */
-  interbankTransferForm: boolean = false;
+  get interbankTransferForm(): boolean {
+    const { phoneNumber, toAccountId } = this.beneficiaryForm.controls;
+    return this.beneficiaryForm.valid && phoneNumber.value === toAccountId.value;
+  }
   balance: number = 0;
+  beneficiaryVerificationFailed = false;
   isLoading: boolean = false;
   /** Transfer status flags (Step 3) */
   transferComplete: boolean = false;
@@ -219,20 +222,27 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
           Validators.maxLength(10)
         ]
       ],
-      toBank: [''],
+      toBank: [
+        '',
+        Validators.required
+      ],
       toClientId: [''],
       toAccountType: [''],
-      toAccountId: ['']
+      toAccountId: [
+        '',
+        Validators.required
+      ]
+    });
+
+    this.beneficiaryForm.controls.phoneNumber.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.beneficiaryVerificationFailed = false;
+      this.beneficiaryForm.patchValue({ toBank: '', toClientId: '', toAccountType: '', toAccountId: '' });
     });
   }
 
-  /**
-   * Populates the interbank beneficiary form after phone search resolves an account.
-   */
-  populateInterbankBeneficiary(account: any) {
-    if (!account) {
-      console.error('Account data is undefined');
-      this.isLoading = false;
+  private populateInterbankBeneficiary(account: any) {
+    if (!account?.destinationFspId || account.partyId !== this.beneficiaryForm.controls.phoneNumber.value) {
+      this.beneficiaryVerificationFailed = true;
       return;
     }
 
@@ -242,9 +252,6 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
       toAccountType: 'Saving Account',
       toAccountId: account.partyId || ''
     });
-
-    this.interbankTransferForm = true;
-    this.isLoading = false;
   }
 
   /**
@@ -455,6 +462,9 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   }
 
   makeInterbankTransfer() {
+    if (!this.interbankTransferForm || this.isLoading || this.transferComplete) {
+      return;
+    }
     this.isLoading = true;
 
     const payload = {
@@ -508,22 +518,26 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   }
 
   searchAccountByNumber() {
-    const phoneNumber = this.beneficiaryForm.get('phoneNumber')?.value;
-    if (!phoneNumber || phoneNumber.length !== 10) {
+    const phone = this.beneficiaryForm.controls.phoneNumber;
+    if (!phone.valid || this.isLoading || this.interbankTransferForm) {
       return;
     }
 
+    this.beneficiaryVerificationFailed = false;
     this.isLoading = true;
     this.accountTransfersService
-      .getAccountByNumber(phoneNumber, this.accountTransferTemplateData.currency.code)
-      .subscribe(
-        (acc) => {
-          this.populateInterbankBeneficiary(acc);
-        },
-        (error) => {
-          console.error('searching account error:', error);
+      .getAccountByNumber(phone.value, this.accountTransferTemplateData.currency.code)
+      .pipe(
+        takeUntil(phone.valueChanges),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
           this.isLoading = false;
-        }
-      );
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (account) => this.populateInterbankBeneficiary(account),
+        error: (error) => console.error('searching account error:', error)
+      });
   }
 }

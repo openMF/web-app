@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "오류가 발생했습니다. 다시 시도해 주세요.",
+      "beneficiaryVerificationFailed": "수취인을 확인할 수 없습니다.",
       "unexpectedRetry": "예기치 않은 오류가 발생했습니다. 다시 시도해 주세요.",
       "unexpectedShort": "예기치 않은 오류가 발생했습니다."
     },

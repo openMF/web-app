@@ -76,6 +76,127 @@ describe('MakeAccountTransfersComponent', () => {
     }
   });
 
+  describe('interbank beneficiary lookup', () => {
+    const first = '0123456789';
+    const second = '9876543210';
+    const account = { partyId: first, destinationFspId: 'bankA', firstName: 'Alice' };
+    let component: MakeAccountTransfersComponent;
+    let lookup: jest.Mock;
+    let send: jest.Mock;
+    let phone: FormControl;
+    const originalUUID = crypto.randomUUID;
+    afterEach(() => {
+      crypto.randomUUID = originalUUID;
+    });
+
+    beforeEach(() => {
+      crypto.randomUUID = () => '00000000-0000-4000-8000-000000000000';
+      lookup = jest.fn();
+      send = jest.fn(() => of({ transactionId: 'test' }));
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              data: of({ accountTransferTemplate: { fromAccount: { balance: 100 }, currency: { code: 'USD' } } }),
+              snapshot: { queryParams: { accountType: 'fromsavings', interbank: 'true' } }
+            }
+          },
+          { provide: Router, useValue: { currentNavigation: jest.fn() } },
+          { provide: AccountTransfersService, useValue: { getAccountByNumber: lookup, sendInterbankTransfer: send } },
+          { provide: SettingsService, useValue: {} },
+          { provide: ClientsService, useValue: {} },
+          { provide: Dates, useValue: {} },
+          { provide: TranslateService, useValue: {} }
+        ]
+      });
+      component = TestBed.runInInjectionContext(() => new MakeAccountTransfersComponent());
+      component.ngOnInit();
+      component.transferStepper = { next: jest.fn() } as any;
+      component.transferDetailsForm.patchValue({
+        transferDate: new Date(2026, 11, 30),
+        transferAmount: 10,
+        transferDescription: 'Test'
+      });
+      phone = component.beneficiaryForm.controls.phoneNumber as FormControl;
+      phone.setValue(first);
+    });
+
+    it('blocks a late result after the number changes, even if the original number is retyped', () => {
+      const pending = new Subject();
+      lookup.mockReturnValue(pending);
+      component.searchAccountByNumber();
+      phone.setValue(second);
+      phone.setValue(first);
+      pending.next(account);
+      expect(component.interbankTransferForm).toBe(false);
+      expect(component.beneficiaryForm.invalid).toBe(true);
+      expect(component.isLoading).toBe(false);
+      component.submit();
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('sends only the newly verified party when searches resolve out of order', () => {
+      const pending = new Subject();
+      lookup.mockReturnValueOnce(pending).mockReturnValueOnce(of({ partyId: second, destinationFspId: 'bankB' }));
+      component.searchAccountByNumber();
+      phone.setValue(second);
+      component.searchAccountByNumber();
+      pending.next(account);
+      component.submit();
+      expect(JSON.parse(send.mock.calls[0][0]).to).toEqual({ idType: 'MSISDN', idValue: second, fspId: 'bankB' });
+    });
+
+    it('clears verified details on edit and allows retry after a failed lookup', () => {
+      const failed = new Subject();
+      lookup.mockReturnValueOnce(of(account)).mockReturnValueOnce(failed).mockReturnValueOnce(of(account));
+      component.searchAccountByNumber();
+      expect(component.beneficiaryForm.valid).toBe(true);
+      phone.setValue('');
+      expect(component.beneficiaryForm.value).toMatchObject({
+        toBank: '',
+        toAccountId: '',
+        toClientId: '',
+        toAccountType: ''
+      });
+      phone.setValue(first);
+      component.searchAccountByNumber();
+      const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+      failed.error(new Error('lookup failed'));
+      log.mockRestore();
+      expect(component.isLoading).toBe(false);
+      component.submit();
+      expect(send).not.toHaveBeenCalled();
+      component.searchAccountByNumber();
+      expect(component.interbankTransferForm).toBe(true);
+    });
+
+    it.each([
+      { ...account, partyId: second },
+      { ...account, destinationFspId: '' }
+    ])('explains an unverified result and clears the message on edit: %j', (result) => {
+      lookup.mockReturnValue(of(result));
+      component.searchAccountByNumber();
+      component.submit();
+      expect(send).not.toHaveBeenCalled();
+      expect(component.interbankTransferForm).toBe(false);
+      expect(component.isLoading).toBe(false);
+      expect(component.beneficiaryVerificationFailed).toBe(true);
+      phone.setValue(second);
+      expect(component.beneficiaryVerificationFailed).toBe(false);
+    });
+
+    it('clears the verification message when retrying the same number', () => {
+      lookup.mockReturnValueOnce(of(null)).mockReturnValueOnce(of(account));
+      component.searchAccountByNumber();
+      expect(component.beneficiaryVerificationFailed).toBe(true);
+      component.searchAccountByNumber();
+      expect(component.beneficiaryVerificationFailed).toBe(false);
+      expect(component.interbankTransferForm).toBe(true);
+    });
+  });
+
   describe('destination fields', () => {
     const clientX = { id: 1, displayName: 'X' };
     const clientY = { id: 2, displayName: 'Y' };

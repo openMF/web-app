@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+      "beneficiaryVerificationFailed": "Saņēmēju neizdevās verificēt.",
       "unexpectedRetry": "Radās neparedzēta kļūda. Lūdzu, mēģiniet vēlreiz.",
       "unexpectedShort": "Radās neparedzēta kļūda."
     },
