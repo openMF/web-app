@@ -80,3 +80,22 @@ Rebased onto upstream/dev `3de08c726`. All 14 locale conflicts were resolved by 
 - Nepali and Swahili FX denomination wording now refers specifically to notes and coins.
 
 Added regressions cover each follow-up read failing after a successful write, empty successful response details, write failures, whitespace, disabled name search and accessible cash labels. Focused FX and Base Teller/organization/interceptor regression, app TypeScript compilation, production build, repository lint, extraction and locale preservation were run for this frontend review. Historical backend/browser evidence above was not rerun for these frontend-only corrections.
+
+## Branch rate publication (WEB-1863) — 2027-01-02
+
+The administrative page described above only saved drafts. It now publishes branch rates with savings-plugin WEB-1863 BE-01 (commit `a21969d`), and the statements above about unavailable publication apply to older plugin versions.
+
+Verified in a browser against a disposable Fineract with that plugin and synthetic data, without response mocks:
+
+- daily rate entry, calendar dates with the browser on another day than the server, and selection of one, several and all branches;
+- `18.2500` with `-0.4500` and `+0.3500` giving `17.8000` and `18.6000` on the page, in the confirmation and in the stored revision;
+- cancellation, publication with a double click, history and audit trail;
+- maker-checker approval and rejection;
+- restart required after a publication, unchanged by a page reload, and synchronized only after every teller signed in again;
+- a publication by another user before the review and during the confirmation;
+- a user limited to one branch, and users who may only create, only publish or only read;
+- a connection lost before and after the server saved the publication;
+- a tenant without MXN, and the plugin from before BE-01;
+- light and dark theme at 1440, 1280, 820 and 390 pixels, keyboard use and axe (WCAG 2.1 A and AA).
+
+Known limits: a request that waits for approval is no longer shown as pending after the page is reloaded, because the context does not list pending requests. The contract has no revision per teller session, only the number of sessions to restart. axe still reports two findings that are not specific to this page: the text contrast of filled buttons in the dark theme, and the label of the month button of the Angular Material calendar.

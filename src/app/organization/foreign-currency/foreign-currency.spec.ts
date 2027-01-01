@@ -11,8 +11,9 @@ import { Router, provideRouter, ROUTES, Route } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { ForeignCurrencyService } from './foreign-currency.service';
-import { FxRatesComponent } from './fx-rates.component';
 import { FxTellerComponent } from './fx-teller.component';
 import { fxRateGuard, fxTellerGuard, hasFxPermission } from './foreign-currency.guard';
 import { fxError } from './foreign-currency-error';
@@ -163,10 +164,15 @@ describe('FX exact request contracts', () => {
   it('retrieves real rate context and history parameters', () => {
     api.getAdminContext().subscribe((v) => expect(v.rateConvention).toBe('UNCONFIRMED'));
     http.expectOne('/v2/foreign-currency/rates/context').flush(JSON.stringify(admin));
-    api.getRateDrafts(1, draft.effectiveDate, 100).subscribe();
+    api.getRateRevisions({ officeId: 1, status: 'PUBLISHED', offset: 100 }).subscribe();
     const r = http.expectOne((r) => r.url === '/v2/foreign-currency/rates');
     expect(r.request.params.get('offset')).toBe('100');
+    expect(r.request.params.get('limit')).toBe('100');
     expect(r.request.params.get('officeId')).toBe('1');
+    expect(r.request.params.get('status')).toBe('PUBLISHED');
+    expect(r.request.params.has('effectiveDate')).toBe(false);
+    // Another user may have published meanwhile, so a cached answer would be wrong.
+    expect(r.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     r.flush('[]');
   });
   it('round trips immutable draft, audit and preview-token confirmation', () => {
@@ -185,6 +191,21 @@ describe('FX exact request contracts', () => {
     const s = http.expectOne('/v2/foreign-currency/rates');
     expect(JSON.parse(s.request.body).previewToken).toBe('server-token');
     s.flush('[]');
+  });
+  it('publishes the exact reviewed numbers and reads the activation of each branch', () => {
+    let status = '';
+    api.publishRates({ ...rateRequest, previewToken: 'server-token' }).subscribe((result) => {
+      status = result.status;
+      expect(result.revisions[0].purchaseRate).toBe('17.800000000001');
+    });
+    const sent = http.expectOne('/v2/foreign-currency/rates/publish');
+    expect(sent.request.method).toBe('POST');
+    expect(sent.request.body).toContain('"dailyBaseRate":2.340000000001');
+    expect(JSON.parse(sent.request.body).previewToken).toBe('server-token');
+    sent.flush('{"status":"PUBLISHED","revisions":[{"purchaseRate":17.800000000001}],"branchActivations":[]}');
+    expect(status).toBe('PUBLISHED');
+    api.getRequestResult(54).subscribe((result) => expect(result.processingResult).toBe('Rejected'));
+    http.expectOne('/audits/54').flush('{"processingResult":"Rejected"}');
   });
   it('loads teller context, scoped customer search and denomination catalog', () => {
     api.getTellerContext().subscribe();
@@ -300,6 +321,26 @@ describe('FX authorization and safe errors', () => {
     [
       'identification.invalid',
       'fx.identificationInvalid'
+    ],
+    [
+      'publication.date.unsupported',
+      'fx.rates.errors.date'
+    ],
+    [
+      'publication.draft.required',
+      'fx.rates.errors.draftRequired'
+    ],
+    [
+      'rate.effective.invalid',
+      'fx.rates.errors.effectiveRate'
+    ],
+    [
+      'currency.disabled',
+      'fx.rates.errors.currencyDisabled'
+    ],
+    [
+      'version.conflict',
+      'fx.stale'
     ]
   ])('localizes actual domain code %s', (code, key) => {
     expect(
@@ -308,6 +349,17 @@ describe('FX authorization and safe errors', () => {
         error: JSON.stringify({ errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.fx.' + code }] })
       })
     ).toBe(key);
+  });
+  it('tells a missing permission from a business rule, which Fineract also answers with 403', () => {
+    const refused = (code: string, detail: string) =>
+      fxError({
+        status: 403,
+        error: { userMessageGlobalisationCode: code, errors: [{ userMessageGlobalisationCode: detail }] }
+      });
+    expect(refused('error.msg.not.authorized', 'error.msg.not.authorized')).toBe('fx.forbidden');
+    expect(refused('validation.msg.domain.rule.violation', 'error.msg.some.other.rule')).toBe(
+      'fx.rates.errors.refused'
+    );
   });
   it('registers FX routes with guards under shell authentication', () => {
     TestBed.configureTestingModule({ imports: [OrganizationRoutingModule] });
@@ -319,6 +371,7 @@ describe('FX authorization and safe errors', () => {
     }
     const routes = flatten(TestBed.inject(ROUTES).flat());
     expect(routes.find((r) => r.path === 'foreign-currency/rates')?.canActivate).toContain(fxRateGuard);
+    expect(routes.find((r) => r.path === 'foreign-currency/rates')?.canDeactivate).toContain(unsavedChangesGuard);
     expect(routes.find((r) => r.path === 'foreign-currency/rates')?.data?.breadcrumb).toBe('fx.title');
     expect(routes.find((r) => r.path === 'base-teller/foreign-currency')?.canActivate).toContain(fxTellerGuard);
   });
@@ -327,38 +380,9 @@ describe('FX authorization and safe errors', () => {
 describe('FX guarded components', () => {
   let api: Record<string, jest.Mock>, permissions: string[];
   beforeEach(() => {
-    jest.spyOn(FxRatesComponent.prototype, 'ngOnInit').mockImplementation(() => {});
     jest.spyOn(FxTellerComponent.prototype, 'ngOnInit').mockImplementation(() => {});
     permissions = ['ALL_FUNCTIONS'];
     api = {
-      getAdminContext: jest.fn(() => of(admin)),
-      getRateDrafts: jest.fn(() => of([draft])),
-      getRateDraft: jest.fn(() => of(draft)),
-      getRateAudit: jest.fn(() =>
-        of([
-          {
-            id: 1,
-            draftId: 11,
-            previousDraftId: null,
-            operatorId: 1,
-            action: 'DRAFT_CONFIRMED',
-            recordedAt: draft.createdAt,
-            previous: null,
-            proposed: draft
-          }
-        ])
-      ),
-      previewRateDraft: jest.fn(() =>
-        of({
-          ...rateRequest,
-          operatorId: 1,
-          previewToken: 'server-token',
-          status: 'DRAFT_PREVIEW',
-          capabilities: caps,
-          changes: [{ branch: admin.branches[0], previous: draft, proposed: rateRequest.branches[0] }]
-        })
-      ),
-      createRateDraft: jest.fn(() => of([draft])),
       getTellerContext: jest.fn(() => of(teller)),
       getDenominations: jest.fn((code: string) =>
         of(denominations.map((d) => ({ ...d, id: code.toLowerCase() + '-10', currencyCode: code })))
@@ -368,7 +392,6 @@ describe('FX guarded components', () => {
     };
     TestBed.configureTestingModule({ imports: [
         TranslateModule.forRoot(),
-        FxRatesComponent,
         FxTellerComponent
       ], providers: [
         provideNoopAnimations(),
@@ -386,20 +409,6 @@ describe('FX guarded components', () => {
     });
     translate.use('en-US');
   });
-  it('presents persisted admin draft and audit on initial load without writing', async () => {
-    const c = TestBed.createComponent(FxRatesComponent).componentInstance;
-    await c.reload();
-    expect(c.form.getRawValue()).toMatchObject({
-      quoteCurrency: 'EUR',
-      dailyBaseRate: String(draft.dailyBaseRate),
-      buyPoints: '-1',
-      sellPoints: '2'
-    });
-    expect(c.selected?.id).toBe(draft.id);
-    expect(c.audit).toHaveLength(1);
-    expect(api.previewRateDraft).not.toHaveBeenCalled();
-    expect(api.createRateDraft).not.toHaveBeenCalled();
-  });
   it('populates only a unique backend candidate and renders the native cashier name', async () => {
     const f = TestBed.createComponent(FxTellerComponent),
       c = f.componentInstance;
@@ -410,94 +419,6 @@ describe('FX guarded components', () => {
     f.detectChanges();
     expect(f.nativeElement.textContent).toContain('Synthetic Staff');
     expect(api.preview).not.toHaveBeenCalled();
-  });
-  it('confirms exact reviewed drafts, retrieves persisted version and audit', async () => {
-    const f = TestBed.createComponent(FxRatesComponent),
-      c = f.componentInstance;
-    await c.reload();
-    c.form.patchValue({ quoteCurrency: 'EUR', dailyBaseRate: '2.34' });
-    await c.previewDraft();
-    expect(c.preview?.previewToken).toBe('server-token');
-    await c.confirmDraft();
-    expect(api.createRateDraft.mock.calls[0][0].previewToken).toBe('server-token');
-    expect(c.selected?.version).toBe(2);
-    expect(c.audit).toHaveLength(1);
-    jest.spyOn(c, 'ngOnInit').mockImplementation(() => {});
-    f.detectChanges();
-    expect(f.nativeElement.querySelector('[disabled]')).toBeTruthy();
-  });
-  it.each([
-    'getRateDrafts',
-    'getRateDraft',
-    'getRateAudit'
-  ])('retains successful draft confirmation if %s refresh fails', async (method) => {
-    const f = TestBed.createComponent(FxRatesComponent),
-      c = f.componentInstance;
-    await c.reload();
-    await c.previewDraft();
-    api[method].mockReturnValue(throwError(() => ({ status: 500, error: 'SQL secret' })));
-    await c.confirmDraft();
-    expect(c.saved).toBe(true);
-    expect(c.error).toBe('fx.draftRefreshFailed');
-    expect(c.preview).toBeUndefined();
-    jest.spyOn(c, 'ngOnInit').mockImplementation(() => {});
-    f.detectChanges();
-    expect(f.nativeElement.querySelector('.fx-success')).toBeTruthy();
-    expect(f.nativeElement.querySelector('[role="alert"]').textContent).toContain('fx.draftRefreshFailed');
-    expect(f.nativeElement.textContent).not.toContain('SQL secret');
-    await c.confirmDraft();
-    expect(api.createRateDraft).toHaveBeenCalledTimes(1);
-  });
-  it('retains saved state when a successful write returns no draft details', async () => {
-    const c = TestBed.createComponent(FxRatesComponent).componentInstance;
-    await c.reload();
-    await c.previewDraft();
-    api.createRateDraft.mockReturnValue(of([]));
-    api.getRateDraft.mockClear();
-    api.getRateAudit.mockClear();
-    await c.confirmDraft();
-    expect(c.saved).toBe(true);
-    expect(c.error).toBe('fx.draftRefreshFailed');
-    expect(api.getRateDraft).not.toHaveBeenCalled();
-    expect(api.getRateAudit).not.toHaveBeenCalled();
-    await c.confirmDraft();
-    expect(api.createRateDraft).toHaveBeenCalledTimes(1);
-  });
-  it('keeps failed writes distinct from saved drafts', async () => {
-    const c = TestBed.createComponent(FxRatesComponent).componentInstance;
-    await c.reload();
-    await c.previewDraft();
-    api.createRateDraft.mockReturnValue(throwError(() => ({ status: 500 })));
-    await c.confirmDraft();
-    expect(c.saved).toBe(false);
-    expect(c.error).toBe('fx.unavailable');
-  });
-  it('invalidates preview on edits and refuses unauthorized draft writes', async () => {
-    const c = TestBed.createComponent(FxRatesComponent).componentInstance;
-    await c.reload();
-    c.form.patchValue({ quoteCurrency: 'EUR', dailyBaseRate: '2.34' });
-    await c.previewDraft();
-    c.form.controls.buyPoints.setValue('3');
-    expect(c.preview).toBeUndefined();
-    await c.confirmDraft();
-    expect(api.createRateDraft).not.toHaveBeenCalled();
-    permissions = ['READ_BASE_TELLER_FX_RATE'];
-    await c.previewDraft();
-    expect(api.previewRateDraft).toHaveBeenCalledTimes(1);
-  });
-  it('rejects invalid draft fields before API calls and renders safe errors', async () => {
-    const f = TestBed.createComponent(FxRatesComponent),
-      c = f.componentInstance;
-    await c.reload();
-    c.form.controls.dailyBaseRate.setValue('-1');
-    await c.previewDraft();
-    expect(api.previewRateDraft).not.toHaveBeenCalled();
-    api.getRateDrafts.mockReturnValue(throwError(() => ({ status: 500, error: 'SQL secret' })));
-    await c.load();
-    jest.spyOn(c, 'ngOnInit').mockImplementation(() => {});
-    f.detectChanges();
-    expect(f.nativeElement.querySelector('[role="alert"]').textContent).toContain('fx.unavailable');
-    expect(f.nativeElement.textContent).not.toContain('SQL secret');
   });
   it('shows drawer requirements when context is rejected', async () => {
     api.getTellerContext.mockReturnValue(

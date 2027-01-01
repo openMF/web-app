@@ -10730,19 +10730,10 @@
     "dailyBaseRate": "Taux de base",
     "buyPoints": "Points d’achat",
     "sellPoints": "Points de vente",
-    "loadDrafts": "Charger les brouillons",
-    "invalidRate": "Maximum 20 chiffres entiers et 12 décimales ; taux de base positif.",
-    "previewDraft": "Prévisualiser les modifications",
-    "reviewDraft": "Examiner les modifications",
-    "draftOnly": "La confirmation enregistre seulement un brouillon. Les taux restent inactifs.",
-    "confirmDraft": "Confirmer la révision",
-    "draftSaved": "Brouillon enregistré. Aucun taux publié.",
-    "drafts": "Brouillons de taux",
     "empty": "Aucun enregistrement.",
     "pair": "Paire de devises",
     "review": "Examiner",
     "audit": "Historique d’audit",
-    "draftConfirmed": "Brouillon confirmé",
     "purchase": "Acheter des USD",
     "sale": "Vendre des USD",
     "purchaseDirection": "Entrée d’USD et sortie de devise de cotation. Monnaie nationale non approuvée.",
@@ -10812,7 +10803,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Identification des clients",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Comptabilité et exécution atomique des changes"
     },
-    "draftRefreshFailed": "Le brouillon a été enregistré, mais ses détails actualisés n’ont pas pu être chargés. Actualisez pour les récupérer."
+    "rates": {
+      "title": "Devises",
+      "subtitle": "Taux de change du jour et points d’achat et de vente par agence",
+      "discard": "Annuler les modifications",
+      "saveDraft": "Enregistrer le brouillon",
+      "publish": "Mettre à jour les points",
+      "publicationStatus": "État de publication",
+      "publication": {
+        "all": "Publié dans toutes les agences",
+        "some": "Publié dans {{published}} agences sur {{total}}",
+        "none": "Non publié"
+      },
+      "lastUpdate": "Dernière mise à jour",
+      "noUpdate": "Aucun taux enregistré pour cette date",
+      "calendar": "Calendrier de la date d’effet",
+      "openBusinessDate": "Aller à la date d’activité",
+      "baseRate": "Taux de change du {{date}}",
+      "unit": "{{currency}} par dollar",
+      "previousRate": "Valeur précédente : {{rate}}, publiée pour le {{date}}",
+      "noPreviousRate": "Aucun taux publié antérieur.",
+      "branches": "Points par agence",
+      "selected": "{{selected}} sur {{total}} sélectionnées",
+      "selectAll": "Sélectionner toutes les agences",
+      "selectBranch": "Sélectionner {{branch}}",
+      "purchaseRate": "Taux d’achat",
+      "saleRate": "Taux de vente",
+      "updated": "Dernière mise à jour",
+      "activation": "Sessions de caisse",
+      "refreshStatus": "Actualiser l’état",
+      "checkedAt": "État consulté : {{time}}.",
+      "formula": "Les agences sélectionnées affichent leurs nouveaux taux ; les autres, les taux publiés. Chaque taux est le taux de change plus les points avec leur signe.",
+      "revision": "Révision {{version}}",
+      "publishedRevision": "Révision publiée : {{version}}",
+      "sessions": "Sessions à jour : {{updated}} sur {{total}}",
+      "changed": "La révision {{version}} a été enregistrée après l’ouverture de ces valeurs.",
+      "useLatest": "Utiliser les dernières valeurs",
+      "inverted": "Le taux d’achat est supérieur au taux de vente. Vérifiez les signes des points.",
+      "restartWarning": "Les agences doivent redémarrer leur session de caisse pour opérer avec les nouveaux taux de change.",
+      "state": {
+        "DRAFT": "Brouillon",
+        "PUBLISHED": "Publié"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Non publié",
+        "NO_ACTIVE_SESSION": "Publié, pas encore activé",
+        "RESTART_PENDING": "Redémarrage requis",
+        "SYNCHRONIZED": "Session synchronisée",
+        "UNAVAILABLE": "État indisponible"
+      },
+      "notice": {
+        "plugin": "Cette version du module d’épargne ne peut pas publier de taux. Vous pouvez seulement enregistrer des brouillons.",
+        "currencies": "Activez USD et MXN dans Organisation > Devises pour publier des taux. D’ici là, vous pouvez seulement enregistrer des brouillons.",
+        "pastDate": "Les dates passées sont en lecture seule. Allez à la date d’activité pour modifier les taux.",
+        "createOnly": "Vous pouvez enregistrer des brouillons. Un utilisateur autorisé à publier doit mettre à jour les agences.",
+        "publishOnly": "Vous pouvez publier les brouillons d’autres utilisateurs, mais pas modifier leurs valeurs.",
+        "readOnly": "Vous pouvez consulter les taux, mais pas les modifier."
+      },
+      "review": {
+        "publishTitle": "Voulez-vous vraiment mettre à jour les points des agences ?",
+        "draftTitle": "Voulez-vous enregistrer ces taux comme brouillon ?",
+        "branches": "Agences sélectionnées",
+        "points": "Points (achat / vente)",
+        "previous": "Taux précédents (achat / vente)",
+        "proposed": "Nouveaux taux (achat / vente)",
+        "none": "Aucun",
+        "draftNote": "Un brouillon n’est pas utilisé pour les opérations tant qu’il n’est pas publié.",
+        "cancel": "Annuler"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Brouillon enregistré. Agences : {{count}}",
+          "text": "Rien n’a été publié. Les caisses conservent les taux actuels."
+        },
+        "PENDING": {
+          "title": "En attente d’autorisation. Demande : {{id}}",
+          "text": "Un autre utilisateur doit approuver la demande dans la boîte de validation. Rien n’est publié d’ici là."
+        },
+        "PUBLISHED": {
+          "title": "Points mis à jour. Agences : {{count}}",
+          "text": "Demandez à chaque agence de se déconnecter du système de caisse puis de se reconnecter. D’ici là, elle continue avec les taux précédents."
+        },
+        "REJECTED": {
+          "title": "Rejeté. Aucun taux n’a été modifié.",
+          "text": "Corrigez la cause et vérifiez de nouveau les taux."
+        },
+        "UNKNOWN": {
+          "title": "Le serveur n’a pas confirmé le résultat.",
+          "text": "On ne sait pas si les taux ont été enregistrés. Actualisez l’état avant de réessayer ; une même révision n’est jamais enregistrée deux fois."
+        }
+      },
+      "errors": {
+        "baseRate": "Saisissez un taux de change positif avec un point décimal et 12 décimales au maximum.",
+        "point": "Saisissez un nombre avec un point décimal et 12 décimales au maximum.",
+        "points": "Corrigez les points des agences sélectionnées.",
+        "effectiveRate": "Les taux d’achat et de vente doivent être supérieurs à zéro.",
+        "noBranch": "Sélectionnez au moins une agence.",
+        "tooManyBranches": "Sélectionnez au maximum 100 agences à la fois.",
+        "changed": "Un autre utilisateur a modifié une agence sélectionnée. Utilisez ses dernières valeurs et vérifiez de nouveau.",
+        "refresh": "Les taux ont été enregistrés, mais les valeurs à jour n’ont pas pu être chargées. Actualisez l’état.",
+        "refused": "Le serveur a refusé la demande en raison d’une règle métier.",
+        "requestRejected": "Un autre utilisateur a rejeté la demande.",
+        "pair": "Seuls les taux USD/MXN peuvent être publiés.",
+        "date": "Les taux ne peuvent être publiés que pour la date d’activité actuelle.",
+        "draftRequired": "Sans autorisation de créer des taux, vous pouvez seulement publier le dernier brouillon sans modification.",
+        "currencyDisabled": "L’une des devises n’est pas activée. Activez USD et MXN dans Organisation > Devises."
+      },
+      "history": {
+        "title": "Historique des taux",
+        "allBranches": "Toutes les agences",
+        "status": "État",
+        "allStatuses": "Tous les états",
+        "allDates": "Toutes les dates",
+        "previous": "Révision précédente (achat / vente)",
+        "rates": "Taux (achat / vente)",
+        "sameValues": "Mêmes valeurs que la révision précédente."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Dépôt d’espèces au coffre",

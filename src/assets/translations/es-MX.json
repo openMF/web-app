@@ -10725,19 +10725,10 @@
     "dailyBaseRate": "Tipo base",
     "buyPoints": "Puntos de compra",
     "sellPoints": "Puntos de venta",
-    "loadDrafts": "Cargar borradores",
-    "invalidRate": "Máximo 20 enteros y 12 decimales; el tipo base debe ser positivo.",
-    "previewDraft": "Vista previa de cambios",
-    "reviewDraft": "Revisar cambios",
-    "draftOnly": "La confirmación guarda solo un borrador. Los tipos siguen inactivos.",
-    "confirmDraft": "Confirmar revisión del borrador",
-    "draftSaved": "Borrador guardado. No se publicó ningún tipo.",
-    "drafts": "Borradores de tipos",
     "empty": "No se encontraron registros.",
     "pair": "Par de monedas",
     "review": "Revisar",
     "audit": "Historial de auditoría",
-    "draftConfirmed": "Borrador confirmado",
     "purchase": "Comprar USD",
     "sale": "Vender USD",
     "purchaseDirection": "Entrada de USD y salida de moneda de cotización. Moneda nacional pendiente.",
@@ -10807,7 +10798,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Identificación del cliente",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Contabilidad y ejecución atómica de divisas"
     },
-    "draftRefreshFailed": "El borrador se guardó, pero no se pudieron cargar los detalles actualizados. Actualice para obtenerlos."
+    "rates": {
+      "title": "Divisas",
+      "subtitle": "Tipo de cambio del día y puntos de compra y venta por sucursal",
+      "discard": "Descartar cambios",
+      "saveDraft": "Guardar borrador",
+      "publish": "Actualizar puntos",
+      "publicationStatus": "Estado de publicación",
+      "publication": {
+        "all": "Publicado en todas las sucursales",
+        "some": "Publicado en {{published}} de {{total}} sucursales",
+        "none": "Sin publicar"
+      },
+      "lastUpdate": "Última actualización",
+      "noUpdate": "No hay tipos guardados para esta fecha",
+      "calendar": "Calendario de fecha efectiva",
+      "openBusinessDate": "Ir a la fecha de negocio",
+      "baseRate": "Tipo de cambio del {{date}}",
+      "unit": "{{currency}} por dólar",
+      "previousRate": "Valor anterior: {{rate}}, publicado para el {{date}}",
+      "noPreviousRate": "No hay un tipo publicado anterior.",
+      "branches": "Puntos por sucursal",
+      "selected": "{{selected}} de {{total}} seleccionadas",
+      "selectAll": "Seleccionar todas las sucursales",
+      "selectBranch": "Seleccionar {{branch}}",
+      "purchaseRate": "Compra",
+      "saleRate": "Venta",
+      "updated": "Última actualización",
+      "activation": "Sesiones de caja",
+      "refreshStatus": "Actualizar estado",
+      "checkedAt": "Estado consultado: {{time}}.",
+      "formula": "Las sucursales seleccionadas muestran sus tipos nuevos; las demás, los publicados. Cada tipo es el tipo de cambio más los puntos con su signo.",
+      "revision": "Revisión {{version}}",
+      "publishedRevision": "Revisión publicada: {{version}}",
+      "sessions": "Sesiones actualizadas: {{updated}} de {{total}}",
+      "changed": "La revisión {{version}} se guardó después de que usted abrió estos valores.",
+      "useLatest": "Usar los valores más recientes",
+      "inverted": "El tipo de compra es mayor que el de venta. Revise los signos de los puntos.",
+      "restartWarning": "Las sucursales deben reiniciar su sesión de caja para operar con los nuevos tipos de cambio.",
+      "state": {
+        "DRAFT": "Borrador",
+        "PUBLISHED": "Publicado"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Sin publicar",
+        "NO_ACTIVE_SESSION": "Publicado, aún sin activar",
+        "RESTART_PENDING": "Falta reiniciar sesión",
+        "SYNCHRONIZED": "Sesión sincronizada",
+        "UNAVAILABLE": "Estado no disponible"
+      },
+      "notice": {
+        "plugin": "Esta versión del complemento de ahorros no puede publicar tipos. Solo puede guardar borradores.",
+        "currencies": "Habilite USD y MXN en Organización > Monedas para publicar tipos. Mientras tanto, solo puede guardar borradores.",
+        "pastDate": "Las fechas anteriores son de solo lectura. Vaya a la fecha de negocio para cambiar los tipos.",
+        "createOnly": "Puede guardar borradores. Un usuario con permiso de publicación debe actualizar las sucursales.",
+        "publishOnly": "Puede publicar los borradores de otros usuarios, pero no cambiar sus valores.",
+        "readOnly": "Puede consultar los tipos, pero no cambiarlos."
+      },
+      "review": {
+        "publishTitle": "¿Está seguro de que desea actualizar los puntos de las sucursales?",
+        "draftTitle": "¿Desea guardar estos tipos como borrador?",
+        "branches": "Sucursales seleccionadas",
+        "points": "Puntos (compra / venta)",
+        "previous": "Tipos anteriores (compra / venta)",
+        "proposed": "Tipos nuevos (compra / venta)",
+        "none": "Ninguno",
+        "draftNote": "Un borrador no se usa para operar hasta que se publica.",
+        "cancel": "Cancelar"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Borrador guardado. Sucursales: {{count}}",
+          "text": "No se publicó nada. Las cajas conservan los tipos actuales."
+        },
+        "PENDING": {
+          "title": "Pendiente de autorización. Solicitud: {{id}}",
+          "text": "Otro usuario debe aprobar la solicitud en la bandeja de autorizaciones. Hasta entonces no se publica nada."
+        },
+        "PUBLISHED": {
+          "title": "Puntos actualizados. Sucursales: {{count}}",
+          "text": "Pida a cada sucursal que cierre e inicie sesión de nuevo en el sistema de cajas. Hasta entonces seguirá operando con los tipos anteriores."
+        },
+        "REJECTED": {
+          "title": "Rechazado. No se cambió ningún tipo.",
+          "text": "Corrija la causa y revise los tipos de nuevo."
+        },
+        "UNKNOWN": {
+          "title": "El servidor no confirmó el resultado.",
+          "text": "No se sabe si los tipos se guardaron. Actualice el estado antes de volver a intentarlo; la misma revisión nunca se guarda dos veces."
+        }
+      },
+      "errors": {
+        "baseRate": "Ingrese un tipo de cambio positivo con punto decimal y hasta 12 decimales.",
+        "point": "Ingrese un número con punto decimal y hasta 12 decimales.",
+        "points": "Corrija los puntos de las sucursales seleccionadas.",
+        "effectiveRate": "Los tipos de compra y venta deben ser mayores que cero.",
+        "noBranch": "Seleccione al menos una sucursal.",
+        "tooManyBranches": "Seleccione como máximo 100 sucursales a la vez.",
+        "changed": "Otro usuario cambió una sucursal seleccionada. Use sus valores más recientes y revise de nuevo.",
+        "refresh": "Los tipos se guardaron, pero no se pudieron cargar los valores actualizados. Actualice el estado.",
+        "refused": "El servidor rechazó la solicitud por una regla de negocio.",
+        "requestRejected": "Otro usuario rechazó la solicitud.",
+        "pair": "Solo se pueden publicar tipos USD/MXN.",
+        "date": "Solo se pueden publicar tipos para la fecha de negocio actual.",
+        "draftRequired": "Sin permiso para crear tipos, solo puede publicar el último borrador sin cambios.",
+        "currencyDisabled": "Una de las monedas no está habilitada. Habilite USD y MXN en Organización > Monedas."
+      },
+      "history": {
+        "title": "Historial de tipos",
+        "allBranches": "Todas las sucursales",
+        "status": "Estado",
+        "allStatuses": "Todos los estados",
+        "allDates": "Todas las fechas",
+        "previous": "Revisión anterior (compra / venta)",
+        "rates": "Tipos (compra / venta)",
+        "sameValues": "Mismos valores que la revisión anterior."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Depósito de efectivo en bóveda",

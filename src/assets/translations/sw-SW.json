@@ -10730,19 +10730,10 @@
     "dailyBaseRate": "Kiwango cha msingi",
     "buyPoints": "Pointi za ununuzi",
     "sellPoints": "Pointi za uuzaji",
-    "loadDrafts": "Pakia rasimu",
-    "invalidRate": "Hadi tarakimu 20 kamili na 12 za desimali; kiwango cha msingi kiwe chanya.",
-    "previewDraft": "Hakiki mabadiliko",
-    "reviewDraft": "Kagua mabadiliko",
-    "draftOnly": "Uthibitisho unahifadhi rasimu tu. Viwango vya biashara havijawashwa.",
-    "confirmDraft": "Thibitisha toleo la rasimu",
-    "draftSaved": "Rasimu imehifadhiwa. Hakuna kiwango kilichochapishwa.",
-    "drafts": "Rasimu za viwango",
     "empty": "Hakuna rekodi.",
     "pair": "Jozi ya sarafu",
     "review": "Kagua",
     "audit": "Historia ya ukaguzi",
-    "draftConfirmed": "Rasimu imethibitishwa",
     "purchase": "Nunua USD",
     "sale": "Uza USD",
     "purchaseDirection": "USD inaingia na sarafu ya nukuu inatoka. Sarafu ya taifa haijaidhinishwa.",
@@ -10812,7 +10803,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Utambuzi wa mteja",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Uhasibu wa fedha za kigeni na utekelezaji wa pamoja"
     },
-    "draftRefreshFailed": "Rasimu imehifadhiwa, lakini maelezo yaliyosasishwa hayakuweza kupakiwa. Onyesha upya ili kuyapata."
+    "rates": {
+      "title": "Fedha za Kigeni",
+      "subtitle": "Kiwango cha ubadilishaji cha siku na pointi za ununuzi na uuzaji kwa kila tawi",
+      "discard": "Tupa mabadiliko",
+      "saveDraft": "Hifadhi rasimu",
+      "publish": "Sasisha pointi za matawi",
+      "publicationStatus": "Hali ya uchapishaji",
+      "publication": {
+        "all": "Imechapishwa katika matawi yote",
+        "some": "Imechapishwa katika matawi {{published}} kati ya {{total}}",
+        "none": "Haijachapishwa"
+      },
+      "lastUpdate": "Sasisho la mwisho",
+      "noUpdate": "Hakuna viwango vilivyohifadhiwa kwa tarehe hii",
+      "calendar": "Kalenda ya tarehe ya kuanza kutumika",
+      "openBusinessDate": "Nenda kwenye tarehe ya biashara",
+      "baseRate": "Kiwango cha ubadilishaji cha {{date}}",
+      "unit": "{{currency}} kwa dola",
+      "previousRate": "Thamani ya awali: {{rate}}, iliyochapishwa kwa {{date}}",
+      "noPreviousRate": "Hakuna kiwango kilichochapishwa awali.",
+      "branches": "Pointi kwa kila tawi",
+      "selected": "{{selected}} kati ya {{total}} yamechaguliwa",
+      "selectAll": "Chagua matawi yote",
+      "selectBranch": "Chagua {{branch}}",
+      "purchaseRate": "Kiwango cha ununuzi",
+      "saleRate": "Kiwango cha uuzaji",
+      "updated": "Ilisasishwa mwisho",
+      "activation": "Vipindi vya keshia",
+      "refreshStatus": "Onyesha upya hali",
+      "checkedAt": "Hali iliangaliwa: {{time}}.",
+      "formula": "Matawi yaliyochaguliwa yanaonyesha viwango vipya; mengine yanaonyesha vilivyochapishwa. Kila kiwango ni kiwango cha ubadilishaji pamoja na pointi na alama yake.",
+      "revision": "Toleo {{version}}",
+      "publishedRevision": "Toleo lililochapishwa: {{version}}",
+      "sessions": "Vipindi vilivyosasishwa: {{updated}} kati ya {{total}}",
+      "changed": "Toleo {{version}} lilihifadhiwa baada ya wewe kufungua thamani hizi.",
+      "useLatest": "Tumia thamani za hivi karibuni",
+      "inverted": "Kiwango cha ununuzi ni kikubwa kuliko cha uuzaji. Angalia alama za pointi.",
+      "restartWarning": "Matawi lazima yaanzishe upya kipindi cha keshia ili kufanya kazi na viwango vipya vya ubadilishaji.",
+      "state": {
+        "DRAFT": "Rasimu",
+        "PUBLISHED": "Imechapishwa"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Haijachapishwa",
+        "NO_ACTIVE_SESSION": "Imechapishwa, bado haijaamilishwa",
+        "RESTART_PENDING": "Kuanzisha upya kunahitajika",
+        "SYNCHRONIZED": "Kipindi kimesawazishwa",
+        "UNAVAILABLE": "Hali haipatikani"
+      },
+      "notice": {
+        "plugin": "Toleo hili la programu-jalizi ya akiba haliwezi kuchapisha viwango. Unaweza kuhifadhi rasimu tu.",
+        "currencies": "Wezesha USD na MXN katika Shirika > Sarafu ili kuchapisha viwango. Hadi wakati huo, unaweza kuhifadhi rasimu tu.",
+        "pastDate": "Tarehe zilizopita ni za kusoma tu. Nenda kwenye tarehe ya biashara ili kubadilisha viwango.",
+        "createOnly": "Unaweza kuhifadhi rasimu. Mtumiaji mwenye ruhusa ya kuchapisha lazima asasishe matawi.",
+        "publishOnly": "Unaweza kuchapisha rasimu za watumiaji wengine, lakini si kubadilisha thamani zake.",
+        "readOnly": "Unaweza kutazama viwango, lakini si kuvibadilisha."
+      },
+      "review": {
+        "publishTitle": "Je, una uhakika unataka kusasisha pointi za matawi?",
+        "draftTitle": "Je, unataka kuhifadhi viwango hivi kama rasimu?",
+        "branches": "Matawi yaliyochaguliwa",
+        "points": "Pointi (ununuzi / uuzaji)",
+        "previous": "Viwango vya awali (ununuzi / uuzaji)",
+        "proposed": "Viwango vipya (ununuzi / uuzaji)",
+        "none": "Hakuna",
+        "draftNote": "Rasimu haitumiki kwa biashara hadi ichapishwe.",
+        "cancel": "Ghairi"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Rasimu imehifadhiwa. Matawi: {{count}}",
+          "text": "Hakuna kilichochapishwa. Makeshia wanaendelea na viwango vya sasa."
+        },
+        "PENDING": {
+          "title": "Inasubiri idhini. Ombi: {{id}}",
+          "text": "Mtumiaji mwingine lazima aidhinishe ombi katika kikasha cha mkaguzi. Hadi wakati huo hakuna kinachochapishwa."
+        },
+        "PUBLISHED": {
+          "title": "Pointi zimesasishwa. Matawi: {{count}}",
+          "text": "Omba kila tawi litoke kwenye mfumo wa keshia na liingie tena. Hadi wakati huo, litaendelea kufanya kazi na viwango vya awali."
+        },
+        "REJECTED": {
+          "title": "Imekataliwa. Hakuna kiwango kilichobadilishwa.",
+          "text": "Rekebisha sababu na ukague viwango tena."
+        },
+        "UNKNOWN": {
+          "title": "Seva haikuthibitisha matokeo.",
+          "text": "Haijulikani kama viwango vilihifadhiwa. Onyesha upya hali kabla ya kujaribu tena; toleo lilelile halihifadhiwi mara mbili kamwe."
+        }
+      },
+      "errors": {
+        "baseRate": "Weka kiwango chanya cha ubadilishaji chenye nukta ya desimali na hadi desimali 12.",
+        "point": "Weka nambari yenye nukta ya desimali na hadi desimali 12.",
+        "points": "Rekebisha pointi za matawi yaliyochaguliwa.",
+        "effectiveRate": "Viwango vya ununuzi na uuzaji lazima viwe zaidi ya sifuri.",
+        "noBranch": "Chagua angalau tawi moja.",
+        "tooManyBranches": "Chagua matawi yasiyozidi 100 kwa wakati mmoja.",
+        "changed": "Mtumiaji mwingine amebadilisha tawi lililochaguliwa. Tumia thamani zake za hivi karibuni na ukague tena.",
+        "refresh": "Viwango vimehifadhiwa, lakini thamani zilizosasishwa hazikuweza kupakiwa. Onyesha upya hali.",
+        "refused": "Seva ilikataa ombi kwa sababu ya kanuni ya biashara.",
+        "requestRejected": "Mtumiaji mwingine alikataa ombi.",
+        "pair": "Ni viwango vya USD/MXN pekee vinavyoweza kuchapishwa.",
+        "date": "Viwango vinaweza kuchapishwa kwa tarehe ya sasa ya biashara pekee.",
+        "draftRequired": "Bila ruhusa ya kuunda viwango, unaweza tu kuchapisha rasimu ya hivi karibuni bila mabadiliko.",
+        "currencyDisabled": "Mojawapo ya sarafu haijawezeshwa. Wezesha USD na MXN katika Shirika > Sarafu."
+      },
+      "history": {
+        "title": "Historia ya viwango",
+        "allBranches": "Matawi yote",
+        "status": "Hali",
+        "allStatuses": "Hali zote",
+        "allDates": "Tarehe zote",
+        "previous": "Toleo la awali (ununuzi / uuzaji)",
+        "rates": "Viwango (ununuzi / uuzaji)",
+        "sameValues": "Thamani sawa na za toleo la awali."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Kuweka fedha taslimu kwenye ghala",

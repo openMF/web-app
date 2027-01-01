@@ -10730,19 +10730,10 @@
     "dailyBaseRate": "Bazinis kursas",
     "buyPoints": "Pirkimo punktai",
     "sellPoints": "Pardavimo punktai",
-    "loadDrafts": "Įkelti juodraščius",
-    "invalidRate": "Iki 20 sveikųjų ir 12 trupmeninių skaitmenų; bazinis kursas teigiamas.",
-    "previewDraft": "Peržiūrėti pakeitimus",
-    "reviewDraft": "Patikrinti pakeitimus",
-    "draftOnly": "Patvirtinus įrašomas tik juodraštis. Prekybos kursai lieka neaktyvūs.",
-    "confirmDraft": "Patvirtinti juodraščio versiją",
-    "draftSaved": "Juodraštis išsaugotas. Kursas nepaskelbtas.",
-    "drafts": "Kursų juodraščiai",
     "empty": "Įrašų nerasta.",
     "pair": "Valiutų pora",
     "review": "Peržiūrėti",
     "audit": "Audito istorija",
-    "draftConfirmed": "Juodraštis patvirtintas",
     "purchase": "Pirkti USD",
     "sale": "Parduoti USD",
     "purchaseDirection": "USD įplauka ir kotiruojamos valiutos išmoka. Nacionalinė valiuta nepatvirtinta.",
@@ -10812,7 +10803,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Kliento identifikavimas",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Valiutų apskaita ir atominis vykdymas"
     },
-    "draftRefreshFailed": "Juodraštis išsaugotas, tačiau atnaujintų duomenų nepavyko įkelti. Atnaujinkite rodinį."
+    "rates": {
+      "title": "Valiutos keitimas",
+      "subtitle": "Dienos valiutos kursas ir pirkimo bei pardavimo punktai pagal padalinį",
+      "discard": "Atmesti pakeitimus",
+      "saveDraft": "Išsaugoti juodraštį",
+      "publish": "Atnaujinti padalinių punktus",
+      "publicationStatus": "Paskelbimo būsena",
+      "publication": {
+        "all": "Paskelbta visuose padaliniuose",
+        "some": "Paskelbta {{published}} iš {{total}} padalinių",
+        "none": "Nepaskelbta"
+      },
+      "lastUpdate": "Paskutinis atnaujinimas",
+      "noUpdate": "Šiai datai kursų neišsaugota",
+      "calendar": "Įsigaliojimo datos kalendorius",
+      "openBusinessDate": "Eiti į darbo dieną",
+      "baseRate": "{{date}} valiutos kursas",
+      "unit": "{{currency}} už dolerį",
+      "previousRate": "Ankstesnė reikšmė: {{rate}}, paskelbta {{date}}",
+      "noPreviousRate": "Anksčiau paskelbto kurso nėra.",
+      "branches": "Punktai pagal padalinį",
+      "selected": "Pasirinkta {{selected}} iš {{total}}",
+      "selectAll": "Pasirinkti visus padalinius",
+      "selectBranch": "Pasirinkti {{branch}}",
+      "purchaseRate": "Pirkimo kursas",
+      "saleRate": "Pardavimo kursas",
+      "updated": "Paskutinį kartą atnaujinta",
+      "activation": "Kasų sesijos",
+      "refreshStatus": "Atnaujinti būseną",
+      "checkedAt": "Būsena patikrinta: {{time}}.",
+      "formula": "Pasirinkti padaliniai rodo naujus kursus, kiti – paskelbtus. Kiekvienas kursas yra valiutos kursas plius punktai su jų ženklu.",
+      "revision": "Versija {{version}}",
+      "publishedRevision": "Paskelbta versija: {{version}}",
+      "sessions": "Atnaujintos sesijos: {{updated}} iš {{total}}",
+      "changed": "Versija {{version}} buvo išsaugota po to, kai atidarėte šias reikšmes.",
+      "useLatest": "Naudoti naujausias reikšmes",
+      "inverted": "Pirkimo kursas didesnis už pardavimo kursą. Patikrinkite punktų ženklus.",
+      "restartWarning": "Padaliniai turi iš naujo paleisti kasos sesiją, kad galėtų dirbti su naujais valiutų kursais.",
+      "state": {
+        "DRAFT": "Juodraštis",
+        "PUBLISHED": "Paskelbta"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Nepaskelbta",
+        "NO_ACTIVE_SESSION": "Paskelbta, dar neaktyvinta",
+        "RESTART_PENDING": "Reikia paleisti iš naujo",
+        "SYNCHRONIZED": "Sesija sinchronizuota",
+        "UNAVAILABLE": "Būsena nepasiekiama"
+      },
+      "notice": {
+        "plugin": "Ši taupymo papildinio versija negali skelbti kursų. Galite tik išsaugoti juodraščius.",
+        "currencies": "Norėdami skelbti kursus, įjunkite USD ir MXN skiltyje Organizacija > Valiutos. Iki tol galite tik išsaugoti juodraščius.",
+        "pastDate": "Praėjusios datos skirtos tik skaityti. Norėdami keisti kursus, eikite į darbo dieną.",
+        "createOnly": "Galite išsaugoti juodraščius. Padalinius turi atnaujinti naudotojas, turintis skelbimo teisę.",
+        "publishOnly": "Galite skelbti kitų naudotojų juodraščius, bet ne keisti jų reikšmes.",
+        "readOnly": "Galite peržiūrėti kursus, bet ne juos keisti."
+      },
+      "review": {
+        "publishTitle": "Ar tikrai norite atnaujinti padalinių punktus?",
+        "draftTitle": "Ar norite išsaugoti šiuos kursus kaip juodraštį?",
+        "branches": "Pasirinkti padaliniai",
+        "points": "Punktai (pirkimas / pardavimas)",
+        "previous": "Ankstesni kursai (pirkimas / pardavimas)",
+        "proposed": "Nauji kursai (pirkimas / pardavimas)",
+        "none": "Nėra",
+        "draftNote": "Juodraštis nenaudojamas prekybai, kol nepaskelbiamas.",
+        "cancel": "Atšaukti"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Juodraštis išsaugotas. Padaliniai: {{count}}",
+          "text": "Niekas nepaskelbta. Kasos toliau naudoja dabartinius kursus."
+        },
+        "PENDING": {
+          "title": "Laukiama patvirtinimo. Užklausa: {{id}}",
+          "text": "Kitas naudotojas turi patvirtinti užklausą tikrintojo dėžutėje. Iki tol niekas neskelbiama."
+        },
+        "PUBLISHED": {
+          "title": "Punktai atnaujinti. Padaliniai: {{count}}",
+          "text": "Paprašykite kiekvieno padalinio atsijungti nuo kasos sistemos ir vėl prisijungti. Iki tol jis dirba su ankstesniais kursais."
+        },
+        "REJECTED": {
+          "title": "Atmesta. Joks kursas nepakeistas.",
+          "text": "Pašalinkite priežastį ir dar kartą peržiūrėkite kursus."
+        },
+        "UNKNOWN": {
+          "title": "Serveris nepatvirtino rezultato.",
+          "text": "Nežinoma, ar kursai buvo išsaugoti. Prieš bandydami dar kartą atnaujinkite būseną; ta pati versija niekada neišsaugoma du kartus."
+        }
+      },
+      "errors": {
+        "baseRate": "Įveskite teigiamą valiutos kursą su dešimtainiu tašku ir ne daugiau kaip 12 dešimtainių skaitmenų.",
+        "point": "Įveskite skaičių su dešimtainiu tašku ir ne daugiau kaip 12 dešimtainių skaitmenų.",
+        "points": "Pataisykite pasirinktų padalinių punktus.",
+        "effectiveRate": "Pirkimo ir pardavimo kursai turi būti didesni už nulį.",
+        "noBranch": "Pasirinkite bent vieną padalinį.",
+        "tooManyBranches": "Vienu metu pasirinkite ne daugiau kaip 100 padalinių.",
+        "changed": "Kitas naudotojas pakeitė pasirinktą padalinį. Naudokite naujausias jo reikšmes ir peržiūrėkite dar kartą.",
+        "refresh": "Kursai išsaugoti, bet atnaujintų reikšmių įkelti nepavyko. Atnaujinkite būseną.",
+        "refused": "Serveris atmetė užklausą dėl verslo taisyklės.",
+        "requestRejected": "Kitas naudotojas atmetė užklausą.",
+        "pair": "Galima skelbti tik USD/MXN kursus.",
+        "date": "Kursus galima skelbti tik dabartinei darbo dienai.",
+        "draftRequired": "Neturėdami teisės kurti kursų, galite paskelbti tik naujausią juodraštį be pakeitimų.",
+        "currencyDisabled": "Viena iš valiutų neįjungta. Įjunkite USD ir MXN skiltyje Organizacija > Valiutos."
+      },
+      "history": {
+        "title": "Kursų istorija",
+        "allBranches": "Visi padaliniai",
+        "status": "Būsena",
+        "allStatuses": "Visos būsenos",
+        "allDates": "Visos datos",
+        "previous": "Ankstesnė versija (pirkimas / pardavimas)",
+        "rates": "Kursai (pirkimas / pardavimas)",
+        "sameValues": "Reikšmės tokios pat kaip ankstesnėje versijoje."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Grynųjų pinigų įnešimas į saugyklą",

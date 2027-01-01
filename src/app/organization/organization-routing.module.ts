@@ -15,6 +15,7 @@ import { officeAccessGuard } from './offices/office-access.guard';
 
 import { OrganizationService } from './organization.service';
 import { inject, NgModule } from '@angular/core';
+import { unsavedChangesGuard } from '../shared/unsaved-changes/unsaved-changes.guard';
 import { officeAuditGuard } from './offices/view-office/change-history-tab/office-audit.guard';
 import { Routes, RouterModule } from '@angular/router';
 
@@ -564,6 +565,7 @@ const routes: Routes = [
         {
           path: 'foreign-currency/rates',
           canActivate: [fxRateGuard],
+          canDeactivate: [unsavedChangesGuard],
           loadComponent: () => import('./foreign-currency/fx-rates.component').then((m) => m.FxRatesComponent),
           data: { title: 'fx.title', breadcrumb: 'fx.title' }
         },

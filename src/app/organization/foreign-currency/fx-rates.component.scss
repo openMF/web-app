@@ -1,0 +1,230 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ds-text-2);
+}
+
+.fx-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.fx-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  margin: 16px 0 24px;
+  background: var(--ds-partial-bg);
+  border-radius: var(--ds-radius);
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--ds-partial);
+  }
+
+  &.fx-outcome-success {
+    background: var(--ds-paid-bg);
+
+    mat-icon,
+    strong {
+      color: var(--ds-paid);
+    }
+  }
+
+  &.fx-outcome-error {
+    background: var(--ds-alert-bg);
+
+    mat-icon,
+    strong {
+      color: var(--ds-alert);
+    }
+  }
+}
+
+.fx-rates-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  margin: 0;
+}
+
+.fx-rates-day {
+  flex: 1 1 264px;
+  min-width: 0;
+  max-width: 360px;
+}
+
+.fx-calendar {
+  padding: 8px;
+
+  /* The app stripes every table and paints every dark calendar grey, and this one sits on a card. */
+  ::ng-deep .mat-calendar,
+  ::ng-deep .mat-calendar-table,
+  ::ng-deep .mat-calendar-body-label,
+  ::ng-deep .mat-calendar-body-cell {
+    background: transparent;
+    border: 0;
+  }
+
+  ::ng-deep .mat-calendar-table tbody tr:nth-child(n) {
+    background: transparent !important;
+  }
+}
+
+.fx-branches {
+  flex: 999 1 740px;
+  padding: 0;
+  overflow-x: auto;
+}
+
+.fx-branches-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+
+  h2 {
+    flex: 1 1 auto;
+  }
+}
+
+.fx-branches-notes {
+  padding: 16px 24px;
+  font-size: 0.8125rem;
+
+  p + p {
+    margin-top: 8px;
+  }
+}
+
+.fx-wide {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.fx-base-rate input,
+.fx-base-rate-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.fx-base-rate-value {
+  margin: 16px 0;
+}
+
+.fx-previous-rate {
+  font-size: 0.8125rem;
+}
+
+.fx-number {
+  text-align: end;
+}
+
+.fx-branch-table .fx-points {
+  width: 112px;
+  margin: 0;
+
+  input {
+    text-align: end;
+  }
+}
+
+.fx-purchase,
+.fx-sale {
+  font-weight: 600;
+}
+
+.fx-purchase {
+  color: var(--ds-paid);
+}
+
+.fx-sale {
+  color: var(--ds-blue-700);
+}
+
+.fx-branch-table td,
+.fx-branch-table th {
+  padding: 8px;
+}
+
+.fx-branch-table td:first-child,
+.fx-branch-table th:first-child {
+  padding-inline-start: 16px;
+}
+
+.fx-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ds-text-1);
+  background: var(--ds-surface-alt);
+  border-radius: var(--ds-radius);
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &[data-status='SYNCHRONIZED'] {
+    color: var(--ds-paid);
+    background: var(--ds-paid-bg);
+  }
+
+  /* The amber text token does not reach AA on its background, so only the icon wears it. */
+  &[data-status='RESTART_PENDING'] {
+    background: var(--ds-partial-bg);
+
+    mat-icon {
+      color: var(--ds-partial);
+    }
+  }
+
+  &[data-status='NO_ACTIVE_SESSION'] {
+    background: var(--ds-blue-50);
+
+    mat-icon {
+      color: var(--ds-blue-700);
+    }
+  }
+}
+
+@media (width <= 1100px) {
+  .fx-rates-day {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 24px;
+    max-width: none;
+
+    .fx-panel {
+      flex: 1 1 280px;
+      margin: 0;
+    }
+  }
+}
+
+@media (width <= 768px) {
+  .fx-header-actions,
+  .fx-header-actions button {
+    width: 100%;
+  }
+}

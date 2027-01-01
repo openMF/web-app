@@ -10723,19 +10723,10 @@
     "dailyBaseRate": "Base rate",
     "buyPoints": "Buy points",
     "sellPoints": "Sell points",
-    "loadDrafts": "Load drafts",
-    "invalidRate": "Use an exact decimal with up to 20 integer digits and 12 fractional digits. The base rate must be positive.",
-    "previewDraft": "Preview draft changes",
-    "reviewDraft": "Review draft changes",
-    "draftOnly": "Confirmation saves a draft revision only. Trading rates remain inactive.",
-    "confirmDraft": "Confirm draft revision",
-    "draftSaved": "Draft revision saved. No rate was published.",
-    "drafts": "Rate drafts",
     "empty": "No records found.",
     "pair": "Currency pair",
     "review": "Review",
     "audit": "Audit history",
-    "draftConfirmed": "Draft confirmed",
     "purchase": "Purchase USD",
     "sale": "Sell USD",
     "purchaseDirection": "USD cash inflow; quote currency cash outflow. The national currency remains unapproved.",
@@ -10805,7 +10796,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Customer identification policy approval",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "FX accounting and atomic execution verification"
     },
-    "draftRefreshFailed": "The draft was saved, but its updated details could not be loaded. Refresh to retrieve them."
+    "rates": {
+      "title": "Foreign Exchange",
+      "subtitle": "Daily exchange rate and purchase and sale points per branch",
+      "discard": "Discard changes",
+      "saveDraft": "Save draft",
+      "publish": "Update branch points",
+      "publicationStatus": "Publication status",
+      "publication": {
+        "all": "Published in every branch",
+        "some": "Published in {{published}} of {{total}} branches",
+        "none": "Not published"
+      },
+      "lastUpdate": "Last update",
+      "noUpdate": "No rates saved for this date",
+      "calendar": "Effective date calendar",
+      "openBusinessDate": "Go to the business date",
+      "baseRate": "Exchange rate for {{date}}",
+      "unit": "{{currency}} per dollar",
+      "previousRate": "Previous value: {{rate}}, published for {{date}}",
+      "noPreviousRate": "There is no earlier published rate.",
+      "branches": "Points per branch",
+      "selected": "{{selected}} of {{total}} selected",
+      "selectAll": "Select all branches",
+      "selectBranch": "Select {{branch}}",
+      "purchaseRate": "Purchase rate",
+      "saleRate": "Sale rate",
+      "updated": "Last updated",
+      "activation": "Teller sessions",
+      "refreshStatus": "Refresh status",
+      "checkedAt": "Status checked: {{time}}.",
+      "formula": "Selected branches show their new rates; the others show the published ones. Each rate is the exchange rate plus the points with their sign.",
+      "revision": "Revision {{version}}",
+      "publishedRevision": "Published revision: {{version}}",
+      "sessions": "Updated sessions: {{updated}} of {{total}}",
+      "changed": "Revision {{version}} was saved after you opened these values.",
+      "useLatest": "Use the latest values",
+      "inverted": "The purchase rate is higher than the sale rate. Check the signs of the points.",
+      "restartWarning": "Branches must restart their teller session to operate with the new exchange rates.",
+      "state": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Not published",
+        "NO_ACTIVE_SESSION": "Published, not yet activated",
+        "RESTART_PENDING": "Restart required",
+        "SYNCHRONIZED": "Session synchronized",
+        "UNAVAILABLE": "Status unavailable"
+      },
+      "notice": {
+        "plugin": "This version of the savings plugin cannot publish rates. You can only save drafts.",
+        "currencies": "Enable USD and MXN in Organization > Currencies to publish rates. Until then, you can only save drafts.",
+        "pastDate": "Past dates are read-only. Go to the business date to change rates.",
+        "createOnly": "You can save drafts. A user with permission to publish has to update the branches.",
+        "publishOnly": "You can publish the drafts of other users, but not change their values.",
+        "readOnly": "You can view the rates, but not change them."
+      },
+      "review": {
+        "publishTitle": "Are you sure you want to update the branch points?",
+        "draftTitle": "Do you want to save these rates as a draft?",
+        "branches": "Selected branches",
+        "points": "Points (purchase / sale)",
+        "previous": "Previous rates (purchase / sale)",
+        "proposed": "New rates (purchase / sale)",
+        "none": "None",
+        "draftNote": "A draft is not used for trading until it is published.",
+        "cancel": "Cancel"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Draft saved. Branches: {{count}}",
+          "text": "Nothing was published. Tellers keep the current rates."
+        },
+        "PENDING": {
+          "title": "Waiting for authorization. Request: {{id}}",
+          "text": "Another user has to approve the request in the checker inbox. Nothing is published until then."
+        },
+        "PUBLISHED": {
+          "title": "Points updated. Branches: {{count}}",
+          "text": "Ask each branch to sign out of the teller system and sign in again. Until then, it keeps working with the previous rates."
+        },
+        "REJECTED": {
+          "title": "Rejected. No rate was changed.",
+          "text": "Correct the cause and review the rates again."
+        },
+        "UNKNOWN": {
+          "title": "The server did not confirm the result.",
+          "text": "The rates may or may not have been saved. Refresh the status before you try again; the same revision is never saved twice."
+        }
+      },
+      "errors": {
+        "baseRate": "Enter a positive exchange rate with a decimal point and up to 12 decimals.",
+        "point": "Enter a number with a decimal point and up to 12 decimals.",
+        "points": "Correct the points of the selected branches.",
+        "effectiveRate": "The purchase and sale rates must be greater than zero.",
+        "noBranch": "Select at least one branch.",
+        "tooManyBranches": "Select at most 100 branches at a time.",
+        "changed": "Another user changed a selected branch. Use its latest values and review again.",
+        "refresh": "The rates were saved, but the updated values could not be loaded. Refresh the status.",
+        "refused": "The server refused the request because of a business rule.",
+        "requestRejected": "Another user rejected the request.",
+        "pair": "Only USD/MXN rates can be published.",
+        "date": "Rates can only be published for the current business date.",
+        "draftRequired": "Without permission to create rates, you can only publish the latest draft unchanged.",
+        "currencyDisabled": "One of the currencies is not enabled. Enable USD and MXN in Organization > Currencies."
+      },
+      "history": {
+        "title": "Rate history",
+        "allBranches": "All branches",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "allDates": "All dates",
+        "previous": "Previous revision (purchase / sale)",
+        "rates": "Rates (purchase / sale)",
+        "sameValues": "Same values as the previous revision."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Cash Deposit into Vault",
