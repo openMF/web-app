@@ -106,8 +106,8 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
 
     const data = { ...this.getData('add', this.formType), pristine: false };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
-    dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    dialogRef.afterClosed().subscribe((response?: { data?: { value: Record<string, number> } }) => {
+      if (response?.data) {
         if ([
             'ChargeOffReasonExpense',
             'WriteOffReasonToExpense'
@@ -179,7 +179,7 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.text.this') }
     });
-    dialogRef.afterClosed().subscribe((response: any) => {
+    dialogRef.afterClosed().subscribe((response?: { delete?: boolean }) => {
       if (response?.delete) {
         this.tableData = this.tableData.filter((_, i) => i !== index);
         this.sendParentData();
@@ -192,8 +192,8 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
     const data = { ...this.getData('edit', this.formType, record), pristine: false, layout: { addButtonText: 'Edit' } };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
 
-    dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    dialogRef.afterClosed().subscribe((response?: { data?: { value: Record<string, number> } }) => {
+      if (response?.data) {
         let updateData: AccountingMappingDTO | null = null;
         if ([
             'ChargeOffReasonExpense',
