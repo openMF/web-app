@@ -13,9 +13,11 @@ import { BYPASS_HTTP_CACHE, READ_ONLY_REQUEST } from 'app/core/http/cache.interc
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
-import { Observable, map, switchMap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
+import { SystemService } from 'app/system/system.service';
 import { AcquisitionBoard, AcquisitionFileIndex } from './models/acquisition-board.model';
+import { ForceWithdrawalSetting } from './models/force-withdrawal-setting.model';
 import { OnHoldFundsPage } from './models/on-hold-fund.model';
 import { SavingsTransactionsPage, SavingsTransactionsSearch } from './models/savings-transactions-search.model';
 
@@ -47,6 +49,7 @@ export interface SinpeLinkedPhone {
 })
 export class SavingsService {
   private http = inject(HttpClient);
+  private systemService = inject(SystemService);
 
   /**
    * @param {string} savingAccountId is saving account's Id.
@@ -509,6 +512,41 @@ export class SavingsService {
       });
     }
     return this.http.post(`/savingsaccounts/${accountId}/transactions`, data, { params: httpParams });
+  }
+
+  /**
+   * Reads whether withdrawals can be forced, and how far below zero. A user who may not read global
+   * configurations, or a server without the setting, gets it as disabled, without an error alert.
+   * Any other failure is marked, so that the page can offer to read the setting again.
+   */
+  getForceWithdrawalSetting(): Observable<ForceWithdrawalSetting> {
+    return this.systemService.getConfigurationByName('allow-force-withdrawal-on-savings-account', true).pipe(
+      map((configuration) => ({ enabled: configuration?.enabled === true, limit: configuration?.value ?? 0 })),
+      catchError((error) =>
+        of({
+          enabled: false,
+          limit: 0,
+          lookupFailed: ![
+            401,
+            403,
+            404
+          ].includes(error?.status)
+        })
+      )
+    );
+  }
+
+  /**
+   * Withdraws money even when that takes the account below zero, up to the limit of the global setting.
+   * @param accountId Savings Account Id
+   * @param data Transaction data
+   * @param idempotencyKey Reuse it only to retry this exact request
+   */
+  forceWithdrawal(accountId: string, data: Record<string, unknown>, idempotencyKey: string): Observable<any> {
+    return this.http.post(`/savingsaccounts/${accountId}/transactions`, data, {
+      params: new HttpParams().set('command', 'force-withdrawal'),
+      headers: { 'Idempotency-Key': idempotencyKey }
+    });
   }
 
   /**

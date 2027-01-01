@@ -199,6 +199,22 @@ export class SavingsButtonsConfiguration {
     this.optionPermissions = this.optionArray.map((option) => option.taskPermissionName);
   }
 
+  /**
+   * Adds Force Withdrawal below Withdrawal. An account that has no Withdrawal, because it is not
+   * active or withdrawals are blocked, does not get it.
+   */
+  addForceWithdrawal() {
+    const withdrawalIndex = this.buttonsArray.findIndex((button) => button.name === 'Withdrawal');
+    if (withdrawalIndex === -1) {
+      return;
+    }
+    this.buttonsArray.splice(withdrawalIndex + 1, 0, {
+      name: 'Force Withdrawal',
+      icon: 'exclamation-triangle',
+      taskPermissionName: 'FORCE_WITHDRAWAL_SAVINGSACCOUNT'
+    });
+  }
+
   addOption(option: { name: string; taskPermissionName: string }) {
     this.optionArray.push(option);
     this.optionPermissions = [

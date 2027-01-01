@@ -9,12 +9,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
+import { ForceWithdrawalSetting } from '../models/force-withdrawal-setting.model';
 import { SavingsService } from '../savings.service';
 import { SavingsAccountViewComponent } from './savings-account-view.component';
 
@@ -23,6 +25,10 @@ describe('SavingsAccountViewComponent menu and actions', () => {
   let component: SavingsAccountViewComponent;
   let router: { url: string; navigate: jest.Mock; navigateByUrl: jest.Mock };
   let permissions: string[] = [];
+  let getForceWithdrawalSetting: jest.Mock;
+  const dismissSnackBar = jest.fn();
+  const openSnackBar = jest.fn(() => ({ onAction: () => retry, dismiss: dismissSnackBar }));
+  let retry: Subject<void>;
   const originalFastPaymentFlag = environment.mifosInterbankTransfersEnabled;
   const originalRbacFlag = environment.productionModeEnableRBAC;
 
@@ -44,11 +50,12 @@ describe('SavingsAccountViewComponent menu and actions', () => {
 
   let routeData: BehaviorSubject<{ savingsAccountData: any; savingsDatatables: any[] }>;
 
-  const setup = async (accountOverrides: any = {}) => {
+  const setup = async (accountOverrides: any = {}, forceWithdrawalEnabled = false) => {
     routeData = new BehaviorSubject({
       savingsAccountData: savingsAccountData(accountOverrides),
       savingsDatatables: []
     });
+    getForceWithdrawalSetting = jest.fn(() => of({ enabled: forceWithdrawalEnabled, limit: 100 }));
     router = {
       url: '/clients/90/savings-accounts/87/general',
       navigate: jest.fn(),
@@ -78,11 +85,15 @@ describe('SavingsAccountViewComponent menu and actions', () => {
         },
         {
           provide: SavingsService,
-          useValue: {}
+          useValue: { getForceWithdrawalSetting }
         },
         {
           provide: AuthenticationService,
           useValue: { getCredentials: () => ({ permissions }) }
+        },
+        {
+          provide: MatSnackBar,
+          useValue: { open: openSnackBar }
         },
         {
           provide: MatDialog,
@@ -182,6 +193,107 @@ describe('SavingsAccountViewComponent menu and actions', () => {
     await setup({ clientId: undefined });
 
     expect(component.buttonConfig.options.map((option) => option.name)).not.toContain('Link to payment system');
+  });
+
+  it.each([
+    true,
+    false
+  ])('offers Force Withdrawal only when the setting is on (%s)', async (enabled) => {
+    await setup({}, enabled);
+
+    expect(component.buttonConfig.singleButtons.some((button) => button.name === 'Force Withdrawal')).toBe(enabled);
+    expect(component.buttonConfig.singleButtons.some((button) => button.name === 'Withdrawal')).toBe(true);
+  });
+
+  it('offers Force Withdrawal again after the data of the page is refreshed', async () => {
+    await setup({}, true);
+
+    routeData.next({ savingsAccountData: savingsAccountData(), savingsDatatables: [] });
+
+    const names = component.buttonConfig.singleButtons.map((button) => button.name);
+    expect(names.filter((name) => name === 'Force Withdrawal')).toHaveLength(1);
+  });
+
+  it('offers to read the Force Withdrawal setting again when that failed', async () => {
+    retry = new Subject<void>();
+    openSnackBar.mockClear();
+    await setup({ status: { value: 'Closed' } });
+    getForceWithdrawalSetting.mockReturnValueOnce(of({ enabled: false, limit: 0, lookupFailed: true }));
+    getForceWithdrawalSetting.mockReturnValueOnce(of({ enabled: true, limit: 100 }));
+    const names = () => component.buttonConfig.singleButtons.map((button) => button.name);
+
+    routeData.next({ savingsAccountData: savingsAccountData(), savingsDatatables: [] });
+    expect(names()).not.toContain('Force Withdrawal');
+    expect(openSnackBar).toHaveBeenCalledTimes(1);
+
+    retry.next();
+    expect(names()).toContain('Force Withdrawal');
+    expect(openSnackBar).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a late failure for the menu of the previous account', async () => {
+    openSnackBar.mockClear();
+    await setup({ status: { value: 'Closed' } });
+    const late = new Subject<ForceWithdrawalSetting>();
+    getForceWithdrawalSetting.mockReturnValueOnce(late);
+    getForceWithdrawalSetting.mockReturnValueOnce(of({ enabled: true, limit: 100 }));
+    routeData.next({ savingsAccountData: savingsAccountData(), savingsDatatables: [] });
+    routeData.next({ savingsAccountData: savingsAccountData({ id: 88 }), savingsDatatables: [] });
+
+    late.next({ enabled: false, limit: 0, lookupFailed: true });
+
+    expect(openSnackBar).not.toHaveBeenCalled();
+    expect(component.buttonConfig.singleButtons.map((button) => button.name)).toContain('Force Withdrawal');
+  });
+
+  it.each([
+    [
+      'another account is shown',
+      () => routeData.next({ savingsAccountData: savingsAccountData({ id: 88 }), savingsDatatables: [] })
+    ],
+    [
+      'the page is left',
+      () => fixture.destroy()
+    ]
+  ])('closes the message with Retry when %s', async (_case, change) => {
+    retry = new Subject<void>();
+    await setup({ status: { value: 'Closed' } });
+    getForceWithdrawalSetting.mockReturnValueOnce(of({ enabled: false, limit: 0, lookupFailed: true }));
+    routeData.next({ savingsAccountData: savingsAccountData(), savingsDatatables: [] });
+    dismissSnackBar.mockClear();
+
+    change();
+
+    expect(dismissSnackBar).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not bother a user without the permission with a failed read of the setting', async () => {
+    environment.productionModeEnableRBAC = true;
+    permissions = ['READ_SAVINGSACCOUNT'];
+    openSnackBar.mockClear();
+    await setup({ status: { value: 'Closed' } });
+    getForceWithdrawalSetting.mockReturnValueOnce(of({ enabled: false, limit: 0, lookupFailed: true }));
+
+    routeData.next({ savingsAccountData: savingsAccountData(), savingsDatatables: [] });
+
+    expect(openSnackBar).not.toHaveBeenCalled();
+  });
+
+  it('does not read the Force Withdrawal setting for an account that is not active', async () => {
+    await setup({ status: { value: 'Closed' } }, true);
+
+    expect(getForceWithdrawalSetting).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'Withdrawal',
+    'Force Withdrawal'
+  ])('opens the %s page', async (name) => {
+    await setup();
+
+    component.doAction(name);
+
+    expect(router.navigate).toHaveBeenCalledWith([`actions/${name}`], expect.any(Object));
   });
 
   it('reuses savings action routing for Link to payment system', async () => {

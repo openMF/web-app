@@ -63,6 +63,12 @@ export class SavingsAccountActionsResolver {
       case 'Withdrawal':
       case 'Deposit':
         return this.savingsService.getSavingsTransactionTemplateResource(savingAccountId);
+      case 'Force Withdrawal':
+        return forkJoin({
+          template: this.savingsService.getSavingsTransactionTemplateResource(savingAccountId),
+          account: this.savingsService.getSavingsAccountData(savingAccountId),
+          setting: this.savingsService.getForceWithdrawalSetting()
+        }).pipe(map(({ template, account, setting }) => ({ ...template, forceWithdrawal: { account, setting } })));
       case 'Close':
         return forkJoin([
           this.savingsService.getSavingsTransactionTemplateResource(savingAccountId),
