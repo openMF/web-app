@@ -7139,7 +7139,7 @@
       "Group Actions": "Actions de groupe",
       "Groups": "Groupes",
       "GroupsCreateBusinessEvent": "GroupesCréerBusinessEvent",
-      "Home": "Maison",
+      "Home": "Accueil",
       "Identities": "Identités",
       "Import employee details from your local device": "Ce bouton est utilisé pour importer les détails des employés depuis votre appareil local.",
       "In Breach": "En Manquement",
@@ -7243,7 +7243,7 @@
       "Modify Loans Account": "Modifier le compte de prêts",
       "N/A": "N / A",
       "Navigate system selecting entity": "Cela permettra à l'utilisateur de naviguer rapidement dans l'entité de sélection du système tandis que la recherche rendra la navigation plus robuste.",
-      "Navigation": "La navigation",
+      "Navigation": "Navigation",
       "Near Breach Configurations": "Configurations de Quasi-Dépassement",
       "No Data": "Aucune donnée",
       "No Description": "Pas de description",
@@ -8390,7 +8390,7 @@
     },
     "titles": {
       "Dashboard": "Tableau de bord",
-      "Home": "Maison",
+      "Home": "Accueil",
       "Login": "Se connecter"
     },
     "messages": {
@@ -9141,7 +9141,7 @@
     "Minimum payment criteria not met": "Critère de paiement minimum non atteint.",
     "NPA (non performing asset) once the number of days": "Un prêt est un NPA (actif non performant) dès lors que le nombre de jours renseigné dans ce champ est dépassé. Si ce champ est vide, le prêt sera un NPA le lendemain du non-respect d’un paiement prévu.",
     "Name of the loan product": "Le nom du produit de prêt sur lequel le compte de prêt est basé",
-    "Navigation": "La navigation",
+    "Navigation": "Navigation",
     "New Loan Application": "Nouvelle demande de prêt",
     "No": "Non",
     "Not Allowed": "Interdit",

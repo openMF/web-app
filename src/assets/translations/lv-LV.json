@@ -7139,7 +7139,7 @@
       "Group Actions": "Grupas darbības",
       "Groups": "Grupas",
       "GroupsCreateBusinessEvent": "GroupsCreateBusinessEvent",
-      "Home": "Mājas",
+      "Home": "Sākums",
       "Identities": "Identitātes",
       "Import employee details from your local device": "Šī poga tiek izmantota, lai importētu informāciju par darbinieku no jūsu vietējās ierīces.",
       "In Breach": "Pārkāpumā",
@@ -8390,7 +8390,7 @@
     },
     "titles": {
       "Dashboard": "Mērinstrumentu panelis",
-      "Home": "Mājas",
+      "Home": "Sākums",
       "Login": "Pieslēgties"
     },
     "messages": {

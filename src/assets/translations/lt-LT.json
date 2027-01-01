@@ -7139,7 +7139,7 @@
       "Group Actions": "Grupiniai veiksmai",
       "Groups": "Grupės",
       "GroupsCreateBusinessEvent": "GroupsCreateBusinessEvent",
-      "Home": "Namai",
+      "Home": "Pradžia",
       "Identities": "Tapatybės",
       "Import employee details from your local device": "Šis mygtukas naudojamas darbuotojo informacijai importuoti iš vietinio įrenginio.",
       "In Breach": "Pažeistas",
@@ -8390,7 +8390,7 @@
     },
     "titles": {
       "Dashboard": "Prietaisų skydelis",
-      "Home": "Namai",
+      "Home": "Pradžia",
       "Login": "Prisijungti"
     },
     "messages": {
