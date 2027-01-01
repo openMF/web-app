@@ -42,6 +42,8 @@ import {
 } from 'app/products/charges/models/withdrawal-fee-rules';
 import { WithdrawalFeeRulesFieldsComponent } from '../withdrawal-fee-rules-fields/withdrawal-fee-rules-fields.component';
 
+const OVERDUE_FEE_CHARGE_TIME_TYPE_ID = 9;
+
 /**
  * Edit Charge component.
  */
@@ -66,6 +68,7 @@ export class EditChargeComponent implements OnInit {
   private router = inject(Router);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private penaltyBeforeOverdue?: boolean;
 
   /** Selected Data. */
   chargeData: any;
@@ -174,9 +177,9 @@ export class EditChargeComponent implements OnInit {
             feeFrequency: this.chargeData.feeFrequency.id
           });
         }
-        this.applyDownPaymentRules(this.chargeData.chargeTimeType.id);
+        this.applyLoanChargeTimeRules(this.chargeData.chargeTimeType.id);
         this.chargeForm.get('chargeTimeType').valueChanges.subscribe((chargeTimeType: number) => {
-          this.applyDownPaymentRules(chargeTimeType);
+          this.applyLoanChargeTimeRules(chargeTimeType);
         });
         break;
       }
@@ -266,9 +269,18 @@ export class EditChargeComponent implements OnInit {
     return group?.enabled ? group : null;
   }
 
-  /** A down payment fee cannot be a penalty and supports only Flat and % Amount. */
-  private applyDownPaymentRules(chargeTimeType: number) {
+  /** Applies penalty and calculation restrictions for the selected loan charge time type. */
+  private applyLoanChargeTimeRules(chargeTimeType: number) {
     const penalty = this.chargeForm.get('penalty');
+    if (chargeTimeType === OVERDUE_FEE_CHARGE_TIME_TYPE_ID) {
+      this.penaltyBeforeOverdue ??= penalty.value;
+      penalty.setValue(true);
+      penalty.disable();
+      return;
+    }
+
+    const previousPenalty = this.penaltyBeforeOverdue;
+    this.penaltyBeforeOverdue = undefined;
     if (chargeTimeType === DOWN_PAYMENT_CHARGE_TIME_TYPE_ID) {
       penalty.setValue(false);
       penalty.disable();
@@ -277,6 +289,9 @@ export class EditChargeComponent implements OnInit {
         chargeCalculationType.reset();
       }
     } else {
+      if (previousPenalty !== undefined) {
+        penalty.setValue(previousPenalty);
+      }
       penalty.enable();
     }
   }

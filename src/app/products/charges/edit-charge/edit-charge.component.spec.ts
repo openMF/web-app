@@ -14,13 +14,15 @@ import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { EditChargeComponent } from './edit-charge.component';
 
-describe('EditChargeComponent - down payment fee', () => {
+describe('EditChargeComponent - loan charge rules', () => {
   /**
    * Builds the component for an existing loan charge, without rendering the template.
    * @param chargeTimeType Charge time type the charge is saved with.
+   * @param chargeCalculationType Saved calculation type.
+   * @param penalty Saved penalty flag.
    * @returns The initialised component.
    */
-  function createComponent(chargeTimeType: number, chargeCalculationType = 1): EditChargeComponent {
+  function createComponent(chargeTimeType: number, chargeCalculationType = 1, penalty = false): EditChargeComponent {
     const chargesTemplate = {
       id: 3,
       name: 'Fee',
@@ -28,12 +30,13 @@ describe('EditChargeComponent - down payment fee', () => {
       currency: { code: 'USD' },
       amount: 10,
       active: true,
-      penalty: false,
+      penalty,
       chargeTimeType: { id: chargeTimeType },
       chargeCalculationType: { id: chargeCalculationType },
       chargePaymentMode: { id: 0 },
       loanChargeTimeTypeOptions: [
         { id: 2 },
+        { id: 9 },
         { id: 17 }
       ],
       loanChargeCalculationTypeOptions: [
@@ -56,6 +59,47 @@ describe('EditChargeComponent - down payment fee', () => {
     component.ngOnInit();
     return component;
   }
+
+  it('locks the penalty flag on an existing overdue fee and includes it in the update', () => {
+    const component = createComponent(9, 1, true);
+    const penalty = component.chargeForm.get('penalty');
+
+    expect(penalty.value).toBe(true);
+    expect(penalty.disabled).toBe(true);
+
+    component.chargeForm.patchValue({ amount: 12 });
+    component.submit();
+
+    expect(TestBed.inject(ProductsService).updateCharge).toHaveBeenCalledWith(
+      '3',
+      expect.objectContaining({ amount: 12, penalty: true })
+    );
+  });
+
+  it.each([
+    false,
+    true
+  ])('restores a previously selected penalty of %s after leaving Overdue Fees', (selected) => {
+    const component = createComponent(2, 1, selected);
+    const penalty = component.chargeForm.get('penalty');
+
+    component.chargeForm.patchValue({ chargeTimeType: 9 });
+    expect(penalty.value).toBe(true);
+    expect(penalty.disabled).toBe(true);
+
+    component.chargeForm.patchValue({ chargeTimeType: 2 });
+    expect(penalty.value).toBe(selected);
+    expect(penalty.enabled).toBe(true);
+  });
+
+  it('keeps the down payment penalty restriction when switching from Overdue Fees', () => {
+    const component = createComponent(9, 1, true);
+
+    component.chargeForm.patchValue({ chargeTimeType: 17 });
+
+    expect(component.chargeForm.get('penalty').value).toBe(false);
+    expect(component.chargeForm.get('penalty').disabled).toBe(true);
+  });
 
   it('offers only Flat and % Amount for a down payment fee', () => {
     const component = createComponent(17);
