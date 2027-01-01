@@ -237,6 +237,19 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
     expect(component.chargesDataSource).toEqual([{ ...annualFee, feeOnMonthDay: '01 January 2026' }]);
   });
 
+  it('keeps the picked Date when editing a charge date and passes it back on reopen', () => {
+    const pickedDate = new Date(2027, 10, 5);
+    const component = createComponent({ data: { value: { date: pickedDate } } });
+
+    component.editChargeDate(charge);
+    const updatedCharge = component.chargesDataSource[0] as { dueDate: Date };
+    expect(updatedCharge.dueDate).toBe(pickedDate);
+
+    component.editChargeDate(updatedCharge);
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[1][1].data.formfields[0].value).toBe(pickedDate);
+  });
+
   it('refreshes the table after the fee interval is edited', () => {
     const component = createComponent({ data: { value: { feeInterval: 2 } } });
 
