@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Si è verificato un errore. Riprova.",
+      "beneficiaryVerificationFailed": "Impossibile verificare il beneficiario.",
       "unexpectedRetry": "Si è verificato un errore imprevisto. Riprova.",
       "unexpectedShort": "Si è verificato un errore imprevisto."
     },

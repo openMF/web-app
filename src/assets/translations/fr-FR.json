@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Une erreur s'est produite. Veuillez réessayer.",
+      "beneficiaryVerificationFailed": "Impossible de vérifier le bénéficiaire.",
       "unexpectedRetry": "Une erreur inattendue s'est produite. Veuillez réessayer.",
       "unexpectedShort": "Une erreur inattendue s'est produite."
     },

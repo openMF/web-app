@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+      "beneficiaryVerificationFailed": "Der Empfänger konnte nicht bestätigt werden.",
       "unexpectedRetry": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
       "unexpectedShort": "Ein unerwarteter Fehler ist aufgetreten."
     },

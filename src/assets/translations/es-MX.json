@@ -2177,6 +2177,7 @@
     },
     "generic": {
       "unexpected": "Ocurrió un error. Por favor intente nuevamente.",
+      "beneficiaryVerificationFailed": "No se pudo verificar al beneficiario.",
       "unexpectedRetry": "Ocurrió un error inesperado. Por favor intente nuevamente.",
       "unexpectedShort": "Ocurrió un error inesperado."
     },

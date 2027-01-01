@@ -2176,6 +2176,7 @@
     },
     "generic": {
       "unexpected": "Hitilafu ilitokea. Tafadhali jaribu tena.",
+      "beneficiaryVerificationFailed": "Imeshindikana kuthibitisha mpokeaji.",
       "unexpectedRetry": "Hitilafu isiyotarajiwa ilitokea. Tafadhali jaribu tena.",
       "unexpectedShort": "Hitilafu isiyotarajiwa ilitokea."
     },
