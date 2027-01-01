@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
@@ -75,6 +75,8 @@ export class CreateGsimAccountComponent {
   dataSource: any;
   /** Selected Members */
   selectedMembers: any;
+  /** True from Submit until the application is refused, so a double click does not create a second GSIM account. */
+  readonly isSubmitting = signal(false);
 
   /** Savings Account Details Step */
   @ViewChild(SavingsAccountDetailsStepComponent, { static: true })
@@ -218,11 +220,16 @@ export class CreateGsimAccountComponent {
    * Creates a new GSIM account.
    */
   submit() {
+    if (this.isSubmitting()) {
+      return;
+    }
     const data = this.buildRequestData();
     const gsimData = {
       clientArray: data
     };
     const groupId = this.savingsAccountTemplate.groupId;
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting.set(true);
     // The response only has the savings id of the last member, but the GSIM view is opened by the GSIM account number.
     this.savingsService
       .createGsimAcccount(gsimData)
@@ -235,22 +242,26 @@ export class CreateGsimAccountComponent {
           )
         )
       )
-      .subscribe((gsimAccount: any) => {
-        if (gsimAccount?.accountNumber) {
-          this.router.navigate(
-            [
-              '../',
-              gsimAccount.accountNumber
-            ],
-            { relativeTo: this.route }
-          );
-        } else {
-          this.router.navigate([
-            '/groups',
-            groupId,
-            'general'
-          ]);
-        }
+      .subscribe({
+        next: (gsimAccount: any) => {
+          if (gsimAccount?.accountNumber) {
+            this.router.navigate(
+              [
+                '../',
+                gsimAccount.accountNumber
+              ],
+              { relativeTo: this.route }
+            );
+          } else {
+            this.router.navigate([
+              '/groups',
+              groupId,
+              'general'
+            ]);
+          }
+        },
+        // Only a refused application gets here (a failed lookup leaves the form above), so it can be sent again.
+        error: () => this.isSubmitting.set(false)
       });
   }
 }

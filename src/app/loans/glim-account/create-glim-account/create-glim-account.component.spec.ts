@@ -11,15 +11,28 @@ jest.mock('jspdf-autotable', () => ({ __esModule: true, default: (): void => und
 
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { QueryList } from '@angular/core';
+import { Component, EventEmitter, Input, Output, QueryList, forwardRef } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
 import { I18nService } from 'app/core/i18n/i18n.service';
 import { AlertService } from 'app/core/alert/alert.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from '../../loans.service';
+import { LoansAccountChargesStepComponent } from '../../loans-account-stepper/loans-account-charges-step/loans-account-charges-step.component';
+import { LoansAccountDatatableStepComponent } from '../../loans-account-stepper/loans-account-datatable-step/loans-account-datatable-step.component';
+import { LoansAccountDetailsStepComponent } from '../../loans-account-stepper/loans-account-details-step/loans-account-details-step.component';
+import { LoansAccountPreviewStepComponent } from '../../loans-account-stepper/loans-account-preview-step/loans-account-preview-step.component';
+import { LoansAccountScheduleStepComponent } from '../../loans-account-stepper/loans-account-schedule-step/loans-account-schedule-step.component';
+import { LoansAccountTermsStepComponent } from '../../loans-account-stepper/loans-account-terms-step/loans-account-terms-step.component';
+import { LoansActiveClientMembersComponent } from '../../loans-account-stepper/loans-active-client-members/loans-active-client-members.component';
 import { CreateGlimAccountComponent } from './create-glim-account.component';
 import { LoanProductBasicDetails } from '../../models/loan-product.model';
 
@@ -337,5 +350,300 @@ describe('CreateGlimAccountComponent dates and refusals', () => {
       message:
         'QA22C One: The parameter `loanTermFrequency` is mandatory.\nThe parameter `numberOfRepayments` is mandatory.'
     });
+  });
+});
+
+/** /batches answers 200 with the loan of every member, each carrying the id of the new GLIM account. */
+const GLIM_CREATED = [
+  { requestId: 0, statusCode: 200, body: JSON.stringify({ groupId: 2, clientId: 7, loanId: 12, glimId: 3 }) },
+  { requestId: 1, statusCode: 200, body: JSON.stringify({ groupId: 2, clientId: 8, loanId: 14, glimId: 3 }) }
+];
+
+/** /batches answers 200 and returns only the refused request, here the second member's loan. */
+const GLIM_REFUSED = [
+  {
+    requestId: 1,
+    statusCode: 400,
+    body: JSON.stringify({
+      defaultUserMessage: 'Validation errors exist.',
+      errors: [
+        { defaultUserMessage: 'The parameter `principal` amount 200000.0 must be between 100.00 and 100000.00 .' }
+      ]
+    })
+  }
+];
+
+const GLIM_MEMBERS = [
+  { id: 7, displayName: 'First Member', principal: 500, selected: true },
+  { id: 8, displayName: 'Second Member', principal: 700, selected: true }
+];
+
+describe('CreateGlimAccountComponent submit', () => {
+  let batchAnswer: Subject<any[]>;
+  let loansService: { createGlimAccount: jest.Mock };
+  let router: { navigate: jest.Mock };
+
+  beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}));
+  afterEach(() => jest.restoreAllMocks());
+
+  function createComponent(): CreateGlimAccountComponent {
+    batchAnswer = new Subject<any[]>();
+    loansService = { createGlimAccount: jest.fn(() => batchAnswer) };
+    router = { navigate: jest.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountTemplate: { group: { id: 2 } },
+              groupsData: { activeClientMembers: [
+                  { id: 7 },
+                  { id: 8 }
+                ] }
+            })
+          }
+        },
+        { provide: Router, useValue: router },
+        { provide: LoansService, useValue: loansService },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: ClientsService, useValue: {} },
+        { provide: Dates, useValue: { formatDate: (): string => '01 January 2027' } },
+        { provide: I18nService, useValue: {} },
+        { provide: AlertService, useValue: { alert: jest.fn() } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateGlimAccountComponent());
+    component.loansActiveClientMembers = { selectedClientMembers: { selectedMembers: GLIM_MEMBERS } } as any;
+    component.loansAccountDetailsStep = { loansAccountDetails: { productId: 1 } } as any;
+    component.loansAccountTermsStep = { loansAccountTerms: {}, loanCollateral: {}, disbursementData: {} } as any;
+    component.loansAccountChargesStep = { loansAccountCharges: { charges: [] } } as any;
+    return component;
+  }
+
+  it('sends one GLIM application when Submit is clicked again before Fineract answers', () => {
+    const component = createComponent();
+
+    component.submit();
+    component.submit();
+
+    expect(loansService.createGlimAccount).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting()).toBe(true);
+
+    batchAnswer.next(GLIM_CREATED);
+    expect(router.navigate).toHaveBeenCalledWith(
+      [
+        '../',
+        3
+      ],
+      expect.anything()
+    );
+  });
+
+  it('sends nothing more after the GLIM account was created, while the page is still open', () => {
+    const component = createComponent();
+
+    component.submit();
+    batchAnswer.next(GLIM_CREATED);
+    component.submit();
+
+    expect(loansService.createGlimAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the officer send the application again after Fineract refuses a member loan', () => {
+    const component = createComponent();
+
+    component.submit();
+    batchAnswer.next(GLIM_REFUSED);
+
+    expect(component.isSubmitting()).toBe(false);
+    component.submit();
+    expect(loansService.createGlimAccount).toHaveBeenCalledTimes(2);
+    const sentMembers = loansService.createGlimAccount.mock.calls.map(([batch]) =>
+      batch.map((request: any) => JSON.parse(request.body).clientId)
+    );
+    expect(sentMembers[1]).toEqual(sentMembers[0]);
+  });
+
+  it('lets the officer send the application again after the request fails', () => {
+    const component = createComponent();
+
+    component.submit();
+    batchAnswer.error({ status: 500 });
+
+    expect(component.isSubmitting()).toBe(false);
+    component.submit();
+    expect(loansService.createGlimAccount).toHaveBeenCalledTimes(2);
+  });
+});
+
+/** Stands in for the Details step, with a product picked and a valid form. */
+@Component({
+  selector: 'mifosx-loans-account-details-step',
+  template: '',
+  providers: [{ provide: LoansAccountDetailsStepComponent, useExisting: forwardRef(() => DetailsStepStub) }]
+})
+class DetailsStepStub {
+  @Input() loansAccountTemplate: any;
+  @Input() loanProductsBasicDetails: any;
+  @Output() loansAccountProductTemplate = new EventEmitter<any>();
+  loansAccountDetailsForm = new FormGroup({});
+  productSelected = { id: 1 };
+  loansAccountDetails = { productId: 1 };
+}
+
+/** Stands in for the Terms step, with a valid form. */
+@Component({
+  selector: 'mifosx-loans-account-terms-step',
+  template: '',
+  providers: [{ provide: LoansAccountTermsStepComponent, useExisting: forwardRef(() => TermsStepStub) }]
+})
+class TermsStepStub {
+  @Input() loansAccountProductTemplate: any;
+  @Input() loansAccountTemplate: any;
+  @Input() collateralOptions: any;
+  @Input() loansAccountFormValid: boolean;
+  @Input() loanPrincipal: any;
+  loansAccountTermsForm = new FormGroup({
+    principal: new FormControl(1200),
+    enableDownPayment: new FormControl(false)
+  });
+  loansAccountTerms = {};
+  loanCollateral = {};
+  disbursementData = {};
+  selectedRates: any[] = [];
+}
+
+/** Stands in for the Charges step, with no charges. */
+@Component({
+  selector: 'mifosx-loans-account-charges-step',
+  template: '',
+  providers: [{ provide: LoansAccountChargesStepComponent, useExisting: forwardRef(() => ChargesStepStub) }]
+})
+class ChargesStepStub {
+  @Input() loansAccountProductTemplate: any;
+  @Input() loansAccountTemplate: any;
+  @Input() loansAccountFormValid: boolean;
+  @Input() loanEnableDownPayment: boolean;
+  loansAccountCharges = { charges: [] as any[] };
+}
+
+/** Stands in for the members step, with both members picked. */
+@Component({
+  selector: 'mifosx-loans-active-client-members',
+  template: '',
+  providers: [{ provide: LoansActiveClientMembersComponent, useExisting: forwardRef(() => MembersStepStub) }]
+})
+class MembersStepStub {
+  @Input() activeClientMembers: any;
+  @Input() loansAccountFormValid: boolean;
+  @Input() loanPurposeOptions: any;
+  isValid = true;
+  selectedClientMembers = { selectedMembers: GLIM_MEMBERS };
+}
+
+@Component({ selector: 'mifosx-loans-account-schedule-step', template: '' })
+class ScheduleStepStub {
+  @Input() loansAccountTemplate: any;
+  @Input() loansAccountProductTemplate: any;
+  @Input() loansAccount: any;
+  @Input() currencyCode: string;
+}
+
+@Component({ selector: 'mifosx-loans-account-datatable-step', template: '' })
+class DatatableStepStub {
+  @Input() datatableData: any;
+}
+
+/** Stands in for the Preview step: like the real one, its Submit is disabled while `submitting` is set. */
+@Component({
+  selector: 'mifosx-loans-account-preview-step',
+  template: '<button type="button" [disabled]="submitting" (click)="submitEvent.emit()">Submit</button>'
+})
+class PreviewStepStub {
+  @Input() loansAccountTemplate: any;
+  @Input() loanProductsBasicDetails: any;
+  @Input() loansAccountProductTemplate: any;
+  @Input() loansAccount: any;
+  @Input() loanRates: any;
+  @Input() activeClientMembers: any;
+  @Input() submitting = false;
+  @Output() submitEvent = new EventEmitter<void>();
+}
+
+describe('CreateGlimAccountComponent Submit on the Preview step', () => {
+  beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('turns Submit off while the application is sent, and on again after Fineract refuses it', () => {
+    const batchAnswer = new Subject<any[]>();
+    const loansService = { createGlimAccount: jest.fn(() => batchAnswer) };
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        provideNoopAnimations(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountTemplate: { group: { id: 2 } },
+              loanProductsBasicDetails: [],
+              groupsData: { activeClientMembers: [
+                  { id: 7 },
+                  { id: 8 }
+                ] }
+            })
+          }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: LoansService, useValue: loansService },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: ClientsService, useValue: {} },
+        { provide: Dates, useValue: { formatDate: (): string => '01 January 2027' } },
+        { provide: I18nService, useValue: {} },
+        { provide: AlertService, useValue: { alert: jest.fn() } }
+      ]
+    });
+    TestBed.overrideComponent(CreateGlimAccountComponent, {
+      remove: {
+        imports: [
+          LoansAccountDetailsStepComponent,
+          LoansAccountTermsStepComponent,
+          LoansAccountChargesStepComponent,
+          LoansActiveClientMembersComponent,
+          LoansAccountScheduleStepComponent,
+          LoansAccountDatatableStepComponent,
+          LoansAccountPreviewStepComponent
+        ]
+      },
+      add: {
+        imports: [
+          DetailsStepStub,
+          TermsStepStub,
+          ChargesStepStub,
+          MembersStepStub,
+          ScheduleStepStub,
+          DatatableStepStub,
+          PreviewStepStub
+        ]
+      }
+    });
+    TestBed.inject(FaIconLibrary).addIconPacks(fas);
+    const fixture = TestBed.createComponent(CreateGlimAccountComponent);
+    // the Preview step is only offered once the template of the picked product has arrived
+    fixture.componentInstance.loansAccountProductTemplate = { product: { id: 1 }, currency: { code: 'USD' } };
+    fixture.detectChanges();
+    const submit = (): HTMLButtonElement =>
+      fixture.debugElement.query(By.directive(PreviewStepStub)).nativeElement.querySelector('button');
+
+    expect(submit().disabled).toBe(false);
+    submit().click();
+    fixture.detectChanges();
+    expect(submit().disabled).toBe(true);
+    expect(loansService.createGlimAccount).toHaveBeenCalledTimes(1);
+
+    batchAnswer.next(GLIM_REFUSED);
+    fixture.detectChanges();
+    expect(submit().disabled).toBe(false);
   });
 });

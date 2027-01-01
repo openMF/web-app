@@ -14,7 +14,8 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
-  inject
+  inject,
+  signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { I18nService } from 'app/core/i18n/i18n.service';
@@ -110,6 +111,8 @@ export class CreateGlimAccountComponent {
   datatables: any = [];
   /** Currency Code */
   currencyCode: string;
+  /** True from Submit until the application is refused, so a double click does not create a second GLIM account. */
+  readonly isSubmitting = signal(false);
 
   /**
    * Sets loans account create form.
@@ -333,6 +336,9 @@ export class CreateGlimAccountComponent {
    * Creates a new GLIM account.
    */
   submit() {
+    if (this.isSubmitting()) {
+      return;
+    }
     this.selectedMembers = this.loansActiveClientMembers?.selectedClientMembers;
     const memberSelected = this.loansActiveClientMembers?.selectedClientMembers?.selectedMembers ?? [];
     if (!memberSelected.length) return;
@@ -358,21 +364,28 @@ export class CreateGlimAccountComponent {
 
     // Use date format from settingsService for interestChargedFromDate
     const data = this.buildRequestData();
-    this.loansService.createGlimAccount(data).subscribe((response: any) => {
-      const body = JSON.parse(response[0].body);
-      if (body.glimId) {
-        this.router.navigate(
-          [
-            '../',
-            body.glimId
-          ],
-          { relativeTo: this.route }
-        );
-      } else {
-        // Fineract answers with the refused request only. Its requestId is that member's place in the batch.
-        const member = memberSelected[Number(response[0].requestId)];
-        this.notify(body, { batchSize: data.length }, member?.displayName);
-      }
+    // Set only once the request is built, so a member that fails a check above leaves Submit usable.
+    this.isSubmitting.set(true);
+    this.loansService.createGlimAccount(data).subscribe({
+      next: (response: any) => {
+        const body = JSON.parse(response[0].body);
+        if (body.glimId) {
+          this.router.navigate(
+            [
+              '../',
+              body.glimId
+            ],
+            { relativeTo: this.route }
+          );
+        } else {
+          // Nothing was created, so the officer can fix the application and send it again.
+          this.isSubmitting.set(false);
+          // Fineract answers with the refused request only. Its requestId is that member's place in the batch.
+          const member = memberSelected[Number(response[0].requestId)];
+          this.notify(body, { batchSize: data.length }, member?.displayName);
+        }
+      },
+      error: () => this.isSubmitting.set(false)
     });
   }
 

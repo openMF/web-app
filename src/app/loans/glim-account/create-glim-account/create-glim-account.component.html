@@ -113,6 +113,7 @@
           [loansAccount]="loansAccount"
           [loanRates]="loansAccountTermsStep.selectedRates"
           [activeClientMembers]="activeClientMembers"
+          [submitting]="isSubmitting()"
           (submitEvent)="submit()"
         >
         </mifosx-loans-account-preview-step>
