@@ -13,13 +13,15 @@
       <p class="reprint-notice">{{ 'transactionHistory.receipt.summaryNotice' | translate }}</p>
     } @else {
       <h1>{{ 'transactionHistory.sections.receipt' | translate }}</h1>
-      <p class="reprint-notice">{{ 'transactionHistory.receipt.reprintNotice' | translate }}</p>
+      @if (!document.original) {
+        <p class="reprint-notice">{{ 'transactionHistory.receipt.reprintNotice' | translate }}</p>
+      }
     }
   </header>
 
   <dl class="receipt-fields">
     <div>
-      <dt>{{ 'transactionHistory.fields.reference' | translate }}</dt>
+      <dt>{{ document.referenceLabel ?? 'transactionHistory.fields.reference' | translate }}</dt>
       <dd class="receipt-reference">{{ document.reference }}</dd>
     </div>
     @if (document.transactionDate) {
@@ -37,11 +39,13 @@
       }
       <dl class="receipt-fields">
         @for (field of section.fields; track $index) {
-          <div [class.receipt-amount]="!!field.money">
+          <div [class.receipt-amount]="!!field.money || !!field.rate">
             <dt>{{ field.label | translate }}</dt>
             <dd>
               @if (field.money) {
                 {{ money(field.money) }}
+              } @else if (field.rate) {
+                {{ rate(field.rate) }}
               } @else if (field.date) {
                 {{ field.date | date: 'mediumDate' : undefined : locale }}
               } @else if (field.valueKey) {

@@ -57,6 +57,7 @@ import {
   TransactionHistoryDenominations,
   TransactionHistoryDetail,
   TransactionHistoryFilters,
+  TransactionHistoryForeignCurrency,
   TransactionHistoryItem,
   TransactionHistoryOption,
   TransactionHistoryReport,
@@ -579,8 +580,30 @@ export class TransactionHistoryComponent implements OnInit {
     return formatAmount(decimal, currencyCode, this.locale, places ?? null);
   }
 
+  /** The cash that entered or left the drawer. A foreign currency trade moves one currency each way, so it names them. */
+  flow(row: TransactionHistoryItem, direction: 'INFLOW' | 'OUTFLOW'): string {
+    const trade = row.foreignCurrency;
+    if (!trade) {
+      return this.amount(direction === 'INFLOW' ? row.inflow : row.outflow, row.currencyCode, row.decimalPlaces);
+    }
+    return trade.baseDirection === direction
+      ? `${this.amount(trade.baseAmount, trade.baseCurrency)} ${trade.baseCurrency}`
+      : `${this.amount(trade.quoteAmount, trade.quoteCurrency)} ${trade.quoteCurrency}`;
+  }
+
+  /** Every significant decimal of the rate, and at least four. */
+  rate(trade: TransactionHistoryForeignCurrency): string {
+    return this.amount(trade.appliedRate, null, 4);
+  }
+
   /** The API leaves the currency out of one record only when it moved several; they are listed per denomination. */
-  currencyLabel(currencyCode: string | null | undefined): string {
+  currencyLabel({
+    currencyCode,
+    foreignCurrency
+  }: Pick<TransactionHistoryItem, 'currencyCode' | 'foreignCurrency'>): string {
+    if (foreignCurrency) {
+      return `${foreignCurrency.baseCurrency} / ${foreignCurrency.quoteCurrency}`;
+    }
     return currencyCode || this.translate.instant('transactionHistory.fields.multipleCurrencies');
   }
 

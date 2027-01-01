@@ -1,32 +1,18 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { MatSelect } from '@angular/material/select';
-import { FormBuilder } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { Router, provideRouter, ROUTES, Route } from '@angular/router';
+import { provideRouter, ROUTES, Route } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { of, Subject, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { ForeignCurrencyService } from './foreign-currency.service';
-import { FxTellerComponent } from './fx-teller.component';
 import { fxRateGuard, fxTellerGuard, hasFxPermission } from './foreign-currency.guard';
 import { fxError } from './foreign-currency-error';
-import {
-  fxJson,
-  validFxDecimal,
-  FxCapabilities,
-  FxDraft,
-  FxRateContext,
-  FxTellerContext,
-  FxTradeRequest,
-  FxTradePreview
-} from './foreign-currency.models';
+import { fxJson, validFxDecimal, FxCapabilities, FxDraft, FxRateContext } from './foreign-currency.models';
+import { FxTradeRequest } from './fx-trade.models';
 import { authorizedWorkflows } from '../base-teller/workspace/base-teller-workflows';
 import { OrganizationRoutingModule } from '../organization-routing.module';
 import { WithdrawalMoneyPipe } from '../base-teller/withdrawals/withdrawal-money.pipe';
@@ -67,63 +53,15 @@ const admin: FxRateContext = {
   pointsConvention: 'UNINTERPRETED_DRAFT_VALUES',
   capabilities: caps
 };
-const cashier = {
-  cashierId: 1,
-  staffId: 1,
-  cashierName: 'Synthetic Staff',
-  closed: false,
-  tellerId: 1,
-  tellerName: 'Synthetic Window',
-  officeId: 1,
-  officeName: draft.officeName
-};
-const teller: FxTellerContext = {
-  operatorId: 2,
-  businessDate: draft.effectiveDate,
-  cashier,
-  currencies,
-  nationalCurrency: null,
-  rateDrafts: [draft],
-  permissions: [
-    'READ_BASE_TELLER_FX',
-    'CREATE_BASE_TELLER_FX_PURCHASE',
-    'CREATE_BASE_TELLER_FX_SALE'
-  ],
-  capabilities: caps
-};
-const customer = { id: 1, number: '0001', displayName: 'Synthetic Customer', officeId: 1, active: true };
-const denominations = [{ id: 'usd-10', currencyCode: 'USD', type: 'BANKNOTE', value: '10.00', availableQuantity: 5 }];
 const request: FxTradeRequest = {
   clientId: 1,
   identifierId: 1,
   reference: 'Synthetic preview',
   quoteCurrency: 'EUR',
   usdAmount: '10.00',
-  rateDraftId: 11,
-  rateVersion: 2,
+  rateId: 11,
   usdDenominations: [{ denominationId: 'usd-10', quantity: 1 }],
   quoteDenominations: [{ denominationId: 'eur-10', quantity: 1 }]
-};
-const trade: FxTradePreview = {
-  operation: 'PURCHASE',
-  status: 'INCOMPLETE_PREVIEW',
-  executable: false,
-  valuationValidated: false,
-  customer,
-  identifierId: 1,
-  reference: request.reference,
-  cashier,
-  businessDate: draft.effectiveDate,
-  quotedAt: '2026-10-22T00:00:00Z',
-  usdAmount: '10.00',
-  quoteCurrency: 'EUR',
-  nationalCurrency: null,
-  appliedRate: null,
-  calculatedNationalAmount: null,
-  candidateRateDraft: draft,
-  usdCash: { currencyCode: 'USD', direction: 'INFLOW', denominationTotal: '10.00', denominations: [] },
-  quoteCash: { currencyCode: 'EUR', direction: 'OUTFLOW', denominationTotal: '10.00', denominations: [] },
-  capabilities: caps
 };
 const rateRequest = {
   effectiveDate: draft.effectiveDate,
@@ -219,18 +157,6 @@ describe('FX exact request contracts', () => {
     const d = http.expectOne((r) => r.url.endsWith('/denominations'));
     expect(d.request.params.get('currencyCode')).toBe('USD');
     d.flush('[]');
-  });
-  it.each([
-    'PURCHASE',
-    'SALE'
-  ] as const)('only posts read-only %s previews', (op) => {
-    api.preview(op, request).subscribe((v) => expect(v.executable).toBe(false));
-    const r = http.expectOne(
-      '/v2/base-teller/foreign-currency/' + (op === 'PURCHASE' ? 'purchases' : 'sales') + '/preview'
-    );
-    expect(r.request.method).toBe('POST');
-    expect(r.request.body).toContain('"usdAmount":10.00');
-    r.flush(JSON.stringify(trade));
   });
   it('times out without retrying a write', () => {
     jest.useFakeTimers();
@@ -377,157 +303,8 @@ describe('FX authorization and safe errors', () => {
   });
 });
 
-describe('FX guarded components', () => {
-  let api: Record<string, jest.Mock>, permissions: string[];
-  beforeEach(() => {
-    jest.spyOn(FxTellerComponent.prototype, 'ngOnInit').mockImplementation(() => {});
-    permissions = ['ALL_FUNCTIONS'];
-    api = {
-      getTellerContext: jest.fn(() => of(teller)),
-      getDenominations: jest.fn((code: string) =>
-        of(denominations.map((d) => ({ ...d, id: code.toLowerCase() + '-10', currencyCode: code })))
-      ),
-      searchCustomers: jest.fn(() => of({ pageItems: [customer], totalFilteredRecords: 1 })),
-      preview: jest.fn(() => of(trade))
-    };
-    TestBed.configureTestingModule({ imports: [
-        TranslateModule.forRoot(),
-        FxTellerComponent
-      ], providers: [
-        provideNoopAnimations(),
-        provideRouter([]),
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
-        { provide: ForeignCurrencyService, useValue: api }
-      ] });
-    const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en-US', {
-      fx: {
-        title: 'Foreign Currency',
-        executionUnavailable: 'Execution unavailable',
-        incompletePreview: 'Incomplete preview'
-      }
-    });
-    translate.use('en-US');
-  });
-  it('populates only a unique backend candidate and renders the native cashier name', async () => {
-    const f = TestBed.createComponent(FxTellerComponent),
-      c = f.componentInstance;
-    await c.reload();
-    expect(c.candidate?.id).toBe(draft.id);
-    expect(c.form.controls.quoteCurrency.value).toBe('EUR');
-    expect(c.quote[0].currencyCode).toBe('EUR');
-    f.detectChanges();
-    expect(f.nativeElement.textContent).toContain('Synthetic Staff');
-    expect(api.preview).not.toHaveBeenCalled();
-  });
-  it('shows drawer requirements when context is rejected', async () => {
-    api.getTellerContext.mockReturnValue(
-      throwError(() => ({
-        status: 403,
-        error: { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.fx.cashier.assignment' }] }
-      }))
-    );
-    const f = TestBed.createComponent(FxTellerComponent),
-      c = f.componentInstance;
-    await c.reload();
-    jest.spyOn(c, 'ngOnInit').mockImplementation(() => {});
-    f.detectChanges();
-    expect(c.error).toBe('fx.drawerRequired');
-    expect(f.nativeElement.querySelector('a[href="/organization/base-teller/cash-allocations"]')).toBeTruthy();
-    expect(api.getDenominations).not.toHaveBeenCalled();
-  });
-  async function ready() {
-    const f = TestBed.createComponent(FxTellerComponent),
-      c = f.componentInstance;
-    await c.reload();
-    await c.searchCustomers();
-    c.search.controls.value.setValue('0001');
-    await c.searchCustomers();
-    c.selectCustomer(customer);
-    c.form.patchValue({ rateDraftId: 11, reference: 'Synthetic preview', usdAmount: '10.00', identifierId: '1' });
-    await c.selectRate();
-    c.form.controls.usdDenominations.at(0).setValue(1);
-    c.form.controls.quoteDenominations.at(0).setValue(1);
-    return { f, c };
-  }
-  it('searches customers, loads denominations and switches purchase/sale preview directions', async () => {
-    const { f, c } = await ready();
-    await c.previewTrade();
-    expect(api.preview.mock.calls[0][0]).toBe('PURCHASE');
-    expect(api.preview.mock.calls[0][1]).toEqual(request);
-    c.switchMode(1);
-    expect(c.preview).toBeUndefined();
-    await c.previewTrade();
-    expect(api.preview.mock.calls[1][0]).toBe('SALE');
-    jest.spyOn(c, 'ngOnInit').mockImplementation(() => {});
-    f.detectChanges();
-    expect(f.nativeElement.textContent).toContain('Incomplete preview');
-    const buttons = Array.from(f.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
-    expect(buttons.find((b) => b.textContent.includes('fx.execute'))?.disabled).toBe(true);
-  });
-  it.each([
-    '   ',
-    '\t\n'
-  ])('rejects whitespace-only customer searches before calling the API', async (value) => {
-    const c = TestBed.createComponent(FxTellerComponent).componentInstance;
-    c.search.controls.value.setValue(value);
-    expect(c.search.invalid).toBe(true);
-    await c.searchCustomers();
-    expect(api.searchCustomers).not.toHaveBeenCalled();
-  });
-  it('disables the known-failing name lookup and blocks programmatic name searches', async () => {
-    const { f, c } = await ready();
-    f.detectChanges();
-    const select = f.debugElement
-      .queryAll(By.directive(MatSelect))
-      .find((element) => element.componentInstance.ngControl?.name === 'field')!.componentInstance as MatSelect;
-    expect(select.options.find((option) => option.value === 'name')?.disabled).toBe(true);
-    api.searchCustomers.mockClear();
-    c.search.controls.field.setValue('name');
-    expect(c.search.invalid).toBe(true);
-    await c.searchCustomers();
-    expect(api.searchCustomers).not.toHaveBeenCalled();
-  });
-  it('names cash regions and quantity controls using their actual currency and denomination', async () => {
-    const { f } = await ready();
-    f.detectChanges();
-    const regions = Array.from(f.nativeElement.querySelectorAll('.fx-table[role="region"]')) as HTMLElement[];
-    expect(regions.map((region) => region.getAttribute('aria-label'))).toEqual([
-      'fx.denominations USD',
-      'fx.denominations EUR'
-    ]);
-    const labels = Array.from(f.nativeElement.querySelectorAll('.fx-table mat-label')) as HTMLElement[];
-    expect(labels.map((label) => label.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
-      'fx.quantity · 10.00 USD',
-      'fx.quantity · 10.00 EUR'
-    ]);
-  });
-  it('rejects negative and fractional denomination quantities and clears stale previews', async () => {
-    const { c } = await ready();
-    for (const q of [
-      -1,
-      0.5
-    ]) {
-      c.form.controls.usdDenominations.at(0).setValue(q);
-      await c.previewTrade();
-    }
-    expect(api.preview).not.toHaveBeenCalled();
-    c.form.controls.usdDenominations.at(0).setValue(1);
-    await c.previewTrade();
-    c.form.controls.reference.setValue('Changed');
-    expect(c.preview).toBeUndefined();
-  });
-  it('does not retain a preview response after mode changes during the request', async () => {
-    const pending = new Subject<FxTradePreview>();
-    api.preview.mockReturnValue(pending);
-    const { c } = await ready();
-    const waiting = c.previewTrade();
-    c.switchMode(1);
-    pending.next(trade);
-    pending.complete();
-    await waiting;
-    expect(c.preview).toBeUndefined();
-  });
+describe('FX amounts', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] }));
   it('formats exact amounts using locale separators without floating-point rounding', () => {
     const t = TestBed.inject(TranslateService);
     t.use('de-DE');

@@ -6,275 +6,196 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormArray, FormBuilder, Validators } from '@angular/forms';
-import { firstValueFrom, Observable } from 'rxjs';
-import { MatTableModule } from '@angular/material/table';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { _ as extract } from '@ngx-translate/core';
+import { finalize, Subscription } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { WithdrawalMoneyPipe } from '../base-teller/withdrawals/withdrawal-money.pipe';
-import { ForeignCurrencyService } from './foreign-currency.service';
-import {
-  FxCustomer,
-  FxDenomination,
-  FxOperation,
-  FxTellerContext,
-  FxTradePreview,
-  FxTradeRequest,
-  validFxDecimal
-} from './foreign-currency.models';
+import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ConfigurationLink } from '../base-teller/workspace/teller-configuration-links';
 import { hasFxPermission } from './foreign-currency.guard';
-import { fxError } from './foreign-currency-error';
-import { FxPolicyComponent } from './fx-policy.component';
+import { FxOperation, FxTellerContext } from './foreign-currency.models';
+import { ForeignCurrencyService } from './foreign-currency.service';
+import { FX_RATE_DECIMALS, FxAmountPipe } from './fx-amount.pipe';
+import { FxTradeError, fxTradeError } from './fx-trade-error';
+import { FxTradeExecutionService } from './fx-trade-execution.service';
+import { FxTradeReceiptComponent } from './fx-trade-receipt.component';
+import { FxTradeComponent } from './fx-trade.component';
+import { FxTrade } from './fx-trade.models';
+
+/** What the teller has to know about the rates of the session. Nothing is shown while they are current. */
+const ACTIVATION_NOTICES: Readonly<Record<string, string>> = {
+  RESTART_REQUIRED: extract('fx.trade.restartRequired'),
+  NOT_ACTIVATED: extract('fx.trade.errors.sessionRestart'),
+  NO_SESSION: extract('fx.trade.errors.sessionRestart'),
+  SESSION_EXPIRED: extract('fx.trade.errors.sessionRestart'),
+  NO_PUBLISHED_RATE: extract('fx.trade.errors.rateNotPublished'),
+  NOT_CONFIGURED: extract('fx.trade.errors.policy')
+};
+/** Codes this version can explain. An unknown one is shown as is rather than hidden. */
+const BLOCKERS = new Set([
+  'FX_EXECUTION_POLICY_REQUIRED',
+  'FX_ACCOUNTING_NOT_CONFIGURED',
+  'FX_RATE_NOT_ACTIVATED',
+  'FX_DRAWER_NOT_OPENED',
+  'FX_TRADE_PERMISSION_REQUIRED',
+  'AML_POSTING_UNAVAILABLE',
+  'NATIONAL_CURRENCY_NOT_VERIFIED',
+  'RATE_CONVENTION_NOT_APPROVED',
+  'BRANCH_POINTS_FORMULA_NOT_APPROVED',
+  'FX_ROUNDING_AND_LIMITS_NOT_APPROVED',
+  'RATE_ACTIVATION_AND_REAUTH_POLICY_NOT_APPROVED',
+  'CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED',
+  'FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED'
+]);
+
+/** Entry to the purchase and sale of foreign currency for the signed-in teller. */
 @Component({
   selector: 'mifosx-fx-teller',
   templateUrl: './fx-teller.component.html',
-  styleUrls: ['./foreign-currency.scss'],
+  styleUrls: ['./fx-teller.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatIcon,
     MatProgressBar,
-    MatTableModule,
-    MatTabsModule,
-    WithdrawalMoneyPipe,
-    FxPolicyComponent
-  ]
+    FxAmountPipe,
+    FxTradeComponent,
+    FxTradeReceiptComponent
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FxTellerComponent implements OnInit {
   private readonly api = inject(ForeignCurrencyService);
   private readonly auth = inject(AuthenticationService);
+  private readonly execution = inject(FxTradeExecutionService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly cdr = inject(ChangeDetectorRef);
-  context?: FxTellerContext;
-  operation: FxOperation = 'PURCHASE';
-  customers: FxCustomer[] = [];
-  totalCustomers = 0;
-  customerOffset = 0;
-  customer?: FxCustomer;
-  usd: FxDenomination[] = [];
-  quote: FxDenomination[] = [];
-  preview?: FxTradePreview;
-  busy = false;
-  error = '';
-  searched = false;
-  readonly form;
-  readonly search;
-  private readonly fb: FormBuilder;
-  constructor() {
-    const fb = inject(FormBuilder);
-    this.fb = fb;
-    this.search = fb.nonNullable.group({ field: [
-        'clientNumber' as 'name' | 'clientNumber',
-        Validators.pattern(/^clientNumber$/)
-      ], value: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/\S/),
-          Validators.maxLength(100)
-        ]
-      ] });
-    this.form = fb.nonNullable.group({ quoteCurrency: [
-        '',
-        Validators.required
-      ], rateDraftId: [
-        0,
-        Validators.min(1)
-      ], identifierId: [
-        '',
-        Validators.pattern(/^[1-9][0-9]*$/)
-      ], reference: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(100),
-          Validators.pattern(/^[^\x00-\x1f\x7f]+$/)
-        ]
-      ], usdAmount: [
-        '',
-        (c: { value: string }) => (validFxDecimal(c.value, true, this.usdPrecision) ? null : { decimal: true })
-      ], usdDenominations: fb.array<number>([]), quoteDenominations: fb.array<number>([]) });
-    this.switchMode(0);
-    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.preview = undefined;
-    });
-    this.search.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.customers = [];
-      this.customer = undefined;
-      this.preview = undefined;
-      this.searched = false;
-    });
+  private contextRequest?: Subscription;
+
+  readonly context = signal<FxTellerContext | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal<FxTradeError | null>(null);
+  readonly operation = signal<FxOperation | null>(null);
+  readonly rateDecimals = FX_RATE_DECIMALS;
+
+  /** An execution whose result was still open when this page was last left. */
+  readonly recovery = signal<'none' | 'checking' | 'unknown' | 'not-executed'>('none');
+  readonly recovered = signal<FxTrade | null>(null);
+
+  readonly options = computed(() => {
+    const activation = this.context()?.rateActivation;
+    return [
+      {
+        operation: 'SALE' as const,
+        icon: 'north',
+        title: extract('fx.trade.saleTitle'),
+        description: extract('fx.trade.saleDescription'),
+        rateLabel: extract('fx.trade.saleRate'),
+        rate: activation?.activeSaleRate
+      },
+      {
+        operation: 'PURCHASE' as const,
+        icon: 'south',
+        title: extract('fx.trade.purchaseTitle'),
+        description: extract('fx.trade.purchaseDescription'),
+        rateLabel: extract('fx.trade.purchaseRate'),
+        rate: activation?.activePurchaseRate
+      }
+    ];
+  });
+  readonly activationNotice = computed(() => ACTIVATION_NOTICES[this.context()?.rateActivation?.status ?? ''] ?? null);
+  readonly blockers = computed(() =>
+    (this.context()?.capabilities.blockers ?? []).map((code) => (BLOCKERS.has(code) ? 'fx.blockers.' + code : code))
+  );
+  /** An older backend reports no activated rate and never executes. */
+  readonly executable = computed(() => {
+    const context = this.context();
+    return !!context?.capabilities.executionEnabled && !!context.rateActivation && !!context.nationalCurrency;
+  });
+
+  ngOnInit(): void {
+    this.reload();
+    this.recover();
   }
-  get usdPrecision() {
-    return this.context?.currencies.find((c) => c.code === 'USD')?.decimalPlaces ?? 2;
+
+  /** Keeps what is on screen until the answer arrives, because a trade may be in progress. */
+  reload(): void {
+    this.contextRequest?.unsubscribe();
+    this.loading.set(true);
+    this.contextRequest = this.api
+      .getTellerContext()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe({
+        next: (context) => {
+          this.context.set(context);
+          this.error.set(null);
+        },
+        error: (error) => {
+          this.error.set(fxTradeError(error));
+          if (!this.operation()) this.context.set(null);
+        }
+      });
   }
-  get quotePrecision() {
-    return this.context?.currencies.find((c) => c.code === this.form.controls.quoteCurrency.value)?.decimalPlaces ?? 12;
-  }
-  get canSearch() {
-    const p = this.auth.getCredentials()?.permissions ?? [];
-    return hasFxPermission(p, 'READ_CLIENT') || p.includes('ALL_FUNCTIONS_READ');
-  }
-  get canPreview() {
+
+  /** Mirrors the backend: the permission of the operation and the native permission to read clients. */
+  permitted(operation: FxOperation): boolean {
+    const permission = 'CREATE_BASE_TELLER_FX_' + operation;
+    const granted = this.auth.getCredentials()?.permissions ?? [];
     return (
-      hasFxPermission(this.auth.getCredentials()?.permissions ?? [], 'CREATE_BASE_TELLER_FX_' + this.operation) &&
-      !!this.context?.permissions.includes('CREATE_BASE_TELLER_FX_' + this.operation) &&
-      this.canSearch
+      hasFxPermission(granted, permission) &&
+      !!this.context()?.permissions.includes(permission) &&
+      (hasFxPermission(granted, 'READ_CLIENT') || granted.includes('ALL_FUNCTIONS_READ'))
     );
   }
-  get candidate() {
-    return this.context?.rateDrafts.find((d) => d.id === this.form.controls.rateDraftId.value);
+
+  canStart({ operation, rate }: { operation: FxOperation; rate?: unknown }): boolean {
+    return (
+      this.executable() &&
+      !!rate &&
+      this.permitted(operation) &&
+      this.recovery() !== 'checking' &&
+      this.recovery() !== 'unknown'
+    );
   }
-  ngOnInit() {
-    void this.reload();
-  }
-  private read<T>(source: Observable<T>) {
-    return firstValueFrom(source.pipe(takeUntilDestroyed(this.destroyRef)));
-  }
-  private async run(action: () => Promise<void>) {
-    if (this.busy) return;
-    this.busy = true;
-    this.error = '';
-    this.preview = undefined;
-    try {
-      await action();
-    } catch (e) {
-      this.error = fxError(e);
-    } finally {
-      this.busy = false;
-      if (!this.destroyRef.destroyed) this.cdr.markForCheck();
+
+  start(option: { operation: FxOperation; rate?: unknown }): void {
+    if (this.canStart(option)) {
+      this.recovery.set('none');
+      this.operation.set(option.operation);
     }
   }
-  reload() {
-    return this.run(async () => {
-      this.context = undefined;
-      this.customer = undefined;
-      this.customers = [];
-      this.searched = false;
-      this.usd = [];
-      this.quote = [];
-      this.form.controls.usdDenominations.clear();
-      this.form.controls.quoteDenominations.clear();
-      this.context = await this.read(this.api.getTellerContext());
-      this.form.patchValue({ rateDraftId: 0, quoteCurrency: '' });
-      this.usd = await this.read(this.api.getDenominations('USD'));
-      this.fill(this.form.controls.usdDenominations, this.usd);
-      if (this.context.rateDrafts.length === 1) {
-        const draft = this.context.rateDrafts[0];
-        this.form.patchValue({ rateDraftId: draft.id, quoteCurrency: draft.quoteCurrency });
-        this.quote = await this.read(this.api.getDenominations(draft.quoteCurrency));
-        this.fill(this.form.controls.quoteDenominations, this.quote);
-      }
-    });
+
+  close(): void {
+    this.operation.set(null);
+    this.recovered.set(null);
+    this.reload();
+    // The confirmation may have been left by the browser's own navigation while its result was still open.
+    this.recover();
   }
-  switchMode(index: number) {
-    this.operation = index === 0 ? 'PURCHASE' : 'SALE';
-    this.preview = undefined;
-    this.form.controls.identifierId.setValidators(
-      index === 0 ? [
-            Validators.required,
-            Validators.pattern(/^[1-9][0-9]*$/)
-          ] : [Validators.pattern(/^[1-9][0-9]*$/)]
-    );
-    this.form.controls.identifierId.updateValueAndValidity();
+
+  allowedLink(link: ConfigurationLink | undefined): ConfigurationLink | null {
+    return link?.allowed(this.auth.getCredentials()?.permissions ?? []) ? link : null;
   }
-  searchCustomers(offset = 0) {
-    return this.run(async () => {
-      if (!this.canSearch || this.search.invalid) {
-        this.search.markAllAsTouched();
-        return;
-      }
-      this.customers = [];
-      this.customer = undefined;
-      this.searched = false;
-      const v = this.search.getRawValue();
-      const result = await this.read(this.api.searchCustomers(v.field, v.value.trim(), offset));
-      if (JSON.stringify(v) !== JSON.stringify(this.search.getRawValue())) return;
-      this.customers = result.pageItems;
-      this.totalCustomers = result.totalFilteredRecords;
-      this.customerOffset = offset;
-      this.searched = true;
-    });
-  }
-  selectCustomer(customer: FxCustomer) {
-    this.customer = customer;
-    this.form.controls.identifierId.setValue('');
-    this.preview = undefined;
-  }
-  selectRate() {
-    return this.run(async () => {
-      this.quote = [];
-      this.form.controls.quoteDenominations.clear();
-      const draft = this.candidate;
-      this.form.controls.quoteCurrency.setValue(draft?.quoteCurrency ?? '');
-      if (!draft) return;
-      this.quote = await this.read(this.api.getDenominations(draft.quoteCurrency));
-      this.fill(this.form.controls.quoteDenominations, this.quote);
-    });
-  }
-  private fill(array: FormArray, rows: FxDenomination[]) {
-    array.clear();
-    rows.forEach(() =>
-      array.push(
-        this.fb.nonNullable.control(0, [
-          Validators.required,
-          Validators.min(0),
-          Validators.max(Number.MAX_SAFE_INTEGER),
-          Validators.pattern(/^[0-9]+$/)
-        ])
-      )
-    );
-  }
-  previewTrade() {
-    return this.run(async () => {
-      if (
-        !this.canPreview ||
-        !this.customer?.active ||
-        this.form.invalid ||
-        !this.candidate ||
-        !this.usd.length ||
-        !this.quote.length
-      ) {
-        this.form.markAllAsTouched();
-        return;
-      }
-      const v = this.form.getRawValue(),
-        candidate = this.candidate,
-        customerId = this.customer.id,
-        operation = this.operation;
-      const identifier = v.identifierId ? Number(v.identifierId) : undefined;
-      if (
-        (this.operation === 'PURCHASE' && !identifier) ||
-        (identifier !== undefined && !Number.isSafeInteger(identifier))
-      ) {
-        this.error = 'fx.identificationInvalid';
-        return;
-      }
-      const request: FxTradeRequest = {
-        clientId: customerId,
-        reference: v.reference,
-        quoteCurrency: v.quoteCurrency,
-        usdAmount: v.usdAmount,
-        rateDraftId: candidate.id,
-        rateVersion: candidate.version,
-        usdDenominations: this.usd.map((d, i) => ({ denominationId: d.id, quantity: Number(v.usdDenominations[i]) })),
-        quoteDenominations: this.quote.map((d, i) => ({
-          denominationId: d.id,
-          quantity: Number(v.quoteDenominations[i])
-        })),
-        ...(identifier !== undefined ? { identifierId: identifier } : {})
-      };
-      const preview = await this.read(this.api.preview(operation, request));
-      if (
-        JSON.stringify(v) === JSON.stringify(this.form.getRawValue()) &&
-        operation === this.operation &&
-        customerId === this.customer?.id
-      )
-        this.preview = preview;
-    });
+
+  /** Finds out what became of an execution that was interrupted by a reload. Nothing is ever sent again from here. */
+  recover(): void {
+    const pending = this.execution.pending;
+    if (!pending) return;
+    this.recovery.set('checking');
+    this.execution
+      .resolve(pending)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((outcome) => {
+        if (outcome.kind === 'completed') {
+          this.recovery.set('none');
+          this.recovered.set(outcome.trade);
+        } else {
+          this.recovery.set(outcome.kind === 'unknown' ? 'unknown' : 'not-executed');
+        }
+      });
   }
 }

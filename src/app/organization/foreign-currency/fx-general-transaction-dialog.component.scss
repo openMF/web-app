@@ -1,0 +1,143 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  color: var(--ds-text-1);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline-end: 16px;
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--ds-text-2);
+}
+
+.terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0 0 24px;
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border: 1px solid var(--ds-border);
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+tbody th,
+tfoot th {
+  text-align: start;
+}
+
+thead {
+  background: var(--ds-surface-head);
+
+  .currency {
+    border-inline-start: 1px solid var(--ds-border);
+    text-align: center;
+  }
+}
+
+tfoot {
+  background: var(--ds-surface-alt);
+  font-size: 1.125rem;
+}
+
+.in {
+  border-inline-start: 1px solid var(--ds-border);
+  color: var(--ds-paid);
+  font-weight: 600;
+}
+
+.out {
+  color: var(--ds-blue-700);
+  font-weight: 600;
+}
+
+.in.zero,
+.out.zero {
+  color: var(--ds-text-2);
+  font-weight: 400;
+}
+
+.reconciliation {
+  margin: 24px 0 0;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-paid);
+  background: var(--ds-paid-bg);
+  list-style: none;
+
+  &.unbalanced {
+    color: var(--ds-alert);
+    background: var(--ds-alert-bg);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  span {
+    flex: 1 1 auto;
+  }
+
+  strong {
+    color: var(--ds-text-1);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.stage {
+  margin: 16px 0 0;
+}
+
+.warning {
+  padding: 16px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-text-1);
+  background: var(--ds-partial-bg);
+}
+
+mat-progress-bar {
+  margin-top: 16px;
+}

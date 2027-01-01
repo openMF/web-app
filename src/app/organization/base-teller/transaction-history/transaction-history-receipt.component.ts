@@ -11,7 +11,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Decimal } from '../workspace/teller-decimal';
-import { formatMoney, resolveLocale } from '../workspace/teller-workspace.view';
+import { formatAmount, formatMoney, resolveLocale } from '../workspace/teller-workspace.view';
 import { ReceiptDenominationTable, ReceiptDocument, ReceiptMoney } from './transaction-history-receipt';
 
 /** Printable layout of one reprinted receipt. Values are interpolated as text; no HTML is inserted. */
@@ -34,6 +34,11 @@ export class TransactionHistoryReceiptComponent {
   /** Exact amount in the active language, followed by the currency code so `$` is never ambiguous. */
   money(value: ReceiptMoney): string {
     return `${this.format(value.amount, value.currencyCode, value.decimalPlaces)} ${value.currencyCode}`;
+  }
+
+  /** Every significant decimal of the rate, and at least four. */
+  rate(value: Decimal): string {
+    return formatAmount(value, null, this.locale, 4);
   }
 
   /** Denomination cells omit the code: the table heading already names the currency. */

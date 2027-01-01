@@ -54,6 +54,23 @@ export interface TransactionHistoryFilters {
 export type TransactionHistorySort =
   'transactionDate' | 'operation' | 'inflow' | 'outflow' | 'currencyCode' | 'concept' | 'status' | 'reference';
 
+/**
+ * The two cash movements of a purchase or sale of foreign currency. Directions are the teller's: an `INFLOW` enters the
+ * drawer. The amounts are in different currencies and must never be added up.
+ */
+export interface TransactionHistoryForeignCurrency {
+  operation: string;
+  baseCurrency: string;
+  baseAmount: number;
+  baseDirection: 'INFLOW' | 'OUTFLOW';
+  quoteCurrency: string;
+  quoteAmount: number;
+  quoteDirection: 'INFLOW' | 'OUTFLOW';
+  appliedRate: number;
+  /** What the customer stated; the transaction's own reference is its folio. */
+  reference?: string | null;
+}
+
 /** The API omits null properties, so every nullable field below can also be absent. */
 export interface TransactionHistoryItem {
   historyId: string;
@@ -69,6 +86,8 @@ export interface TransactionHistoryItem {
   reference: string;
   tellerId?: number | null;
   clientId?: number | null;
+  /** Purchases and sales of foreign currency only; their `inflow` and `outflow` are zero and mean nothing. */
+  foreignCurrency?: TransactionHistoryForeignCurrency | null;
 }
 
 export interface TransactionHistoryTotals {
@@ -116,6 +135,7 @@ export interface TransactionHistoryDetail {
   adjustment?: number | null;
   total?: number | null;
   cancellation?: TransactionHistoryCancellation | null;
+  foreignCurrency?: TransactionHistoryForeignCurrency | null;
   receiptSupported: boolean;
 }
 
@@ -146,7 +166,7 @@ export interface TransactionHistoryDenominations {
   operationDenominations: TransactionHistoryDenominationLine[];
   changeDenominationsSupported: boolean;
   changeDenominations: TransactionHistoryDenominationLine[];
-  /** Cash exchanges only: the two sides of the exchange. */
+  /** Cash exchanges and foreign currency trades: the two sides of the transaction. */
   receivedDenominations?: TransactionHistoryDenominationLine[];
   deliveredDenominations?: TransactionHistoryDenominationLine[];
   /** Absent on Savings Plugin versions older than WEB-1721. */

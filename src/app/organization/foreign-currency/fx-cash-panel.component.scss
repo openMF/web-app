@@ -1,0 +1,263 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  flex: 1 1 480px;
+  min-width: 0;
+}
+
+// Cash leaving the drawer is blue and cash entering it is green; arrows and headings say the same without colour.
+.cash-panel {
+  --cash: var(--ds-blue-700);
+
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-text-1);
+
+  &.cash-in {
+    --cash: var(--ds-paid);
+  }
+
+  p,
+  h3 {
+    margin: 0;
+  }
+
+  > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    min-height: 32px;
+    padding: 16px;
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cash);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  > footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: auto 16px 0;
+    padding: 16px 0;
+    border-top: 4px solid var(--ds-alert);
+    color: var(--ds-text-2);
+
+    &.balanced {
+      border-color: var(--cash);
+    }
+
+    strong {
+      color: var(--ds-text-1);
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.cash-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--ds-radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &.balanced {
+    padding: 4px 8px;
+    color: var(--ds-paid);
+    background: var(--ds-paid-bg);
+  }
+
+  &.unbalanced {
+    padding: 4px 8px;
+    color: var(--ds-alert);
+    background: var(--ds-alert-bg);
+  }
+}
+
+.cash-note {
+  padding: 16px;
+}
+
+.cash-alert {
+  margin: 16px 16px 0 !important;
+  border-radius: var(--ds-radius);
+  color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+}
+
+.cash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 16px 0;
+}
+
+.cash-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 24px;
+  padding: 8px 16px 16px;
+}
+
+table {
+  flex: 1 1 256px;
+  min-width: 0;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--ds-border);
+  text-align: start;
+  font-weight: 400;
+}
+
+thead th {
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+
+  &:first-child {
+    color: var(--ds-text-1);
+    font-weight: 600;
+  }
+}
+
+tfoot th,
+tfoot td {
+  border-bottom: 0;
+  color: var(--ds-text-2);
+}
+
+.cash-amount {
+  color: var(--ds-text-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.cash-used {
+  color: var(--ds-text-1);
+  font-weight: 600;
+}
+
+.denomination {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 56px;
+  padding: 8px;
+  border: 1px solid var(--cash);
+  border-radius: var(--ds-radius-sm);
+  color: var(--cash);
+  background: var(--ds-surface-alt);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+
+  &.coin {
+    border-radius: 16px;
+  }
+}
+
+.stepper {
+  display: inline-flex;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+
+  &:focus-within {
+    border-color: var(--ds-blue-700);
+    outline: 1px solid var(--ds-blue-700);
+  }
+
+  &.stepper-invalid {
+    border-color: var(--ds-alert);
+  }
+
+  button,
+  input {
+    height: 40px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--ds-blue-700);
+    }
+
+    &:disabled {
+      color: var(--ds-text-3);
+      cursor: default;
+    }
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
+  }
+
+  input {
+    width: 48px;
+    padding: 0;
+    outline: 0;
+    text-align: center;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+  }
+}
+
+.stock {
+  display: block;
+  margin-top: 4px;
+  color: var(--ds-text-2);
+
+  &.stock-exceeded {
+    color: var(--ds-alert);
+    font-weight: 600;
+  }
+}

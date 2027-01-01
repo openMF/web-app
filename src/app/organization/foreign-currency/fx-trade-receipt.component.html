@@ -1,0 +1,55 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="completed">
+  <section class="result screen-only">
+    <span class="result-icon"><mat-icon aria-hidden="true">check</mat-icon></span>
+    <h2 #heading tabindex="-1">
+      {{ (sale() ? 'fx.trade.saleRegistered' : 'fx.trade.purchaseRegistered') | translate }}
+    </h2>
+    <p>{{ 'fx.trade.folio' | translate }} {{ trade().folio }}</p>
+
+    <dl>
+      @let delivered = sale() ? usd() : quote();
+      @let received = sale() ? quote() : usd();
+      <div class="delivered">
+        <dt>{{ 'fx.trade.deliveredToCustomer' | translate }}</dt>
+        <dd>{{ delivered.currencyCode }} {{ delivered.amount | fxAmount: delivered.decimals }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'fx.trade.receivedFromCustomer' | translate }}</dt>
+        <dd>{{ received.currencyCode }} {{ received.amount | fxAmount: received.decimals }}</dd>
+      </div>
+    </dl>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() | translate }}</p>
+    }
+    <div class="actions">
+      <button mat-raised-button color="primary" type="button" (click)="newTransaction.emit()">
+        {{ 'fx.trade.newTransaction' | translate }}
+      </button>
+      <button mat-stroked-button type="button" [disabled]="loading() || !document()" (click)="print()">
+        <mat-icon aria-hidden="true">print</mat-icon>{{ 'cashExchange.print' | translate }}
+      </button>
+      @if (dialogClosed() && canReprint) {
+        <button mat-stroked-button type="button" [disabled]="loading()" (click)="reprint()">
+          <mat-icon aria-hidden="true">history</mat-icon>{{ 'transactionHistory.actions.reprintReceipt' | translate }}
+        </button>
+      }
+    </div>
+    <p class="hint">{{ 'fx.trade.printHint' | translate }}</p>
+  </section>
+
+  <section class="paper" [attr.aria-label]="'transactionHistory.sections.receipt' | translate">
+    <img #logo src="assets/images/MifosX_logo.png" alt="Mifos X" />
+    @if (document(); as receipt) {
+      <mifosx-transaction-history-receipt [document]="receipt" />
+    }
+  </section>
+</div>

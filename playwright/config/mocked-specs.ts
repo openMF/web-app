@@ -41,6 +41,7 @@ export const MOCKED_SPECS: string[] = [
   'credit-origination-dashboard.spec.ts',
   'deposits/fixed-deposit-account-actions.spec.ts',
   'end-of-day-closing.spec.ts',
+  'foreign-currency-teller.spec.ts',
   'kyc/export-kyc.spec.ts',
   'loan-approval-workspace.spec.ts',
   'loans/loan-documents.spec.ts',

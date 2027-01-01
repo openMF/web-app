@@ -192,7 +192,7 @@
                   {{ 'transactionHistory.fields.inflows' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let row" class="amount">
-                  {{ amount(row.inflow, row.currencyCode, row.decimalPlaces) }}
+                  {{ flow(row, 'INFLOW') }}
                 </td>
               </ng-container>
               <ng-container matColumnDef="outflow">
@@ -200,14 +200,19 @@
                   {{ 'transactionHistory.fields.outflows' | translate }}
                 </th>
                 <td mat-cell *matCellDef="let row" class="amount">
-                  {{ amount(row.outflow, row.currencyCode, row.decimalPlaces) }}
+                  {{ flow(row, 'OUTFLOW') }}
                 </td>
               </ng-container>
               <ng-container matColumnDef="currencyCode">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   {{ 'transactionHistory.fields.currency' | translate }}
                 </th>
-                <td mat-cell *matCellDef="let row">{{ currencyLabel(row.currencyCode) }}</td>
+                <td mat-cell *matCellDef="let row">
+                  {{ currencyLabel(row) }}
+                  @if (row.foreignCurrency; as trade) {
+                    <small class="trade-rate">{{ 'fx.trade.appliedRate' | translate }} {{ rate(trade) }}</small>
+                  }
+                </td>
               </ng-container>
               <ng-container matColumnDef="concept">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
@@ -358,37 +363,70 @@
               </div>
               <div>
                 <dt>{{ 'transactionHistory.fields.currency' | translate }}</dt>
-                <dd>{{ currencyLabel(detail.currencyCode) }}</dd>
+                <dd>{{ currencyLabel(detail) }}</dd>
               </div>
-              <div>
-                <dt>{{ 'transactionHistory.fields.cashReceived' | translate }}</dt>
-                <dd>{{ amount(detail.cashReceived, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'transactionHistory.fields.checksReceived' | translate }}</dt>
-                <dd>{{ amount(detail.checksReceived, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'transactionHistory.fields.change' | translate }}</dt>
-                <dd>{{ amount(detail.change, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'transactionHistory.fields.adjustment' | translate }}</dt>
-                <dd>{{ amount(detail.adjustment, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'transactionHistory.fields.total' | translate }}</dt>
-                <dd>
-                  {{
-                    amount(
-                      detail.total,
-                      detail.currencyCode,
-                      detail.decimalPlaces,
-                      detail.currencyCode ? 'unavailable' : 'notApplicable'
-                    )
-                  }}
-                </dd>
-              </div>
+              @if (detail.foreignCurrency; as trade) {
+                <div>
+                  <dt>{{ 'fx.branch' | translate }}</dt>
+                  <dd>{{ detail.teller?.officeName || ('transactionHistory.fields.notApplicable' | translate) }}</dd>
+                </div>
+                <div>
+                  <dt>
+                    {{ (trade.baseDirection === 'INFLOW' ? 'fx.trade.cashIn' : 'fx.trade.cashOut') | translate }} ·
+                    {{ trade.baseCurrency }}
+                  </dt>
+                  <dd>{{ amount(trade.baseAmount, trade.baseCurrency) }}</dd>
+                </div>
+                <div>
+                  <dt>
+                    {{ (trade.quoteDirection === 'INFLOW' ? 'fx.trade.cashIn' : 'fx.trade.cashOut') | translate }} ·
+                    {{ trade.quoteCurrency }}
+                  </dt>
+                  <dd>{{ amount(trade.quoteAmount, trade.quoteCurrency) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'fx.trade.appliedRate' | translate }}</dt>
+                  <dd>{{ rate(trade) }}</dd>
+                </div>
+                @if (trade.reference) {
+                  <div>
+                    <dt>{{ 'fx.reference' | translate }}</dt>
+                    <dd>{{ trade.reference }}</dd>
+                  </div>
+                }
+              } @else {
+                <div>
+                  <dt>{{ 'transactionHistory.fields.cashReceived' | translate }}</dt>
+                  <dd>{{ amount(detail.cashReceived, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'transactionHistory.fields.checksReceived' | translate }}</dt>
+                  <dd>
+                    {{ amount(detail.checksReceived, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'transactionHistory.fields.change' | translate }}</dt>
+                  <dd>{{ amount(detail.change, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'transactionHistory.fields.adjustment' | translate }}</dt>
+                  <dd>{{ amount(detail.adjustment, detail.currencyCode, detail.decimalPlaces, 'notApplicable') }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'transactionHistory.fields.total' | translate }}</dt>
+                  <dd>
+                    {{
+                      amount(
+                        detail.total,
+                        detail.currencyCode,
+                        detail.decimalPlaces,
+                        detail.currencyCode ? 'unavailable' : 'notApplicable'
+                      )
+                    }}
+                  </dd>
+                </div>
+              }
             </dl>
 
             @if (detail.cancellation) {
@@ -567,9 +605,14 @@
           <tr>
             <td>{{ row.transactionDate | date: 'short' : undefined : locale }}</td>
             <td>{{ codeLabel('operation', row.operation) }}</td>
-            <td class="numeric">{{ amount(row.inflow, row.currencyCode, row.decimalPlaces) }}</td>
-            <td class="numeric">{{ amount(row.outflow, row.currencyCode, row.decimalPlaces) }}</td>
-            <td>{{ currencyLabel(row.currencyCode) }}</td>
+            <td class="numeric">{{ flow(row, 'INFLOW') }}</td>
+            <td class="numeric">{{ flow(row, 'OUTFLOW') }}</td>
+            <td>
+              {{ currencyLabel(row) }}
+              @if (row.foreignCurrency; as trade) {
+                · {{ rate(trade) }}
+              }
+            </td>
             <td>{{ codeLabel('concept', row.concept) }}</td>
             <td>{{ codeLabel('status', row.status) }}</td>
             <td>{{ row.reference }}</td>

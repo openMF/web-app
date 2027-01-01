@@ -984,6 +984,7 @@ mat-card {
 @media print {
   // Print-only teller documents must flow across pages without overlay panels or scroll containers.
   body:has(mifosx-base-teller-savings-account-deposit),
+  body:has(mifosx-fx-trade-receipt),
   body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) {
     .cdk-overlay-container,
     mifosx-copilot-panel {
@@ -997,11 +998,14 @@ mat-card {
     }
   }
 
+  body:has(mifosx-fx-trade-receipt) .mat-drawer-container,
   body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) .mat-drawer-container {
     background: #fff;
   }
 
   // On screen the page is exactly one viewport high and clips the rest, which on paper cut everything after page one.
+  html:has(mifosx-fx-trade-receipt),
+  body:has(mifosx-fx-trade-receipt),
   html:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)),
   body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) {
     overflow: visible !important;
