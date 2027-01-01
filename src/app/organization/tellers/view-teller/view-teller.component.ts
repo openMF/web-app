@@ -14,6 +14,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from 'app/organization/organization.service';
 
 /** Custom Components */
@@ -42,6 +43,7 @@ export class ViewTellerComponent {
   private organizationService = inject(OrganizationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
   private destroyRef = inject(DestroyRef);
   dialog = inject(MatDialog);
 
@@ -73,7 +75,11 @@ export class ViewTellerComponent {
         this.organizationService
           .deleteTeller(this.tellerData.id)
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((result) => {
+            // A held delete leaves the teller in place, so the page stays open.
+            if (this.pendingApproval.handle(result)) {
+              return;
+            }
             this.router.navigate(['/organization/tellers']);
           });
       }

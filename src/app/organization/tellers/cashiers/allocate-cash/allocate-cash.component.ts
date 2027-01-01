@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
 
 /** Custom Services. */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
@@ -39,6 +40,7 @@ export class AllocateCashComponent implements OnInit {
   private organizationService = inject(OrganizationService);
   private settingsService = inject(SettingsService);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
@@ -136,7 +138,8 @@ export class AllocateCashComponent implements OnInit {
       .allocateCash(this.cashierData.tellerId, this.cashierData.cashierId, data)
       .pipe(take(1))
       .subscribe({
-        next: () => {
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../'], { relativeTo: this.route });
         },
         error: () => {

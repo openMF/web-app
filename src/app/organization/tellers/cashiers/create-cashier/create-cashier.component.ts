@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
 
 /** Custom Services. */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -37,6 +38,7 @@ export class CreateCashierComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
   private dateUtils = inject(Dates);
   private organizationService = inject(OrganizationService);
   private settingsService = inject(SettingsService);
@@ -154,6 +156,7 @@ export class CreateCashierComponent implements OnInit {
       .createCashier(this.cashierTemplate.tellerId, data)
       .pipe(take(1))
       .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../'], { relativeTo: this.route });
       });
   }
