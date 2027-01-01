@@ -17,6 +17,7 @@
       <input
         type="text"
         #searchInput
+        [value]="restoredSearch"
         placeholder="{{ 'labels.text.SearchByName' | translate }}"
         (input)="onSearchInput(searchInput.value)"
         (keydown.enter)="search(searchInput.value)"
@@ -169,9 +170,9 @@
       <div class="pager">
         <span class="page-size">
           {{ 'labels.text.Rows' | translate }}
-          <select [value]="pageSize" (change)="onPageSizeChange(+$any($event.target).value)">
+          <select (change)="onPageSizeChange(+$any($event.target).value)">
             @for (size of pageSizeOptions; track size) {
-              <option [value]="size">{{ size }}</option>
+              <option [value]="size" [selected]="size === pageSize">{{ size }}</option>
             }
           </select>
         </span>

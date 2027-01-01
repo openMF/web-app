@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports. */
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -78,6 +79,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private authentication = inject(AuthenticationService);
   private settings = inject(SettingsService);
+  private location = inject(Location);
 
   private searchInput$ = new Subject<string>();
   private clientsRequestSub: Subscription | null = null;
@@ -183,6 +185,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
   ];
   currentPage = 0;
   filterText = '';
+  /** Search text shown when the list opens again after Back. */
+  restoredSearch = '';
   /** True when the search box has text, but too little to start a search. */
   searchTooShort = false;
   readonly minSearchLength = MIN_SEARCH_LENGTH;
@@ -222,11 +226,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.restoreListState();
+
     this.searchInput$
       .pipe(debounceTime(DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.search(value));
 
-    if (environment.preloadClients) {
+    if (!this.waitsForQuery) {
       this.getClients();
     }
   }
@@ -376,6 +382,30 @@ export class ClientsComponent implements OnInit, OnDestroy {
     ]);
   }
 
+  /** Keeps the list settings in the browser history entry, so that Back shows the same list. */
+  private saveListState() {
+    this.location.replaceState(this.location.path(true), '', {
+      ...(this.location.getState() as object),
+      clientsList: {
+        scope: this.scope,
+        filterText: this.filterText,
+        currentPage: this.currentPage,
+        pageSize: this.pageSize,
+        sortAttribute: this.sortAttribute,
+        sortDirection: this.sortDirection,
+        selectedStatuses: this.selectedStatuses
+      }
+    });
+  }
+
+  /** A list saved by another user or for another tenant is not restored. */
+  private restoreListState() {
+    const saved = (this.location.getState() as any)?.clientsList;
+    if (saved?.scope !== this.listingScope()) return;
+    Object.assign(this, saved);
+    this.restoredSearch = this.filterText;
+  }
+
   private getClients() {
     this.clientsRequestSub?.unsubscribe();
     this.displayBeforeSearch = null;
@@ -385,6 +415,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.scope = scope;
       this.currentPage = 0;
     }
+    this.saveListState();
     if (this.waitsForQuery) {
       this.loadError = false;
       this.isLoading = false;
