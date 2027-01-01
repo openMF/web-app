@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 
 /** Custom Services. */
@@ -30,9 +30,12 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 })
 export class AddCollateralComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Collateral form. */
   collateralForm: UntypedFormGroup;
+  /** True while the collateral is being sent, so a double click does not add it twice. */
+  isSubmitting = false;
 
   constructor() {
     super();
@@ -63,14 +66,25 @@ export class AddCollateralComponent extends LoanAccountActionsBaseComponent impl
    * Submits collateral form.
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const collateralTypeId = this.collateralForm.value.collateralTypeId;
     this.collateralForm.patchValue({
       collateralTypeId: collateralTypeId
     });
     const collateralForm = this.collateralForm.value;
     collateralForm.locale = this.settingsService.language.code;
-    this.loanService.createLoanCollateral(this.loanId, collateralForm).subscribe((response: any) => {
-      this.gotoLoanView('loan-collateral', response);
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.loanService.createLoanCollateral(this.loanId, collateralForm).subscribe({
+      next: (response: any) => {
+        this.gotoLoanView('loan-collateral', response);
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 }
