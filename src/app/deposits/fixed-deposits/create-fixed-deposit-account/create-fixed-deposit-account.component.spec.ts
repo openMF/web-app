@@ -6,12 +6,19 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe, registerLocaleData } from '@angular/common';
+import { DatePipe, DecimalPipe, registerLocaleData } from '@angular/common';
 import localeEN from '@angular/common/locales/en';
-import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
 
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -44,6 +51,7 @@ describe('CreateFixedDepositAccountComponent', () => {
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: FixedDepositsService, useValue: fixedDepositsService },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         {
           provide: SettingsService,
           useValue: {
@@ -257,5 +265,94 @@ describe('CreateFixedDepositAccountComponent', () => {
 
     expect(submittedPayload().groupId).toBe(13);
     expect(submittedPayload()).not.toHaveProperty('clientId');
+  });
+});
+
+describe('CreateFixedDepositAccountComponent Submit on the Preview step', () => {
+  const productTemplate = {
+    currency: { code: 'USD', decimalPlaces: 2 },
+    interestCompoundingPeriodType: { id: 1 },
+    interestPostingPeriodType: { id: 4 },
+    interestCalculationType: { id: 1 },
+    interestCalculationDaysInYearType: { id: 365 },
+    minDepositTermType: { id: 2 },
+    chargeOptions: [] as any[],
+    accountChart: { chartSlabs: [] as any[] }
+  };
+  let fixture: ComponentFixture<CreateFixedDepositAccountComponent>;
+  let createResponse: Subject<any>;
+  let createFixedDepositAccount: jest.Mock;
+
+  beforeEach(() => {
+    createResponse = new Subject<any>();
+    createFixedDepositAccount = jest.fn(() => createResponse);
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        DatePipe,
+        DecimalPipe,
+        provideNativeDateAdapter(),
+        provideNoopAnimations(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { data: of({ fixedDepositsAccountTemplate: { clientId: 11 } }) } },
+        { provide: FixedDepositsService, useValue: { createFixedDepositAccount } },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        {
+          provide: SettingsService,
+          useValue: {
+            businessDate: new Date(2027, 0, 1),
+            dateFormat: 'dd MMMM yyyy',
+            decimals: 2,
+            language: { name: 'English', code: 'en' }
+          }
+        }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIconPacks(fas);
+    // The steps before the Preview are not part of these tests.
+    jest
+      .spyOn(CreateFixedDepositAccountComponent.prototype, 'fixedDepositAccountFormValid', 'get')
+      .mockReturnValue(true);
+    fixture = TestBed.createComponent(CreateFixedDepositAccountComponent);
+    fixture.componentInstance.setTemplate(productTemplate);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  const submitButton = (): HTMLButtonElement =>
+    Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('mifosx-fixed-deposit-account-preview-step button')
+    ).find((button) => button.textContent.includes('labels.buttons.Submit'));
+
+  it('sends one application when Submit is double clicked', () => {
+    submitButton().click();
+    submitButton().click();
+    fixture.detectChanges();
+
+    expect(createFixedDepositAccount).toHaveBeenCalledTimes(1);
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('sends nothing more after the application is created', () => {
+    jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    submitButton().click();
+    createResponse.next({ resourceId: 77 });
+    fixture.detectChanges();
+    submitButton().click();
+
+    expect(createFixedDepositAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the application be sent again after Fineract refuses it', () => {
+    submitButton().click();
+    fixture.detectChanges();
+    createResponse.error({ status: 400 });
+    fixture.detectChanges();
+
+    expect(submitButton().disabled).toBe(false);
+    submitButton().click();
+    expect(createFixedDepositAccount).toHaveBeenCalledTimes(2);
   });
 });

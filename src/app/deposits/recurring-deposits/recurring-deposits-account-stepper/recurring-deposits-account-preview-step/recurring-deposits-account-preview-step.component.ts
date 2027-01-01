@@ -80,6 +80,8 @@ export class RecurringDepositsAccountPreviewStepComponent implements OnChanges {
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
   @Input() recurringDepositAccountData: any;
+  /** Turns Submit off after it was clicked. */
+  @Input() submitting = false;
 
   /** The meeting option is not offered for a group, so it is not shown either. */
   get isGroupAccount(): boolean {

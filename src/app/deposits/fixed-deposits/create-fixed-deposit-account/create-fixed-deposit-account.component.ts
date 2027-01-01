@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -58,6 +58,10 @@ export class CreateFixedDepositAccountComponent {
   private dateUtils = inject(Dates);
   private fixedDepositsService = inject(FixedDepositsService);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+
+  /** True from Submit until the request fails, so a second click sends nothing. */
+  isSubmitting = false;
 
   /** Fixed Deposits Account Details Step */
   @ViewChild(FixedDepositAccountDetailsStepComponent, { static: true })
@@ -162,6 +166,9 @@ export class CreateFixedDepositAccountComponent {
    * Submits the fixed deposit form and creates a new fixed deposit account
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const monthDayFormat = 'dd MMMM';
@@ -183,17 +190,25 @@ export class CreateFixedDepositAccountComponent {
       monthDayFormat,
       locale
     };
-    this.fixedDepositsService.createFixedDepositAccount(fixedDepositAccount).subscribe((response: any) => {
-      if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
-        return;
+    this.isSubmitting = true;
+    this.fixedDepositsService.createFixedDepositAccount(fixedDepositAccount).subscribe({
+      next: (response: any) => {
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      error: () => {
+        // The request failed, so the officer can fix it and send it again.
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
       }
-      this.router.navigate(
-        [
-          '../',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
     });
   }
 }
