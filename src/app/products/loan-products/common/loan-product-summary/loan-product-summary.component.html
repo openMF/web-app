@@ -8,9 +8,11 @@
 
 @if (loanProduct) {
   <div class="tab-container">
-    <h2 class="mat-h2 flex-100">
-      <strong>{{ getProductTypeLabel(false) }} : </strong>{{ loanProduct.name }}
-    </h2>
+    @if (showName) {
+      <h2 class="mat-h2 flex-100">
+        <strong>{{ getProductTypeLabel(false) }} : </strong>{{ loanProduct.name }}
+      </h2>
+    }
     <h3 class="mat-h3 flex-fill">{{ 'labels.heading.Details' | translate }}</h3>
     <mat-divider [inset]="true"></mat-divider>
     <div class="flex-fill layout-row">

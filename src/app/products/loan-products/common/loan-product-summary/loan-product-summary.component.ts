@@ -106,6 +106,8 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
   protected loanProductService = inject(LoanProductService);
 
   @Input() action: string;
+  /** Off where the page already shows the name of the product. */
+  @Input() showName = true;
   @Input() loanProduct: LoanProduct;
   @Input() loanProductsTemplate: any | null;
   @Input() useDueForRepaymentsConfigurations: boolean;

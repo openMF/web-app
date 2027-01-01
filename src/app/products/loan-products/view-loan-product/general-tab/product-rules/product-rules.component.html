@@ -1,0 +1,79 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="card">
+  <h3 class="title">{{ 'labels.inputs.Fees' | translate }}</h3>
+  @for (group of groups(); track group.moment) {
+    <h4 class="moment">{{ 'productEstimate.' + group.moment | translate }}</h4>
+    <ng-container [ngTemplateOutlet]="feeList" [ngTemplateOutletContext]="{ fees: group.fees }"></ng-container>
+  } @empty {
+    <p class="secondary">{{ 'productEstimate.noFees' | translate }}</p>
+  }
+</section>
+
+<section class="card">
+  <h3 class="title">{{ 'productEstimate.lateTitle' | translate }}</h3>
+  <ol class="steps">
+    <li>
+      <span class="day">{{ 'productEstimate.dueDay' | translate }}</span>
+      <span>{{ 'productEstimate.missed' | translate }}</span>
+    </li>
+    @for (step of steps(); track $index) {
+      <li [class]="step.kind">
+        <span class="day">{{ 'productEstimate.overdueDay' | translate: { day: step.day } }}</span>
+        <span>
+          @if (step.name) {
+            {{ step.name }}
+          } @else {
+            {{ 'productEstimate.' + step.kind | translate }}
+          }
+        </span>
+      </li>
+    }
+  </ol>
+  @if (lateFees().length) {
+    <h4 class="moment">{{ 'labels.inputs.Fees' | translate }}</h4>
+    <ng-container [ngTemplateOutlet]="feeList" [ngTemplateOutletContext]="{ fees: lateFees() }"></ng-container>
+  }
+  @if (product().inArrearsTolerance) {
+    <p class="secondary">
+      {{
+        'productEstimate.tolerance'
+          | translate
+            : {
+                amount:
+                  (product().inArrearsTolerance
+                  | currency: product().currency.code : 'symbol-narrow' : '1.0-' + decimalPlaces())
+              }
+      }}
+    </p>
+  }
+  @if (isNpaSet() && product().accountMovesOutOfNPAOnlyOnArrearsCompletion) {
+    <p class="secondary">{{ 'productEstimate.npaExit' | translate }}</p>
+  }
+</section>
+
+<ng-template #feeList let-fees="fees">
+  <ul class="fees">
+    @for (fee of fees; track fee.id) {
+      <li>
+        <span class="name">{{ fee.name }}</span>
+        <span class="amount">
+          @if (fee.percentOf) {
+            {{ fee.amount | number: '1.0-4' }} {{ fee.percentOf | translateKey: 'catalogs' }}
+          } @else {
+            {{
+              fee.amount
+                | currency: fee.currencyCode : 'symbol-narrow' : '1.' + fee.decimalPlaces + '-' + fee.decimalPlaces
+            }}
+          }
+        </span>
+      </li>
+    }
+  </ul>
+</ng-template>

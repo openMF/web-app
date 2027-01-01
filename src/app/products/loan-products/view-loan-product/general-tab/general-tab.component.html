@@ -6,34 +6,62 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="layout-row align-end gap-2px responsive-column container m-b-20 m-t-10">
-  <button
-    mat-raised-button
-    color="primary"
-    [routerLink]="['../edit']"
-    [queryParams]="{ productType: loanProductService.productType.value }"
-    *mifosxHasPermission="'UPDATE_LOANPRODUCT'"
-  >
-    <fa-icon icon="edit" class="m-r-10"></fa-icon>{{ 'labels.buttons.Edit' | translate }}
-  </button>
-  <button
-    mat-raised-button
-    color="primary"
-    [routerLink]="['../clone']"
-    [queryParams]="{ productType: loanProductService.productType.value }"
-    *mifosxHasPermission="'CREATE_LOANPRODUCT'"
-  >
-    <fa-icon icon="copy" class="m-r-10"></fa-icon>{{ 'labels.buttons.Clone' | translate }}
-  </button>
-</div>
+<div class="page">
+  <div class="top">
+    @if (loanProductService.isLoanProduct) {
+      <div class="name">
+        <h2>{{ loanProduct.name }}</h2>
+        <p>
+          {{ loanProduct.shortName }} · {{ loanProduct.currency.name }}
+          @if (loanProduct.description) {
+            · {{ loanProduct.description }}
+          }
+        </p>
+      </div>
+    }
+    <div class="actions">
+      <button
+        mat-raised-button
+        color="primary"
+        [routerLink]="['../edit']"
+        [queryParams]="{ productType: loanProductService.productType.value }"
+        *mifosxHasPermission="'UPDATE_LOANPRODUCT'"
+      >
+        <fa-icon icon="edit" class="m-r-10"></fa-icon>{{ 'labels.buttons.Edit' | translate }}
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        [routerLink]="['../clone']"
+        [queryParams]="{ productType: loanProductService.productType.value }"
+        *mifosxHasPermission="'CREATE_LOANPRODUCT'"
+      >
+        <fa-icon icon="copy" class="m-r-10"></fa-icon>{{ 'labels.buttons.Clone' | translate }}
+      </button>
+    </div>
+  </div>
 
-<mifosx-loan-product-summary
-  [action]="'view'"
-  [loanProduct]="loanProduct"
-  [useDueForRepaymentsConfigurations]="useDueForRepaymentsConfigurations"
-  [paymentAllocations]="loanProduct.paymentAllocation"
-  [creditAllocations]="loanProduct.creditAllocation"
-  [supportedInterestRefundTypes]="loanProduct.supportedInterestRefundTypes"
-  [supportedFeeRefundTypes]="loanProduct.supportedFeeRefundTypes"
->
-</mifosx-loan-product-summary>
+  @if (loanProductService.isLoanProduct) {
+    <section class="card">
+      <mifosx-repayment-estimator [product]="loanProduct"></mifosx-repayment-estimator>
+    </section>
+    <mifosx-product-rules [product]="loanProduct"></mifosx-product-rules>
+  }
+
+  <section [class.card]="loanProductService.isLoanProduct">
+    @if (loanProductService.isLoanProduct) {
+      <h3 class="all">{{ 'productEstimate.allSettings' | translate }}</h3>
+    }
+    <mifosx-loan-product-summary
+      [action]="'view'"
+      [showName]="!loanProductService.isLoanProduct"
+      [loanProduct]="loanProduct"
+      [useDueForRepaymentsConfigurations]="useDueForRepaymentsConfigurations"
+      [paymentAllocations]="loanProduct.paymentAllocation"
+      [creditAllocations]="loanProduct.creditAllocation"
+      [supportedInterestRefundTypes]="loanProduct.supportedInterestRefundTypes"
+      [supportedFeeRefundTypes]="loanProduct.supportedFeeRefundTypes"
+    >
+    </mifosx-loan-product-summary>
+  </section>
+</div>

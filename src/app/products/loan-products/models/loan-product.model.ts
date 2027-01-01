@@ -155,6 +155,7 @@ export interface LoanProduct {
   dueDaysForRepaymentEvent: number;
   overDueDaysForRepaymentEvent: number;
   enableDownPayment: boolean;
+  disbursedAmountPercentageForDownPayment?: number;
   enableAutoRepaymentForDownPayment: boolean;
   enableInstallmentLevelDelinquency: boolean;
   loanScheduleType: OptionData;
