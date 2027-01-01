@@ -214,6 +214,7 @@ test('a teller posts a fixed deposit withdrawal with payment details and returns
         routingCode: '',
         receiptNumber: 'RCP-42',
         bankNumber: '',
+        note: '',
         dateFormat: 'dd MMMM yyyy',
         locale: 'en'
       }

@@ -91,6 +91,42 @@ describe('DepositRecurringDepositsAccountComponent', () => {
     );
   });
 
+  it.each([
+    'Deposit',
+    'Withdrawal'
+  ])('preserves the note for a recurring deposit %s', (action) => {
+    const component = createComponent(action, { amount: 100, paymentTypeOptions: [] });
+    component.depositRecurringDepositForm.patchValue({
+      transactionAmount: 250,
+      paymentTypeId: 1,
+      note: 'Cash received'
+    });
+
+    component.submit();
+
+    expect(recurringDepositsService.executeRecurringDepositsAccountCommand).toHaveBeenCalledWith(
+      '5',
+      action.toLowerCase(),
+      expect.objectContaining({ transactionAmount: 250, note: 'Cash received' })
+    );
+  });
+
+  it.each([
+    'Deposit',
+    'Withdrawal'
+  ])('submits an empty note for a recurring deposit %s', (action) => {
+    const component = createComponent(action, { amount: 100, paymentTypeOptions: [] });
+    component.depositRecurringDepositForm.patchValue({ transactionAmount: 250, paymentTypeId: 1, note: '' });
+
+    component.submit();
+
+    expect(recurringDepositsService.executeRecurringDepositsAccountCommand).toHaveBeenCalledWith(
+      '5',
+      action.toLowerCase(),
+      expect.objectContaining({ transactionAmount: 250, note: '' })
+    );
+  });
+
   it('should not submit again while the first request is in flight', () => {
     const component = createComponent('Deposit', { amount: 100, paymentTypeOptions: [] });
     component.depositRecurringDepositForm.patchValue({ paymentTypeId: 1 });
