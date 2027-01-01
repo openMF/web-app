@@ -281,7 +281,10 @@ export class CreateGlAccountComponent implements OnInit, AfterViewInit {
         pendingApproval
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showChartofAccountsForm = false;
         // gl-accounts has no list of its own; the chart of accounts is two levels up.
