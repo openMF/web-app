@@ -7,11 +7,11 @@
  */
 
 import { ChangeDetectorRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ClientsService } from 'app/clients/clients.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
@@ -37,7 +37,7 @@ describe('CreateGuarantorComponent', () => {
       imports: [TranslateModule.forRoot()],
       providers: [
         provideNativeDateAdapter(),
-        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: LOAN_ID } } } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: LOAN_ID } }, pathFromRoot: [] } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: LoansService, useValue: loansServiceStub },
         {
@@ -120,5 +120,73 @@ describe('CreateGuarantorComponent', () => {
       LOAN_ID,
       expect.objectContaining({ mobileNumber: '0712345678', housePhoneNumber: '+5215522649494' })
     );
+  });
+
+  describe('Submit', () => {
+    let fixture: ComponentFixture<CreateGuarantorComponent>;
+    let navigate: jest.Mock;
+
+    const submitButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+
+    beforeEach(() => {
+      configure();
+      navigate = TestBed.inject(Router).navigate as jest.Mock;
+      fixture = TestBed.createComponent(CreateGuarantorComponent);
+      fixture.componentInstance.dataObject = { allowedClientRelationshipTypes: [] };
+      fixture.detectChanges();
+      // A client who guarantees 100 from one of their savings accounts.
+      fixture.componentInstance.newGuarantorForm.patchValue({
+        name: { id: 3, displayName: 'Guarantor Test' },
+        savingsId: 3,
+        amount: 100
+      });
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    });
+
+    it('adds the guarantor once when Submit is clicked again before Fineract answers', () => {
+      const added = new Subject<any>();
+      loansServiceStub.createNewGuarantor.mockReturnValue(added);
+
+      submitButton().click();
+      submitButton().click();
+      fixture.detectChanges();
+
+      expect(loansServiceStub.createNewGuarantor).toHaveBeenCalledTimes(1);
+      expect(loansServiceStub.createNewGuarantor).toHaveBeenCalledWith(LOAN_ID, {
+        savingsId: 3,
+        amount: 100,
+        locale: 'en',
+        guarantorTypeId: 1,
+        entityId: 3
+      });
+      expect(submitButton().disabled).toBe(true);
+
+      added.next({ resourceId: 7 });
+
+      expect(navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the user add the guarantor again after Fineract refuses it', () => {
+      const refused = new Subject<any>();
+      loansServiceStub.createNewGuarantor.mockReturnValueOnce(refused).mockReturnValueOnce(of({ resourceId: 7 }));
+
+      submitButton().click();
+      // Render the pending state first, so only the error handler can enable Submit again.
+      fixture.detectChanges();
+      expect(submitButton().disabled).toBe(true);
+      refused.error(new Error('Refused'));
+      fixture.detectChanges();
+      expect(submitButton().disabled).toBe(false);
+
+      submitButton().click();
+
+      expect(loansServiceStub.createNewGuarantor).toHaveBeenCalledTimes(2);
+      expect(loansServiceStub.createNewGuarantor.mock.calls[1][1]).toEqual(
+        loansServiceStub.createNewGuarantor.mock.calls[0][1]
+      );
+      expect(navigate).toHaveBeenCalledTimes(1);
+    });
   });
 });

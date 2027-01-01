@@ -91,6 +91,8 @@ export class CreateGuarantorComponent extends LoanAccountActionsBaseComponent im
   clientsData: any = [];
   /** Account Options */
   accountOptions: any = [];
+  /** True while the guarantor is being sent, so a double click does not add it twice. */
+  isSubmitting = false;
 
   constructor() {
     super();
@@ -239,6 +241,9 @@ export class CreateGuarantorComponent extends LoanAccountActionsBaseComponent im
 
   /** Submits the new guarantor details form */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     // Disabled controls are excluded, so this only holds the fields of the active variant.
     const newGuarantorFormData = this.newGuarantorForm.value;
     const isExistingClient: boolean = this.newGuarantorForm.get('existingClient').value;
@@ -269,8 +274,16 @@ export class CreateGuarantorComponent extends LoanAccountActionsBaseComponent im
       }
     });
 
-    this.loanService.createNewGuarantor(this.loanId, data).subscribe((response) => {
-      this.gotoLoanView('guarantors', response);
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.loanService.createNewGuarantor(this.loanId, data).subscribe({
+      next: (response) => {
+        this.gotoLoanView('guarantors', response);
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 }
