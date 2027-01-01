@@ -8554,8 +8554,12 @@
       }
     },
     "alt": {
+      "Application logo": "Logo de l'application",
       "Center profile placeholder": "Image de profil du centre par défaut",
-      "Group profile placeholder": "Image de profil du groupe par défaut"
+      "Client signature": "Signature du client",
+      "Group profile placeholder": "Image de profil du groupe par défaut",
+      "Mifos logo": "Logo Mifos",
+      "User profile photo": "Photo de profil de l'utilisateur"
     },
     "anpa": {
       "title": "Comptabilité NPA",

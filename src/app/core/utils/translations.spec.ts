@@ -53,4 +53,15 @@ describe('translation completeness', () => {
     expect(translations.labels.inputs.JSON).toBe('JSON');
     expect(translations.labels.inputs['Invalid JSON']).toBe(expectedInvalidJsonMessages[locale]);
   });
+
+  it.each(locales)('%s includes translated image alt labels', (locale) => {
+    const translations = JSON.parse(
+      readFileSync(join(process.cwd(), 'src/assets/translations', `${locale}.json`), 'utf8')
+    );
+
+    expect(translations.labels.alt['Application logo']).toBeTruthy();
+    expect(translations.labels.alt['Client signature']).toBeTruthy();
+    expect(translations.labels.alt['Mifos logo']).toBeTruthy();
+    expect(translations.labels.alt['User profile photo']).toBeTruthy();
+  });
 });

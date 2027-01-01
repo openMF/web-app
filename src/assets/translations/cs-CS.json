@@ -8551,8 +8551,12 @@
       }
     },
     "alt": {
+      "Application logo": "Logo aplikace",
       "Center profile placeholder": "Zástupný symbol profilu střediska",
-      "Group profile placeholder": "Zástupný symbol profilu skupiny"
+      "Client signature": "Podpis klienta",
+      "Group profile placeholder": "Zástupný symbol profilu skupiny",
+      "Mifos logo": "Logo Mifos",
+      "User profile photo": "Profilová fotografie uživatele"
     },
     "titles": {
       "Dashboard": "Přehled",

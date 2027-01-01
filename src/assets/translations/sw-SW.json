@@ -8554,8 +8554,12 @@
       }
     },
     "alt": {
+      "Application logo": "Nembo ya programu",
       "Center profile placeholder": "Kibina cha wasilishi wa kituo",
-      "Group profile placeholder": "Kibina cha wasilishi wa kikundi"
+      "Client signature": "Sahihi ya mteja",
+      "Group profile placeholder": "Kibina cha wasilishi wa kikundi",
+      "Mifos logo": "Nembo ya Mifos",
+      "User profile photo": "Picha ya wasifu wa mtumiaji"
     },
     "anpa": {
       "title": "Uhasibu wa NPA",

@@ -8554,8 +8554,12 @@
       }
     },
     "alt": {
+      "Application logo": "Lietotnes logotips",
       "Center profile placeholder": "Centra profila aizpildītājs",
-      "Group profile placeholder": "Grupas profila aizpildītājs"
+      "Client signature": "Klienta paraksts",
+      "Group profile placeholder": "Grupas profila aizpildītājs",
+      "Mifos logo": "Mifos logotips",
+      "User profile photo": "Lietotāja profila fotoattēls"
     },
     "anpa": {
       "title": "NPA grāmatvedība",

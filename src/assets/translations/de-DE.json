@@ -8551,8 +8551,12 @@
       }
     },
     "alt": {
+      "Application logo": "Anwendungslogo",
       "Center profile placeholder": "Zentrums-Profilplatzhalter",
-      "Group profile placeholder": "Gruppen-Profilplatzhalter"
+      "Client signature": "Kundenunterschrift",
+      "Group profile placeholder": "Gruppen-Profilplatzhalter",
+      "Mifos logo": "Mifos-Logo",
+      "User profile photo": "Benutzerprofilfoto"
     },
     "titles": {
       "Dashboard": "Dashboard",

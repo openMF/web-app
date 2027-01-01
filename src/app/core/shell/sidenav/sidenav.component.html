@@ -15,14 +15,14 @@
   <div class="navigation-panel layout-column">
     <!-- TODO: Allow customization by organization -->
     <div class="app-brand" [routerLink]="['/home']">
-      <img src="assets/images/MifosX_logo.png" alt="app-logo" class="app-logo" />
+      <img src="assets/images/MifosX_logo.png" alt="{{ 'labels.alt.Application logo' | translate }}" class="app-logo" />
       <span #logo class="app-logo-text text-muted">{{ 'APP_NAME' | translate }}</span>
     </div>
 
     <div class="app-user">
       <div class="app-user-photo">
         <!-- TODO: Decision to be taken on providing this feature -->
-        <img src="assets/images/user_placeholder.png" alt="app-user-photo" />
+        <img src="assets/images/user_placeholder.png" alt="{{ 'labels.alt.User profile photo' | translate }}" />
       </div>
       <span class="app-user-name mb-05"> {{ tenantIdentifier }} / {{ username }} </span>
       <div #userPanel class="app-user-controls">

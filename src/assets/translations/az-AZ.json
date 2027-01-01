@@ -8039,8 +8039,12 @@
       }
     },
     "alt": {
+      "Application logo": "Tətbiq loqosu",
       "Center profile placeholder": "Mərkəz profili üçün yer tutucu",
-      "Group profile placeholder": "Qrup profili üçün yer tutucu"
+      "Client signature": "Müştəri imzası",
+      "Group profile placeholder": "Qrup profili üçün yer tutucu",
+      "Mifos logo": "Mifos loqosu",
+      "User profile photo": "İstifadəçi profil şəkli"
     },
     "anpa": {
       "title": "NPA uçotu",

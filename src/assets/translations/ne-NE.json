@@ -8554,8 +8554,12 @@
       }
     },
     "alt": {
+      "Application logo": "एप्लिकेसन लोगो",
       "Center profile placeholder": "केन्द्र प्रोफाइल प्लेसहोल्डर",
-      "Group profile placeholder": "समूह प्रोफाइल प्लेसहोल्डर"
+      "Client signature": "ग्राहकको हस्ताक्षर",
+      "Group profile placeholder": "समूह प्रोफाइल प्लेसहोल्डर",
+      "Mifos logo": "Mifos लोगो",
+      "User profile photo": "प्रयोगकर्ता प्रोफाइल फोटो"
     },
     "anpa": {
       "title": "NPA लेखांकन",
