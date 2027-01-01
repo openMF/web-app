@@ -6,12 +6,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 
 import { HomeComponent } from './home.component';
 import { AuthenticationService } from '../core/authentication/authentication.service';
@@ -191,4 +192,18 @@ describe('HomeComponent search empty state', () => {
       expect(emptyState()).toBeNull();
     });
   });
+
+  it('ignores dismissal of the next step wizard dialog', fakeAsync(() => {
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    const wizard = TestBed.inject(ConfigurationWizardService);
+    const navigateSpy = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    jest.spyOn(dialog, 'open').mockReturnValue({ afterClosed: () => of(undefined) } as any);
+    wizard.showHome = true;
+
+    component.openNextStepDialog();
+    tick();
+
+    expect(wizard.showHome).toBe(true);
+    expect(navigateSpy).not.toHaveBeenCalled();
+  }));
 });

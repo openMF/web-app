@@ -7,13 +7,13 @@
  */
 
 import { ApplicationRef } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick as flushTick } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, Subject, of } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, jest } from '@jest/globals';
 
 import { CreateUserComponent } from './create-user.component';
 import { UsersService } from '../users.service';
@@ -154,4 +154,18 @@ describe('CreateUserComponent office and staff', () => {
 
     expect(usersService.createUser).toHaveBeenCalledWith(expect.objectContaining({ officeId: 2, staffId: 7 }));
   });
+
+  it('ignores dismissal of the continue setup wizard dialog', fakeAsync(() => {
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    const wizard = TestBed.inject(ConfigurationWizardService);
+    const navigateSpy = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    jest.spyOn(dialog, 'open').mockReturnValue({ afterClosed: () => of(undefined) } as any);
+    wizard.showUsersForm = true;
+
+    fixture.componentInstance.openDialog();
+    flushTick();
+
+    expect(wizard.showUsersForm).toBe(true);
+    expect(navigateSpy).not.toHaveBeenCalled();
+  }));
 });

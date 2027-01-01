@@ -245,7 +245,10 @@ export class HomeComponent implements OnInit, AfterViewInit {
         stepPercentage: 10
       }
     });
-    nextStepDialogRef.afterClosed().subscribe((response: { nextStep: boolean }) => {
+    nextStepDialogRef.afterClosed().subscribe((response?: { nextStep?: boolean }) => {
+      if (!response) {
+        return;
+      }
       if (response.nextStep) {
         this.configurationWizardService.showHome = false;
         this.configurationWizardService.showHomeSearchActivity = false;

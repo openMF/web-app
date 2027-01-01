@@ -318,7 +318,10 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
         stepName: 'user'
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showUsersForm = false;
         this.router.navigate(['../'], { relativeTo: this.route });

@@ -481,7 +481,10 @@ export class RecurringDepositProductsComponent implements OnInit, AfterViewInit 
         stepPercentage: 94
       }
     });
-    nextStepDialogRef.afterClosed().subscribe((response: { nextStep: boolean }) => {
+    nextStepDialogRef.afterClosed().subscribe((response?: { nextStep?: boolean }) => {
+      if (!response) {
+        return;
+      }
       if (response.nextStep) {
         this.configurationWizardService.showRecurringDepositProductsPage = false;
         this.configurationWizardService.showRecurringDepositProductsList = false;
