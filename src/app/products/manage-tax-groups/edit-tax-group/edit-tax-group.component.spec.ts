@@ -6,11 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { config, of } from 'rxjs';
+import { config, EMPTY, of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { ProductsService } from '../../products.service';
@@ -115,5 +116,77 @@ describe('EditTaxGroupComponent', () => {
     mockDialog.open.mockReturnValueOnce({ afterClosed: () => of({ delete: true }) });
     component.delete(0);
     expect(component.taxComponentsDataSource).toEqual([{ ...added, isNew: true }]);
+  });
+});
+
+describe('EditTaxGroupComponent second submit', () => {
+  it('sends the same tax components again when the first save failed, and keeps them in the table', () => {
+    const sent: any[] = [];
+    TestBed.configureTestingModule({
+      imports: [EditTaxGroupComponent],
+      providers: [
+        DatePipe,
+        { provide: MatDialog, useValue: {} },
+        // EMPTY: no reply comes back, as after a failed save.
+        {
+          provide: ProductsService,
+          useValue: {
+            updateTaxGroup: (id: number, taxGroup: any) => {
+              sent.push(taxGroup.taxComponents.map((taxComponent: any) => ({ ...taxComponent })));
+              return EMPTY;
+            }
+          }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              taxGroup: {
+                id: 1,
+                name: 'Taxes',
+                taxComponents: [],
+                taxAssociations: [
+                  { id: 5, taxComponent: { id: 1 }, startDate: [
+                      2026,
+                      11,
+                      5
+                    ] },
+                  { id: 6, taxComponent: { id: 2 }, startDate: [
+                      2026,
+                      1,
+                      5
+                    ], endDate: [
+                      2026,
+                      11,
+                      6
+                    ] }
+                ]
+              }
+            })
+          }
+        },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd/MM/yyyy' } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    }).overrideTemplate(EditTaxGroupComponent, '');
+    const component = TestBed.createComponent(EditTaxGroupComponent).componentInstance;
+    component.ngOnInit();
+    component.taxComponentsDataSource.push({ taxComponentId: 3, startDate: new Date(2026, 10, 25), isNew: true });
+    const rows = component.taxComponentsDataSource.map((row) => ({ ...row }));
+
+    component.submit();
+    component.submit();
+
+    const taxComponents = [
+      { id: 5, taxComponentId: 1, startDate: '05/11/2026', endDate: '' },
+      { id: 6, taxComponentId: 2, endDate: '06/11/2026' },
+      { taxComponentId: 3, startDate: '25/11/2026' }
+    ];
+    expect(sent).toEqual([
+      taxComponents,
+      taxComponents
+    ]);
+    expect(component.taxComponentsDataSource).toEqual(rows);
   });
 });

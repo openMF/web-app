@@ -6,12 +6,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { config, of } from 'rxjs';
+import { config, EMPTY, of } from 'rxjs';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -184,5 +185,56 @@ describe('CreateTaxGroupComponent', () => {
       ]);
       expect(markForCheckSpy).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('CreateTaxGroupComponent second submit', () => {
+  it('sends the same dates again when the first save failed, and keeps them in the table', () => {
+    const sentDates: string[][] = [];
+    TestBed.configureTestingModule({
+      imports: [CreateTaxGroupComponent],
+      providers: [
+        DatePipe,
+        { provide: MatDialog, useValue: {} },
+        // EMPTY: no tax group comes back, as after a failed save.
+        {
+          provide: ProductsService,
+          useValue: {
+            createTaxGroup: (taxGroup: any) => {
+              sentDates.push(taxGroup.taxComponents.map((taxComponent: any) => taxComponent.startDate));
+              return EMPTY;
+            }
+          }
+        },
+        { provide: PendingApprovalService, useValue: { handle: jest.fn() } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { data: of({ taxGroupTemplate: { taxComponents: [] } }) } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd/MM/yyyy', language: { code: 'en' } } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    }).overrideTemplate(CreateTaxGroupComponent, '');
+    const component = TestBed.createComponent(CreateTaxGroupComponent).componentInstance;
+    component.ngOnInit();
+    component.taxComponentsDataSource = [
+      { taxComponentId: 1, startDate: new Date(2026, 10, 5) },
+      { taxComponentId: 2, startDate: new Date(2026, 10, 25) }
+    ];
+
+    component.submit();
+    component.taxGroupForm.patchValue({ name: 'Another name' });
+    component.submit();
+
+    const dates = [
+      '05/11/2026',
+      '25/11/2026'
+    ];
+    expect(sentDates).toEqual([
+      dates,
+      dates
+    ]);
+    expect(component.taxComponentsDataSource).toEqual([
+      { taxComponentId: 1, startDate: new Date(2026, 10, 5) },
+      { taxComponentId: 2, startDate: new Date(2026, 10, 25) }
+    ]);
   });
 });

@@ -262,7 +262,8 @@ export class EditTaxGroupComponent implements OnInit {
     const dateFormat = this.settingsService.dateFormat;
     const taxGroup = {
       ...this.taxGroupForm.value,
-      taxComponents: this.taxComponentsDataSource,
+      // Copies, so that the table keeps the picked dates for another submit when this one fails.
+      taxComponents: this.taxComponentsDataSource.map((taxComponent) => ({ ...taxComponent })),
       dateFormat,
       locale
     };

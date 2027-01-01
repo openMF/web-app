@@ -93,7 +93,8 @@ export class CreateClosureComponent implements OnInit {
    * if successful redirects to view created closure.
    */
   submit() {
-    const accountingClosure = this.accountingClosureForm.value;
+    // A copy, so that the form keeps the picked date for another submit when this one fails.
+    const accountingClosure = { ...this.accountingClosureForm.value };
     // TODO: Update once language and date settings are setup
     accountingClosure.locale = this.settingsService.language.code;
     accountingClosure.dateFormat = this.settingsService.dateFormat;
