@@ -65,7 +65,7 @@
         <button type="button" mat-raised-button [routerLink]="['../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!createDividendForm.valid">
+        <button mat-raised-button color="primary" [disabled]="isSubmitting || !createDividendForm.valid">
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>
