@@ -49,6 +49,7 @@ export enum ChargeAppliesToCode {
   ChargeTimeTypeDisbursement = 'chargeTimeType.disbursement',
   ChargeTimeTypeInstalmentFee = 'chargeTimeType.instalmentFee',
   ChargeTimeTypeMonthlyFee = 'chargeTimeType.monthlyFee',
+  ChargeTimeTypeOverdraftFee = 'chargeTimeType.overdraftFee',
   ChargeTimeTypeOverdueInstallment = 'chargeTimeType.overdueInstallment',
   ChargeTimeTypeSavingsActivation = 'chargeTimeType.savingsActivation',
   ChargeTimeTypeSavingsNoActivityFee = 'chargeTimeType.savingsNoActivityFee',

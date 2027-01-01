@@ -1,0 +1,73 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h3 class="title">{{ 'savingsFunds.checkTitle' | translate }}</h3>
+
+<mat-form-field class="amount" subscriptSizing="dynamic">
+  <mat-label>{{ 'labels.inputs.Amount' | translate }}</mat-label>
+  <input matInput type="number" inputmode="decimal" [min]="least()" step="any" [(ngModel)]="amount" />
+  <span matTextSuffix>&nbsp;{{ currencyCode() }}</span>
+</mat-form-field>
+
+<button mat-button type="button" class="most" (click)="amount.set(most())">
+  {{ 'savingsFunds.most' | translate: { amount: (most() | currency: currencyCode() : 'symbol-narrow' : digits()) } }}
+</button>
+
+<div aria-live="polite">
+  @if (check().amount) {
+    @if (isPossible()) {
+      <p class="result possible">{{ 'savingsFunds.possible' | translate }}</p>
+      <dl class="effects">
+        @if (hasFee()) {
+          <div>
+            <dt>{{ 'savingsFunds.fee' | translate }}</dt>
+            <dd>{{ check().fee | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+          </div>
+        }
+        @if (check().overdraftFee) {
+          <div>
+            <dt>{{ 'labels.catalogs.Overdraft Fee' | translate }}</dt>
+            <dd>{{ check().overdraftFee | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'savingsFunds.balanceAfter' | translate }}</dt>
+          <dd>{{ check().balanceAfter | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'savingsFunds.stillWithdrawable' | translate }}</dt>
+          <dd>{{ check().withdrawableAfter | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="result">
+        {{
+          'savingsFunds.tooMuch'
+            | translate: { amount: (check().overBy | currency: currencyCode() : 'symbol-narrow' : digits()) }
+        }}
+      </p>
+    }
+  }
+</div>
+
+<p class="note">
+  {{ 'savingsFunds.checkNote' | translate }}
+  @if (hasFee()) {
+    {{ 'savingsFunds.feeNote' | translate }}
+  }
+</p>
+
+<button
+  mat-raised-button
+  color="primary"
+  type="button"
+  *mifosxHasPermission="'WITHDRAWAL_SAVINGSACCOUNT'"
+  (click)="withdraw.emit()"
+>
+  {{ 'savingsFunds.goToWithdrawal' | translate }}
+</button>

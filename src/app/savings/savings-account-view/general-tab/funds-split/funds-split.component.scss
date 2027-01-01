@@ -1,0 +1,102 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 32px;
+  border-radius: var(--ds-radius-sm);
+  overflow: hidden;
+}
+
+.part {
+  box-sizing: border-box;
+  flex: 0 0 4px;
+  transition: flex-grow 0.2s ease;
+}
+
+.own {
+  background-color: var(--ds-blue-600);
+}
+
+.leaving {
+  background: repeating-linear-gradient(135deg, var(--ds-blue-600) 0 2px, var(--ds-blue-100) 2px 8px);
+}
+
+.held {
+  background: repeating-linear-gradient(45deg, var(--ds-partial) 0 2px, var(--ds-partial-bg) 2px 8px);
+}
+
+.minimum {
+  background-color: var(--ds-zero);
+}
+
+.overdraft {
+  border: 2px dashed var(--ds-blue-600);
+  background-color: var(--ds-surface);
+}
+
+.sum {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 24px;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .total {
+    border-top: 1px solid var(--ds-border-strong);
+    font-weight: 600;
+
+    dt {
+      color: var(--ds-text-1);
+    }
+  }
+}
+
+.key {
+  box-sizing: border-box;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--ds-radius-sm);
+}
+
+.short {
+  margin: 8px 0 0;
+  color: var(--ds-partial);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part {
+    transition: none;
+  }
+}

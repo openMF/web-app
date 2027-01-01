@@ -1,0 +1,101 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+}
+
+.steps {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0;
+
+  dt {
+    flex: 0 0 144px;
+    color: var(--ds-text-2);
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  min-width: 48px;
+  height: 24px;
+}
+
+.zero {
+  position: absolute;
+  inset-block: -4px;
+  width: 1px;
+  background-color: var(--ds-border-strong);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 2px;
+  min-width: 2px;
+  border-radius: 2px;
+  background-color: var(--ds-paid);
+
+  &.out {
+    background-color: var(--ds-partial);
+  }
+}
+
+.change {
+  flex: 0 0 128px;
+  color: var(--ds-paid);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+
+  &.out {
+    color: var(--ds-partial);
+  }
+}
+
+.total {
+  border-top: 1px solid var(--ds-border-strong);
+  font-weight: 600;
+
+  dt,
+  .change {
+    color: var(--ds-text-1);
+  }
+
+  .bar {
+    background-color: var(--ds-blue-600);
+  }
+}
+
+@media (width <= 600px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 0 16px;
+
+    dt {
+      flex: 1;
+    }
+  }
+
+  .track {
+    flex: 0 0 100%;
+    order: 1;
+  }
+}
