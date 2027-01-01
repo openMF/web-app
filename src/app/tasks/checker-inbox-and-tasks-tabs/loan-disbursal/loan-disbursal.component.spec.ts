@@ -7,15 +7,21 @@
  */
 
 import { SelectionModel } from '@angular/cdk/collections';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EMPTY, of, Subject } from 'rxjs';
 import { AlertService } from 'app/core/alert/alert.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from 'environments/environment';
 import { TasksService } from '../../tasks.service';
 import { LoanDisbursalComponent } from './loan-disbursal.component';
 
@@ -209,6 +215,78 @@ describe('LoanDisbursalComponent', () => {
       expect(alertService.alert).toHaveBeenCalledWith(
         expect.objectContaining({ message: '000000002: Loan Disbursal is not allowed.' })
       );
+    });
+  });
+
+  describe('Disburse button permission guard (WEB-2105)', () => {
+    let rbacWasEnabled: boolean;
+
+    beforeEach(() => {
+      rbacWasEnabled = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+    });
+
+    afterEach(() => {
+      environment.productionModeEnableRBAC = rbacWasEnabled;
+    });
+
+    it.each([
+      { permissions: ['DISBURSE_LOAN'], visible: true },
+      {
+        permissions: [
+          'APPROVE_LOAN',
+          'APPROVE_LOAN_CHECKER'
+        ],
+        visible: false
+      }
+    ])('renders Disburse=$visible when permissions=$permissions', async ({ permissions, visible }) => {
+      const waitingLoan = {
+        id: 1,
+        clientId: 10,
+        clientName: 'Asha',
+        accountNo: '000000001',
+        loanProductName: 'Personal Loan',
+        principal: 1000,
+        status: { waitingForDisbursal: true }
+      };
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [
+          LoanDisbursalComponent,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          DecimalPipe,
+          provideNoopAnimations(),
+          provideRouter([]),
+          {
+            provide: ActivatedRoute,
+            useValue: { data: of({ loansData: { pageItems: [waitingLoan] } }) }
+          },
+          { provide: MatDialog, useValue: {} },
+          {
+            provide: SettingsService,
+            useValue: {
+              businessDate,
+              dateFormat: 'dd MMMM yyyy',
+              language: { code: 'en' },
+              decimals: 2
+            }
+          },
+          { provide: TasksService, useValue: { submitBatchData: jest.fn(), getAllLoansToBeDisbursed: jest.fn() } },
+          { provide: AlertService, useValue: { alert: jest.fn() } },
+          { provide: Dates, useValue: { formatDate: () => '15 October 2026' } },
+          { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
+        ]
+      }).compileComponents();
+      TestBed.inject(FaIconLibrary).addIcons(faCheck);
+
+      const fixture = TestBed.createComponent(LoanDisbursalComponent);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll('tr[mat-row]')).toHaveLength(1);
+      expect(fixture.nativeElement.querySelector('button.tasks-action-btn') !== null).toBe(visible);
     });
   });
 });

@@ -19,7 +19,7 @@
       </mat-form-field>
       <button
         mat-raised-button
-        *mifosxHasPermission="['APPROVE_LOAN', 'APPROVE_LOAN_CHECKER']"
+        *mifosxHasPermission="'DISBURSE_LOAN'"
         [disabled]="disbursing || !selection.hasValue()"
         (click)="disburseLoan()"
         class="tasks-action-btn mat-success"

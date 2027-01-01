@@ -97,6 +97,13 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
   }
 
   /**
+   * Permission Fineract checks for the active action.
+   */
+  get requiredPermission(): string {
+    return this.contractTermination ? 'CONTRACT_TERMINATION_LOAN' : 'REPAYMENT_LOAN';
+  }
+
+  /**
    * Creates the prepay loan form.
    */
   createprepayLoanForm() {
