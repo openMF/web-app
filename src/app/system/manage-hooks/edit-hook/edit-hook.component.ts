@@ -260,6 +260,11 @@ export class EditHookComponent implements OnInit {
    * if successful redirects to view updated hook.
    */
   submit() {
+    if (this.hookForm.invalid) {
+      this.hookForm.markAllAsTouched();
+      return;
+    }
+
     const hook: {
       name: string;
       isActive: boolean;
