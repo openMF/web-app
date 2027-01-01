@@ -8,7 +8,7 @@
 
 <div class="container">
   <mat-card>
-    <form [formGroup]="groupForm">
+    <form [formGroup]="groupForm" (keydown.enter)="preventInputSubmit($event)">
       <mat-card-content>
         <div class="layout-column">
           <mat-form-field>
@@ -137,7 +137,7 @@
             <div class="mat-table">
               <div class="mat-header-row">
                 <div class="mat-header-cell">{{ 'labels.inputs.Client Details' | translate }}</div>
-                <button mat-icon-button (click)="addClient()">
+                <button type="button" mat-icon-button (click)="addClient()">
                   <fa-icon icon="plus"></fa-icon>
                 </button>
               </div>
@@ -162,7 +162,7 @@
               @for (client of clientMembers; track client; let i = $index) {
                 <div class="member-row">
                   <span class="member-name">{{ client.displayName }}</span>
-                  <button mat-icon-button color="warn" (click)="removeClient(i)">
+                  <button type="button" mat-icon-button color="warn" (click)="removeClient(i)">
                     <fa-icon icon="trash"></fa-icon>
                   </button>
                 </div>

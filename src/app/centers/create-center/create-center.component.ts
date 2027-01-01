@@ -174,6 +174,12 @@ export class CreateCenterComponent implements OnInit {
     });
   }
 
+  preventInputSubmit(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+    }
+  }
+
   /**
    * Add group.
    */

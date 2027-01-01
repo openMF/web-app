@@ -8,7 +8,7 @@
 
 <div class="container">
   <mat-card>
-    <form [formGroup]="centerForm">
+    <form [formGroup]="centerForm" (keydown.enter)="preventInputSubmit($event)">
       <mat-card-content>
         <div class="layout-column">
           <mat-form-field>
@@ -124,7 +124,7 @@
             <div class="mat-table">
               <div class="mat-header-row">
                 <div class="mat-header-cell">{{ 'labels.inputs.Group Details' | translate }}</div>
-                <button mat-icon-button (click)="addGroup()">
+                <button type="button" mat-icon-button (click)="addGroup()">
                   <fa-icon icon="plus"></fa-icon>
                 </button>
               </div>
@@ -148,7 +148,7 @@
               <h3 matSubheader>{{ 'labels.heading.Selected Groups' | translate }}</h3>
               @for (group of groupMembers; track group; let i = $index) {
                 <div mat-list-item>
-                  <button mat-icon-button (click)="removeGroup(i)">
+                  <button type="button" mat-icon-button (click)="removeGroup(i)">
                     <fa-icon icon="trash"></fa-icon>
                   </button>
                   <span matLine>{{ group.name }}</span>
