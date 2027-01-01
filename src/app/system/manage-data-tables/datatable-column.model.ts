@@ -8,6 +8,8 @@
 
 export interface DatatableColumn {
   columnName: string;
+  /** Name of a saved column in Fineract, kept while the column is renamed on the page. */
+  savedName?: string;
   columnDisplayType: string;
   columnType?: string;
   isColumnNullable: boolean;

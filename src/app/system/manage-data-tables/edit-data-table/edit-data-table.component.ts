@@ -246,6 +246,7 @@ export class EditDataTableComponent implements OnInit {
         this.columnData[index].columnType
       );
       this.columnData[index].type = 'existing';
+      this.columnData[index].savedName = this.columnData[index].columnName;
     }
     this.showEntitySubType = this.dataTableData.applicationTableName === 'm_client';
   }
@@ -387,38 +388,19 @@ export class EditDataTableComponent implements OnInit {
             type: 'new'
           };
         } else if (column.type === 'existing') {
-          this.columnData[this.columnData.indexOf(column)] = {
-            columnName: response.name,
-            columnDisplayType: column.columnDisplayType,
-            isColumnNullable: column.isColumnNullable,
-            isColumnUnique: column.unique,
-            isColumnIndexed: column.indexed,
-            columnLength: column.columnLength,
-            columnCode: column.columnCode,
-            type: 'existing'
-          };
-
-          const index = this.dataTableChangesData.changeColumns.findIndex(
-            (newColumn) => newColumn.newName === column.columnName
-          );
-          if (index === -1) {
+          // Only the name of a saved column can be changed.
+          this.columnData[this.columnData.indexOf(column)] = { ...column, columnName: response.name };
+          this.removeColumnChange(column.savedName);
+          if (response.name !== column.savedName) {
             this.dataTableChangesData.changeColumns.push({
-              name: column.columnName,
+              name: column.savedName,
               newName: response.name,
               code: column.columnCode,
               newCode: response.code,
               mandatory: response.mandatory,
-              length: response.length
+              // On MariaDB and MySQL, Fineract can not rename a String column without its length (0 means no limit).
+              length: (column.columnDisplayType === 'String' && column.columnLength) || undefined
             });
-          } else {
-            this.dataTableChangesData.changeColumns[index] = {
-              name: column.columnName,
-              newName: response.name,
-              code: column.columnCode,
-              newCode: response.code,
-              mandatory: response.mandatory,
-              length: response.length
-            };
           }
         }
         this.dataSource.data = this.columnData;
@@ -440,8 +422,9 @@ export class EditDataTableComponent implements OnInit {
         this.columnData.splice(this.columnData.indexOf(column), 1);
         this.dataSource.data = this.columnData;
         if (column.type === 'existing') {
+          this.removeColumnChange(column.savedName);
           this.dataTableChangesData.dropColumns.push({
-            name: column.columnName
+            name: column.savedName
           });
         } else if (column.type === 'new') {
           this.dataTableChangesData.addColumns.splice(
@@ -456,6 +439,16 @@ export class EditDataTableComponent implements OnInit {
         }
       }
     });
+  }
+
+  /**
+   * Removes the change of a saved column from the request.
+   * @param {string} savedName Name of the column in Fineract.
+   */
+  private removeColumnChange(savedName: string) {
+    this.dataTableChangesData.changeColumns = this.dataTableChangesData.changeColumns.filter(
+      (change) => change.name !== savedName
+    );
   }
 
   /**
@@ -493,21 +486,18 @@ export class EditDataTableComponent implements OnInit {
    * if successful redirects to view updated data table.
    */
   submit() {
-    if (!this.dataTableChangesData.addColumns || this.dataTableChangesData.addColumns.length === 0) {
-      this.dataTableChangesData.addColumns = undefined;
-    }
-    if (!this.dataTableChangesData.changeColumns || this.dataTableChangesData.changeColumns.length === 0) {
-      this.dataTableChangesData.changeColumns = undefined;
-    }
-    if (!this.dataTableChangesData.dropColumns || this.dataTableChangesData.dropColumns.length === 0) {
-      this.dataTableChangesData.dropColumns = undefined;
-    }
-    this.systemService
-      .updateDataTable(this.dataTableChangesData, this.dataTableData.registeredTableName)
-      .subscribe((response: any) => {
-        // With maker-checker on, nothing is changed yet, so say the request went for approval.
-        this.pendingApproval.handle(response);
-        this.router.navigate(['../'], { relativeTo: this.route });
-      });
+    // The page stays open when Fineract refuses the request, so the changes themselves are not modified here.
+    const { addColumns, changeColumns, dropColumns } = this.dataTableChangesData;
+    const changes = {
+      ...this.dataTableChangesData,
+      addColumns: addColumns.length ? addColumns : undefined,
+      changeColumns: changeColumns.length ? changeColumns : undefined,
+      dropColumns: dropColumns.length ? dropColumns : undefined
+    };
+    this.systemService.updateDataTable(changes, this.dataTableData.registeredTableName).subscribe((response: any) => {
+      // With maker-checker on, nothing is changed yet, so say the request went for approval.
+      this.pendingApproval.handle(response);
+      this.router.navigate(['../'], { relativeTo: this.route });
+    });
   }
 }

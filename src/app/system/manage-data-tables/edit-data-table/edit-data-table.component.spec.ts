@@ -163,6 +163,82 @@ describe('EditDataTableComponent', () => {
     ]);
   });
 
+  describe('a saved column (WEB-2110)', () => {
+    /** The dialog returns only the name, because the other fields of a saved column are disabled. */
+    const rename = (from: string, to: string) => {
+      answerDialog({ name: to });
+      component.editColumn(columnNamed(from));
+    };
+
+    const remove = (name: string) => {
+      answerDialog({ delete: true });
+      component.deleteColumn(columnNamed(name));
+    };
+
+    /** Submits and returns the request as Fineract gets it, without the keys that are undefined. */
+    const sentRequest = () => {
+      component.submit();
+      const [request] = (TestBed.inject(SystemService).updateDataTable as jest.Mock).mock.lastCall as any[];
+      return JSON.parse(JSON.stringify(request));
+    };
+
+    beforeEach(() => {
+      Object.assign(columnNamed('existing'), { columnLength: 50, isColumnUnique: true, isColumnIndexed: true });
+    });
+
+    it('is sent with its saved name and length after it is renamed twice', () => {
+      rename('existing', 'ren_a');
+      rename('ren_a', 'ren_b');
+
+      expect(sentRequest().changeColumns).toEqual([{ name: 'existing', newName: 'ren_b', length: 50 }]);
+    });
+
+    it.each([
+      { columnDisplayType: 'Text', columnLength: 65535 },
+      { columnDisplayType: 'String', columnLength: 0 }
+    ])('is sent without a length when it is $columnDisplayType with length $columnLength', (details) => {
+      Object.assign(columnNamed('existing'), details);
+
+      rename('existing', 'ren_a');
+
+      expect(sentRequest().changeColumns).toEqual([{ name: 'existing', newName: 'ren_a' }]);
+    });
+
+    it('is not sent when it gets its saved name back', () => {
+      rename('existing', 'ren_a');
+      rename('ren_a', 'existing');
+
+      expect(sentRequest()).not.toHaveProperty('changeColumns');
+    });
+
+    it('is only dropped, with its saved name, when it is renamed and then deleted', () => {
+      rename('existing', 'ren_a');
+      remove('ren_a');
+
+      const request = sentRequest();
+      expect(request.dropColumns).toEqual([{ name: 'existing' }]);
+      expect(request).not.toHaveProperty('changeColumns');
+    });
+
+    it('still shows Unique and Indexed after it is renamed', () => {
+      rename('existing', 'ren_a');
+
+      expect(columnNamed('ren_a')).toMatchObject({ isColumnUnique: true, isColumnIndexed: true });
+    });
+
+    it('can be changed again after a submit, for example when Fineract refused it', () => {
+      rename('existing', 'ren_a');
+      component.submit();
+
+      addColumn('column_x');
+      remove('ren_a');
+
+      const request = sentRequest();
+      expect(request.addColumns.map((column: any) => column.name)).toEqual(['column_x']);
+      expect(request.dropColumns).toEqual([{ name: 'existing' }]);
+    });
+  });
+
   it('reports an update that maker-checker held, then goes back to the data table', () => {
     (TestBed.inject(SystemService).updateDataTable as jest.Mock).mockReturnValue(of(held));
     addColumn('column_x');
