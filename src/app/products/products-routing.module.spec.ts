@@ -95,4 +95,37 @@ describe('ProductsRoutingModule', () => {
       expect(after.bucket).not.toEqual(before.bucket);
     });
   });
+
+  it('loads the floating rate again on the way back from the editor, so a cancelled edit is not shown', async () => {
+    TestBed.configureTestingModule({ imports: [ProductsRoutingModule] });
+    const rates = findRoute(TestBed.inject(ROUTES).flat(), 'floating-rates');
+    const rate = findRoute(rates?.children ?? [], ':id');
+    expect(findRoute(rate?.children ?? [], 'edit')).toBeDefined();
+
+    // The real reload rule, with stubs for the pages and the resolver.
+    let loads = 0;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: ':id',
+            runGuardsAndResolvers: rate!.runGuardsAndResolvers,
+            resolve: { floatingRate: () => ({ load: ++loads }) },
+            children: [
+              { path: '', component: DetailsPageStubComponent },
+              { path: 'edit', component: EditPageStubComponent }
+            ]
+          }
+        ]),
+        { provide: RouteReuseStrategy, useClass: RouteReusableStrategy }
+      ]
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/1/edit', EditPageStubComponent);
+    const loadsBeforeReturn = loads;
+    await harness.navigateByUrl('/1', DetailsPageStubComponent);
+
+    expect(loads).toBe(loadsBeforeReturn + 1);
+  });
 });

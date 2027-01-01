@@ -354,6 +354,20 @@ describe('EditFloatingRateComponent periods that have started', () => {
     expect(component.isLastUpcomingLocked).toBe(false);
   });
 
+  it('leaves the loaded periods alone, so a cancelled edit is not shown or sent later', () => {
+    const loaded = [
+      period(2, '2027-01-01'),
+      period(1, '2026-01-01')
+    ];
+    const component = createScreen(loaded);
+    component.floatingRatePeriodsData.push({ fromDate: new Date(2027, 1, 1), interestRate: 11 });
+    component.floatingRatePeriodsData.splice(0, 1);
+    expect(loaded.map((row) => row.id)).toEqual([
+      2,
+      1
+    ]);
+  });
+
   it('does not block the form for a differential period that has started', () => {
     expect(createScreen([period(1, '2026-01-01', true)]).hasInvalidDifferential).toBe(false);
   });
