@@ -137,6 +137,25 @@ export class EditGlAccountComponent implements OnInit {
     });
 
     this.glAccountForm.get('type').setValue(this.glAccount?.type?.id ?? '');
+
+    // Subscribed after the saved type is set, so opening the page keeps a parent that is not offered any more,
+    // such as a disabled one.
+    this.glAccountForm.get('type').valueChanges.subscribe(() => this.clearUnavailableSelections());
+  }
+
+  /**
+   * Clears the parent and the tag when they are not offered for the chosen account type.
+   * They are set to null because Fineract keeps the saved ones when they are missing from the request.
+   */
+  private clearUnavailableSelections() {
+    const parentId = this.glAccountForm.get('parentId');
+    if (!this.parentData?.some((parent: any) => parent.id === parentId.value)) {
+      parentId.setValue(null);
+    }
+    const tagId = this.glAccountForm.get('tagId');
+    if (!this.tagData?.some((tag: any) => tag.id === tagId.value)) {
+      tagId.setValue(null);
+    }
   }
 
   /**
