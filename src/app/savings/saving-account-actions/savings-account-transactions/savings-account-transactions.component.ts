@@ -343,7 +343,8 @@ export class SavingsAccountTransactionsComponent implements OnInit {
   private isBusinessRefusal(error: HttpErrorResponse): boolean {
     const codes = this.refusalReasons(error).map((reason) => reason.userMessageGlobalisationCode);
     const known = codes.filter((code) => typeof code === 'string' && code);
-    return error.status !== 401 && known.length > 0 && !known.some((code) => /authori[sz]|authenticat/i.test(code));
+    const notAllowed = /authori[sz]|authenticat|permission\.denied/i;
+    return error.status !== 401 && known.length > 0 && !known.some((code) => notAllowed.test(code));
   }
 
   /** The entries of `errors` say what was wrong, the envelope after them only that something was. */

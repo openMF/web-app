@@ -69,6 +69,30 @@ describe('SavingsService SINPE enrollment methods', () => {
     expect(seen).toHaveBeenCalledWith({ enabled: false, limit: 0, lookupFailed });
   });
 
+  it.each([
+    [
+      -100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      undefined,
+      0
+    ]
+  ])('reads a forced withdrawal limit of %s as %s, like the server', (value, limit) => {
+    const seen = jest.fn();
+    service.getForceWithdrawalSetting().subscribe(seen);
+
+    httpMock
+      .expectOne('/configurations/name/allow-force-withdrawal-on-savings-account')
+      .flush({ enabled: true, value });
+
+    expect(seen).toHaveBeenCalledWith({ enabled: true, limit });
+  });
+
   it('reads the account with its charges and without its transactions', () => {
     service.getSavingsAccountData('87').subscribe();
 

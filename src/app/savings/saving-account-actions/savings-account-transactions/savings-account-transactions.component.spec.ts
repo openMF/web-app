@@ -527,6 +527,14 @@ describe('SavingsAccountTransactionsComponent', () => {
         { errors: [{ userMessageGlobalisationCode: 'error.msg.not.authorized' }] }
       ],
       [
+        403,
+        { userMessageGlobalisationCode: 'error.msg.permission.denied', errors: [] }
+      ],
+      [
+        403,
+        { errors: [{ userMessageGlobalisationCode: 'error.msg.permission.denied' }] }
+      ],
+      [
         404,
         null
       ]
@@ -550,6 +558,26 @@ describe('SavingsAccountTransactionsComponent', () => {
       ]);
       expect(component.hasUnconfirmedWithdrawal).toBe(false);
       expect(component.transactionResponse).toEqual({ resourceId: 1 });
+    });
+
+    it.each([
+      'error.msg.savingsaccount.transaction.insufficient.account.balance',
+      'error.msg.savings.transaction.not.permitted.before.client.transfer.date'
+    ])('takes a new key when the retry of an unconfirmed withdrawal is refused with %s', async (code) => {
+      const send = await setupForced();
+      const error = { errors: [{ userMessageGlobalisationCode: code }] };
+      send.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+      send.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 403, error })));
+      setAmount(200);
+      component.confirmTransaction();
+      component.confirmTransaction();
+      expect(component.hasUnconfirmedWithdrawal).toBe(false);
+
+      component.confirmTransaction();
+
+      const keys = send.mock.calls.map((call) => call[2]);
+      expect(keys[1]).toBe(keys[0]);
+      expect(keys[2]).not.toBe(keys[0]);
     });
 
     it('shows and checks amounts with the decimals of the currency', async () => {
