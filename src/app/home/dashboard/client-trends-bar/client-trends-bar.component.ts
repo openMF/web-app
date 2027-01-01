@@ -7,14 +7,22 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /** rxjs Imports */
-import { forkJoin, merge } from 'rxjs';
-import { skip } from 'rxjs/operators';
+import { EMPTY, Observable, forkJoin, merge, of } from 'rxjs';
+import { catchError, map, skip, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { HomeService } from '../../home.service';
@@ -49,12 +57,13 @@ Chart.register(...registerables);
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ClientTrendsBarComponent implements OnInit {
+export class ClientTrendsBarComponent implements OnInit, OnDestroy {
   private homeService = inject(HomeService);
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private themingService = inject(ThemingService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Current theme */
   private currentTheme = 'light-theme';
@@ -108,55 +117,49 @@ export class ClientTrendsBarComponent implements OnInit {
    */
   getChartData() {
     merge(this.officeId.valueChanges, this.timescale.valueChanges)
-      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const officeId = this.officeId.value;
-        const timescale = this.timescale.value;
-        switch (timescale) {
-          case 'Day':
-            const clientsByDay = this.homeService.getClientTrendsByDay(officeId);
-            const loansByDay = this.homeService.getLoanTrendsByDay(officeId);
-            forkJoin([
-              clientsByDay,
-              loansByDay
-            ]).subscribe((data: any[]) => {
-              const dayLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], dayLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], dayLabels, timescale, 'loan');
-              this.setChart(dayLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-          case 'Week':
-            const clientsByWeek = this.homeService.getClientTrendsByWeek(officeId);
-            const loansByWeek = this.homeService.getLoanTrendsByWeek(officeId);
-            forkJoin([
-              clientsByWeek,
-              loansByWeek
-            ]).subscribe((data: any[]) => {
-              const weekLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], weekLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], weekLabels, timescale, 'loan');
-              this.setChart(weekLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-          case 'Month':
-            const clientsByMonth = this.homeService.getClientTrendsByMonth(officeId);
-            const loansByMonth = this.homeService.getLoanTrendsByMonth(officeId);
-            forkJoin([
-              clientsByMonth,
-              loansByMonth
-            ]).subscribe((data: any[]) => {
-              const monthLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], monthLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], monthLabels, timescale, 'loan');
-              this.setChart(monthLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-        }
+      .pipe(
+        skip(1),
+        switchMap(() => {
+          const officeId = this.officeId.value;
+          const timescale = this.timescale.value;
+          let clients$: Observable<any>;
+          let loans$: Observable<any>;
+          switch (timescale) {
+            case 'Day':
+              clients$ = this.homeService.getClientTrendsByDay(officeId);
+              loans$ = this.homeService.getLoanTrendsByDay(officeId);
+              break;
+            case 'Week':
+              clients$ = this.homeService.getClientTrendsByWeek(officeId);
+              loans$ = this.homeService.getLoanTrendsByWeek(officeId);
+              break;
+            case 'Month':
+              clients$ = this.homeService.getClientTrendsByMonth(officeId);
+              loans$ = this.homeService.getLoanTrendsByMonth(officeId);
+              break;
+            default:
+              return EMPTY;
+          }
+          return forkJoin([
+            clients$.pipe(catchError(() => of([]))),
+            loans$.pipe(catchError(() => of([])))
+          ]).pipe(map((data) => ({ data, timescale })));
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ data, timescale }) => {
+        const labels = this.getLabels(timescale);
+        const clientCounts = this.getCounts(data[0], labels, timescale, 'client');
+        const loanCounts = this.getCounts(data[1], labels, timescale, 'loan');
+        this.setChart(labels, clientCounts, loanCounts);
+        this.hideOutput = false;
+        this.cdr.markForCheck();
       });
+  }
+
+  ngOnDestroy() {
+    this.chart?.destroy();
+    this.chart = null;
   }
 
   /**
@@ -175,12 +178,14 @@ export class ClientTrendsBarComponent implements OnInit {
         }
         break;
       case 'Week':
-        /** 1st January of present year */
-        const onejan = new Date(date.getFullYear(), 0, 1);
         while (labelsArray.length < 12) {
           date.setDate(date.getDate() - 7);
+          const onejan = new Date(date.getFullYear(), 0, 1);
+          const dayOfYear =
+            (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) /
+            86400000;
           /** Gets current week number */
-          const weekNumber = Math.ceil(((date.getTime() - onejan.getTime()) / 86400000 + onejan.getDay() + 1) / 7);
+          const weekNumber = Math.ceil((dayOfYear + onejan.getDay() + 1) / 7);
           labelsArray.push(weekNumber);
         }
         break;
@@ -203,11 +208,12 @@ export class ClientTrendsBarComponent implements OnInit {
    * @param {string} type 'client' or 'loan'.
    */
   getCounts(response: any[], labels: any[], timescale: string, type: string) {
+    const rows = Array.isArray(response) ? response : [];
     let counts: number[] = [];
     switch (timescale) {
       case 'Day':
         labels.forEach((label: any) => {
-          const day = response.find((entry: any) => {
+          const day = rows.find((entry: any) => {
             const transformedDate = this.dateUtils.formatDate(entry.days, 'd/M');
             return transformedDate === label;
           });
@@ -216,7 +222,7 @@ export class ClientTrendsBarComponent implements OnInit {
         break;
       case 'Week':
         labels.forEach((label: any) => {
-          const week = response.find((entry: any) => {
+          const week = rows.find((entry: any) => {
             return entry.Weeks === label;
           });
           counts = this.updateCount(week, counts, type);
@@ -224,7 +230,7 @@ export class ClientTrendsBarComponent implements OnInit {
         break;
       case 'Month':
         labels.forEach((label: any) => {
-          const month = response.find((entry: any) => {
+          const month = rows.find((entry: any) => {
             return entry.Months === label;
           });
           counts = this.updateCount(month, counts, type);
