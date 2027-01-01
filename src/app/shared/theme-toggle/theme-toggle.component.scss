@@ -17,4 +17,9 @@
     background-color: rgb(255 255 255 / 15%);
     color: #fff;
   }
+
+  // m3-icon sets its own color, so make the icon follow the button color.
+  ::ng-deep .m3-icon {
+    color: inherit;
+  }
 }
