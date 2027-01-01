@@ -19,6 +19,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { startsWithLetterValidator } from 'app/shared/validators/starts-with-letter.validator';
 
 /**
  * Create teller component.
@@ -102,7 +103,7 @@ export class EditTellerComponent implements OnInit {
         this.tellerData.name,
         [
           Validators.required,
-          Validators.pattern('(^[A-Za-z]).*')
+          startsWithLetterValidator
         ]
       ],
       description: [this.tellerData.description],

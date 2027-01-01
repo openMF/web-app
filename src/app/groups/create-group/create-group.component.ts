@@ -39,6 +39,7 @@ import { MatIconButton, MatButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { startsWithLetterValidator } from 'app/shared/validators/starts-with-letter.validator';
 
 /**
  * Create Group component.
@@ -234,7 +235,7 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
         '',
         [
           Validators.required,
-          Validators.pattern('(^[A-Za-z]).*')
+          startsWithLetterValidator
         ]
       ],
       officeId: [

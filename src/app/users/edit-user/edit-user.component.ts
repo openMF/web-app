@@ -18,6 +18,7 @@ import { UsersService } from '../users.service';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { startsWithLetterValidator } from 'app/shared/validators/starts-with-letter.validator';
 
 /**
  * Edit User Component.
@@ -95,14 +96,14 @@ export class EditUserComponent implements OnInit {
         this.userData.firstname,
         [
           Validators.required,
-          Validators.pattern('(^[A-Za-z]).*')
+          startsWithLetterValidator
         ]
       ],
       lastname: [
         this.userData.lastname,
         [
           Validators.required,
-          Validators.pattern('(^[A-Za-z]).*')
+          startsWithLetterValidator
         ]
       ],
       passwordNeverExpires: [this.userData.passwordNeverExpires],

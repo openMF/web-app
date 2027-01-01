@@ -15,11 +15,11 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { EditEmployeeComponent } from './edit-employee.component';
 
-describe('EditEmployeeComponent - mobile number', () => {
-  function createComponent(mobileNo: string = '1234567890'): EditEmployeeComponent {
+describe('EditEmployeeComponent', () => {
+  function createComponent(mobileNo: string = '1234567890', firstname: string = 'John'): EditEmployeeComponent {
     const employee = {
       id: 1,
-      firstname: 'John',
+      firstname,
       lastname: 'Doe',
       officeId: 1,
       isLoanOfficer: false,
@@ -53,6 +53,10 @@ describe('EditEmployeeComponent - mobile number', () => {
     component.ngOnInit();
     return component;
   }
+
+  it('can save an employee whose name starts with a letter outside A-Z', () => {
+    expect(createComponent('1234567890', 'Ángel').editEmployeeForm.valid).toBe(true);
+  });
 
   describe('pattern validation', () => {
     it('rejects alphabetic input', () => {

@@ -151,8 +151,8 @@ export class CreateGroupPage extends BasePage {
   /**
    * Fill the group name.
    *
-   * Fineract's UI validator is `pattern('(^[A-z]).*')`, so the name
-   * must begin with a letter — a name starting with a digit leaves
+   * The form uses `startsWithLetterValidator`, so the name must begin
+   * with a letter of any alphabet — a name starting with a digit leaves
    * Submit permanently disabled.
    *
    * @param name - Group name.
