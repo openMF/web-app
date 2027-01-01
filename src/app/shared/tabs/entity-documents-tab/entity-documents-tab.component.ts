@@ -99,7 +99,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnChanges, OnDestroy
    * Parses in flight, keyed by document id. The card starts one on load and a click can arrive
    * before it settles, so callers share the pending promise rather than each fetching the file.
    */
-  private spreadsheetLoads = new Map<string, Promise<SpreadsheetPreview>>();
+  private spreadsheetLoads = new Map<string, Promise<SpreadsheetPreview | null>>();
   private lightboxInstance: LightGallery | null = null;
   private isDestroyed = false;
   private readonly lightboxPlugins = [
@@ -366,6 +366,9 @@ export class EntityDocumentsTabComponent implements OnInit, OnChanges, OnDestroy
   private async openSpreadsheetPreview(document: any): Promise<void> {
     try {
       const preview = await this.resolveSpreadsheetPreview(document);
+      if (!preview) {
+        return;
+      }
       // Back inside Angular's zone: see loadSpreadsheetPreview. A dialog opened outside it is
       // attached but never change-detected, so it renders nothing at all.
       this.ngZone.run(() =>
@@ -391,8 +394,11 @@ export class EntityDocumentsTabComponent implements OnInit, OnChanges, OnDestroy
     );
   }
 
-  /** Parse once per document: the card's mini grid and the dialog share the same result. */
-  private resolveSpreadsheetPreview(document: any): Promise<SpreadsheetPreview> {
+  /**
+   * Parse once per document: the card's mini grid and the dialog share the same result. Resolves to
+   * null, also on a failure, when the document was replaced or deleted during the load.
+   */
+  private resolveSpreadsheetPreview(document: any): Promise<SpreadsheetPreview | null> {
     const cached = this.spreadsheetPreviews[document.id];
     if (cached) {
       return Promise.resolve(cached);
@@ -403,20 +409,27 @@ export class EntityDocumentsTabComponent implements OnInit, OnChanges, OnDestroy
     }
     // A replaced document starts a new load, and the old one must not touch its result.
     const isCurrent = () => this.spreadsheetLoads.get(document.id) === load;
-    const load: Promise<SpreadsheetPreview> = this.loadSpreadsheetPreview(document, isCurrent).finally(() => {
-      if (isCurrent()) {
-        this.spreadsheetLoads.delete(document.id);
-      }
-    });
+    const load: Promise<SpreadsheetPreview | null> = this.loadSpreadsheetPreview(document, isCurrent)
+      .catch((error): null => {
+        if (isCurrent()) {
+          throw error;
+        }
+        return null;
+      })
+      .finally(() => {
+        if (isCurrent()) {
+          this.spreadsheetLoads.delete(document.id);
+        }
+      });
     this.spreadsheetLoads.set(document.id, load);
     return load;
   }
 
-  private async loadSpreadsheetPreview(document: any, isCurrent: () => boolean): Promise<SpreadsheetPreview> {
+  private async loadSpreadsheetPreview(document: any, isCurrent: () => boolean): Promise<SpreadsheetPreview | null> {
     const blob = await firstValueFrom(this.getDownloadObservable(document.id));
     const preview = await this.spreadsheetPreviewService.load(blob, document.fileName || document.name);
     if (!isCurrent()) {
-      return preview;
+      return null;
     }
     // The spreadsheet reader is pulled in with a dynamic import, and that promise is native — zone.js
     // does not patch it — so everything after the await runs outside Angular's zone. Publishing the
