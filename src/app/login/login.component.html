@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   Copyright since 2025 Mifos Initiative
 
   This Source Code Form is subject to the terms of the Mozilla Public
@@ -162,8 +162,8 @@
           mat-icon-button
           (click)="reloadSettings()"
           class="reload-button"
-          matTooltip="Reload Settings"
-          aria-label="Reload Settings"
+          [matTooltip]="'tooltips.Reload Settings' | translate"
+          [attr.aria-label]="'tooltips.Reload Settings' | translate"
         >
           <mifosx-m3-icon name="refresh"></mifosx-m3-icon>
         </button>

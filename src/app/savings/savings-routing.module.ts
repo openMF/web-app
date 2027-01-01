@@ -109,8 +109,8 @@ export const routes: Routes = [
             component: AcquisitionStatusComponent,
             canActivate: [acquisitionStatusGuard],
             data: {
-              title: 'Acquisition Status',
-              breadcrumb: 'Acquisition Status',
+              title: 'acquisition.title',
+              breadcrumb: 'acquisition.title',
               routeParamBreadcrumb: false,
               permissions: ACQUISITION_BOARD_PERMISSIONS
             }
@@ -238,7 +238,7 @@ export const routes: Routes = [
           {
             path: 'reciept',
             component: ViewRecieptComponent,
-            data: { breadcrumb: 'Reciept', routeParamBreadcrumb: false },
+            data: { breadcrumb: 'labels.inputs.Reciept', routeParamBreadcrumb: false },
             resolve: {
               savingsTransactionReciept: SavingsTransactionRecieptResolver
             }

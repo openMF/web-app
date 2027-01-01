@@ -3487,7 +3487,8 @@
       "No": "Não",
       "Yes": "Sim",
       "Only up to 6 decimal places allowed": "Apenas até 6 casas decimais permitidas.",
-      "pass is required": "é obrigatório (comprimento mínimo {{min}})"
+      "pass is required": "é obrigatório (comprimento mínimo {{min}})",
+      "must be greater than 0": "deve ser maior que 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "A senha deve ter pelo menos 1 caractere e não mais que 50 caracteres",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "Adicionar cheques pré-datados",
       "Replacement Check Number": "Número do cheque de substituição",
       "Paid in Advance": "Pago antecipadamente",
-      "Refund Method": "Forma de reembolso"
+      "Refund Method": "Forma de reembolso",
+      "Interest Rate Chart Overridden": "Gráfico de taxas de juros substituído",
+      "Override Product Interest Rate Chart": "Substituir gráfico de taxas de juros do produto",
+      "Nominal Annual Interest Rate": "Taxa de juro anual nominal"
     },
     "links": {
       "Community": "Comunidade",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "A carregar o saldo nesta data…",
       "Balance on this date could not be loaded": "Não foi possível carregar o saldo nesta data.",
       "Balance on date charges note": "As taxas e penalizações com vencimento após a data escolhida não estão incluídas no saldo nessa data. O saldo de hoje inclui todas as taxas e penalizações do empréstimo.",
-      "Sell Loans": "Vender empréstimos"
+      "Sell Loans": "Vender empréstimos",
+      "Fixed Deposit Account Notes": "Notas de conta de depósito fixo",
+      "Recurring Deposit Account Notes": "Notas de conta de depósito recorrente"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "Também permite substituir o near breach, os dias de carência e o tipo de início do breach na conta de empréstimo.",
     "Reporting Dashboard": "Painel de relatórios CB-ILD",
     "Create Fee Refund": "Criar reembolso de taxa",
-    "Refund transactions where fee refund will automatically be calculated": "Transações de reembolso em que o reembolso de taxa será calculado automaticamente"
+    "Refund transactions where fee refund will automatically be calculated": "Transações de reembolso em que o reembolso de taxa será calculado automaticamente",
+    "Reload Settings": "Recarregar configurações"
   },
   "countries": {
     "AF": "Afeganistão",

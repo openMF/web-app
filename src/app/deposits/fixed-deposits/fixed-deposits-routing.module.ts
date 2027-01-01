@@ -97,8 +97,8 @@ const routes: Routes = [
                 component: AcquisitionStatusComponent,
                 canActivate: [acquisitionStatusGuard],
                 data: {
-                  title: 'Acquisition Status',
-                  breadcrumb: 'Acquisition Status',
+                  title: 'acquisition.title',
+                  breadcrumb: 'acquisition.title',
                   routeParamBreadcrumb: false,
                   permissions: ACQUISITION_BOARD_PERMISSIONS
                 }
@@ -144,7 +144,7 @@ const routes: Routes = [
                 path: 'notes',
                 component: NotesTabComponent,
                 data: {
-                  title: 'Fixed Deposit Account Notes',
+                  title: 'labels.text.Fixed Deposit Account Notes',
                   breadcrumb: 'Notes',
                   routeParamBreadcrumb: false
                 },

@@ -3487,7 +3487,8 @@
       "No": "Hapana",
       "Yes": "Ndiyo",
       "Only up to 6 decimal places allowed": "Inaruhusiwa hadi sehemu 6 za desimali pekee.",
-      "pass is required": "inahitajika (urefu wa chini {{min}})"
+      "pass is required": "inahitajika (urefu wa chini {{min}})",
+      "must be greater than 0": "lazima iwe kubwa kuliko 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Nenosiri lazima liwe na angalau herufi 1 na si zaidi ya herufi 50",
@@ -6371,7 +6372,10 @@
       "Add Post-Dated Checks": "Ongeza hundi za tarehe ya mbele",
       "Replacement Check Number": "Nambari ya hundi mbadala",
       "Paid in Advance": "Kilicholipwa mapema",
-      "Refund Method": "Njia ya kurejesha"
+      "Refund Method": "Njia ya kurejesha",
+      "Interest Rate Chart Overridden": "Chati ya Kiwango cha Riba Imebadilishwa",
+      "Override Product Interest Rate Chart": "Badilisha Chati ya Kiwango cha Riba ya Bidhaa",
+      "Nominal Annual Interest Rate": "Kiwango cha Riba cha Mwaka cha Jina"
     },
     "links": {
       "Community": "Jumuiya",
@@ -8076,7 +8080,9 @@
       "Loading the balance on this date": "Inapakia salio kwa tarehe hii…",
       "Balance on this date could not be loaded": "Salio kwa tarehe hii halikuweza kupakiwa.",
       "Balance on date charges note": "Ada na adhabu zinazostahili kulipwa baada ya tarehe iliyochaguliwa hazijajumuishwa katika salio la tarehe hiyo. Salio la leo linajumuisha ada na adhabu zote za mkopo.",
-      "Sell Loans": "Uza mikopo"
+      "Sell Loans": "Uza mikopo",
+      "Fixed Deposit Account Notes": "Vidokezo vya Akaunti ya Amana isiyohamishika",
+      "Recurring Deposit Account Notes": "Vidokezo vya Akaunti ya Amana ya Mara kwa Mara"
     },
     "permissions": {
       "actions": {
@@ -9260,7 +9266,8 @@
     "Breach override also unlocks": "Pia inaruhusu kubadilisha near breach, siku za msamaha na aina ya mwanzo wa breach kwenye akaunti ya mkopo.",
     "Reporting Dashboard": "Dashibodi ya Ripoti ya CB-ILD",
     "Create Fee Refund": "Unda Marejesho ya Ada",
-    "Refund transactions where fee refund will automatically be calculated": "Miamala ya marejesho ambapo urejeshaji wa ada utahesabiwa kiotomatiki"
+    "Refund transactions where fee refund will automatically be calculated": "Miamala ya marejesho ambapo urejeshaji wa ada utahesabiwa kiotomatiki",
+    "Reload Settings": "Pakia upya mipangilio"
   },
   "countries": {
     "AF": "Afghanistani",

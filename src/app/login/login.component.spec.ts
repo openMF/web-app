@@ -167,6 +167,10 @@ describe('LoginComponent', () => {
     });
 
     it('should have an aria-label and a Material tooltip', () => {
+      const translateService = TestBed.inject(TranslateService);
+      translateService.setTranslation('en', { tooltips: { 'Reload Settings': 'Reload Settings' } });
+      translateService.use('en');
+
       const fixture = TestBed.createComponent(LoginComponent);
       fixture.detectChanges();
 

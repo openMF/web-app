@@ -3488,7 +3488,8 @@
       "No": "Ne",
       "Yes": "Ano",
       "Only up to 6 decimal places allowed": "Povoleno je maximálně 6 desetinných míst.",
-      "pass is required": "je povinné (minimální délka {{min}})"
+      "pass is required": "je povinné (minimální délka {{min}})",
+      "must be greater than 0": "musí být větší než 0"
     },
     "passwordPreferences": {
       "Password most be at least 1 character and not more that 50 characters long": "Heslo musí obsahovat alespoň 1 znak a ne více než 50 znaků",
@@ -6372,7 +6373,10 @@
       "Add Post-Dated Checks": "Přidat postdatované šeky",
       "Replacement Check Number": "Číslo náhradního šeku",
       "Paid in Advance": "Zaplaceno předem",
-      "Refund Method": "Způsob vrácení"
+      "Refund Method": "Způsob vrácení",
+      "Interest Rate Chart Overridden": "Graf úrokových sazeb přepsán",
+      "Override Product Interest Rate Chart": "Přepsat graf úrokových sazeb produktu",
+      "Nominal Annual Interest Rate": "Nominální roční úroková sazba"
     },
     "links": {
       "Community": "Společenství",
@@ -8077,7 +8081,9 @@
       "Loading the balance on this date": "Načítání zůstatku k tomuto datu…",
       "Balance on this date could not be loaded": "Zůstatek k tomuto datu se nepodařilo načíst.",
       "Balance on date charges note": "Poplatky a penále splatné po zvoleném datu nejsou v zůstatku k tomuto datu zahrnuty. Dnešní zůstatek zahrnuje všechny poplatky a penále úvěru.",
-      "Sell Loans": "Prodej půjček"
+      "Sell Loans": "Prodej půjček",
+      "Fixed Deposit Account Notes": "Poznámky k účtu s pevným vkladem",
+      "Recurring Deposit Account Notes": "Poznámky k opakujícímu se vkladovému účtu"
     },
     "permissions": {
       "actions": {
@@ -9262,7 +9268,8 @@
     "Breach override also unlocks": "Umožňuje také přepsat near breach, dny odkladu a typ začátku breach na úvěrovém účtu.",
     "Reporting Dashboard": "Přehled hlášení CB-ILD",
     "Create Fee Refund": "Vytvořit vrácení poplatku",
-    "Refund transactions where fee refund will automatically be calculated": "Transakce vrácení, u kterých se vrácení poplatku vypočítá automaticky"
+    "Refund transactions where fee refund will automatically be calculated": "Transakce vrácení, u kterých se vrácení poplatku vypočítá automaticky",
+    "Reload Settings": "Znovu načíst nastavení"
   },
   "countries": {
     "AF": "Afghánistán",
