@@ -177,7 +177,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="(!hookForm.valid || hookForm.pristine) && !eventsDataChanged"
+          [disabled]="!hookForm.valid || (hookForm.pristine && !eventsDataChanged)"
           *mifosxHasPermission="'UPDATE_HOOK'"
         >
           {{ 'labels.buttons.Submit' | translate }}

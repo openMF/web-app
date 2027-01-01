@@ -23,6 +23,7 @@ describe('EditHookComponent', () => {
   let component: EditHookComponent;
   let fixture: ComponentFixture<EditHookComponent>;
   const dialog = { open: jest.fn(() => ({ afterClosed: () => of({ delete: true }) })) };
+  const systemService = { updateHook: jest.fn(() => of({})) };
 
   beforeEach(async () => {
     const events = [
@@ -46,9 +47,12 @@ describe('EditHookComponent', () => {
                 ], events } })
           }
         },
-        { provide: SystemService, useValue: {} },
+        { provide: SystemService, useValue: systemService },
         { provide: MatDialog, useValue: dialog },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } }
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: ['UPDATE_HOOK'] }) }
+        }
       ]
     }).compileComponents();
     TestBed.inject(FaIconLibrary).addIcons(faPlus, faTrash);
@@ -71,5 +75,95 @@ describe('EditHookComponent', () => {
 
     expect(component.eventsData.map((event) => event.entityName)).not.toContain(clicked);
     expect(component.eventsData).toHaveLength(1);
+  });
+
+  describe('submit button state', () => {
+    const getSubmitButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+
+    const refreshView = () => {
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    };
+
+    it('keeps Submit disabled when the form is invalid and eventsDataChanged is true', () => {
+      // Arrange
+      component.hookForm.get('displayName').setValue('');
+      component.eventsDataChanged = true;
+
+      // Act
+      refreshView();
+
+      // Assert
+      expect(component.hookForm.invalid).toBe(true);
+      expect(getSubmitButton().disabled).toBe(true);
+    });
+
+    it('keeps Submit disabled when the form is invalid and dirty', () => {
+      // Arrange
+      component.hookForm.get('payloadUrl').setValue('');
+      component.hookForm.get('payloadUrl').markAsDirty();
+
+      // Act
+      refreshView();
+
+      // Assert
+      expect(component.hookForm.invalid).toBe(true);
+      expect(component.hookForm.dirty).toBe(true);
+      expect(getSubmitButton().disabled).toBe(true);
+    });
+
+    it('keeps Submit disabled when the form is valid and pristine with no event changes', () => {
+      // Arrange
+      component.eventsDataChanged = false;
+
+      // Act
+      refreshView();
+
+      // Assert
+      expect(component.hookForm.valid).toBe(true);
+      expect(component.hookForm.pristine).toBe(true);
+      expect(getSubmitButton().disabled).toBe(true);
+    });
+
+    it('enables Submit when the form is valid and pristine with event changes', () => {
+      // Arrange
+      component.eventsDataChanged = true;
+
+      // Act
+      refreshView();
+
+      // Assert
+      expect(component.hookForm.valid).toBe(true);
+      expect(component.hookForm.pristine).toBe(true);
+      expect(getSubmitButton().disabled).toBe(false);
+    });
+
+    it('enables Submit when the form is valid and dirty', () => {
+      // Arrange
+      component.hookForm.get('displayName').setValue('Updated Hook');
+      component.hookForm.get('displayName').markAsDirty();
+
+      // Act
+      refreshView();
+
+      // Assert
+      expect(component.hookForm.valid).toBe(true);
+      expect(component.hookForm.dirty).toBe(true);
+      expect(getSubmitButton().disabled).toBe(false);
+    });
+
+    it('does not call updateHook when submit is invoked with an invalid form', () => {
+      // Arrange
+      component.hookForm.get('displayName').setValue('');
+      component.eventsDataChanged = true;
+
+      // Act
+      component.submit();
+
+      // Assert
+      expect(component.hookForm.get('displayName').touched).toBe(true);
+      expect(systemService.updateHook).not.toHaveBeenCalled();
+    });
   });
 });
