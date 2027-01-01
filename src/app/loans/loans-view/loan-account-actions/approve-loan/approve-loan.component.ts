@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
@@ -37,6 +37,7 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 })
 export class ApproveLoanComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
 
@@ -48,6 +49,8 @@ export class ApproveLoanComponent extends LoanAccountActionsBaseComponent implem
   minDate = new Date(2000, 0, 1);
   maxDate = new Date();
   currency: Currency;
+  /** Whether the approval request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param formBuilder Form Builder.
@@ -112,15 +115,18 @@ export class ApproveLoanComponent extends LoanAccountActionsBaseComponent implem
    * Submits Approve form.
    */
   submit() {
-    const approveLoanFormData = this.approveLoanForm.value;
+    if (this.approveLoanForm.invalid || this.isSubmitting) {
+      return;
+    }
+    const approveLoanFormData = { ...this.approveLoanForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const approvedOnDate = this.approveLoanForm.value.approvedOnDate;
-    const expectedDisbursementDate = this.approveLoanForm.value.expectedDisbursementDate;
-    if (approveLoanFormData.approvedOnDate instanceof Date) {
+    const approvedOnDate = approveLoanFormData.approvedOnDate;
+    const expectedDisbursementDate = approveLoanFormData.expectedDisbursementDate;
+    if (approvedOnDate instanceof Date) {
       approveLoanFormData.approvedOnDate = this.dateUtils.formatDate(approvedOnDate, dateFormat);
     }
-    if (approveLoanFormData.expectedDisbursementDate instanceof Date) {
+    if (expectedDisbursementDate instanceof Date) {
       approveLoanFormData.expectedDisbursementDate = this.dateUtils.formatDate(expectedDisbursementDate, dateFormat);
     }
     const data = {
@@ -150,9 +156,17 @@ export class ApproveLoanComponent extends LoanAccountActionsBaseComponent implem
       return;
     }
 
-    request$.subscribe({
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
+    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => this.gotoLoanDefaultView(response),
-      error: () => this.approveLoanForm.setErrors({ submitFailed: true })
+      error: () => {
+        // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+        // submitting state without locking the form so the user can fix inputs and retry.
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 }
