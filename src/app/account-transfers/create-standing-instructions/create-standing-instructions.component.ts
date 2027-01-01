@@ -11,7 +11,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Subscription, merge } from 'rxjs';
+import { Subscription, finalize, merge } from 'rxjs';
 
 /** Custom Services */
 import { AccountTransfersService } from '../account-transfers.service';
@@ -53,6 +53,8 @@ export class CreateStandingInstructionsComponent implements OnInit {
   allowclientedit = true;
   /** Pending request for the dropdown options */
   private optionsRequest?: Subscription;
+  /** Whether an instruction creation request is in progress. */
+  isSubmitting = false;
   /** Edit Standing Instructions form. */
   createStandingInstructionsForm: FormGroup;
   /** Priority Type Data */
@@ -389,6 +391,9 @@ export class CreateStandingInstructionsComponent implements OnInit {
    * Submits the standing instructions form
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const dateFormat = this.settingsService.dateFormat;
     const locale = this.settingsService.language.code;
     const standingInstructionData = {
@@ -410,8 +415,21 @@ export class CreateStandingInstructionsComponent implements OnInit {
     if (!this.isFromSavings) {
       delete standingInstructionData['allowPartialTransfer'];
     }
-    this.accountTransfersService.createStandingInstructions(standingInstructionData).subscribe((response: any) => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.isSubmitting = true;
+    this.accountTransfersService
+      .createStandingInstructions(standingInstructionData)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: () => this.router.navigate(['../../'], { relativeTo: this.route }),
+        error: () => {
+          // The HTTP error interceptor displays the error.
+        }
+      });
   }
 }

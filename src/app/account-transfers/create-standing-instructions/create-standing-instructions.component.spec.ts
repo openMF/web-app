@@ -170,6 +170,93 @@ describe('CreateStandingInstructionsComponent', () => {
     });
   });
 
+  describe('submission protection', () => {
+    it('sends one request until the current submission completes', () => {
+      const component = createComponent();
+      const pending = new Subject<any>();
+      createStandingInstructions.mockReturnValue(pending);
+
+      component.submit();
+      component.submit();
+
+      expect(createStandingInstructions).toHaveBeenCalledTimes(1);
+      expect(component.isSubmitting).toBe(true);
+      pending.next({ resourceId: 1 });
+      pending.complete();
+      expect(component.isSubmitting).toBe(false);
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('allows retry after a failed request without navigating', () => {
+      const component = createComponent();
+      const pending = new Subject<any>();
+      createStandingInstructions.mockReturnValueOnce(pending);
+
+      component.submit();
+      pending.error(new Error('Request failed'));
+
+      expect(component.isSubmitting).toBe(false);
+      expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+      component.submit();
+      expect(createStandingInstructions).toHaveBeenCalledTimes(2);
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('disables Submit while an otherwise valid form is being submitted', () => {
+      TestBed.configureTestingModule({
+        imports: [
+          CreateStandingInstructionsComponent,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          provideNativeDateAdapter(),
+          provideNoopAnimations(),
+          { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
+        ]
+      });
+      createComponent();
+      const pending = new Subject<any>();
+      createStandingInstructions.mockReturnValue(pending);
+      const fixture = TestBed.createComponent(CreateStandingInstructionsComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.createStandingInstructionsForm.patchValue({
+        name: 'Rent',
+        transferType: 1,
+        priority: 1,
+        status: 1,
+        fromAccountType: 2,
+        fromAccountId: 101,
+        destination: 1,
+        toAccountType: 2,
+        toAccountId: 102,
+        instructionType: 1,
+        amount: 25,
+        validFrom: new Date(2027, 0, 2),
+        validTill: new Date(2027, 11, 31),
+        recurrenceType: 1,
+        recurrenceInterval: 1,
+        recurrenceFrequency: 0
+      });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(component.createStandingInstructionsForm.valid).toBe(true);
+      const button = Array.from(fixture.nativeElement.querySelectorAll('button')).find((element: HTMLButtonElement) =>
+        element.textContent.includes('labels.buttons.Submit')
+      ) as HTMLButtonElement;
+      expect(button.disabled).toBe(false);
+      button.click();
+      fixture.detectChanges();
+      expect(button.disabled).toBe(true);
+      button.click();
+      expect(createStandingInstructions).toHaveBeenCalledTimes(1);
+
+      pending.error(new Error('Request failed'));
+      fixture.detectChanges();
+      expect(button.disabled).toBe(false);
+    });
+  });
+
   describe('allow partial transfer', () => {
     const savings = 2;
     const loan = 1;
