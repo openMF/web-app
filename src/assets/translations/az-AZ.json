@@ -9032,7 +9032,9 @@
       "timedOut": "Köməkçinin cavab verməsi çox uzun çəkdi. Yenidən cəhd edin.",
       "invalidLength": "Bu mesaj boşdur və ya çox uzundur. Onu qısaldın və yenidən cəhd edin.",
       "injectionBlocked": "Bu mesaj təlimatları dəyişdirmək cəhdinə bənzədiyi üçün göndərilmədi. Onu başqa cür ifadə edin.",
-      "streamFailed": "Mifos X Copilot ilə əlaqə yaratmaq mümkün olmadı. Yenidən cəhd edin."
+      "streamFailed": "Mifos X Copilot ilə əlaqə yaratmaq mümkün olmadı. Yenidən cəhd edin.",
+      "answerCutOff": "Əlaqə kəsildi, ona görə bu cavab tam olmaya bilər.",
+      "actionUnconfirmed": "Əlaqə nəticə gəlməzdən əvvəl kəsildi. Əməliyyat yerinə yetirilmiş və ya yetirilməmiş ola bilər. Yenidən cəhd etməzdən əvvəl hesabı açıb yoxlayın."
     },
     "confirm": {
       "reference": "İstinad",

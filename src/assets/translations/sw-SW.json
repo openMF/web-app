@@ -9555,7 +9555,9 @@
       "timedOut": "Msaidizi amechukua muda mrefu kujibu. Tafadhali jaribu tena.",
       "invalidLength": "Ujumbe ni tupu au mrefu sana. Tafadhali ufupishe na ujaribu tena.",
       "injectionBlocked": "Ujumbe unaonekana kama jaribio la kukiuka maelekezo, hivyo haukutumwa. Tafadhali uandike upya.",
-      "streamFailed": "Imeshindwa kufikia Mifos X Copilot. Tafadhali jaribu tena."
+      "streamFailed": "Imeshindwa kufikia Mifos X Copilot. Tafadhali jaribu tena.",
+      "answerCutOff": "Muunganisho ulikatika, kwa hivyo jibu hili huenda halijakamilika.",
+      "actionUnconfirmed": "Muunganisho ulikatika kabla ya matokeo kufika. Kitendo huenda kimefanyika au hakijafanyika. Fungua akaunti na uhakikishe kabla ya kujaribu tena."
     },
     "confirm": {
       "reference": "Rejeleo",

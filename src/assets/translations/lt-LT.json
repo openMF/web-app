@@ -9555,7 +9555,9 @@
       "timedOut": "Asistentas atsakinėjo per ilgai. Bandykite dar kartą.",
       "invalidLength": "Žinutė tuščia arba per ilga. Sutrumpinkite ją ir bandykite dar kartą.",
       "injectionBlocked": "Žinutė atrodo kaip bandymas apeiti nurodymus, todėl nebuvo išsiųsta. Perfrazuokite ją.",
-      "streamFailed": "Nepavyko pasiekti Mifos X Copilot. Bandykite dar kartą."
+      "streamFailed": "Nepavyko pasiekti Mifos X Copilot. Bandykite dar kartą.",
+      "answerCutOff": "Ryšys nutrūko, todėl šis atsakymas gali būti neišsamus.",
+      "actionUnconfirmed": "Ryšys nutrūko prieš gaunant rezultatą. Veiksmas galėjo būti įvykdytas arba neįvykdytas. Prieš bandydami dar kartą, atidarykite sąskaitą ir patikrinkite."
     },
     "confirm": {
       "reference": "Nuoroda",

@@ -9548,7 +9548,9 @@
       "timedOut": "The assistant took too long to respond. Please try again.",
       "invalidLength": "That message is empty or too long. Please shorten it and try again.",
       "injectionBlocked": "That message looks like an instruction-override attempt, so it was not sent. Please rephrase it.",
-      "streamFailed": "Could not reach Mifos X Copilot. Please try again."
+      "streamFailed": "Could not reach Mifos X Copilot. Please try again.",
+      "answerCutOff": "The connection was lost, so this answer may not be complete.",
+      "actionUnconfirmed": "The connection was lost before the result arrived. The action may or may not have gone through. Open the account and check before trying again."
     },
     "confirm": {
       "reference": "Reference",

@@ -9555,7 +9555,9 @@
       "timedOut": "Asistents atbildēja pārāk ilgi. Lūdzu, mēģiniet vēlreiz.",
       "invalidLength": "Ziņojums ir tukšs vai pārāk garš. Lūdzu, saīsiniet to un mēģiniet vēlreiz.",
       "injectionBlocked": "Ziņojums izskatās pēc mēģinājuma apiet norādījumus, tāpēc tas netika nosūtīts. Lūdzu, pārformulējiet to.",
-      "streamFailed": "Neizdevās sasniegt Mifos X Copilot. Lūdzu, mēģiniet vēlreiz."
+      "streamFailed": "Neizdevās sasniegt Mifos X Copilot. Lūdzu, mēģiniet vēlreiz.",
+      "answerCutOff": "Savienojums tika pārtraukts, tāpēc šī atbilde var nebūt pilnīga.",
+      "actionUnconfirmed": "Savienojums tika pārtraukts, pirms tika saņemts rezultāts. Darbība, iespējams, ir izpildīta, bet varbūt arī nav. Pirms mēģināt vēlreiz, atveriet kontu un pārbaudiet."
     },
     "confirm": {
       "reference": "Atsauce",

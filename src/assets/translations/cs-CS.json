@@ -9557,7 +9557,9 @@
       "timedOut": "Asistent odpovídal příliš dlouho. Zkuste to prosím znovu.",
       "invalidLength": "Zpráva je prázdná nebo příliš dlouhá. Zkraťte ji prosím a zkuste to znovu.",
       "injectionBlocked": "Zpráva vypadá jako pokus o obejití pokynů, proto nebyla odeslána. Přeformulujte ji prosím.",
-      "streamFailed": "Mifos X Copilot je nedostupný. Zkuste to prosím znovu."
+      "streamFailed": "Mifos X Copilot je nedostupný. Zkuste to prosím znovu.",
+      "answerCutOff": "Spojení bylo přerušeno, takže tato odpověď nemusí být úplná.",
+      "actionUnconfirmed": "Spojení bylo přerušeno dříve, než dorazil výsledek. Akce mohla, ale nemusela proběhnout. Než to zkusíte znovu, otevřete účet a zkontrolujte ho."
     },
     "confirm": {
       "reference": "Reference",

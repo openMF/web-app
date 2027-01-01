@@ -9555,7 +9555,9 @@
       "timedOut": "L'assistente ha impiegato troppo tempo a rispondere. Riprova.",
       "invalidLength": "Il messaggio è vuoto o troppo lungo. Per favore accorcialo e riprova.",
       "injectionBlocked": "Il messaggio sembra un tentativo di aggirare le istruzioni, quindi non è stato inviato. Per favore riformulalo.",
-      "streamFailed": "Mifos X Copilot non è raggiungibile. Riprova."
+      "streamFailed": "Mifos X Copilot non è raggiungibile. Riprova.",
+      "answerCutOff": "La connessione è stata interrotta, quindi questa risposta potrebbe non essere completa.",
+      "actionUnconfirmed": "La connessione è stata interrotta prima dell'arrivo del risultato. L'azione potrebbe essere stata eseguita oppure no. Apri il conto e verifica prima di riprovare."
     },
     "confirm": {
       "reference": "Riferimento",
