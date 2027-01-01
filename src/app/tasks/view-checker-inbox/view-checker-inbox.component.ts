@@ -68,9 +68,21 @@ export class ViewCheckerInboxComponent {
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { checkerInboxDetail: any }) => {
       this.checkerInboxDetail = data.checkerInboxDetail;
-      this.jsondata = JSON.parse(this.checkerInboxDetail.commandAsJson);
+      this.jsondata = this.parseCommandJson(this.checkerInboxDetail?.commandAsJson);
       this.displayJSONData = !_.isEmpty(this.jsondata);
     });
+  }
+
+  private parseCommandJson(raw: unknown): Record<string, unknown> {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      return {};
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
   }
 
   /**
