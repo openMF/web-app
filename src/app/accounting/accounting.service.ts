@@ -169,7 +169,7 @@ export class AccountingService {
       httpParams = httpParams.set('orderBy', trimmedOrderBy);
     }
 
-    // filterBy: officeId, glAccountId, manualEntriesOnly, fromDate, toDate, transactionId
+    // filterBy: officeId, glAccountId, entrySource, fromDate, toDate, transactionId
     if (Array.isArray(filterBy)) {
       filterBy.forEach((filter: any) => {
         if (filter?.type && filter.value !== null && filter.value !== undefined && filter.value !== '') {
