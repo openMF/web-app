@@ -5021,6 +5021,7 @@
       "Is Dependent": "종속적임",
       "Is Dependent?": "종속적임",
       "Differential rate needs a base lending rate": "차등 금리는 활성화된 기준 대출 금리가 필요하며, 기준 대출 금리는 차등 금리가 될 수 없습니다",
+      "Last upcoming period can not be deleted": "마지막 예정 기간은 삭제할 수 없습니다. 해당 기간을 수정하거나 먼저 다른 기간을 추가하세요",
       "Only one base lending rate is allowed": "활성화된 다른 기준 대출 금리가 이미 있습니다. 하나만 허용됩니다",
       "Is Differential": "차등인가",
       "Is Equal Amortization": "균등 상각인가요?",

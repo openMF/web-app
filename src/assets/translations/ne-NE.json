@@ -5021,6 +5021,7 @@
       "Is Dependent": "निर्भर छ",
       "Is Dependent?": "निर्भर छ",
       "Differential rate needs a base lending rate": "भिन्नता दरका लागि सक्रिय आधार कर्जा दर आवश्यक हुन्छ, र आधार कर्जा दर भिन्नता दर हुन सक्दैन",
+      "Last upcoming period can not be deleted": "अन्तिम आगामी अवधि मेटाउन सकिँदैन। यसलाई सम्पादन गर्नुहोस् वा पहिले अर्को अवधि थप्नुहोस्",
       "Only one base lending rate is allowed": "अर्को सक्रिय आधार कर्जा दर पहिले नै अवस्थित छ। एउटा मात्र अनुमति छ",
       "Is Differential": "भिन्नता छ",
       "Is Equal Amortization": "समान परिशोधन छ",

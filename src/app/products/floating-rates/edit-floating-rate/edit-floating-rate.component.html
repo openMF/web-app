@@ -82,6 +82,10 @@
           }}</mat-error>
         }
 
+        @if (isLastUpcomingLocked) {
+          <mat-hint>{{ 'labels.inputs.Last upcoming period can not be deleted' | translate }}</mat-hint>
+        }
+
         <table mat-table [dataSource]="dataSource" matSort>
           <ng-container matColumnDef="fromDate">
             <th
@@ -141,17 +145,26 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
             <td mat-cell *matCellDef="let floatingRatePeriod">
-              <button
-                type="button"
-                color="primary"
-                mat-icon-button
-                (click)="editFloatingRatePeriod(floatingRatePeriod)"
-              >
-                <fa-icon icon="edit" size="lg"></fa-icon>
-              </button>
-              <button type="button" color="warn" mat-icon-button (click)="deleteFloatingRatePeriod(floatingRatePeriod)">
-                <fa-icon icon="trash" size="lg"></fa-icon>
-              </button>
+              @if (isEditable(floatingRatePeriod)) {
+                <button
+                  type="button"
+                  color="primary"
+                  mat-icon-button
+                  (click)="editFloatingRatePeriod(floatingRatePeriod)"
+                >
+                  <fa-icon icon="edit" size="lg"></fa-icon>
+                </button>
+                @if (canDelete(floatingRatePeriod)) {
+                  <button
+                    type="button"
+                    color="warn"
+                    mat-icon-button
+                    (click)="deleteFloatingRatePeriod(floatingRatePeriod)"
+                  >
+                    <fa-icon icon="trash" size="lg"></fa-icon>
+                  </button>
+                }
+              }
             </td>
           </ng-container>
 

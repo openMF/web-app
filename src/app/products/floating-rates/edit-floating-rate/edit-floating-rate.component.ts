@@ -35,6 +35,7 @@ import { ProductsService } from '../../products.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Dates } from 'app/core/utils/dates';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
+import { dayNumber } from '../floating-rate-presentation';
 import { FloatingRatePeriodDialogComponent } from '../floating-rate-period-dialog/floating-rate-period-dialog.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -110,6 +111,8 @@ export class EditFloatingRateComponent implements OnInit {
   dateFormat = this.settingsService.dateFormat;
   /** Floating Rate Period Data. */
   floatingRatePeriodsData: any[] = [];
+  /** The periods as they were loaded. */
+  private savedPeriods: any[] = [];
 
   /** Paginator for floating rate periods table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -134,6 +137,7 @@ export class EditFloatingRateComponent implements OnInit {
       );
       this.floatingRateData = data.floatingRate;
       this.floatingRatePeriodsData = data.floatingRate.ratePeriods ? data.floatingRate.ratePeriods : [];
+      this.savedPeriods = [...this.floatingRatePeriodsData];
     });
   }
 
@@ -149,9 +153,41 @@ export class EditFloatingRateComponent implements OnInit {
 
   /** Whether a period added earlier is no longer allowed to be differential. */
   get hasInvalidDifferential(): boolean {
-    return (
-      !this.canBeDifferential && this.floatingRatePeriodsData.some((period) => period.isDifferentialToBaseLendingRate)
-    );
+    return !this.canBeDifferential && this.editablePeriods.some((period) => period.isDifferentialToBaseLendingRate);
+  }
+
+  /** The periods to send in an update: the ones that were not saved yet and the saved ones that have not started. */
+  private get editablePeriods(): any[] {
+    return this.floatingRatePeriodsData.filter((period) => this.isEditable(period));
+  }
+
+  /**
+   * Whether a period can still change. Fineract keeps the saved periods that have started and refuses them in a request.
+   * A period without id is new or edited here, so it is always sent and Fineract reports a date that is too early.
+   * @param {any} ratePeriod Floating Rate Period.
+   */
+  isEditable(ratePeriod: any): boolean {
+    return !ratePeriod.id || this.isUpcoming(ratePeriod);
+  }
+
+  /**
+   * Whether the only period left to send has to stay. Fineract ignores an update without periods, so the upcoming
+   * periods it has saved would stay active although the user deleted them.
+   */
+  get isLastUpcomingLocked(): boolean {
+    return this.editablePeriods.length === 1 && this.savedPeriods.some((period) => this.isUpcoming(period));
+  }
+
+  /**
+   * Whether a period can be deleted.
+   * @param {any} ratePeriod Floating Rate Period.
+   */
+  canDelete(ratePeriod: any): boolean {
+    return this.isEditable(ratePeriod) && !this.isLastUpcomingLocked;
+  }
+
+  private isUpcoming(ratePeriod: any): boolean {
+    return dayNumber(ratePeriod.fromDate) > dayNumber(this.settingsService.businessDate);
   }
 
   /**
@@ -267,22 +303,16 @@ export class EditFloatingRateComponent implements OnInit {
    * if successful redirects to view created floating rate.
    */
   submit() {
-    this.floatingRatePeriodsData.map((floatingRatePeriod) => {
-      floatingRatePeriod.modifiedOn = undefined;
-      floatingRatePeriod.createdOn = undefined;
-      floatingRatePeriod.id = undefined;
-      floatingRatePeriod.modifiedBy = undefined;
-      floatingRatePeriod.createdBy = undefined;
-      floatingRatePeriod.isActive = undefined;
-      floatingRatePeriod.locale = this.settingsService.language.code;
-      floatingRatePeriod.dateFormat = this.dateFormat;
-    });
-    // The rows keep their date because the page and the rate view read them. Only the request gets it formatted.
+    const editablePeriods = this.editablePeriods;
+    // Only the copies in the request change. The rows keep their id and date, because this page and the rate view read them.
     this.floatingRateForm.value.ratePeriods =
-      this.floatingRatePeriodsData.length > 0
-        ? this.floatingRatePeriodsData.map((floatingRatePeriod) => ({
-            ...floatingRatePeriod,
-            fromDate: this.dateUtils.formatDate(floatingRatePeriod.fromDate, this.dateFormat)
+      editablePeriods.length > 0
+        ? editablePeriods.map((floatingRatePeriod) => ({
+            fromDate: this.dateUtils.formatDate(floatingRatePeriod.fromDate, this.dateFormat),
+            interestRate: floatingRatePeriod.interestRate,
+            isDifferentialToBaseLendingRate: floatingRatePeriod.isDifferentialToBaseLendingRate,
+            locale: this.settingsService.language.code,
+            dateFormat: this.dateFormat
           }))
         : undefined;
     this.productsService
