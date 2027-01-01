@@ -97,4 +97,14 @@ describe('LoanReagingComponent', () => {
 
     expect(loansServiceStub.submitLoanActionButton.mock.calls[0][1]).not.toHaveProperty('transactionAmount');
   });
+
+  it('starts with the id of the first interest handling, so the list shows it as selected', () => {
+    const component = createComponent();
+
+    expect(component.reagingLoanForm.value.reAgeInterestHandling).toBe('DEFAULT');
+
+    component.submit();
+
+    expect(loansServiceStub.submitLoanActionButton.mock.calls[0][1].reAgeInterestHandling).toBe('DEFAULT');
+  });
 });

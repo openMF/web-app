@@ -48,7 +48,7 @@ export class LoanReamortizeComponent extends LoanAccountActionsBaseComponent imp
   createReAmortizeLoanForm() {
     this.reamortizeLoanForm = this.formBuilder.group({
       reAmortizationInterestHandling: [
-        this.reAmortizationInterestHandlingOptions[0] || null
+        this.reAmortizationInterestHandlingOptions[0]?.id ?? null
       ],
       reasonCodeValueId: null,
       note: '',
