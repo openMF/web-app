@@ -32,10 +32,10 @@
           <ng-container matColumnDef="select">
             <th mat-header-cell *matHeaderCellDef>
               <mat-checkbox
-                (change)="$event ? masterToggle(office.loans) : null"
-                [checked]="selection.hasValue() && isAllSelected(office.loans)"
-                [indeterminate]="selection.hasValue() && !isAllSelected(office.loans)"
-                [aria-label]="checkboxLabel(office.loans)"
+                (change)="$event ? masterToggle(office.dataSource.filteredData) : null"
+                [checked]="selection.hasValue() && isAllSelected(office.dataSource.filteredData)"
+                [indeterminate]="selection.hasValue() && !isAllSelected(office.dataSource.filteredData)"
+                [aria-label]="checkboxLabel(office.dataSource.filteredData)"
               >
               </mat-checkbox>
             </th>
