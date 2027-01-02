@@ -213,11 +213,6 @@
             font-weight: 600;
           }
 
-          .new-stat {
-            color: #3b82f6;
-            font-weight: 600;
-          }
-
           .avg-stat {
             color: #475569;
             background: #f1f5f9;
@@ -227,6 +222,10 @@
         }
       }
     }
+  }
+
+  .no-data {
+    color: #64748b;
   }
 
   /* Charts Grid */
@@ -262,82 +261,11 @@
         .chart-subtitle {
           font-size: 0.8rem;
         }
-
-        .chart-type-segmented-control {
-          display: inline-flex;
-          align-items: center;
-          background: #fff;
-          border: 1px solid #cbd5e1;
-          border-radius: 6px;
-          overflow: hidden;
-          height: 32px;
-          padding: 2px;
-          gap: 2px;
-          flex-shrink: 0;
-
-          .segment-btn {
-            background: transparent;
-            border: none;
-            border-radius: 4px;
-            color: #64748b;
-            height: 26px;
-            min-width: 32px;
-            padding: 0 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.15s ease-in-out;
-
-            &:focus-visible {
-              outline: 2px solid #1976d2;
-              outline-offset: 2px;
-            }
-
-            .chart-symbol-svg {
-              stroke: currentcolor;
-              display: block;
-            }
-
-            .chart-symbol-icon {
-              font-size: 0.95rem;
-              display: inline-flex;
-              align-items: center;
-              justify-content: center;
-            }
-
-            &:hover:not(.active) {
-              background: #f1f5f9;
-              color: #1e293b;
-            }
-
-            &.active {
-              background-color: #1976d2 !important;
-              color: #fff !important;
-
-              .chart-symbol-svg {
-                stroke: #fff !important;
-              }
-
-              .chart-symbol-icon {
-                color: #fff !important;
-              }
-            }
-          }
-        }
       }
 
       .chart-canvas-container {
         position: relative;
         width: 100%;
-
-        &.doughnut-container {
-          height: 260px;
-        }
-
-        &.bar-container {
-          height: 260px;
-        }
       }
     }
   }
@@ -390,105 +318,6 @@
 
       tr:hover {
         background-color: #f8fafc;
-      }
-
-      .text-right {
-        text-align: right;
-      }
-
-      .font-mono {
-        font-family: SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
-      }
-
-      .font-bold {
-        font-weight: 700;
-      }
-
-      .font-medium {
-        font-weight: 600;
-      }
-
-      .type-with-icon {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-
-        .type-icon {
-          color: #64748b;
-          font-size: 0.95rem;
-        }
-
-        .type-name {
-          font-weight: 600;
-          color: #0f172a;
-        }
-      }
-
-      .category-chip {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-
-        &.badge-loan {
-          background-color: #ecfdf5;
-          color: #059669;
-        }
-
-        &.badge-savings {
-          background-color: #eff6ff;
-          color: #2563eb;
-        }
-
-        &.badge-shares {
-          background-color: #f5f3ff;
-          color: #7c3aed;
-        }
-
-        &.badge-accounting {
-          background-color: #fffbeb;
-          color: #d97706;
-        }
-      }
-
-      .percentage-bar-cell {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 0.5rem;
-
-        .progress-track {
-          width: 60px;
-          height: 6px;
-          background: #e2e8f0;
-          border-radius: 3px;
-          overflow: hidden;
-
-          .progress-fill {
-            height: 100%;
-            background: #3b82f6;
-            border-radius: 3px;
-          }
-        }
-      }
-
-      .trend-badge {
-        font-weight: 600;
-        font-size: 0.78rem;
-        padding: 2px 6px;
-        border-radius: 4px;
-
-        &.trend-positive {
-          color: #10b981;
-          background: #ecfdf5;
-        }
-
-        &.trend-negative {
-          color: #ef4444;
-          background: #fef2f2;
-        }
       }
     }
   }
@@ -723,6 +552,10 @@
     }
   }
 
+  .no-data {
+    color: #94a3b8 !important;
+  }
+
   .kpi-card {
     background: #1e2124 !important;
     border-color: rgb(255 255 255 / 8%) !important;
@@ -781,29 +614,6 @@
       .chart-subtitle {
         color: #94a3b8 !important;
       }
-
-      .chart-type-segmented-control {
-        background: #25282c !important;
-        border-color: rgb(255 255 255 / 15%) !important;
-
-        .segment-btn {
-          color: #94a3b8 !important;
-
-          &:focus-visible {
-            outline-color: #60a5fa !important;
-          }
-
-          &:hover:not(.active) {
-            background: #373e48 !important;
-            color: #fff !important;
-          }
-
-          &.active {
-            background-color: #1976d2 !important;
-            color: #fff !important;
-          }
-        }
-      }
     }
   }
 
@@ -835,61 +645,6 @@
 
       tr:hover {
         background-color: rgb(255 255 255 / 4%) !important;
-      }
-
-      .type-with-icon {
-        .type-icon {
-          color: #94a3b8 !important;
-        }
-
-        .type-name {
-          color: #fff !important;
-        }
-      }
-
-      .font-mono,
-      .font-bold,
-      .font-medium,
-      .percentage-val {
-        color: #e2e8f0 !important;
-      }
-
-      .progress-track {
-        background: #334155 !important;
-      }
-
-      .trend-badge {
-        &.trend-positive {
-          background-color: rgb(16 185 129 / 20%) !important;
-          color: #34d399 !important;
-        }
-
-        &.trend-neutral {
-          background-color: rgb(100 116 139 / 25%) !important;
-          color: #cbd5e1 !important;
-        }
-      }
-
-      .category-chip {
-        &.badge-loan {
-          background-color: rgb(16 185 129 / 20%) !important;
-          color: #6ee7b7 !important;
-        }
-
-        &.badge-savings {
-          background-color: rgb(59 130 246 / 20%) !important;
-          color: #93c5fd !important;
-        }
-
-        &.badge-shares {
-          background-color: rgb(139 92 246 / 20%) !important;
-          color: #c4b5fd !important;
-        }
-
-        &.badge-accounting {
-          background-color: rgb(245 158 11 / 20%) !important;
-          color: #fde047 !important;
-        }
       }
     }
   }
