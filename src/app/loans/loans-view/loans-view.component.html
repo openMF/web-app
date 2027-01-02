@@ -523,6 +523,20 @@
             {{ 'labels.inputs.Deferred income' | translate }}
           </a>
         }
+        @if (loanProductService.isLoanProduct && hasChargeAmortization(loanDetailsData)) {
+          <a
+            mat-tab-link
+            [routerLink]="['./charge-amortization']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #chargeAmortization="routerLinkActive"
+            [active]="chargeAmortization.isActive"
+          >
+            {{ 'labels.heading.Charge Amortization' | translate }}
+          </a>
+        }
         @if (loanProductService.isLoanProduct && loanDetailsData.enableBuyDownFee) {
           <a
             mat-tab-link

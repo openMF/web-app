@@ -181,6 +181,35 @@ describe('LoansViewComponent', () => {
     expect(tabs.includes('labels.heading.Balance on Date')).toBe(visible);
   });
 
+  it.each([
+    {
+      name: 'a loan with amortized fees',
+      summary: { totalDeferredChargeIncome: 50 },
+      workingCapital: false,
+      visible: true
+    },
+    {
+      name: 'a loan without amortized fees',
+      summary: { totalDeferredChargeIncome: 0 },
+      workingCapital: false,
+      visible: false
+    },
+    { name: 'a server without the feature', summary: {}, workingCapital: false, visible: false },
+    { name: 'a loan without a summary', summary: undefined, workingCapital: false, visible: false },
+    { name: 'a Working Capital loan', summary: { totalDeferredChargeIncome: 50 }, workingCapital: true, visible: false }
+  ])('Charge Amortization tab for $name: $visible', ({ summary, workingCapital, visible }) => {
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, summary, balance: {} } });
+    configureLoanView({ isLoanProduct: !workingCapital, isWorkingCapital: workingCapital });
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    fixture.detectChanges();
+
+    const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]'), (tab) =>
+      tab.textContent.trim()
+    );
+    expect(tabs.includes('labels.heading.Charge Amortization')).toBe(visible);
+  });
+
   it('does not wait for datatables or the arrears configuration before consuming route-resolved loan details', () => {
     const component = createComponent();
 

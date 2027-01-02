@@ -1,0 +1,192 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="tab-container mat-typography">
+  <h3>{{ 'labels.heading.Charge Amortization' | translate }}</h3>
+  @if (fees(); as current) {
+    @if (current.status === 'loading') {
+      <ng-container [ngTemplateOutlet]="loading" />
+    } @else if (current.status === 'issue') {
+      <ng-container [ngTemplateOutlet]="notice" [ngTemplateOutletContext]="{ issue: current.issue }" />
+    } @else if (current.status === 'idle' || !current.rows.length) {
+      <p role="status">{{ issueLabels.notDeferred | translate }}</p>
+    } @else {
+      <div
+        class="table-wrap"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="'labels.heading.Charge Amortization' | translate"
+      >
+        <table
+          mat-table
+          [dataSource]="current.rows"
+          [attr.aria-label]="'labels.heading.Charge Amortization' | translate"
+        >
+          <ng-container matColumnDef="fee">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Fee' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.name || ('labels.inputs.Fee' | translate) }}{{ row.idSuffix }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef>{{ 'labels.inputs.Total' | translate }}</td>
+          </ng-container>
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Date' | translate }}</th>
+            <td mat-cell *matCellDef="let row">{{ row.date | dateFormat }}</td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Amount' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              {{ row.amount ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="r-amount">
+              {{ feeTotals().amount | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="adjustment">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.buttons.Adjustment' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              {{ row.adjustment ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="r-amount">
+              {{ feeTotals().adjustment | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="recognized">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Recognized' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              {{ row.recognized ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="r-amount">
+              {{ feeTotals().recognized | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="unrecognized">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Deferred' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              {{ row.unrecognized ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="r-amount">
+              {{ feeTotals().unrecognized | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="chargedOff">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">
+              {{ 'labels.heading.Charged Off Amount' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              {{ row.chargedOff ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="r-amount">
+              {{ feeTotals().chargedOff | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="feeColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: feeColumns"></tr>
+          <tr mat-footer-row *matFooterRowDef="feeColumns" class="total"></tr>
+        </table>
+      </div>
+      <h4>{{ 'labels.heading.Amortization Schedule' | translate }}</h4>
+      @if (current.rows.length > 1) {
+        <mat-form-field class="fee-field">
+          <mat-label>{{ 'labels.inputs.Fee' | translate }}</mat-label>
+          <mat-select [formControl]="feeControl">
+            <mat-option [value]="allFees">{{ 'labels.inputs.All fees' | translate }}</mat-option>
+            @for (fee of current.rows; track fee.loanChargeId) {
+              <mat-option [value]="fee.loanChargeId"
+                >{{ fee.name || ('labels.inputs.Fee' | translate) }}{{ fee.idSuffix }}</mat-option
+              >
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      @if (schedule(); as plan) {
+        @if (plan.status === 'loading') {
+          <ng-container [ngTemplateOutlet]="loading" />
+        } @else if (plan.status === 'issue') {
+          <ng-container [ngTemplateOutlet]="notice" [ngTemplateOutletContext]="{ issue: plan.issue }" />
+        } @else if (plan.status === 'ready' && !plan.rows.length) {
+          <p role="status">{{ 'labels.messages.No Data Found' | translate }}</p>
+        } @else if (plan.status === 'ready') {
+          <div
+            class="table-wrap"
+            role="region"
+            tabindex="0"
+            [attr.aria-label]="'labels.heading.Amortization Schedule' | translate"
+          >
+            <table
+              mat-table
+              [dataSource]="plan.rows"
+              [attr.aria-label]="'labels.heading.Amortization Schedule' | translate"
+            >
+              <ng-container matColumnDef="period">
+                <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Period' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.period }}</td>
+                <td mat-footer-cell *matFooterCellDef>{{ 'labels.inputs.Total' | translate }}</td>
+              </ng-container>
+              <ng-container matColumnDef="fromDate">
+                <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.From Date' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.fromDate | dateFormat }}</td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+              <ng-container matColumnDef="dueDate">
+                <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Due Date' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.dueDate | dateFormat }}</td>
+                <td mat-footer-cell *matFooterCellDef></td>
+              </ng-container>
+              <ng-container matColumnDef="projectedAmount">
+                <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Projected' | translate }}</th>
+                <td mat-cell *matCellDef="let row" class="r-amount">
+                  {{ row.projectedAmount ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+                </td>
+                <td mat-footer-cell *matFooterCellDef class="r-amount">
+                  {{ scheduleTotals().projectedAmount | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="actualAmount">
+                <th mat-header-cell *matHeaderCellDef class="r-amount">{{ 'labels.inputs.Actual' | translate }}</th>
+                <td mat-cell *matCellDef="let row" class="r-amount">
+                  {{ row.actualAmount ?? 0 | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+                </td>
+                <td mat-footer-cell *matFooterCellDef class="r-amount">
+                  {{ scheduleTotals().actualAmount | currency: currencyCode() : 'symbol-narrow' : amountDigits() }}
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="scheduleColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: scheduleColumns"></tr>
+              <tr mat-footer-row *matFooterRowDef="scheduleColumns" class="total"></tr>
+            </table>
+          </div>
+          @if (actualIncludesChargeOff()) {
+            <p class="note">{{ 'labels.text.Actual amounts include the charged off amount' | translate }}</p>
+          }
+        }
+      }
+    }
+  }
+</div>
+
+<ng-template #loading>
+  <div role="status">
+    <p>{{ 'labels.text.Loading' | translate }}</p>
+    <mat-progress-bar mode="indeterminate" aria-hidden="true"></mat-progress-bar>
+  </div>
+</ng-template>
+
+<ng-template #notice let-issue="issue">
+  @if (issue === 'error') {
+    <div class="load-error layout-row align-items-center gap-8px" role="alert">
+      <span>{{ issueLabels.error | translate }}</span>
+      <button mat-stroked-button type="button" color="primary" (click)="load()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    <p role="status">{{ issueLabels[issue] | translate }}</p>
+  }
+</ng-template>

@@ -79,4 +79,30 @@
       }
     </div>
   }
+  @if (showChargeAmortizationTotals) {
+    <div class="refund-totals" data-testid="charge-amortization-totals">
+      <div class="refund-total">
+        <span class="refund-label">{{ 'labels.inputs.Amortized Fee Income' | translate }}:</span>
+        <span class="refund-value">
+          {{ summary.totalDeferredChargeIncome ?? 0 | currency: currencyCode : 'symbol-narrow' : amountDigits }}
+        </span>
+      </div>
+      <div class="refund-total">
+        <span class="refund-label">{{ 'labels.inputs.Recognized Fee Income' | translate }}:</span>
+        <span class="refund-value">
+          {{
+            summary.totalDeferredChargeIncomeRecognized ?? 0 | currency: currencyCode : 'symbol-narrow' : amountDigits
+          }}
+        </span>
+      </div>
+      <div class="refund-total">
+        <span class="refund-label">{{ 'labels.inputs.Deferred Fee Income' | translate }}:</span>
+        <span class="refund-value">
+          {{
+            summary.totalDeferredChargeIncomeUnrecognized ?? 0 | currency: currencyCode : 'symbol-narrow' : amountDigits
+          }}
+        </span>
+      </div>
+    </div>
+  }
 }

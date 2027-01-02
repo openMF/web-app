@@ -35,6 +35,8 @@ import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { ChargeAmortizationDetailsComponent } from 'app/products/charges/charge-amortization-details/charge-amortization-details.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { REFUND_LOAN_CHARGE_PERMISSION } from 'app/loans/models/loan-charge-refund.model';
+import { hasChargeAmortization } from 'app/loans/models/loan-charge-amortization.model';
+import { isAmortizedCharge } from 'app/products/charges/models/charge-amortization';
 import { chargeRefundOptions, loanAllowsChargeRefund } from '../loan-account-actions/refund-loan-charge/charge-refund';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
 
@@ -73,6 +75,8 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   allowWaive = true;
   /** Whether part of what was paid on the charge can still be refunded. */
   allowRefund = false;
+  /** Whether the loan has an amortization schedule this charge can be part of. */
+  showAmortizationSchedule = false;
   readonly refundPermission = REFUND_LOAN_CHARGE_PERMISSION;
 
   /**
@@ -94,6 +98,10 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
         // Working Capital loans do not support the waive charge command.
         this.allowWaive = !this.chargeData.chargeTimeType.waived && !this.loanProductService.isWorkingCapital;
         this.loansAccountData = data.loanDetailsData;
+        this.showAmortizationSchedule =
+          !this.loanProductService.isWorkingCapital &&
+          isAmortizedCharge(this.chargeData) &&
+          hasChargeAmortization(this.loansAccountData);
         // Working Capital loans have no charge refund command.
         this.allowRefund =
           !this.loanProductService.isWorkingCapital &&

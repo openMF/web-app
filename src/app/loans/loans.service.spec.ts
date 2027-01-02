@@ -9,6 +9,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpContext, provideHttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
@@ -760,5 +761,32 @@ describe('LoansService - loan at a date', () => {
     expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
     expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush({});
+  });
+
+  it.each([
+    {
+      name: 'balances of the amortized fees',
+      read: () => service.getDeferredCharges(7),
+      url: '/loans/7/deferred-charges'
+    },
+    {
+      name: 'schedule of all amortized fees',
+      read: () => service.getChargeAmortizationSchedule(7),
+      url: '/loans/7/deferred-charges/amortization-schedule'
+    },
+    {
+      name: 'schedule of one amortized fee',
+      read: () => service.getChargeAmortizationSchedule(7, 11),
+      url: '/loans/7/deferred-charges/11/amortization-schedule'
+    }
+  ])('reads the $name past the cache and leaves its errors to the caller', ({ read, url }) => {
+    (read() as Observable<unknown>).subscribe();
+
+    const req = httpMock.expectOne(url);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush(null);
   });
 });

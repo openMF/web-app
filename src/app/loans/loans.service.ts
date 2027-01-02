@@ -21,6 +21,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoanApprovedAmountHistory } from './models/loan-approved-amount.model';
 import { LoanAtDate, LoanBalanceSummary } from './models/loan-at-date.model';
+import { LoanChargeAmortizationSchedule, LoanDeferredCharge } from './models/loan-charge-amortization.model';
 import { PostDatedCheck, PostDatedCheckRequest, PostDatedCheckUpdate } from './models/post-dated-check.model';
 import { PeriodPaymentRateChange } from './models/working-capital-loan-account.model';
 import { BreachSchedule } from './models/working-capital-loan-account.model';
@@ -457,6 +458,33 @@ export class LoansService {
 
   getBuyDownFeeData(loanId: string): Observable<any> {
     return this.http.get(`/loans/${loanId}/buydown-fees`);
+  }
+
+  /**
+   * Balances of the amortized fees of a loan, past the HTTP cache. The caller shows a failed request itself.
+   * @param loanId Loan id
+   */
+  getDeferredCharges(loanId: number | string): Observable<LoanDeferredCharge[] | null> {
+    return this.http.get<LoanDeferredCharge[] | null>(`/loans/${loanId}/deferred-charges`, {
+      context: localUncachedContext()
+    });
+  }
+
+  /**
+   * Projected and actual fee income per repayment period, past the HTTP cache. The caller shows a failed
+   * request itself.
+   * @param loanId Loan id
+   * @param loanChargeId Loan charge to read the schedule of, or all amortized fees together when left out
+   */
+  getChargeAmortizationSchedule(
+    loanId: number | string,
+    loanChargeId?: number
+  ): Observable<LoanChargeAmortizationSchedule | null> {
+    const fee = loanChargeId === undefined ? '' : `/${loanChargeId}`;
+    return this.http.get<LoanChargeAmortizationSchedule | null>(
+      `/loans/${loanId}/deferred-charges${fee}/amortization-schedule`,
+      { context: localUncachedContext() }
+    );
   }
 
   getWorkingCapitalLoanDelinquencyRangeSchedule(loanId: string) {
