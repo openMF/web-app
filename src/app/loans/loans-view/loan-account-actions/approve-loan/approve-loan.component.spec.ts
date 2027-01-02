@@ -6,10 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -60,6 +61,7 @@ describe('ApproveLoanComponent', () => {
             pathFromRoot: []
           }
         },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: LoansService, useValue: loansServiceStub },
         {
@@ -143,5 +145,34 @@ describe('ApproveLoanComponent', () => {
     component.submit();
 
     expect(loansServiceStub.applyWorkingCapitalLoanAccountCommand.mock.calls[0][2].discountAmount).toBe('');
+  });
+
+  it('keeps the form valid and preserves Date values after a failed approval so the user can retry', () => {
+    const component = createComponent();
+    const request$ = new Subject<any>();
+    loansServiceStub.loanActionButtons.mockReturnValue(request$);
+
+    component.submit();
+    request$.error(new Error('Fineract rejected request'));
+
+    expect(component.approveLoanForm.valid).toBe(true);
+    expect(component.isSubmitting).toBe(false);
+    expect(component.approveLoanForm.value.approvedOnDate).toBeInstanceOf(Date);
+    expect(component.approveLoanForm.value.expectedDisbursementDate).toBeInstanceOf(Date);
+
+    loansServiceStub.loanActionButtons.mockReturnValue(of({}));
+    component.submit();
+    expect(loansServiceStub.loanActionButtons).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a second submit while the approval request is in flight', () => {
+    const component = createComponent();
+    const request$ = new Subject<any>();
+    loansServiceStub.loanActionButtons.mockReturnValue(request$);
+
+    component.submit();
+    component.submit();
+
+    expect(loansServiceStub.loanActionButtons).toHaveBeenCalledTimes(1);
   });
 });
