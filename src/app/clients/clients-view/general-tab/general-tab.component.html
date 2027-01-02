@@ -269,9 +269,7 @@
                   <i class="fa fa-check"></i>
                 </button>
               }
-              @if (
-                !loan.status?.pendingApproval && !loan.status?.active && !loan.status?.overpaid && !loan.status?.closed
-              ) {
+              @if (loan.status?.waitingForDisbursal) {
                 <button
                   class="row-action primary"
                   *mifosxHasPermission="
