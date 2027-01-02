@@ -26,6 +26,24 @@ import { CampaignPreviewStepComponent } from '../sms-campaign-stepper/campaign-p
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
+ * Parses SMS campaign paramValue into a plain object, defaulting to `{}` when missing or invalid.
+ */
+function parseParamValue(raw: unknown): Record<string, any> {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, any>;
+  }
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, any>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Edit Campaign Component
  */
 @Component({
@@ -112,7 +130,7 @@ export class EditCampaignComponent {
       providerId: this.smsCampaign.providerId === 0 ? null : this.smsCampaign.providerId,
       runReportId: this.smsCampaign.runReportId,
       message: this.campaignMessage,
-      paramValue: JSON.parse(this.smsCampaign.paramValue),
+      paramValue: parseParamValue(this.smsCampaign?.paramValue),
       dateTimeFormat,
       dateFormat,
       locale
