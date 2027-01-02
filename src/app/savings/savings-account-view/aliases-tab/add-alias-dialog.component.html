@@ -1,0 +1,63 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 mat-dialog-title>{{ 'savingsAliases.add' | translate }}</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div mat-dialog-content>
+    <div class="layout-column gap-8px">
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Type' | translate }}</mat-label>
+        <mat-select formControlName="idType" required cdkFocusInitial>
+          @for (type of types; track type) {
+            <mat-option [value]="type">{{ typeLabel(type) | translate }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.idType.errors?.problem; as problem) {
+          <mat-error>{{ 'savingsAliases.invalid.' + problem | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Value' | translate }}</mat-label>
+        <input matInput formControlName="idValue" required autocomplete="off" (blur)="normalizeValue()" />
+        @if (form.controls.idValue.errors?.problem; as problem) {
+          <mat-error>{{ 'savingsAliases.invalid.' + problem | translate: { max: maxLength } }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (hasSubId()) {
+        <mat-form-field>
+          <mat-label>{{ 'savingsAliases.subId' | translate }}</mat-label>
+          <input matInput formControlName="subIdOrType" autocomplete="off" />
+          <mat-hint>{{ 'savingsAliases.subIdHint' | translate }}</mat-hint>
+          @if (form.controls.subIdOrType.errors?.problem; as problem) {
+            <mat-error>{{ 'savingsAliases.invalid.' + problem | translate: { max: maxLength } }}</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      @if (step() !== 'idle') {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.text.Loading' | translate"></mat-progress-bar>
+      }
+      @if (failure(); as reason) {
+        <mat-error role="alert">
+          {{ 'savingsAliases.failure.' + reason | translate: { account: otherAccount() } }}
+        </mat-error>
+      }
+    </div>
+  </div>
+  <mat-dialog-actions align="end">
+    <button mat-raised-button type="button" mat-dialog-close [disabled]="step() === 'saving'">
+      {{ 'labels.buttons.Cancel' | translate }}
+    </button>
+    <!-- Stays focusable, so the keyboard focus is not lost during the check. -->
+    <button mat-raised-button type="submit" color="primary" [disabled]="step() !== 'idle'" disabledInteractive>
+      {{ 'labels.buttons.Submit' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

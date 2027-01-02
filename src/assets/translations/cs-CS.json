@@ -16590,5 +16590,55 @@
     "recalculates": "Úrok tohoto úvěru závisí na datu platby, proto je přesné rozdělení známé až po uložení platby.",
     "preview": "Toto je náhled. Přesné rozdělení se vypočítá při uložení platby.",
     "loadFailed": "Splátky se nepodařilo načíst. Platbu můžete přesto zadat."
+  },
+  "savingsAliases": {
+    "title": "Aliasy",
+    "intro": "Telefonní čísla, e-maily, IBAN a další identifikátory, podle kterých se tento účet najde při mezibankovním převodu.",
+    "add": "Přidat alias",
+    "subId": "Dílčí identifikátor",
+    "subIdHint": "Nepovinné: pobočka, pokladna nebo typ dokladu",
+    "empty": "K tomuto účtu nejsou připojeny žádné aliasy.",
+    "loadFailed": "Aliasy se nepodařilo načíst.",
+    "needsExternalId": "Aliasy vyžadují externí ID a tento účet žádné nemá. Lze je nastavit jen dokud žádost čeká na schválení.",
+    "onlyActive": "Aliasy lze přidávat jen dokud je účet aktivní.",
+    "added": "Alias byl přidán",
+    "removed": "Alias byl odebrán",
+    "types": {
+      "MSISDN": "Telefonní číslo",
+      "EMAIL": "E-mail",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Osobní identifikátor",
+      "BUSINESS": "Identifikátor firmy",
+      "DEVICE": "ID zařízení",
+      "ACCOUNT_ID": "ID účtu",
+      "ALIAS": "Alias"
+    },
+    "invalid": {
+      "type": "Vyberte typ",
+      "typeTaken": "Tento účet již má alias tohoto typu. Nejprve jej odeberte.",
+      "required": "Zadejte hodnotu",
+      "length": "Zadejte nejvýše {{max}} znaků",
+      "characters": "Znaky / \\ ; % nejsou povoleny a hodnota nesmí obsahovat jen tečky",
+      "phone": "Zadejte 5 až 15 číslic, s + na začátku nebo bez něj",
+      "email": "Zadejte platnou e-mailovou adresu",
+      "iban": "Zadejte platný IBAN. Zkontrolujte kód země a všechny číslice.",
+      "bban": "Zadejte nejvýše 30 písmen a číslic"
+    },
+    "failure": {
+      "checkFailed": "Nepodařilo se ověřit, zda se tento alias již používá, proto nebyl uložen. Zkuste to znovu.",
+      "linkedHere": "Tento alias je již připojen k tomuto účtu.",
+      "linkedElsewhere": "Tento alias je již připojen k jinému účtu ({{account}}). Nejprve jej odeberte tam.",
+      "typeTaken": "Tento účet již má alias tohoto typu. Nejprve jej odeberte.",
+      "refused": "Alias nebyl přijat. Zkontrolujte hodnotu a svá oprávnění.",
+      "unknown": "Nepřišla jednoznačná odpověď, alias tedy mohl být uložen. Zavřete toto okno a před dalším pokusem zkontrolujte seznam."
+    },
+    "removal": {
+      "checkFailed": "Nepodařilo se ověřit, který účet má tento alias, proto nebyl odebrán. Zkuste to znovu.",
+      "gone": "Tento alias byl již odebrán.",
+      "moved": "Tento alias je nyní připojen k jinému účtu, proto nebyl odebrán.",
+      "refused": "Odebrání nebylo přijato. Zkontrolujte svá oprávnění.",
+      "unknown": "Nepřišla jednoznačná odpověď, alias tedy mohl být odebrán. Před dalším pokusem zkontrolujte seznam."
+    }
   }
 }

@@ -155,7 +155,7 @@
   </mat-card-header>
 
   <mat-card-content class="content">
-    @if (isActive || showAcquisitionStatus) {
+    @if (isActive || showAcquisitionStatus || showAliases) {
       <nav mat-tab-nav-bar class="navigation-tabs" [tabPanel]="tabPanel">
         <a
           mat-tab-link
@@ -248,6 +248,19 @@
               </a>
             }
           </ng-container>
+        }
+        @if (showAliases) {
+          <a
+            mat-tab-link
+            [routerLink]="['./aliases']"
+            routerLinkActive
+            #aliases="routerLinkActive"
+            [active]="aliases.isActive"
+          >
+            {{ 'savingsAliases.title' | translate }}
+          </a>
+        }
+        @if (isActive) {
           @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
             <a
               mat-tab-link

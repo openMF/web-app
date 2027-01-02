@@ -16588,5 +16588,55 @@
     "recalculates": "Riba ya mkopo huu inategemea tarehe ya malipo, kwa hiyo mgawanyo kamili hujulikana tu baada ya malipo kuhifadhiwa.",
     "preview": "Hili ni onyesho la awali. Mgawanyo kamili huhesabiwa malipo yanapohifadhiwa.",
     "loadFailed": "Awamu hazikuweza kupakiwa. Bado unaweza kuweka malipo."
+  },
+  "savingsAliases": {
+    "title": "Lakabu",
+    "intro": "Nambari za simu, barua pepe, IBAN na vitambulisho vingine vinavyotumika kupata akaunti hii katika uhamisho kati ya benki.",
+    "add": "Ongeza lakabu",
+    "subId": "Kitambulisho kidogo",
+    "subIdHint": "Si lazima: tawi, kaunta au aina ya hati",
+    "empty": "Hakuna lakabu iliyounganishwa na akaunti hii.",
+    "loadFailed": "Lakabu hazikuweza kupakiwa.",
+    "needsExternalId": "Lakabu zinahitaji kitambulisho cha nje, na akaunti hii haina. Kinaweza kuwekwa tu wakati ombi linasubiri idhini.",
+    "onlyActive": "Lakabu zinaweza kuongezwa tu wakati akaunti inatumika.",
+    "added": "Lakabu imeongezwa",
+    "removed": "Lakabu imeondolewa",
+    "types": {
+      "MSISDN": "Nambari ya simu",
+      "EMAIL": "Barua pepe",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Kitambulisho cha mtu",
+      "BUSINESS": "Kitambulisho cha biashara",
+      "DEVICE": "Kitambulisho cha kifaa",
+      "ACCOUNT_ID": "Kitambulisho cha akaunti",
+      "ALIAS": "Lakabu"
+    },
+    "invalid": {
+      "type": "Chagua aina",
+      "typeTaken": "Akaunti hii tayari ina lakabu ya aina hii. Iondoe kwanza.",
+      "required": "Weka thamani",
+      "length": "Weka herufi zisizozidi {{max}}",
+      "characters": "Herufi / \\ ; % haziruhusiwi, na thamani haiwezi kuwa nukta tupu",
+      "phone": "Weka tarakimu 5 hadi 15, ukiwa na + mwanzoni au bila",
+      "email": "Weka anwani sahihi ya barua pepe",
+      "iban": "Weka IBAN sahihi. Kagua msimbo wa nchi na tarakimu zote.",
+      "bban": "Weka herufi na tarakimu zisizozidi 30"
+    },
+    "failure": {
+      "checkFailed": "Haikuwezekana kukagua kama lakabu hii tayari inatumika, kwa hiyo haikuhifadhiwa. Jaribu tena.",
+      "linkedHere": "Lakabu hii tayari imeunganishwa na akaunti hii.",
+      "linkedElsewhere": "Lakabu hii tayari imeunganishwa na akaunti nyingine ({{account}}). Iondoe huko kwanza.",
+      "typeTaken": "Akaunti hii tayari ina lakabu ya aina hii. Iondoe kwanza.",
+      "refused": "Lakabu haikukubaliwa. Kagua thamani na ruhusa zako.",
+      "unknown": "Hakuna jibu la wazi lililopokelewa, kwa hiyo lakabu huenda imehifadhiwa. Funga dirisha hili na ukague orodha kabla ya kujaribu tena."
+    },
+    "removal": {
+      "checkFailed": "Haikuwezekana kukagua ni akaunti gani yenye lakabu hii, kwa hiyo haikuondolewa. Jaribu tena.",
+      "gone": "Lakabu hii ilikuwa tayari imeondolewa.",
+      "moved": "Lakabu hii sasa imeunganishwa na akaunti nyingine, kwa hiyo haikuondolewa.",
+      "refused": "Uondoaji haukukubaliwa. Kagua ruhusa zako.",
+      "unknown": "Hakuna jibu la wazi lililopokelewa, kwa hiyo lakabu huenda imeondolewa. Kagua orodha kabla ya kujaribu tena."
+    }
   }
 }

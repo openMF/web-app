@@ -16588,5 +16588,55 @@
     "recalculates": "Šios paskolos palūkanos priklauso nuo mokėjimo datos, todėl tikslus paskirstymas žinomas tik įrašius mokėjimą.",
     "preview": "Tai peržiūra. Tikslus paskirstymas apskaičiuojamas įrašant mokėjimą.",
     "loadFailed": "Nepavyko įkelti įmokų. Mokėjimą vis tiek galite įvesti."
+  },
+  "savingsAliases": {
+    "title": "Alternatyvieji identifikatoriai",
+    "intro": "Telefono numeriai, el. pašto adresai, IBAN ir kiti identifikatoriai, pagal kuriuos ši sąskaita randama atliekant tarpbankinį pervedimą.",
+    "add": "Pridėti identifikatorių",
+    "subId": "Papildomas ID",
+    "subIdHint": "Neprivaloma: skyrius, kasa arba dokumento tipas",
+    "empty": "Su šia sąskaita nesusieta jokių identifikatorių.",
+    "loadFailed": "Nepavyko įkelti identifikatorių.",
+    "needsExternalId": "Identifikatoriams reikia išorinio ID, o ši sąskaita jo neturi. Jį galima nustatyti tik kol paraiška laukia patvirtinimo.",
+    "onlyActive": "Identifikatorius galima pridėti tik kol sąskaita aktyvi.",
+    "added": "Identifikatorius pridėtas",
+    "removed": "Identifikatorius pašalintas",
+    "types": {
+      "MSISDN": "Telefono numeris",
+      "EMAIL": "El. paštas",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Asmens ID",
+      "BUSINESS": "Įmonės ID",
+      "DEVICE": "Įrenginio ID",
+      "ACCOUNT_ID": "Sąskaitos ID",
+      "ALIAS": "Slapyvardis"
+    },
+    "invalid": {
+      "type": "Pasirinkite tipą",
+      "typeTaken": "Ši sąskaita jau turi šio tipo identifikatorių. Pirmiausia jį pašalinkite.",
+      "required": "Įveskite reikšmę",
+      "length": "Įveskite ne daugiau kaip {{max}} simbolių",
+      "characters": "Simboliai / \\ ; % neleidžiami, o reikšmė negali būti sudaryta tik iš taškų",
+      "phone": "Įveskite nuo 5 iki 15 skaitmenų, su + pradžioje arba be jo",
+      "email": "Įveskite galiojantį el. pašto adresą",
+      "iban": "Įveskite galiojantį IBAN. Patikrinkite šalies kodą ir visus skaitmenis.",
+      "bban": "Įveskite ne daugiau kaip 30 raidžių ir skaitmenų"
+    },
+    "failure": {
+      "checkFailed": "Nepavyko patikrinti, ar šis identifikatorius jau naudojamas, todėl jis neišsaugotas. Bandykite dar kartą.",
+      "linkedHere": "Šis identifikatorius jau susietas su šia sąskaita.",
+      "linkedElsewhere": "Šis identifikatorius jau susietas su kita sąskaita ({{account}}). Pirmiausia pašalinkite jį ten.",
+      "typeTaken": "Ši sąskaita jau turi šio tipo identifikatorių. Pirmiausia jį pašalinkite.",
+      "refused": "Identifikatorius nepriimtas. Patikrinkite reikšmę ir savo teises.",
+      "unknown": "Aiškus atsakymas negautas, todėl identifikatorius galėjo būti išsaugotas. Uždarykite šį langą ir prieš bandydami dar kartą patikrinkite sąrašą."
+    },
+    "removal": {
+      "checkFailed": "Nepavyko patikrinti, kuri sąskaita turi šį identifikatorių, todėl jis nepašalintas. Bandykite dar kartą.",
+      "gone": "Šis identifikatorius jau buvo pašalintas.",
+      "moved": "Šis identifikatorius dabar susietas su kita sąskaita, todėl jis nepašalintas.",
+      "refused": "Pašalinimas nepriimtas. Patikrinkite savo teises.",
+      "unknown": "Aiškus atsakymas negautas, todėl identifikatorius galėjo būti pašalintas. Prieš bandydami dar kartą patikrinkite sąrašą."
+    }
   }
 }

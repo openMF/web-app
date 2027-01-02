@@ -16435,5 +16435,55 @@
     "recalculates": "El interés de este préstamo depende de la fecha de pago, por lo que la distribución exacta solo se conoce al guardar el pago.",
     "preview": "Esta es una vista previa. La distribución exacta se calcula al guardar el pago.",
     "loadFailed": "No se pudieron cargar las cuotas. Aún puede ingresar el pago."
+  },
+  "savingsAliases": {
+    "title": "Alias",
+    "intro": "Teléfonos, correos electrónicos, IBAN y otros identificadores que localizan esta cuenta en una transferencia interbancaria.",
+    "add": "Agregar alias",
+    "subId": "Subidentificador",
+    "subIdHint": "Opcional: una sucursal, una caja o un tipo de documento",
+    "empty": "No hay alias vinculados a esta cuenta.",
+    "loadFailed": "No se pudieron cargar los alias.",
+    "needsExternalId": "Los alias necesitan un ID externo y esta cuenta no tiene uno. Solo se puede definir mientras la solicitud está pendiente de aprobación.",
+    "onlyActive": "Solo se pueden agregar alias mientras la cuenta está activa.",
+    "added": "Alias agregado",
+    "removed": "Alias eliminado",
+    "types": {
+      "MSISDN": "Número de teléfono",
+      "EMAIL": "Correo electrónico",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Identificación personal",
+      "BUSINESS": "Identificación de empresa",
+      "DEVICE": "ID del dispositivo",
+      "ACCOUNT_ID": "ID de la cuenta",
+      "ALIAS": "Alias"
+    },
+    "invalid": {
+      "type": "Seleccione un tipo",
+      "typeTaken": "Esta cuenta ya tiene un alias de este tipo. Elimínelo primero.",
+      "required": "Ingrese un valor",
+      "length": "Ingrese como máximo {{max}} caracteres",
+      "characters": "No se permiten los caracteres / \\ ; % y el valor no puede tener solo puntos",
+      "phone": "Ingrese de 5 a 15 dígitos, con o sin + al inicio",
+      "email": "Ingrese un correo electrónico válido",
+      "iban": "Ingrese un IBAN válido. Revise el código de país y todos los dígitos.",
+      "bban": "Ingrese hasta 30 letras y dígitos"
+    },
+    "failure": {
+      "checkFailed": "No se pudo comprobar si este alias ya está en uso, por lo que no se guardó. Intente de nuevo.",
+      "linkedHere": "Este alias ya está vinculado a esta cuenta.",
+      "linkedElsewhere": "Este alias ya está vinculado a otra cuenta ({{account}}). Elimínelo primero en esa cuenta.",
+      "typeTaken": "Esta cuenta ya tiene un alias de este tipo. Elimínelo primero.",
+      "refused": "El alias no fue aceptado. Revise el valor y sus permisos.",
+      "unknown": "No se recibió una respuesta clara, por lo que es posible que el alias se haya guardado. Cierre esta ventana y revise la lista antes de intentar de nuevo."
+    },
+    "removal": {
+      "checkFailed": "No se pudo comprobar qué cuenta tiene este alias, por lo que no se eliminó. Intente de nuevo.",
+      "gone": "Este alias ya se había eliminado.",
+      "moved": "Este alias ahora está vinculado a otra cuenta, por lo que no se eliminó.",
+      "refused": "La eliminación no fue aceptada. Revise sus permisos.",
+      "unknown": "No se recibió una respuesta clara, por lo que es posible que el alias se haya eliminado. Revise la lista antes de intentar de nuevo."
+    }
   }
 }

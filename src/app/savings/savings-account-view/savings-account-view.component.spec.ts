@@ -123,6 +123,19 @@ describe('SavingsAccountViewComponent menu and actions', () => {
     expect(names()).not.toContain('Approve');
   });
 
+  it('offers the aliases with permission, whatever the status of the account', async () => {
+    environment.productionModeEnableRBAC = true;
+    permissions = ['READ_INTERID'];
+    await setup({ status: { value: 'Closed' } });
+    expect(component.isActive).toBe(false);
+    expect(component.showAliases).toBe(true);
+
+    TestBed.resetTestingModule();
+    permissions = ['CREATE_INTERID'];
+    await setup();
+    expect(component.showAliases).toBe(false);
+  });
+
   it('offers the acquisition status of a client account before and after its activation, with permission', async () => {
     environment.productionModeEnableRBAC = true;
     permissions = [

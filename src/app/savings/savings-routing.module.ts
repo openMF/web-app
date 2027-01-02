@@ -59,6 +59,8 @@ import {
   ACQUISITION_BOARD_PERMISSIONS,
   acquisitionStatusGuard
 } from './savings-account-view/acquisition-status/acquisition-status.guard';
+import { AliasesTabComponent } from './savings-account-view/aliases-tab/aliases-tab.component';
+import { aliasesGuard } from './savings-account-view/aliases-tab/aliases.guard';
 
 /** Savings Routes */
 export const routes: Routes = [
@@ -163,6 +165,12 @@ export const routes: Routes = [
             resolve: {
               savingsDocuments: SavingDocumentsResolver
             }
+          },
+          {
+            path: 'aliases',
+            component: AliasesTabComponent,
+            canActivate: [aliasesGuard],
+            data: { title: 'savingsAliases.title', breadcrumb: 'savingsAliases.title', routeParamBreadcrumb: false }
           },
           {
             path: 'datatables',
