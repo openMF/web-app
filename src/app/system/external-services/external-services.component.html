@@ -6,46 +6,185 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container">
-  <mat-card>
-    @if (serviceColumns.length) {
-      <div class="layout-row responsive-column gap-20px">
-        @for (column of serviceColumns; track $index) {
-          <div class="flex-50">
-            <mat-nav-list>
-              @for (service of column; track service.id) {
-                <mat-list-item [routerLink]="service.route">
-                  <mat-icon matListIcon [routerLink]="service.route">
-                    <fa-icon [icon]="service.icon" size="sm"></fa-icon>
-                  </mat-icon>
-                  <h4 matLine [routerLink]="service.route">{{ service.label | translate }}</h4>
-                  <button
-                    mat-icon-button
-                    type="button"
-                    [attr.aria-expanded]="isServiceDescriptionVisible(service.id)"
-                    [attr.aria-label]="service.label | translate"
-                    (click)="toggleServiceDescription(service.id); $event.stopPropagation()"
-                  >
-                    @if (!isServiceDescriptionVisible(service.id)) {
-                      <fa-icon icon="arrow-down" size="lg"></fa-icon>
-                    }
-                    @if (isServiceDescriptionVisible(service.id)) {
-                      <fa-icon icon="arrow-up" size="lg"></fa-icon>
-                    }
-                  </button>
-                  @if (isServiceDescriptionVisible(service.id)) {
-                    <p matLine [routerLink]="service.route">
-                      {{ service.description | translate }}
-                    </p>
-                  }
-                </mat-list-item>
+<div class="services">
+  <!-- Summary and filter -->
+  <section class="services-summary">
+    <span class="services-summary-icon" aria-hidden="true">
+      <fa-icon icon="cogs"></fa-icon>
+    </span>
+    <div class="services-summary-text">
+      <h2 class="services-summary-title">{{ 'labels.heading.External Services' | translate }}</h2>
+      <p class="services-summary-description">{{ 'labels.text.External Services Configuration' | translate }}</p>
+    </div>
+
+    <mat-chip-listbox
+      class="services-chips"
+      [formControl]="statusControl"
+      [attr.aria-label]="'labels.inputs.Status' | translate"
+      hideSingleSelectionIndicator
+      required
+    >
+      @for (status of statuses; track status) {
+        <mat-chip-option [value]="status">
+          <span class="services-chip-label">{{ statusLabels[status] | translate }}</span>
+          <span class="services-chip-count">{{ statusCounts()[status] }}</span>
+        </mat-chip-option>
+      }
+    </mat-chip-listbox>
+  </section>
+
+  <div class="services-body">
+    <!-- Services -->
+    @if (filteredCards().length) {
+      <ul class="services-grid">
+        @for (card of filteredCards(); track card.service.id) {
+          <li>
+            <button
+              type="button"
+              class="services-card mat-elevation-z2"
+              [class.services-card-selected]="card.service.id === selectedId()"
+              [attr.aria-expanded]="card.service.id === selectedId()"
+              [attr.data-service]="card.service.id"
+              (click)="toggleDetails(card.service.id)"
+            >
+              <span class="services-card-header">
+                <span
+                  class="services-tile"
+                  [class.services-tile-set]="card.setup && card.setup.status !== 'NOT_CONFIGURED'"
+                  aria-hidden="true"
+                >
+                  <fa-icon [icon]="card.service.icon"></fa-icon>
+                </span>
+                <span class="services-card-text">
+                  <span class="services-card-title">{{ card.service.label | translate }}</span>
+                  <span class="services-secondary">{{ card.service.description | translate }}</span>
+                </span>
+              </span>
+
+              @if (card.setup; as setup) {
+                <span class="services-card-address" [class.services-unset]="!setup.address">
+                  {{ setup.address || ('labels.text.Not set' | translate) }}
+                </span>
+                <span class="services-card-footer">
+                  <span class="services-badge" [attr.data-status]="setup.status">
+                    <fa-icon [icon]="statusIcons[setup.status]"></fa-icon>
+                    {{ statusLabels[setup.status] | translate }}
+                  </span>
+                  <span class="services-progress">
+                    <span class="services-steps" aria-hidden="true">
+                      @for (row of setup.rows; track row.name) {
+                        <span class="services-step" [class.services-step-set]="row.isSet"></span>
+                      }
+                    </span>
+                    <span class="services-secondary">
+                      {{ 'labels.inputs.Settings' | translate }}: {{ setup.setCount }}/{{ setup.rows.length }}
+                    </span>
+                  </span>
+                </span>
+              } @else if (card.failed) {
+                <span class="services-card-footer services-failed">
+                  <span>
+                    <fa-icon icon="exclamation-triangle" class="services-icon-start"></fa-icon>
+                    {{ 'labels.text.Failed to load' | translate }}
+                  </span>
+                </span>
+              } @else {
+                <mat-progress-bar
+                  mode="indeterminate"
+                  [attr.aria-label]="'labels.text.Loading data' | translate"
+                ></mat-progress-bar>
               }
-            </mat-nav-list>
-          </div>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="services-message">
+        <fa-icon icon="cogs" size="2x"></fa-icon>
+        <p>
+          {{
+            (cards().length ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+              | translate
+          }}
+        </p>
+        @if (cards().length) {
+          <button mat-stroked-button type="button" (click)="statusControl.setValue('ALL')">
+            {{ 'labels.buttons.Clear filters' | translate }}
+          </button>
         }
       </div>
-    } @else {
-      <p>{{ 'labels.text.No data found' | translate }}</p>
     }
-  </mat-card>
+
+    <!-- Settings of the selected service -->
+    @if (selectedCard(); as card) {
+      <aside #detailPanel class="services-detail mat-elevation-z2" [attr.aria-label]="card.service.label | translate">
+        <header class="services-detail-header">
+          <h3 class="services-detail-title">{{ card.service.label | translate }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        @if (card.setup; as setup) {
+          <span class="services-badge" [attr.data-status]="setup.status">
+            <fa-icon [icon]="statusIcons[setup.status]"></fa-icon>
+            {{ statusLabels[setup.status] | translate }}
+          </span>
+
+          <h4 class="services-settings-title">
+            {{ 'labels.inputs.Settings' | translate }}
+            <span class="services-chip-count">{{ setup.setCount }}/{{ setup.rows.length }}</span>
+          </h4>
+          <dl class="services-settings">
+            @for (row of setup.rows; track row.name) {
+              <div class="services-setting" [class.services-setting-unset]="!row.isSet">
+                <dt>
+                  {{ row.label | translate }}
+                  @if (row.secret) {
+                    <fa-icon icon="lock" class="services-lock"></fa-icon>
+                  }
+                </dt>
+                <dd>{{ row.translate ? (row.value | translate) : row.value }}</dd>
+              </div>
+            }
+          </dl>
+        } @else if (card.failed) {
+          <div class="services-message services-message-small" role="alert">
+            <p>{{ 'labels.text.Failed to load' | translate }}</p>
+            <button mat-stroked-button type="button" (click)="loadSetup(card.service)">
+              {{ 'labels.buttons.Retry' | translate }}
+            </button>
+          </div>
+        } @else {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading data' | translate"
+          ></mat-progress-bar>
+        }
+
+        <div class="services-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="card.service.route">
+            <fa-icon icon="eye" class="services-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_EXTERNALSERVICES'"
+            [routerLink]="card.service.route.concat('edit')"
+          >
+            <fa-icon icon="edit" class="services-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
+  </div>
 </div>
