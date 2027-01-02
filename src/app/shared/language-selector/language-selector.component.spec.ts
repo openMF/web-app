@@ -111,4 +111,21 @@ describe('LanguageSelectorComponent', () => {
     expect(displayedLanguage(fixture)).toBe('Español (Chile)');
     expect(settingsService.setLanguage).toHaveBeenCalledWith({ name: 'es-CL', code: 'es' });
   });
+
+  it('follows a language picked in another selector on the page (WEB-1373)', () => {
+    translateService.use('en-US');
+    loader.release('en-US', ENGLISH);
+    const fixture = TestBed.createComponent(LanguageSelectorComponent);
+    const other = TestBed.createComponent(LanguageSelectorComponent);
+    fixture.detectChanges();
+    other.detectChanges();
+
+    other.componentInstance.languageSelector.setValue('fr-FR');
+    other.componentInstance.setLanguage();
+    loader.release('fr-FR', FRENCH);
+    fixture.detectChanges();
+
+    expect(displayedLanguage(fixture)).toBe('Français');
+    expect(settingsService.setLanguage).toHaveBeenCalledTimes(1);
+  });
 });

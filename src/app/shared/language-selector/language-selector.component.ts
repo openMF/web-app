@@ -8,6 +8,7 @@
 
 /** Angular Imports */
 import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
 import { SubscriptSizing } from '@angular/material/form-field';
 import { MatSelectTrigger } from '@angular/material/select';
@@ -60,11 +61,15 @@ export class LanguageSelectorComponent {
   languageSelector = new UntypedFormControl();
 
   /**
-   * Sets the language of the application in the selector on initial setup.
+   * Sets the language of the application in the selector, on initial setup and when it is changed elsewhere,
+   * such as in another selector on the same page.
    * @param {TranslateService} translateService Translate Service.
    */
   constructor() {
     this.languageSelector.setValue(this.currentLanguage);
+    this.translateService.onLangChange
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ lang }) => this.languageSelector.setValue(lang));
   }
 
   /**

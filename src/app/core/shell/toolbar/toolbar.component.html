@@ -38,6 +38,11 @@
   <div class="tab-nav-bar">
     <a
       #institution
+      #institutionTooltip="matTooltip"
+      [matTooltip]="'labels.menus.Institution' | translate"
+      [matTooltipDisabled]="true"
+      (pointerenter)="nameTab($event, institutionTooltip, institutionLabel)"
+      (focus)="nameTab($event, institutionTooltip, institutionLabel)"
       class="tab-link"
       [matMenuTriggerFor]="institutionMenu"
       #institutionMenuTrigger="matMenuTrigger"
@@ -46,13 +51,18 @@
       *mifosxHasPermission="['READ_CLIENT', 'READ_GROUP', 'READ_CENTER', 'READ_LOAN']"
     >
       <fa-icon class="mr-05" icon="university" size="lg"></fa-icon>
-      {{ 'labels.menus.Institution' | translate }}
+      <span #institutionLabel class="tab-label">{{ 'labels.menus.Institution' | translate }}</span>
       <fa-icon class="tab-link-caret" icon="caret-down" size="sm"></fa-icon>
     </a>
 
     <span class="hide-lt-md">
       <a
         #accounting
+        #accountingTooltip="matTooltip"
+        [matTooltip]="'labels.menus.Accounting' | translate"
+        [matTooltipDisabled]="true"
+        (pointerenter)="nameTab($event, accountingTooltip, accountingLabel)"
+        (focus)="nameTab($event, accountingTooltip, accountingLabel)"
         class="tab-link accounting-link"
         [routerLink]="['/accounting']"
         tabindex="0"
@@ -65,10 +75,15 @@
         ]"
       >
         <fa-icon class="mr-05" icon="money-bill-alt" size="lg"></fa-icon>
-        {{ 'labels.menus.Accounting' | translate }}
+        <span #accountingLabel class="tab-label">{{ 'labels.menus.Accounting' | translate }}</span>
       </a>
       <a
         #reports
+        #reportsTooltip="matTooltip"
+        [matTooltip]="'labels.menus.Reports' | translate"
+        [matTooltipDisabled]="true"
+        (pointerenter)="nameTab($event, reportsTooltip, reportsLabel)"
+        (focus)="nameTab($event, reportsTooltip, reportsLabel)"
         class="tab-link"
         [matMenuTriggerFor]="reportsMenu"
         #reportsMenuTrigger="matMenuTrigger"
@@ -77,11 +92,16 @@
         *mifosxHasPermission="'READ_REPORT'"
       >
         <fa-icon class="mr-05" icon="chart-bar" size="lg"></fa-icon>
-        {{ 'labels.menus.Reports' | translate }}
+        <span #reportsLabel class="tab-label">{{ 'labels.menus.Reports' | translate }}</span>
         <fa-icon class="tab-link-caret" icon="caret-down" size="sm"></fa-icon>
       </a>
       <a
         #admin
+        #adminTooltip="matTooltip"
+        [matTooltip]="'labels.menus.Admin' | translate"
+        [matTooltipDisabled]="true"
+        (pointerenter)="nameTab($event, adminTooltip, adminLabel)"
+        (focus)="nameTab($event, adminTooltip, adminLabel)"
         class="tab-link"
         [matMenuTriggerFor]="adminMenu"
         #adminMenuTrigger="matMenuTrigger"
@@ -97,17 +117,26 @@
         ]"
       >
         <fa-icon class="mr-05" icon="shield-alt" size="lg"></fa-icon>
-        {{ 'labels.menus.Admin' | translate }}
+        <span #adminLabel class="tab-label">{{ 'labels.menus.Admin' | translate }}</span>
         <fa-icon class="tab-link-caret" icon="caret-down" size="sm"></fa-icon>
       </a>
-      <a #configWizard class="tab-link" (click)="openDialog()" tabindex="0" *mifosxHasPermission="'READ_CONFIG_WIZARD'">
+      <a
+        #configWizard
+        #configWizardTooltip="matTooltip"
+        [matTooltip]="'labels.menus.Configuration Wizard' | translate"
+        [matTooltipDisabled]="true"
+        (pointerenter)="nameTab($event, configWizardTooltip, configWizardLabel)"
+        (focus)="nameTab($event, configWizardTooltip, configWizardLabel)"
+        class="tab-link config-wizard-link"
+        (click)="openDialog()"
+        tabindex="0"
+        *mifosxHasPermission="'READ_CONFIG_WIZARD'"
+      >
         <fa-icon class="mr-05" icon="info" size="lg"></fa-icon>
-        {{ 'labels.menus.Configuration Wizard' | translate }}
+        <span #configWizardLabel class="tab-label">{{ 'labels.menus.Configuration Wizard' | translate }}</span>
       </a>
     </span>
   </div>
-
-  <span class="toolbar-spacer"></span>
 
   <div #globalSearch class="white-text-search">
     <mifosx-search-tool tabindex="0"></mifosx-search-tool>
@@ -115,24 +144,23 @@
 
   <div #languageSelector class="white-text-language">
     <mifosx-language-selector
-      class="ml-1 language hide-lt-md"
+      class="ml-1 language language-full"
       subscriptSizing="dynamic"
       panelClass="mifosx-toolbar-select-panel"
       [panelWidth]="null"
       tabindex="0"
     ></mifosx-language-selector>
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="languageMenu"
+      class="language-compact"
+      tabindex="0"
+      [attr.aria-label]="'labels.menus.Language Selector' | translate"
+      matTooltip="{{ 'labels.menus.Language Selector' | translate }}"
+    >
+      <mat-icon>language</mat-icon>
+    </button>
   </div>
-
-  <button
-    mat-icon-button
-    [matMenuTriggerFor]="languageMenu"
-    class="show-lt-md"
-    tabindex="0"
-    [attr.aria-label]="'labels.menus.Language Selector' | translate"
-    matTooltip="{{ 'labels.menus.Language Selector' | translate }}"
-  >
-    <mat-icon>language</mat-icon>
-  </button>
 
   <div #notifications>
     <mifosx-notifications-tray #notificationsTray class="hide-lt-md" tabindex="0"></mifosx-notifications-tray>
@@ -156,7 +184,7 @@
   </div>
 </mat-toolbar>
 
-<!-- Language selector menu for small screen view -->
+<!-- Language selector menu for when the toolbar has no room for the selector itself -->
 <mat-menu #languageMenu="matMenu" class="mifosx-toolbar-menu mifosx-toolbar-icon-menu">
   <mifosx-language-selector class="ml-1 language"></mifosx-language-selector>
 </mat-menu>

@@ -13,14 +13,21 @@
     0 2px 2px 0 rgb(0 0 0 / 14%),
     0 1px 5px 0 rgb(0 0 0 / 12%);
 
+  // The tabs take the room that the other controls leave, so those are never pushed out of the toolbar.
+  // That room depends on the sidenav too, so the tabs adapt to the width of this bar and not of the window.
   .tab-nav-bar {
     display: flex;
+    flex: 1 1 0;
     align-self: stretch;
+    min-width: 0;
     padding: 0 8px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    container-type: inline-size;
 
-    // The links after Institution sit in a wrapper that has to pass the full height on to them
+    // The links after Institution sit in a wrapper that must not come between them and the bar
     > span {
-      display: flex;
+      display: contents;
     }
   }
 
@@ -28,6 +35,7 @@
   // opens exactly where the tab ends and the two read as one shape.
   .tab-link {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     min-width: auto;
     margin-top: 8px;
@@ -61,6 +69,61 @@
   .tab-link-caret {
     margin-left: 4px;
     transition: transform 0.2s ease;
+  }
+
+  .tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The longest label in most languages, so it is shortened before the others have to go
+  .config-wizard-link {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  // Only the icons are left. The labels stay available to screen readers.
+  @mixin icon-tabs {
+    .tab-link {
+      position: relative;
+    }
+
+    .tab-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    .tab-link-caret {
+      display: none;
+    }
+
+    .mr-05 {
+      margin-right: 0;
+    }
+  }
+
+  // Below 768px Institution is the only tab
+  @container (width < 145px) {
+    @include icon-tabs;
+  }
+
+  @media (width > 768px) {
+    // From here up, every label but the shortened one fits in all languages
+    @container (width < 650px) {
+      @include icon-tabs;
+    }
+
+    // Less than the icons need with their usual padding, so they share what there is
+    @container (width < 240px) {
+      .tab-link {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding-inline: 0;
+      }
+    }
   }
 
   // Icon buttons open their menus too, and stay highlighted for as long as the menu is open
@@ -102,19 +165,19 @@
   }
 }
 
-// Show language icon button only on small screens (when full selector is hidden)
-.show-lt-md {
+// The language selector becomes an icon button when the toolbar needs its room for the tabs
+.language-compact {
   display: none;
 }
 
-@media (width <= 768px) {
-  .show-lt-md {
+@media (width <= 1024px) {
+  .language-full {
+    display: none;
+  }
+
+  .language-compact {
     display: inline-flex;
   }
-}
-
-.toolbar-spacer {
-  flex: 1 1 auto;
 }
 
 .white-text-language ::ng-deep mifosx-language-selector {
