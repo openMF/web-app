@@ -54,6 +54,9 @@ export class ClientDatatableStepComponent implements OnInit {
       if (!input.isColumnNullable) {
         if (this.isNumeric(input.columnDisplayType)) {
           inputItems[input.controlName] = new FormControl(0, [Validators.required]);
+        } else if (this.isBoolean(input.columnDisplayType)) {
+          // An unticked checkbox means "No", so a mandatory one starts with that answer.
+          inputItems[input.controlName] = new FormControl(false);
         } else if (this.isJson(input)) {
           inputItems[input.controlName] = new FormControl('', [
             Validators.required,
@@ -85,6 +88,10 @@ export class ClientDatatableStepComponent implements OnInit {
 
   isDate(columnType: string) {
     return this.datatableService.isDate(columnType);
+  }
+
+  isDateTime(columnType: string) {
+    return this.datatableService.isDateTime(columnType);
   }
 
   isBoolean(columnType: string) {

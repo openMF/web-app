@@ -134,4 +134,109 @@ describe.each(steps)('Data table step of a new %s', (_, component) => {
       data: { amount: 10.5, visit_date: '2027-02-05', dateFormat: 'yyyy-MM-dd', locale: 'en' }
     });
   });
+
+  describe('with a mandatory checkbox and a date-time column', () => {
+    const agrees = { columnName: 'agrees', columnDisplayType: 'BOOLEAN', isColumnNullable: false };
+    const metAt = { columnName: 'met_at', columnDisplayType: 'DATETIME', isColumnNullable: true };
+    const bornOn = { columnName: 'born_on', columnDisplayType: 'DATE', isColumnNullable: true };
+
+    const createStep = (columnHeaderData: any[], language = 'en') => {
+      TestBed.configureTestingModule({
+        imports: [
+          component,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          DatePipe,
+          provideNoopAnimations(),
+          provideNativeDateAdapter(),
+          { provide: CdkStepper, useValue: {} },
+          { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: language } } }
+        ]
+      });
+      TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
+      const fixture = TestBed.createComponent(component);
+      fixture.componentInstance.datatableData = { registeredTableName: 'visit', columnHeaderData };
+      fixture.detectChanges();
+      return fixture;
+    };
+
+    const enter = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    it('takes an untouched mandatory checkbox as No', () => {
+      const step = createStep([agrees]).componentInstance;
+
+      expect(step.datatableForm.valid).toBe(true);
+      expect(step.datatableForm.dirty).toBe(false);
+      expect(step.payload.data).toEqual({ locale: 'en', agrees: false });
+    });
+
+    it('keeps a mandatory checkbox valid when it is ticked and unticked', () => {
+      const fixture = createStep([agrees]);
+      const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('mat-checkbox input');
+
+      checkbox.click();
+      expect(fixture.componentInstance.datatableForm.valid).toBe(true);
+      expect(fixture.componentInstance.payload.data.agrees).toBe(true);
+
+      checkbox.click();
+      expect(fixture.componentInstance.datatableForm.valid).toBe(true);
+      expect(fixture.componentInstance.payload.data.agrees).toBe(false);
+    });
+
+    it('leaves an untouched optional checkbox unanswered', () => {
+      const step = createStep([{ ...agrees, isColumnNullable: true }]).componentInstance;
+
+      expect(step.datatableForm.valid).toBe(true);
+      expect(step.payload.data).toEqual({ locale: 'en', agrees: '' });
+    });
+
+    it.each([
+      'en',
+      'de'
+    ])('sends the date and the time of a date-time column when the app is in %s', (language) => {
+      const fixture = createStep([metAt], language);
+      const inputs = fixture.nativeElement.querySelectorAll('input');
+      expect(inputs).toHaveLength(1);
+      expect(inputs[0].type).toBe('datetime-local');
+
+      enter(inputs[0], '2027-02-05T14:35');
+
+      expect(fixture.componentInstance.payload.data).toEqual({
+        met_at: '2027-02-05 14:35',
+        dateTimeFormat: 'yyyy-MM-dd HH:mm',
+        locale: 'en'
+      });
+    });
+
+    it('sends a format for each when the table has a date and a date-time column', () => {
+      const fixture = createStep([
+        metAt,
+        bornOn
+      ]);
+      expect(fixture.nativeElement.querySelectorAll('mat-datepicker-toggle')).toHaveLength(1);
+
+      enter(fixture.nativeElement.querySelector('input[type="datetime-local"]'), '2027-02-05T14:35');
+      fixture.componentInstance.datatableForm.patchValue({ born_on: new Date(1990, 0, 2) });
+
+      expect(fixture.componentInstance.payload.data).toEqual({
+        met_at: '2027-02-05 14:35',
+        born_on: '1990-01-02',
+        dateFormat: 'yyyy-MM-dd',
+        dateTimeFormat: 'yyyy-MM-dd HH:mm',
+        locale: 'en'
+      });
+    });
+
+    it('needs a value for a mandatory date-time column', () => {
+      const fixture = createStep([{ ...metAt, isColumnNullable: false }]);
+      expect(fixture.componentInstance.datatableForm.valid).toBe(false);
+
+      enter(fixture.nativeElement.querySelector('input'), '2027-02-05T14:35');
+      expect(fixture.componentInstance.datatableForm.valid).toBe(true);
+    });
+  });
 });

@@ -189,6 +189,10 @@ export class Datatables {
     return this.isColumnType(columnType, 'DATE') || this.isColumnType(columnType, 'DATETIME');
   }
 
+  public isDateTime(columnType: string): boolean {
+    return this.isColumnType(columnType, 'DATETIME');
+  }
+
   public isBoolean(columnType: string): boolean {
     return this.isColumnType(columnType, 'BOOLEAN');
   }
@@ -224,6 +228,7 @@ export class Datatables {
     }
     const values = datatableDataValues ?? {};
     let existDate = false;
+    let existDateTime = false;
     datatableInputs.forEach((input: any) => {
       if (!input?.columnName) {
         return;
@@ -237,6 +242,9 @@ export class Datatables {
       } else if (this.isDate(input.columnDisplayType)) {
         if (isBlank) {
           target[input.columnName] = null;
+        } else if (this.isDateTime(input.columnDisplayType)) {
+          target[input.columnName] = this.dateUtils.formatDate(value, Dates.DEFAULT_DATETIMEFORMAT);
+          existDateTime = true;
         } else {
           target[input.columnName] = this.dateUtils.formatDate(value, dateFormat);
           existDate = true;
@@ -248,6 +256,10 @@ export class Datatables {
 
     if (existDate) {
       target['dateFormat'] = dateFormat;
+    }
+    if (existDateTime) {
+      // Without it Fineract reads date-time values with dateFormat, which has no time.
+      target['dateTimeFormat'] = Dates.DEFAULT_DATETIMEFORMAT;
     }
     return target;
   }

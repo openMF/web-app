@@ -62,6 +62,9 @@ export class LoansAccountDatatableStepComponent implements OnInit {
       if (!input.isColumnNullable) {
         if (this.isNumeric(input.columnDisplayType)) {
           inputItems[input.controlName] = new UntypedFormControl(0, [Validators.required]);
+        } else if (this.isBoolean(input.columnDisplayType)) {
+          // An unticked checkbox means "No", so a mandatory one starts with that answer.
+          inputItems[input.controlName] = new UntypedFormControl(false);
         } else if (this.isJson(input)) {
           inputItems[input.controlName] = new UntypedFormControl('', [
             Validators.required,
@@ -93,6 +96,10 @@ export class LoansAccountDatatableStepComponent implements OnInit {
 
   isDate(columnType: string) {
     return this.isColumnType(columnType, 'DATE') || this.isColumnType(columnType, 'DATETIME');
+  }
+
+  isDateTime(columnType: string) {
+    return this.isColumnType(columnType, 'DATETIME');
   }
 
   isBoolean(columnType: string) {
