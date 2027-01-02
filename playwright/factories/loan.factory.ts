@@ -52,10 +52,25 @@ import { resolveProductId } from './_shared';
  */
 export const E2E_LOAN_PRODUCT_NAME = 'E2E Loan Product';
 
+/**
+ * Name of the shared loan product with cash-based accounting seeded by
+ * `ApiSetupManager#ensureAccountingLoanProduct`.
+ *
+ * It must not contain {@link E2E_LOAN_PRODUCT_NAME}: the create-loan
+ * form picks a product by a part of its name, so it would match both.
+ */
+export const E2E_ACCOUNTING_LOAN_PRODUCT_NAME = 'E2E Accounting Loan Product';
+
 /** Caller-supplied tweaks accepted by every loan factory in this module. */
 export interface CreateTestLoanOverrides {
   /** Fineract loan product id. Defaults to the shared minimal E2E product. */
   loanProductId?: number;
+  /**
+   * Use the shared product with cash-based accounting, so the loan's
+   * transactions write journal entries. Ignored when `loanProductId`
+   * is given.
+   */
+  withAccounting?: boolean;
   /**
    * Submitted-on date. Defaults to {@link DEFAULT_ACCOUNT_OPENING_DATE}
    * so a loan submitted with no overrides is always dated after the
@@ -86,7 +101,10 @@ async function resolveLoanProductId(setup: ApiSetupManager, overrides: CreateTes
   if (overrides.loanProductId !== undefined) {
     return overrides.loanProductId;
   }
-  return resolveProductId(await setup.ensureMinimalLoanProduct(), 'loan.factory');
+  const product = overrides.withAccounting
+    ? await setup.ensureAccountingLoanProduct()
+    : await setup.ensureMinimalLoanProduct();
+  return resolveProductId(product, 'loan.factory');
 }
 
 /**

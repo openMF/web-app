@@ -19,7 +19,8 @@ import { fillDateField, fillIfVisible } from '../material-form-helpers';
  * These strings are also the URL segment Angular reads as the
  * `:action` route param.
  */
-export type LoanAccountAction = 'Approve' | 'Disburse' | 'Reject' | 'Undo Approval' | 'Undo Disbursal';
+export type LoanAccountAction =
+  'Approve' | 'Disburse' | 'Reject' | 'Undo Approval' | 'Undo Disbursal' | 'Make Repayment';
 
 /**
  * LoanAccountActionPage — Page Object for the loan lifecycle action
@@ -78,6 +79,8 @@ export class LoanAccountActionPage extends BasePage {
         return this.page.locator(LOAN_ACCOUNT_ACTION_SELECTORS.actualDisbursementDateInput);
       case 'Reject':
         return this.page.locator(LOAN_ACCOUNT_ACTION_SELECTORS.rejectedOnDateInput);
+      case 'Make Repayment':
+        return this.page.locator(LOAN_ACCOUNT_ACTION_SELECTORS.transactionDateInput);
       case 'Undo Approval':
       case 'Undo Disbursal':
       default:
@@ -152,6 +155,12 @@ export class LoanAccountActionPage extends BasePage {
     }
 
     if (data.amount && (await this.amountInput.isVisible())) {
+      // Focus first, then fill. On focus the amount field replaces its
+      // formatted text ("$1,000.00") with the raw number ("1000"). A
+      // fill that brings the focus itself lands before that swap and its
+      // text ends up appended: 400 typed into a prefilled 1,000 was
+      // submitted as 1000400.
+      await this.amountInput.focus();
       await this.amountInput.fill(data.amount);
       await this.amountInput.blur();
     }

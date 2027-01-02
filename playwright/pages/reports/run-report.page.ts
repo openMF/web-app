@@ -6,10 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import type { FrameLocator, Locator, Page } from '@playwright/test';
+import type { Download, FrameLocator, Locator, Page } from '@playwright/test';
 import { BasePage } from '../BasePage';
 import { ROUTES } from '../../config/routes';
 import { RUN_REPORT_SELECTORS } from '../../config/selectors';
+import { selectOption } from '../material-form-helpers';
 
 /**
  * Identity of the report a run screen is displaying.
@@ -133,6 +134,62 @@ export class RunReportPage extends BasePage {
    */
   async waitForPentahoOutput(): Promise<void> {
     await this.pentahoFrame.waitFor({ state: 'visible' });
+  }
+
+  // ── Table reports ─────────────────────────────────────────────────
+
+  /** Result table of a Table report. */
+  get resultTable(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.resultTable);
+  }
+
+  /** Data rows of the result table. */
+  get resultRows(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.resultRow);
+  }
+
+  /** The result rows that contain the given text. */
+  resultRow(text: string): Locator {
+    return this.resultRows.filter({ hasText: text });
+  }
+
+  /** Button that opens the CSV export dialog. */
+  get exportCsvButton(): Locator {
+    return this.page.getByRole('button', { name: RUN_REPORT_SELECTORS.exportCsvButton, exact: true });
+  }
+
+  /**
+   * Picks a value in the dropdown of a report parameter.
+   * @param label - Label of the parameter as shown, e.g. `'Office'`
+   * @param option - Visible text of the option
+   */
+  async selectParameter(label: string, option: string): Promise<void> {
+    const dropdown = this.page
+      .locator(RUN_REPORT_SELECTORS.parameterField)
+      .filter({ has: this.page.locator(RUN_REPORT_SELECTORS.parameterLabel, { hasText: label }) })
+      .locator(RUN_REPORT_SELECTORS.parameterDropdown);
+    await selectOption(this.page, dropdown, option, { exact: true });
+  }
+
+  /**
+   * Exports the result table as a CSV file and returns the download.
+   *
+   * The export dialog keeps its button disabled until one of its
+   * fields was edited, so the file name is always typed, also when it
+   * is the name the dialog proposes.
+   *
+   * @param fileName - Name of the file to save, e.g. `'clients.csv'`
+   */
+  async exportCsv(fileName: string): Promise<Download> {
+    await this.exportCsvButton.click();
+    const dialog = this.page.getByRole('dialog', { name: RUN_REPORT_SELECTORS.exportDialog });
+    await dialog.getByRole('textbox', { name: RUN_REPORT_SELECTORS.exportFileNameInput }).fill(fileName);
+
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      dialog.getByRole('button', { name: RUN_REPORT_SELECTORS.exportConfirmButton }).click()
+    ]);
+    return download;
   }
 
   /**

@@ -30,7 +30,7 @@ const SUBMITTED_ON_DATE = '03 January 2024';
 const EXPECTED_DISBURSEMENT_DATE = '03 January 2024';
 
 test.describe('Loan account · Create', () => {
-  test('creates a loan account from the client applications menu', async ({
+  test('creates a loan account from the client applications menu @smoke', async ({
     page,
     fineractApi,
     apiSetup,
@@ -71,7 +71,11 @@ test.describe('Loan account · Create', () => {
     expect(loan.principal).toBeGreaterThan(0);
   });
 
-  test('renders a server-computed repayment schedule before preview', async ({ page, apiSetup, cleanupGuard }) => {
+  test('renders a server-computed repayment schedule before preview @smoke', async ({
+    page,
+    apiSetup,
+    cleanupGuard
+  }) => {
     await apiSetup.ensureMinimalLoanProduct();
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
 

@@ -7,7 +7,9 @@
  */
 
 import { test, expect } from '../fixtures/test-fixtures';
+import { FineractApiClient } from '../fixtures/fineract-api';
 import {
+  createTestRole,
   createTestUser,
   generateE2EPassword,
   FINERACT_PASSWORD_REGEX,
@@ -118,5 +120,54 @@ test.describe('cleanup-guard reverse-order teardown across factories', () => {
       `group:${group.resourceId}`,
       `client:${client.resourceId}`
     ]);
+  });
+});
+
+test.describe('createTestRole() against live Fineract', () => {
+  test('creates a role with exactly the permissions asked for', async ({ apiSetup, cleanupGuard }) => {
+    const role = await createTestRole(apiSetup, cleanupGuard, { permissions: ['READ_CLIENT'] });
+
+    expect(role.resourceId).toBeGreaterThan(0);
+    expect(role.name.startsWith('E2E_role_S')).toBe(true);
+
+    const fetched = await apiSetup.api.getRolePermissions(role.resourceId);
+    const granted = fetched.permissionUsageData
+      .filter((permission: { selected: boolean }) => permission.selected)
+      .map((permission: { code: string }) => permission.code);
+    expect(granted).toEqual(['READ_CLIENT']);
+  });
+
+  test('a user with a read-only role can read clients and cannot create one', async ({ apiSetup, cleanupGuard }) => {
+    const role = await createTestRole(apiSetup, cleanupGuard, { permissions: ['READ_CLIENT'] });
+    const user = await createTestUser(apiSetup, cleanupGuard, { roles: [role.resourceId] });
+
+    const restrictedApi = new FineractApiClient(
+      process.env.E2E_FINERACT_URL || 'https://localhost:8443',
+      process.env.E2E_TENANT_ID || 'default',
+      user.username,
+      user.password
+    );
+    await restrictedApi.init();
+    try {
+      // Reading is allowed. The call throws on any status but 2xx.
+      const client = await createTestClient(apiSetup, cleanupGuard);
+      expect((await restrictedApi.getClient(client.resourceId)).id).toBe(client.resourceId);
+
+      // Creating is refused with 403.
+      await expect(
+        restrictedApi.createClient({
+          officeId: user.officeId,
+          legalFormId: 1,
+          firstname: 'E2E',
+          lastname: 'Forbidden',
+          active: false,
+          dateFormat: 'dd MMMM yyyy',
+          locale: 'en',
+          submittedOnDate: '01 January 2024'
+        })
+      ).rejects.toThrow(/\[createClient\]: 403/);
+    } finally {
+      await restrictedApi.dispose();
+    }
   });
 });

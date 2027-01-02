@@ -39,7 +39,7 @@ test.describe('Client KYC · Identifiers', () => {
   // actually needs rather than forcing the click.
   test.use({ viewport: { width: 1280, height: 1080 } });
 
-  test('adds an identifier and lists it in the table', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('adds an identifier and lists it in the table @smoke', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const documentKey = `E2E-ID-${Date.now()}`;
 

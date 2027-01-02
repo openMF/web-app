@@ -75,6 +75,37 @@ export interface AppRoutes {
    */
   loanAccountAction: (clientId: number, loanId: number, action: string) => string;
 
+  // ── Accounting ────────────────────────────────────────────────────
+  /** Chart of accounts. */
+  chartOfAccounts: string;
+  /** Create GL account form. */
+  glAccountCreate: string;
+  /**
+   * Journal entries of one transaction. `transactionId` is the ledger
+   * id: `L<id>` for a loan transaction, `S<id>` for a savings one.
+   */
+  journalEntryTransaction: (transactionId: string) => string;
+
+  // ── Organization ──────────────────────────────────────────────────
+  /** Manage Offices. */
+  offices: string;
+  /** Create Office form. */
+  officeCreate: string;
+  /** Manage Employees. */
+  employees: string;
+  /** Create Employee form. */
+  employeeCreate: string;
+
+  // ── Products ──────────────────────────────────────────────────────
+  /** Loan products list. */
+  loanProducts: string;
+  /** Create loan product, the step-by-step form. */
+  loanProductCreate: string;
+  /** Savings products list. */
+  savingsProducts: string;
+  /** Create savings product, the step-by-step form. */
+  savingsProductCreate: string;
+
   groups: string;
   groupCreate: string;
   groupView: (id: number) => string;
@@ -146,6 +177,22 @@ export const ROUTES: AppRoutes = {
   loanAccountView: (clientId, loanId) => `/#/clients/${clientId}/loans-accounts/${loanId}/general`,
   loanAccountAction: (clientId, loanId, action) =>
     `/#/clients/${clientId}/loans-accounts/${loanId}/actions/${encodeURIComponent(action)}`,
+
+  chartOfAccounts: '/#/accounting/chart-of-accounts',
+  glAccountCreate: '/#/accounting/chart-of-accounts/gl-accounts/create',
+  journalEntryTransaction: (transactionId) => `/#/accounting/journal-entries/transactions/view/${transactionId}`,
+
+  offices: '/#/organization/offices',
+  officeCreate: '/#/organization/offices/create',
+  employees: '/#/organization/employees',
+  employeeCreate: '/#/organization/employees/create',
+
+  loanProducts: '/#/products/loan-products',
+  // `/create` alone is a page that offers product templates.
+  loanProductCreate: '/#/products/loan-products/create/classic',
+  savingsProducts: '/#/products/saving-products',
+  // Without `core=1` the route opens the policy editor, which needs a plugin.
+  savingsProductCreate: '/#/products/saving-products/create?core=1',
 
   groups: '/#/groups',
   groupCreate: '/#/groups/create',
