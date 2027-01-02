@@ -1,0 +1,78 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (parts().length) {
+  <div class="bar" aria-hidden="true">
+    @for (part of parts(); track part.name) {
+      <span class="part" [class]="part.name" [style.flex-grow]="part.amount"></span>
+    }
+  </div>
+}
+
+@if (hasSum()) {
+  <dl class="sum">
+    <div>
+      <dt>{{ 'savingsFunds.balance' | translate }}</dt>
+      <dd>{{ funds().balance | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+    </div>
+    @if (funds().onHold) {
+      <div>
+        <dt><span class="key held"></span>{{ 'savingsFunds.onHold' | translate }}</dt>
+        <dd>{{ -funds().onHold | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    @if (funds().guarantees) {
+      <div>
+        <dt>
+          <span class="key held"></span>
+          <a [routerLink]="['../on-hold-funds']">{{ 'savingsFunds.guarantees' | translate }}</a>
+        </dt>
+        <dd>{{ -funds().guarantees | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    @if (funds().minimum) {
+      <div>
+        <dt><span class="key minimum"></span>{{ 'savingsFunds.minimum' | translate }}</dt>
+        <dd>{{ -funds().minimum | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    @if (funds().overdraft) {
+      <div>
+        <dt><span class="key overdraft"></span>{{ 'savingsFunds.overdraft' | translate }}</dt>
+        <dd>+{{ funds().overdraft | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    @if (funds().fee) {
+      <div>
+        <dt>{{ 'savingsFunds.fee' | translate }}</dt>
+        <dd>{{ -funds().fee | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    @if (funds().overdraftFee) {
+      <div>
+        <dt>{{ 'labels.catalogs.Overdraft Fee' | translate }}</dt>
+        <dd>{{ -funds().overdraftFee | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    @if (!blocked()) {
+      <div class="total">
+        <dt><span class="key own"></span>{{ 'savingsFunds.total' | translate }}</dt>
+        <dd>{{ funds().withdrawable | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+  </dl>
+}
+
+@if (funds().shortBy) {
+  <p class="short">
+    {{
+      'savingsFunds.short'
+        | translate: { amount: (funds().shortBy | currency: currencyCode() : 'symbol-narrow' : digits()) }
+    }}
+  </p>
+}

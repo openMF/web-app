@@ -1,0 +1,39 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<dl class="steps">
+  @for (step of chart().steps; track step.name) {
+    <div class="row">
+      <dt>{{ 'savingsFunds.steps.' + step.name | translate }}</dt>
+      <dd class="track" aria-hidden="true">
+        <span class="zero" [style.inset-inline-start.%]="chart().zero"></span>
+        <span
+          class="bar"
+          [class.out]="step.change < 0"
+          [style.inset-inline-start.%]="step.start"
+          [style.width.%]="step.width"
+        ></span>
+      </dd>
+      <dd class="change" [class.out]="step.change < 0">
+        {{ step.change > 0 ? '+' : '' }}{{ step.change | currency: currencyCode() : 'symbol-narrow' : digits() }}
+      </dd>
+    </div>
+  }
+  <div class="row total">
+    <dt>{{ 'savingsFunds.balance' | translate }}</dt>
+    <dd class="track" aria-hidden="true">
+      <span class="zero" [style.inset-inline-start.%]="chart().zero"></span>
+      <span
+        class="bar"
+        [style.inset-inline-start.%]="chart().balance.start"
+        [style.width.%]="chart().balance.width"
+      ></span>
+    </dd>
+    <dd class="change">{{ balance() | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+  </div>
+</dl>

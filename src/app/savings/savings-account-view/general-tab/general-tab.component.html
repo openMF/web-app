@@ -6,376 +6,324 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-@if (isLoading) {
-  <div class="loader">
-    <div class="loading"></div>
-  </div>
-}
+<div class="overview">
+  @if (isPlanned()) {
+    <section class="card">
+      <div class="head">
+        <div>
+          <h3 class="title">
+            {{
+              (stage() === 'pending' ? 'savingsFunds.waitingApproval' : 'savingsFunds.waitingActivation') | translate
+            }}
+          </h3>
+          @if (account().minRequiredOpeningBalance) {
+            <p class="note">
+              {{
+                'savingsFunds.firstDeposit'
+                  | translate
+                    : {
+                        amount:
+                          (account().minRequiredOpeningBalance | currency: currencyCode() : 'symbol-narrow' : digits())
+                      }
+              }}
+            </p>
+          }
+        </div>
+        @if (stage() === 'pending') {
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'APPROVE_SAVINGSACCOUNT'"
+            (click)="openAction('Approve')"
+          >
+            {{ 'Approve' | translateKey: 'menus' }}
+          </button>
+        } @else {
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'ACTIVATE_SAVINGSACCOUNT'"
+            (click)="openAction('Activate')"
+          >
+            {{ 'Activate' | translateKey: 'menus' }}
+          </button>
+        }
+      </div>
+    </section>
+  }
 
-@if (!isLoading) {
-  <div class="savings-account-tables layout-row gap-2percent">
-    <div class="flex-49 layout-column gap-4percent">
-      @if (!savingsAccountData.status.rejected && !savingsAccountData.status.submittedAndPendingApproval) {
-        <div>
-          <h4 class="table-headers">{{ 'labels.heading.Savings Details' | translate }}</h4>
-          <table>
-            <tbody>
-              <tr>
-                <td>{{ 'labels.inputs.External Id' | translate }}</td>
-                @if (savingsAccountData.externalId) {
-                  <td>
-                    <mifosx-external-identifier
-                      externalId="{{ savingsAccountData.externalId }}"
-                      [completed]="true"
-                    ></mifosx-external-identifier>
-                  </td>
-                }
-                @if (!savingsAccountData.externalId) {
-                  <td>{{ 'labels.inputs.Not Provided' | translate }}</td>
-                }
-              </tr>
-              <tr>
-                <td>{{ 'labels.inputs.Activated On' | translate }}</td>
-                <td>
-                  {{
-                    savingsAccountData.timeline.activatedOnDate
-                      ? (savingsAccountData.timeline.activatedOnDate | dateFormat)
-                      : 'Not Activated'
-                  }}
-                </td>
-              </tr>
-              <tr>
-                <td>{{ 'labels.inputs.Field Officer' | translate }}</td>
-                <td>{{ savingsAccountData.fieldOfficerName ? savingsAccountData.fieldOfficerName : 'Unassigned' }}</td>
-              </tr>
-              <tr>
-                <td>{{ 'labels.inputs.Currency' | translate }}</td>
-                <td>{{ savingsAccountData.currency.name }} [{{ savingsAccountData.currency.code }}]</td>
-              </tr>
-              <tr>
-                <td>{{ 'labels.inputs.Nominal Interest Rate' | translate }}</td>
-                <td class="r-amount">
-                  @if (savingsAccountData.nominalAnnualInterestRate) {
-                    <span>{{ savingsAccountData.nominalAnnualInterestRate | formatNumber }} %</span>
-                  }
-                  @if (!savingsAccountData.nominalAnnualInterestRate) {
-                    <span>0 %</span>
-                  }
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <div>
-          <h4 class="table-headers">{{ 'labels.heading.Savings Details' | translate }}</h4>
-          <table>
-            <tbody>
-              <tr>
-                <td>{{ 'labels.inputs.Field Officer' | translate }}</td>
-                <td>{{ savingsAccountData.fieldOfficerName ? savingsAccountData.fieldOfficerName : 'Unassigned' }}</td>
-              </tr>
-              <tr>
-                <td>{{ 'labels.inputs.Balance' | translate }}</td>
-                <td class="r-amount">
-                  {{ savingsAccountData.summary.accountBalance | currency: currency.code : 'symbol-narrow' : '1.2-2' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      }
-      @if (!savingsAccountData.status.rejected && !savingsAccountData.status.submittedAndPendingApproval) {
-        <div>
-          <h4 class="table-headers">{{ 'labels.heading.Performance History' | translate }}</h4>
-          <table>
-            <tbody>
-              @if (savingsAccountData.summary.totalDeposits) {
-                <tr>
-                  <td>{{ 'labels.inputs.Total Deposits' | translate }}</td>
-                  <td class="r-amount">
-                    {{ savingsAccountData.summary.totalDeposits | currency: currency.code : 'symbol-narrow' : '1.2-2' }}
-                  </td>
-                </tr>
+  @if (stage() === 'active') {
+    <div class="columns">
+      <section class="card funds">
+        <h3 class="title">{{ 'savingsFunds.title' | translate }}</h3>
+        <p class="figure">
+          {{ (block() ? 0 : funds().withdrawable) | currency: currencyCode() : 'symbol-narrow' : digits() }}
+        </p>
+        @if (block(); as block) {
+          <p class="block" role="status">
+            @switch (block.reason) {
+              @case ('locked') {
+                {{ 'savingsFunds.locked' | translate: { date: (block.until | dateFormat) } }}
               }
-              @if (savingsAccountData.summary.totalInterestEarned >= 0) {
-                <tr>
-                  <td>{{ 'labels.inputs.Total Interest Earned' | translate }}</td>
-                  <td class="r-amount">
-                    {{
-                      savingsAccountData.summary.totalInterestEarned
-                        | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                    }}
-                  </td>
-                </tr>
+              @case ('blocked') {
+                {{ 'savingsFunds.blocked' | translate }}
               }
-            </tbody>
-          </table>
-        </div>
+              @case ('withdrawalsBlocked') {
+                {{ 'savingsFunds.withdrawalsBlocked' | translate }}
+              }
+            }
+          </p>
+          @if (funds().withdrawable) {
+            <p class="note">
+              {{
+                'savingsFunds.otherwise'
+                  | translate
+                    : { amount: (funds().withdrawable | currency: currencyCode() : 'symbol-narrow' : digits()) }
+              }}
+            </p>
+          }
+        }
+        <mifosx-funds-split
+          [class.unavailable]="block()"
+          [funds]="funds()"
+          [leaving]="leaving()"
+          [blocked]="!!block()"
+          [currencyCode]="currencyCode()"
+          [digits]="digits()"
+        ></mifosx-funds-split>
+        @if (!block() && hasFee() && funds().limit && !funds().withdrawable) {
+          <p class="note fee-note">{{ 'savingsFunds.feeNote' | translate }}</p>
+        }
+        @if (!funds().withdrawable && !account().subStatus?.block && !account().subStatus?.blockCredit) {
+          <div class="deposit">
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              *mifosxHasPermission="'DEPOSIT_SAVINGSACCOUNT'"
+              (click)="openAction('Deposit')"
+            >
+              {{ 'Deposit' | translateKey: 'menus' }}
+            </button>
+          </div>
+        }
+      </section>
+
+      @if (!block() && funds().withdrawable) {
+        <section class="card">
+          <mifosx-withdrawal-check
+            [check]="check()"
+            [most]="funds().withdrawable"
+            [least]="least()"
+            [currencyCode]="currencyCode()"
+            [digits]="digits()"
+            [hasFee]="hasFee()"
+            [(amount)]="amount"
+            (withdraw)="openAction('Withdrawal')"
+          ></mifosx-withdrawal-check>
+        </section>
       }
     </div>
-    @if (isActive) {
-      <div class="flex-49">
-        <h4 class="table-headers">{{ 'labels.heading.Account Summary' | translate }}</h4>
-        <table>
-          <tbody>
-            @if (savingsAccountData.summary.totalWithdrawals) {
-              <tr>
-                <td>{{ 'labels.inputs.Total Withdrawals' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.totalWithdrawals | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.totalWithdrawalFees) {
-              <tr>
-                <td>{{ 'labels.inputs.Withdrawals Fees' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.totalWithdrawalFees | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.totalAnnualFees) {
-              <tr>
-                <td>{{ 'labels.inputs.Annual Fees' | translate }}</td>
-                <td class="r-amount">
-                  {{ savingsAccountData.summary.totalAnnualFees | currency: currency.code : 'symbol-narrow' : '1.2-2' }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.totalInterestEarned >= 0) {
-              <tr>
-                <td>{{ 'labels.inputs.Interest Earned' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.totalInterestEarned | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.totalInterestPosted) {
-              <tr>
-                <td>{{ 'labels.inputs.Interest Posted' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.totalInterestPosted | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.interestNotPosted >= 0) {
-              <tr>
-                <td>{{ 'labels.inputs.Interest Earned Not Posted' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.interestNotPosted | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.totalOverdraftInterestDerived) {
-              <tr>
-                <td>{{ 'labels.inputs.Interest On Overdraft' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.totalOverdraftInterestDerived
-                      | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.interestNotPosted < 0) {
-              <tr>
-                <td>{{ 'labels.inputs.Overdraft Interest Not Posted' | translate }}</td>
-                <td class="r-amount">
-                  {{
-                    savingsAccountData.summary.interestNotPosted | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.nominalAnnualInterestRate) {
-              <tr>
-                <td>{{ 'labels.inputs.Nominal Interest Rate' | translate }}</td>
-                <td class="r-amount">{{ savingsAccountData.nominalAnnualInterestRate | formatNumber }} %</td>
-              </tr>
-            }
-            <tr>
-              <td>{{ 'labels.inputs.Interest Compounding Period' | translate }}</td>
-              <td>{{ savingsAccountData.interestCompoundingPeriodType.value | translateKey: 'catalogs' }}</td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Interest Posting Period' | translate }}</td>
-              <td>{{ savingsAccountData.interestPostingPeriodType.value | translateKey: 'catalogs' }}</td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Interest Calculated Using' | translate }}</td>
-              <td>{{ savingsAccountData.interestCalculationType.value | translateKey: 'catalogs' }}</td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Days in Year' | translate }}</td>
-              <td>{{ savingsAccountData.interestCalculationDaysInYearType.value | translateKey: 'catalogs' }}</td>
-            </tr>
-            @if (savingsAccountData.withdrawalFee) {
-              <tr>
-                <td>{{ 'labels.inputs.Withdrawal Fee' | translate }}</td>
-                <td class="r-amount">
-                  {{ savingsAccountData.withdrawalFee.amount | currency: currency.code : 'symbol-narrow' : '1.2-2' }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.lastActiveTransactionDate) {
-              <tr>
-                <td>{{ 'labels.inputs.Last Active Transaction Date' | translate }}</td>
-                <td>{{ savingsAccountData.lastActiveTransactionDate | dateFormat }}</td>
-              </tr>
-            }
-            @if (!(savingsAccountData.subStatus.id === 0)) {
-              <tr>
-                <td>{{ 'labels.inputs.Substatus' | translate }}</td>
-                <td>{{ savingsAccountData.subStatus.value }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.daysToInactive) {
-              <tr>
-                <td>{{ 'labels.inputs.Days to Inactive' | translate }}</td>
-                <td>{{ savingsAccountData.daysToInactive }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.daysToDormancy) {
-              <tr>
-                <td>{{ 'labels.inputs.Days to Dormancy' | translate }}</td>
-                <td>{{ savingsAccountData.daysToDormancy }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.daysToEscheat) {
-              <tr>
-                <td>{{ 'labels.inputs.Days to Escheat' | translate }}</td>
-                <td>{{ savingsAccountData.daysToEscheat }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.annualFee) {
-              <tr>
-                <td>{{ 'labels.inputs.Annual Fee' | translate }}</td>
-                <td class="r-amount">
-                  {{ savingsAccountData.annualFee.amount | currency: currency.code : 'symbol-narrow' : '1.2-2' }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.allowOverdraft) {
-              <tr>
-                <td>{{ 'labels.inputs.Overdraft Limit' | translate }}</td>
-                <td class="r-amount">
-                  {{ savingsAccountData.overdraftLimit | currency: currency.code : 'symbol-narrow' : '1.2-2' }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.allowOverdraft) {
-              <tr>
-                <td>{{ 'labels.inputs.Minimum Overdraft Required for Interest Calculation' | translate }}</td>
-                <td>
-                  {{
-                    savingsAccountData.minOverdraftForInterestCalculation
-                      | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.lienAllowed) {
-              <tr>
-                <td>{{ 'labels.inputs.Allow Lien' | translate }}</td>
-                <td>{{ savingsAccountData.lienAllowed | yesNo }}</td>
-              </tr>
-              <tr>
-                <td>{{ 'labels.inputs.Maximum Lien Limit' | translate }}</td>
-                <td class="r-amount">
-                  {{ savingsAccountData.maxAllowedLienLimit | currency: currency.code : 'symbol-narrow' : '1.2-10' }}
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.minBalanceForInterestCalculation) {
-              <tr>
-                <td>{{ 'labels.inputs.Min Balance Required for Interest Calculation' | translate }}</td>
-                <td>{{ savingsAccountData.minBalanceForInterestCalculation | formatNumber }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.minRequiredBalance) {
-              <tr>
-                <td>{{ 'labels.inputs.Minimum Required Balance' | translate }}</td>
-                <td>{{ savingsAccountData.minRequiredBalance | formatNumber }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.enforceMinRequiredBalance) {
-              <tr>
-                <td>{{ 'labels.inputs.Enforce Minimum Required Balance' | translate }}</td>
-                <td>{{ savingsAccountData.enforceMinRequiredBalance | yesNo }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.summary.lastInterestCalculationDate) {
-              <tr>
-                <td>{{ 'labels.inputs.Interest Recalculation Date' | translate }}</td>
-                <td>{{ savingsAccountData.summary.lastInterestCalculationDate | dateFormat }}</td>
-              </tr>
-            }
-            @if (savingsAccountData.onHoldFunds) {
-              <tr>
-                <td>{{ 'labels.inputs.On Hold Funds' | translate }}</td>
-                <td>
-                  <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'" [routerLink]="['../on-hold-funds']">{{
-                    savingsAccountData.onHoldFunds | currency: currency.code : 'symbol-narrow' : '1.2-2'
-                  }}</a>
-                </td>
-              </tr>
-            }
-            @if (savingsAccountData.withHoldTax) {
-              <tr>
-                <td>{{ 'labels.inputs.Withhold Tax Group' | translate }}</td>
-                <td>{{ savingsAccountData.taxGroup.name }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+  }
+
+  @if (!isPlanned()) {
+    <div class="columns">
+      @if (chart().steps.length) {
+        <section class="card funds">
+          <h3 class="title">{{ 'savingsFunds.madeTitle' | translate }}</h3>
+          <mifosx-balance-steps
+            [chart]="chart()"
+            [balance]="funds().balance"
+            [currencyCode]="currencyCode()"
+            [digits]="digits()"
+          ></mifosx-balance-steps>
+        </section>
+      }
+
+      <section class="card">
+        <h3 class="title">{{ 'savingsFunds.interestTitle' | translate }}</h3>
+        <p class="figure">{{ account().nominalAnnualInterestRate ?? 0 | formatNumber }} %</p>
+        <p class="note">{{ 'savingsFunds.perYear' | translate }}</p>
+        <dl class="lines">
+          <div>
+            <dt>{{ 'savingsFunds.interestPosted' | translate }}</dt>
+            <dd>
+              {{ account().summary.totalInterestPosted ?? 0 | currency: currencyCode() : 'symbol-narrow' : digits() }}
+            </dd>
+          </div>
+          @if (account().summary.interestNotPosted; as waiting) {
+            <div>
+              <dt>
+                {{ (waiting < 0 ? 'savingsFunds.overdraftWaiting' : 'savingsFunds.interestWaiting') | translate }}
+              </dt>
+              <dd>{{ waiting | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+            </div>
+          }
+          @if (account().summary.interestPostedTillDate; as date) {
+            <div>
+              <dt>{{ 'savingsFunds.postedUntil' | translate }}</dt>
+              <dd>{{ date | dateFormat }}</dd>
+            </div>
+          }
+          @if (account().summary.lastInterestCalculationDate; as date) {
+            <div>
+              <dt>{{ 'savingsFunds.calculatedUntil' | translate }}</dt>
+              <dd>{{ date | dateFormat }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+  }
+
+  <section class="card">
+    <h3 class="title">{{ 'savingsFunds.details' | translate }}</h3>
+    <dl class="facts">
+      <div>
+        <dt>{{ 'labels.inputs.Activated On' | translate }}</dt>
+        <dd>
+          {{
+            account().timeline.activatedOnDate
+              ? (account().timeline.activatedOnDate | dateFormat)
+              : ('labels.text.Not Activated' | translate)
+          }}
+        </dd>
       </div>
-    } @else {
-      <div class="flex-49">
-        <h4 class="table-headers">{{ 'labels.heading.Account Summary' | translate }}</h4>
-        <table>
-          <tbody>
-            <tr>
-              <td>{{ 'labels.inputs.External Id' | translate }}</td>
-              @if (savingsAccountData.externalId) {
-                <td>
-                  <mifosx-external-identifier
-                    externalId="{{ savingsAccountData.externalId }}"
-                    [completed]="true"
-                  ></mifosx-external-identifier>
-                </td>
-              }
-              @if (!savingsAccountData.externalId) {
-                <td>{{ 'labels.inputs.Not Provided' | translate }}</td>
-              }
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Activated On' | translate }}</td>
-              <td>
-                {{
-                  savingsAccountData.timeline.activatedOnDate
-                    ? (savingsAccountData.timeline.activatedOnDate | dateFormat)
-                    : 'Not Activated'
-                }}
-              </td>
-            </tr>
-            <tr>
-              <td>{{ 'labels.inputs.Currency' | translate }}</td>
-              <td>{{ savingsAccountData.currency.name }} [{{ savingsAccountData.currency.code }}]</td>
-            </tr>
-          </tbody>
-        </table>
+      @if (lockedUntil(); as date) {
+        <div>
+          <dt>{{ 'savingsFunds.lockEnds' | translate }}</dt>
+          <dd>{{ date | dateFormat }}</dd>
+        </div>
+      }
+      @if (account().lastActiveTransactionDate) {
+        <div>
+          <dt>{{ 'labels.inputs.Last Active Transaction Date' | translate }}</dt>
+          <dd>{{ account().lastActiveTransactionDate | dateFormat }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'labels.inputs.Field Officer' | translate }}</dt>
+        <dd>{{ account().fieldOfficerName || ('labels.inputs.Unassigned' | translate) }}</dd>
       </div>
-    }
-  </div>
-}
+      <div>
+        <dt>{{ 'labels.inputs.External Id' | translate }}</dt>
+        <dd>
+          @if (account().externalId) {
+            <mifosx-external-identifier
+              externalId="{{ account().externalId }}"
+              [completed]="true"
+            ></mifosx-external-identifier>
+          } @else {
+            {{ 'labels.inputs.Not Provided' | translate }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+        <dd>{{ account().currency.name }} [{{ account().currency.code }}]</dd>
+      </div>
+      @if (isPlanned()) {
+        <div>
+          <dt>{{ 'labels.inputs.Nominal Interest Rate' | translate }}</dt>
+          <dd>{{ account().nominalAnnualInterestRate ?? 0 | formatNumber }} %</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'labels.inputs.Interest Compounding Period' | translate }}</dt>
+        <dd>{{ account().interestCompoundingPeriodType?.value | translateKey: 'catalogs' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Interest Posting Period' | translate }}</dt>
+        <dd>{{ account().interestPostingPeriodType?.value | translateKey: 'catalogs' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Interest Calculated Using' | translate }}</dt>
+        <dd>{{ account().interestCalculationType?.value | translateKey: 'catalogs' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Days in Year' | translate }}</dt>
+        <dd>{{ account().interestCalculationDaysInYearType?.value | translateKey: 'catalogs' }}</dd>
+      </div>
+      @if (account().minBalanceForInterestCalculation) {
+        <div>
+          <dt>{{ 'labels.inputs.Min Balance Required for Interest Calculation' | translate }}</dt>
+          <dd>
+            {{ account().minBalanceForInterestCalculation | currency: currencyCode() : 'symbol-narrow' : digits() }}
+          </dd>
+        </div>
+      }
+      @if (account().minRequiredBalance) {
+        <div>
+          <dt>{{ 'labels.inputs.Minimum Required Balance' | translate }}</dt>
+          <dd>{{ account().minRequiredBalance | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Enforce Minimum Required Balance' | translate }}</dt>
+          <dd>{{ account().enforceMinRequiredBalance | yesNo }}</dd>
+        </div>
+      }
+      @if (account().withdrawalFee) {
+        <div>
+          <dt>{{ 'labels.inputs.Withdrawal Fee' | translate }}</dt>
+          <dd>{{ account().withdrawalFee.amount | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+      }
+      @if (account().annualFee) {
+        <div>
+          <dt>{{ 'labels.inputs.Annual Fee' | translate }}</dt>
+          <dd>{{ account().annualFee.amount | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+      }
+      @if (account().allowOverdraft) {
+        <div>
+          <dt>{{ 'labels.inputs.Overdraft Limit' | translate }}</dt>
+          <dd>{{ account().overdraftLimit | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Minimum Overdraft Required for Interest Calculation' | translate }}</dt>
+          <dd>
+            {{ account().minOverdraftForInterestCalculation | currency: currencyCode() : 'symbol-narrow' : digits() }}
+          </dd>
+        </div>
+      }
+      @if (account().lienAllowed) {
+        <div>
+          <dt>{{ 'labels.inputs.Maximum Lien Limit' | translate }}</dt>
+          <dd>{{ account().maxAllowedLienLimit | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+      }
+      @if (account().withHoldTax) {
+        <div>
+          <dt>{{ 'labels.inputs.Withhold Tax Group' | translate }}</dt>
+          <dd>{{ account().taxGroup?.name }}</dd>
+        </div>
+      }
+      @if (account().subStatus?.id) {
+        <div>
+          <dt>{{ 'labels.inputs.Substatus' | translate }}</dt>
+          <dd>{{ account().subStatus.value }}</dd>
+        </div>
+      }
+      @if (account().daysToInactive) {
+        <div>
+          <dt>{{ 'labels.inputs.Days to Inactive' | translate }}</dt>
+          <dd>{{ account().daysToInactive }}</dd>
+        </div>
+      }
+      @if (account().daysToDormancy) {
+        <div>
+          <dt>{{ 'labels.inputs.Days to Dormancy' | translate }}</dt>
+          <dd>{{ account().daysToDormancy }}</dd>
+        </div>
+      }
+      @if (account().daysToEscheat) {
+        <div>
+          <dt>{{ 'labels.inputs.Days to Escheat' | translate }}</dt>
+          <dd>{{ account().daysToEscheat }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+</div>
