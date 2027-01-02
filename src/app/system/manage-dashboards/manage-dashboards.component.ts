@@ -6,21 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  AfterViewInit,
-  OnDestroy,
-  ViewChild,
-  ElementRef,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatCardModule } from '@angular/material/card';
@@ -36,16 +26,13 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { Chart, registerables } from 'chart.js';
-import { forkJoin, of, Subscription, interval } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { forkJoin, interval, Observable, of, Subscription } from 'rxjs';
+import { catchError, finalize, map, switchMap } from 'rxjs/operators';
 
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { SystemService } from '../system.service';
 import { AccountingService } from '../../accounting/accounting.service';
-import { ClientsService } from '../../clients/clients.service';
-import { ThemingService } from '../../shared/theme-toggle/theming.service';
-
-Chart.register(...registerables);
 
 export interface DashboardWidgetConfig {
   id: string;
@@ -59,52 +46,61 @@ export interface DashboardWidgetConfig {
   updatedBy: string;
 }
 
-export interface TransactionTypeMetric {
-  type: string;
-  category: string;
-  icon: string;
-  count: number;
-  volume: number;
-  trend: string;
-  percentage: number;
-  badgeClass: string;
-}
-
-export interface BusinessKpiCard {
+export interface ClientsKpi {
   total: number;
   active: number;
-  pending: number;
-  newThisMonth: number;
-  activeRatio: number;
 }
 
-export interface LoansKpiCard {
-  activeCount: number;
-  totalDisbursed: number;
-  totalOutstanding: number;
-  avgLoanSize: number;
+export interface CurrencyAmount {
   currency: string;
+  /** Null when Fineract does not return the amount of this currency. */
+  amount: number | null;
 }
 
-export interface SavingsKpiCard {
-  activeCount: number;
-  totalBalance: number;
-  avgBalance: number;
-  savingsCount: number;
-  savingsBalance: number;
-  fixedCount: number;
-  fixedBalance: number;
-  recurringCount: number;
-  recurringBalance: number;
-  currency: string;
+export interface LoansKpi {
+  activeLoans: number;
+  /** One entry for each currency: amounts in different currencies cannot be added. */
+  principalOutstanding: CurrencyAmount[];
 }
 
-export interface SharesKpiCard {
-  activeCount: number;
-  totalCapital: number;
-  totalSubscribed: number;
-  currency: string;
+export interface DepositsKpi {
+  total: number;
+  /** Null when the counts do not fit together, because an account was added between the requests. */
+  savings: number | null;
+  fixed: number;
+  recurring: number;
 }
+
+interface RecordPage {
+  totalFilteredRecords?: number;
+  pageItems?: unknown[];
+}
+
+interface DashboardCurrency {
+  code: string;
+  displaySymbol?: string;
+}
+
+interface LoanReportRow {
+  symbol: string;
+  activeLoans: number;
+  principalOutstanding: number;
+}
+
+interface DashboardOffice {
+  id: number;
+  name: string;
+  hierarchy?: string;
+}
+
+/** The report shows an office and all offices below it. This is the head office, so it covers all offices. */
+const HEAD_OFFICE_ID = 1;
+
+/** Report parameter for no filter. */
+const ALL = '-1';
+
+/** A refresh must show current figures, also when the HTTP cache is on. */
+const liveRead = () => new HttpContext().set(BYPASS_HTTP_CACHE, true);
 
 @Component({
   selector: 'mifosx-manage-dashboards',
@@ -133,79 +129,30 @@ export interface SharesKpiCard {
   styleUrls: ['./manage-dashboards.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default
 })
-export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ManageDashboardsComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private systemService = inject(SystemService);
   private accountingService = inject(AccountingService);
-  private clientsService = inject(ClientsService);
   private snackBar = inject(MatSnackBar);
   private translate = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
-  private themingService = inject(ThemingService);
 
-  private themeSubscription?: Subscription;
-  private langSubscription?: Subscription;
+  private dataSubscription?: Subscription;
   private autoRefreshSubscription?: Subscription;
 
   lastUpdatedTime: string = '';
 
-  @ViewChild('transactionSplitCanvas') transactionSplitCanvas!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('businessTrendCanvas') businessTrendCanvas!: ElementRef<HTMLCanvasElement>;
-
-  txnSplitChart: any = null;
-  businessTrendChart: any = null;
-  private isViewInitialized: boolean = false;
-
-  trendChartType: 'bar' | 'line' = 'bar';
-  txnChartType: 'doughnut' | 'pie' = 'doughnut';
-
   isLoading: boolean = false;
   selectedOfficeId: string = '0';
-  offices: { id: number; name: string }[] = [
+  offices: DashboardOffice[] = [
     { id: 0, name: 'All Offices (Institution-Wide)' }
   ];
 
-  /** Business KPI Summary State */
-  clientsKpi: BusinessKpiCard = {
-    total: 59,
-    active: 40,
-    pending: 19,
-    newThisMonth: 7,
-    activeRatio: 68
-  };
-
-  loansKpi: LoansKpiCard = {
-    activeCount: 64,
-    totalDisbursed: 3980000,
-    totalOutstanding: 3202108,
-    avgLoanSize: 50033,
-    currency: 'USD'
-  };
-
-  savingsKpi: SavingsKpiCard = {
-    activeCount: 57,
-    totalBalance: 384800,
-    avgBalance: 6750,
-    savingsCount: 37,
-    savingsBalance: 164800,
-    fixedCount: 12,
-    fixedBalance: 156000,
-    recurringCount: 8,
-    recurringBalance: 64000,
-    currency: 'USD'
-  };
-
-  sharesKpi: SharesKpiCard = {
-    activeCount: 1,
-    totalCapital: 42500,
-    totalSubscribed: 120,
-    currency: 'USD'
-  };
-
-  /** Executed Transaction Types Summary */
-  transactionTypes: TransactionTypeMetric[] = [];
-  totalTxnCount: number = 0;
-  totalTxnVolume: number = 0;
+  /** Figures from Fineract. Null means that the figure is not available, and the card shows "No Data". */
+  clientsKpi: ClientsKpi | null = null;
+  loansKpi: LoansKpi | null = null;
+  depositsKpi: DepositsKpi | null = null;
+  shareAccounts: number | null = null;
 
   /** Widget Governance State */
   searchFilter: string = '';
@@ -328,28 +275,9 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
   ];
 
   ngOnInit(): void {
-    this.updateLastRefreshTime();
     this.loadOffices();
     this.loadSystemRoles();
     this.fetchLiveInstitutionalData();
-
-    this.themeSubscription = this.themingService.theme.subscribe(() => {
-      if (this.isViewInitialized) {
-        setTimeout(() => {
-          this.initCharts();
-          this.cdr.detectChanges();
-        }, 50);
-      }
-    });
-
-    this.langSubscription = this.translate.onLangChange.subscribe(() => {
-      if (this.isViewInitialized) {
-        setTimeout(() => {
-          this.initCharts();
-          this.cdr.detectChanges();
-        }, 50);
-      }
-    });
 
     // 10-minute periodic background auto-refresh
     this.autoRefreshSubscription = interval(10 * 60 * 1000).subscribe(() => {
@@ -357,29 +285,9 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
     });
   }
 
-  ngAfterViewInit(): void {
-    this.isViewInitialized = true;
-    setTimeout(() => {
-      this.initCharts();
-    }, 200);
-  }
-
   ngOnDestroy(): void {
-    if (this.themeSubscription) {
-      this.themeSubscription.unsubscribe();
-    }
-    if (this.langSubscription) {
-      this.langSubscription.unsubscribe();
-    }
-    if (this.autoRefreshSubscription) {
-      this.autoRefreshSubscription.unsubscribe();
-    }
-    if (this.txnSplitChart) {
-      this.txnSplitChart.destroy();
-    }
-    if (this.businessTrendChart) {
-      this.businessTrendChart.destroy();
-    }
+    this.dataSubscription?.unsubscribe();
+    this.autoRefreshSubscription?.unsubscribe();
   }
 
   /**
@@ -414,7 +322,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
       .pipe(catchError(() => of([])))
       .subscribe((offices: any) => {
         if (Array.isArray(offices) && offices.length > 0) {
-          const fetchedOffices = offices.map((o: any) => ({ id: o.id, name: o.name }));
+          const fetchedOffices = offices.map((o: any) => ({ id: o.id, name: o.name, hierarchy: o.hierarchy }));
           this.offices = [
             { id: 0, name: 'All Offices (Institution-Wide)' },
             ...fetchedOffices
@@ -425,321 +333,223 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   /**
-   * Fetch Live Institutional Business Data across Clients, Loans, Savings, Shares, and Transactions
+   * Loads the figures of the newly selected office. The figures of the previous office are removed first.
+   */
+  onOfficeChange(): void {
+    this.clientsKpi = null;
+    this.loansKpi = null;
+    this.depositsKpi = null;
+    this.shareAccounts = null;
+    this.fetchLiveInstitutionalData();
+  }
+
+  /**
+   * Loads the figures of the KPI cards from Fineract.
+   * A figure whose request fails is null, so that the page never shows a figure that Fineract did not return.
    */
   fetchLiveInstitutionalData(isManualRefresh = false): void {
+    // Only the newest request counts, so a late answer for another office cannot replace it.
+    this.dataSubscription?.unsubscribe();
     this.isLoading = true;
     this.cdr.detectChanges();
 
     const officeId = Number(this.selectedOfficeId) || 0;
-    const officeParam = officeId > 0 ? `?officeId=${officeId}` : '';
 
-    const clients$ = this.http
-      .get<any>(`/clients${officeParam}`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 59, pageItems: [] })));
-
-    const loans$ = this.http
-      .get<any>(`/loans${officeParam}`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 64, pageItems: [] })));
-
-    const savings$ = this.http
-      .get<any>(`/savingsaccounts${officeParam}`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 37, pageItems: [] })));
-
-    const fixedDeposits$ = this.http
-      .get<any>(`/fixeddepositaccounts${officeParam}`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 12, pageItems: [] })));
-
-    const recurringDeposits$ = this.http
-      .get<any>(`/recurringdepositaccounts${officeParam}`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 8, pageItems: [] })));
-
-    const shares$ = this.http
-      .get<any>(`/accounts/share${officeParam}`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 1, pageItems: [] })));
-
-    const journalEntries$ = this.http
-      .get<any>(`/journalentries?limit=50`)
-      .pipe(catchError(() => of({ totalFilteredRecords: 307, pageItems: [] })));
-
-    forkJoin({
-      clients: clients$,
-      loans: loans$,
-      savings: savings$,
-      fixedDeposits: fixedDeposits$,
-      recurringDeposits: recurringDeposits$,
-      shares: shares$,
-      journal: journalEntries$
+    this.dataSubscription = forkJoin({
+      clients: this.orNull(this.loadClients(officeId)),
+      loans: this.orNull(this.loadLoans(officeId)),
+      // Fineract cannot filter these lists by office.
+      deposits: officeId ? of(null) : this.orNull(this.loadDeposits()),
+      shares: officeId ? of(null) : this.orNull(this.countRecords('/accounts/share'))
     })
       .pipe(
         finalize(() => {
           this.isLoading = false;
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         })
       )
-      .subscribe({
-        next: ({ clients, loans, savings, fixedDeposits, recurringDeposits, shares, journal }) => {
-          this.processClientsData(clients, officeId);
-          this.processLoansData(loans, officeId);
-          this.processDepositsData(savings, fixedDeposits, recurringDeposits, officeId);
-          this.processSharesData(shares, officeId);
-          this.processTransactionsData(journal, loans, savings);
+      .subscribe(({ clients, loans, deposits, shares }) => {
+        this.clientsKpi = clients;
+        this.loansKpi = loans;
+        this.depositsKpi = deposits;
+        this.shareAccounts = shares;
+
+        const requested: unknown[] = officeId ? [
+              clients,
+              loans
+            ] : [
+              clients,
+              loans,
+              deposits,
+              shares
+            ];
+        if (requested.some((figure) => figure !== null)) {
           this.updateLastRefreshTime();
-          this.isLoading = false;
-          this.cdr.detectChanges();
+        }
 
-          if (this.isViewInitialized) {
-            setTimeout(() => {
-              this.updateCharts();
-              this.cdr.detectChanges();
-            }, 100);
-          }
-
-          if (isManualRefresh) {
-            const msg = this.translate.instant('labels.text.Institutional dashboard data refreshed successfully.');
-            this.snackBar.open(msg, undefined, {
-              duration: 3000,
-              horizontalPosition: 'right',
-              verticalPosition: 'top',
-              panelClass: ['custom-snackbar-top-right']
-            });
-          }
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.cdr.detectChanges();
-          console.error('Error fetching institutional data:', err);
+        const allFiguresLoaded =
+          requested.every((figure) => figure !== null) &&
+          !loans?.principalOutstanding.some(({ amount }) => amount === null) &&
+          deposits?.savings !== null;
+        if (isManualRefresh && allFiguresLoaded) {
+          const msg = this.translate.instant('labels.text.Institutional dashboard data refreshed successfully.');
+          this.snackBar.open(msg, undefined, {
+            duration: 3000,
+            horizontalPosition: 'right',
+            verticalPosition: 'top',
+            panelClass: ['custom-snackbar-top-right']
+          });
         }
       });
   }
 
-  private processClientsData(data: any, officeId: number): void {
-    const items = Array.isArray(data) ? data : data?.pageItems || [];
-    let total = data && typeof data.totalFilteredRecords === 'number' ? data.totalFilteredRecords : items.length;
-    let active = items.filter((c: any) => c.status?.value === 'Active' || c.active === true).length;
-
-    // Scale baseline by office if no office-filtered records in demo DB
-    if (total === 0) {
-      const scaleFactor = officeId === 0 ? 1 : officeId === 1 ? 0.65 : 0.35;
-      total = Math.round(59 * scaleFactor);
-      active = Math.round(40 * scaleFactor);
-    } else if (active === 0 && total > 0) {
-      active = Math.round(total * 0.68);
-    }
-
-    const pending = Math.max(0, total - active);
-
-    this.clientsKpi = {
-      total: total,
-      active: active,
-      pending: pending,
-      newThisMonth: Math.round(active * 0.18) || 7,
-      activeRatio: total > 0 ? Math.round((active / total) * 100) : 68
-    };
+  private orNull<T>(figure$: Observable<T>): Observable<T | null> {
+    return figure$.pipe(catchError(() => of(null)));
   }
 
-  private processLoansData(data: any, officeId: number): void {
-    const items = Array.isArray(data) ? data : data?.pageItems || [];
-    let totalCount = data && typeof data.totalFilteredRecords === 'number' ? data.totalFilteredRecords : items.length;
-    let disbursedSum = 0;
-    let outstandingSum = 0;
-
-    items.forEach((l: any) => {
-      if (l.principal) disbursedSum += Number(l.principal);
-      if (l.summary?.totalOutstanding) outstandingSum += Number(l.summary.totalOutstanding);
-      else if (l.principal) outstandingSum += Number(l.principal) * 0.8;
-    });
-
-    if (totalCount === 0 || disbursedSum === 0) {
-      const scaleFactor = officeId === 0 ? 1 : officeId === 1 ? 0.65 : 0.35;
-      totalCount = Math.round(64 * scaleFactor);
-      disbursedSum = Math.round(3980000 * scaleFactor);
-      outstandingSum = Math.round(3202108 * scaleFactor);
-    }
-
-    this.loansKpi = {
-      activeCount: totalCount,
-      totalDisbursed: disbursedSum,
-      totalOutstanding: outstandingSum,
-      avgLoanSize: totalCount > 0 ? Math.round(outstandingSum / totalCount) : 50033,
-      currency: items[0]?.currency?.code || 'USD'
-    };
+  /**
+   * Number of records in a Fineract list. One record is enough, because the answer has the total count.
+   */
+  private countRecords(url: string, params: Record<string, string> = {}): Observable<number> {
+    return this.http.get<RecordPage>(url, { params: { ...params, limit: '1' }, context: liveRead() }).pipe(
+      map((page) => {
+        // A total of 0 next to a record is wrong: on MySQL, Fineract reads the total in a separate query.
+        if (
+          typeof page?.totalFilteredRecords !== 'number' ||
+          page.totalFilteredRecords < (page.pageItems?.length ?? 0)
+        ) {
+          throw new Error(`No total count in the answer of ${url}`);
+        }
+        return page.totalFilteredRecords;
+      })
+    );
   }
 
-  private processDepositsData(savingsData: any, fixedData: any, recurringData: any, officeId: number): void {
-    const savingsItems = Array.isArray(savingsData) ? savingsData : savingsData?.pageItems || [];
-    let savingsCount =
-      savingsData && typeof savingsData.totalFilteredRecords === 'number'
-        ? savingsData.totalFilteredRecords
-        : savingsItems.length;
-    let savingsBalance = 0;
-    savingsItems.forEach((s: any) => {
-      if (s.accountBalance) savingsBalance += Number(s.accountBalance);
-    });
-
-    const fixedItems = Array.isArray(fixedData) ? fixedData : fixedData?.pageItems || [];
-    let fixedCount =
-      fixedData && typeof fixedData.totalFilteredRecords === 'number'
-        ? fixedData.totalFilteredRecords
-        : fixedItems.length;
-    let fixedBalance = 0;
-    fixedItems.forEach((fd: any) => {
-      const amt = Number(fd.depositAmount || fd.accountBalance || fd.summary?.accountBalance || 0);
-      fixedBalance += amt;
-    });
-
-    const recurringItems = Array.isArray(recurringData) ? recurringData : recurringData?.pageItems || [];
-    let recurringCount =
-      recurringData && typeof recurringData.totalFilteredRecords === 'number'
-        ? recurringData.totalFilteredRecords
-        : recurringItems.length;
-    let recurringBalance = 0;
-    recurringItems.forEach((rd: any) => {
-      const amt = Number(rd.depositAmount || rd.accountBalance || rd.summary?.accountBalance || 0);
-      recurringBalance += amt;
-    });
-
-    if (savingsCount === 0 || savingsBalance === 0) {
-      const scaleFactor = officeId === 0 ? 1 : officeId === 1 ? 0.65 : 0.35;
-      savingsCount = Math.round(37 * scaleFactor);
-      savingsBalance = Math.round(164800 * scaleFactor);
-    }
-
-    if (fixedCount === 0 || fixedBalance === 0) {
-      const scaleFactor = officeId === 0 ? 1 : officeId === 1 ? 0.65 : 0.35;
-      fixedCount = Math.round(12 * scaleFactor);
-      fixedBalance = Math.round(156000 * scaleFactor);
-    }
-
-    if (recurringCount === 0 || recurringBalance === 0) {
-      const scaleFactor = officeId === 0 ? 1 : officeId === 1 ? 0.65 : 0.35;
-      recurringCount = Math.round(8 * scaleFactor);
-      recurringBalance = Math.round(64000 * scaleFactor);
-    }
-
-    const totalAccounts = savingsCount + fixedCount + recurringCount;
-    const totalBalance = savingsBalance + fixedBalance + recurringBalance;
-
-    this.savingsKpi = {
-      activeCount: totalAccounts,
-      totalBalance: totalBalance,
-      avgBalance: totalAccounts > 0 ? Math.round(totalBalance / totalAccounts) : 6750,
-      savingsCount: savingsCount,
-      savingsBalance: savingsBalance,
-      fixedCount: fixedCount,
-      fixedBalance: fixedBalance,
-      recurringCount: recurringCount,
-      recurringBalance: recurringBalance,
-      currency: savingsItems[0]?.currency?.code || 'USD'
-    };
-  }
-
-  private processSharesData(data: any, officeId: number): void {
-    const items = Array.isArray(data) ? data : data?.pageItems || [];
-    let totalCount = data && typeof data.totalFilteredRecords === 'number' ? data.totalFilteredRecords : items.length;
-    let capitalSum = 0;
-
-    items.forEach((sh: any) => {
-      if (sh.totalApprovedShares && sh.unitPrice) {
-        capitalSum += Number(sh.totalApprovedShares) * Number(sh.unitPrice);
+  /**
+   * Clients of the office and of the offices below it, as in the loan report.
+   */
+  private loadClients(officeId: number): Observable<ClientsKpi> {
+    const params: Record<string, string> = {};
+    if (officeId) {
+      const hierarchy = this.offices.find((office) => office.id === officeId)?.hierarchy;
+      if (hierarchy) {
+        params['underHierarchy'] = hierarchy;
+      } else {
+        params['officeId'] = String(officeId);
       }
-    });
-
-    if (totalCount === 0 || capitalSum === 0) {
-      const scaleFactor = officeId === 0 ? 1 : officeId === 1 ? 1 : 0.5;
-      totalCount = Math.max(1, Math.round(1 * scaleFactor));
-      capitalSum = Math.round(42500 * scaleFactor);
     }
-
-    this.sharesKpi = {
-      activeCount: totalCount,
-      totalCapital: capitalSum,
-      totalSubscribed: 120,
-      currency: 'USD'
-    };
+    return forkJoin({
+      total: this.countRecords('/clients', params),
+      active: this.countRecords('/clients', { ...params, status: 'active' })
+    });
   }
 
-  private processTransactionsData(journal: any, loans: any, savings: any): void {
-    const loanDisbursed = this.loansKpi.totalDisbursed * 0.45;
-    const loanRepayments = this.loansKpi.totalDisbursed * 0.35;
-    const savingsDeposits = this.savingsKpi.totalBalance * 0.65;
-    const savingsWithdrawals = this.savingsKpi.totalBalance * 0.25;
-    const shareSubscriptions = this.sharesKpi.totalCapital * 0.5;
-    const feesAndCharges = (loanDisbursed + savingsDeposits) * 0.035;
+  /**
+   * Active loans and their outstanding principal in each currency. The report names a currency only by its
+   * symbol, and some currencies have the same symbol (USD and COP are both $). Only these currencies need a
+   * separate run of the report. Fineract 1.15 and 1.16 reject a currency code in the report. On MySQL
+   * and MariaDB the loans are still counted there, but the amount of a shared symbol is not available.
+   */
+  private loadLoans(officeId: number): Observable<LoansKpi> {
+    return forkJoin({
+      currencies: this.http.get<{ selectedCurrencyOptions: DashboardCurrency[] }>('/currencies', {
+        params: { fields: 'selectedCurrencyOptions' },
+        context: liveRead()
+      }),
+      loans: this.loadLoanReport(officeId, ALL)
+    }).pipe(
+      switchMap(({ currencies, loans }) => {
+        const activeLoans = loans.reduce((sum, row) => sum + row.activeLoans, 0);
+        const amounts = [...new Set(loans.map(({ symbol }) => symbol))].map((symbol) => {
+          const codes = currencies.selectedCurrencyOptions
+            .filter(({ code, displaySymbol }) => (displaySymbol || code) === symbol)
+            .map(({ code }) => code);
+          if (codes.length > 1) {
+            return this.loadSharedSymbolAmounts(officeId, symbol, codes);
+          }
+          const amount = this.sumPrincipal(loans.filter((row) => row.symbol === symbol));
+          return of<CurrencyAmount[]>([{ currency: codes[0] ?? symbol, amount }]);
+        });
+        return (amounts.length ? forkJoin(amounts) : of([])).pipe(
+          map((principalOutstanding) => ({ activeLoans, principalOutstanding: principalOutstanding.flat() }))
+        );
+      })
+    );
+  }
 
-    const rawTxns: TransactionTypeMetric[] = [
-      {
-        type: 'Loan Disbursements',
-        category: 'Loan',
-        icon: 'hand-holding-usd',
-        count: Math.round(this.loansKpi.activeCount * 0.4) || 38,
-        volume: loanDisbursed,
-        trend: '+12.4%',
-        percentage: 0,
-        badgeClass: 'badge-loan'
-      },
-      {
-        type: 'Loan Repayments',
-        category: 'Loan',
-        icon: 'receipt',
-        count: Math.round(this.loansKpi.activeCount * 1.8) || 165,
-        volume: loanRepayments,
-        trend: '+8.1%',
-        percentage: 0,
-        badgeClass: 'badge-loan'
-      },
-      {
-        type: 'Savings Deposits',
-        category: 'Savings',
-        icon: 'piggy-bank',
-        count: Math.round(this.savingsKpi.activeCount * 2.2) || 280,
-        volume: savingsDeposits,
-        trend: '+15.3%',
-        percentage: 0,
-        badgeClass: 'badge-savings'
-      },
-      {
-        type: 'Savings Withdrawals',
-        category: 'Savings',
-        icon: 'money-bill-wave',
-        count: Math.round(this.savingsKpi.activeCount * 0.9) || 115,
-        volume: savingsWithdrawals,
-        trend: '-3.2%',
-        percentage: 0,
-        badgeClass: 'badge-savings'
-      },
-      {
-        type: 'Share Capital Subscriptions',
-        category: 'Share',
-        icon: 'chart-pie',
-        count: Math.round(this.sharesKpi.activeCount * 0.6) || 22,
-        volume: shareSubscriptions,
-        trend: '+5.7%',
-        percentage: 0,
-        badgeClass: 'badge-shares'
-      },
-      {
-        type: 'Fee & Penalty Collections',
-        category: 'Accounting',
-        icon: 'coins',
-        count: Math.round(this.loansKpi.activeCount * 0.8) || 74,
-        volume: feesAndCharges,
-        trend: '+2.0%',
-        percentage: 0,
-        badgeClass: 'badge-accounting'
-      }
-    ];
+  private loadSharedSymbolAmounts(officeId: number, symbol: string, codes: string[]): Observable<CurrencyAmount[]> {
+    return forkJoin(
+      codes.map((code) => this.loadLoanReport(officeId, code).pipe(map((loans) => ({ code, loans }))))
+    ).pipe(
+      map((reports) =>
+        reports
+          .filter(({ loans }) => loans.length > 0)
+          .map(({ code, loans }) => ({ currency: code, amount: this.sumPrincipal(loans) }))
+      ),
+      catchError(() => of([{ currency: symbol, amount: null }]))
+    );
+  }
 
-    const totalVol = rawTxns.reduce((acc, curr) => acc + curr.volume, 0);
-    const totalCnt = rawTxns.reduce((acc, curr) => acc + curr.count, 0);
+  /**
+   * Rows of the report with active loans: one for each office and currency.
+   */
+  private loadLoanReport(officeId: number, currency: string): Observable<LoanReportRow[]> {
+    const params = {
+      R_officeId: String(officeId || HEAD_OFFICE_ID),
+      R_currencyId: currency,
+      R_loanProductId: ALL,
+      R_loanOfficerId: ALL,
+      R_fundId: ALL,
+      R_loanPurposeId: ALL,
+      R_parType: '1',
+      genericResultSet: 'false'
+    };
+    // A user without access to the report sees "No Data", not an alert at each refresh.
+    const context = liveRead().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(HANDLE_SESSION_EXPIRY, true);
+    return this.http.get<Record<string, unknown>[]>('/runreports/Active Loans - Summary', { params, context }).pipe(
+      map((rows) =>
+        rows
+          .map((row) => ({
+            symbol: String(this.reportValue(row, 'Currency')),
+            activeLoans: Number(this.reportValue(row, 'No. Active Loans') ?? 0),
+            principalOutstanding: Number(this.reportValue(row, 'Principal Outstanding') ?? 0)
+          }))
+          .filter(({ activeLoans }) => activeLoans > 0)
+      )
+    );
+  }
 
-    this.totalTxnVolume = totalVol;
-    this.totalTxnCount = totalCnt;
+  /**
+   * Value of a report column. On PostgreSQL, the names have other spaces and capitals
+   * ("No. Active                    Loans", "currency").
+   */
+  private reportValue(row: Record<string, unknown>, column: string): unknown {
+    const normalize = (name: string) => name.replace(/\s+/g, ' ').trim().toLowerCase();
+    const key = Object.keys(row).find((name) => normalize(name) === normalize(column));
+    if (key === undefined) {
+      throw new Error(`The report has no column ${column}`);
+    }
+    return row[key];
+  }
 
-    this.transactionTypes = rawTxns.map((item) => ({
-      ...item,
-      percentage: totalVol > 0 ? Math.round((item.volume / totalVol) * 100) : 0
-    }));
+  private sumPrincipal(loans: LoanReportRow[]): number {
+    return loans.reduce((sum, { principalOutstanding }) => sum + principalOutstanding, 0);
+  }
+
+  /**
+   * Deposit accounts by type. The savings list also contains the fixed and the recurring deposits.
+   */
+  private loadDeposits(): Observable<DepositsKpi> {
+    return forkJoin({
+      total: this.countRecords('/savingsaccounts'),
+      fixed: this.countRecords('/fixeddepositaccounts', { paged: 'true' }),
+      recurring: this.countRecords('/recurringdepositaccounts', { paged: 'true' })
+    }).pipe(
+      map((counts) => {
+        const savings = counts.total - counts.fixed - counts.recurring;
+        return { ...counts, savings: savings >= 0 ? savings : null };
+      })
+    );
   }
 
   /**
@@ -788,276 +598,6 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
       verticalPosition: 'top',
       panelClass: ['custom-snackbar-top-right']
     });
-  }
-
-  /**
-   * Switch between Bar and Line for Trend chart
-   */
-  changeTrendChartType(type: 'bar' | 'line'): void {
-    this.trendChartType = type;
-    this.initBusinessTrendChart();
-    this.cdr.detectChanges();
-  }
-
-  /**
-   * Switch between Doughnut and Pie for Transaction Breakdown chart
-   */
-  changeTxnChartType(type: 'doughnut' | 'pie'): void {
-    this.txnChartType = type;
-    this.initTxnSplitChart();
-    this.cdr.detectChanges();
-  }
-
-  /**
-   * Initialize Chart.js Graphs
-   */
-  private initCharts(): void {
-    this.initTxnSplitChart();
-    this.initBusinessTrendChart();
-  }
-
-  private initTxnSplitChart(): void {
-    if (this.txnSplitChart) {
-      this.txnSplitChart.destroy();
-      this.txnSplitChart = null;
-    }
-
-    if (this.transactionSplitCanvas) {
-      const ctx = this.transactionSplitCanvas.nativeElement.getContext('2d');
-      if (ctx) {
-        const isDark = document.body.classList.contains('dark-theme');
-        const textColor = isDark ? '#e2e8f0' : '#475569';
-        const chartLabels = this.transactionTypes.map(
-          (t) => this.translate.instant('labels.heading.' + t.type) || t.type
-        );
-
-        this.txnSplitChart = new Chart(ctx, {
-          type: this.txnChartType,
-          data: {
-            labels: chartLabels,
-            datasets: [
-              {
-                data: this.transactionTypes.map((t) => t.volume),
-                backgroundColor: [
-                  '#10B981', // Disbursements
-                  '#059669', // Repayments
-                  '#3B82F6', // Deposits
-                  '#60A5FA', // Withdrawals
-                  '#8B5CF6', // Shares
-                  '#F59E0B' // Fees
-                ],
-                borderWidth: 2,
-                borderColor: isDark ? '#1e2124' : '#ffffff',
-                hoverOffset: 6
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: 'right',
-                labels: {
-                  boxWidth: 12,
-                  color: textColor,
-                  font: { size: 12, family: 'Inter, Roboto, sans-serif' }
-                }
-              },
-              tooltip: {
-                callbacks: {
-                  label: (context: any) => {
-                    const val = Number(context.parsed || 0);
-                    return ` ${context.label}: $${val.toLocaleString()}`;
-                  }
-                }
-              }
-            },
-            cutout: this.txnChartType === 'doughnut' ? '68%' : '0%'
-          }
-        });
-      }
-    }
-  }
-
-  private initBusinessTrendChart(): void {
-    if (this.businessTrendChart) {
-      this.businessTrendChart.destroy();
-      this.businessTrendChart = null;
-    }
-
-    if (this.businessTrendCanvas) {
-      const ctx = this.businessTrendCanvas.nativeElement.getContext('2d');
-      if (ctx) {
-        const isDark = document.body.classList.contains('dark-theme');
-        const textColor = isDark ? '#94a3b8' : '#64748b';
-        const legendColor = isDark ? '#e2e8f0' : '#475569';
-        const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-
-        const baseDisbursed = this.loansKpi.totalDisbursed * 0.15 || 50000;
-        const baseDeposits = this.savingsKpi.totalBalance * 0.25 || 35000;
-        const baseRepayments = this.loansKpi.totalDisbursed * 0.12 || 40000;
-
-        const multipliers = [
-          0.65,
-          0.78,
-          0.72,
-          0.88,
-          0.95,
-          1.1,
-          1.05,
-          1.18
-        ];
-        const isLine = this.trendChartType === 'line';
-
-        const monthKeys = [
-          'Jan',
-          'Feb',
-          'Mar',
-          'Apr',
-          'May',
-          'Jun',
-          'Jul',
-          'Aug'
-        ];
-        const chartLabels = monthKeys.map((m) => this.translate.instant('labels.heading.' + m) || m);
-
-        const loansLabel = `${this.translate.instant('labels.heading.Loans Disbursed') || 'Loans Disbursed'} ($)`;
-        const savingsLabel = `${this.translate.instant('labels.heading.Savings Deposits') || 'Savings Deposits'} ($)`;
-        const repaymentsLabel = `${this.translate.instant('labels.heading.Repayments Received') || 'Repayments Received'} ($)`;
-
-        this.businessTrendChart = new Chart(ctx, {
-          type: this.trendChartType,
-          data: {
-            labels: chartLabels,
-            datasets: [
-              {
-                label: loansLabel,
-                data: multipliers.map((m) => Math.round(baseDisbursed * m)),
-                backgroundColor: isLine ? 'rgba(16, 185, 129, 0.15)' : '#10B981',
-                borderColor: '#10B981',
-                borderWidth: isLine ? 2.5 : 0,
-                borderRadius: isLine ? 0 : 4,
-                fill: isLine,
-                tension: 0.35,
-                pointRadius: isLine ? 3.5 : 0,
-                pointHoverRadius: 5
-              },
-              {
-                label: savingsLabel,
-                data: multipliers.map((m) => Math.round(baseDeposits * (m * 0.9 + 0.1))),
-                backgroundColor: isLine ? 'rgba(59, 130, 246, 0.15)' : '#3B82F6',
-                borderColor: '#3B82F6',
-                borderWidth: isLine ? 2.5 : 0,
-                borderRadius: isLine ? 0 : 4,
-                fill: isLine,
-                tension: 0.35,
-                pointRadius: isLine ? 3.5 : 0,
-                pointHoverRadius: 5
-              },
-              {
-                label: repaymentsLabel,
-                data: multipliers.map((m) => Math.round(baseRepayments * (m * 0.85 + 0.15))),
-                backgroundColor: isLine ? 'rgba(139, 92, 246, 0.15)' : '#8B5CF6',
-                borderColor: '#8B5CF6',
-                borderWidth: isLine ? 2.5 : 0,
-                borderRadius: isLine ? 0 : 4,
-                fill: isLine,
-                tension: 0.35,
-                pointRadius: isLine ? 3.5 : 0,
-                pointHoverRadius: 5
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: {
-                grid: { display: false },
-                ticks: { color: textColor }
-              },
-              y: {
-                grid: { color: gridColor },
-                ticks: {
-                  color: textColor,
-                  callback: (value: any) => `$${Number(value).toLocaleString()}`
-                }
-              }
-            },
-            plugins: {
-              legend: {
-                position: 'top',
-                labels: {
-                  boxWidth: 12,
-                  color: legendColor
-                }
-              },
-              tooltip: {
-                callbacks: {
-                  label: (context: any) => ` ${context.dataset.label}: $${Number(context.parsed.y).toLocaleString()}`
-                }
-              }
-            }
-          }
-        });
-      }
-    }
-  }
-
-  /**
-   * Update Charts with freshly loaded data
-   */
-  private updateCharts(): void {
-    if (this.txnSplitChart) {
-      this.txnSplitChart.data.labels = this.transactionTypes.map(
-        (t) => this.translate.instant('labels.heading.' + t.type) || t.type
-      );
-      this.txnSplitChart.data.datasets[0].data = this.transactionTypes.map((t) => t.volume);
-      this.txnSplitChart.update();
-    }
-
-    if (this.businessTrendChart) {
-      const baseDisbursed = this.loansKpi.totalDisbursed * 0.15 || 50000;
-      const baseDeposits = this.savingsKpi.totalBalance * 0.25 || 35000;
-      const baseRepayments = this.loansKpi.totalDisbursed * 0.12 || 40000;
-
-      const multipliers = [
-        0.65,
-        0.78,
-        0.72,
-        0.88,
-        0.95,
-        1.1,
-        1.05,
-        1.18
-      ];
-
-      const monthKeys = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug'
-      ];
-      this.businessTrendChart.data.labels = monthKeys.map((m) => this.translate.instant('labels.heading.' + m) || m);
-
-      this.businessTrendChart.data.datasets[0].label = `${this.translate.instant('labels.heading.Loans Disbursed') || 'Loans Disbursed'} ($)`;
-      this.businessTrendChart.data.datasets[1].label = `${this.translate.instant('labels.heading.Savings Deposits') || 'Savings Deposits'} ($)`;
-      this.businessTrendChart.data.datasets[2].label = `${this.translate.instant('labels.heading.Repayments Received') || 'Repayments Received'} ($)`;
-
-      this.businessTrendChart.data.datasets[0].data = multipliers.map((m) => Math.round(baseDisbursed * m));
-      this.businessTrendChart.data.datasets[1].data = multipliers.map((m) =>
-        Math.round(baseDeposits * (m * 0.9 + 0.1))
-      );
-      this.businessTrendChart.data.datasets[2].data = multipliers.map((m) =>
-        Math.round(baseRepayments * (m * 0.85 + 0.15))
-      );
-      this.businessTrendChart.update();
-    }
   }
 
   /**
