@@ -263,10 +263,7 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
     if (loansAccountData.interestCalculationPeriodType === 0) {
       loansAccountData.allowPartialPeriodInterestCalculation = false;
     }
-    if (
-      !loansAccountData.isLoanProductLinkedToFloatingRate ||
-      loansAccountData.isLoanProductLinkedToFloatingRate === false
-    ) {
+    if (typeof loansAccountData.isFloatingInterestRate !== 'boolean') {
       delete loansAccountData.isFloatingInterestRate;
     }
     // Send the principal as a number: Fineract reads a text amount with the request locale,

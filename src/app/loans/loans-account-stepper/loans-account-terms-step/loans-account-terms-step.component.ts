@@ -357,7 +357,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
-          isFloatingInterestRate: this.isFloatingRate ? false : null,
+          isFloatingInterestRate: this.isFloatingRate
+            ? Boolean(this.loansAccountTermsData.isFloatingInterestRate)
+            : null,
           interestCalculationPeriodType: this.loansAccountTermsData.interestCalculationPeriodType.id,
           allowPartialPeriodInterestCalculation: this.loansAccountTermsData.allowPartialPeriodInterestCalculation,
           inArrearsTolerance: this.loansAccountTermsData.inArrearsTolerance,
@@ -621,7 +623,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
-          isFloatingInterestRate: this.loansAccountTermsData.isLoanProductLinkedToFloatingRate ? false : null,
+          isFloatingInterestRate: this.loansAccountTermsData.isLoanProductLinkedToFloatingRate
+            ? Boolean(this.loansAccountTermsData.isFloatingInterestRate)
+            : null,
           interestCalculationPeriodType: this.loansAccountTermsData.interestCalculationPeriodType.id,
           allowPartialPeriodInterestCalculation: this.loansAccountTermsData.allowPartialPeriodInterestCalculation,
           inArrearsTolerance: this.loansAccountTermsData.inArrearsTolerance,
