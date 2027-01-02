@@ -248,6 +248,82 @@ export class FineractApiClient {
   }
 
   /**
+   * Creates a center using the supplied request payload.
+   * @param data - The center creation payload
+   * @returns The Fineract create-center response payload
+   */
+  async createCenter(data: Record<string, unknown>): Promise<any> {
+    const res = await this.ctx.post('/fineract-provider/api/v1/centers', { data });
+    return this.validateResponse(res, 'createCenter');
+  }
+
+  /**
+   * Fetches a center record by id.
+   * @param centerId - The center id to fetch
+   * @returns The requested center payload
+   */
+  async getCenter(centerId: number): Promise<any> {
+    const res = await this.ctx.get(`/fineract-provider/api/v1/centers/${centerId}`);
+    return this.validateResponse(res, 'getCenter');
+  }
+
+  /**
+   * Deletes a center by id. Only pending centers with no group members
+   * are accepted by Fineract for hard-delete.
+   * @param centerId - The center id to delete
+   * @returns The Fineract delete-center response payload
+   */
+  async deleteCenter(centerId: number): Promise<any> {
+    const res = await this.ctx.delete(`/fineract-provider/api/v1/centers/${centerId}`);
+    return this.validateResponse(res, 'deleteCenter');
+  }
+
+  /**
+   * Executes a lifecycle or membership command against a center.
+   *
+   * Fineract routes every center mutation that is not a plain field
+   * update through `POST /centers/{id}?command=...`. Known commands
+   * include `activate`, `close`, `associateGroups`,
+   * `disassociateGroups`, `assignStaff` and `unassignStaff`.
+   *
+   * @param centerId - The center id to act on
+   * @param command - The Fineract command name
+   * @param data - The command payload (may be empty for some commands)
+   * @returns The Fineract command response payload
+   */
+  async executeCenterCommand(centerId: number, command: string, data: Record<string, unknown> = {}): Promise<any> {
+    const res = await this.ctx.post(
+      `/fineract-provider/api/v1/centers/${centerId}?command=${encodeURIComponent(command)}`,
+      { data }
+    );
+    return this.validateResponse(res, `executeCenterCommand:${command}`);
+  }
+
+  /**
+   * Activates a pending center.
+   *
+   * Fineract rejects an activation date earlier than the center's
+   * submitted-on date, so the default here matches
+   * `DEFAULT_TEST_CENTER_SUBMITTED_ON_DATE` in the center factory.
+   *
+   * Note an activated center can no longer be hard-deleted, so any
+   * `CleanupGuard` entry registered by the factory will fail on
+   * teardown. That failure is recorded, not thrown — see
+   * `CleanupGuard`.
+   *
+   * @param centerId - The center id to activate
+   * @param activationDate - Activation date in `dd MMMM yyyy` form
+   * @returns The Fineract activate-center response payload
+   */
+  async activateCenter(centerId: number, activationDate = '01 January 2024'): Promise<any> {
+    return this.executeCenterCommand(centerId, 'activate', {
+      activationDate,
+      dateFormat: 'dd MMMM yyyy',
+      locale: 'en'
+    });
+  }
+
+  /**
    * Creates a user (application user / staff with login) using the supplied payload.
    * @param data - The user creation payload
    * @returns The Fineract create-user response payload

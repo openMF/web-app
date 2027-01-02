@@ -82,6 +82,16 @@ export {
 // recorded rather than thrown.
 export { createTestGroup, DEFAULT_TEST_GROUP_SUBMITTED_ON_DATE, type CreateTestGroupOverrides } from './group.factory';
 
+// `createTestCenter` produces a *pending*, memberless center precisely so
+// its registered deleter can succeed. Tests that activate the center or
+// attach group members are opting into a teardown failure — expected, and
+// recorded rather than thrown.
+export {
+  createTestCenter,
+  DEFAULT_TEST_CENTER_SUBMITTED_ON_DATE,
+  type CreateTestCenterOverrides
+} from './center.factory';
+
 // `createTestUser` creates an app user with a generated password that meets
 // Fineract's password policy, and registers the user's deleter on the guard.
 export {
