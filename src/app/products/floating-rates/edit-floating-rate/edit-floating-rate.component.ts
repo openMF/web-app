@@ -136,8 +136,9 @@ export class EditFloatingRateComponent implements OnInit {
         (rate) => rate.isBaseLendingRate && rate.isActive && rate.id !== data.floatingRate.id
       );
       this.floatingRateData = data.floatingRate;
-      this.floatingRatePeriodsData = data.floatingRate.ratePeriods ? data.floatingRate.ratePeriods : [];
-      this.savedPeriods = [...this.floatingRatePeriodsData];
+      this.savedPeriods = data.floatingRate.ratePeriods ?? [];
+      // A copy, so the edits do not change the loaded rate that its view also shows.
+      this.floatingRatePeriodsData = [...this.savedPeriods];
     });
   }
 
@@ -304,7 +305,7 @@ export class EditFloatingRateComponent implements OnInit {
    */
   submit() {
     const editablePeriods = this.editablePeriods;
-    // Only the copies in the request change. The rows keep their id and date, because this page and the rate view read them.
+    // Only the copies in the request change. The rows keep their id and date, because this page reads them.
     this.floatingRateForm.value.ratePeriods =
       editablePeriods.length > 0
         ? editablePeriods.map((floatingRatePeriod) => ({
@@ -318,8 +319,7 @@ export class EditFloatingRateComponent implements OnInit {
     this.productsService
       .updateFloatingRate(this.route.snapshot.paramMap.get('id'), this.floatingRateForm.value)
       .subscribe((response: any) => {
-        // The edits were made on the resolved rate, so its view would show changes that are not
-        // approved yet. The list loads the rates from the server instead.
+        // The changes are not approved yet, so the list is shown instead of the rate.
         if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
           return;
         }

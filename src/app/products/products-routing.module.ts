@@ -1000,6 +1000,8 @@ const routes: Routes = [
               resolve: {
                 floatingRate: FloatingRateResolver
               },
+              // Loads the rate again when the user returns from the edit page.
+              runGuardsAndResolvers: 'always',
               children: [
                 {
                   path: '',
