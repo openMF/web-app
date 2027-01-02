@@ -46,6 +46,18 @@ interface TemplateTypeOption {
   name: string;
 }
 
+function normalizeHtmlForComparison(html: string): string {
+  return html
+    .replace(/\r\n?/g, '\n')
+    .replace(/<\/p>\s+<p>/gi, '</p><p>')
+    .replace(/<br\s*\/?>/gi, '<br>')
+    .trim();
+}
+
+function normalizeLineEndings(text: string): string {
+  return text.replace(/\r\n?/g, '\n');
+}
+
 /**
  * Create Template Component.
  */
@@ -126,6 +138,8 @@ export class CreateEditComponent implements OnInit {
   mode: 'create' | 'edit';
   /** Format the template text is authored in: HTML through TinyMCE or plain text stored verbatim. */
   textFormat: TemplateTextFormat = 'html';
+  private savedHtmlSnapshot: { html: string; plain: string } | null = null;
+  private savedPlainSnapshot: { plain: string; html: string } | null = null;
   /** Text format choices offered above the editor. */
   textFormatOptions: { value: TemplateTextFormat; label: string }[] = [
     { value: 'plain', label: 'labels.inputs.Plain Text' },
@@ -152,6 +166,8 @@ export class CreateEditComponent implements OnInit {
       .subscribe((data: { templateData: any; mode: 'create' | 'edit' }) => {
         this.templateData = data.templateData;
         this.mode = data.mode;
+        this.savedHtmlSnapshot = null;
+        this.savedPlainSnapshot = null;
         if (this.mode === 'edit') {
           this.mappers = this.templateData.template.mappers.map((mapper: any) => ({
             mappersorder: mapper.mapperorder,
@@ -256,6 +272,8 @@ export class CreateEditComponent implements OnInit {
           });
         }
         this.templateForm.get('text').setValue('');
+        this.savedHtmlSnapshot = null;
+        this.savedPlainSnapshot = null;
       });
     this.templateForm
       .get('type')
@@ -263,6 +281,8 @@ export class CreateEditComponent implements OnInit {
       .subscribe((typeId: number | null) => {
         if (!this.templateForm.get('text').value) {
           this.textFormat = this.isSmsType(typeId) ? 'plain' : 'html';
+          this.savedHtmlSnapshot = null;
+          this.savedPlainSnapshot = null;
         }
       });
     if (this.mode === 'create') {
@@ -290,7 +310,30 @@ export class CreateEditComponent implements OnInit {
       return;
     }
     const current = this.getEditorContent();
-    const converted = format === 'plain' ? htmlToPlainText(current) : plainTextToHtml(current);
+    let converted: string;
+    if (format === 'plain') {
+      if (
+        this.savedPlainSnapshot &&
+        normalizeHtmlForComparison(current) === normalizeHtmlForComparison(this.savedPlainSnapshot.html)
+      ) {
+        converted = this.savedPlainSnapshot.plain;
+      } else {
+        converted = htmlToPlainText(current);
+      }
+      this.savedHtmlSnapshot = current ? { html: current, plain: converted } : null;
+      this.savedPlainSnapshot = null;
+    } else {
+      if (
+        this.savedHtmlSnapshot &&
+        normalizeLineEndings(current) === normalizeLineEndings(this.savedHtmlSnapshot.plain)
+      ) {
+        converted = this.savedHtmlSnapshot.html;
+      } else {
+        converted = plainTextToHtml(current);
+      }
+      this.savedPlainSnapshot = current ? { plain: current, html: converted } : null;
+      this.savedHtmlSnapshot = null;
+    }
     // The editor for the old format is about to be destroyed, so only the control needs the new value.
     this.templateForm.get('text').setValue(converted, { emitModelToViewChange: false });
     this.textFormat = format;

@@ -232,9 +232,10 @@ describe('CreateEditComponent', () => {
       expect(component.textFormat).toBe('html');
     });
 
-    it('converts the text when switching between HTML and plain text', () => {
+    it('preserves the original HTML when switching to plain text and back without editing', () => {
+      const html = '<p>Hello <b>{{name}}</b></p>\n<p>You &amp; yours</p>';
       const component = createComponent('edit');
-      component.templateForm.get('text').setValue('<p>Hello <b>{{name}}</b></p>\n<p>You &amp; yours</p>');
+      component.templateForm.get('text').setValue(html);
 
       component.setTextFormat('plain');
       expect(component.textFormat).toBe('plain');
@@ -242,7 +243,103 @@ describe('CreateEditComponent', () => {
 
       component.setTextFormat('html');
       expect(component.textFormat).toBe('html');
-      expect(component.templateForm.get('text').value).toBe('<p>Hello {{name}}</p><p>You &amp; yours</p>');
+      expect(component.templateForm.get('text').value).toBe(html);
+      component.submit();
+      expect(templatesService.updateTemplate.mock.calls[0][0].text).toBe(html);
+    });
+
+    it('converts edited plain text to HTML instead of restoring the previous HTML', () => {
+      const component = createComponent('edit');
+      component.templateForm.get('text').setValue('<p>Hello <b>{{name}}</b></p>');
+
+      component.setTextFormat('plain');
+      component.templateForm.get('text').setValue('Updated {{name}}');
+      component.setTextFormat('html');
+
+      expect(component.textFormat).toBe('html');
+      expect(component.templateForm.get('text').value).toBe('<p>Updated {{name}}</p>');
+    });
+
+    it('converts plain text when a parameter is inserted before switching back to HTML', () => {
+      const component = createComponent('edit');
+      component.templateForm.get('text').setValue('<p>Hello <b>world</b></p>');
+
+      component.setTextFormat('plain');
+      component.addText(' {{name}}');
+      component.setTextFormat('html');
+
+      expect(component.templateForm.get('text').value).toBe('<p>Hello world {{name}}</p>');
+    });
+
+    it('preserves exact plain text across a round trip through HTML even with extra blank lines or CRLF', () => {
+      const text = 'first\r\n\r\n\r\nsecond\n   \nthird';
+      const component = createComponent('edit', withText(text));
+
+      component.setTextFormat('html');
+      component.templateForm.get('text').setValue('<p>first</p>\n<p>second</p>\n<p>third</p>');
+      component.setTextFormat('plain');
+
+      expect(component.textFormat).toBe('plain');
+      expect(component.templateForm.get('text').value).toBe(text);
+    });
+
+    it('uses the edited HTML when switching back to plain text after modifying HTML', () => {
+      const component = createComponent('edit', withText('Hello'));
+
+      component.setTextFormat('html');
+      component.templateForm.get('text').setValue('<p><strong>Hello</strong> world</p>');
+      component.setTextFormat('plain');
+      expect(component.templateForm.get('text').value).toBe('Hello world');
+
+      component.setTextFormat('html');
+      expect(component.templateForm.get('text').value).toBe('<p><strong>Hello</strong> world</p>');
+    });
+
+    it('preserves whitespace-only HTML across a round trip through plain text', () => {
+      const html = '<p>&nbsp;</p>';
+      const component = createComponent('edit', withText(html));
+
+      component.setTextFormat('plain');
+      expect(component.templateForm.get('text').value).toBe('');
+
+      component.setTextFormat('html');
+      expect(component.templateForm.get('text').value).toBe(html);
+    });
+
+    it('normalizes self-closing br tags when comparing unchanged HTML', () => {
+      const text = 'line1\r\nline2';
+      const component = createComponent('edit', withText(text));
+
+      component.setTextFormat('html');
+      component.templateForm.get('text').setValue('<p>line1<br />line2</p>');
+      component.setTextFormat('plain');
+
+      expect(component.templateForm.get('text').value).toBe(text);
+    });
+
+    it('discards saved format snapshots when entity changes reset the text', () => {
+      const component = createComponent('create');
+      component.templateForm.get('text').setValue('<p><b>Client</b></p>');
+      component.setTextFormat('plain');
+
+      component.templateForm.get('entity').setValue(1);
+      component.setTextFormat('html');
+
+      expect(component.templateForm.get('text').value).toBe('');
+    });
+
+    it('discards saved format snapshots when type switches format while text is empty', () => {
+      const component = createComponent('create');
+      component.templateForm.get('text').setValue('<p>&nbsp;</p>');
+      component.setTextFormat('plain');
+      component.templateForm.get('type').setValue(0);
+
+      expect(component.textFormat).toBe('html');
+      expect(component.templateForm.get('text').value).toBe('');
+
+      component.setTextFormat('plain');
+      component.setTextFormat('html');
+      expect(component.templateForm.get('text').value).toBe('');
     });
 
     it('submits leading and trailing whitespace unchanged after a round trip through HTML and back', () => {
