@@ -1,0 +1,85 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 mat-dialog-title>{{ 'labels.heading.Create Closure' | translate }}</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <div class="close-fields">
+      <mat-form-field class="close-offices">
+        <mat-label>{{ 'labels.heading.Offices' | translate }}</mat-label>
+        <mat-select multiple required formControlName="officeIds">
+          @for (office of data.offices; track office.id) {
+            <mat-option [value]="office.id">
+              <span [style.padding-inline-start.px]="office.level * 16">{{ office.name }}</span>
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="close-date">
+        <mat-label>{{ 'labels.inputs.Closing Date' | translate }}</mat-label>
+        <input matInput required formControlName="through" [matDatepicker]="picker" [max]="data.today" />
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+    <mat-form-field class="close-comments">
+      <mat-label>{{ 'labels.inputs.Comments' | translate }}</mat-label>
+      <textarea matInput formControlName="comments" cdkTextareaAutosize cdkAutosizeMinRows="1"></textarea>
+    </mat-form-field>
+
+    @if (form.value.through || form.disabled) {
+      <p class="close-effect">
+        <fa-icon icon="lock" aria-hidden="true"></fa-icon>
+        {{ 'closingCalendar.effect' | translate: { date: form.getRawValue().through | dateFormat } }}
+      </p>
+    }
+
+    @if (running()) {
+      <mat-progress-bar mode="determinate" [value]="progress()"></mat-progress-bar>
+    }
+    <ul class="close-list" aria-live="polite">
+      @for (row of rows(); track row.office.id) {
+        <li class="close-row" [class.close-row-skipped]="row.alreadyClosed">
+          <span class="close-name">{{ row.office.name }}</span>
+          <span class="close-state">
+            @if (row.alreadyClosed) {
+              {{ 'closingCalendar.closedThrough' | translate: { date: row.office.closedThrough | dateFormat } }}
+            } @else if (row.result === 'closed') {
+              <span class="close-done">
+                <fa-icon icon="check" aria-hidden="true"></fa-icon>
+                {{ 'labels.status.Closed' | translate }}
+              </span>
+            } @else if (row.result === 'pending') {
+              {{ 'labels.text.Sent for approval' | translate }}
+            } @else if (row.result === 'failed') {
+              <span class="close-failed">
+                <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+                {{ 'errors.generic.unexpectedRetry' | translate }}
+              </span>
+            } @else if (row.entries !== null) {
+              {{ 'labels.heading.Journal Entries' | translate }}: <strong>{{ row.entries | number }}</strong>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" mat-raised-button [disabled]="running()" (click)="finish()">
+      {{ (sent() ? 'labels.buttons.Close' : 'labels.buttons.Cancel') | translate }}
+    </button>
+    @if (!sent() || running() || hasFailed()) {
+      <button mat-raised-button color="primary" [disabled]="running() || form.invalid || !toClose().length">
+        {{ (hasFailed() ? 'labels.buttons.Retry' : 'closingCalendar.closeBooks') | translate }}
+        @if (toClose().length > 1) {
+          ({{ toClose().length }})
+        }
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

@@ -14262,6 +14262,24 @@
     "pages": "Pannello di onboarding",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Dopo la chiusura di una filiale, le registrazioni con data fino alla data di chiusura non possono essere aggiunte né stornate. La chiusura di una filiale non chiude le sue sottofiliali.",
+    "closedThrough": "Chiusa fino al {{date}}",
+    "check": "Mostra le filiali chiuse fino al {{date}}",
+    "never": "Mai chiusa",
+    "behind": "In ritardo",
+    "later": "Aperta dopo",
+    "open": "Aperto",
+    "openDays": "Giorni aperti",
+    "openEntries": "Registrazioni non ancora chiuse",
+    "openSince": "Aperta dal {{date}}",
+    "closeBooks": "Chiudi i libri",
+    "effect": "Le registrazioni con data fino al {{date}} non potranno più essere aggiunte né stornate.",
+    "openSubOffices": "Sottofiliali non chiuse fino al {{date}}",
+    "closeSubOffices": "Chiudi queste sottofiliali",
+    "reopen": "Riapri",
+    "reopenEffect": "Sarà di nuovo possibile aggiungere e stornare registrazioni per il periodo"
+  },
   "recordListing": {
     "loadingMore": "Caricamento di altri prestiti…",
     "incomplete": "Alcuni prestiti non sono stati caricati. I risultati sono incompleti.",

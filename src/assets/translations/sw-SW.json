@@ -14262,6 +14262,24 @@
     "pages": "Bodi ya uandikishaji",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Ofisi ikishafungwa, maingizo ya hadi tarehe ya kufunga hayawezi kuongezwa wala kubatilishwa. Kufunga ofisi hakufungi ofisi zake ndogo.",
+    "closedThrough": "Imefungwa hadi {{date}}",
+    "check": "Onyesha ofisi zilizofungwa hadi {{date}}",
+    "never": "Haijawahi kufungwa",
+    "behind": "Imechelewa",
+    "later": "Ilifunguliwa baadaye",
+    "open": "Wazi",
+    "openDays": "Siku zilizo wazi",
+    "openEntries": "Maingizo ambayo bado hayajafungwa",
+    "openSince": "Wazi tangu {{date}}",
+    "closeBooks": "Funga vitabu",
+    "effect": "Maingizo ya hadi {{date}} hayataweza tena kuongezwa wala kubatilishwa.",
+    "openSubOffices": "Ofisi ndogo ambazo hazijafungwa hadi {{date}}",
+    "closeSubOffices": "Funga ofisi hizi ndogo",
+    "reopen": "Fungua tena",
+    "reopenEffect": "Maingizo yanaweza kuongezwa na kubatilishwa tena kwa kipindi cha"
+  },
   "recordListing": {
     "loadingMore": "Inapakia mikopo zaidi…",
     "incomplete": "Baadhi ya mikopo haikuweza kupakiwa. Matokeo hayajakamilika.",

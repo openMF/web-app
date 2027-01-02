@@ -14262,6 +14262,24 @@
     "pages": "Tableau d’intégration",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Une fois une agence clôturée, les écritures datées jusqu'à la date de clôture ne peuvent plus être ajoutées ni annulées. Clôturer une agence ne clôture pas ses sous-agences.",
+    "closedThrough": "Clôturée jusqu'au {{date}}",
+    "check": "Afficher les agences clôturées jusqu'au {{date}}",
+    "never": "Jamais clôturée",
+    "behind": "En retard",
+    "later": "Ouverte plus tard",
+    "open": "Ouvert",
+    "openDays": "Jours ouverts",
+    "openEntries": "Écritures non encore clôturées",
+    "openSince": "Ouverte depuis le {{date}}",
+    "closeBooks": "Clôturer les comptes",
+    "effect": "Les écritures datées jusqu'au {{date}} ne pourront plus être ajoutées ni annulées.",
+    "openSubOffices": "Sous-agences non clôturées jusqu'au {{date}}",
+    "closeSubOffices": "Clôturer ces sous-agences",
+    "reopen": "Rouvrir",
+    "reopenEffect": "Les écritures pourront de nouveau être ajoutées et annulées pour la période"
+  },
   "recordListing": {
     "loadingMore": "Chargement de prêts supplémentaires…",
     "incomplete": "Certains prêts n’ont pas pu être chargés. Les résultats sont incomplets.",

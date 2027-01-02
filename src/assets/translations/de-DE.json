@@ -14264,6 +14264,24 @@
     "pages": "Onboarding-Übersicht",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Nach dem Abschluss einer Filiale können Buchungen bis zum Abschlussdatum nicht mehr hinzugefügt oder storniert werden. Untergeordnete Filialen werden dabei nicht abgeschlossen.",
+    "closedThrough": "Abgeschlossen bis {{date}}",
+    "check": "Filialen anzeigen, die bis {{date}} abgeschlossen sind",
+    "never": "Nie abgeschlossen",
+    "behind": "Im Rückstand",
+    "later": "Später eröffnet",
+    "open": "Offen",
+    "openDays": "Offene Tage",
+    "openEntries": "Noch nicht abgeschlossene Buchungen",
+    "openSince": "Offen seit {{date}}",
+    "closeBooks": "Bücher schließen",
+    "effect": "Buchungen bis {{date}} können nicht mehr hinzugefügt oder storniert werden.",
+    "openSubOffices": "Untergeordnete Filialen, die nicht bis {{date}} abgeschlossen sind",
+    "closeSubOffices": "Diese Filialen abschließen",
+    "reopen": "Wieder öffnen",
+    "reopenEffect": "Buchungen können wieder hinzugefügt und storniert werden für"
+  },
   "recordListing": {
     "loadingMore": "Weitere Kredite werden geladen…",
     "incomplete": "Einige Kredite konnten nicht geladen werden. Die Ergebnisse sind unvollständig.",

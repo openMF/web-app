@@ -14391,6 +14391,24 @@
     "pages": "Onboarding Board",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Once an office is closed, entries dated up to its closing date can't be added or reversed. Closing an office doesn't close its sub-offices.",
+    "closedThrough": "Closed through {{date}}",
+    "check": "Show which offices are closed through {{date}}",
+    "never": "Never closed",
+    "behind": "Behind",
+    "later": "Opened later",
+    "open": "Open",
+    "openDays": "Open days",
+    "openEntries": "Entries not locked yet",
+    "openSince": "Open since {{date}}",
+    "closeBooks": "Close books",
+    "effect": "Entries dated up to {{date}} can no longer be added or reversed.",
+    "openSubOffices": "Sub-offices not closed through {{date}}",
+    "closeSubOffices": "Close these sub-offices",
+    "reopen": "Reopen",
+    "reopenEffect": "Entries can be added and reversed again for"
+  },
   "recordListing": {
     "datatableLimit": "Loans can use up to {{count}} data tables across columns and filters. Extra saved columns are hidden.",
     "invalidDateRange": "Start date must be on or before the end date.",

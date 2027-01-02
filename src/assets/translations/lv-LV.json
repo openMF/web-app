@@ -14262,6 +14262,24 @@
     "pages": "Klientu uzņemšanas panelis",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Pēc filiāles slēgšanas ierakstus ar datumu līdz slēgšanas datumam vairs nevar pievienot vai atcelt. Slēdzot filiāli, tās apakšfiliāles netiek slēgtas.",
+    "closedThrough": "Slēgts līdz {{date}}",
+    "check": "Rādīt filiāles, kas slēgtas līdz {{date}}",
+    "never": "Nekad nav slēgts",
+    "behind": "Kavējas",
+    "later": "Atvērta vēlāk",
+    "open": "Atvērts",
+    "openDays": "Atvērtās dienas",
+    "openEntries": "Vēl neslēgtie ieraksti",
+    "openSince": "Atvērts kopš {{date}}",
+    "closeBooks": "Slēgt grāmatas",
+    "effect": "Ierakstus ar datumu līdz {{date}} vairs nevarēs pievienot vai atcelt.",
+    "openSubOffices": "Apakšfiliāles, kas nav slēgtas līdz {{date}}",
+    "closeSubOffices": "Slēgt šīs apakšfiliāles",
+    "reopen": "Atvērt no jauna",
+    "reopenEffect": "Ierakstus atkal varēs pievienot un atcelt par periodu"
+  },
   "recordListing": {
     "loadingMore": "Ielādē papildu aizdevumus…",
     "incomplete": "Dažus aizdevumus neizdevās ielādēt. Rezultāti ir nepilnīgi.",

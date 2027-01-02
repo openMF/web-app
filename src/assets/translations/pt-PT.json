@@ -14262,6 +14262,24 @@
     "pages": "Painel de integração",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Depois de fechar uma agência, não é possível adicionar nem reverter lançamentos com data até à data de fecho. Fechar uma agência não fecha as suas subagências.",
+    "closedThrough": "Fechada até {{date}}",
+    "check": "Mostrar as agências fechadas até {{date}}",
+    "never": "Nunca fechada",
+    "behind": "Em atraso",
+    "later": "Aberta depois",
+    "open": "Aberto",
+    "openDays": "Dias abertos",
+    "openEntries": "Lançamentos ainda não fechados",
+    "openSince": "Aberta desde {{date}}",
+    "closeBooks": "Fechar a contabilidade",
+    "effect": "Já não será possível adicionar nem reverter lançamentos com data até {{date}}.",
+    "openSubOffices": "Subagências não fechadas até {{date}}",
+    "closeSubOffices": "Fechar estas subagências",
+    "reopen": "Reabrir",
+    "reopenEffect": "Será novamente possível adicionar e reverter lançamentos do período"
+  },
   "recordListing": {
     "loadingMore": "A carregar mais empréstimos…",
     "incomplete": "Não foi possível carregar alguns empréstimos. Os resultados estão incompletos.",
