@@ -206,12 +206,10 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
         this.openingBalancesData = openingBalancesData;
 
         entry.valueChanges.subscribe(() => {
-          this.debitsSum = 0;
-          this.creditsSum = 0;
-          entry.controls.forEach((value) => {
-            this.debitsSum += value.value.debit;
-            this.creditsSum += value.value.credit;
-          });
+          this.debitsSum = this.decimalToNumber(this.sumDecimals(entry.controls.map((control) => control.value.debit)));
+          this.creditsSum = this.decimalToNumber(
+            this.sumDecimals(entry.controls.map((control) => control.value.credit))
+          );
         });
         this.changeDetectorRef.markForCheck();
       });
@@ -307,17 +305,74 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   }
 
   amountsAreOK(): boolean {
-    let debitsSum = 0;
-    let creditsSum = 0;
-    this.openingBalancesForm.value.glAccountEntries.forEach((entry: any) => {
-      if (entry.debit) {
-        debitsSum = debitsSum + entry.debit;
-      }
-      if (entry.credit) {
-        creditsSum = creditsSum + entry.credit;
-      }
-    });
-    return debitsSum > 0 && debitsSum === creditsSum;
+    const entries = this.openingBalancesForm.value.glAccountEntries;
+    const debits = this.sumDecimals(entries.map((entry: any) => entry.debit));
+    const credits = this.sumDecimals(entries.map((entry: any) => entry.credit));
+    return debits.digits > 0n && this.decimalsEqual(debits, credits);
+  }
+
+  /**
+   * Parses a finite number or numeric string into its exact decimal coefficient (as bigint)
+   * and non-negative decimal scale, handling both standard decimal and scientific notation.
+   */
+  private parseDecimal(value: unknown): { digits: bigint; scale: number } | null {
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const text = String(value).trim();
+    const match = /^([+-]?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(text);
+    if (!match) {
+      return null;
+    }
+    const [
+      ,
+      sign,
+      intPart,
+      fracPart = '',
+      expPart
+    ] = match;
+    const rawDigits = `${sign}${intPart}${fracPart}`;
+    const exponent = expPart ? Number(expPart) : 0;
+    const netScale = fracPart.length - exponent;
+    if (netScale >= 0) {
+      return { digits: BigInt(rawDigits), scale: netScale };
+    }
+    return { digits: BigInt(rawDigits) * 10n ** BigInt(-netScale), scale: 0 };
+  }
+
+  /**
+   * Sums numeric values using exact bigint decimal arithmetic so neither floating-point
+   * drift (e.g. 100.10 + 200.20) nor totals above Number.MAX_SAFE_INTEGER lose precision.
+   */
+  private sumDecimals(values: unknown[]): { digits: bigint; scale: number } {
+    const parsed = values
+      .map((value) => this.parseDecimal(value))
+      .filter((item): item is { digits: bigint; scale: number } => item !== null);
+    if (parsed.length === 0) {
+      return { digits: 0n, scale: 0 };
+    }
+    const maxScale = parsed.reduce((max, item) => Math.max(max, item.scale), 0);
+    const total = parsed.reduce((sum, item) => sum + item.digits * 10n ** BigInt(maxScale - item.scale), 0n);
+    return { digits: total, scale: maxScale };
+  }
+
+  /** Converts a scaled bigint decimal total to a number for display purposes. */
+  private decimalToNumber(decimal: { digits: bigint; scale: number }): number {
+    if (decimal.scale === 0) {
+      return Number(decimal.digits);
+    }
+    const isNegative = decimal.digits < 0n;
+    const digits = (isNegative ? -decimal.digits : decimal.digits).toString().padStart(decimal.scale + 1, '0');
+    const splitAt = digits.length - decimal.scale;
+    return Number(`${isNegative ? '-' : ''}${digits.slice(0, splitAt)}.${digits.slice(splitAt)}`);
+  }
+
+  /** Compares two scaled bigint decimal values for exact equality without converting to number. */
+  private decimalsEqual(a: { digits: bigint; scale: number }, b: { digits: bigint; scale: number }): boolean {
+    const maxScale = Math.max(a.scale, b.scale);
+    const scaledA = a.digits * 10n ** BigInt(maxScale - a.scale);
+    const scaledB = b.digits * 10n ** BigInt(maxScale - b.scale);
+    return scaledA === scaledB;
   }
 
   glAccountTypeLabel(accountType: string): string {

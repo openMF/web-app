@@ -246,4 +246,111 @@ describe('MigrateOpeningBalancesComponent', () => {
       ]);
     });
   });
+
+  describe('decimal opening balances', () => {
+    const threeAccountsAnswer = () => {
+      answer.next({
+        assetAccountOpeningBalances: [
+          { glAccountId: 1, glAccountName: 'Cash', glAccountType: { value: 'ASSET' } },
+          { glAccountId: 2, glAccountName: 'Bank', glAccountType: { value: 'ASSET' } }
+        ],
+        liabityAccountOpeningBalances: [
+          { glAccountId: 3, glAccountName: 'Deposits', glAccountType: { value: 'LIABILITY' } }
+        ],
+        equityAccountOpeningBalances: [],
+        incomeAccountOpeningBalances: [],
+        expenseAccountOpeningBalances: []
+      });
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      component.openingBalancesForm.patchValue({ officeId: 3 });
+      clickRetrieve();
+      threeAccountsAnswer();
+      component.openingBalancesForm.patchValue({ currencyCode: 'USD', transactionDate: postingDate });
+    });
+
+    it('accepts and submits balanced decimal entries that drift under IEEE-754 addition', () => {
+      const posted = new Subject<any>();
+      accountingService.defineOpeningBalances.mockReturnValue(posted);
+
+      component.glAccountEntries.at(0).patchValue({ debit: 100.1 });
+      component.glAccountEntries.at(1).patchValue({ debit: 200.2 });
+      component.glAccountEntries.at(2).patchValue({ credit: 300.3 });
+
+      expect(component.debitsSum).toBe(300.3);
+      expect(component.creditsSum).toBe(300.3);
+      expect(component.amountsAreOK()).toBe(true);
+
+      component.submit();
+
+      expect(accountingService.defineOpeningBalances).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects entries that are genuinely unbalanced by a fraction of a cent', () => {
+      component.glAccountEntries.at(0).patchValue({ debit: 100.0001 });
+      component.glAccountEntries.at(1).patchValue({ debit: 0 });
+      component.glAccountEntries.at(2).patchValue({ credit: 100 });
+
+      expect(component.amountsAreOK()).toBe(false);
+
+      component.submit();
+
+      expect(accountingService.defineOpeningBalances).not.toHaveBeenCalled();
+    });
+
+    it('handles high-precision currencies with more than two decimal places', () => {
+      const posted = new Subject<any>();
+      accountingService.defineOpeningBalances.mockReturnValue(posted);
+
+      component.glAccountEntries.at(0).patchValue({ debit: 0.125 });
+      component.glAccountEntries.at(1).patchValue({ debit: 0.2 });
+      component.glAccountEntries.at(2).patchValue({ credit: 0.325 });
+
+      expect(component.debitsSum).toBe(0.325);
+      expect(component.creditsSum).toBe(0.325);
+      expect(component.amountsAreOK()).toBe(true);
+
+      component.submit();
+
+      expect(accountingService.defineOpeningBalances).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts balanced entries whose scaled total exceeds Number.MAX_SAFE_INTEGER', () => {
+      const posted = new Subject<any>();
+      accountingService.defineOpeningBalances.mockReturnValue(posted);
+
+      component.glAccountEntries.at(0).patchValue({ debit: 100000000 });
+      component.glAccountEntries.at(1).patchValue({ debit: 0.00000001 });
+      component.glAccountEntries.at(2).patchValue({ credit: 100000000.00000001 });
+
+      expect(component.amountsAreOK()).toBe(true);
+
+      component.submit();
+
+      expect(accountingService.defineOpeningBalances).toHaveBeenCalledWith(
+        expect.objectContaining({
+          debits: [
+            { glAccountId: 1, amount: 100000000 },
+            { glAccountId: 2, amount: 0.00000001 }
+          ],
+          credits: [{ glAccountId: 3, amount: 100000000.00000001 }]
+        })
+      );
+    });
+
+    it('rejects imbalanced entries whose scaled total exceeds Number.MAX_SAFE_INTEGER', () => {
+      component.glAccountEntries.at(0).patchValue({ debit: 100000000 });
+      component.glAccountEntries.at(1).patchValue({ debit: 0.00000001 });
+      component.glAccountEntries.at(2).patchValue({ credit: 100000000 });
+
+      expect(component.amountsAreOK()).toBe(false);
+
+      component.submit();
+
+      expect(accountingService.defineOpeningBalances).not.toHaveBeenCalled();
+    });
+  });
 });
