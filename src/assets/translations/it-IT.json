@@ -10791,19 +10791,10 @@
     "dailyBaseRate": "Cambio base",
     "buyPoints": "Punti acquisto",
     "sellPoints": "Punti vendita",
-    "loadDrafts": "Carica bozze",
-    "invalidRate": "Massimo 20 cifre intere e 12 decimali; cambio base positivo.",
-    "previewDraft": "Anteprima modifiche",
-    "reviewDraft": "Esamina modifiche",
-    "draftOnly": "La conferma salva solo una bozza. I cambi restano inattivi.",
-    "confirmDraft": "Conferma revisione bozza",
-    "draftSaved": "Bozza salvata. Nessun cambio pubblicato.",
-    "drafts": "Bozze dei cambi",
     "empty": "Nessun risultato.",
     "pair": "Coppia di valute",
     "review": "Esamina",
     "audit": "Cronologia verifiche",
-    "draftConfirmed": "Bozza confermata",
     "purchase": "Acquista USD",
     "sale": "Vendi USD",
     "purchaseDirection": "Entrata USD e uscita valuta quotata. Valuta nazionale non approvata.",
@@ -10873,7 +10864,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Identificazione cliente",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Contabilità valutaria ed esecuzione atomica"
     },
-    "draftRefreshFailed": "La bozza è stata salvata, ma non è stato possibile caricare i dettagli aggiornati. Aggiorna per recuperarli."
+    "rates": {
+      "title": "Valute",
+      "subtitle": "Cambio del giorno e punti di acquisto e vendita per filiale",
+      "discard": "Annulla modifiche",
+      "saveDraft": "Salva bozza",
+      "publish": "Aggiorna punti filiali",
+      "publicationStatus": "Stato di pubblicazione",
+      "publication": {
+        "all": "Pubblicato in tutte le filiali",
+        "some": "Pubblicato in {{published}} filiali su {{total}}",
+        "none": "Non pubblicato"
+      },
+      "lastUpdate": "Ultimo aggiornamento",
+      "noUpdate": "Nessun cambio salvato per questa data",
+      "calendar": "Calendario della data di validità",
+      "openBusinessDate": "Vai alla data operativa",
+      "baseRate": "Cambio del {{date}}",
+      "unit": "{{currency}} per dollaro",
+      "previousRate": "Valore precedente: {{rate}}, pubblicato per il {{date}}",
+      "noPreviousRate": "Non esiste un cambio pubblicato in precedenza.",
+      "branches": "Punti per filiale",
+      "selected": "{{selected}} di {{total}} selezionate",
+      "selectAll": "Seleziona tutte le filiali",
+      "selectBranch": "Seleziona {{branch}}",
+      "purchaseRate": "Cambio di acquisto",
+      "saleRate": "Cambio di vendita",
+      "updated": "Ultimo aggiornamento",
+      "activation": "Sessioni di cassa",
+      "refreshStatus": "Aggiorna stato",
+      "checkedAt": "Stato verificato: {{time}}.",
+      "formula": "Le filiali selezionate mostrano i nuovi cambi; le altre quelli pubblicati. Ogni cambio è il cambio del giorno più i punti con il loro segno.",
+      "revision": "Revisione {{version}}",
+      "publishedRevision": "Revisione pubblicata: {{version}}",
+      "sessions": "Sessioni aggiornate: {{updated}} di {{total}}",
+      "changed": "La revisione {{version}} è stata salvata dopo l’apertura di questi valori.",
+      "useLatest": "Usa i valori più recenti",
+      "inverted": "Il cambio di acquisto è superiore a quello di vendita. Controllare i segni dei punti.",
+      "restartWarning": "Le filiali devono riavviare la sessione di cassa per operare con i nuovi cambi.",
+      "state": {
+        "DRAFT": "Bozza",
+        "PUBLISHED": "Pubblicato"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Non pubblicato",
+        "NO_ACTIVE_SESSION": "Pubblicato, non ancora attivato",
+        "RESTART_PENDING": "Riavvio necessario",
+        "SYNCHRONIZED": "Sessione sincronizzata",
+        "UNAVAILABLE": "Stato non disponibile"
+      },
+      "notice": {
+        "plugin": "Questa versione del plugin di risparmio non può pubblicare cambi. È possibile solo salvare bozze.",
+        "currencies": "Abilitare USD e MXN in Organizzazione > Valute per pubblicare i cambi. Fino ad allora è possibile solo salvare bozze.",
+        "pastDate": "Le date passate sono di sola lettura. Andare alla data operativa per modificare i cambi.",
+        "createOnly": "È possibile salvare bozze. Un utente autorizzato alla pubblicazione deve aggiornare le filiali.",
+        "publishOnly": "È possibile pubblicare le bozze di altri utenti, ma non modificarne i valori.",
+        "readOnly": "È possibile consultare i cambi, ma non modificarli."
+      },
+      "review": {
+        "publishTitle": "Aggiornare davvero i punti delle filiali?",
+        "draftTitle": "Salvare questi cambi come bozza?",
+        "branches": "Filiali selezionate",
+        "points": "Punti (acquisto / vendita)",
+        "previous": "Cambi precedenti (acquisto / vendita)",
+        "proposed": "Nuovi cambi (acquisto / vendita)",
+        "none": "Nessuno",
+        "draftNote": "Una bozza non viene usata per le operazioni finché non è pubblicata.",
+        "cancel": "Annulla"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Bozza salvata. Filiali: {{count}}",
+          "text": "Non è stato pubblicato nulla. Le casse mantengono i cambi attuali."
+        },
+        "PENDING": {
+          "title": "In attesa di autorizzazione. Richiesta: {{id}}",
+          "text": "Un altro utente deve approvare la richiesta nella posta delle approvazioni. Fino ad allora non viene pubblicato nulla."
+        },
+        "PUBLISHED": {
+          "title": "Punti aggiornati. Filiali: {{count}}",
+          "text": "Chiedere a ogni filiale di uscire dal sistema di cassa e accedere di nuovo. Fino ad allora continua a operare con i cambi precedenti."
+        },
+        "REJECTED": {
+          "title": "Rifiutato. Nessun cambio è stato modificato.",
+          "text": "Correggere la causa e verificare di nuovo i cambi."
+        },
+        "UNKNOWN": {
+          "title": "Il server non ha confermato il risultato.",
+          "text": "Non è certo che i cambi siano stati salvati. Aggiornare lo stato prima di riprovare; la stessa revisione non viene mai salvata due volte."
+        }
+      },
+      "errors": {
+        "baseRate": "Inserire un cambio positivo con il punto decimale e al massimo 12 decimali.",
+        "point": "Inserire un numero con il punto decimale e al massimo 12 decimali.",
+        "points": "Correggere i punti delle filiali selezionate.",
+        "effectiveRate": "I cambi di acquisto e di vendita devono essere maggiori di zero.",
+        "noBranch": "Selezionare almeno una filiale.",
+        "tooManyBranches": "Selezionare al massimo 100 filiali alla volta.",
+        "changed": "Un altro utente ha modificato una filiale selezionata. Usare i suoi valori più recenti e verificare di nuovo.",
+        "refresh": "I cambi sono stati salvati, ma non è stato possibile caricare i valori aggiornati. Aggiornare lo stato.",
+        "refused": "Il server ha rifiutato la richiesta a causa di una regola di business.",
+        "requestRejected": "Un altro utente ha rifiutato la richiesta.",
+        "pair": "È possibile pubblicare solo cambi USD/MXN.",
+        "date": "I cambi possono essere pubblicati solo per la data operativa corrente.",
+        "draftRequired": "Senza il permesso di creare cambi è possibile solo pubblicare l’ultima bozza senza modifiche.",
+        "currencyDisabled": "Una delle valute non è abilitata. Abilitare USD e MXN in Organizzazione > Valute."
+      },
+      "history": {
+        "title": "Storico dei cambi",
+        "allBranches": "Tutte le filiali",
+        "status": "Stato",
+        "allStatuses": "Tutti gli stati",
+        "allDates": "Tutte le date",
+        "previous": "Revisione precedente (acquisto / vendita)",
+        "rates": "Cambi (acquisto / vendita)",
+        "sameValues": "Stessi valori della revisione precedente."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Deposito di contanti nel caveau",

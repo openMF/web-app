@@ -34,7 +34,12 @@ export interface FxRateContext {
   rateConvention: string;
   pointsConvention: string;
   capabilities: FxCapabilities;
+  /** Decimals a screen shows for a rate. Absent in plugin versions that cannot publish rates. */
+  rateDisplayDecimals?: number;
+  /** Current business date only. Absent in plugin versions that cannot publish rates. */
+  branchActivations?: FxBranchActivation[];
 }
+/** One immutable revision, draft or published. The backend leaves out every field without a value. */
 export interface FxDraft {
   id: number;
   officeId: number;
@@ -46,9 +51,28 @@ export interface FxDraft {
   buyPoints: Decimal;
   sellPoints: Decimal;
   version: number;
-  status: 'DRAFT';
+  status: 'DRAFT' | 'PUBLISHED';
   createdBy: number;
   createdAt: string;
+  /** Absent in revisions whose points were never interpreted. */
+  purchaseRate?: Decimal;
+  saleRate?: Decimal;
+  publishedBy?: number;
+  publishedAt?: string;
+  previousRevisionId?: number;
+}
+export type FxBranchActivationStatus = 'NO_PUBLISHED_RATE' | 'NO_ACTIVE_SESSION' | 'RESTART_PENDING' | 'SYNCHRONIZED';
+/** Whether the teller sessions of a branch already work with its latest published revision. */
+export interface FxBranchActivation {
+  officeId: number;
+  officeName: string;
+  effectiveDate: string;
+  publishedRevision?: FxDraft;
+  status: FxBranchActivationStatus;
+  activeSessions: number;
+  sessionsPendingRestart: number;
+  restartRequired: boolean;
+  lastSynchronizedAt?: string;
 }
 export interface FxBranchInput {
   officeId: number;
@@ -64,25 +88,43 @@ export interface FxRateRequest {
   branches: FxBranchInput[];
   previewToken?: string;
 }
+export interface FxRateChange {
+  branch: FxBranch;
+  previous?: FxDraft | null;
+  proposed: FxBranchInput;
+  /** Absent for a pair whose points have no approved meaning. */
+  purchaseRate?: Decimal;
+  saleRate?: Decimal;
+}
 export interface FxRatePreview {
   operatorId: number;
   effectiveDate: string;
   baseCurrency: string;
   quoteCurrency: string;
   dailyBaseRate: Decimal;
-  changes: { branch: FxBranch; previous: FxDraft | null; proposed: FxBranchInput }[];
+  changes: FxRateChange[];
   previewToken: string;
   status: 'DRAFT_PREVIEW';
   capabilities: FxCapabilities;
 }
+/** While it waits for approval there are no revisions, and the command ID names the request to approve. */
+export interface FxPublication {
+  status: 'PUBLISHED' | 'PENDING_APPROVAL';
+  commandId?: number;
+  effectiveDate: string;
+  baseCurrency: string;
+  quoteCurrency: string;
+  revisions: FxDraft[];
+  branchActivations: FxBranchActivation[];
+}
 export interface FxAudit {
   id: number;
   draftId: number;
-  previousDraftId: number | null;
+  previousDraftId?: number | null;
   operatorId: number;
-  action: 'DRAFT_CONFIRMED';
+  action: 'DRAFT_CONFIRMED' | 'PUBLISHED';
   recordedAt: string;
-  previous: FxDraft | null;
+  previous?: FxDraft | null;
   proposed: FxDraft;
 }
 export interface FxCashier {

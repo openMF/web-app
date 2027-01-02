@@ -10791,19 +10791,10 @@
     "dailyBaseRate": "기준 환율",
     "buyPoints": "매입 포인트",
     "sellPoints": "매도 포인트",
-    "loadDrafts": "초안 불러오기",
-    "invalidRate": "정수 20자리, 소수 12자리까지 입력하십시오. 기준 환율은 양수여야 합니다.",
-    "previewDraft": "변경 미리보기",
-    "reviewDraft": "변경 검토",
-    "draftOnly": "확인 시 초안만 저장됩니다. 거래 환율은 비활성 상태로 유지됩니다.",
-    "confirmDraft": "초안 버전 확인",
-    "draftSaved": "초안이 저장되었습니다. 환율은 게시되지 않았습니다.",
-    "drafts": "환율 초안 목록",
     "empty": "기록이 없습니다.",
     "pair": "통화 쌍",
     "review": "검토",
     "audit": "감사 이력",
-    "draftConfirmed": "초안 확인됨",
     "purchase": "USD 매입",
     "sale": "USD 매도",
     "purchaseDirection": "USD 현금 유입, 상대 통화 현금 유출. 국가 통화는 미승인 상태입니다.",
@@ -10873,7 +10864,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "고객 식별 정책 승인",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "외환 회계 및 원자적 실행 검증"
     },
-    "draftRefreshFailed": "초안은 저장되었지만 업데이트된 세부 정보를 불러올 수 없습니다. 새로 고침하여 확인하세요."
+    "rates": {
+      "title": "외환",
+      "subtitle": "지점별 일일 환율과 매입·매도 포인트",
+      "discard": "변경 사항 취소",
+      "saveDraft": "초안 저장",
+      "publish": "지점 포인트 업데이트",
+      "publicationStatus": "게시 상태",
+      "publication": {
+        "all": "모든 지점에 게시됨",
+        "some": "{{total}}개 지점 중 {{published}}개에 게시됨",
+        "none": "게시되지 않음"
+      },
+      "lastUpdate": "마지막 업데이트",
+      "noUpdate": "이 날짜에 저장된 환율이 없습니다",
+      "calendar": "적용일 달력",
+      "openBusinessDate": "영업일로 이동",
+      "baseRate": "{{date}} 환율",
+      "unit": "달러당 {{currency}}",
+      "previousRate": "이전 값: {{rate}}, {{date}}자로 게시됨",
+      "noPreviousRate": "이전에 게시된 환율이 없습니다.",
+      "branches": "지점별 포인트",
+      "selected": "{{total}}개 중 {{selected}}개 선택됨",
+      "selectAll": "모든 지점 선택",
+      "selectBranch": "{{branch}} 선택",
+      "purchaseRate": "매입 환율",
+      "saleRate": "매도 환율",
+      "updated": "마지막 업데이트",
+      "activation": "창구 세션",
+      "refreshStatus": "상태 새로 고침",
+      "checkedAt": "상태 확인 시각: {{time}}.",
+      "formula": "선택한 지점에는 새 환율이, 나머지 지점에는 게시된 환율이 표시됩니다. 각 환율은 환율에 부호를 포함한 포인트를 더한 값입니다.",
+      "revision": "리비전 {{version}}",
+      "publishedRevision": "게시된 리비전: {{version}}",
+      "sessions": "업데이트된 세션: {{total}}개 중 {{updated}}개",
+      "changed": "이 값을 연 뒤에 리비전 {{version}}이(가) 저장되었습니다.",
+      "useLatest": "최신 값 사용",
+      "inverted": "매입 환율이 매도 환율보다 높습니다. 포인트의 부호를 확인하세요.",
+      "restartWarning": "새 환율로 업무를 보려면 지점에서 창구 세션을 다시 시작해야 합니다.",
+      "state": {
+        "DRAFT": "초안",
+        "PUBLISHED": "게시됨"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "게시되지 않음",
+        "NO_ACTIVE_SESSION": "게시됨, 아직 활성화되지 않음",
+        "RESTART_PENDING": "다시 시작 필요",
+        "SYNCHRONIZED": "세션 동기화됨",
+        "UNAVAILABLE": "상태를 확인할 수 없음"
+      },
+      "notice": {
+        "plugin": "이 버전의 저축 플러그인은 환율을 게시할 수 없습니다. 초안만 저장할 수 있습니다.",
+        "currencies": "환율을 게시하려면 조직 > 통화에서 USD와 MXN을 활성화하세요. 그때까지는 초안만 저장할 수 있습니다.",
+        "pastDate": "지난 날짜는 읽기 전용입니다. 환율을 변경하려면 영업일로 이동하세요.",
+        "createOnly": "초안을 저장할 수 있습니다. 지점 업데이트는 게시 권한이 있는 사용자가 해야 합니다.",
+        "publishOnly": "다른 사용자의 초안을 게시할 수 있지만 값을 변경할 수는 없습니다.",
+        "readOnly": "환율을 볼 수 있지만 변경할 수는 없습니다."
+      },
+      "review": {
+        "publishTitle": "지점 포인트를 업데이트하시겠습니까?",
+        "draftTitle": "이 환율을 초안으로 저장하시겠습니까?",
+        "branches": "선택한 지점",
+        "points": "포인트 (매입 / 매도)",
+        "previous": "이전 환율 (매입 / 매도)",
+        "proposed": "새 환율 (매입 / 매도)",
+        "none": "없음",
+        "draftNote": "초안은 게시될 때까지 거래에 사용되지 않습니다.",
+        "cancel": "취소"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "초안이 저장되었습니다. 지점: {{count}}",
+          "text": "게시된 내용이 없습니다. 창구는 현재 환율을 유지합니다."
+        },
+        "PENDING": {
+          "title": "승인 대기 중입니다. 요청: {{id}}",
+          "text": "다른 사용자가 승인함에서 요청을 승인해야 합니다. 그때까지는 아무것도 게시되지 않습니다."
+        },
+        "PUBLISHED": {
+          "title": "포인트가 업데이트되었습니다. 지점: {{count}}",
+          "text": "각 지점에 창구 시스템에서 로그아웃한 후 다시 로그인하도록 요청하세요. 그때까지는 이전 환율로 계속 운영됩니다."
+        },
+        "REJECTED": {
+          "title": "거부되었습니다. 변경된 환율이 없습니다.",
+          "text": "원인을 해결하고 환율을 다시 검토하세요."
+        },
+        "UNKNOWN": {
+          "title": "서버가 결과를 확인하지 않았습니다.",
+          "text": "환율이 저장되었는지 알 수 없습니다. 다시 시도하기 전에 상태를 새로 고치세요. 같은 리비전은 두 번 저장되지 않습니다."
+        }
+      },
+      "errors": {
+        "baseRate": "소수점을 사용하고 소수 12자리 이내로 0보다 큰 환율을 입력하세요.",
+        "point": "소수점을 사용하고 소수 12자리 이내로 숫자를 입력하세요.",
+        "points": "선택한 지점의 포인트를 수정하세요.",
+        "effectiveRate": "매입 환율과 매도 환율은 0보다 커야 합니다.",
+        "noBranch": "지점을 하나 이상 선택하세요.",
+        "tooManyBranches": "한 번에 최대 100개 지점을 선택하세요.",
+        "changed": "다른 사용자가 선택한 지점을 변경했습니다. 최신 값을 사용하고 다시 검토하세요.",
+        "refresh": "환율이 저장되었지만 업데이트된 값을 불러오지 못했습니다. 상태를 새로 고치세요.",
+        "refused": "서버가 업무 규칙에 따라 요청을 거부했습니다.",
+        "requestRejected": "다른 사용자가 요청을 거부했습니다.",
+        "pair": "USD/MXN 환율만 게시할 수 있습니다.",
+        "date": "환율은 현재 영업일에 대해서만 게시할 수 있습니다.",
+        "draftRequired": "환율 생성 권한이 없으면 최신 초안을 변경 없이 게시하는 것만 가능합니다.",
+        "currencyDisabled": "통화 중 하나가 활성화되어 있지 않습니다. 조직 > 통화에서 USD와 MXN을 활성화하세요."
+      },
+      "history": {
+        "title": "환율 이력",
+        "allBranches": "모든 지점",
+        "status": "상태",
+        "allStatuses": "모든 상태",
+        "allDates": "모든 날짜",
+        "previous": "이전 리비전 (매입 / 매도)",
+        "rates": "환율 (매입 / 매도)",
+        "sameValues": "이전 리비전과 값이 같습니다."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "금고 현금 입금",

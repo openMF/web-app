@@ -10791,19 +10791,10 @@
     "dailyBaseRate": "Bāzes kurss",
     "buyPoints": "Pirkšanas punkti",
     "sellPoints": "Pārdošanas punkti",
-    "loadDrafts": "Ielādēt melnrakstus",
-    "invalidRate": "Līdz 20 veseliem un 12 decimālcipariem; bāzes kursam jābūt pozitīvam.",
-    "previewDraft": "Izmaiņu priekšskatījums",
-    "reviewDraft": "Pārskatīt izmaiņas",
-    "draftOnly": "Apstiprinājums saglabā tikai melnrakstu. Tirdzniecības kursi paliek neaktīvi.",
-    "confirmDraft": "Apstiprināt melnraksta versiju",
-    "draftSaved": "Melnraksts saglabāts. Kurss nav publicēts.",
-    "drafts": "Kursu melnraksti",
     "empty": "Ieraksti nav atrasti.",
     "pair": "Valūtu pāris",
     "review": "Pārskatīt",
     "audit": "Audita vēsture",
-    "draftConfirmed": "Melnraksts apstiprināts",
     "purchase": "Pirkt USD",
     "sale": "Pārdot USD",
     "purchaseDirection": "USD ieplūde un kotācijas valūtas aizplūde. Nacionālā valūta nav apstiprināta.",
@@ -10873,7 +10864,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Klienta identifikācija",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Valūtas uzskaite un atomāra izpilde"
     },
-    "draftRefreshFailed": "Melnraksts ir saglabāts, taču atjauninātos datus neizdevās ielādēt. Atsvaidziniet, lai tos iegūtu."
+    "rates": {
+      "title": "Valūtas maiņa",
+      "subtitle": "Dienas maiņas kurss un pirkšanas un pārdošanas punkti pa filiālēm",
+      "discard": "Atmest izmaiņas",
+      "saveDraft": "Saglabāt melnrakstu",
+      "publish": "Atjaunināt filiāļu punktus",
+      "publicationStatus": "Publicēšanas statuss",
+      "publication": {
+        "all": "Publicēts visās filiālēs",
+        "some": "Publicēts {{published}} no {{total}} filiālēm",
+        "none": "Nav publicēts"
+      },
+      "lastUpdate": "Pēdējais atjauninājums",
+      "noUpdate": "Šim datumam nav saglabātu kursu",
+      "calendar": "Spēkā stāšanās datuma kalendārs",
+      "openBusinessDate": "Doties uz darba datumu",
+      "baseRate": "Maiņas kurss: {{date}}",
+      "unit": "{{currency}} par dolāru",
+      "previousRate": "Iepriekšējā vērtība: {{rate}}, publicēta datumam {{date}}",
+      "noPreviousRate": "Nav agrāk publicēta kursa.",
+      "branches": "Punkti pa filiālēm",
+      "selected": "Atlasītas {{selected}} no {{total}}",
+      "selectAll": "Atlasīt visas filiāles",
+      "selectBranch": "Atlasīt {{branch}}",
+      "purchaseRate": "Pirkšanas kurss",
+      "saleRate": "Pārdošanas kurss",
+      "updated": "Pēdējoreiz atjaunināts",
+      "activation": "Kasu sesijas",
+      "refreshStatus": "Atsvaidzināt statusu",
+      "checkedAt": "Statuss pārbaudīts: {{time}}.",
+      "formula": "Atlasītās filiāles rāda jaunos kursus, pārējās – publicētos. Katrs kurss ir maiņas kurss plus punkti ar to zīmi.",
+      "revision": "Redakcija {{version}}",
+      "publishedRevision": "Publicētā redakcija: {{version}}",
+      "sessions": "Atjauninātās sesijas: {{updated}} no {{total}}",
+      "changed": "Redakcija {{version}} tika saglabāta pēc tam, kad atvērāt šīs vērtības.",
+      "useLatest": "Izmantot jaunākās vērtības",
+      "inverted": "Pirkšanas kurss ir augstāks par pārdošanas kursu. Pārbaudiet punktu zīmes.",
+      "restartWarning": "Filiālēm jārestartē kases sesija, lai strādātu ar jaunajiem maiņas kursiem.",
+      "state": {
+        "DRAFT": "Melnraksts",
+        "PUBLISHED": "Publicēts"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Nav publicēts",
+        "NO_ACTIVE_SESSION": "Publicēts, vēl nav aktivizēts",
+        "RESTART_PENDING": "Nepieciešama restartēšana",
+        "SYNCHRONIZED": "Sesija sinhronizēta",
+        "UNAVAILABLE": "Statuss nav pieejams"
+      },
+      "notice": {
+        "plugin": "Šī krājumu spraudņa versija nevar publicēt kursus. Varat tikai saglabāt melnrakstus.",
+        "currencies": "Lai publicētu kursus, iespējojiet USD un MXN sadaļā Organizācija > Valūtas. Līdz tam varat tikai saglabāt melnrakstus.",
+        "pastDate": "Pagājušie datumi ir tikai lasāmi. Lai mainītu kursus, dodieties uz darba datumu.",
+        "createOnly": "Varat saglabāt melnrakstus. Filiāles jāatjaunina lietotājam ar publicēšanas atļauju.",
+        "publishOnly": "Varat publicēt citu lietotāju melnrakstus, bet ne mainīt to vērtības.",
+        "readOnly": "Varat skatīt kursus, bet ne tos mainīt."
+      },
+      "review": {
+        "publishTitle": "Vai tiešām vēlaties atjaunināt filiāļu punktus?",
+        "draftTitle": "Vai vēlaties saglabāt šos kursus kā melnrakstu?",
+        "branches": "Atlasītās filiāles",
+        "points": "Punkti (pirkšana / pārdošana)",
+        "previous": "Iepriekšējie kursi (pirkšana / pārdošana)",
+        "proposed": "Jaunie kursi (pirkšana / pārdošana)",
+        "none": "Nav",
+        "draftNote": "Melnraksts netiek izmantots darījumiem, kamēr tas nav publicēts.",
+        "cancel": "Atcelt"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Melnraksts saglabāts. Filiāles: {{count}}",
+          "text": "Nekas netika publicēts. Kases saglabā pašreizējos kursus."
+        },
+        "PENDING": {
+          "title": "Gaida apstiprinājumu. Pieprasījums: {{id}}",
+          "text": "Citam lietotājam pieprasījums jāapstiprina pārbaudītāja iesūtnē. Līdz tam nekas netiek publicēts."
+        },
+        "PUBLISHED": {
+          "title": "Punkti atjaunināti. Filiāles: {{count}}",
+          "text": "Lūdziet katrai filiālei izrakstīties no kases sistēmas un pierakstīties vēlreiz. Līdz tam tā strādā ar iepriekšējiem kursiem."
+        },
+        "REJECTED": {
+          "title": "Noraidīts. Neviens kurss netika mainīts.",
+          "text": "Novērsiet cēloni un pārskatiet kursus vēlreiz."
+        },
+        "UNKNOWN": {
+          "title": "Serveris neapstiprināja rezultātu.",
+          "text": "Nav zināms, vai kursi tika saglabāti. Pirms mēģināt vēlreiz, atsvaidziniet statusu; viena un tā pati redakcija nekad netiek saglabāta divreiz."
+        }
+      },
+      "errors": {
+        "baseRate": "Ievadiet pozitīvu maiņas kursu ar decimālpunktu un ne vairāk kā 12 decimālzīmēm.",
+        "point": "Ievadiet skaitli ar decimālpunktu un ne vairāk kā 12 decimālzīmēm.",
+        "points": "Izlabojiet atlasīto filiāļu punktus.",
+        "effectiveRate": "Pirkšanas un pārdošanas kursiem jābūt lielākiem par nulli.",
+        "noBranch": "Atlasiet vismaz vienu filiāli.",
+        "tooManyBranches": "Vienlaikus atlasiet ne vairāk kā 100 filiāles.",
+        "changed": "Cits lietotājs mainīja atlasītu filiāli. Izmantojiet tās jaunākās vērtības un pārskatiet vēlreiz.",
+        "refresh": "Kursi tika saglabāti, bet atjauninātās vērtības neizdevās ielādēt. Atsvaidziniet statusu.",
+        "refused": "Serveris noraidīja pieprasījumu biznesa noteikuma dēļ.",
+        "requestRejected": "Cits lietotājs noraidīja pieprasījumu.",
+        "pair": "Var publicēt tikai USD/MXN kursus.",
+        "date": "Kursus var publicēt tikai pašreizējam darba datumam.",
+        "draftRequired": "Bez atļaujas izveidot kursus varat publicēt tikai jaunāko melnrakstu bez izmaiņām.",
+        "currencyDisabled": "Viena no valūtām nav iespējota. Iespējojiet USD un MXN sadaļā Organizācija > Valūtas."
+      },
+      "history": {
+        "title": "Kursu vēsture",
+        "allBranches": "Visas filiāles",
+        "status": "Statuss",
+        "allStatuses": "Visi statusi",
+        "allDates": "Visi datumi",
+        "previous": "Iepriekšējā redakcija (pirkšana / pārdošana)",
+        "rates": "Kursi (pirkšana / pārdošana)",
+        "sameValues": "Tās pašas vērtības kā iepriekšējā redakcijā."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Skaidras naudas iemaksa glabātavā",

@@ -10779,19 +10779,10 @@
     "dailyBaseRate": "Baza məzənnəsi",
     "buyPoints": "Alış bəndləri",
     "sellPoints": "Satış bəndləri",
-    "loadDrafts": "Qaralamaları yüklə",
-    "invalidRate": "Ən çox 20 tam və 12 onluq rəqəm; baza məzənnəsi müsbət olmalıdır.",
-    "previewDraft": "Dəyişikliklərə önbaxış",
-    "reviewDraft": "Dəyişiklikləri yoxla",
-    "draftOnly": "Təsdiq yalnız qaralamanı saxlayır. Ticarət məzənnələri qeyri-aktiv qalır.",
-    "confirmDraft": "Qaralama versiyasını təsdiqlə",
-    "draftSaved": "Qaralama saxlandı. Məzənnə dərc edilmədi.",
-    "drafts": "Məzənnə qaralamaları",
     "empty": "Qeyd tapılmadı.",
     "pair": "Valyuta cütü",
     "review": "Yoxla",
     "audit": "Audit tarixçəsi",
-    "draftConfirmed": "Qaralama təsdiqləndi",
     "purchase": "USD alışı",
     "sale": "USD satışı",
     "purchaseDirection": "USD daxil olur, kotirovka valyutası çıxır. Milli valyuta təsdiqlənməyib.",
@@ -10861,7 +10852,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Müştəri identifikasiyası",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Valyuta mühasibatı və atomar icra"
     },
-    "draftRefreshFailed": "Qaralama saxlanıldı, lakin yenilənmiş təfərrüatlar yüklənmədi. Onları əldə etmək üçün yeniləyin."
+    "rates": {
+      "title": "Valyuta mübadiləsi",
+      "subtitle": "Günlük məzənnə və filiallar üzrə alış və satış bəndləri",
+      "discard": "Dəyişiklikləri ləğv et",
+      "saveDraft": "Qaralamanı saxla",
+      "publish": "Filial bəndlərini yenilə",
+      "publicationStatus": "Dərc statusu",
+      "publication": {
+        "all": "Bütün filiallarda dərc edilib",
+        "some": "{{total}} filialdan {{published}} filialda dərc edilib",
+        "none": "Dərc edilməyib"
+      },
+      "lastUpdate": "Son yeniləmə",
+      "noUpdate": "Bu tarix üçün saxlanılmış məzənnə yoxdur",
+      "calendar": "Qüvvəyə minmə tarixi təqvimi",
+      "openBusinessDate": "İş gününə keç",
+      "baseRate": "{{date}} üçün məzənnə",
+      "unit": "Bir dollar üçün {{currency}}",
+      "previousRate": "Əvvəlki dəyər: {{rate}}, {{date}} üçün dərc edilib",
+      "noPreviousRate": "Əvvəllər dərc edilmiş məzənnə yoxdur.",
+      "branches": "Filiallar üzrə bəndlər",
+      "selected": "{{total}} filialdan {{selected}} seçilib",
+      "selectAll": "Bütün filialları seç",
+      "selectBranch": "{{branch}} filialını seç",
+      "purchaseRate": "Alış məzənnəsi",
+      "saleRate": "Satış məzənnəsi",
+      "updated": "Son yenilənmə",
+      "activation": "Kassir sessiyaları",
+      "refreshStatus": "Statusu yenilə",
+      "checkedAt": "Status yoxlanılıb: {{time}}.",
+      "formula": "Seçilmiş filiallar yeni məzənnələri, digərləri dərc edilmişləri göstərir. Hər məzənnə günlük məzənnə ilə işarəsi nəzərə alınan bəndlərin cəmidir.",
+      "revision": "Versiya {{version}}",
+      "publishedRevision": "Dərc edilmiş versiya: {{version}}",
+      "sessions": "Yenilənmiş sessiyalar: {{total}} sessiyadan {{updated}}",
+      "changed": "Bu dəyərləri açdıqdan sonra {{version}} nömrəli versiya saxlanılıb.",
+      "useLatest": "Ən son dəyərləri istifadə et",
+      "inverted": "Alış məzənnəsi satış məzənnəsindən yüksəkdir. Bəndlərin işarələrini yoxlayın.",
+      "restartWarning": "Yeni məzənnələrlə işləmək üçün filiallar kassir sessiyasını yenidən başlatmalıdır.",
+      "state": {
+        "DRAFT": "Qaralama",
+        "PUBLISHED": "Dərc edilib"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Dərc edilməyib",
+        "NO_ACTIVE_SESSION": "Dərc edilib, hələ aktivləşdirilməyib",
+        "RESTART_PENDING": "Yenidən başlatma tələb olunur",
+        "SYNCHRONIZED": "Sessiya sinxronlaşdırılıb",
+        "UNAVAILABLE": "Status əlçatan deyil"
+      },
+      "notice": {
+        "plugin": "Əmanət plaqininin bu versiyası məzənnələri dərc edə bilmir. Yalnız qaralama saxlaya bilərsiniz.",
+        "currencies": "Məzənnələri dərc etmək üçün Təşkilat > Valyutalar bölməsində USD və MXN-i aktivləşdirin. O vaxta qədər yalnız qaralama saxlaya bilərsiniz.",
+        "pastDate": "Keçmiş tarixlər yalnız oxunur. Məzənnələri dəyişmək üçün iş gününə keçin.",
+        "createOnly": "Qaralama saxlaya bilərsiniz. Filialları dərc icazəsi olan istifadəçi yeniləməlidir.",
+        "publishOnly": "Digər istifadəçilərin qaralamalarını dərc edə bilərsiniz, lakin dəyərlərini dəyişə bilməzsiniz.",
+        "readOnly": "Məzənnələrə baxa bilərsiniz, lakin onları dəyişə bilməzsiniz."
+      },
+      "review": {
+        "publishTitle": "Filial bəndlərini yeniləmək istədiyinizə əminsiniz?",
+        "draftTitle": "Bu məzənnələri qaralama kimi saxlamaq istəyirsiniz?",
+        "branches": "Seçilmiş filiallar",
+        "points": "Bəndlər (alış / satış)",
+        "previous": "Əvvəlki məzənnələr (alış / satış)",
+        "proposed": "Yeni məzənnələr (alış / satış)",
+        "none": "Yoxdur",
+        "draftNote": "Qaralama dərc edilənədək əməliyyatlarda istifadə olunmur.",
+        "cancel": "Ləğv et"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Qaralama saxlanıldı. Filiallar: {{count}}",
+          "text": "Heç nə dərc edilmədi. Kassalar cari məzənnələri saxlayır."
+        },
+        "PENDING": {
+          "title": "Təsdiq gözlənilir. Sorğu: {{id}}",
+          "text": "Sorğunu başqa istifadəçi yoxlayıcı qutusunda təsdiqləməlidir. O vaxta qədər heç nə dərc edilmir."
+        },
+        "PUBLISHED": {
+          "title": "Bəndlər yeniləndi. Filiallar: {{count}}",
+          "text": "Hər filialdan kassa sistemindən çıxıb yenidən daxil olmasını xahiş edin. O vaxta qədər əvvəlki məzənnələrlə işləyir."
+        },
+        "REJECTED": {
+          "title": "Rədd edildi. Heç bir məzənnə dəyişdirilmədi.",
+          "text": "Səbəbi aradan qaldırın və məzənnələri yenidən yoxlayın."
+        },
+        "UNKNOWN": {
+          "title": "Server nəticəni təsdiqləmədi.",
+          "text": "Məzənnələrin saxlanılıb-saxlanılmadığı məlum deyil. Yenidən cəhd etməzdən əvvəl statusu yeniləyin; eyni versiya heç vaxt iki dəfə saxlanılmır."
+        }
+      },
+      "errors": {
+        "baseRate": "Onluq nöqtə ilə və ən çoxu 12 onluq rəqəmlə müsbət məzənnə daxil edin.",
+        "point": "Onluq nöqtə ilə və ən çoxu 12 onluq rəqəmlə ədəd daxil edin.",
+        "points": "Seçilmiş filialların bəndlərini düzəldin.",
+        "effectiveRate": "Alış və satış məzənnələri sıfırdan böyük olmalıdır.",
+        "noBranch": "Ən azı bir filial seçin.",
+        "tooManyBranches": "Bir dəfəyə ən çoxu 100 filial seçin.",
+        "changed": "Başqa istifadəçi seçilmiş filialı dəyişib. Onun ən son dəyərlərini istifadə edin və yenidən yoxlayın.",
+        "refresh": "Məzənnələr saxlanıldı, lakin yenilənmiş dəyərləri yükləmək mümkün olmadı. Statusu yeniləyin.",
+        "refused": "Server sorğunu biznes qaydasına görə rədd etdi.",
+        "requestRejected": "Başqa istifadəçi sorğunu rədd etdi.",
+        "pair": "Yalnız USD/MXN məzənnələri dərc edilə bilər.",
+        "date": "Məzənnələr yalnız cari iş günü üçün dərc edilə bilər.",
+        "draftRequired": "Məzənnə yaratmaq icazəsi olmadan yalnız son qaralamanı dəyişmədən dərc edə bilərsiniz.",
+        "currencyDisabled": "Valyutalardan biri aktiv deyil. Təşkilat > Valyutalar bölməsində USD və MXN-i aktivləşdirin."
+      },
+      "history": {
+        "title": "Məzənnə tarixçəsi",
+        "allBranches": "Bütün filiallar",
+        "status": "Status",
+        "allStatuses": "Bütün statuslar",
+        "allDates": "Bütün tarixlər",
+        "previous": "Əvvəlki versiya (alış / satış)",
+        "rates": "Məzənnələr (alış / satış)",
+        "sameValues": "Dəyərlər əvvəlki versiya ilə eynidir."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Seyfə nağd pul yatırılması",

@@ -10791,19 +10791,10 @@
     "dailyBaseRate": "Taxa base",
     "buyPoints": "Pontos de compra",
     "sellPoints": "Pontos de venda",
-    "loadDrafts": "Carregar rascunhos",
-    "invalidRate": "Máximo de 20 algarismos inteiros e 12 decimais; taxa base positiva.",
-    "previewDraft": "Pré-visualizar alterações",
-    "reviewDraft": "Rever alterações",
-    "draftOnly": "A confirmação guarda apenas um rascunho. As taxas continuam inativas.",
-    "confirmDraft": "Confirmar revisão do rascunho",
-    "draftSaved": "Rascunho guardado. Nenhuma taxa publicada.",
-    "drafts": "Rascunhos de câmbio",
     "empty": "Nenhum registo encontrado.",
     "pair": "Par de moedas",
     "review": "Rever",
     "audit": "Histórico de auditoria",
-    "draftConfirmed": "Rascunho confirmado",
     "purchase": "Comprar USD",
     "sale": "Vender USD",
     "purchaseDirection": "Entrada de USD e saída da moeda de cotação. Moeda nacional por aprovar.",
@@ -10873,7 +10864,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Identificação do cliente",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Contabilidade cambial e execução atómica"
     },
-    "draftRefreshFailed": "O rascunho foi guardado, mas não foi possível carregar os detalhes atualizados. Atualize para os obter."
+    "rates": {
+      "title": "Divisas",
+      "subtitle": "Taxa de câmbio do dia e pontos de compra e venda por agência",
+      "discard": "Descartar alterações",
+      "saveDraft": "Guardar rascunho",
+      "publish": "Atualizar pontos",
+      "publicationStatus": "Estado da publicação",
+      "publication": {
+        "all": "Publicado em todas as agências",
+        "some": "Publicado em {{published}} de {{total}} agências",
+        "none": "Não publicado"
+      },
+      "lastUpdate": "Última atualização",
+      "noUpdate": "Não há taxas guardadas para esta data",
+      "calendar": "Calendário da data efetiva",
+      "openBusinessDate": "Ir para a data operacional",
+      "baseRate": "Taxa de câmbio de {{date}}",
+      "unit": "{{currency}} por dólar",
+      "previousRate": "Valor anterior: {{rate}}, publicado para {{date}}",
+      "noPreviousRate": "Não existe uma taxa publicada anterior.",
+      "branches": "Pontos por agência",
+      "selected": "{{selected}} de {{total}} selecionadas",
+      "selectAll": "Selecionar todas as agências",
+      "selectBranch": "Selecionar {{branch}}",
+      "purchaseRate": "Taxa de compra",
+      "saleRate": "Taxa de venda",
+      "updated": "Última atualização",
+      "activation": "Sessões de caixa",
+      "refreshStatus": "Atualizar estado",
+      "checkedAt": "Estado consultado: {{time}}.",
+      "formula": "As agências selecionadas mostram as novas taxas; as restantes, as publicadas. Cada taxa é a taxa de câmbio mais os pontos com o respetivo sinal.",
+      "revision": "Revisão {{version}}",
+      "publishedRevision": "Revisão publicada: {{version}}",
+      "sessions": "Sessões atualizadas: {{updated}} de {{total}}",
+      "changed": "A revisão {{version}} foi guardada depois de abrir estes valores.",
+      "useLatest": "Usar os valores mais recentes",
+      "inverted": "A taxa de compra é superior à taxa de venda. Verifique os sinais dos pontos.",
+      "restartWarning": "As agências devem reiniciar a sessão de caixa para operar com as novas taxas de câmbio.",
+      "state": {
+        "DRAFT": "Rascunho",
+        "PUBLISHED": "Publicado"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Não publicado",
+        "NO_ACTIVE_SESSION": "Publicado, ainda não ativado",
+        "RESTART_PENDING": "Reinício necessário",
+        "SYNCHRONIZED": "Sessão sincronizada",
+        "UNAVAILABLE": "Estado indisponível"
+      },
+      "notice": {
+        "plugin": "Esta versão do plugin de poupança não pode publicar taxas. Só pode guardar rascunhos.",
+        "currencies": "Ative USD e MXN em Organização > Moedas para publicar taxas. Até lá, só pode guardar rascunhos.",
+        "pastDate": "As datas anteriores são só de leitura. Vá para a data operacional para alterar as taxas.",
+        "createOnly": "Pode guardar rascunhos. Um utilizador com permissão de publicação tem de atualizar as agências.",
+        "publishOnly": "Pode publicar os rascunhos de outros utilizadores, mas não alterar os valores.",
+        "readOnly": "Pode consultar as taxas, mas não alterá-las."
+      },
+      "review": {
+        "publishTitle": "Tem a certeza de que pretende atualizar os pontos das agências?",
+        "draftTitle": "Pretende guardar estas taxas como rascunho?",
+        "branches": "Agências selecionadas",
+        "points": "Pontos (compra / venda)",
+        "previous": "Taxas anteriores (compra / venda)",
+        "proposed": "Novas taxas (compra / venda)",
+        "none": "Nenhuma",
+        "draftNote": "Um rascunho só é usado nas operações depois de publicado.",
+        "cancel": "Cancelar"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Rascunho guardado. Agências: {{count}}",
+          "text": "Nada foi publicado. As caixas mantêm as taxas atuais."
+        },
+        "PENDING": {
+          "title": "A aguardar autorização. Pedido: {{id}}",
+          "text": "Outro utilizador tem de aprovar o pedido na caixa de aprovações. Até lá, nada é publicado."
+        },
+        "PUBLISHED": {
+          "title": "Pontos atualizados. Agências: {{count}}",
+          "text": "Peça a cada agência que termine a sessão no sistema de caixa e volte a entrar. Até lá, continua a operar com as taxas anteriores."
+        },
+        "REJECTED": {
+          "title": "Rejeitado. Nenhuma taxa foi alterada.",
+          "text": "Corrija a causa e reveja as taxas novamente."
+        },
+        "UNKNOWN": {
+          "title": "O servidor não confirmou o resultado.",
+          "text": "Não se sabe se as taxas foram guardadas. Atualize o estado antes de tentar novamente; a mesma revisão nunca é guardada duas vezes."
+        }
+      },
+      "errors": {
+        "baseRate": "Introduza uma taxa de câmbio positiva com ponto decimal e até 12 casas decimais.",
+        "point": "Introduza um número com ponto decimal e até 12 casas decimais.",
+        "points": "Corrija os pontos das agências selecionadas.",
+        "effectiveRate": "As taxas de compra e de venda têm de ser superiores a zero.",
+        "noBranch": "Selecione pelo menos uma agência.",
+        "tooManyBranches": "Selecione no máximo 100 agências de cada vez.",
+        "changed": "Outro utilizador alterou uma agência selecionada. Use os valores mais recentes e reveja novamente.",
+        "refresh": "As taxas foram guardadas, mas não foi possível carregar os valores atualizados. Atualize o estado.",
+        "refused": "O servidor recusou o pedido devido a uma regra de negócio.",
+        "requestRejected": "Outro utilizador rejeitou o pedido.",
+        "pair": "Só podem ser publicadas taxas USD/MXN.",
+        "date": "As taxas só podem ser publicadas para a data operacional atual.",
+        "draftRequired": "Sem permissão para criar taxas, só pode publicar o último rascunho sem alterações.",
+        "currencyDisabled": "Uma das moedas não está ativada. Ative USD e MXN em Organização > Moedas."
+      },
+      "history": {
+        "title": "Histórico de taxas",
+        "allBranches": "Todas as agências",
+        "status": "Estado",
+        "allStatuses": "Todos os estados",
+        "allDates": "Todas as datas",
+        "previous": "Revisão anterior (compra / venda)",
+        "rates": "Taxas (compra / venda)",
+        "sameValues": "Os mesmos valores da revisão anterior."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Depósito de numerário no cofre",

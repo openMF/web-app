@@ -10793,19 +10793,10 @@
     "dailyBaseRate": "Základní kurz",
     "buyPoints": "Nákupní body",
     "sellPoints": "Prodejní body",
-    "loadDrafts": "Načíst návrhy",
-    "invalidRate": "Nejvýše 20 celých a 12 desetinných číslic; základní kurz musí být kladný.",
-    "previewDraft": "Náhled změn",
-    "reviewDraft": "Zkontrolovat změny",
-    "draftOnly": "Potvrzení uloží pouze návrh. Obchodní kurzy zůstávají neaktivní.",
-    "confirmDraft": "Potvrdit verzi návrhu",
-    "draftSaved": "Návrh uložen. Kurz nebyl zveřejněn.",
-    "drafts": "Návrhy kurzů",
     "empty": "Žádné záznamy.",
     "pair": "Měnový pár",
     "review": "Zkontrolovat",
     "audit": "Historie auditu",
-    "draftConfirmed": "Návrh potvrzen",
     "purchase": "Nákup USD",
     "sale": "Prodej USD",
     "purchaseDirection": "Příjem USD a výdej kótovací měny. Národní měna není schválena.",
@@ -10875,7 +10866,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Identifikace klienta",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Devizové účtování a atomické provedení"
     },
-    "draftRefreshFailed": "Koncept byl uložen, ale aktualizované podrobnosti se nepodařilo načíst. Obnovte je."
+    "rates": {
+      "title": "Devizy",
+      "subtitle": "Denní směnný kurz a nákupní a prodejní body podle pobočky",
+      "discard": "Zahodit změny",
+      "saveDraft": "Uložit návrh",
+      "publish": "Aktualizovat body poboček",
+      "publicationStatus": "Stav zveřejnění",
+      "publication": {
+        "all": "Zveřejněno ve všech pobočkách",
+        "some": "Zveřejněno v {{published}} z {{total}} poboček",
+        "none": "Nezveřejněno"
+      },
+      "lastUpdate": "Poslední aktualizace",
+      "noUpdate": "Pro toto datum nejsou uloženy žádné kurzy",
+      "calendar": "Kalendář data účinnosti",
+      "openBusinessDate": "Přejít na obchodní den",
+      "baseRate": "Směnný kurz pro {{date}}",
+      "unit": "{{currency}} za dolar",
+      "previousRate": "Předchozí hodnota: {{rate}}, zveřejněno pro {{date}}",
+      "noPreviousRate": "Neexistuje žádný dříve zveřejněný kurz.",
+      "branches": "Body podle pobočky",
+      "selected": "Vybráno {{selected}} z {{total}}",
+      "selectAll": "Vybrat všechny pobočky",
+      "selectBranch": "Vybrat {{branch}}",
+      "purchaseRate": "Nákupní kurz",
+      "saleRate": "Prodejní kurz",
+      "updated": "Naposledy aktualizováno",
+      "activation": "Relace pokladen",
+      "refreshStatus": "Obnovit stav",
+      "checkedAt": "Stav zjištěn: {{time}}.",
+      "formula": "Vybrané pobočky zobrazují nové kurzy, ostatní zveřejněné. Každý kurz je směnný kurz plus body s jejich znaménkem.",
+      "revision": "Revize {{version}}",
+      "publishedRevision": "Zveřejněná revize: {{version}}",
+      "sessions": "Aktualizované relace: {{updated}} z {{total}}",
+      "changed": "Revize {{version}} byla uložena poté, co jste otevřeli tyto hodnoty.",
+      "useLatest": "Použít nejnovější hodnoty",
+      "inverted": "Nákupní kurz je vyšší než prodejní. Zkontrolujte znaménka bodů.",
+      "restartWarning": "Pobočky musí restartovat relaci pokladny, aby mohly pracovat s novými směnnými kurzy.",
+      "state": {
+        "DRAFT": "Návrh",
+        "PUBLISHED": "Zveřejněno"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Nezveřejněno",
+        "NO_ACTIVE_SESSION": "Zveřejněno, zatím neaktivováno",
+        "RESTART_PENDING": "Vyžadován restart",
+        "SYNCHRONIZED": "Relace synchronizována",
+        "UNAVAILABLE": "Stav není k dispozici"
+      },
+      "notice": {
+        "plugin": "Tato verze spořicího pluginu neumí zveřejňovat kurzy. Můžete ukládat pouze návrhy.",
+        "currencies": "Chcete-li zveřejňovat kurzy, povolte USD a MXN v části Organizace > Měny. Do té doby můžete ukládat pouze návrhy.",
+        "pastDate": "Minulá data jsou jen pro čtení. Chcete-li změnit kurzy, přejděte na obchodní den.",
+        "createOnly": "Můžete ukládat návrhy. Pobočky musí aktualizovat uživatel s oprávněním ke zveřejnění.",
+        "publishOnly": "Můžete zveřejnit návrhy jiných uživatelů, ale ne měnit jejich hodnoty.",
+        "readOnly": "Kurzy můžete prohlížet, ale ne měnit."
+      },
+      "review": {
+        "publishTitle": "Opravdu chcete aktualizovat body poboček?",
+        "draftTitle": "Chcete tyto kurzy uložit jako návrh?",
+        "branches": "Vybrané pobočky",
+        "points": "Body (nákup / prodej)",
+        "previous": "Předchozí kurzy (nákup / prodej)",
+        "proposed": "Nové kurzy (nákup / prodej)",
+        "none": "Žádné",
+        "draftNote": "Návrh se pro obchodování nepoužívá, dokud není zveřejněn.",
+        "cancel": "Zrušit"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Návrh uložen. Pobočky: {{count}}",
+          "text": "Nic nebylo zveřejněno. Pokladny si ponechávají současné kurzy."
+        },
+        "PENDING": {
+          "title": "Čeká na schválení. Žádost: {{id}}",
+          "text": "Žádost musí schválit jiný uživatel ve schránce schvalovatele. Do té doby se nic nezveřejní."
+        },
+        "PUBLISHED": {
+          "title": "Body aktualizovány. Pobočky: {{count}}",
+          "text": "Požádejte každou pobočku, aby se odhlásila z pokladního systému a znovu přihlásila. Do té doby pracuje s předchozími kurzy."
+        },
+        "REJECTED": {
+          "title": "Zamítnuto. Žádný kurz nebyl změněn.",
+          "text": "Odstraňte příčinu a zkontrolujte kurzy znovu."
+        },
+        "UNKNOWN": {
+          "title": "Server nepotvrdil výsledek.",
+          "text": "Není jisté, zda byly kurzy uloženy. Před dalším pokusem obnovte stav; stejná revize se nikdy neuloží dvakrát."
+        }
+      },
+      "errors": {
+        "baseRate": "Zadejte kladný směnný kurz s desetinnou tečkou a nejvýše 12 desetinnými místy.",
+        "point": "Zadejte číslo s desetinnou tečkou a nejvýše 12 desetinnými místy.",
+        "points": "Opravte body vybraných poboček.",
+        "effectiveRate": "Nákupní a prodejní kurz musí být větší než nula.",
+        "noBranch": "Vyberte alespoň jednu pobočku.",
+        "tooManyBranches": "Vyberte najednou nejvýše 100 poboček.",
+        "changed": "Jiný uživatel změnil vybranou pobočku. Použijte její nejnovější hodnoty a zkontrolujte je znovu.",
+        "refresh": "Kurzy byly uloženy, ale aktualizované hodnoty se nepodařilo načíst. Obnovte stav.",
+        "refused": "Server odmítl žádost kvůli obchodnímu pravidlu.",
+        "requestRejected": "Jiný uživatel žádost zamítl.",
+        "pair": "Zveřejnit lze pouze kurzy USD/MXN.",
+        "date": "Kurzy lze zveřejnit pouze pro aktuální obchodní den.",
+        "draftRequired": "Bez oprávnění k vytváření kurzů můžete zveřejnit pouze nejnovější návrh beze změn.",
+        "currencyDisabled": "Jedna z měn není povolena. Povolte USD a MXN v části Organizace > Měny."
+      },
+      "history": {
+        "title": "Historie kurzů",
+        "allBranches": "Všechny pobočky",
+        "status": "Stav",
+        "allStatuses": "Všechny stavy",
+        "allDates": "Všechna data",
+        "previous": "Předchozí revize (nákup / prodej)",
+        "rates": "Kurzy (nákup / prodej)",
+        "sameValues": "Stejné hodnoty jako v předchozí revizi."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Vklad hotovosti do trezoru",

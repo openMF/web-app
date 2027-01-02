@@ -1,0 +1,162 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="fx-panel" aria-labelledby="fx-history-title" [attr.aria-busy]="busy">
+  <div class="fx-section-heading">
+    <mat-icon aria-hidden="true">history</mat-icon>
+    <h2 id="fx-history-title">{{ 'fx.rates.history.title' | translate }}</h2>
+  </div>
+  <form class="fx-fields" [formGroup]="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'fx.branch' | translate }}</mat-label>
+      <mat-select formControlName="officeId">
+        <mat-option [value]="0">{{ 'fx.rates.history.allBranches' | translate }}</mat-option>
+        @for (branch of branches; track branch.id) {
+          <mat-option [value]="branch.id">{{ branch.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (publication) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'fx.rates.history.status' | translate }}</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="">{{ 'fx.rates.history.allStatuses' | translate }}</mat-option>
+          <mat-option value="PUBLISHED">{{ 'fx.rates.state.PUBLISHED' | translate }}</mat-option>
+          <mat-option value="DRAFT">{{ 'fx.rates.state.DRAFT' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'fx.effectiveDate' | translate }}</mat-label>
+      <mat-select formControlName="allDates">
+        <mat-option [value]="true">{{ 'fx.rates.history.allDates' | translate }}</mat-option>
+        <mat-option [value]="false">{{ effectiveDate | dateFormat }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+  @if (busy) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'fx.loading' | translate" />
+  }
+  @if (error) {
+    <div class="fx-alert" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ error | translate }}</p>
+    </div>
+  }
+  @if (!rows.length && !busy && !error) {
+    <p>{{ 'fx.empty' | translate }}</p>
+  }
+  <div class="fx-table" role="region" tabindex="0" [attr.aria-label]="'fx.rates.history.title' | translate">
+    <table mat-table [dataSource]="rows" class="fx-plain-table">
+      <ng-container matColumnDef="effectiveDate">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.effectiveDate' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.revision.effectiveDate | dateFormat }}</td>
+      </ng-container>
+      <ng-container matColumnDef="branch">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.branch' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.revision.officeName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.history.status' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          {{ 'fx.rates.state.' + row.revision.status | translate }}
+          <small>{{ 'fx.rates.revision' | translate: { version: row.revision.version } }}</small>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="dailyBaseRate">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.dailyBaseRate' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.revision.dailyBaseRate | fxRate: decimals }}
+          <small>{{ row.revision.baseCurrency }}/{{ row.revision.quoteCurrency }}</small>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="points">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.review.points' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.revision.buyPoints | fxRate: decimals : true }} /
+          {{ row.revision.sellPoints | fxRate: decimals : true }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="previous">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.history.previous' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.previous; as previous) {
+            {{ previous.purchaseRate | fxRate: decimals }} / {{ previous.saleRate | fxRate: decimals }}
+            <small>
+              {{ 'fx.rates.state.' + previous.status | translate }} ·
+              {{ 'fx.rates.revision' | translate: { version: previous.version } }}
+            </small>
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="rates">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.history.rates' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <strong>
+            {{ row.revision.purchaseRate | fxRate: decimals }} / {{ row.revision.saleRate | fxRate: decimals }}
+          </strong>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="operator">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.createdBy' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <mifosx-treasury-user [userId]="row.revision.publishedBy ?? row.revision.createdBy" />
+          <small>{{ row.revision.publishedAt ?? row.revision.createdAt | datetimeFormat }}</small>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="review">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.audit' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <button
+            mat-button
+            type="button"
+            [attr.aria-label]="('fx.review' | translate) + ' #' + row.revision.id"
+            (click)="inspect(row.revision)"
+          >
+            {{ 'fx.review' | translate }}
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.fx-selected]="row.revision.id === selected?.id"></tr>
+    </table>
+  </div>
+  <button mat-button type="button" (click)="previousPage()" [disabled]="busy || offset === 0">
+    {{ 'fx.previous' | translate }}
+  </button>
+  <button mat-button type="button" (click)="nextPage()" [disabled]="busy || !more">{{ 'fx.next' | translate }}</button>
+  @if (selected) {
+    <section class="fx-audit" aria-labelledby="fx-audit-title">
+      <h2 id="fx-audit-title">
+        {{ 'fx.audit' | translate }} · {{ selected.officeName }} · {{ selected.effectiveDate | dateFormat }}
+      </h2>
+      @for (entry of audit; track entry.id) {
+        <div class="fx-audit-entry">
+          <h3>
+            {{ 'fx.rates.state.' + entry.proposed.status | translate }} ·
+            {{ 'fx.rates.revision' | translate: { version: entry.proposed.version } }}
+          </h3>
+          <p>
+            {{ 'fx.createdBy' | translate }}: <mifosx-treasury-user [userId]="entry.operatorId" /> ·
+            {{ entry.recordedAt | datetimeFormat }}
+          </p>
+          @for (change of changes(entry); track change.label) {
+            <p>
+              {{ change.label | translate }}: {{ change.before | fxRate: decimals : change.signed }} →
+              {{ change.after | fxRate: decimals : change.signed }}
+            </p>
+          } @empty {
+            <p>{{ 'fx.rates.history.sameValues' | translate }}</p>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

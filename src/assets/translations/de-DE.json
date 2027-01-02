@@ -10793,19 +10793,10 @@
     "dailyBaseRate": "Basiskurs",
     "buyPoints": "Ankaufspunkte",
     "sellPoints": "Verkaufspunkte",
-    "loadDrafts": "Entwürfe laden",
-    "invalidRate": "Höchstens 20 Ganzzahlstellen und 12 Nachkommastellen; positiver Basiskurs.",
-    "previewDraft": "Änderungen voranzeigen",
-    "reviewDraft": "Änderungen prüfen",
-    "draftOnly": "Bestätigung speichert nur einen Entwurf. Handelskurse bleiben inaktiv.",
-    "confirmDraft": "Entwurfsversion bestätigen",
-    "draftSaved": "Entwurf gespeichert. Kein Kurs veröffentlicht.",
-    "drafts": "Kursentwürfe",
     "empty": "Keine Datensätze gefunden.",
     "pair": "Währungspaar",
     "review": "Prüfen",
     "audit": "Prüfverlauf",
-    "draftConfirmed": "Entwurf bestätigt",
     "purchase": "USD ankaufen",
     "sale": "USD verkaufen",
     "purchaseDirection": "USD-Zufluss und Gegenwährungsabfluss. Landeswährung noch nicht genehmigt.",
@@ -10875,7 +10866,123 @@
       "CUSTOMER_IDENTIFICATION_POLICY_NOT_APPROVED": "Kundenidentifikation",
       "FX_ACCOUNTING_AND_ATOMIC_EXECUTION_NOT_VERIFIED": "Devisenbuchhaltung und atomare Ausführung"
     },
-    "draftRefreshFailed": "Der Entwurf wurde gespeichert, aber die aktualisierten Details konnten nicht geladen werden. Aktualisieren Sie die Ansicht."
+    "rates": {
+      "title": "Devisen",
+      "subtitle": "Tageskurs sowie An- und Verkaufspunkte je Filiale",
+      "discard": "Änderungen verwerfen",
+      "saveDraft": "Entwurf speichern",
+      "publish": "Filialpunkte aktualisieren",
+      "publicationStatus": "Veröffentlichungsstatus",
+      "publication": {
+        "all": "In allen Filialen veröffentlicht",
+        "some": "In {{published}} von {{total}} Filialen veröffentlicht",
+        "none": "Nicht veröffentlicht"
+      },
+      "lastUpdate": "Letzte Aktualisierung",
+      "noUpdate": "Keine Kurse für dieses Datum gespeichert",
+      "calendar": "Kalender für das Gültigkeitsdatum",
+      "openBusinessDate": "Zum Geschäftstag",
+      "baseRate": "Wechselkurs für {{date}}",
+      "unit": "{{currency}} pro Dollar",
+      "previousRate": "Vorheriger Wert: {{rate}}, veröffentlicht für {{date}}",
+      "noPreviousRate": "Es gibt keinen früher veröffentlichten Kurs.",
+      "branches": "Punkte je Filiale",
+      "selected": "{{selected}} von {{total}} ausgewählt",
+      "selectAll": "Alle Filialen auswählen",
+      "selectBranch": "{{branch}} auswählen",
+      "purchaseRate": "Ankaufskurs",
+      "saleRate": "Verkaufskurs",
+      "updated": "Zuletzt aktualisiert",
+      "activation": "Kassensitzungen",
+      "refreshStatus": "Status aktualisieren",
+      "checkedAt": "Status abgefragt: {{time}}.",
+      "formula": "Ausgewählte Filialen zeigen ihre neuen Kurse, die übrigen die veröffentlichten. Jeder Kurs ist der Wechselkurs plus die Punkte mit ihrem Vorzeichen.",
+      "revision": "Revision {{version}}",
+      "publishedRevision": "Veröffentlichte Revision: {{version}}",
+      "sessions": "Aktualisierte Sitzungen: {{updated}} von {{total}}",
+      "changed": "Revision {{version}} wurde gespeichert, nachdem Sie diese Werte geöffnet haben.",
+      "useLatest": "Neueste Werte übernehmen",
+      "inverted": "Der Ankaufskurs ist höher als der Verkaufskurs. Prüfen Sie die Vorzeichen der Punkte.",
+      "restartWarning": "Die Filialen müssen ihre Kassensitzung neu starten, um mit den neuen Wechselkursen zu arbeiten.",
+      "state": {
+        "DRAFT": "Entwurf",
+        "PUBLISHED": "Veröffentlicht"
+      },
+      "session": {
+        "NO_PUBLISHED_RATE": "Nicht veröffentlicht",
+        "NO_ACTIVE_SESSION": "Veröffentlicht, noch nicht aktiviert",
+        "RESTART_PENDING": "Neustart erforderlich",
+        "SYNCHRONIZED": "Sitzung synchronisiert",
+        "UNAVAILABLE": "Status nicht verfügbar"
+      },
+      "notice": {
+        "plugin": "Diese Version des Spar-Plugins kann keine Kurse veröffentlichen. Sie können nur Entwürfe speichern.",
+        "currencies": "Aktivieren Sie USD und MXN unter Organisation > Währungen, um Kurse zu veröffentlichen. Bis dahin können Sie nur Entwürfe speichern.",
+        "pastDate": "Vergangene Tage sind schreibgeschützt. Wechseln Sie zum Geschäftstag, um Kurse zu ändern.",
+        "createOnly": "Sie können Entwürfe speichern. Ein Benutzer mit Veröffentlichungsrecht muss die Filialen aktualisieren.",
+        "publishOnly": "Sie können Entwürfe anderer Benutzer veröffentlichen, aber ihre Werte nicht ändern.",
+        "readOnly": "Sie können die Kurse ansehen, aber nicht ändern."
+      },
+      "review": {
+        "publishTitle": "Möchten Sie die Filialpunkte wirklich aktualisieren?",
+        "draftTitle": "Möchten Sie diese Kurse als Entwurf speichern?",
+        "branches": "Ausgewählte Filialen",
+        "points": "Punkte (Ankauf / Verkauf)",
+        "previous": "Bisherige Kurse (Ankauf / Verkauf)",
+        "proposed": "Neue Kurse (Ankauf / Verkauf)",
+        "none": "Keine",
+        "draftNote": "Ein Entwurf wird erst nach seiner Veröffentlichung für den Handel verwendet.",
+        "cancel": "Abbrechen"
+      },
+      "outcome": {
+        "DRAFT": {
+          "title": "Entwurf gespeichert. Filialen: {{count}}",
+          "text": "Es wurde nichts veröffentlicht. Die Kassen behalten die aktuellen Kurse."
+        },
+        "PENDING": {
+          "title": "Wartet auf Freigabe. Anfrage: {{id}}",
+          "text": "Ein anderer Benutzer muss die Anfrage im Prüfer-Posteingang genehmigen. Bis dahin wird nichts veröffentlicht."
+        },
+        "PUBLISHED": {
+          "title": "Punkte aktualisiert. Filialen: {{count}}",
+          "text": "Bitten Sie jede Filiale, sich im Kassensystem ab- und wieder anzumelden. Bis dahin arbeitet sie mit den bisherigen Kursen."
+        },
+        "REJECTED": {
+          "title": "Abgelehnt. Es wurde kein Kurs geändert.",
+          "text": "Beheben Sie die Ursache und prüfen Sie die Kurse erneut."
+        },
+        "UNKNOWN": {
+          "title": "Der Server hat das Ergebnis nicht bestätigt.",
+          "text": "Es ist unklar, ob die Kurse gespeichert wurden. Aktualisieren Sie den Status, bevor Sie es erneut versuchen; dieselbe Revision wird nie zweimal gespeichert."
+        }
+      },
+      "errors": {
+        "baseRate": "Geben Sie einen positiven Wechselkurs mit Dezimalpunkt und bis zu 12 Dezimalstellen ein.",
+        "point": "Geben Sie eine Zahl mit Dezimalpunkt und bis zu 12 Dezimalstellen ein.",
+        "points": "Korrigieren Sie die Punkte der ausgewählten Filialen.",
+        "effectiveRate": "An- und Verkaufskurs müssen größer als null sein.",
+        "noBranch": "Wählen Sie mindestens eine Filiale aus.",
+        "tooManyBranches": "Wählen Sie höchstens 100 Filialen gleichzeitig aus.",
+        "changed": "Ein anderer Benutzer hat eine ausgewählte Filiale geändert. Übernehmen Sie ihre neuesten Werte und prüfen Sie erneut.",
+        "refresh": "Die Kurse wurden gespeichert, aber die aktualisierten Werte konnten nicht geladen werden. Aktualisieren Sie den Status.",
+        "refused": "Der Server hat die Anfrage wegen einer Geschäftsregel abgelehnt.",
+        "requestRejected": "Ein anderer Benutzer hat die Anfrage abgelehnt.",
+        "pair": "Nur USD/MXN-Kurse können veröffentlicht werden.",
+        "date": "Kurse können nur für den aktuellen Geschäftstag veröffentlicht werden.",
+        "draftRequired": "Ohne Berechtigung zum Anlegen von Kursen können Sie nur den neuesten Entwurf unverändert veröffentlichen.",
+        "currencyDisabled": "Eine der Währungen ist nicht aktiviert. Aktivieren Sie USD und MXN unter Organisation > Währungen."
+      },
+      "history": {
+        "title": "Kursverlauf",
+        "allBranches": "Alle Filialen",
+        "status": "Status",
+        "allStatuses": "Alle Status",
+        "allDates": "Alle Daten",
+        "previous": "Vorherige Revision (Ankauf / Verkauf)",
+        "rates": "Kurse (Ankauf / Verkauf)",
+        "sameValues": "Gleiche Werte wie in der vorherigen Revision."
+      }
+    }
   },
   "vaultDeposit": {
     "title": "Bareinzahlung in den Tresor",

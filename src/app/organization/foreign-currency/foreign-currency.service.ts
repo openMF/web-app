@@ -6,9 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, timeout } from 'rxjs';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { parseExchangeResponse } from '../base-teller/cash-exchange/cash-exchange.service';
 import {
   FxAudit,
@@ -16,6 +17,7 @@ import {
   FxDenomination,
   FxDraft,
   FxOperation,
+  FxPublication,
   FxRateContext,
   FxRatePreview,
   FxRateRequest,
@@ -25,6 +27,17 @@ import {
   fxJson
 } from './foreign-currency.models';
 
+/** The largest page the backend accepts. */
+export const FX_PAGE_SIZE = 100;
+
+export type FxRevisionQuery = Partial<{
+  officeId: number;
+  effectiveDate: string;
+  status: FxDraft['status'];
+  offset: number;
+  limit: number;
+}>;
+
 @Injectable({ providedIn: 'root' })
 export class ForeignCurrencyService {
   private readonly http = inject(HttpClient);
@@ -33,8 +46,9 @@ export class ForeignCurrencyService {
   getAdminContext() {
     return this.get<FxRateContext>(this.rates + '/context');
   }
-  getRateDrafts(officeId: number, effectiveDate: string, offset = 0) {
-    return this.get<FxDraft[]>(this.rates, { officeId, effectiveDate, offset, limit: 100 });
+  /** Revisions of the branches the user may see, newest first. At most 100 per page. */
+  getRateRevisions(query: FxRevisionQuery = {}) {
+    return this.get<FxDraft[]>(this.rates, { offset: 0, limit: FX_PAGE_SIZE, ...query });
   }
   getRateDraft(id: number) {
     return this.get<FxDraft>(this.rates + '/' + id);
@@ -47,6 +61,14 @@ export class ForeignCurrencyService {
   }
   createRateDraft(request: FxRateRequest) {
     return this.post<FxDraft[]>(this.rates, request);
+  }
+  /** Publishes a reviewed request with its preview token, in every branch or in none. */
+  publishRates(request: FxRateRequest) {
+    return this.post<FxPublication>(this.rates + '/publish', request);
+  }
+  /** What became of a publication that had to be approved. Needs permission to read audits. */
+  getRequestResult(commandId: number) {
+    return this.get<{ processingResult: string }>('/audits/' + commandId);
   }
   getTellerContext() {
     return this.get<FxTellerContext>(this.teller + '/context');
@@ -63,9 +85,13 @@ export class ForeignCurrencyService {
       request
     );
   }
-  // Publication and execution deliberately have no service methods.
+  // Trade execution deliberately has no service method.
+  /** Rates, sessions and drawers change under other users, so nothing comes from the optional HTTP cache. */
   private get<T>(path: string, params: Record<string, string | number> = {}) {
-    return this.http.get(path, { params, responseType: 'text' }).pipe(timeout(30000), map(parseExchangeResponse<T>));
+    const context = new HttpContext().set(BYPASS_HTTP_CACHE, true);
+    return this.http
+      .get(path, { params, context, responseType: 'text' })
+      .pipe(timeout(30000), map(parseExchangeResponse<T>));
   }
   private post<T>(path: string, body: FxRateRequest | FxTradeRequest) {
     return this.http
