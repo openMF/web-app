@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Confirmer la clôture finale de la caisse enregistreuse",
-      "confirmText": "Finaliser {{cashier}} pour {{date}} en {{currency}} ? Attendu : {{expected}} ; espèces : {{cash}} ; chèques : {{checks}} ; aperçu de la différence : {{difference}}. L'autorisation est effectuée par le caissier en chef inscrit.",
+      "confirmText": "Finaliser {{cashier}} · {{teller}} · {{office}} pour {{date}} en {{currency}} ? Attendu : {{expected}} ; espèces : {{cash}} ; chèques : {{checks}} ; aperçu de la différence : {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Non ouverte",
         "OPEN": "Ouverte",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "Le reçu confirmé est conservé, mais l’actualisation de l’état a échoué. Vérifiez à nouveau l’état.",
       "checkStatus": "Vérifier la clôture",
       "selfAuthorizationRejected": "Une autre personne doit autoriser la clôture de caisse.",
-      "supervisorHandoff": "Demandez à un responsable habilité d’ouvrir cette caisse dans sa propre session et de confirmer le comptage.",
+      "supervisorHandoff": "Copiez le lien pour un superviseur indépendant habilité à clôturer la caisse. L’autorisation de régler les espèces est requise uniquement si la clôture entraîne un transfert d’espèces. Il doit ouvrir le lien dans sa propre session, vérifier les espèces et les chèques, puis finaliser la clôture. Vérifiez ensuite le statut ici.",
       "copyRegisterLink": "Copier le lien de la caisse",
       "validationFailed": "La clôture a été refusée. Vérifiez la caisse et les espèces déclarées avant de réessayer.",
       "retrySameRequest": "Réessayer la même demande",
-      "recoveryUnavailable": "Le stockage de récupération de la clôture est indisponible. Actualisez la page avant l’envoi."
+      "recoveryUnavailable": "Le stockage de récupération de la clôture est indisponible. Actualisez la page avant l’envoi.",
+      "selectRegister": "Sélectionnez la date de travail, le guichet, le caissier et la devise, puis chargez la caisse.",
+      "missingClosingPermission": "Cette session ne permet pas de créer ou d’autoriser une clôture de caisse.",
+      "missingSettlementPermission": "Cette session ne permet pas de régler les espèces de la caisse.",
+      "missingReadPermission": "Cette session ne permet pas de consulter les clôtures de caisse.",
+      "invalidCount": "Vérifiez les coupures, la précision de la devise, les quantités entières et les chèques admissibles. Saisissez chaque coupure et chaque chèque une seule fois.",
+      "registerMismatch": "La caisse sélectionnée est invalide ou ne correspond pas au contexte de clôture. Vérifiez la caisse et la date de travail.",
+      "wrongTenant": "Ce lien concerne un autre locataire. Connectez-vous à ce locataire et ouvrez de nouveau le lien.",
+      "officeForbidden": "Cette caisse est hors du périmètre des agences auxquelles vous avez accès.",
+      "accountingPeriodClosed": "La période comptable de cette caisse est clôturée. Contactez le service comptable.",
+      "multiDepositActive": "Terminez ou annulez la session de dépôts multiples active avant de clôturer cette caisse.",
+      "negativeLedger": "Corrigez le solde comptable de la caisse avant sa clôture.",
+      "apiUnavailable": "Le service de clôture est indisponible. Vérifiez de nouveau le statut de la clôture.",
+      "returnToProvisioning": "Revenir à l’ouverture et à l’approvisionnement"
     },
     "operation": {
       "confirmText": "Publier ce dépôt final pour {{cashier}} le {{date}} en {{currency}} ? Espèces : {{cash}} ; chèques : {{checks}}."

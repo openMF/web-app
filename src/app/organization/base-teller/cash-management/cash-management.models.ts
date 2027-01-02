@@ -157,6 +157,7 @@ export interface CashHoldingFilters {
 
 export interface TellerOption {
   id: FineractId;
+  officeId?: FineractId;
   name?: string;
 }
 
@@ -173,5 +174,6 @@ export interface CashierOption {
 
 export interface CurrencyOption {
   code?: string;
+  decimalPlaces?: number;
   name?: string;
 }

@@ -194,7 +194,13 @@ test('cancellation sends no POST and success shows a persistent receipt and clos
   await page.screenshot({ path: info.outputPath('after-closed.png'), fullPage: true });
   await load(page);
   await expect(page.locator('.register-status')).toContainText('Closed');
-  await expect(page.getByText('CCR-SYNTHETIC-7', { exact: true })).toBeVisible();
+  const receipt = page.getByText('CCR-SYNTHETIC-7', { exact: true });
+  const returnLink = page.getByRole('link', { name: 'Return to Opening and Provisioning' });
+  await expect(receipt).toBeVisible();
+  await expect(returnLink).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(receipt).toBeVisible();
+  await expect(returnLink).toBeHidden();
   expect(posts).toHaveLength(1);
 });
 test('rejects a closing if another operator changes eligibility during confirmation', async ({ page }) => {
@@ -219,7 +225,9 @@ test('Retry reloads a mismatched context and disappears after recovery', async (
   state.cashierId = 99;
   await load(page);
   const alert = page.locator('.message.error[role="alert"]');
-  await expect(alert).toContainText('The register status could not be verified. Load the context again.');
+  await expect(alert).toContainText(
+    'The register selection is invalid or does not match the closing context. Verify the register and business date.'
+  );
   const retry = alert.getByRole('button', { name: 'Retry', exact: true });
   await expect(retry).toBeEnabled();
   state.cashierId = 3;
@@ -248,6 +256,31 @@ test('uncertain POST remains locked across status checks and page reload', async
   await expect(page.getByRole('button', { name: 'Check Closing Status' })).toBeVisible();
   expect(posts).toHaveLength(1);
 });
+test('restores the provisioning operation after recovering a closing across reload', async ({ page }) => {
+  failPost = true;
+  const closingLink =
+    closingPath +
+    '?tellerId=2&cashierId=3&currencyCode=USD&businessDate=' +
+    fixtureBusinessDate +
+    '&operationType=OPERATIONAL_TELLER_ALLOCATION';
+  await page.goto(closingLink);
+  await expect(page.locator('.register-status')).toContainText('Open');
+  await declare(page);
+  await confirm(page);
+  await expect(page.getByRole('button', { name: 'Check Closing Status' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Check Closing Status' })).toBeVisible();
+  state = { ...state, status: 'COMPLETED', registerStatus: 'COMPLETED', closingId: 7 };
+  await page.getByRole('button', { name: 'Check Closing Status' }).click();
+
+  await expect(page.getByText('CCR-SYNTHETIC-7', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to Opening and Provisioning' })).toHaveAttribute(
+    'href',
+    /[?&]operationType=OPERATIONAL_TELLER_ALLOCATION(?:&|$)/
+  );
+  expect(posts).toHaveLength(1);
+});
 test('shows a definitive self-authorization rejection and keeps the open drawer count editable', async ({ page }) => {
   await load(page);
   await declare(page);
@@ -264,7 +297,10 @@ test('shows a definitive self-authorization rejection and keeps the open drawer 
   await expect(page.locator('input[formcontrolname="quantity"]')).toBeEditable();
   await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('100');
   await expect(page.getByRole('button', { name: 'Copy Register Link' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Check Closing Status' })).toHaveCount(0);
+  const status = page.getByRole('button', { name: 'Check Closing Status' });
+  await expect(status).toBeVisible();
+  await status.click();
+  await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('100');
   expect(posts).toHaveLength(1);
 });
 test('confirmed receipt survives a failed context refresh', async ({ page }) => {
@@ -356,4 +392,19 @@ test('status and explanatory text stay visible in the dark theme', async ({ page
   });
   await expect(page.locator('.register-status')).toContainText('Not Opened');
   await page.screenshot({ path: info.outputPath('after-dark.png'), fullPage: true });
+});
+
+test('a handover link for another tenant asks for the matching session before fetching a register', async ({
+  page
+}) => {
+  let contextReads = 0;
+  page.on('request', (request) => {
+    if (request.url().includes('/closings/context')) contextReads++;
+  });
+  await page.goto(
+    closingPath + '?officeId=1&tellerId=2&cashierId=3&currencyCode=USD&businessDate=2026-11-26&tenant=other'
+  );
+  await expect(page.getByRole('alert')).toContainText('This link is for a different tenant.');
+  expect(contextReads).toBe(0);
+  expect(posts).toHaveLength(0);
 });

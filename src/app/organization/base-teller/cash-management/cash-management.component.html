@@ -31,6 +31,17 @@
         @if (registerStatus === 'COMPLETED') {
           <div class="message success" role="status">{{ 'web1232.closing.closed' | translate }}</div>
         }
+        @if (provisioningReturnQuery; as selection) {
+          <a
+            mat-stroked-button
+            class="no-print"
+            color="primary"
+            routerLink="/organization/base-teller/cash-allocations"
+            [queryParams]="selection"
+          >
+            {{ 'web1232.closing.returnToProvisioning' | translate }}
+          </a>
+        }
         @if (closingUnresolved) {
           <div class="message warning" role="alert">
             {{ 'web1232.closing.unresolved' | translate }}
@@ -46,7 +57,7 @@
         }
       }
 
-      @if (errorMessage) {
+      @if (errorMessage && (view !== 'closing' || !closingContext || closingUnresolved)) {
         <div class="message error" role="alert">
           {{ errorMessage | translate }}
           @if (hasRetryAction && !closingUnresolved) {
@@ -118,6 +129,10 @@
             </button>
           </div>
         </form>
+
+        @if (view === 'closing' && !closingContext && !isLoading && !errorMessage && !closingUnresolved) {
+          <p role="status">{{ closingBlocker | translate }}</p>
+        }
 
         @if (closingContext) {
           <section class="context-section">
@@ -267,33 +282,46 @@
               <dl class="summary-grid">
                 <div>
                   <dt>{{ 'web1232.fields.expectedBalance' | translate }}</dt>
-                  <dd>{{ closingContext.expectedAmount | number }}</dd>
+                  <dd>{{ closingContext.expectedAmount | number: closingDigits }}</dd>
                 </div>
                 <div>
                   <dt>{{ 'web1232.fields.physicalCash' | translate }}</dt>
-                  <dd>{{ cashPreview | number }}</dd>
+                  <dd>{{ cashPreview | number: closingDigits }}</dd>
                 </div>
                 <div>
                   <dt>{{ 'web1232.fields.checks' | translate }}</dt>
-                  <dd>{{ checkPreview | number }}</dd>
+                  <dd>{{ checkPreview | number: closingDigits }}</dd>
                 </div>
                 <div>
                   <dt>{{ 'web1232.fields.difference' | translate }}</dt>
-                  <dd>{{ cashPreview + checkPreview - closingContext.expectedAmount | number }}</dd>
+                  <dd>{{ differencePreview | number: closingDigits }}</dd>
                 </div>
               </dl>
-              @if (view === 'closing' && closingContext.status === 'COMPLETED') {
-                <div class="message warning">{{ 'web1232.states.alreadyCompleted' | translate }}</div>
-              }
-              @if (
-                view === 'closing' && registerStatus === 'OPEN' && (!hasClosingPermission || needsDifferentAuthorizer)
-              ) {
-                <div class="message warning">
-                  {{ 'web1232.closing.supervisorHandoff' | translate }}
-                  <button mat-stroked-button type="button" (click)="copyRegisterLink()">
-                    {{ 'web1232.closing.copyRegisterLink' | translate }}
-                  </button>
-                </div>
+              @if (view === 'closing') {
+                @if (errorMessage && !closingUnresolved) {
+                  <div class="message error" role="alert">
+                    {{ errorMessage | translate }}
+                    @if (hasRetryAction && !needsSupervisorHandover) {
+                      <button mat-stroked-button type="button" (click)="retry()" [disabled]="isLoading || isSubmitting">
+                        {{ 'web1232.closing.checkStatus' | translate }}
+                      </button>
+                    }
+                  </div>
+                } @else if (registerStatus === 'OPEN' && closingBlocker && !closingUnresolved) {
+                  <p class="message warning" role="status">{{ closingBlocker | translate }}</p>
+                }
+
+                @if (registerStatus === 'OPEN' && needsSupervisorHandover && !closingUnresolved) {
+                  <div class="message warning">
+                    <p>{{ 'web1232.closing.supervisorHandoff' | translate }}</p>
+                    <button mat-stroked-button type="button" (click)="copyRegisterLink()">
+                      {{ 'web1232.closing.copyRegisterLink' | translate }}
+                    </button>
+                    <button mat-stroked-button type="button" (click)="loadContext(true)" [disabled]="isLoading">
+                      {{ 'web1232.closing.checkStatus' | translate }}
+                    </button>
+                  </div>
+                }
               }
               <button
                 mat-raised-button

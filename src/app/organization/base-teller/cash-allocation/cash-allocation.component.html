@@ -437,12 +437,7 @@
                       <a
                         mat-stroked-button
                         routerLink="/organization/base-teller/cash-register-closing"
-                        [queryParams]="{
-                          tellerId: previous.tellerId,
-                          cashierId: previous.cashierId,
-                          currencyCode: allocationForm.controls.currencyCode.value,
-                          businessDate: previous.previousUnclosedBusinessDate
-                        }"
+                        [queryParams]="registerClosingQuery(previous)"
                       >
                         {{ 'cashAllocation.actions.resolvePreviousClosing' | translate }}
                       </a>

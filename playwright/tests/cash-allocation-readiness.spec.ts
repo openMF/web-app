@@ -21,6 +21,7 @@ let createErrorCode: string;
 let createSucceeds: boolean;
 let previewRejection: object | undefined;
 let vaultBalance: string;
+let cashiers: object[];
 let requested: string[];
 
 test.beforeEach(async ({ page }) => {
@@ -34,6 +35,7 @@ test.beforeEach(async ({ page }) => {
   createSucceeds = false;
   previewRejection = undefined;
   vaultBalance = '0.00';
+  cashiers = [];
   requested = [];
   await page.addInitScript(() => {
     sessionStorage.setItem(
@@ -69,7 +71,7 @@ test.beforeEach(async ({ page }) => {
           currencyCode: url.searchParams.get('currencyCode'),
           vaultBalance,
           currencies,
-          cashiers: []
+          cashiers
         }
       });
       return;
@@ -164,6 +166,49 @@ test('explains missing MXN denominations on mobile and sends no financial POST',
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await guidance.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('missing-denominations-mobile.png'), fullPage: true });
+});
+
+test('opens the historical closing for the selected drawer and preserves the return selection', async ({ page }) => {
+  catalog = [unit];
+  vaultBalance = '1000.00';
+  const previousUnclosedBusinessDate = '2026-11-06';
+  cashiers = [
+    {
+      cashierId: 36,
+      tellerId: 35,
+      cashierName: 'Synthetic cashier',
+      tellerName: 'Synthetic window',
+      staffId: 51,
+      headCashierSource: false,
+      currentBalance: 0,
+      previousUnclosedBusinessDate
+    }
+  ];
+  const path = '/#/organization/base-teller/cash-allocations';
+  await page.goto(path);
+  await page.getByTestId('cash-allocation-card-HEAD_CASHIER_ALLOCATION').click();
+  const destination = page.getByTestId('cash-allocation-transfer-to');
+  await destination.click();
+  await page.getByRole('option', { name: /Synthetic cashier/ }).click();
+  const recovery = page.getByRole('link', { name: 'Resolve Previous Closing' });
+  const href = await recovery.getAttribute('href');
+  const params = new URLSearchParams(href?.split('?')[1]);
+  expect(Object.fromEntries(params)).toMatchObject({
+    officeId: '1',
+    tellerId: '35',
+    cashierId: '36',
+    currencyCode: 'MXN',
+    businessDate: previousUnclosedBusinessDate,
+    operationType: 'HEAD_CASHIER_ALLOCATION'
+  });
+  expect(posts).toHaveLength(0);
+
+  cashiers = [{ ...cashiers[0], previousUnclosedBusinessDate: '2026-11-08' }];
+  await page.goto(path + '?officeId=1&tellerId=35&cashierId=36&currencyCode=MXN&operationType=HEAD_CASHIER_ALLOCATION');
+  await page.reload();
+  await expect(destination).toContainText('Synthetic cashier');
+  await expect(page.getByText(/Close the drawer for business date 2026-11-08/)).toBeVisible();
+  expect(posts).toHaveLength(0);
 });
 
 test('renders the selected-response catalog and preserves explicit confirmation and cancellation', async ({

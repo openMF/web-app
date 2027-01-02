@@ -57,10 +57,14 @@ describe('CashManagementComponent closing eligibility', () => {
     checks: [],
     status: 'COMPLETED'
   });
+  const closingPermissions = [
+    'READ_CASHIER_CLOSING',
+    'CREATE_CASHIER_CLOSING',
+    'AUTHORIZE_CASHIER_CLOSING'
+  ];
   function setup(permissions = [
-      'READ_CASHIER_CLOSING',
-      'CREATE_CASHIER_CLOSING',
-      'AUTHORIZE_CASHIER_CLOSING'
+      ...closingPermissions,
+      'SETTLECASHFROMCASHIER_TELLER'
     ], view = 'closing') {
     environment.productionModeEnableRBAC = true;
     const service = {
@@ -114,6 +118,90 @@ describe('CashManagementComponent closing eligibility', () => {
     expect(open).not.toHaveBeenCalled();
     expect(service.closeCashier).not.toHaveBeenCalled();
   });
+  it('requires the native settlement permission when the declared and ledger cash are positive', () => {
+    const { component, service } = setup(closingPermissions);
+    expect(component.closingBlocker).toBe('web1232.closing.missingSettlementPermission');
+    expect(component.needsSupervisorHandover).toBe(true);
+    component.submitClosing();
+    expect(service.closeCashier).not.toHaveBeenCalled();
+
+    component.denominations.at(0).controls.quantity.setValue(0);
+    expect(component.differencePreview).toBe(-100);
+    expect(component.canFinalizeClosing).toBe(true);
+  });
+
+  it('requires explicit closing read permission and cannot use the generic read grant', () => {
+    const { component } = setup([
+      'ALL_FUNCTIONS_READ',
+      ...closingPermissions.slice(1),
+      'SETTLECASHFROMCASHIER_TELLER'
+    ]);
+    expect(component.hasClosingPermission).toBe(false);
+    expect(component.closingBlocker).toBe('web1232.closing.missingClosingPermission');
+  });
+
+  it('validates decimal precision and calculates the preview without floating-point drift', () => {
+    const { component } = setup();
+    component.currencies = [{ code: 'USD', decimalPlaces: 2 }];
+    component.closingContext = { ...context(), expectedAmount: 0.3 };
+    component.denominations.at(0).setValue({ value: 0.1, quantity: 3 });
+    expect(component.differencePreview).toBe(0);
+    expect(component.canFinalizeClosing).toBe(true);
+    component.denominations.at(0).controls.value.setValue(0.001);
+    expect(component.closingBlocker).toBe('web1232.closing.invalidCount');
+  });
+
+  it.each([
+    { view: 'closing', permissions: undefined },
+    { view: 'bank-deposit', permissions: ['CREATE_CASH_DEPOSIT'] }
+  ])('never confirms a $view count whose amount cannot be previewed exactly', ({ view, permissions }) => {
+    const { component, open } = setup(permissions, view);
+    component.currencies = [{ code: 'USD', decimalPlaces: 2 }];
+    const line = component.denominations.at(0);
+    for (const unsupported of [
+      { value: 1e60, quantity: 1 },
+      { value: 1, quantity: Number.MAX_SAFE_INTEGER + 1 }
+    ]) {
+      line.setValue(unsupported);
+      component.reviewAndSubmit();
+      expect(component.assetForm.invalid).toBe(true);
+      expect(open).not.toHaveBeenCalled();
+    }
+    if (view === 'closing') expect(component.closingBlocker).toBe('web1232.closing.invalidCount');
+
+    line.setValue({ value: 1e59, quantity: 1 });
+    expect(component.cashPreview).toBe(1e59);
+    component.reviewAndSubmit();
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [
+      'closing.accounting.period.closed',
+      'accountingPeriodClosed'
+    ],
+    [
+      'closing.multi.deposit.session.active',
+      'multiDepositActive'
+    ]
+  ])('shows %s and preserves the changed count until a status refresh', (code, message) => {
+    const { component, service } = setup();
+    service.closeCashier.mockReturnValueOnce(
+      throwError(() => ({
+        status: 403,
+        error: { errors: [{ userMessageGlobalisationCode: `error.msg.base.teller.${code}` }] }
+      }))
+    );
+
+    component.submitClosing();
+    expect(component.errorMessage).toBe(`web1232.closing.${message}`);
+    expect(component.canFinalizeClosing).toBe(false);
+    expect(component.denominations.at(0).controls.quantity.value).toBe(100);
+    expect(component.closingUnresolved).toBe(false);
+    component.retry();
+    expect(component.canFinalizeClosing).toBe(true);
+  });
+
   it('fails safely before context loads and for malformed positions', () => {
     const { component, service } = setup();
     component.hasLoaded = false;
@@ -198,14 +286,13 @@ describe('CashManagementComponent closing eligibility', () => {
   });
   it('rechecks permissions after confirmation', () => {
     const permissions = [
-      'READ_CASHIER_CLOSING',
-      'CREATE_CASHIER_CLOSING',
-      'AUTHORIZE_CASHIER_CLOSING'
+      ...closingPermissions,
+      'SETTLECASHFROMCASHIER_TELLER'
     ];
-    const { component, service, confirmation, settings } = setup(permissions);
+    const { component, service, confirmation, open } = setup(permissions);
     component.reviewAndSubmit();
-    permissions.pop();
-    settings.businessDate = '2026-11-27';
+    expect(open).toHaveBeenCalledTimes(1);
+    permissions.splice(permissions.indexOf('AUTHORIZE_CASHIER_CLOSING'), 1);
     confirmation.next({ confirm: true });
     expect(service.closeCashier).not.toHaveBeenCalled();
   });
@@ -272,15 +359,21 @@ describe('CashManagementComponent closing eligibility', () => {
     expect(component.closingContext).toBeUndefined();
   });
   it.each([
-    'mismatched cashier',
-    'malformed position'
-  ])('retries the context GET after a %s response', (failure) => {
+    [
+      'mismatched cashier',
+      'registerMismatch'
+    ],
+    [
+      'malformed position',
+      'statusUnavailable'
+    ]
+  ])('retries the context GET after a %s response', (failure, message) => {
     const { component, service } = setup();
     const invalid =
       failure === 'mismatched cashier' ? { ...context(), cashierId: 99 } : { ...context(), expectedAmount: NaN };
     service.getCashierClosingContext.mockReturnValueOnce(of(invalid)).mockReturnValue(of(context()));
     component.loadContext();
-    expect(component.errorMessage).toBe('web1232.closing.statusUnavailable');
+    expect(component.errorMessage).toBe(`web1232.closing.${message}`);
     expect(component.hasRetryAction).toBe(true);
     expect(component.closingContext).toBeUndefined();
 

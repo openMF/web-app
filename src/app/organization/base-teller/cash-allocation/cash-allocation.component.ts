@@ -209,6 +209,13 @@ export class CashAllocationComponent implements OnInit {
   private contextRequests = new Subject<string | undefined>();
   /** Currency named by the denomination catalog's return link; honoured once, and only when it is offered. */
   private preferredCurrencyCode?: string;
+  private returningDrawer?: {
+    officeId: string;
+    tellerId: string;
+    cashierId: string;
+    currencyCode: string;
+    operation?: CashAllocationType;
+  };
 
   readonly operationTypes: CashAllocationType[] = [
     'SAFE_VAULT_OPENING',
@@ -455,11 +462,19 @@ export class CashAllocationComponent implements OnInit {
 
   get canViewRegisterClosing(): boolean {
     const permissions = this.authenticationService.getCredentials()?.permissions ?? [];
-    return (
-      permissions.includes('ALL_FUNCTIONS') ||
-      permissions.includes('ALL_FUNCTIONS_READ') ||
-      permissions.includes('READ_CASHIER_CLOSING')
-    );
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('READ_CASHIER_CLOSING');
+  }
+
+  registerClosingQuery(previous: CashAllocationCashier) {
+    return {
+      officeId: this.context?.officeId,
+      tellerId: previous.tellerId,
+      cashierId: previous.cashierId,
+      currencyCode: this.allocationForm.controls.currencyCode.value,
+      businessDate: previous.previousUnclosedBusinessDate,
+      tenant: this.settingsService.tenantIdentifier,
+      operationType: this.operationType
+    };
   }
 
   private get precision(): number {
@@ -1082,7 +1097,7 @@ export class CashAllocationComponent implements OnInit {
               if (this.postAttempted) this.allocationForm.disable();
               this.allocationForm.patchValue({ sourceCashierId: null, destinationCashierId: null });
               this.keepFundingSourceOffered();
-              this.selectAvailableOperation();
+              this.restoreReturningDrawer(context);
             }),
             catchError((error: unknown) => {
               this.context = undefined;
@@ -1106,9 +1121,51 @@ export class CashAllocationComponent implements OnInit {
       )
       .subscribe();
     this.restorePendingRequest();
-    const requestedCode = (this.route.snapshot.queryParamMap.get('currencyCode') ?? '').trim().toUpperCase();
-    if (!this.pendingRequest && /^[A-Z]{3}$/.test(requestedCode)) this.preferredCurrencyCode = requestedCode;
+    const query = this.route.snapshot.queryParamMap;
+    const requestedCode = (query.get('currencyCode') ?? '').trim().toUpperCase();
+    if (!this.pendingRequest && /^[A-Z]{3}$/.test(requestedCode)) {
+      this.preferredCurrencyCode = requestedCode;
+      const officeId = query.get('officeId');
+      const tellerId = query.get('tellerId');
+      const cashierId = query.get('cashierId');
+      const operation = query.get('operationType');
+      if (officeId && tellerId && cashierId) {
+        this.returningDrawer = {
+          officeId,
+          tellerId,
+          cashierId,
+          currencyCode: requestedCode,
+          operation:
+            operation === 'OPERATIONAL_TELLER_ALLOCATION' || operation === 'HEAD_CASHIER_ALLOCATION'
+              ? operation
+              : undefined
+        };
+      }
+    }
     this.loadContext(this.pendingRequest?.currencyCode);
+  }
+
+  private restoreReturningDrawer(context: CashAllocationContext): void {
+    const selection = this.returningDrawer;
+    this.returningDrawer = undefined;
+    const matches =
+      selection &&
+      !this.pendingRequest &&
+      selection.officeId === String(context.officeId) &&
+      selection.currencyCode === context.currencyCode;
+    if (matches && selection.operation) {
+      this.allocationForm.controls.operationType.setValue(selection.operation);
+    }
+    this.selectAvailableOperation();
+    if (matches && this.operationType !== 'SAFE_VAULT_OPENING') {
+      const drawer = this.destinationCashiers.find(
+        ({ cashierId, tellerId }) =>
+          String(cashierId) === selection.cashierId && String(tellerId) === selection.tellerId
+      );
+      if (drawer && !this.registerClosed(drawer)) {
+        this.allocationForm.controls.destinationCashierId.setValue(drawer.cashierId);
+      }
+    }
   }
 
   operationChanged(): void {
