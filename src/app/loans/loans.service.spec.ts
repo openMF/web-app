@@ -533,6 +533,30 @@ describe('LoansService - JLG loan application', () => {
     req.flush({});
   });
 
+  it('asks Fineract for the bulk template of the group, with the members and their terms for the product', () => {
+    service.getJlgBulkLoansAccountTemplateResource(2, 5).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/template');
+    expect(req.request.params.get('templateType')).toBe('jlgbulk');
+    expect(req.request.params.get('groupId')).toBe('2');
+    expect(req.request.params.get('productId')).toBe('5');
+    expect(req.request.params.has('clientId')).toBe(false);
+    req.flush({});
+  });
+
+  it('creates the loans of several members in one transaction', () => {
+    const requests = [
+      { requestId: 1 },
+      { requestId: 2 }
+    ];
+    service.createJlgLoans(requests).subscribe();
+
+    const req = httpMock.expectOne('/batches?enclosingTransaction=true');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBe(requests);
+    req.flush([]);
+  });
+
   it('sends a loan to a group member as a jlg loan with the client and the group', () => {
     const payload = build({ clientId: 1, group: { id: 2 } });
 

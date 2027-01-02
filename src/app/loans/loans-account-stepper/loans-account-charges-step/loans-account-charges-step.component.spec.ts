@@ -218,12 +218,23 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
   });
 
   it('refreshes the table after the charge date is edited', () => {
-    const component = createComponent({ data: { value: { date: new Date() } } });
+    const date = new Date(2027, 10, 5);
+    const component = createComponent({ data: { value: { date } } });
 
     component.editChargeDate(charge);
 
-    expect(component.chargesDataSource).toEqual([{ ...charge, dueDate: '01 January 2026' }]);
+    expect(component.chargesDataSource).toEqual([{ ...charge, dueDate: date }]);
     expect(markForCheck).toHaveBeenCalled();
+  });
+
+  it('keeps the day of an annual fee as text, which the request sends as it is', () => {
+    const annualFee = { ...charge, chargeTimeType: { value: 'Annual Fee' } };
+    const component = createComponent({ data: { value: { date: new Date(2026, 0, 1) } } });
+    component.chargesDataSource = [annualFee];
+
+    component.editChargeDate(annualFee);
+
+    expect(component.chargesDataSource).toEqual([{ ...annualFee, feeOnMonthDay: '01 January 2026' }]);
   });
 
   it('refreshes the table after the fee interval is edited', () => {
