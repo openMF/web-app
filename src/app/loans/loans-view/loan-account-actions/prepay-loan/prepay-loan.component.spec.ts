@@ -6,15 +6,21 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from 'environments/environment';
 import { PrepayLoanComponent } from './prepay-loan.component';
 
 describe('PrepayLoanComponent - contract termination', () => {
@@ -340,5 +346,89 @@ describe('PrepayLoanComponent - contract termination', () => {
 
     expect(loansServiceStub.submitLoanActionButton).not.toHaveBeenCalled();
     expect(component.isSubmitting).toBe(false);
+  });
+
+  describe('Submit button permission guard (WEB-2105)', () => {
+    let rbacWasEnabled: boolean;
+
+    beforeEach(() => {
+      rbacWasEnabled = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+    });
+
+    afterEach(() => {
+      environment.productionModeEnableRBAC = rbacWasEnabled;
+    });
+
+    it.each([
+      { actionName: 'Contract Termination', permissions: ['CONTRACT_TERMINATION_LOAN'], visible: true },
+      { actionName: 'Contract Termination', permissions: ['REPAYMENT_LOAN'], visible: false },
+      { actionName: 'Prepay Loan', permissions: ['REPAYMENT_LOAN'], visible: true },
+      { actionName: 'Prepay Loan', permissions: ['CONTRACT_TERMINATION_LOAN'], visible: false }
+    ])(
+      'for $actionName renders Submit=$visible when permissions=$permissions',
+      async ({ actionName, permissions, visible }) => {
+        TestBed.resetTestingModule();
+        await TestBed.configureTestingModule({
+          imports: [
+            PrepayLoanComponent,
+            TranslateModule.forRoot()
+          ],
+          providers: [
+            DecimalPipe,
+            provideNoopAnimations(),
+            provideNativeDateAdapter(),
+            { provide: ActivatedRoute, useValue: actionRouteStub() },
+            { provide: Router, useValue: routerStub },
+            { provide: LoansService, useValue: loansServiceStub },
+            {
+              provide: LoanProductService,
+              useValue: { isLoanProduct: true, isWorkingCapital: false, productType: { value: 'loan' } }
+            },
+            {
+              provide: SettingsService,
+              useValue: {
+                businessDate,
+                maxFutureDate,
+                dateFormat: 'dd MMMM yyyy',
+                language: { code: 'en' },
+                decimals: 2
+              }
+            },
+            {
+              provide: Dates,
+              useValue: {
+                formatDate: (date: Date, _format: string) => (date instanceof Date ? `${date.getDate()} ${[
+                          'January',
+                          'February',
+                          'March',
+                          'April',
+                          'May',
+                          'June',
+                          'July',
+                          'August',
+                          'September',
+                          'October',
+                          'November',
+                          'December'
+                        ][date.getMonth()]} ${date.getFullYear()}` : String(date)),
+                parseDate: (value: any) =>
+                  value instanceof Array ? new Date(value[0], value[1] - 1, value[2]) : new Date(value),
+                isBefore: (date1: Date, date2: Date) =>
+                  Date.UTC(date1.getFullYear(), date1.getMonth(), date1.getDate()) <
+                  Date.UTC(date2.getFullYear(), date2.getMonth(), date2.getDate())
+              }
+            },
+            { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
+          ]
+        }).compileComponents();
+
+        const fixture = TestBed.createComponent(PrepayLoanComponent);
+        fixture.componentInstance.dataObject = { ...contractTerminationTemplate, actionName };
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('button[color="primary"]') !== null).toBe(visible);
+      }
+    );
   });
 });

@@ -9,12 +9,17 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from 'environments/environment';
 import { RecoveryRepaymentComponent } from './recovery-repayment.component';
 
 describe('RecoveryRepaymentComponent', () => {
@@ -166,5 +171,80 @@ describe('RecoveryRepaymentComponent', () => {
 
     expect(loansServiceStub.submitLoanActionButton).not.toHaveBeenCalled();
     expect(component.isSubmitting).toBe(false);
+  });
+
+  describe('Submit button permission guard (WEB-2105)', () => {
+    let rbacWasEnabled: boolean;
+
+    beforeEach(() => {
+      rbacWasEnabled = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+    });
+
+    afterEach(() => {
+      environment.productionModeEnableRBAC = rbacWasEnabled;
+    });
+
+    it.each([
+      { permissions: ['RECOVERYPAYMENT_LOAN'], visible: true },
+      { permissions: ['REPAYMENT_LOAN'], visible: false },
+      { permissions: ['RECOVERYPAYMENT_WORKINGCAPITALLOAN'], visible: false }
+    ])('renders Submit=$visible when permissions=$permissions', async ({ permissions, visible }) => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [
+          RecoveryRepaymentComponent,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          provideNoopAnimations(),
+          provideNativeDateAdapter(),
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: { params: { loanId: '1' } },
+              data: of({}),
+              pathFromRoot: []
+            }
+          },
+          { provide: Router, useValue: { navigate: jest.fn() } },
+          { provide: LoansService, useValue: loansServiceStub },
+          {
+            provide: LoanProductService,
+            useValue: {
+              isLoanProduct: true,
+              isWorkingCapital: false,
+              loanAccountPath: 'loans',
+              productType: { value: 'loan' }
+            }
+          },
+          {
+            provide: SettingsService,
+            useValue: {
+              businessDate,
+              maxAllowedDate: new Date(2100, 0, 1),
+              dateFormat: 'dd MMMM yyyy',
+              language: { code: 'en' },
+              decimals: 2
+            }
+          },
+          {
+            provide: Dates,
+            useValue: {
+              parseDate: jest.fn(() => new Date(2026, 0, 10)),
+              formatDate: (date: Date) =>
+                date instanceof Date ? `${date.getDate()} January ${date.getFullYear()}` : String(date)
+            }
+          },
+          { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
+        ]
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(RecoveryRepaymentComponent);
+      fixture.componentInstance.dataObject = template;
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('button[color="primary"]') !== null).toBe(visible);
+    });
   });
 });
