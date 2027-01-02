@@ -234,25 +234,9 @@ export class CopilotPanelComponent {
     this.chatService.loadHistory();
   }
 
-  /**
-   * Whether conversations are kept on this device between sessions.
-   *
-   * <p>Read from the service rather than copied into a field. This panel is created
-   * before the officer's credentials are written, so there is no early moment at which
-   * a copy would be correct.
-   */
-  get historyEnabled(): boolean {
-    return this.chatService.historyEnabled();
-  }
-
-  /** Keep conversations on this device between sessions, or stop and erase what is there. */
-  setHistoryEnabled(enabled: boolean): void {
-    this.chatService.setHistoryEnabled(enabled);
-  }
-
-  /** Erase every saved conversation for this officer on this machine. */
-  clearAllHistory(): void {
-    this.chatService.clearAllHistory();
+  /** Read when Preferences is shown, by which point the officer's credentials are written. */
+  get historyKeptInFineract(): boolean {
+    return this.chatService.historyKeptInFineract();
   }
 
   /** Returns the translation key for the time-of-day greeting. */
@@ -474,11 +458,6 @@ export class CopilotPanelComponent {
   openConversation(conversation: Conversation): void {
     this.chatService.openConversation(conversation);
     this.activeTab = 'chat';
-  }
-
-  deleteConversation(event: Event, id: string): void {
-    event.stopPropagation();
-    this.chatService.deleteConversation(id);
   }
 
   /** Card buttons carry a follow-up prompt; send it as a normal message. */

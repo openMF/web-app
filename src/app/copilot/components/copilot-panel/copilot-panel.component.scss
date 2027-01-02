@@ -1012,28 +1012,6 @@ $content-width-full: 1440px;
       transform: translateX(18px);
     }
 
-    &__actions {
-      display: flex;
-      gap: $u;
-      flex-shrink: 0;
-    }
-
-    &__button {
-      padding: ($u - 1px) ($u * 2);
-      border: 1px solid transparent;
-      border-radius: $r-md;
-      cursor: pointer;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.15s $ease;
-
-      &:disabled {
-        cursor: default;
-        opacity: 0.5;
-      }
-    }
-
     &__facts {
       margin: 0;
       padding-left: $u * 2;
@@ -1728,10 +1706,6 @@ $content-width-full: 1440px;
       &:hover {
         box-shadow: $shadow-md;
         transform: translateY(-1px);
-
-        .recent-chats__item-delete {
-          opacity: 1;
-        }
       }
     }
 
@@ -1793,26 +1767,6 @@ $content-width-full: 1440px;
     &__item-meta {
       font-size: 11px;
       font-weight: 500;
-    }
-
-    &__item-delete {
-      width: 32px;
-      height: 32px;
-      border: none;
-      border-radius: $r-sm;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      opacity: 0;
-      transition: all 0.15s $ease;
-
-      svg {
-        width: 16px;
-        height: 16px;
-      }
     }
   }
 
@@ -2440,17 +2394,6 @@ $content-width-full: 1440px;
       &__item-meta {
         font-size: 10px;
       }
-
-      &__item-delete {
-        width: 28px;
-        height: 28px;
-        opacity: 1;
-
-        svg {
-          width: 14px;
-          height: 14px;
-        }
-      }
     }
 
     .help-center {
@@ -2550,10 +2493,6 @@ $content-width-full: 1440px;
     .chat-footer__icon-btn {
       min-height: 44px;
       min-width: 44px;
-    }
-
-    .recent-chats__item-delete {
-      opacity: 1;
     }
 
     .msg__time {

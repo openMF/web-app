@@ -140,13 +140,10 @@ test.describe('Copilot panel', () => {
     await page.locator('.bottom-nav__item', { hasText: /preferences/i }).click();
     await page.locator('.prefs').waitFor({ state: 'visible', timeout: 15000 });
 
-    const switches = page.locator('.prefs__switch[role="switch"]');
-    await expect(switches).toHaveCount(2);
-
-    const history = switches.nth(1);
-    await expect(history).toHaveAttribute('aria-checked', 'true');
-    await history.click();
-    await expect(history).toHaveAttribute('aria-checked', 'false');
+    const fullScreen = page.locator('.prefs__switch[role="switch"]');
+    await expect(fullScreen).toHaveCount(1);
+    // Conversations are on Fineract's audit record, so nothing here offers to stop keeping or erase them.
+    await expect(page.locator('.prefs button', { hasText: /delete/i })).toHaveCount(0);
   });
 
   /** Complaining about text the officer can no longer read is the worst of both. */

@@ -111,7 +111,8 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave empty to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '';
-  // Fineract datatable the gateway files each Copilot turn in, shown in Audit Trails.
+  // Fineract datatable the gateway files each Copilot turn in. Audit Trails shows it, and the
+  // Copilot panel reads it back so conversations survive signing out.
   // Empty means copilot_conversation.
   window['env']['copilotHistoryDatatable'] = '';
 
