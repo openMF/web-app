@@ -1,0 +1,48 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.tab-container {
+  padding: 8px;
+  margin: 8px;
+}
+
+.tab-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.error {
+  padding: 8px 16px;
+  color: var(--mat-sys-error, var(--ds-alert));
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  margin-top: 8px;
+
+  .value,
+  .sub-id {
+    // A long value may wrap, but on a narrow screen the table scrolls before it is cut into small pieces.
+    min-width: 176px;
+    overflow-wrap: anywhere;
+  }
+
+  .sub-id {
+    min-width: 88px;
+  }
+
+  .no-data-cell {
+    padding: 16px;
+    text-align: center;
+  }
+}

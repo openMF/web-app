@@ -16609,5 +16609,55 @@
     "recalculates": "Gli interessi di questo prestito dipendono dalla data di pagamento, quindi la ripartizione esatta si conosce solo dopo il salvataggio del rimborso.",
     "preview": "Questa è un'anteprima. La ripartizione esatta viene calcolata al salvataggio del rimborso.",
     "loadFailed": "Impossibile caricare le rate. Puoi comunque inserire il rimborso."
+  },
+  "savingsAliases": {
+    "title": "Alias",
+    "intro": "Numeri di telefono, email, IBAN e altri identificativi che permettono di trovare questo conto in un bonifico interbancario.",
+    "add": "Aggiungi alias",
+    "subId": "Sottoidentificativo",
+    "subIdHint": "Facoltativo: una filiale, una cassa o un tipo di documento",
+    "empty": "Nessun alias è collegato a questo conto.",
+    "loadFailed": "Impossibile caricare gli alias.",
+    "needsExternalId": "Gli alias richiedono un ID esterno e questo conto non ne ha uno. Può essere impostato solo mentre la richiesta è in attesa di approvazione.",
+    "onlyActive": "Gli alias possono essere aggiunti solo mentre il conto è attivo.",
+    "added": "Alias aggiunto",
+    "removed": "Alias rimosso",
+    "types": {
+      "MSISDN": "Numero di telefono",
+      "EMAIL": "Email",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Identificativo personale",
+      "BUSINESS": "Identificativo aziendale",
+      "DEVICE": "ID del dispositivo",
+      "ACCOUNT_ID": "ID del conto",
+      "ALIAS": "Alias"
+    },
+    "invalid": {
+      "type": "Seleziona un tipo",
+      "typeTaken": "Questo conto ha già un alias di questo tipo. Rimuovilo prima.",
+      "required": "Inserisci un valore",
+      "length": "Inserisci al massimo {{max}} caratteri",
+      "characters": "I caratteri / \\ ; % non sono consentiti e il valore non può contenere solo punti",
+      "phone": "Inserisci da 5 a 15 cifre, con o senza + all'inizio",
+      "email": "Inserisci un indirizzo email valido",
+      "iban": "Inserisci un IBAN valido. Controlla il codice del paese e tutte le cifre.",
+      "bban": "Inserisci al massimo 30 lettere e cifre"
+    },
+    "failure": {
+      "checkFailed": "Non è stato possibile verificare se questo alias è già in uso, quindi non è stato salvato. Riprova.",
+      "linkedHere": "Questo alias è già collegato a questo conto.",
+      "linkedElsewhere": "Questo alias è già collegato a un altro conto ({{account}}). Rimuovilo prima da quel conto.",
+      "typeTaken": "Questo conto ha già un alias di questo tipo. Rimuovilo prima.",
+      "refused": "L'alias non è stato accettato. Controlla il valore e le tue autorizzazioni.",
+      "unknown": "Non è arrivata una risposta chiara, quindi l'alias potrebbe essere stato salvato. Chiudi questa finestra e controlla l'elenco prima di riprovare."
+    },
+    "removal": {
+      "checkFailed": "Non è stato possibile verificare quale conto ha questo alias, quindi non è stato rimosso. Riprova.",
+      "gone": "Questo alias era già stato rimosso.",
+      "moved": "Questo alias è ora collegato a un altro conto, quindi non è stato rimosso.",
+      "refused": "La rimozione non è stata accettata. Controlla le tue autorizzazioni.",
+      "unknown": "Non è arrivata una risposta chiara, quindi l'alias potrebbe essere stato rimosso. Controlla l'elenco prima di riprovare."
+    }
   }
 }

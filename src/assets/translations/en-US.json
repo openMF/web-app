@@ -16742,5 +16742,55 @@
     "recalculates": "Interest on this loan depends on the payment date, so the exact split is only known once the repayment is saved.",
     "preview": "This is a preview. The exact split is worked out when the repayment is saved.",
     "loadFailed": "The installments could not be loaded. You can still enter the repayment."
+  },
+  "savingsAliases": {
+    "title": "Aliases",
+    "intro": "Phone numbers, emails, IBANs and other identifiers that find this account in an interbank transfer.",
+    "add": "Add Alias",
+    "subId": "Sub Id",
+    "subIdHint": "Optional: a branch, a till or a document type",
+    "empty": "No aliases are linked to this account.",
+    "loadFailed": "The aliases could not be loaded.",
+    "needsExternalId": "Aliases need an External Id, and this account has none. It can only be set while the application is pending approval.",
+    "onlyActive": "Aliases can only be added while the account is active.",
+    "added": "Alias added",
+    "removed": "Alias removed",
+    "types": {
+      "MSISDN": "Phone number",
+      "EMAIL": "Email",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Personal ID",
+      "BUSINESS": "Business ID",
+      "DEVICE": "Device ID",
+      "ACCOUNT_ID": "Account ID",
+      "ALIAS": "Alias"
+    },
+    "invalid": {
+      "type": "Select a type",
+      "typeTaken": "This account already has an alias of this type. Remove it first.",
+      "required": "Enter a value",
+      "length": "Enter at most {{max}} characters",
+      "characters": "The characters / \\ ; % are not allowed, and the value can not be only dots",
+      "phone": "Enter 5 to 15 digits, with or without a + in front",
+      "email": "Enter a valid email address",
+      "iban": "Enter a valid IBAN. Check the country code and all digits.",
+      "bban": "Enter up to 30 letters and digits"
+    },
+    "failure": {
+      "checkFailed": "It could not be checked whether this alias is already in use, so it was not saved. Try again.",
+      "linkedHere": "This alias is already linked to this account.",
+      "linkedElsewhere": "This alias is already linked to another account ({{account}}). Remove it there first.",
+      "typeTaken": "This account already has an alias of this type. Remove it first.",
+      "refused": "The alias was not accepted. Check the value and your permissions.",
+      "unknown": "No clear answer was received, so the alias may have been saved. Close this window and check the list before you try again."
+    },
+    "removal": {
+      "checkFailed": "It could not be checked which account has this alias, so it was not removed. Try again.",
+      "gone": "This alias was already removed.",
+      "moved": "This alias is now linked to another account, so it was not removed.",
+      "refused": "The removal was not accepted. Check your permissions.",
+      "unknown": "No clear answer was received, so the alias may have been removed. Check the list before you try again."
+    }
   }
 }

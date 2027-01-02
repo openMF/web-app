@@ -1,0 +1,99 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="tab-container mat-typography">
+  <div class="layout-row align-items-center tab-header">
+    <h3>{{ 'savingsAliases.title' | translate }}</h3>
+    @if (canCreate && externalId() && isActive()) {
+      <!-- Stays focusable, so the keyboard focus is not lost while the list is read again. -->
+      <button
+        mat-raised-button
+        type="button"
+        color="primary"
+        [disabled]="!aliases() || loading() || removing()"
+        disabledInteractive
+        (click)="addAlias()"
+      >
+        <fa-icon icon="plus" class="m-r-10"></fa-icon>{{ 'savingsAliases.add' | translate }}
+      </button>
+    }
+  </div>
+  <p>{{ 'savingsAliases.intro' | translate }}</p>
+
+  @if (!externalId()) {
+    <p class="note">{{ 'savingsAliases.needsExternalId' | translate }}</p>
+  } @else {
+    @if (!isActive()) {
+      <p class="note">{{ 'savingsAliases.onlyActive' | translate }}</p>
+    }
+    @if (loading() || removing()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.text.Loading' | translate"></mat-progress-bar>
+    }
+    @if (removalError(); as error) {
+      <p class="error" role="alert">{{ error | translate }}</p>
+    }
+    @if (loadFailed()) {
+      <div class="error layout-row align-items-center gap-8px" role="alert">
+        <span>{{ 'savingsAliases.loadFailed' | translate }}</span>
+        <button mat-stroked-button type="button" color="primary" (click)="retry()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    }
+    @if (aliases(); as rows) {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="rows" [attr.aria-label]="'savingsAliases.title' | translate">
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Type' | translate }}</th>
+            <td mat-cell *matCellDef="let alias">
+              @if (typeLabel(alias.idType); as label) {
+                {{ label | translate }}
+              } @else {
+                {{ alias.idType }}
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="value">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Value' | translate }}</th>
+            <td mat-cell *matCellDef="let alias" class="value">
+              <bdi>{{ display(alias.idValue) }}</bdi>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="subId">
+            <th mat-header-cell *matHeaderCellDef>{{ 'savingsAliases.subId' | translate }}</th>
+            <td mat-cell *matCellDef="let alias" class="sub-id">
+              <bdi>{{ display(alias.subIdOrType) }}</bdi>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
+            <td mat-cell *matCellDef="let alias">
+              <button
+                mat-button
+                type="button"
+                color="warn"
+                [disabled]="loading() || removing()"
+                [attr.aria-label]="('labels.buttons.Remove' | translate) + ' ' + describe(alias)"
+                (click)="removeAlias(alias)"
+              >
+                {{ 'labels.buttons.Remove' | translate }}
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              {{ 'savingsAliases.empty' | translate }}
+            </td>
+          </tr>
+        </table>
+      </div>
+    }
+  }
+</div>

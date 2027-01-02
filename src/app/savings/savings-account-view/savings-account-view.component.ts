@@ -22,6 +22,7 @@ import { ToggleWithholdTaxDialogComponent } from './custom-dialogs/toggle-withho
 /** Custom Buttons Configuration */
 import { SavingsButtonsConfiguration } from './savings-buttons.config';
 import { canViewAcquisitionBoard } from './acquisition-status/acquisition-status.guard';
+import { hasAliasPermission } from './aliases-tab/aliases.guard';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SavingsService } from '../savings.service';
 import { withdrawableBalance } from '../shared/withdrawable-balance';
@@ -112,6 +113,8 @@ export class SavingsAccountViewComponent {
   isActive = false;
   /** Also before the activation, which is one of the stages that the tab follows. */
   showAcquisitionStatus = false;
+  /** Also for a closed account, whose aliases can not be linked to another account until they are removed. */
+  readonly showAliases = hasAliasPermission(this.authentication, 'READ_INTERID');
   currency: Currency;
 
   /**

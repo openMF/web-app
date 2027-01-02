@@ -16609,5 +16609,55 @@
     "recalculates": "Šī aizdevuma procenti ir atkarīgi no maksājuma datuma, tāpēc precīzs sadalījums ir zināms tikai pēc atmaksas saglabāšanas.",
     "preview": "Šis ir priekšskatījums. Precīzs sadalījums tiek aprēķināts, saglabājot atmaksu.",
     "loadFailed": "Maksājumus neizdevās ielādēt. Atmaksu joprojām varat ievadīt."
+  },
+  "savingsAliases": {
+    "title": "Aizstājvārdi",
+    "intro": "Tālruņa numuri, e-pasta adreses, IBAN un citi identifikatori, pēc kuriem šis konts tiek atrasts starpbanku pārskaitījumā.",
+    "add": "Pievienot aizstājvārdu",
+    "subId": "Papildu ID",
+    "subIdHint": "Neobligāti: filiāle, kase vai dokumenta veids",
+    "empty": "Ar šo kontu nav saistīts neviens aizstājvārds.",
+    "loadFailed": "Aizstājvārdus neizdevās ielādēt.",
+    "needsExternalId": "Aizstājvārdiem ir nepieciešams ārējais ID, un šim kontam tā nav. To var iestatīt tikai, kamēr pieteikums gaida apstiprinājumu.",
+    "onlyActive": "Aizstājvārdus var pievienot tikai, kamēr konts ir aktīvs.",
+    "added": "Aizstājvārds pievienots",
+    "removed": "Aizstājvārds noņemts",
+    "types": {
+      "MSISDN": "Tālruņa numurs",
+      "EMAIL": "E-pasts",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Personas ID",
+      "BUSINESS": "Uzņēmuma ID",
+      "DEVICE": "Ierīces ID",
+      "ACCOUNT_ID": "Konta ID",
+      "ALIAS": "Aizstājvārds"
+    },
+    "invalid": {
+      "type": "Izvēlieties veidu",
+      "typeTaken": "Šim kontam jau ir šāda veida aizstājvārds. Vispirms noņemiet to.",
+      "required": "Ievadiet vērtību",
+      "length": "Ievadiet ne vairāk kā {{max}} rakstzīmes",
+      "characters": "Rakstzīmes / \\ ; % nav atļautas, un vērtība nevar sastāvēt tikai no punktiem",
+      "phone": "Ievadiet 5 līdz 15 ciparus ar + sākumā vai bez tā",
+      "email": "Ievadiet derīgu e-pasta adresi",
+      "iban": "Ievadiet derīgu IBAN. Pārbaudiet valsts kodu un visus ciparus.",
+      "bban": "Ievadiet ne vairāk kā 30 burtus un ciparus"
+    },
+    "failure": {
+      "checkFailed": "Neizdevās pārbaudīt, vai šis aizstājvārds jau tiek izmantots, tāpēc tas netika saglabāts. Mēģiniet vēlreiz.",
+      "linkedHere": "Šis aizstājvārds jau ir saistīts ar šo kontu.",
+      "linkedElsewhere": "Šis aizstājvārds jau ir saistīts ar citu kontu ({{account}}). Vispirms noņemiet to tur.",
+      "typeTaken": "Šim kontam jau ir šāda veida aizstājvārds. Vispirms noņemiet to.",
+      "refused": "Aizstājvārds netika pieņemts. Pārbaudiet vērtību un savas atļaujas.",
+      "unknown": "Skaidra atbilde netika saņemta, tāpēc aizstājvārds, iespējams, ir saglabāts. Aizveriet šo logu un pirms atkārtota mēģinājuma pārbaudiet sarakstu."
+    },
+    "removal": {
+      "checkFailed": "Neizdevās pārbaudīt, kuram kontam ir šis aizstājvārds, tāpēc tas netika noņemts. Mēģiniet vēlreiz.",
+      "gone": "Šis aizstājvārds jau bija noņemts.",
+      "moved": "Šis aizstājvārds tagad ir saistīts ar citu kontu, tāpēc tas netika noņemts.",
+      "refused": "Noņemšana netika pieņemta. Pārbaudiet savas atļaujas.",
+      "unknown": "Skaidra atbilde netika saņemta, tāpēc aizstājvārds, iespējams, ir noņemts. Pirms atkārtota mēģinājuma pārbaudiet sarakstu."
+    }
   }
 }

@@ -16611,5 +16611,55 @@
     "recalculates": "Die Zinsen dieses Darlehens hängen vom Zahlungsdatum ab. Die genaue Aufteilung steht daher erst nach dem Speichern der Rückzahlung fest.",
     "preview": "Dies ist eine Vorschau. Die genaue Aufteilung wird beim Speichern der Rückzahlung berechnet.",
     "loadFailed": "Die Raten konnten nicht geladen werden. Sie können die Rückzahlung trotzdem erfassen."
+  },
+  "savingsAliases": {
+    "title": "Aliasse",
+    "intro": "Telefonnummern, E-Mail-Adressen, IBANs und andere Kennungen, über die dieses Konto bei einer Interbanküberweisung gefunden wird.",
+    "add": "Alias hinzufügen",
+    "subId": "Unterkennung",
+    "subIdHint": "Optional: eine Filiale, eine Kasse oder eine Dokumentart",
+    "empty": "Mit diesem Konto sind keine Aliasse verknüpft.",
+    "loadFailed": "Die Aliasse konnten nicht geladen werden.",
+    "needsExternalId": "Aliasse benötigen eine externe ID, und dieses Konto hat keine. Sie kann nur festgelegt werden, solange der Antrag auf Genehmigung wartet.",
+    "onlyActive": "Aliasse können nur hinzugefügt werden, solange das Konto aktiv ist.",
+    "added": "Alias hinzugefügt",
+    "removed": "Alias entfernt",
+    "types": {
+      "MSISDN": "Telefonnummer",
+      "EMAIL": "E-Mail",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Persönliche Kennung",
+      "BUSINESS": "Unternehmenskennung",
+      "DEVICE": "Gerätekennung",
+      "ACCOUNT_ID": "Kontokennung",
+      "ALIAS": "Alias"
+    },
+    "invalid": {
+      "type": "Wählen Sie einen Typ",
+      "typeTaken": "Dieses Konto hat bereits einen Alias dieses Typs. Entfernen Sie ihn zuerst.",
+      "required": "Geben Sie einen Wert ein",
+      "length": "Geben Sie höchstens {{max}} Zeichen ein",
+      "characters": "Die Zeichen / \\ ; % sind nicht erlaubt, und der Wert darf nicht nur aus Punkten bestehen",
+      "phone": "Geben Sie 5 bis 15 Ziffern ein, mit oder ohne + am Anfang",
+      "email": "Geben Sie eine gültige E-Mail-Adresse ein",
+      "iban": "Geben Sie eine gültige IBAN ein. Prüfen Sie den Ländercode und alle Ziffern.",
+      "bban": "Geben Sie höchstens 30 Buchstaben und Ziffern ein"
+    },
+    "failure": {
+      "checkFailed": "Es konnte nicht geprüft werden, ob dieser Alias bereits verwendet wird. Er wurde daher nicht gespeichert. Versuchen Sie es erneut.",
+      "linkedHere": "Dieser Alias ist bereits mit diesem Konto verknüpft.",
+      "linkedElsewhere": "Dieser Alias ist bereits mit einem anderen Konto verknüpft ({{account}}). Entfernen Sie ihn zuerst dort.",
+      "typeTaken": "Dieses Konto hat bereits einen Alias dieses Typs. Entfernen Sie ihn zuerst.",
+      "refused": "Der Alias wurde nicht akzeptiert. Prüfen Sie den Wert und Ihre Berechtigungen.",
+      "unknown": "Es kam keine eindeutige Antwort, der Alias wurde also möglicherweise gespeichert. Schließen Sie dieses Fenster und prüfen Sie die Liste, bevor Sie es erneut versuchen."
+    },
+    "removal": {
+      "checkFailed": "Es konnte nicht geprüft werden, welches Konto diesen Alias hat. Er wurde daher nicht entfernt. Versuchen Sie es erneut.",
+      "gone": "Dieser Alias wurde bereits entfernt.",
+      "moved": "Dieser Alias ist jetzt mit einem anderen Konto verknüpft und wurde daher nicht entfernt.",
+      "refused": "Das Entfernen wurde nicht akzeptiert. Prüfen Sie Ihre Berechtigungen.",
+      "unknown": "Es kam keine eindeutige Antwort, der Alias wurde also möglicherweise entfernt. Prüfen Sie die Liste, bevor Sie es erneut versuchen."
+    }
   }
 }

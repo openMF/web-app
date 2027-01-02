@@ -16609,5 +16609,55 @@
     "recalculates": "Les intérêts de ce prêt dépendent de la date de paiement. La répartition exacte n'est donc connue qu'après l'enregistrement du remboursement.",
     "preview": "Ceci est un aperçu. La répartition exacte est calculée lors de l'enregistrement du remboursement.",
     "loadFailed": "Les échéances n'ont pas pu être chargées. Vous pouvez tout de même saisir le remboursement."
+  },
+  "savingsAliases": {
+    "title": "Alias",
+    "intro": "Numéros de téléphone, e-mails, IBAN et autres identifiants qui permettent de trouver ce compte lors d'un virement interbancaire.",
+    "add": "Ajouter un alias",
+    "subId": "Sous-identifiant",
+    "subIdHint": "Facultatif : une agence, une caisse ou un type de document",
+    "empty": "Aucun alias n'est lié à ce compte.",
+    "loadFailed": "Les alias n'ont pas pu être chargés.",
+    "needsExternalId": "Les alias nécessitent un identifiant externe et ce compte n'en a pas. Il ne peut être défini que tant que la demande est en attente d'approbation.",
+    "onlyActive": "Des alias ne peuvent être ajoutés que lorsque le compte est actif.",
+    "added": "Alias ajouté",
+    "removed": "Alias supprimé",
+    "types": {
+      "MSISDN": "Numéro de téléphone",
+      "EMAIL": "E-mail",
+      "IBAN": "IBAN",
+      "BBAN": "BBAN",
+      "PERSONAL_ID": "Identifiant personnel",
+      "BUSINESS": "Identifiant d'entreprise",
+      "DEVICE": "Identifiant de l'appareil",
+      "ACCOUNT_ID": "Identifiant du compte",
+      "ALIAS": "Alias"
+    },
+    "invalid": {
+      "type": "Sélectionnez un type",
+      "typeTaken": "Ce compte a déjà un alias de ce type. Supprimez-le d'abord.",
+      "required": "Saisissez une valeur",
+      "length": "Saisissez au maximum {{max}} caractères",
+      "characters": "Les caractères / \\ ; % ne sont pas autorisés et la valeur ne peut pas contenir uniquement des points",
+      "phone": "Saisissez de 5 à 15 chiffres, avec ou sans + au début",
+      "email": "Saisissez une adresse e-mail valide",
+      "iban": "Saisissez un IBAN valide. Vérifiez le code du pays et tous les chiffres.",
+      "bban": "Saisissez au maximum 30 lettres et chiffres"
+    },
+    "failure": {
+      "checkFailed": "Impossible de vérifier si cet alias est déjà utilisé ; il n'a donc pas été enregistré. Réessayez.",
+      "linkedHere": "Cet alias est déjà lié à ce compte.",
+      "linkedElsewhere": "Cet alias est déjà lié à un autre compte ({{account}}). Supprimez-le d'abord de ce compte.",
+      "typeTaken": "Ce compte a déjà un alias de ce type. Supprimez-le d'abord.",
+      "refused": "L'alias n'a pas été accepté. Vérifiez la valeur et vos autorisations.",
+      "unknown": "Aucune réponse claire n'a été reçue ; l'alias a peut-être été enregistré. Fermez cette fenêtre et vérifiez la liste avant de réessayer."
+    },
+    "removal": {
+      "checkFailed": "Impossible de vérifier quel compte possède cet alias ; il n'a donc pas été supprimé. Réessayez.",
+      "gone": "Cet alias a déjà été supprimé.",
+      "moved": "Cet alias est maintenant lié à un autre compte ; il n'a donc pas été supprimé.",
+      "refused": "La suppression n'a pas été acceptée. Vérifiez vos autorisations.",
+      "unknown": "Aucune réponse claire n'a été reçue ; l'alias a peut-être été supprimé. Vérifiez la liste avant de réessayer."
+    }
   }
 }
