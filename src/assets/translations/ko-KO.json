@@ -6647,7 +6647,8 @@
       "Deactivate tenant": "테넌트 {{identifier}}을(를) 비활성화합니다 — 다시 활성화할 때까지 해당 테넌트로 향하는 모든 요청이 거부됩니다",
       "Suspend tenant": "테넌트 {{identifier}}을(를) 일시 중지합니다 — 다시 활성화할 때까지 해당 테넌트로 향하는 모든 요청이 거부됩니다",
       "Remove tenant": "{{identifier}}의 레지스트리 항목을 제거합니다 — 데이터베이스는 그대로 유지되며 테넌트 데이터는 삭제되지 않습니다",
-      "You have unsaved changes on this page": "이 페이지에 저장되지 않은 변경 사항이 있습니다. 지금 나가면 입력한 정보가 사라집니다."
+      "You have unsaved changes on this page": "이 페이지에 저장되지 않은 변경 사항이 있습니다. 지금 나가면 입력한 정보가 사라집니다.",
+      "Plain text cannot keep the formatting": "일반 텍스트에서는 이 템플릿의 서식, 링크, 이미지를 유지할 수 없습니다. 일반 텍스트로 전환하시겠습니까"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "현금주의 회계에서는 수수료 상각이 지원되지 않습니다",

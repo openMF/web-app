@@ -6644,7 +6644,8 @@
       "Deactivate tenant": "Deactivate the tenant {{identifier}} — every request for it will be refused until it is activated again",
       "Suspend tenant": "Suspend the tenant {{identifier}} — every request for it will be refused until it is activated again",
       "Remove tenant": "Remove the registry entry for {{identifier}} — its database is left untouched and no tenant data is deleted",
-      "You have unsaved changes on this page": "You have unsaved changes on this page. If you leave now, the information you entered will be lost."
+      "You have unsaved changes on this page": "You have unsaved changes on this page. If you leave now, the information you entered will be lost.",
+      "Plain text cannot keep the formatting": "Plain text cannot keep the formatting, links and images of this template. Do you want to switch to plain text"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "Charge amortization is not supported with cash based accounting",

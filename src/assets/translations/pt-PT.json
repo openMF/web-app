@@ -6647,7 +6647,8 @@
       "Deactivate tenant": "Desativar o inquilino {{identifier}} — todos os pedidos para ele serão recusados até ser novamente ativado",
       "Suspend tenant": "Suspender o inquilino {{identifier}} — todos os pedidos para ele serão recusados até ser novamente ativado",
       "Remove tenant": "Remover a entrada de registo de {{identifier}} — a sua base de dados fica intacta e nenhum dado do inquilino é eliminado",
-      "You have unsaved changes on this page": "Tem alterações não guardadas nesta página. Se sair agora, as informações introduzidas serão perdidas."
+      "You have unsaved changes on this page": "Tem alterações não guardadas nesta página. Se sair agora, as informações introduzidas serão perdidas.",
+      "Plain text cannot keep the formatting": "O texto simples não consegue manter a formatação, as ligações e as imagens deste modelo. Quer mudar para texto simples"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "A amortização de encargos não é suportada com a contabilidade de caixa",

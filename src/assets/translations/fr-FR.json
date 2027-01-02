@@ -6647,7 +6647,8 @@
       "Deactivate tenant": "Désactiver le locataire {{identifier}} — toutes les requêtes le concernant seront refusées jusqu’à sa réactivation",
       "Suspend tenant": "Suspendre le locataire {{identifier}} — toutes les requêtes le concernant seront refusées jusqu’à sa réactivation",
       "Remove tenant": "Supprimer l’entrée de registre de {{identifier}} — sa base de données reste intacte et aucune donnée du locataire n’est supprimée",
-      "You have unsaved changes on this page": "Vous avez des modifications non enregistrées sur cette page. Si vous la quittez maintenant, les informations saisies seront perdues."
+      "You have unsaved changes on this page": "Vous avez des modifications non enregistrées sur cette page. Si vous la quittez maintenant, les informations saisies seront perdues.",
+      "Plain text cannot keep the formatting": "Le texte brut ne peut pas conserver la mise en forme, les liens et les images de ce modèle. Voulez-vous passer au texte brut"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "L’amortissement des frais n’est pas pris en charge avec la comptabilité de caisse",

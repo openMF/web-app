@@ -6649,7 +6649,8 @@
       "Deactivate tenant": "Den Mandanten {{identifier}} deaktivieren — jede an ihn gerichtete Anfrage wird abgelehnt, bis er wieder aktiviert wird",
       "Suspend tenant": "Den Mandanten {{identifier}} sperren — jede an ihn gerichtete Anfrage wird abgelehnt, bis er wieder aktiviert wird",
       "Remove tenant": "Den Registry-Eintrag von {{identifier}} entfernen — seine Datenbank bleibt unberührt und es werden keine Mandantendaten gelöscht",
-      "You have unsaved changes on this page": "Auf dieser Seite gibt es nicht gespeicherte Änderungen. Wenn Sie die Seite jetzt verlassen, gehen Ihre Eingaben verloren."
+      "You have unsaved changes on this page": "Auf dieser Seite gibt es nicht gespeicherte Änderungen. Wenn Sie die Seite jetzt verlassen, gehen Ihre Eingaben verloren.",
+      "Plain text cannot keep the formatting": "Im Format „Nur Text“ gehen Formatierung, Links und Bilder dieser Vorlage verloren. Möchten Sie zu „Nur Text“ wechseln"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "Die Gebührenamortisation wird bei zahlungsbasierter Buchführung nicht unterstützt",

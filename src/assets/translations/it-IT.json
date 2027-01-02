@@ -6647,7 +6647,8 @@
       "Deactivate tenant": "Disattivare il tenant {{identifier}} — ogni richiesta destinata a esso verrà rifiutata finché non viene riattivato",
       "Suspend tenant": "Sospendere il tenant {{identifier}} — ogni richiesta destinata a esso verrà rifiutata finché non viene riattivato",
       "Remove tenant": "Rimuovere la voce di registro di {{identifier}} — il suo database resta intatto e nessun dato del tenant viene eliminato",
-      "You have unsaved changes on this page": "Ci sono modifiche non salvate in questa pagina. Se esci ora, le informazioni inserite andranno perse."
+      "You have unsaved changes on this page": "Ci sono modifiche non salvate in questa pagina. Se esci ora, le informazioni inserite andranno perse.",
+      "Plain text cannot keep the formatting": "Il testo semplice non può mantenere la formattazione, i link e le immagini di questo modello. Vuoi passare al testo semplice"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "L’ammortamento delle commissioni non è supportato con la contabilità per cassa",

@@ -6642,7 +6642,8 @@
       "Deactivate tenant": "Desactivar la instancia {{identifier}}: todas las solicitudes dirigidas a ella se rechazarán hasta que se vuelva a activar",
       "Suspend tenant": "Suspender la instancia {{identifier}}: todas las solicitudes dirigidas a ella se rechazarán hasta que se vuelva a activar",
       "Remove tenant": "Eliminar la entrada de registro de {{identifier}} — su base de datos queda intacta y no se elimina ningún dato de la instancia",
-      "You have unsaved changes on this page": "Tiene cambios sin guardar en esta página. Si sale ahora, perderá la información que ingresó."
+      "You have unsaved changes on this page": "Tiene cambios sin guardar en esta página. Si sale ahora, perderá la información que ingresó.",
+      "Plain text cannot keep the formatting": "El texto sin formato no puede conservar el formato, los enlaces ni las imágenes de esta plantilla. ¿Desea cambiar a texto sin formato"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "La amortización de cargos no es compatible con la contabilidad en base a efectivo",

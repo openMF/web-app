@@ -6132,7 +6132,8 @@
       "Deactivate tenant": "{{identifier}} tenantını deaktivləşdir — yenidən aktivləşdirilənə qədər bütün sorğuları rədd ediləcək",
       "Suspend tenant": "{{identifier}} tenantının fəaliyyətini dayandır — yenidən aktivləşdirilənə qədər bütün sorğuları rədd ediləcək",
       "Remove tenant": "{{identifier}} üçün reyestr qeydini sil — onun verilənlər bazasına toxunulmayacaq və tenant məlumatları silinməyəcək",
-      "You have unsaved changes on this page": "Bu səhifədə saxlanmamış dəyişiklikləriniz var. İndi çıxsanız, daxil etdiyiniz məlumatlar itiriləcək."
+      "You have unsaved changes on this page": "Bu səhifədə saxlanmamış dəyişiklikləriniz var. İndi çıxsanız, daxil etdiyiniz məlumatlar itiriləcək.",
+      "Plain text cannot keep the formatting": "Sadə mətn bu şablonun formatlaşdırmasını, keçidlərini və şəkillərini saxlaya bilmir. Sadə mətnə keçmək istəyirsiniz"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "Ödənişlərin amortizasiyası kassa metodu ilə uçotda dəstəklənmir",
