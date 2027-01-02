@@ -32,6 +32,8 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 
 /** Custom Services */
 import { TasksService } from '../../tasks.service';
+import { BatchItem, refusedCommands } from '../batch-response';
+import { AlertService } from 'app/core/alert/alert.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
@@ -106,6 +108,7 @@ export class CouncilApprovalComponent {
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
   private tasksService = inject(TasksService);
+  private alertService = inject(AlertService);
   private destroyRef = inject(DestroyRef);
 
   /** Offices Data */
@@ -178,10 +181,11 @@ export class CouncilApprovalComponent {
 
   /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected(dataSource2: any) {
-    if (dataSource2) {
+    if (dataSource2?.length) {
       const numSelected = this.selection.selected;
       return _.difference(dataSource2, numSelected).length === 0;
     }
+    return false;
   }
 
   /** Selects all rows if they are not all selected; otherwise clear selection. */
@@ -237,25 +241,54 @@ export class CouncilApprovalComponent {
       const batchData = { requestId: reqId++, relativeUrl: url, method: 'POST', body: bodyData };
       this.batchRequests.push(batchData);
     });
-    this.tasksService.submitBatchData(this.batchRequests).subscribe((response: any) => {
-      response.forEach((responseEle: any) => {
-        if (responseEle.statusCode === '200') {
-          approvedAccounts++;
-          responseEle.body = JSON.parse(responseEle.body);
-          if (selectedAccounts === approvedAccounts) {
-            this.loanResource();
+    this.tasksService.submitBatchData(this.batchRequests).subscribe((response: BatchItem[]) => {
+      const items = Array.isArray(response) ? response : [];
+      try {
+        items.forEach((responseEle: BatchItem) => {
+          if (Number(responseEle.statusCode) === 200) {
+            approvedAccounts++;
+            if (selectedAccounts === approvedAccounts) {
+              this.loanResource();
+            }
           }
-        }
-      });
-      this.reload();
+        });
+        this.showRefusedLoans(listSelectedAccounts, items);
+      } finally {
+        this.reload();
+      }
     });
+  }
+
+  /** Names the loans that Fineract refused, with the reason. */
+  private showRefusedLoans(accounts: Loan[], response: BatchItem[]) {
+    const refused = refusedCommands(response).map(({ index, reason }) => {
+      const message = reason ?? this.translateService.instant('errors.error.server.internal.message');
+      const account = accounts[index];
+      const label = account?.accountNo ?? (account ? `#${account.id}` : undefined);
+      return label ? `${label}: ${message}` : message;
+    });
+    if (refused.length > 0) {
+      this.alertService.alert({
+        type: this.translateService.instant('labels.text.Council Approval'),
+        message: refused.join(' ')
+      });
+    }
   }
 
   applyFilter(filterValue: string = '') {
     const filter = filterValue.trim().toLowerCase();
+    const visibleLoans = new Set<Loan>();
     this.officesArray.forEach((office) => {
       office.dataSource.filter = filter;
+      office.dataSource.filteredData.forEach((loan) => visibleLoans.add(loan));
     });
+    // Rows hidden by the filter must not stay selected for the bulk action.
+    if (this.selection) {
+      const hiddenSelected = this.selection.selected.filter((loan) => !visibleLoans.has(loan));
+      if (hiddenSelected.length > 0) {
+        this.selection.deselect(...hiddenSelected);
+      }
+    }
   }
 
   loanResource() {
