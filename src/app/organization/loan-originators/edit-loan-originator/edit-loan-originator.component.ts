@@ -88,7 +88,7 @@ export class EditLoanOriginatorComponent implements OnInit {
     this.loanOriginatorForm = this.formBuilder.group({
       externalId: [
         {
-          value: this.loanOriginatorsTemplateData.externalId,
+          value: this.loanOriginatorsData.externalId,
           disabled: true
         }
       ],
