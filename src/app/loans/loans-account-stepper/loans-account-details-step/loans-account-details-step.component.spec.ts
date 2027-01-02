@@ -11,6 +11,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { NEVER, of } from 'rxjs';
+import { LogLevel, Logger } from 'app/core/logger/logger.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -128,5 +129,44 @@ describe('LoansAccountDetailsStepComponent', () => {
     expect(linkedAccount.value).toBe('');
     expect(standingInstruction.value).toBe(false);
     expect(component.loansAccountDetailsForm.dirty).toBe(true);
+  });
+
+  it('logs a warning via Logger when productType is not implemented', () => {
+    const component = setUp({ clientId: 1 });
+    const loanProductService = TestBed.inject(LoanProductService) as unknown as {
+      isLoanProduct: boolean;
+      isWorkingCapital: boolean;
+    };
+    loanProductService.isLoanProduct = false;
+    loanProductService.isWorkingCapital = false;
+
+    const output = jest.fn();
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    Logger.outputs.push(output);
+    try {
+      component.productSelected = {
+        id: 99,
+        name: 'Unsupported',
+        shortName: 'UNS',
+        productType: 'unsupported'
+      } as unknown as LoanProductBasicDetails;
+
+      component.getProductTemplate(false);
+
+      expect(output).toHaveBeenCalledWith(
+        'LoansAccountDetailsStepComponent',
+        LogLevel.Warning,
+        'unsupported not implemented'
+      );
+      expect(logSpy).not.toHaveBeenCalled();
+    } finally {
+      const idx = Logger.outputs.indexOf(output);
+      if (idx !== -1) {
+        Logger.outputs.splice(idx, 1);
+      }
+      warnSpy.mockRestore();
+      logSpy.mockRestore();
+    }
   });
 });
