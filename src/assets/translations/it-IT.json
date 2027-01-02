@@ -5078,6 +5078,7 @@
       "Linked Savings Account": "Conto di risparmio collegato",
       "Linked Savings Account(Dividend Posting)": "Conto di risparmio collegato (registrazione dei dividendi)",
       "Linked to floating interest rates": "Legato a tassi di interesse variabili",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "Elenco dei conti",
       "Loading vendors": {
         "": {
@@ -5518,6 +5519,7 @@
       "Repayment Schedule Parameters": "Parametri del programma di rimborso",
       "Repayment Scheduling Type": "Tipo di pianificazione del rimborso",
       "Repayment start date type": "Tipo di data di inizio rimborso",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "Strategia di rimborso",
       "Repayment scheduled to": "Rimborso previsto per",
       "Repayment strategy": "Strategia di rimborso",
@@ -5559,6 +5561,7 @@
       "Results": "Risultati",
       "Reversal External Id": "ID esterno di storno",
       "Reversed": "Invertito",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "Data della riunione modificata",
       "Role": "Ruolo",
       "Role Description": "Descrizione del ruolo",

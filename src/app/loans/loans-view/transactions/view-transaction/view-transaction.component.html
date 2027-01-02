@@ -89,7 +89,7 @@
 
       <div class="layout-row-wrap card-content">
         <div class="flex-50 mat-body-strong">
-          {{ 'Transaction Id' | translateKey: 'catalogs' }}
+          {{ 'Transaction Id' | translateKey: 'inputs' }}
         </div>
 
         <div class="flex-50">
@@ -98,7 +98,7 @@
 
         @if (transactionData.toLoanTransactionRelation) {
           <div class="flex-50 mat-body-strong">
-            {{ 'Repayment Transaction' | translateKey: 'catalogs' }}
+            {{ 'Repayment Transaction' | translateKey: 'inputs' }}
           </div>
           <div class="flex-50">
             <a
@@ -111,7 +111,7 @@
         }
 
         <div class="flex-50 mat-body-strong">
-          {{ 'Transaction Date' | translateKey: 'catalogs' }}
+          {{ 'Transaction Date' | translateKey: 'inputs' }}
         </div>
 
         <div class="flex-50">
@@ -119,7 +119,7 @@
         </div>
 
         <div class="flex-50 mat-body-strong">
-          {{ 'Currency' | translateKey: 'catalogs' }}
+          {{ 'Currency' | translateKey: 'inputs' }}
         </div>
 
         <div class="flex-50">
@@ -127,7 +127,7 @@
         </div>
 
         <div class="flex-50 mat-body-strong">
-          {{ 'Amount' | translateKey: 'catalogs' }}
+          {{ 'Amount' | translateKey: 'inputs' }}
         </div>
 
         <div class="flex-50">
@@ -198,7 +198,7 @@
 
         @if (transactionData.externalId) {
           <div class="flex-50 mat-body-strong">
-            {{ 'External Id' | translate }}
+            {{ 'External Id' | translateKey: 'inputs' }}
           </div>
 
           <div class="flex-50">
@@ -211,7 +211,7 @@
 
         @if (transactionData.classification) {
           <div class="flex-50 mat-body-strong">
-            {{ 'Classification' | translateKey: 'catalogs' }}
+            {{ 'Classification' | translateKey: 'inputs' }}
           </div>
         }
 
@@ -223,7 +223,7 @@
 
         @if (transactionData.reversed) {
           <div class="flex-50 mat-body-strong">
-            {{ 'Reversed On Date' | translate }}
+            {{ 'Reversed On Date' | translateKey: 'inputs' }}
           </div>
 
           <div class="flex-50 no-break-content">
@@ -231,7 +231,7 @@
           </div>
 
           <div class="flex-50 mat-body-strong">
-            {{ 'Reversal External Id' | translate }}
+            {{ 'Reversal External Id' | translateKey: 'inputs' }}
           </div>
 
           <div class="flex-50">
@@ -258,7 +258,7 @@
 
         @if (existTransactionRelations) {
           <div class="mat-body-strong flex-100">
-            {{ 'Linked Transactions' | translate }}
+            {{ 'Linked Transactions' | translateKey: 'inputs' }}
             <br />
             <table mat-table [dataSource]="transactionRelations">
               <ng-container matColumnDef="relationType">

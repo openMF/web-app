@@ -5080,6 +5080,7 @@
       "Linked Savings Account": "Verknüpftes Sparkonto",
       "Linked Savings Account(Dividend Posting)": "Verknüpftes Sparkonto (Dividendenbuchung)",
       "Linked to floating interest rates": "Verbunden mit variablen Zinssätzen",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "Liste der Konten",
       "Loading vendors": {
         "": {
@@ -5520,6 +5521,7 @@
       "Repayment Schedule Parameters": "Parameter des Rückzahlungsplans",
       "Repayment Scheduling Type": "Rückzahlungsplanungstyp",
       "Repayment start date type": "Art des Rückzahlungsbeginns",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "Rückzahlungsstrategie",
       "Repayment scheduled to": "Rückzahlung geplant bis",
       "Repayment strategy": "Rückzahlungsstrategie",
@@ -5561,6 +5563,7 @@
       "Results": "Ergebnisse",
       "Reversal External Id": "Externe Storno-ID",
       "Reversed": "Umgedreht",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "Geänderter Sitzungstermin",
       "Role": "Rolle",
       "Role Description": "Rollenbeschreibung",

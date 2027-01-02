@@ -5078,6 +5078,7 @@
       "Linked Savings Account": "연계저축계좌",
       "Linked Savings Account(Dividend Posting)": "연계적금(배당 전기)",
       "Linked to floating interest rates": "변동금리와 연계",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "계정 목록",
       "Loading vendors": {
         "": {
@@ -5518,6 +5519,7 @@
       "Repayment Schedule Parameters": "상환 일정 매개변수",
       "Repayment Scheduling Type": "상환 일정 유형",
       "Repayment start date type": "상환 시작일 유형",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "상환 전략",
       "Repayment scheduled to": "상환예정",
       "Repayment strategy": "상환 전략",
@@ -5559,6 +5561,7 @@
       "Results": "결과",
       "Reversal External Id": "취소 외부 ID",
       "Reversed": "역방향",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "수정된 회의 날짜",
       "Role": "역할",
       "Role Description": "역할 설명",
