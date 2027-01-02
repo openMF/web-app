@@ -298,6 +298,11 @@ export class EditReportComponent implements OnInit {
         reportParameter.parameterName = undefined;
         return reportParameter;
       });
+      // A disabled field is not in the form value, so Fineract would keep the saved sub type and refuse the new type.
+      const reportType = this.reportForm.value.reportType;
+      if (this.reportData.reportSubType && reportType !== this.reportData.reportType && reportType !== 'Chart') {
+        this.reportForm.value.reportSubType = '';
+      }
     }
     this.systemService.updateReport(this.reportData.id, this.reportForm.value).subscribe((response: any) => {
       // With maker-checker on, nothing is saved yet, so say the request went for approval.

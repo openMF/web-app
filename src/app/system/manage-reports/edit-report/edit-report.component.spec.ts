@@ -31,17 +31,22 @@ describe('EditReportComponent', () => {
     reportParameters: [] as any[],
     allowedParameters: [] as any[]
   };
+  const chartReport = { ...report, reportType: 'Chart', reportSubType: 'Pie' };
+  const smsReport = { ...report, reportType: 'SMS', reportSubType: 'Triggered' };
   const route = { data: of({ report, reportTemplate: {} }) };
 
   let systemServiceStub: { updateReport: jest.Mock };
   let routerStub: { navigate: jest.Mock };
   let pendingApprovalStub: { handle: jest.Mock };
 
-  function createComponent(): EditReportComponent {
+  function createComponent(savedReport: any = report): EditReportComponent {
     TestBed.configureTestingModule({
       providers: [
         UntypedFormBuilder,
-        { provide: ActivatedRoute, useValue: route },
+        {
+          provide: ActivatedRoute,
+          useValue: savedReport === report ? route : { data: of({ report: savedReport, reportTemplate: {} }) }
+        },
         { provide: SystemService, useValue: systemServiceStub },
         { provide: MatDialog, useValue: { open: jest.fn() } },
         { provide: Router, useValue: routerStub },
@@ -50,7 +55,16 @@ describe('EditReportComponent', () => {
     });
     const component = TestBed.runInInjectionContext(() => new EditReportComponent());
     component.createReportForm();
+    component.toggleVisibility();
     return component;
+  }
+
+  /** Saves the report with the given type and returns the request body. */
+  function submitWithType(savedReport: any, reportType: string): any {
+    const component = createComponent(savedReport);
+    component.reportForm.get('reportType').setValue(reportType);
+    component.submit();
+    return systemServiceStub.updateReport.mock.calls[0][1];
   }
 
   beforeEach(() => {
@@ -77,5 +91,32 @@ describe('EditReportComponent', () => {
 
     expect(pendingApprovalStub.handle).toHaveBeenCalledWith({ resourceId: 5 });
     expect(routerStub.navigate).toHaveBeenCalledWith(['../'], { relativeTo: route });
+  });
+
+  it('clears the saved sub type when a chart report becomes a table report', () => {
+    expect(submitWithType(chartReport, 'Table')).toEqual(
+      expect.objectContaining({ reportType: 'Table', reportSubType: '' })
+    );
+  });
+
+  it('keeps the sub type of a chart report', () => {
+    expect(submitWithType(chartReport, 'Chart')).toEqual(
+      expect.objectContaining({ reportType: 'Chart', reportSubType: 'Pie' })
+    );
+  });
+
+  it('does not clear the sub type when the type stays the same', () => {
+    expect(submitWithType(smsReport, 'SMS')).not.toHaveProperty('reportSubType');
+  });
+
+  it('does not send a sub type for a report that has none', () => {
+    expect(submitWithType(report, 'SMS')).not.toHaveProperty('reportSubType');
+  });
+
+  it('does not clear the sub type of a core report', () => {
+    const component = createComponent({ ...chartReport, coreReport: true });
+    component.submit();
+
+    expect(systemServiceStub.updateReport.mock.calls[0][1]).not.toHaveProperty('reportSubType');
   });
 });
