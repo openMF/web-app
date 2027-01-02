@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpContext, provideHttpClient } from '@angular/common/http';
@@ -591,6 +592,56 @@ describe('LoansService - JLG loan application', () => {
     expect(build({ clientId: 1 }).groupId).toBeUndefined();
     expect(build({ group: { id: 2 } }).loanType).toBe('group');
     expect(build({ group: { id: 2 } }).clientId).toBeUndefined();
+  });
+
+  it('formats the picked Date with dd/MM/yyyy into the charge payload dueDate', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        Dates,
+        DatePipe,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: SettingsService,
+          useValue: { businessDate: new Date(2026, 0, 10), dateFormat: 'dd/MM/yyyy', language: { code: 'en' } }
+        }
+      ]
+    });
+    const realService = TestBed.inject(LoansService);
+    const pickedDate = new Date(2027, 10, 5);
+
+    const payload = realService.buildLoanRequestPayload(
+      {
+        principalAmount: 1000,
+        disbursementData: [],
+        charges: [
+          { id: 1, chargeId: 1, amount: 100, dueDate: pickedDate },
+          { id: 2, chargeId: 2, amount: 50, feeOnMonthDay: pickedDate },
+          {
+            id: 3,
+            chargeId: 3,
+            amount: 25,
+            feeOnMonthDay: [
+              11,
+              5
+            ]
+          }
+        ]
+      },
+      { clientId: 1 },
+      [],
+      'en',
+      'dd/MM/yyyy'
+    );
+
+    expect(payload.charges[0].dueDate).toBe('05/11/2027');
+    expect(payload.charges[1].feeOnMonthDay).toBe('05/11/2027');
+    expect(payload.charges[2].feeOnMonthDay).toEqual([
+      11,
+      5
+    ]);
   });
 });
 

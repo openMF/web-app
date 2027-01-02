@@ -251,7 +251,10 @@ export class CreateGlimAccountComponent {
             mappedCharge.feeInterval = charge.feeInterval;
           }
           if (charge.feeOnMonthDay !== undefined) {
-            mappedCharge.feeOnMonthDay = charge.feeOnMonthDay;
+            mappedCharge.feeOnMonthDay =
+              charge.feeOnMonthDay instanceof Date
+                ? this.dateUtils.formatDate(charge.feeOnMonthDay, dateFormat)
+                : charge.feeOnMonthDay;
           }
           return mappedCharge;
         })
