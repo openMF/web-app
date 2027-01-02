@@ -568,6 +568,22 @@ describe('LoansService - JLG loan application', () => {
     expect(build({ group: { id: 2 } }).loanType).toBe('group');
     expect(build({ group: { id: 2 } }).clientId).toBeUndefined();
   });
+
+  it('keeps isFloatingInterestRate when boolean and omits it when null or undefined', () => {
+    const buildWithFloating = (extra: Record<string, unknown>) =>
+      service.buildLoanRequestPayload(
+        { principalAmount: 1000, disbursementData: [], ...extra },
+        { clientId: 1 },
+        [],
+        'en',
+        'dd MMMM yyyy'
+      );
+
+    expect(buildWithFloating({ isFloatingInterestRate: true }).isFloatingInterestRate).toBe(true);
+    expect(buildWithFloating({ isFloatingInterestRate: false }).isFloatingInterestRate).toBe(false);
+    expect(buildWithFloating({ isFloatingInterestRate: null })).not.toHaveProperty('isFloatingInterestRate');
+    expect(buildWithFloating({})).not.toHaveProperty('isFloatingInterestRate');
+  });
 });
 
 describe('LoansService - post-dated checks', () => {

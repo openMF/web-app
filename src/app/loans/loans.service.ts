@@ -1321,7 +1321,7 @@ export class LoansService {
     if (loansAccountData.interestCalculationPeriodType === 0) {
       loansAccountData.allowPartialPeriodInterestCalculation = false;
     }
-    if (!(loansAccountData.isFloatingInterestRate === false)) {
+    if (typeof loansAccountData.isFloatingInterestRate !== 'boolean') {
       delete loansAccountData.isFloatingInterestRate;
     }
     if (!loansAccountData.multiDisburseLoan) {

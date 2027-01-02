@@ -441,4 +441,31 @@ describe('EditLoansAccountComponent — saved values of the loan', () => {
     });
     expect(request.interestChargedFromDate).toBeFalsy();
   });
+
+  it('preserves saved isFloatingInterestRate true on edit and sends false when unchecked', () => {
+    const updatedLoan = {
+      ...SAVED_LOAN,
+      isLoanProductLinkedToFloatingRate: true,
+      isFloatingInterestRate: true
+    };
+    const termsStep = fixture.componentInstance.loansAccountTermsStep;
+    termsStep.loansAccountTemplate = updatedLoan;
+    termsStep.ngOnChanges({
+      loansAccountTemplate: {
+        currentValue: updatedLoan,
+        previousValue: SAVED_LOAN,
+        firstChange: false,
+        isFirstChange: () => false
+      }
+    });
+
+    expect(requestAfterChanging({ externalId: 'floating-kept' })).toMatchObject({
+      isFloatingInterestRate: true
+    });
+
+    updateLoansAccount.mockClear();
+    expect(requestAfterChanging({}, { isFloatingInterestRate: false })).toMatchObject({
+      isFloatingInterestRate: false
+    });
+  });
 });
