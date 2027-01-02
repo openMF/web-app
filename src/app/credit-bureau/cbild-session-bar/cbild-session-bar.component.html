@@ -1,0 +1,23 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card class="cbild-session-card">
+  <mat-card-content class="cbild-session-row">
+    <span class="cbild-session-user">
+      <mat-icon>verified_user</mat-icon>
+      {{ 'labels.cbild.auth.signedInAs' | translate: { username: creditBureauService.username() } }}
+    </span>
+    <span class="cbild-session-actions">
+      <ng-content></ng-content>
+      <button mat-stroked-button (click)="signOut()">
+        <mat-icon>logout</mat-icon>
+        {{ 'labels.buttons.Sign Out' | translate }}
+      </button>
+    </span>
+  </mat-card-content>
+</mat-card>

@@ -22,6 +22,12 @@ import { AuthMode } from './oauth.config';
 import { AlertService } from '../alert/alert.service';
 import { HANDLE_HTTP_ERROR_LOCALLY } from '../http/error-handler.interceptor';
 import { TENANT_MASTER_CREDENTIALS_KEY } from 'app/system/tenant-management/models/tenant.model';
+import {
+  CBILD_CREDENTIALS_KEY,
+  CBILD_LEGACY_ROLE_KEY,
+  CBILD_USERNAME_KEY
+} from 'app/credit-bureau/credit-bureau.models';
+import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
 import { environment } from '../../../environments/environment';
 import { currentSessionEpoch, nextSessionEpoch } from './session-epoch';
 
@@ -68,6 +74,7 @@ describe('AuthenticationService', () => {
     logOut: jest.Mock;
     tokenEndpoint?: string;
   };
+  let creditBureauService: { signOut: jest.Mock };
 
   type StorageMock = Record<'getItem' | 'setItem' | 'removeItem' | 'clear', jest.Mock>;
   const storageMocks = (): StorageMock[] => [
@@ -98,6 +105,9 @@ describe('AuthenticationService', () => {
     );
     sessionStorage.setItem(twoFactorKey, JSON.stringify({ token: 'tfa', validTo: Date.now() + 60000 }));
     sessionStorage.setItem(TENANT_MASTER_CREDENTIALS_KEY, 'master');
+    sessionStorage.setItem(CBILD_CREDENTIALS_KEY, 'cbild-token');
+    sessionStorage.setItem(CBILD_USERNAME_KEY, 'analyst_user');
+    sessionStorage.setItem(CBILD_LEGACY_ROLE_KEY, 'COMPLIANCE');
 
     router = {
       url: '/clients/1/general?tab=savings',
@@ -125,6 +135,9 @@ describe('AuthenticationService', () => {
       getRefreshToken: jest.fn(),
       logOut: jest.fn()
     };
+    creditBureauService = {
+      signOut: jest.fn()
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -136,6 +149,7 @@ describe('AuthenticationService', () => {
         { provide: OAuthService, useValue: oauth },
         { provide: SessionSyncService, useValue: sessionSync },
         { provide: IdleTimeoutService, useValue: idleTimeout },
+        { provide: CreditBureauService, useValue: creditBureauService },
         { provide: Router, useValue: router }
       ]
     });
@@ -152,7 +166,7 @@ describe('AuthenticationService', () => {
   });
 
   describe('invalidateSession', () => {
-    it('clears the credentials, the two-factor token and the tenant master key', () => {
+    it('clears the credentials, the two-factor token, the tenant master key and CB-ILD session keys', () => {
       expect(service.isAuthenticated()).toBe(true);
 
       service.invalidateSession();
@@ -160,6 +174,10 @@ describe('AuthenticationService', () => {
       expect(sessionStorage.getItem(credentialsKey)).toBeNull();
       expect(sessionStorage.getItem(twoFactorKey)).toBeNull();
       expect(sessionStorage.getItem(TENANT_MASTER_CREDENTIALS_KEY)).toBeNull();
+      expect(sessionStorage.getItem(CBILD_CREDENTIALS_KEY)).toBeNull();
+      expect(sessionStorage.getItem(CBILD_USERNAME_KEY)).toBeNull();
+      expect(sessionStorage.getItem(CBILD_LEGACY_ROLE_KEY)).toBeNull();
+      expect(creditBureauService.signOut).toHaveBeenCalledTimes(1);
       expect(interceptor.removeAuthorization).toHaveBeenCalled();
       expect(interceptor.removeTwoFactorAuthorization).toHaveBeenCalled();
       expect(service.isAuthenticated()).toBe(false);
@@ -352,6 +370,7 @@ describe('AuthenticationService', () => {
           { provide: OAuthService, useValue: oauth },
           { provide: SessionSyncService, useValue: sessionSync },
           { provide: IdleTimeoutService, useValue: idleTimeout },
+          { provide: CreditBureauService, useValue: creditBureauService },
           { provide: Router, useValue: router }
         ]
       });
@@ -577,6 +596,7 @@ describe('AuthenticationService', () => {
             { provide: OAuthService, useValue: oauth },
             { provide: SessionSyncService, useValue: sessionSync },
             { provide: IdleTimeoutService, useValue: idleTimeout },
+            { provide: CreditBureauService, useValue: creditBureauService },
             { provide: Router, useValue: router }
           ]
         });
@@ -633,6 +653,7 @@ describe('AuthenticationService', () => {
       sessionSync.onCrossTabTokenRefresh$.next(sessionStorage);
 
       expect(currentSessionEpoch()).not.toBe(before);
+      expect(creditBureauService.signOut).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the session when another tab only refreshes the same user', () => {
@@ -641,6 +662,24 @@ describe('AuthenticationService', () => {
       sessionSync.onCrossTabTokenRefresh$.next(sessionStorage);
 
       expect(currentSessionEpoch()).toBe(before);
+      expect(creditBureauService.signOut).not.toHaveBeenCalled();
+    });
+
+    it('ends the CB-ILD session on cross-tab LOGIN when the Fineract identity changes', () => {
+      sessionStorage.setItem(
+        credentialsKey,
+        JSON.stringify({ username: 'different_user', base64EncodedAuthenticationKey: 'ZGlmZg==' })
+      );
+
+      sessionSync.onCrossTabLogin$.next(sessionStorage);
+
+      expect(creditBureauService.signOut).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the CB-ILD session on cross-tab LOGIN for the same Fineract identity', () => {
+      sessionSync.onCrossTabLogin$.next(sessionStorage);
+
+      expect(creditBureauService.signOut).not.toHaveBeenCalled();
     });
 
     describe('with sign-in ids', () => {
@@ -922,6 +961,7 @@ describe('AuthenticationService', () => {
             provide: IdleTimeoutService,
             useValue: { startSignIn: jest.fn(), completeSignIn: jest.fn(), discardSignIn: jest.fn() }
           },
+          { provide: CreditBureauService, useValue: { signOut: jest.fn() } },
           { provide: Router, useValue: router }
         ]
       });

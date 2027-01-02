@@ -8400,6 +8400,13 @@
       "Advance payment refunded": "Advance payment refunded"
     },
     "cbild": {
+      "auth": {
+        "signInTitle": "CB-ILD Sign In",
+        "signInSubtitle": "Sign in with your CB-ILD account credentials to access credit bureau features.",
+        "signedInAs": "Signed in to CB-ILD as {{ username }}",
+        "invalidCredentials": "Invalid CB-ILD username or password.",
+        "serviceUnavailable": "CB-ILD service is unreachable. Please try again later."
+      },
       "fields": {
         "nationalId": "RFC Tax ID (required — hard veto)",
         "dob": "Date of Birth",
@@ -8409,7 +8416,7 @@
         "phoneNumber": "Phone Number"
       },
       "errors": {
-        "unauthorized": "Authentication failed. Please select your role again.",
+        "unauthorized": "Authentication failed. Please sign in to CB-ILD again.",
         "forbidden": "You do not have permission to check bureau readiness.",
         "clientNotFound": "Client {{ clientId }} not found in Fineract.",
         "serviceUnavailable": "CDC or Fineract is unreachable. Please try again later.",

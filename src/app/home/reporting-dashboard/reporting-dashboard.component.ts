@@ -27,7 +27,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AlertService } from 'app/core/alert/alert.service';
 import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
-import { SubmissionRecord, PagedResult, CbildRole, CBILD_ROLE_LABELS } from 'app/credit-bureau/credit-bureau.models';
+import { SubmissionRecord, PagedResult } from 'app/credit-bureau/credit-bureau.models';
+import { CbildLoginComponent } from 'app/credit-bureau/cbild-login/cbild-login.component';
+import { CbildSessionBarComponent } from 'app/credit-bureau/cbild-session-bar/cbild-session-bar.component';
 
 @Component({
   selector: 'mifosx-reporting-dashboard',
@@ -41,11 +43,13 @@ import { SubmissionRecord, PagedResult, CbildRole, CBILD_ROLE_LABELS } from 'app
     MatPaginatorModule,
     MatProgressBar,
     MatIcon,
-    FormsModule
+    FormsModule,
+    CbildLoginComponent,
+    CbildSessionBarComponent
   ]
 })
 export class ReportingDashboardComponent implements OnInit, OnDestroy {
-  private creditBureauService = inject(CreditBureauService);
+  readonly creditBureauService = inject(CreditBureauService);
   private alertService = inject(AlertService);
   private cdr = inject(ChangeDetectorRef);
   private translateService = inject(TranslateService);
@@ -59,12 +63,6 @@ export class ReportingDashboardComponent implements OnInit, OnDestroy {
   totalElements = 0;
   pageSize = 20;
   pageIndex = 0;
-  selectedRole: CbildRole = 'CREDIT_ANALYST';
-
-  roles: { value: CbildRole; label: string }[] = [
-    { value: 'CREDIT_ANALYST', label: CBILD_ROLE_LABELS.CREDIT_ANALYST },
-    { value: 'COMPLIANCE', label: CBILD_ROLE_LABELS.COMPLIANCE }
-  ];
 
   displayedColumns = [
     'clientId',
@@ -88,19 +86,24 @@ export class ReportingDashboardComponent implements OnInit, OnDestroy {
   }
 
   private destroy$ = new Subject<void>();
+  private sessionReset$ = new Subject<void>();
 
   ngOnInit(): void {
-    const savedRole = this.creditBureauService.getRole();
-    this.selectedRole = savedRole === 'KYC_OFFICER' ? 'CREDIT_ANALYST' : savedRole;
-    this.creditBureauService.setRole(this.selectedRole);
-    this.loadHistory();
+    this.creditBureauService.sessionEnded$.pipe(takeUntil(this.destroy$)).subscribe(() => this.onSignedOut());
+    if (this.creditBureauService.isSignedIn()) {
+      this.loadHistory();
+    }
   }
 
-  onRoleChange(role: CbildRole): void {
-    this.selectedRole = role;
-    this.creditBureauService.setRole(role);
+  onSignedOut(): void {
+    this.sessionReset$.next();
+    this.dataSource.data = [];
+    this.totalElements = 0;
     this.pageIndex = 0;
-    this.loadHistory();
+    this.hasError = false;
+    this.isLoading = false;
+    this.isBatchRunning = false;
+    this.cdr.markForCheck();
   }
 
   loadHistory(): void {
@@ -110,7 +113,7 @@ export class ReportingDashboardComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .getSubmissionHistory(this.pageIndex, this.pageSize)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: (data: PagedResult<SubmissionRecord>) => {
           const key = Object.keys(data._embedded || {})[0];
@@ -143,7 +146,7 @@ export class ReportingDashboardComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .runSubmissions()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: () => {
           this.isBatchRunning = false;
@@ -152,7 +155,7 @@ export class ReportingDashboardComponent implements OnInit, OnDestroy {
             message: this.translateService.instant('labels.cbild.dashboard.batchStarted')
           });
           timer(3000)
-            .pipe(takeUntil(this.destroy$))
+            .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
             .subscribe(() => this.loadHistory());
           this.cdr.markForCheck();
         },
@@ -197,6 +200,8 @@ export class ReportingDashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sessionReset$.next();
+    this.sessionReset$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }

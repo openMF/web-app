@@ -1,97 +1,95 @@
 <!--
   Copyright since 2025 Mifos Initiative
+
   This Source Code Form is subject to the terms of the Mozilla Public
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
 <div class="cbild-dispute-management">
-  <!-- Role selector -->
-  <mat-card class="cbild-role-card">
-    <mat-card-content>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'labels.cbild.dashboard.role' | translate }}</mat-label>
-        <mat-select [(ngModel)]="selectedRole" (ngModelChange)="onRoleChange($event)">
-          @for (role of roles; track role.value) {
-            <mat-option [value]="role.value">{{ role.label }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </mat-card-content>
-  </mat-card>
+  @if (!creditBureauService.isSignedIn()) {
+    <mifosx-cbild-login></mifosx-cbild-login>
+  } @else {
+    <mifosx-cbild-session-bar></mifosx-cbild-session-bar>
 
-  <!-- Raise Dispute Form -->
-  <mat-card class="cbild-section-card">
-    <mat-card-content>
-      <h3 class="cbild-section-title">
-        <mat-icon>report_problem</mat-icon>
-        {{ 'labels.cbild.dispute.raiseTitle' | translate }}
-      </h3>
-      <mat-divider></mat-divider>
-      <form [formGroup]="raiseForm" class="cbild-form">
-        <mat-form-field appearance="outline" class="cbild-full-width">
-          <mat-label>{{ 'labels.cbild.dispute.submissionRecordId' | translate }}</mat-label>
-          <input matInput type="number" formControlName="submissionRecordId" />
-          @if (raiseForm.get('submissionRecordId')?.invalid && raiseForm.get('submissionRecordId')?.touched) {
-            <mat-error>{{ 'labels.cbild.dispute.submissionIdRequired' | translate }}</mat-error>
-          }
-        </mat-form-field>
+    <!-- Raise Dispute Form -->
+    <mat-card class="cbild-section-card">
+      <mat-card-content>
+        <h3 class="cbild-section-title">
+          <mat-icon>report_problem</mat-icon>
+          {{ 'labels.cbild.dispute.raiseTitle' | translate }}
+        </h3>
+        <mat-divider></mat-divider>
+        <form [formGroup]="raiseForm" class="cbild-form">
+          <mat-form-field appearance="outline" class="cbild-full-width">
+            <mat-label>{{ 'labels.cbild.dispute.submissionRecordId' | translate }}</mat-label>
+            <input matInput type="number" formControlName="submissionRecordId" />
+            @if (raiseForm.get('submissionRecordId')?.invalid && raiseForm.get('submissionRecordId')?.touched) {
+              <mat-error>{{ 'labels.cbild.dispute.submissionIdRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline" class="cbild-full-width">
-          <mat-label>{{ 'labels.cbild.dispute.disputeDetails' | translate }}</mat-label>
-          <textarea matInput formControlName="disputeDetails" rows="3"></textarea>
-          @if (raiseForm.get('disputeDetails')?.invalid && raiseForm.get('disputeDetails')?.touched) {
-            <mat-error>{{ 'labels.cbild.dispute.detailsRequired' | translate }}</mat-error>
-          }
-        </mat-form-field>
+          <mat-form-field appearance="outline" class="cbild-full-width">
+            <mat-label>{{ 'labels.cbild.dispute.disputeDetails' | translate }}</mat-label>
+            <textarea matInput formControlName="disputeDetails" rows="3"></textarea>
+            @if (raiseForm.get('disputeDetails')?.invalid && raiseForm.get('disputeDetails')?.touched) {
+              <mat-error>{{ 'labels.cbild.dispute.detailsRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
 
-        <button mat-raised-button color="primary" [disabled]="raiseForm.invalid || isRaising" (click)="raiseDispute()">
-          @if (isRaising) {
-            <mat-icon>hourglass_empty</mat-icon>
-          } @else {
-            <mat-icon>add_circle</mat-icon>
-          }
-          {{ 'labels.cbild.dispute.raise' | translate }}
-        </button>
-      </form>
+          <button
+            mat-raised-button
+            color="primary"
+            [disabled]="raiseForm.invalid || isRaising"
+            (click)="raiseDispute()"
+          >
+            @if (isRaising) {
+              <mat-icon>hourglass_empty</mat-icon>
+            } @else {
+              <mat-icon>add_circle</mat-icon>
+            }
+            {{ 'labels.cbild.dispute.raise' | translate }}
+          </button>
+        </form>
 
-      <!-- Raised dispute result -->
-      @if (raisedDispute) {
-        <div class="cbild-dispute-result">
-          <ng-container *ngTemplateOutlet="disputeCard; context: { dispute: raisedDispute }"></ng-container>
+        <!-- Raised dispute result -->
+        @if (raisedDispute) {
+          <div class="cbild-dispute-result">
+            <ng-container *ngTemplateOutlet="disputeCard; context: { dispute: raisedDispute }"></ng-container>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Look Up Dispute -->
+    <mat-card class="cbild-section-card">
+      <mat-card-content>
+        <h3 class="cbild-section-title">
+          <mat-icon>search</mat-icon>
+          {{ 'labels.cbild.dispute.lookupTitle' | translate }}
+        </h3>
+        <mat-divider></mat-divider>
+        <div class="cbild-lookup-row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'labels.cbild.dispute.disputeId' | translate }}</mat-label>
+            <input matInput type="number" [(ngModel)]="lookupDisputeId" />
+          </mat-form-field>
+          <button mat-raised-button color="accent" [disabled]="!lookupDisputeId || isLooking" (click)="lookupDispute()">
+            @if (isLooking) {
+              <mat-icon>hourglass_empty</mat-icon>
+            } @else {
+              <mat-icon>search</mat-icon>
+            }
+            {{ 'labels.cbild.dispute.lookup' | translate }}
+          </button>
         </div>
-      }
-    </mat-card-content>
-  </mat-card>
 
-  <!-- Look Up Dispute -->
-  <mat-card class="cbild-section-card">
-    <mat-card-content>
-      <h3 class="cbild-section-title">
-        <mat-icon>search</mat-icon>
-        {{ 'labels.cbild.dispute.lookupTitle' | translate }}
-      </h3>
-      <mat-divider></mat-divider>
-      <div class="cbild-lookup-row">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'labels.cbild.dispute.disputeId' | translate }}</mat-label>
-          <input matInput type="number" [(ngModel)]="lookupDisputeId" />
-        </mat-form-field>
-        <button mat-raised-button color="accent" [disabled]="!lookupDisputeId || isLooking" (click)="lookupDispute()">
-          @if (isLooking) {
-            <mat-icon>hourglass_empty</mat-icon>
-          } @else {
-            <mat-icon>search</mat-icon>
-          }
-          {{ 'labels.cbild.dispute.lookup' | translate }}
-        </button>
-      </div>
-
-      @if (lookedUpDispute) {
-        <ng-container *ngTemplateOutlet="disputeCard; context: { dispute: lookedUpDispute }"></ng-container>
-      }
-    </mat-card-content>
-  </mat-card>
+        @if (lookedUpDispute) {
+          <ng-container *ngTemplateOutlet="disputeCard; context: { dispute: lookedUpDispute }"></ng-container>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
 </div>
 
 <!-- Dispute Card Template -->

@@ -19,7 +19,6 @@ import { ClientsViewComponent } from './clients-view.component';
 import { LegalFiguresScope } from './legal-figures/legal-figures-scope';
 import { ClientFileCompleteness } from './economic-activity/client-file-completeness.scope';
 import { ClientsService } from '../clients.service';
-import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
 import { InvestmentAccessService } from 'app/products/investment-products/investment-access.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -41,7 +40,6 @@ describe('ClientsViewComponent Transfer Client action', () => {
           useValue: { data: of({ clientViewData, clientDatatables: [], clientTemplateData: {} }) }
         },
         { provide: ClientsService, useValue: { getClientProfileImage: () => of(null) } },
-        { provide: CreditBureauService, useValue: { getRole: () => '' } },
         { provide: InvestmentAccessService, useValue: { has: () => false } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } }
