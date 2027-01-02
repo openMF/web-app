@@ -36,6 +36,7 @@ import {
   WorkingCapitalNearBreachActions
 } from './models/working-capital/working-capital-loan-account.model';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
+import { CreditFileConsultation } from './models/credit-origination-board.model';
 import {
   CREDIT_COMMERCIAL_PORTFOLIO_MAX_QUERY_LENGTH,
   CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT,
@@ -115,9 +116,14 @@ export class LoansService {
    * Opens the file index of a loan application. The backend records every successful read in the access history,
    * so it is called only when the user asks for it.
    * @param creditApplicationId Fineract loan application identifier.
+   * @param consultation What the user declares about this consultation, recorded with it.
    */
-  getCreditOriginationFileIndex(creditApplicationId: number): Observable<unknown> {
+  getCreditOriginationFileIndex(
+    creditApplicationId: number,
+    consultation: CreditFileConsultation = {}
+  ): Observable<unknown> {
     return this.http.get<unknown>(`/v2/credit-applications/${creditApplicationId}/origination-board/file-index`, {
+      params: new HttpParams({ fromObject: { ...consultation } }),
       context: localCreditOriginationContext()
     });
   }
@@ -125,11 +131,12 @@ export class LoansService {
   /**
    * Opens the file index of a Twenty CRM application without a loan; also recorded in the access history.
    * @param applicationId CRM Application ID, never a Fineract loan identifier.
+   * @param consultation What the user declares about this consultation, recorded with it.
    */
-  getCreditProspectFileIndex(applicationId: string): Observable<unknown> {
+  getCreditProspectFileIndex(applicationId: string, consultation: CreditFileConsultation = {}): Observable<unknown> {
     return this.http.get<unknown>(
       `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board/file-index`,
-      { context: localCreditOriginationContext() }
+      { params: new HttpParams({ fromObject: { ...consultation } }), context: localCreditOriginationContext() }
     );
   }
 

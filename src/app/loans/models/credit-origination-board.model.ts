@@ -205,6 +205,8 @@ export interface CreditFileRetention {
   legalHold: boolean | null;
   extended: boolean | null;
   extensionReason: string | null;
+  /** Why Mifos X refuses to delete the documents of the credit; null when it does not. */
+  deletionBlock: string | null;
 }
 
 export interface CreditOriginationRegulatory {
@@ -222,6 +224,13 @@ export interface CreditFileIndexSummary {
   missingCount: number | null;
 }
 
+/** The NOM-151 certificate of one document. The backend never infers it from the external ID. */
+export interface CreditFileCertification {
+  status: ForwardCompatible<'CERTIFIED' | 'MISSING' | 'NOT_APPLICABLE' | 'UNKNOWN'>;
+  reference: string | null;
+  certifiedOn: string | null;
+}
+
 export interface CreditFileIndexEntry {
   document: string;
   stage: string | null;
@@ -229,12 +238,32 @@ export interface CreditFileIndexEntry {
   externalId: string | null;
   custodian: string | null;
   status: string;
+  /** Null while there is no document to certify. */
+  certification: CreditFileCertification | null;
+}
+
+export const CREDIT_FILE_CONSULTATION_CATEGORIES = [
+  'CNBV',
+  'INTERNAL_AUDIT',
+  'AUTHORIZED_PERSONNEL'
+] as const;
+
+/** What the user declares when opening a file. A consultation for the CNBV needs the reference of its request. */
+export interface CreditFileConsultation {
+  consultationCategory?: string;
+  consultationReason?: string;
+  requestReference?: string;
 }
 
 export interface CreditFileAccess {
   accessedAt: string;
   user: string;
   role: string | null;
+  resource: string | null;
+  /** What the user declared when opening the file, never derived from the role. */
+  category: string | null;
+  reason: string | null;
+  requestReference: string | null;
 }
 
 export interface CreditFileIndex extends CreditFileIndexSummary {
@@ -471,7 +500,7 @@ function normalizeDecision(value: unknown): CreditOriginationDecision | null {
 
 const idOrNull = (value: unknown): number | null => (isPositiveId(value) ? value : null);
 
-const booleanOrNull = (value: unknown): boolean | null => (typeof value === 'boolean' ? value : null);
+export const booleanOrNull = (value: unknown): boolean | null => (typeof value === 'boolean' ? value : null);
 
 /** Normalizes an OffsetDateTime that Jackson may write as ISO text or epoch seconds. */
 export function normalizeTimestamp(value: unknown): string | null {
@@ -671,20 +700,24 @@ export function normalizeRegulatory(value: unknown): CreditOriginationRegulatory
             )
           }
         : null,
-    retention:
-      isRecord(retention) && typeof retention.status === 'string'
-        ? {
-            status: retention.status,
-            reason: stringOrNull(retention.reason),
-            periodYears: countOrNull(retention.periodYears),
-            terminatedOn: normalizeLocalDate(retention.terminatedOn),
-            retainUntil: normalizeLocalDate(retention.retainUntil),
-            legalHold: booleanOrNull(retention.legalHold),
-            extended: booleanOrNull(retention.extended),
-            extensionReason: stringOrNull(retention.extensionReason)
-          }
-        : null
+    retention: normalizeFileRetention(retention)
   };
+}
+
+export function normalizeFileRetention(value: unknown): CreditFileRetention | null {
+  return isRecord(value) && typeof value.status === 'string'
+    ? {
+        status: value.status,
+        reason: stringOrNull(value.reason),
+        periodYears: countOrNull(value.periodYears),
+        terminatedOn: normalizeLocalDate(value.terminatedOn),
+        retainUntil: normalizeLocalDate(value.retainUntil),
+        legalHold: booleanOrNull(value.legalHold),
+        extended: booleanOrNull(value.extended),
+        extensionReason: stringOrNull(value.extensionReason),
+        deletionBlock: stringOrNull(value.deletionBlock)
+      }
+    : null;
 }
 
 export function normalizeFileIndexSummary(value: unknown): CreditFileIndexSummary | null {
@@ -694,6 +727,16 @@ export function normalizeFileIndexSummary(value: unknown): CreditFileIndexSummar
         indexedCount: countOrNull(value.indexedCount),
         requiredCount: countOrNull(value.requiredCount),
         missingCount: countOrNull(value.missingCount)
+      }
+    : null;
+}
+
+function normalizeCertification(value: unknown): CreditFileCertification | null {
+  return isRecord(value) && typeof value.status === 'string'
+    ? {
+        status: value.status,
+        reference: stringOrNull(value.reference),
+        certifiedOn: normalizeTimestamp(value.certifiedOn)
       }
     : null;
 }
@@ -724,7 +767,8 @@ export function normalizeCreditFileIndex(
                 system: stringOrNull(entry.system),
                 externalId: stringOrNull(entry.externalId),
                 custodian: stringOrNull(entry.custodian),
-                status: entry.status
+                status: entry.status,
+                certification: normalizeCertification(entry.certification)
               }
             : null
         )
@@ -733,7 +777,15 @@ export function normalizeCreditFileIndex(
       ? records(value.accessLog, (access) => {
           const accessedAt = isRecord(access) ? normalizeTimestamp(access.accessedAt) : null;
           return isRecord(access) && accessedAt && typeof access.user === 'string'
-            ? { accessedAt, user: access.user, role: stringOrNull(access.role) }
+            ? {
+                accessedAt,
+                user: access.user,
+                role: stringOrNull(access.role),
+                resource: stringOrNull(access.resource),
+                category: stringOrNull(access.category),
+                reason: stringOrNull(access.reason),
+                requestReference: stringOrNull(access.requestReference)
+              }
             : null;
         })
       : null

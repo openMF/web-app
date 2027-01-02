@@ -29,6 +29,31 @@
       } @else {
         <p class="counts">{{ 'creditOrigination.fileIndex.unknown' | translate }}</p>
       }
+      @if (declareConsultation() && !open()) {
+        <form class="consultation" [formGroup]="consultation" (ngSubmit)="toggle()">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'creditOrigination.fileIndex.consultation.category' | translate }}</mat-label>
+            <mat-select formControlName="consultationCategory">
+              <mat-option value="">{{ 'creditOrigination.fileIndex.consultation.none' | translate }}</mat-option>
+              @for (category of categories; track category) {
+                <mat-option [value]="category">{{ consultationLabel(category) | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'creditOrigination.fileIndex.consultation.reference' | translate }}</mat-label>
+            <input matInput formControlName="requestReference" maxlength="100" />
+            @if (consultation.controls.requestReference.invalid) {
+              <mat-error>{{ 'creditOrigination.fileIndex.consultation.referenceRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="reason">
+            <mat-label>{{ 'creditOrigination.fileIndex.consultation.reason' | translate }}</mat-label>
+            <input matInput formControlName="consultationReason" maxlength="250" />
+            <mat-hint>{{ 'creditOrigination.fileIndex.consultation.hint' | translate }}</mat-hint>
+          </mat-form-field>
+        </form>
+      }
       <div class="open-index">
         <button
           mat-stroked-button
@@ -121,15 +146,56 @@
                   <span class="pill" [class]="'co-status-' + state.status">{{ state.label | translate }}</span>
                 </td>
               </ng-container>
-              <tr mat-header-row *matHeaderRowDef="columns"></tr>
-              <tr mat-row *matRowDef="let row; columns: columns"></tr>
+              <ng-container matColumnDef="certification">
+                <th mat-header-cell *matHeaderCellDef>
+                  {{ 'creditOrigination.fileIndex.certification.title' | translate }}
+                </th>
+                <td
+                  mat-cell
+                  *matCellDef="let entry"
+                  [attr.data-label]="'creditOrigination.fileIndex.certification.title' | translate"
+                >
+                  @if (entry.certification; as certification) {
+                    @let certificate = certificationBadge(certification.status);
+                    <span class="pill" [class]="'co-status-' + certificate.status">{{
+                      certificate.label | translate
+                    }}</span>
+                    @if (certification.certifiedOn) {
+                      <span class="note">{{ certification.certifiedOn | datetimeFormat }}</span>
+                    }
+                    @if (certification.reference) {
+                      <span class="note external-id">{{ certification.reference }}</span>
+                    }
+                  } @else {
+                    —
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns()"></tr>
             </table>
           } @else {
             <p class="unavailable-note">{{ 'creditOrigination.fileIndex.unknown' | translate }}</p>
           }
 
-          @if (details.index.accessLog; as accessLog) {
+          @if (consultations(); as accessLog) {
             <h4 id="origination-file-access">{{ 'creditOrigination.fileIndex.accessLog' | translate }}</h4>
+            @if (categoryCounts(); as counted) {
+              <mat-chip-listbox
+                class="categories"
+                hideSingleSelectionIndicator
+                [value]="category() ?? ''"
+                (change)="category.set($event.value || null)"
+                [attr.aria-label]="'creditOrigination.fileIndex.consultation.filter' | translate"
+              >
+                <mat-chip-option value="">{{ 'operations.all' | translate }}</mat-chip-option>
+                @for (item of counted; track item.code) {
+                  <mat-chip-option [value]="item.code"
+                    >{{ consultationLabel(item.code) | translate }} · {{ item.count }}</mat-chip-option
+                  >
+                }
+              </mat-chip-listbox>
+            }
             <ul class="access-log" aria-labelledby="origination-file-access">
               @for (access of accessLog; track $index) {
                 <li>
@@ -137,10 +203,30 @@
                   @if (access.role) {
                     · {{ access.role }}
                   }
-                  <span class="note">{{ access.accessedAt | datetimeFormat }}</span>
+                  @if (access.category) {
+                    <span class="pill co-status-current">{{ consultationLabel(access.category) | translate }}</span>
+                  }
+                  <span class="note">
+                    {{ access.accessedAt | datetimeFormat }}
+                    @if (access.resource === 'FILE_INDEX') {
+                      · {{ 'creditOrigination.fileIndex.title' | translate }}
+                    }
+                  </span>
+                  @if (access.reason || access.requestReference) {
+                    <span class="note declared">
+                      {{ access.requestReference }}
+                      @if (access.reason && access.requestReference) {
+                        ·
+                      }
+                      {{ access.reason }}
+                    </span>
+                  }
                 </li>
               }
             </ul>
+            @if (declareConsultation()) {
+              <p class="note">{{ 'creditOrigination.fileIndex.consultation.latest' | translate }}</p>
+            }
           }
         }
       }

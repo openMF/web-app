@@ -13,8 +13,6 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
-import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { SettingsService } from 'app/settings/settings.service';
 import { OperationsDashboardComponent } from './operations-dashboard.component';
 import { Loaded, OperationsDataService } from './operations-data.service';
 import { pageFixture, summaryFixture, taskFixture, transitionFixture } from './financial-panel.fixtures';
@@ -162,6 +160,7 @@ describe('Financial panel dashboard', () => {
       hasPermission: jest.fn((permission: string) => permissions.has(permission)),
       identity: jest.fn(() => identity),
       scope: jest.fn(() => `${identity}|2026-01-20`),
+      scopeChanges: jest.fn(() => of(`${identity}|2026-01-20`)),
       staffId: jest.fn(() => 7),
       staff: jest.fn(() => of([{ id: 8, name: 'Bruno Staff' }])),
       summary: jest.fn(() => of({ state: 'ready', data: readSummary(summaryFixture)! })),
@@ -184,8 +183,6 @@ describe('Financial panel dashboard', () => {
         provideRouter([]),
         provideNoopAnimations(),
         { provide: OperationsDataService, useValue: data },
-        { provide: AuthenticationService, useValue: { isAuthenticated$: new Subject<boolean>() } },
-        { provide: SettingsService, useValue: { setBusinessDate: jest.fn() } },
         { provide: ActivatedRoute, useValue: { queryParamMap: params } }
       ]
     });

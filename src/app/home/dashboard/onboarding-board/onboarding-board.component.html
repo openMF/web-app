@@ -7,7 +7,33 @@
 -->
 
 <div class="onboarding-panel">
-  <mifosx-operations-dashboard></mifosx-operations-dashboard>
+  <mifosx-operations-dashboard>
+    @if (canReadFiles) {
+      <button panelAction mat-stroked-button color="primary" type="button" (click)="openFiles()">
+        <mat-icon aria-hidden="true">inventory_2</mat-icon>{{ 'filesRetention.title' | translate }}
+      </button>
+    }
+  </mifosx-operations-dashboard>
+  @if (canReadFiles) {
+    <mat-expansion-panel
+      #files
+      class="consultation-panel files-retention-panel"
+      [expanded]="filesOpen"
+      (opened)="filesOpenChange.emit(true)"
+      (closed)="filesOpenChange.emit(false)"
+    >
+      <mat-expansion-panel-header #filesHeader>
+        <mat-panel-title>{{ 'filesRetention.title' | translate }}</mat-panel-title>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        @if (files.expanded) {
+          @for (scope of [taskScope]; track scope) {
+            <mifosx-files-retention [offices]="offices"></mifosx-files-retention>
+          }
+        }
+      </ng-template>
+    </mat-expansion-panel>
+  }
   @if (canReadPendingAccounts) {
     <mat-expansion-panel #pendingAccounts class="consultation-panel pending-accounts-panel">
       <mat-expansion-panel-header>

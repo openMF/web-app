@@ -1,0 +1,119 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional grid tracks keep the cards inside the application shell. */
+.credit-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.back {
+  justify-self: start;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.facts dt {
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+.facts dd {
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.facts small {
+  font-weight: 400;
+}
+
+.code {
+  font-family: monospace;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* The card of the index brings the margin it has on the origination board. */
+.timeline-card {
+  margin-top: 16px;
+}
+
+.timeline {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 16px 24px;
+  border-left: 2px solid var(--ds-border);
+}
+
+.timeline li::before {
+  position: absolute;
+  top: 4px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ds-blue-700);
+  content: '';
+}
+
+/* A calculated date is not an event, so its mark is hollow. */
+.timeline .calculated::before {
+  border: 2px dashed var(--ds-blue-700);
+  background: var(--ds-surface);
+  box-sizing: border-box;
+}
+
+.timeline .decision::before {
+  box-shadow: 0 0 0 4px var(--ds-blue-100);
+}
+
+.timeline .pill {
+  margin-left: 8px;
+}
+
+@container (width <= 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

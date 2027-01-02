@@ -21,7 +21,11 @@
     <mat-tab label="{{ 'labels.heading.Onboarding Board' | translate }}">
       <ng-template matTabContent>
         @if (selectedTab() === tabs.onboarding) {
-          <mifosx-onboarding-board [offices]="offices"></mifosx-onboarding-board>
+          <mifosx-onboarding-board
+            [offices]="offices"
+            [filesOpen]="filesOpen()"
+            (filesOpenChange)="linkFiles($event)"
+          ></mifosx-onboarding-board>
         }
       </ng-template>
     </mat-tab>

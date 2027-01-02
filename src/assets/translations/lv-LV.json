@@ -1335,7 +1335,24 @@
       "title": "Lietas rādītājs",
       "unavailable": "Lietas rādītājs šajā serverī nav pieejams.",
       "unknown": "Avota sistēmas nesniedz šī pieteikuma lietu, tāpēc to nevar pārbaudīt.",
-      "unknownDocument": "Cits dokuments"
+      "unknownDocument": "Cits dokuments",
+      "certification": {
+        "title": "NOM-151 sertifikāts",
+        "CERTIFIED": "Sertificēts",
+        "MISSING": "Bez sertifikāta"
+      },
+      "consultation": {
+        "category": "Apskates mērķis",
+        "none": "Nav norādīts",
+        "INTERNAL_AUDIT": "Iekšējais audits",
+        "AUTHORIZED_PERSONNEL": "Pilnvarots personāls",
+        "reference": "Pieprasījuma atsauce",
+        "referenceRequired": "Ievadiet CNBV pieprasījuma atsauci.",
+        "reason": "Iemesls",
+        "hint": "Neobligāti. Tiek saglabāts apskates vēsturē ar jūsu lietotāju un laiku.",
+        "filter": "Filtrēt vēsturi pēc norādītā mērķa",
+        "latest": "Pēdējās apskates, kas veiktas ar Mifos X. Apskates bez norādīta mērķa redzamas tikai sadaļā Visi."
+      }
     },
     "projection": {
       "guaranteed": "Nodrošināts: {{outcome}}",
@@ -16609,5 +16626,128 @@
     "recalculates": "Šī aizdevuma procenti ir atkarīgi no maksājuma datuma, tāpēc precīzs sadalījums ir zināms tikai pēc atmaksas saglabāšanas.",
     "preview": "Šis ir priekšskatījums. Precīzs sadalījums tiek aprēķināts, saglabājot atmaksu.",
     "loadFailed": "Maksājumus neizdevās ielādēt. Atmaksu joprojām varat ievadīt."
+  },
+  "filesRetention": {
+    "title": "Lietas un glabāšana",
+    "compliance": "Regulatīvā atbilstība",
+    "description": "Visas jūsu filiāļu kredītu lietas, ieskaitot atmaksātos kredītus. Šie skaitļi ir nošķirti no gaidošajiem uzdevumiem augstāk.",
+    "forbidden": "Jums nav atļaujas lasīt kredītu lietas.",
+    "populationIncomplete": "Twenty CRM pašlaik nevar uzskaitīt visus pieteikumus, tāpēc var trūkt lietu bez kredīta sistēmā Mifos X.",
+    "fileCount": "Lietas: {{count}}",
+    "of": "no {{total}}",
+    "notReported": "Nav ziņots",
+    "tiles": {
+      "completeness": "Lietas ar pilnu rādītāju",
+      "certification": "Dokumenti ar NOM-151 sertifikātu",
+      "cnbv": "Izpildītie CNBV pieprasījumi",
+      "retention": "Glabāšanā esošās lietas"
+    },
+    "missingDocuments": "Trūkstošie dokumenti",
+    "filesWithoutIndex": "Lietas bez pārbaudīta rādītāja",
+    "certificationNote": "Ārējais ID vai pilns rādītājs nepierāda, ka dokuments ir sertificēts.",
+    "cnbv": {
+      "pending": "Gaida",
+      "withoutDeadline": "Bez reģistrēta termiņa",
+      "logged": "CNBV vajadzībām reģistrētās apskates",
+      "forbidden": "Nepieciešama atļauja lasīt auditus.",
+      "unavailable": "Neviens avots neziņo CNBV pieprasījumus.",
+      "note": "Lietas atvēršana nenozīmē, ka pieprasījums ir izpildīts."
+    },
+    "extended": "Pagarināts termiņš",
+    "legalHoldUnknown": "Par juridisko aizturējumu nav ziņots",
+    "deadlines": "Regulatīvie termiņi",
+    "deadlinesNote": "Iestāde vēl nav noteikusi šo termiņu pienākumu un datumu.",
+    "toBeDefined": "tiks noteikts",
+    "dueDateToBeDefined": "Termiņš tiks noteikts",
+    "deadlineStatuses": {
+      "UPCOMING": "Gaidāms",
+      "DUE": "Pienācis",
+      "OVERDUE": "Nokavēts",
+      "FULFILLED_ON_TIME": "Izpildīts laikā",
+      "FULFILLED_LATE": "Izpildīts ar kavēšanos"
+    },
+    "due": "Termiņš {{date}}",
+    "fulfilledOn": "Izpildīts {{date}}",
+    "withEvidence": "Ar pierādījumu",
+    "withoutEvidence": "Bez pierādījuma",
+    "retentionNote": "Audits, tiesvedība vai procedūra pagarina termiņu.",
+    "c0441": {
+      "title": "C-0441 · Juridiskās personas",
+      "complete": "Kredīti ar pilniem datiem",
+      "applicabilityUnknown": "Piemērojamība nav pārbaudīta",
+      "dateUnknown": "Bez kredīta datuma",
+      "submission": "Ceturkšņa iesniegšana (R7)",
+      "onTime": "Iesniegts laikā",
+      "noneDue": "Vēl nav pienācis neviens termiņš",
+      "next": "Nākamā iesniegšana (R7)",
+      "show": "Rādīt šī ceturkšņa kredītus",
+      "scope": "Komerckredīti juridiskām personām, kas izsniegti, atjaunoti vai pārstrukturēti no {{date}}. Dati paliek klienta tabulā sistēmā Mifos X.",
+      "submissionNote": "Iesniegšanu CNBV un Federācijas Uzraudzības komitejai pierāda tikai saņemšanas apliecinājums. Lejupielādēts pārskats to nepierāda."
+    },
+    "quarter": "Ceturksnis",
+    "applicable": "Piemērojams",
+    "complete": "Pilns",
+    "supervisoryCommittee": "Uzraudzības komiteja",
+    "dueDate": "Termiņš",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Ceturksnis turpinās",
+      "SUBMISSION_PENDING": "Gaida iesniegšanu",
+      "SUBMITTED_ON_TIME": "Iesniegts laikā",
+      "SUBMITTED_LATE": "Iesniegts ar kavēšanos",
+      "EVIDENCE_UNAVAILABLE": "Pierādījums nav pieejams"
+    },
+    "list": "Kredītu lietas",
+    "search": "Meklēt pēc pieteikuma ID, klienta vai kredīta numura",
+    "filters": {
+      "creditStatus": "Kredīta statuss"
+    },
+    "certificates": "NOM-151 sertifikāti",
+    "reportingPeriod": "Pārskata ceturksnis",
+    "listError": "Neizdevās ielādēt kredītu lietas. Atsvaidziniet, lai mēģinātu vēlreiz.",
+    "listStale": "Neizdevās atsvaidzināt kredītu lietas. Tiek rādīti pēdējie derīgie rezultāti.",
+    "empty": "Neviena kredīta lieta neatbilst šiem filtriem.",
+    "pagination": "Kredītu lietu lapas",
+    "pageLimit": "Saraksts sniedzas līdz pirmajām {{count}} lietām. Pārējās atrodiet ar filtriem.",
+    "columns": {
+      "application": "Pieteikuma ID",
+      "credit": "Mifos X kredīts",
+      "status": "Pieteikuma un kredīta statuss"
+    },
+    "noApplicationId": "Nav pieteikuma ID",
+    "noLoan": "Kredīta vēl nav",
+    "noOpportunity": "Nav sistēmā Twenty CRM",
+    "creditStatuses": {
+      "WON": "Iegūts, nav izmaksāts",
+      "ACTIVE": "Aktīvs",
+      "SETTLED": "Atmaksāts",
+      "RESCHEDULED": "Mainīts grafiks",
+      "NOT_GRANTED": "Nav piešķirts"
+    },
+    "creditFile": "Kredīta lieta",
+    "back": "Atpakaļ uz Lietas un glabāšana",
+    "fileUnavailable": "Šī lieta neeksistē, jūs to nevarat lasīt vai Twenty CRM to pašlaik nevar pārbaudīt.",
+    "fileError": "Neizdevās ielādēt kredīta lietu. Atsvaidziniet, lai mēģinātu vēlreiz.",
+    "fileStale": "Neizdevās atsvaidzināt kredīta lietu. Tiek rādīti pēdējie derīgie dati.",
+    "crmNotCurrent": "Twenty CRM pašlaik nevar apstiprināt šīs lietas datus.",
+    "opportunity": "Pieteikums sistēmā Twenty CRM",
+    "certifiedCount": "Sertificētie dokumenti: {{count}}",
+    "remaining": "Atlikušais glabāšanas laiks: {{period}}",
+    "today": "Šodien · {{date}}",
+    "periodBar": "Glabāšanas periods no {{from}} līdz {{to}}",
+    "keepUntil": "Glabāt līdz {{date}}",
+    "calculated": "Aprēķināts no saistību beigām. Tas nav reģistrēts notikums.",
+    "loanClosed": "Kredīts slēgts",
+    "timelinePartial": "Daži avoti neatgrieza visus savus notikumus.",
+    "protected": "Aizsargāts ieraksts.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Lieta tiek glabāta, tāpēc tās dokumentus nevar dzēst no Mifos X.",
+      "LEGAL_HOLD": "Ir aktīvs juridisks aizturējums. Dokumentus nevar dzēst, kamēr tas nav atcelts, arī pēc termiņa beigām.",
+      "LEGAL_HOLD_UNKNOWN": "Nav ziņots, vai ir aktīvs juridisks aizturējums, tāpēc dokumentus nevar dzēst.",
+      "RETENTION_UNKNOWN": "Glabāšanas periodu nevar pārbaudīt, tāpēc dokumentus nevar dzēst.",
+      "OBLIGATIONS_NOT_TERMINATED": "Kredītam vēl ir saistības, tāpēc tā dokumentus nevar dzēst.",
+      "blocked": "Dzēst · bloķēts",
+      "blockedUntil": "Dzēst · bloķēts līdz {{date}}",
+      "readOnly": "Šis panelis ir tikai lasāms. Šeit nekas netiek dzēsts, un neviena lieta netiek dzēsta automātiski."
+    }
   }
 }

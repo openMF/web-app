@@ -233,6 +233,19 @@ const FILE_INDEX_BADGES: Record<string, CreditOriginationBadge> = {
   MISSING_ITEMS: { label: extract('creditOrigination.fileIndex.missing'), status: 'rejected' }
 };
 
+/** NOM-151 certificate of an indexed document. The records of a system need none. */
+const CERTIFICATION_BADGES: Record<string, CreditOriginationBadge> = {
+  CERTIFIED: { label: extract('creditOrigination.fileIndex.certification.CERTIFIED'), status: 'completed' },
+  MISSING: { label: extract('creditOrigination.fileIndex.certification.MISSING'), status: 'rejected' },
+  NOT_APPLICABLE: NOT_APPLICABLE_BADGE
+};
+
+export const CONSULTATION_LABELS: Record<string, string> = {
+  CNBV: 'CNBV',
+  INTERNAL_AUDIT: extract('creditOrigination.fileIndex.consultation.INTERNAL_AUDIT'),
+  AUTHORIZED_PERSONNEL: extract('creditOrigination.fileIndex.consultation.AUTHORIZED_PERSONNEL')
+};
+
 function known<T>(labels: Record<string, T>, code: string | null | undefined, fallback: T): T {
   return code && Object.hasOwn(labels, code) ? labels[code] : fallback;
 }
@@ -270,6 +283,11 @@ export const fileStatusBadge = (status: string): CreditOriginationBadge =>
 /** Completeness of a file index. The label of MISSING_ITEMS takes the count of missing documents. */
 export const fileIndexBadge = (status: string | null | undefined): CreditOriginationBadge =>
   known(FILE_INDEX_BADGES, status, UNKNOWN_BADGE);
+
+export const certificationBadge = (status: string): CreditOriginationBadge =>
+  known(CERTIFICATION_BADGES, status, UNKNOWN_BADGE);
+
+export const consultationLabel = (category: string): string => known(CONSULTATION_LABELS, category, NOT_VERIFIED);
 
 export const componentLabel = (code: string): string =>
   known(COMPONENT_LABELS, code, extract('creditOrigination.scoring.unknownComponent'));

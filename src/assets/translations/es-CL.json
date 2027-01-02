@@ -1335,7 +1335,24 @@
       "title": "Índice del expediente",
       "unavailable": "El índice del expediente no está disponible en este servidor.",
       "unknown": "Los sistemas de origen no reportan el expediente de esta solicitud, por lo que no se puede verificar.",
-      "unknownDocument": "Otro documento"
+      "unknownDocument": "Otro documento",
+      "certification": {
+        "title": "Constancia NOM-151",
+        "CERTIFIED": "Con constancia",
+        "MISSING": "Sin constancia"
+      },
+      "consultation": {
+        "category": "Motivo de la consulta",
+        "none": "Sin declarar",
+        "INTERNAL_AUDIT": "Auditoría interna",
+        "AUTHORIZED_PERSONNEL": "Personal autorizado",
+        "reference": "Referencia del requerimiento",
+        "referenceRequired": "Ingresa la referencia del requerimiento de la CNBV.",
+        "reason": "Detalle",
+        "hint": "Opcional. Se guarda en el historial de consultas con tu usuario y la hora.",
+        "filter": "Filtrar el historial por motivo declarado",
+        "latest": "Últimas consultas hechas desde Mifos X. Las que no declararon motivo solo aparecen en Todas."
+      }
     },
     "projection": {
       "guaranteed": "Resultado asegurado: {{outcome}}",
@@ -16456,5 +16473,128 @@
     "recalculates": "El interés de este préstamo depende de la fecha de pago, por lo que la distribución exacta solo se conoce al guardar el pago.",
     "preview": "Esta es una vista previa. La distribución exacta se calcula al guardar el pago.",
     "loadFailed": "No se pudieron cargar las cuotas. Aún puede ingresar el pago."
+  },
+  "filesRetention": {
+    "title": "Expedientes y conservación",
+    "compliance": "Cumplimiento regulatorio",
+    "description": "Todos los expedientes de crédito de tus sucursales, incluidos los créditos liquidados. Estas cifras son independientes de los pendientes de arriba.",
+    "forbidden": "No tienes permiso para consultar los expedientes de crédito.",
+    "populationIncomplete": "Twenty CRM no puede listar todas sus solicitudes en este momento, por lo que pueden faltar expedientes sin crédito en Mifos X.",
+    "fileCount": "Expedientes: {{count}}",
+    "of": "de {{total}}",
+    "notReported": "Sin reportar",
+    "tiles": {
+      "completeness": "Expedientes con índice completo",
+      "certification": "Documentos con constancia NOM-151",
+      "cnbv": "Requerimientos CNBV atendidos",
+      "retention": "Expedientes en conservación"
+    },
+    "missingDocuments": "Documentos faltantes",
+    "filesWithoutIndex": "Expedientes sin índice verificado",
+    "certificationNote": "Un ID externo o un índice completo no prueban que un documento tenga constancia.",
+    "cnbv": {
+      "pending": "Pendientes",
+      "withoutDeadline": "Sin fecha límite registrada",
+      "logged": "Consultas registradas para la CNBV",
+      "forbidden": "Requiere permiso para consultar auditorías.",
+      "unavailable": "Ninguna fuente reporta los requerimientos de la CNBV.",
+      "note": "Abrir un expediente no significa que un requerimiento esté atendido."
+    },
+    "extended": "Plazo extendido",
+    "legalHoldUnknown": "Retención legal sin reportar",
+    "deadlines": "Plazos regulatorios",
+    "deadlinesNote": "La institución aún no define la obligación ni la fecha de estos plazos.",
+    "toBeDefined": "por definir",
+    "dueDateToBeDefined": "Fecha límite por definir",
+    "deadlineStatuses": {
+      "UPCOMING": "Próximo",
+      "DUE": "Por vencer",
+      "OVERDUE": "Vencido",
+      "FULFILLED_ON_TIME": "Atendido a tiempo",
+      "FULFILLED_LATE": "Atendido fuera de plazo"
+    },
+    "due": "Vence el {{date}}",
+    "fulfilledOn": "Atendido el {{date}}",
+    "withEvidence": "Con evidencia",
+    "withoutEvidence": "Sin evidencia",
+    "retentionNote": "Una auditoría, un litigio o un procedimiento extienden el plazo.",
+    "c0441": {
+      "title": "C-0441 · Persona moral",
+      "complete": "Créditos con datos completos",
+      "applicabilityUnknown": "Aplicabilidad sin verificar",
+      "dateUnknown": "Sin fecha del crédito",
+      "submission": "Entrega del trimestre (R7)",
+      "onTime": "Entregas a tiempo",
+      "noneDue": "Sin entregas vencidas todavía",
+      "next": "Próxima entrega (R7)",
+      "show": "Ver los créditos de este trimestre",
+      "scope": "Crédito comercial a personas morales otorgado, renovado o reestructurado desde el {{date}}. Los datos permanecen en la tabla del cliente en Mifos X.",
+      "submissionNote": "Solo un acuse prueba la entrega a la CNBV y al Comité de Supervisión de la Federación. Un reporte descargado no la prueba."
+    },
+    "quarter": "Trimestre",
+    "applicable": "Aplicables",
+    "complete": "Completo",
+    "supervisoryCommittee": "Comité de Supervisión",
+    "dueDate": "Fecha límite",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Trimestre abierto",
+      "SUBMISSION_PENDING": "Entrega pendiente",
+      "SUBMITTED_ON_TIME": "Entregado a tiempo",
+      "SUBMITTED_LATE": "Entregado fuera de plazo",
+      "EVIDENCE_UNAVAILABLE": "Evidencia no disponible"
+    },
+    "list": "Expedientes de crédito",
+    "search": "Buscar por ID de solicitud, cliente o número de crédito",
+    "filters": {
+      "creditStatus": "Estado del crédito"
+    },
+    "certificates": "Constancias NOM-151",
+    "reportingPeriod": "Trimestre de reporte",
+    "listError": "No se pudieron cargar los expedientes. Actualiza para reintentar.",
+    "listStale": "No se pudieron actualizar los expedientes. Se muestran los últimos resultados correctos.",
+    "empty": "Ningún expediente coincide con estos filtros.",
+    "pagination": "Páginas de expedientes",
+    "pageLimit": "La lista llega a los primeros {{count}} expedientes. Usa los filtros para encontrar los demás.",
+    "columns": {
+      "application": "ID de solicitud",
+      "credit": "Crédito Mifos X",
+      "status": "Estado de la solicitud y del crédito"
+    },
+    "noApplicationId": "Sin ID de solicitud",
+    "noLoan": "Aún sin crédito",
+    "noOpportunity": "No está en Twenty CRM",
+    "creditStatuses": {
+      "WON": "Ganado, sin desembolsar",
+      "ACTIVE": "Vigente",
+      "SETTLED": "Liquidado",
+      "RESCHEDULED": "Reprogramado",
+      "NOT_GRANTED": "No otorgado"
+    },
+    "creditFile": "Expediente de crédito",
+    "back": "Volver a Expedientes y conservación",
+    "fileUnavailable": "Este expediente no existe, no puedes consultarlo o Twenty CRM no puede verificarlo en este momento.",
+    "fileError": "No se pudo cargar el expediente. Actualiza para reintentar.",
+    "fileStale": "No se pudo actualizar el expediente. Se muestran los últimos datos correctos.",
+    "crmNotCurrent": "Twenty CRM no puede confirmar los datos de este expediente en este momento.",
+    "opportunity": "Solicitud en Twenty CRM",
+    "certifiedCount": "Documentos con constancia: {{count}}",
+    "remaining": "Conservación restante: {{period}}",
+    "today": "Hoy · {{date}}",
+    "periodBar": "Plazo de conservación del {{from}} al {{to}}",
+    "keepUntil": "Conservar hasta el {{date}}",
+    "calculated": "Calculado a partir del fin de las obligaciones. No es un evento registrado.",
+    "loanClosed": "Crédito cerrado",
+    "timelinePartial": "Algunas fuentes no devolvieron todos sus eventos.",
+    "protected": "Registro protegido.",
+    "deletion": {
+      "RETENTION_ACTIVE": "El expediente está en conservación, por lo que sus documentos no se pueden eliminar de Mifos X.",
+      "LEGAL_HOLD": "Hay una retención legal activa. Los documentos no se pueden eliminar hasta que se libere, aunque termine el plazo.",
+      "LEGAL_HOLD_UNKNOWN": "No se reporta si hay una retención legal activa, por lo que los documentos no se pueden eliminar.",
+      "RETENTION_UNKNOWN": "No se puede verificar el plazo de conservación, por lo que los documentos no se pueden eliminar.",
+      "OBLIGATIONS_NOT_TERMINATED": "El crédito aún tiene obligaciones, por lo que sus documentos no se pueden eliminar.",
+      "blocked": "Eliminar · bloqueado",
+      "blockedUntil": "Eliminar · bloqueado hasta el {{date}}",
+      "readOnly": "Este panel es de solo consulta. Aquí no se elimina nada y ningún expediente se elimina automáticamente."
+    }
   }
 }

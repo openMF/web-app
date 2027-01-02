@@ -9,16 +9,23 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatOption, MatSelect } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe, _ as extract } from '@ngx-translate/core';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { Subscription, timeout } from 'rxjs';
 
 import {
+  CREDIT_FILE_CONSULTATION_CATEGORIES,
+  CreditFileConsultation,
   CreditFileIndex,
   CreditFileIndexSummary,
   CreditOriginationBoard,
@@ -26,6 +33,8 @@ import {
 } from '../../models/credit-origination-board.model';
 import { LoansService } from '../../loans.service';
 import {
+  certificationBadge,
+  consultationLabel,
   fileDocumentLabel,
   fileIndexBadge,
   fileStatusBadge,
@@ -62,9 +71,19 @@ function errorMessage(error: unknown): string {
     MatButton,
     MatCard,
     MatCardContent,
+    MatChipListbox,
+    MatChipOption,
+    MatError,
+    MatFormField,
+    MatHint,
     MatIcon,
+    MatInput,
+    MatLabel,
+    MatOption,
     MatProgressSpinner,
+    MatSelect,
     MatTableModule,
+    ReactiveFormsModule,
     TranslatePipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -76,19 +95,50 @@ export class CreditOriginationFileIndexComponent {
 
   readonly board =
     input.required<Pick<CreditOriginationBoard, 'creditApplicationId' | 'applicationId' | 'fileIndexSummary'>>();
+  /** Offers to declare who the file is consulted for before opening it (WEB-1841). */
+  readonly declareConsultation = input(false);
 
   protected readonly fileDocumentLabel = fileDocumentLabel;
   protected readonly fileSystemLabel = fileSystemLabel;
   protected readonly fileStatusBadge = fileStatusBadge;
   protected readonly stageLabel = stageLabel;
-  protected readonly columns = [
-    'document',
-    'system',
-    'externalId',
-    'custodian',
-    'status'
-  ];
+  protected readonly certificationBadge = certificationBadge;
+  protected readonly consultationLabel = consultationLabel;
+  protected readonly categories = CREDIT_FILE_CONSULTATION_CATEGORIES;
+  protected readonly consultation = inject(FormBuilder).nonNullable.group({
+    consultationCategory: '',
+    consultationReason: '',
+    requestReference: ''
+  });
   protected readonly view = signal<FileIndexView>({ kind: 'closed' });
+  protected readonly category = signal<string | null>(null);
+  /** An older server reports no NOM-151 certificates. */
+  protected readonly columns = computed(() => {
+    const view = this.view();
+    const certified = view.kind === 'open' && !!view.index.entries?.some((entry) => entry.certification);
+    return [
+      'document',
+      'system',
+      'externalId',
+      'custodian',
+      'status',
+      ...(certified ? ['certification'] : [])
+    ];
+  });
+  private readonly accessLog = computed(() => {
+    const view = this.view();
+    return view.kind === 'open' ? view.index.accessLog : null;
+  });
+  /** How many consultations declared each category. Null while none did, so there is nothing to filter by. */
+  protected readonly categoryCounts = computed(() => {
+    const log = this.accessLog() ?? [];
+    return log.some((access) => access.category)
+      ? this.categories.map((code) => ({ code, count: log.filter((access) => access.category === code).length }))
+      : null;
+  });
+  protected readonly consultations = computed(
+    () => this.accessLog()?.filter((access) => !this.category() || access.category === this.category()) ?? null
+  );
   protected readonly open = computed(() => this.view().kind !== 'closed');
   /** An open index keeps the counts it was read with, so that they match its rows. */
   protected readonly counts = computed((): CreditFileIndexSummary | null => {
@@ -97,28 +147,69 @@ export class CreditOriginationFileIndexComponent {
   });
   protected readonly badge = computed(() => fileIndexBadge(this.counts()?.status));
 
+  constructor() {
+    const { consultationCategory, requestReference } = this.consultation.controls;
+    consultationCategory.valueChanges.pipe(takeUntilDestroyed()).subscribe((category) => {
+      requestReference.setValidators(
+        category === 'CNBV' ? [
+              Validators.required,
+              Validators.pattern(/\S/)
+            ] : []
+      );
+      requestReference.updateValueAndValidity();
+    });
+  }
+
   toggle(): void {
     this.request?.unsubscribe();
     if (this.open()) {
       this.view.set({ kind: 'closed' });
       return;
     }
+    if (this.consultation.invalid) {
+      this.consultation.markAllAsTouched();
+      return;
+    }
     const board = this.board();
+    const declared: [CreditFileConsultation?] = this.declareConsultation() ? [this.declared()] : [];
+    this.category.set(null);
     this.view.set({ kind: 'loading' });
     this.request = (
       board.creditApplicationId
-        ? this.loansService.getCreditOriginationFileIndex(board.creditApplicationId)
-        : this.loansService.getCreditProspectFileIndex(board.applicationId ?? '')
+        ? this.loansService.getCreditOriginationFileIndex(board.creditApplicationId, ...declared)
+        : this.loansService.getCreditProspectFileIndex(board.applicationId ?? '', ...declared)
     )
       .pipe(timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
           const index = normalizeCreditFileIndex(response, board);
+          // The next consultation is another one, with its own purpose. Without entries nothing was consulted or logged.
+          if (index?.entries) this.consultation.reset();
           this.view.set(
             index ? { kind: 'open', index } : { kind: 'error', message: extract('creditOrigination.fileIndex.error') }
           );
         },
         error: (error: unknown) => this.view.set({ kind: 'error', message: errorMessage(error) })
       });
+  }
+  private declared(): CreditFileConsultation {
+    return Object.fromEntries(
+      Object.entries(this.consultation.getRawValue())
+        .map(
+          ([
+            name,
+            value
+          ]) => [
+            name,
+            value.trim()
+          ]
+        )
+        .filter(
+          ([
+            ,
+            value
+          ]) => value
+        )
+    );
   }
 }

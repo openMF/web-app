@@ -1335,7 +1335,24 @@
       "title": "Aktenindex",
       "unavailable": "Der Aktenindex ist auf diesem Server nicht verfügbar.",
       "unknown": "Die Quellsysteme melden die Akte dieses Antrags nicht, daher kann sie nicht geprüft werden.",
-      "unknownDocument": "Anderes Dokument"
+      "unknownDocument": "Anderes Dokument",
+      "certification": {
+        "title": "NOM-151-Zertifikat",
+        "CERTIFIED": "Zertifiziert",
+        "MISSING": "Ohne Zertifikat"
+      },
+      "consultation": {
+        "category": "Zweck der Einsicht",
+        "none": "Nicht angegeben",
+        "INTERNAL_AUDIT": "Interne Revision",
+        "AUTHORIZED_PERSONNEL": "Befugtes Personal",
+        "reference": "Referenz der Anforderung",
+        "referenceRequired": "Geben Sie die Referenz der CNBV-Anforderung ein.",
+        "reason": "Grund",
+        "hint": "Optional. Wird mit Ihrem Benutzer und der Uhrzeit im Zugriffsverlauf gespeichert.",
+        "filter": "Zugriffsverlauf nach angegebenem Zweck filtern",
+        "latest": "Die letzten Einsichten über Mifos X. Einsichten ohne angegebenen Zweck erscheinen nur unter Alle."
+      }
     },
     "projection": {
       "guaranteed": "Gesichert: {{outcome}}",
@@ -16611,5 +16628,128 @@
     "recalculates": "Die Zinsen dieses Darlehens hängen vom Zahlungsdatum ab. Die genaue Aufteilung steht daher erst nach dem Speichern der Rückzahlung fest.",
     "preview": "Dies ist eine Vorschau. Die genaue Aufteilung wird beim Speichern der Rückzahlung berechnet.",
     "loadFailed": "Die Raten konnten nicht geladen werden. Sie können die Rückzahlung trotzdem erfassen."
+  },
+  "filesRetention": {
+    "title": "Akten und Aufbewahrung",
+    "compliance": "Regulatorische Compliance",
+    "description": "Alle Kreditakten Ihrer Filialen, einschließlich beglichener Kredite. Diese Zahlen sind von den offenen Vorgängen oben getrennt.",
+    "forbidden": "Sie sind nicht berechtigt, die Kreditakten einzusehen.",
+    "populationIncomplete": "Twenty CRM kann derzeit nicht alle Anträge auflisten. Akten ohne Kredit in Mifos X können daher fehlen.",
+    "fileCount": "Akten: {{count}}",
+    "of": "von {{total}}",
+    "notReported": "Nicht gemeldet",
+    "tiles": {
+      "completeness": "Akten mit vollständigem Index",
+      "certification": "Dokumente mit NOM-151-Zertifikat",
+      "cnbv": "Erfüllte CNBV-Anforderungen",
+      "retention": "Akten in Aufbewahrung"
+    },
+    "missingDocuments": "Fehlende Dokumente",
+    "filesWithoutIndex": "Akten ohne geprüften Index",
+    "certificationNote": "Eine externe ID oder ein vollständiger Index beweist nicht, dass ein Dokument zertifiziert ist.",
+    "cnbv": {
+      "pending": "Offen",
+      "withoutDeadline": "Ohne erfasste Frist",
+      "logged": "Für die CNBV erfasste Einsichten",
+      "forbidden": "Erfordert die Berechtigung, Prüfprotokolle zu lesen.",
+      "unavailable": "Keine Quelle meldet die Anforderungen der CNBV.",
+      "note": "Das Öffnen einer Akte bedeutet nicht, dass eine Anforderung erfüllt wurde."
+    },
+    "extended": "Verlängerte Frist",
+    "legalHoldUnknown": "Aufbewahrungssperre nicht gemeldet",
+    "deadlines": "Regulatorische Fristen",
+    "deadlinesNote": "Die Institution hat Pflicht und Datum dieser Fristen noch nicht festgelegt.",
+    "toBeDefined": "noch festzulegen",
+    "dueDateToBeDefined": "Fälligkeit noch festzulegen",
+    "deadlineStatuses": {
+      "UPCOMING": "Bevorstehend",
+      "DUE": "Fällig",
+      "OVERDUE": "Überfällig",
+      "FULFILLED_ON_TIME": "Fristgerecht erfüllt",
+      "FULFILLED_LATE": "Verspätet erfüllt"
+    },
+    "due": "Fällig am {{date}}",
+    "fulfilledOn": "Erfüllt am {{date}}",
+    "withEvidence": "Mit Nachweis",
+    "withoutEvidence": "Ohne Nachweis",
+    "retentionNote": "Eine Prüfung, ein Rechtsstreit oder ein Verfahren verlängert die Frist.",
+    "c0441": {
+      "title": "C-0441 · Juristische Personen",
+      "complete": "Kredite mit vollständigen Daten",
+      "applicabilityUnknown": "Anwendbarkeit nicht geprüft",
+      "dateUnknown": "Ohne Kreditdatum",
+      "submission": "Einreichung des Quartals (R7)",
+      "onTime": "Fristgerechte Einreichungen",
+      "noneDue": "Noch keine fällig",
+      "next": "Nächste Einreichung (R7)",
+      "show": "Kredite dieses Quartals anzeigen",
+      "scope": "Geschäftskredite an juristische Personen, die ab dem {{date}} vergeben, erneuert oder umstrukturiert wurden. Die Daten bleiben in der Kundentabelle in Mifos X.",
+      "submissionNote": "Nur eine Empfangsbestätigung belegt die Einreichung bei der CNBV und beim Aufsichtsausschuss der Föderation. Ein heruntergeladener Bericht belegt sie nicht."
+    },
+    "quarter": "Quartal",
+    "applicable": "Zutreffend",
+    "complete": "Vollständig",
+    "supervisoryCommittee": "Aufsichtsausschuss",
+    "dueDate": "Fälligkeit",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Quartal läuft",
+      "SUBMISSION_PENDING": "Einreichung offen",
+      "SUBMITTED_ON_TIME": "Fristgerecht eingereicht",
+      "SUBMITTED_LATE": "Verspätet eingereicht",
+      "EVIDENCE_UNAVAILABLE": "Nachweis nicht verfügbar"
+    },
+    "list": "Kreditakten",
+    "search": "Nach Antrags-ID, Kunde oder Kreditnummer suchen",
+    "filters": {
+      "creditStatus": "Kreditstatus"
+    },
+    "certificates": "NOM-151-Zertifikate",
+    "reportingPeriod": "Berichtsquartal",
+    "listError": "Die Kreditakten konnten nicht geladen werden. Aktualisieren Sie, um es erneut zu versuchen.",
+    "listStale": "Die Kreditakten konnten nicht aktualisiert werden. Die letzten gültigen Ergebnisse werden angezeigt.",
+    "empty": "Keine Kreditakte entspricht diesen Filtern.",
+    "pagination": "Seiten der Kreditakten",
+    "pageLimit": "Die Liste reicht bis zu den ersten {{count}} Akten. Nutzen Sie die Filter, um die übrigen zu finden.",
+    "columns": {
+      "application": "Antrags-ID",
+      "credit": "Mifos-X-Kredit",
+      "status": "Status von Antrag und Kredit"
+    },
+    "noApplicationId": "Keine Antrags-ID",
+    "noLoan": "Noch kein Kredit",
+    "noOpportunity": "Nicht in Twenty CRM",
+    "creditStatuses": {
+      "WON": "Gewonnen, nicht ausgezahlt",
+      "ACTIVE": "Aktiv",
+      "SETTLED": "Beglichen",
+      "RESCHEDULED": "Umgeschuldet",
+      "NOT_GRANTED": "Nicht gewährt"
+    },
+    "creditFile": "Kreditakte",
+    "back": "Zurück zu Akten und Aufbewahrung",
+    "fileUnavailable": "Diese Akte existiert nicht, Sie dürfen sie nicht einsehen oder Twenty CRM kann sie derzeit nicht bestätigen.",
+    "fileError": "Die Kreditakte konnte nicht geladen werden. Aktualisieren Sie, um es erneut zu versuchen.",
+    "fileStale": "Die Kreditakte konnte nicht aktualisiert werden. Die letzten gültigen Daten werden angezeigt.",
+    "crmNotCurrent": "Twenty CRM kann die Daten dieser Akte derzeit nicht bestätigen.",
+    "opportunity": "Antrag in Twenty CRM",
+    "certifiedCount": "Zertifizierte Dokumente: {{count}}",
+    "remaining": "Verbleibende Aufbewahrung: {{period}}",
+    "today": "Heute · {{date}}",
+    "periodBar": "Aufbewahrungsfrist vom {{from}} bis {{to}}",
+    "keepUntil": "Aufbewahren bis {{date}}",
+    "calculated": "Aus dem Ende der Verpflichtungen berechnet. Es ist kein erfasstes Ereignis.",
+    "loanClosed": "Kredit geschlossen",
+    "timelinePartial": "Einige Quellen haben nicht alle Ereignisse geliefert.",
+    "protected": "Geschützter Datensatz.",
+    "deletion": {
+      "RETENTION_ACTIVE": "Die Akte ist in Aufbewahrung. Ihre Dokumente können nicht aus Mifos X gelöscht werden.",
+      "LEGAL_HOLD": "Eine Aufbewahrungssperre ist aktiv. Die Dokumente können bis zu ihrer Aufhebung nicht gelöscht werden, auch nicht nach Ablauf der Frist.",
+      "LEGAL_HOLD_UNKNOWN": "Es ist nicht gemeldet, ob eine Aufbewahrungssperre aktiv ist. Die Dokumente können daher nicht gelöscht werden.",
+      "RETENTION_UNKNOWN": "Die Aufbewahrungsfrist kann nicht geprüft werden. Die Dokumente können daher nicht gelöscht werden.",
+      "OBLIGATIONS_NOT_TERMINATED": "Der Kredit hat noch Verpflichtungen. Seine Dokumente können daher nicht gelöscht werden.",
+      "blocked": "Löschen · gesperrt",
+      "blockedUntil": "Löschen · gesperrt bis {{date}}",
+      "readOnly": "Dieses Panel ist schreibgeschützt. Hier wird nichts gelöscht, und keine Akte wird automatisch gelöscht."
+    }
   }
 }

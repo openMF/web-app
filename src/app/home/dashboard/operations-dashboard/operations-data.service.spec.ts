@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
@@ -10,11 +10,16 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Loaded, OperationsDataService } from './operations-data.service';
 import { pageFixture, summaryFixture, taskFixture } from './financial-panel.fixtures';
 import { TasksQuery } from './operations-task.model';
+import { fileFixture, filesFixture, regulatorySummaryFixture } from '../files-retention/regulatory.fixtures';
+import { RegulatoryFile, RegulatoryFilesPage, RegulatoryFilesQuery } from '../files-retention/regulatory-file.model';
 
 describe('OperationsDataService financial panel contract', () => {
   let service: OperationsDataService;
   let http: HttpTestingController;
   let permissions: string[];
+  let userId: number;
+  let signedIn: Subject<boolean>;
+  let setBusinessDate: jest.Mock;
   const organization = { getStaff: jest.fn() };
   const query: TasksQuery = {
     section: 'PROSPECTS',
@@ -33,6 +38,9 @@ describe('OperationsDataService financial panel contract', () => {
   };
 
   beforeEach(() => {
+    userId = 3;
+    signedIn = new Subject();
+    setBusinessDate = jest.fn();
     permissions = [
       'READ_FINANCIAL_PANEL',
       'READ_CLIENT',
@@ -53,11 +61,19 @@ describe('OperationsDataService financial panel contract', () => {
         { provide: OrganizationService, useValue: organization },
         {
           provide: AuthenticationService,
-          useValue: { getCredentials: () => ({ permissions, staffId: 7, officeId: 1, userId: 3 }) }
+          useValue: {
+            getCredentials: () => ({ permissions, staffId: 7, officeId: 1, userId }),
+            isAuthenticated$: signedIn
+          }
         },
         {
           provide: SettingsService,
-          useValue: { serverHost: 'host', tenantIdentifier: 'default', businessDate: new Date(2026, 0, 20) }
+          useValue: {
+            serverHost: 'host',
+            tenantIdentifier: 'default',
+            businessDate: new Date(2026, 0, 20),
+            setBusinessDate
+          }
         }
       ]
     });
@@ -217,5 +233,84 @@ describe('OperationsDataService financial panel contract', () => {
     permissions = ['ALL_FUNCTIONS_READ'];
     expect(service.canRead()).toBe(true);
     expect(service.hasPermission('APPROVE_LOAN')).toBe(false);
+  });
+
+  describe('regulatory state of the credit files', () => {
+    const filesQuery: RegulatoryFilesQuery = {
+      q: ' SOL ',
+      officeId: 2,
+      quarter: '',
+      creditStatus: 'SETTLED',
+      completeness: '',
+      certification: '',
+      retentionStatus: '',
+      legalHold: '',
+      c0441: '',
+      orderBy: 'retainUntil',
+      sortOrder: 'ASC',
+      offset: 0,
+      limit: 10
+    };
+
+    it('asks for one page with the selected filters only', () => {
+      let result: Loaded<RegulatoryFilesPage> | undefined;
+      service.regulatoryFiles(filesQuery).subscribe((value) => (result = value));
+      const request = http.expectOne((item) => item.url === '/v2/financial-panel/regulatory/files');
+      expect(request.request.method).toBe('GET');
+      expect(request.request.params.toString()).toBe(
+        'q=SOL&officeId=2&creditStatus=SETTLED&orderBy=retainUntil&sortOrder=ASC&offset=0&limit=10'
+      );
+      expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+      request.flush(filesFixture([fileFixture()], { officeId: 2, creditStatus: 'SETTLED' }));
+      expect(result).toMatchObject({ state: 'ready', data: { total: 1 } });
+    });
+
+    it('reads the totals of a quarter and one file by its key', () => {
+      let summary: Loaded<unknown> | undefined;
+      let file: Loaded<RegulatoryFile> | undefined;
+      service.regulatorySummary({ officeId: null, quarter: '2028-Q1' }).subscribe((value) => (summary = value));
+      service.regulatoryFile('CRM-SOL-26-00877').subscribe((value) => (file = value));
+      http.expectOne('/v2/financial-panel/regulatory/summary?quarter=2028-Q1').flush(regulatorySummaryFixture());
+      // The Opportunity already has a loan, so the server answers with the file of the loan.
+      http.expectOne('/v2/financial-panel/regulatory/files/CRM-SOL-26-00877').flush(fileFixture());
+      expect(summary?.state).toBe('ready');
+      expect(file).toMatchObject({ state: 'ready', data: { fileKey: 'LOAN-877' } });
+    });
+
+    it('refuses the file of another credit', () => {
+      let file: Loaded<RegulatoryFile> | undefined;
+      service.regulatoryFile('LOAN-1').subscribe((value) => (file = value));
+      http.expectOne('/v2/financial-panel/regulatory/files/LOAN-1').flush(fileFixture());
+      expect(file).toEqual({ state: 'error' });
+    });
+
+    it('keeps the list of a user from the next one', () => {
+      const view = { query: filesQuery, quarter: '2028-Q1' };
+      service.saveFilesView(view, service.identity());
+      expect(service.filesView()).toEqual(view);
+      permissions = ['READ_FINANCIAL_PANEL'];
+      expect(service.filesView()).toBeNull();
+    });
+
+    it('takes today from the business date', () => expect(service.today()).toBe('2026-01-20'));
+  });
+
+  it('announces another user, tenant or date once, also when another tab made the change', () => {
+    const scopes: string[] = [];
+    const subscription = service.scopeChanges().subscribe((scope) => scopes.push(scope));
+    signedIn.next(true);
+    expect(scopes).toHaveLength(1);
+    userId = 4;
+    signedIn.next(true);
+    expect(scopes).toHaveLength(2);
+    permissions = ['READ_LOAN'];
+    window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated' }));
+    expect(scopes).toHaveLength(2);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'mifosXCredentials' }));
+    expect(scopes).toHaveLength(3);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'mifosXServerDate', newValue: '2026-01-21' }));
+    expect(setBusinessDate).toHaveBeenCalledWith('2026-01-21');
+    subscription.unsubscribe();
   });
 });

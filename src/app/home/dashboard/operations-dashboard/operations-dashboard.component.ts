@@ -41,8 +41,6 @@ import {
   tap,
   timer
 } from 'rxjs';
-import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Failure, Loaded, OperationsDataService, REFRESH_INTERVAL_MS } from './operations-data.service';
 import {
@@ -104,8 +102,6 @@ const REPORT_MAX_DAYS = 92;
 })
 export class OperationsDashboardComponent implements OnInit {
   readonly data = inject(OperationsDataService);
-  private readonly auth = inject(AuthenticationService);
-  private readonly settings = inject(SettingsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder);
@@ -382,27 +378,9 @@ export class OperationsDashboardComponent implements OnInit {
       )
       .subscribe(() => this.refresh(false));
 
-    merge(
-      this.auth.isAuthenticated$,
-      fromEvent<StorageEvent>(window, 'storage').pipe(
-        filter((event) => [
-            'mifosXTenantIdentifier',
-            'mifosXServerURL',
-            'mifosXCredentials',
-            'mifosXServerDate'
-          ].includes(event.key ?? '')),
-        // Another tab changed the business date: refresh the cached date before scope() reads it.
-        tap((event) => {
-          if (event.key === 'mifosXServerDate' && event.newValue) this.settings.setBusinessDate(event.newValue);
-        })
-      )
-    )
-      .pipe(
-        startWith(null),
-        map(() => this.data.scope()),
-        distinctUntilChanged(),
-        takeUntilDestroyed(this.destroyRef)
-      )
+    this.data
+      .scopeChanges()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.scopeChanged());
   }
 

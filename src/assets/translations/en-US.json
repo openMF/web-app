@@ -1335,7 +1335,24 @@
       "title": "File index",
       "unavailable": "The file index is not available from this server.",
       "unknown": "The source systems do not report the file of this application, so it cannot be verified.",
-      "unknownDocument": "Other document"
+      "unknownDocument": "Other document",
+      "certification": {
+        "title": "NOM-151 certificate",
+        "CERTIFIED": "Certified",
+        "MISSING": "Without certificate"
+      },
+      "consultation": {
+        "category": "Purpose of the consultation",
+        "none": "Not declared",
+        "INTERNAL_AUDIT": "Internal audit",
+        "AUTHORIZED_PERSONNEL": "Authorized personnel",
+        "reference": "Request reference",
+        "referenceRequired": "Enter the reference of the CNBV request.",
+        "reason": "Reason",
+        "hint": "Optional. It is saved in the access history with your user and the time.",
+        "filter": "Filter the access history by declared purpose",
+        "latest": "The latest consultations made through Mifos X. Those without a declared purpose appear only under All."
+      }
     },
     "projection": {
       "guaranteed": "Secured: {{outcome}}",
@@ -16742,5 +16759,128 @@
     "recalculates": "Interest on this loan depends on the payment date, so the exact split is only known once the repayment is saved.",
     "preview": "This is a preview. The exact split is worked out when the repayment is saved.",
     "loadFailed": "The installments could not be loaded. You can still enter the repayment."
+  },
+  "filesRetention": {
+    "title": "Files and Retention",
+    "compliance": "Regulatory compliance",
+    "description": "Every credit file of your branches, settled credits included. These figures are separate from the pending counts above.",
+    "forbidden": "You do not have permission to read the credit files.",
+    "populationIncomplete": "Twenty CRM cannot list all its applications right now, so files without a loan in Mifos X may be missing.",
+    "fileCount": "Files: {{count}}",
+    "of": "of {{total}}",
+    "notReported": "Not reported",
+    "tiles": {
+      "completeness": "Files with a complete index",
+      "certification": "Documents with a NOM-151 certificate",
+      "cnbv": "CNBV requests fulfilled",
+      "retention": "Files in retention"
+    },
+    "missingDocuments": "Missing documents",
+    "filesWithoutIndex": "Files without a verified index",
+    "certificationNote": "An external ID or a complete index does not prove that a document is certified.",
+    "cnbv": {
+      "pending": "Pending",
+      "withoutDeadline": "Without a recorded deadline",
+      "logged": "Consultations logged for the CNBV",
+      "forbidden": "Requires permission to read audits.",
+      "unavailable": "No source reports the requests of the CNBV.",
+      "note": "Opening a file does not mean that a request was fulfilled."
+    },
+    "extended": "Extended period",
+    "legalHoldUnknown": "Legal hold not reported",
+    "deadlines": "Regulatory deadlines",
+    "deadlinesNote": "The institution has not defined the obligation and date of these deadlines yet.",
+    "toBeDefined": "to be defined",
+    "dueDateToBeDefined": "Due date to be defined",
+    "deadlineStatuses": {
+      "UPCOMING": "Upcoming",
+      "DUE": "Due",
+      "OVERDUE": "Overdue",
+      "FULFILLED_ON_TIME": "Fulfilled on time",
+      "FULFILLED_LATE": "Fulfilled late"
+    },
+    "due": "Due {{date}}",
+    "fulfilledOn": "Fulfilled on {{date}}",
+    "withEvidence": "With evidence",
+    "withoutEvidence": "Without evidence",
+    "retentionNote": "An audit, litigation or proceeding extends the period.",
+    "c0441": {
+      "title": "C-0441 · Legal entities",
+      "complete": "Credits with complete data",
+      "applicabilityUnknown": "Applicability not verified",
+      "dateUnknown": "Without a credit date",
+      "submission": "Submission of the quarter (R7)",
+      "onTime": "Submissions on time",
+      "noneDue": "None due yet",
+      "next": "Next submission (R7)",
+      "show": "Show the credits of this quarter",
+      "scope": "Commercial credit to legal entities issued, renewed or restructured from {{date}}. The data stays in the customer's table in Mifos X.",
+      "submissionNote": "Only a receipt proves a submission to the CNBV and to the Supervisory Committee of the Federation. A downloaded report does not."
+    },
+    "quarter": "Quarter",
+    "applicable": "Applicable",
+    "complete": "Complete",
+    "supervisoryCommittee": "Supervisory Committee",
+    "dueDate": "Due date",
+    "submissionStatuses": {
+      "PERIOD_OPEN": "Quarter open",
+      "SUBMISSION_PENDING": "Submission pending",
+      "SUBMITTED_ON_TIME": "Submitted on time",
+      "SUBMITTED_LATE": "Submitted late",
+      "EVIDENCE_UNAVAILABLE": "Evidence not available"
+    },
+    "list": "Credit files",
+    "search": "Search by Application ID, customer or credit number",
+    "filters": {
+      "creditStatus": "Credit status"
+    },
+    "certificates": "NOM-151 certificates",
+    "reportingPeriod": "Reporting quarter",
+    "listError": "The credit files could not be loaded. Refresh to retry.",
+    "listStale": "Refreshing the credit files failed. Showing the last successful results.",
+    "empty": "No credit files match these filters.",
+    "pagination": "Credit file pages",
+    "pageLimit": "The list reaches the first {{count}} files. Use the filters to find the others.",
+    "columns": {
+      "application": "Application ID",
+      "credit": "Mifos X credit",
+      "status": "Application / credit status"
+    },
+    "noApplicationId": "No Application ID",
+    "noLoan": "No credit yet",
+    "noOpportunity": "Not in Twenty CRM",
+    "creditStatuses": {
+      "WON": "Won, not disbursed",
+      "ACTIVE": "Active",
+      "SETTLED": "Settled",
+      "RESCHEDULED": "Rescheduled",
+      "NOT_GRANTED": "Not granted"
+    },
+    "creditFile": "Credit file",
+    "back": "Back to Files and Retention",
+    "fileUnavailable": "This file does not exist, you cannot read it, or Twenty CRM cannot verify it right now.",
+    "fileError": "The credit file could not be loaded. Refresh to retry.",
+    "fileStale": "Refreshing the credit file failed. Showing the last successful data.",
+    "crmNotCurrent": "Twenty CRM cannot confirm the data of this file right now.",
+    "opportunity": "Application in Twenty CRM",
+    "certifiedCount": "Certified documents: {{count}}",
+    "remaining": "Retention remaining: {{period}}",
+    "today": "Today · {{date}}",
+    "periodBar": "Retention period from {{from}} to {{to}}",
+    "keepUntil": "Keep until {{date}}",
+    "calculated": "Calculated from the end of the obligations. It is not a recorded event.",
+    "loanClosed": "Loan closed",
+    "timelinePartial": "Some sources did not return all their events.",
+    "protected": "Protected record.",
+    "deletion": {
+      "RETENTION_ACTIVE": "The file is in retention, so its documents cannot be deleted from Mifos X.",
+      "LEGAL_HOLD": "A legal hold is active. The documents cannot be deleted until it is released, even after the period ends.",
+      "LEGAL_HOLD_UNKNOWN": "It is not reported whether a legal hold is active, so the documents cannot be deleted.",
+      "RETENTION_UNKNOWN": "The retention period cannot be verified, so the documents cannot be deleted.",
+      "OBLIGATIONS_NOT_TERMINATED": "The credit still has obligations, so its documents cannot be deleted.",
+      "blocked": "Delete · blocked",
+      "blockedUntil": "Delete · blocked until {{date}}",
+      "readOnly": "This panel is read-only. Nothing is deleted from it, and no file is deleted automatically."
+    }
   }
 }

@@ -237,7 +237,7 @@ export const isSection = (value: unknown): value is PanelSection => PANEL_SECTIO
 const isTrafficLight = (value: unknown): value is TrafficLight => TRAFFIC_LIGHTS.includes(value as TrafficLight);
 const idOrNull = (value: unknown): number | null => (isPositiveId(value) ? value : null);
 const countOrNull = (value: unknown): number | null => (isCount(value) ? value : null);
-const text = (value: unknown): string | null => stringOrNull(value)?.trim() || null;
+export const text = (value: unknown): string | null => stringOrNull(value)?.trim() || null;
 
 function readSource(value: unknown): PanelSource | null {
   if (!isRecord(value) || !text(value.source) || !text(value.status)) return null;
@@ -251,7 +251,7 @@ function readSource(value: unknown): PanelSource | null {
   };
 }
 
-function readSources(value: unknown): PanelSource[] {
+export function readSources(value: unknown): PanelSource[] {
   return Array.isArray(value)
     ? value.flatMap((source): PanelSource[] => {
         const read = readSource(source);
@@ -435,7 +435,7 @@ function readTask(value: unknown): PanelTask | null {
   };
 }
 
-function readCounts(value: unknown, section?: PanelSection): FacetCount[] {
+export function readCounts(value: unknown, section?: PanelSection): FacetCount[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) =>
     isRecord(item) && text(item.code) && isCount(item.count) && (!section || item.section === section)

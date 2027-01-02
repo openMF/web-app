@@ -70,6 +70,30 @@ td .note {
   margin: 0;
 }
 
+.consultation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.consultation mat-form-field {
+  flex: 1 1 200px;
+}
+
+.consultation .reason {
+  flex-basis: 100%;
+}
+
+.categories {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.access-log .pill {
+  margin-left: 8px;
+}
+
 /* Every document becomes a block of labelled values. The header row stays available to screen readers. */
 @media (width <= 959px) {
   table,
