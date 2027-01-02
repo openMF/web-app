@@ -80,7 +80,7 @@ test.describe('Create Client — CRUD', () => {
     createdClientIds.length = 0;
   });
 
-  test('creates a client via the mat-stepper UI and the API echoes the same displayName + officeId', async ({
+  test('creates a client via the mat-stepper UI and the API echoes the same displayName + officeId @smoke', async ({
     page,
     fineractApi
   }) => {
