@@ -93,3 +93,9 @@ export { FamilyMembersPage, type FamilyMemberFormData } from './kyc/family-membe
 
 export { ReportsCatalogPage } from './reports/reports-catalog.page';
 export { RunReportPage, type RunReportTarget } from './reports/run-report.page';
+
+// ── Accounting page objects ────────────────────────────────────────
+
+export { ChartOfAccountsPage } from './accounting/chart-of-accounts.page';
+export { CreateGlAccountPage, type GlAccountFormData } from './accounting/create-gl-account.page';
+export { JournalEntryTransactionPage } from './accounting/journal-entry-transaction.page';

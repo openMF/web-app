@@ -68,7 +68,7 @@ test.describe('Login Page', () => {
     await expect(loginPage.loginButton).toBeEnabled();
   });
 
-  test('should successfully login with valid credentials', async () => {
+  test('should successfully login with valid credentials @smoke', async () => {
     // Perform login with valid credentials
     // This uses the login() method which follows the exact codegen sequence
     await loginPage.loginAndWaitForDashboard('mifos', 'password');
@@ -77,7 +77,7 @@ test.describe('Login Page', () => {
     await loginPage.assertLoginSuccess();
   });
 
-  test('should handle invalid credentials gracefully', async ({ page }) => {
+  test('should handle invalid credentials gracefully @smoke', async ({ page }) => {
     // Attempt login with wrong password
     await loginPage.login('mifos', 'wrongpassword');
 
