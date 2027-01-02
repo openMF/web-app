@@ -9265,7 +9265,7 @@
     },
     "closing": {
       "confirmTitle": "Kassanın yekun bağlanmasını təsdiqlə",
-      "confirmText": "{{cashier}} kassirini {{date}} tarixində {{currency}} valyutası üzrə bağlamaq istəyirsiniz? Gözlənilən: {{expected}}; nağd pul: {{cash}}; çeklər: {{checks}}; fərqə baxış: {{difference}}. Təsdiqləmə daxil olmuş baş kassir tərəfindən həyata keçirilir.",
+      "confirmText": "{{cashier}} · {{teller}} · {{office}} kassirini {{date}} tarixində {{currency}} valyutası üzrə bağlamaq istəyirsiniz? Gözlənilən: {{expected}}; nağd pul: {{cash}}; çeklər: {{checks}}; fərqə baxış: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Açılmayıb",
         "OPEN": "Açıq",
@@ -9280,11 +9280,24 @@
       "refreshFailed": "Təsdiqlənmiş qəbz saxlanılıb, lakin status yenilənmədi. Statusu yenidən yoxlayın.",
       "checkStatus": "Bağlanma statusunu yoxla",
       "selfAuthorizationRejected": "Kassanın bağlanmasını başqa istifadəçi təsdiqləməlidir.",
-      "supervisorHandoff": "Səlahiyyətli nəzarətçidən kassanı öz sessiyasında açmasını və sayımı təsdiqləməsini istəyin.",
+      "supervisorHandoff": "Kassa keçidini bağlanış icazəsi olan müstəqil nəzarətçiyə göndərin. Nağd hesablaşma icazəsi yalnız bağlanış zamanı nağd pul köçürüldükdə tələb olunur. Nəzarətçi keçidi öz sessiyasında açmalı, nağd vəsaiti və çekləri yoxlamalı və bağlanışı tamamlamalıdır. Sonra vəziyyəti burada yoxlayın.",
       "copyRegisterLink": "Kassa keçidini kopyala",
       "validationFailed": "Bağlanış rədd edildi. Yenidən cəhd etməzdən əvvəl kassanı və bəyan edilmiş nağd pulu yoxlayın.",
       "retrySameRequest": "Eyni sorğunu yenidən göndər",
-      "recoveryUnavailable": "Bağlanışı bərpa etmək üçün yaddaş əlçatan deyil. Göndərməzdən əvvəl səhifəni yeniləyin."
+      "recoveryUnavailable": "Bağlanışı bərpa etmək üçün yaddaş əlçatan deyil. Göndərməzdən əvvəl səhifəni yeniləyin.",
+      "selectRegister": "İş tarixini, kassanın pəncərəsini, kassiri və valyutanı seçin, sonra kasanı yükləyin.",
+      "missingClosingPermission": "Bu sessiyanın kassa bağlanışını yaratmaq və ya təsdiqləmək icazəsi yoxdur.",
+      "missingSettlementPermission": "Bu sessiyanın kassadakı nağd vəsaiti hesablaşmaya göndərmək icazəsi yoxdur.",
+      "missingReadPermission": "Bu sessiyanın kassa bağlanışlarına baxmaq icazəsi yoxdur.",
+      "invalidCount": "Nominal dəyərləri, valyutanın dəqiqliyini, tam ədəd miqdarlarını və uyğun çekləri yoxlayın. Hər nominalı və çeki bir dəfə daxil edin.",
+      "registerMismatch": "Seçilmiş kassa etibarsızdır və ya bağlanış məlumatına uyğun gəlmir. Kassanı və iş tarixini yoxlayın.",
+      "wrongTenant": "Bu keçid başqa icarəçiyə aiddir. Həmin icarəçi üçün daxil olun və keçidi yenidən açın.",
+      "officeForbidden": "Bu kassa sizə icazə verilmiş filiallara aid deyil.",
+      "accountingPeriodClosed": "Bu kassanın uçot dövrü bağlıdır. Mühasibatlıqla əlaqə saxlayın.",
+      "multiDepositActive": "Bu kassanın bağlanışından əvvəl aktiv çoxsaylı depozit sessiyasını tamamlayın və ya ləğv edin.",
+      "negativeLedger": "Kassanı bağlamazdan əvvəl uçot qalığı düzəldilməlidir.",
+      "apiUnavailable": "Bağlanış xidməti əlçatan deyil. Bağlanış vəziyyətini yenidən yoxlayın.",
+      "returnToProvisioning": "Açılış və vəsait təminatına qayıt"
     },
     "operation": {
       "confirmText": "{{cashier}} kassiri üçün {{date}} tarixində {{currency}} valyutası üzrə bu yekun depozit yerləşdirilsin? Nağd pul: {{cash}}; çeklər: {{checks}}."

@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Conferma chiusura definitiva del registratore di cassa",
-      "confirmText": "Finalizzare {{cashier}} per {{date}} in {{currency}}? Previsto: {{expected}}; contanti: {{cash}}; assegni: {{checks}}; anteprima della differenza: {{difference}}. L'autorizzazione viene eseguita dal capo cassiere registrato.",
+      "confirmText": "Finalizzare {{cashier}} · {{teller}} · {{office}} per {{date}} in {{currency}}? Previsto: {{expected}}; contanti: {{cash}}; assegni: {{checks}}; anteprima della differenza: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Non aperta",
         "OPEN": "Aperta",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "La ricevuta confermata è conservata, ma l’aggiornamento dello stato non è riuscito. Verificare di nuovo lo stato.",
       "checkStatus": "Verifica stato chiusura",
       "selfAuthorizationRejected": "La chiusura della cassa deve essere autorizzata da un utente diverso.",
-      "supervisorHandoff": "Chiedi a un supervisore autorizzato di aprire questa cassa nella propria sessione e confermare il conteggio.",
+      "supervisorHandoff": "Copia il link per un supervisore indipendente autorizzato a chiudere la cassa. L’autorizzazione al regolamento del contante è necessaria solo se la chiusura comporta un trasferimento di contante. Il supervisore deve aprirlo nella propria sessione, verificare contante e assegni e completare la chiusura. Poi controlla qui lo stato.",
       "copyRegisterLink": "Copia link della cassa",
       "validationFailed": "La chiusura è stata respinta. Verifica la cassa e il contante dichiarato prima di riprovare.",
       "retrySameRequest": "Riprova la stessa richiesta",
-      "recoveryUnavailable": "L’archiviazione per il recupero della chiusura non è disponibile. Ricarica la pagina prima dell’invio."
+      "recoveryUnavailable": "L’archiviazione per il recupero della chiusura non è disponibile. Ricarica la pagina prima dell’invio.",
+      "selectRegister": "Seleziona la data operativa, lo sportello, il cassiere e la valuta, quindi carica la cassa.",
+      "missingClosingPermission": "Questa sessione non dispone delle autorizzazioni per creare o approvare una chiusura di cassa.",
+      "missingSettlementPermission": "Questa sessione non dispone dell’autorizzazione per regolare il contante della cassa.",
+      "missingReadPermission": "Questa sessione non dispone dell’autorizzazione per visualizzare le chiusure di cassa.",
+      "invalidCount": "Controlla i tagli, la precisione della valuta, le quantità intere e gli assegni idonei. Inserisci ciascun taglio e assegno una sola volta.",
+      "registerMismatch": "La cassa selezionata non è valida o non corrisponde ai dati di chiusura. Verifica la cassa e la data operativa.",
+      "wrongTenant": "Questo link appartiene a un altro inquilino. Accedi a quell’inquilino e riapri il link.",
+      "officeForbidden": "Questa cassa non rientra tra le filiali per cui hai l’autorizzazione.",
+      "accountingPeriodClosed": "Il periodo contabile di questa cassa è chiuso. Contatta la contabilità.",
+      "multiDepositActive": "Completa o annulla la sessione di depositi multipli attiva prima di chiudere la cassa.",
+      "negativeLedger": "Correggi il saldo contabile della cassa prima della chiusura.",
+      "apiUnavailable": "Il servizio di chiusura non è disponibile. Verifica di nuovo lo stato della chiusura.",
+      "returnToProvisioning": "Torna ad apertura e approvvigionamento"
     },
     "operation": {
       "confirmText": "Inviare questo deposito finale per {{cashier}} il {{date}} in {{currency}}? Contanti: {{cash}}; assegni: {{checks}}."

@@ -9790,7 +9790,7 @@
     },
     "closing": {
       "confirmTitle": "Endgültigen Kassenschluss bestätigen",
-      "confirmText": "{{cashier}} für {{date}} in {{currency}} abschließen? Erwartet: {{expected}}; Bargeld: {{cash}}; Schecks: {{checks}}; Differenzvorschau: {{difference}}. Die Autorisierung erfolgt durch den angemeldeten Hauptkassierer.",
+      "confirmText": "{{cashier}} · {{teller}} · {{office}} für {{date}} in {{currency}} abschließen? Erwartet: {{expected}}; Bargeld: {{cash}}; Schecks: {{checks}}; Differenzvorschau: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Nicht geöffnet",
         "OPEN": "Geöffnet",
@@ -9805,11 +9805,24 @@
       "refreshFailed": "Der bestätigte Beleg bleibt erhalten, aber die Statusaktualisierung ist fehlgeschlagen. Prüfen Sie den Status erneut.",
       "checkStatus": "Abschlussstatus prüfen",
       "selfAuthorizationRejected": "Der Kassenabschluss muss von einer anderen Person autorisiert werden.",
-      "supervisorHandoff": "Bitten Sie eine berechtigte Aufsichtsperson, diese Kasse in ihrer eigenen Sitzung aufzurufen und den Zählbestand zu bestätigen.",
+      "supervisorHandoff": "Kopieren Sie den Link für eine unabhängige Aufsichtsperson mit Berechtigung zum Kassenabschluss. Die Berechtigung zur Bargeldabrechnung ist nur erforderlich, wenn beim Abschluss Bargeld übertragen wird. Sie öffnet ihn in ihrer eigenen Sitzung, prüft Bargeld und Schecks und schließt die Kasse ab. Prüfen Sie anschließend hier den Status.",
       "copyRegisterLink": "Kassenlink kopieren",
       "validationFailed": "Der Abschluss wurde abgelehnt. Prüfen Sie die Kasse und das erfasste Bargeld, bevor Sie es erneut versuchen.",
       "retrySameRequest": "Dieselbe Anfrage erneut senden",
-      "recoveryUnavailable": "Der Speicher für die Wiederherstellung des Abschlusses ist nicht verfügbar. Laden Sie die Seite vor dem Absenden neu."
+      "recoveryUnavailable": "Der Speicher für die Wiederherstellung des Abschlusses ist nicht verfügbar. Laden Sie die Seite vor dem Absenden neu.",
+      "selectRegister": "Wählen Sie Geschäftstag, Schalter, Kassierer und Währung aus und laden Sie die Kasse.",
+      "missingClosingPermission": "Diese Sitzung hat keine Berechtigung, einen Kassenabschluss zu erstellen oder zu genehmigen.",
+      "missingSettlementPermission": "Diese Sitzung hat keine Berechtigung zur Bargeldabrechnung der Kasse.",
+      "missingReadPermission": "Diese Sitzung hat keine Berechtigung zum Anzeigen von Kassenabschlüssen.",
+      "invalidCount": "Prüfen Sie Stückelungen, Währungsgenauigkeit, ganzzahlige Mengen und zulässige Schecks. Erfassen Sie jede Stückelung und jeden Scheck einmal.",
+      "registerMismatch": "Die ausgewählte Kasse ist ungültig oder stimmt mit den Abschlussdaten nicht überein. Prüfen Sie Kasse und Geschäftstag.",
+      "wrongTenant": "Dieser Link gehört zu einem anderen Mandanten. Melden Sie sich dort an und öffnen Sie den Link erneut.",
+      "officeForbidden": "Diese Kasse liegt außerhalb Ihres berechtigten Filialbereichs.",
+      "accountingPeriodClosed": "Die Buchungsperiode dieser Kasse ist geschlossen. Wenden Sie sich an die Buchhaltung.",
+      "multiDepositActive": "Schließen Sie die laufende Sammeleinzahlung ab oder brechen Sie sie ab, bevor Sie die Kasse schließen.",
+      "negativeLedger": "Vor dem Abschluss muss der gebuchte Kassenbestand korrigiert werden.",
+      "apiUnavailable": "Der Abschlussdienst ist nicht verfügbar. Prüfen Sie den Abschlussstatus erneut.",
+      "returnToProvisioning": "Zurück zu Kasseneröffnung und Bereitstellung"
     },
     "operation": {
       "confirmText": "Diese letzte Einzahlung für {{cashier}} am {{date}} in {{currency}} buchen? Bargeld: {{cash}}; Schecks: {{checks}}."

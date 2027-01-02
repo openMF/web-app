@@ -9777,7 +9777,7 @@
     },
     "closing": {
       "confirmTitle": "Confirm Final Cash Register Closing",
-      "confirmText": "Finalize {{cashier}} for {{date}} in {{currency}}? Expected: {{expected}}; cash: {{cash}}; checks: {{checks}}; difference preview: {{difference}}. Authorization is performed by the signed-in head cashier.",
+      "confirmText": "Finalize {{cashier}} · {{teller}} · {{office}} for {{date}} in {{currency}}? Expected: {{expected}}; cash: {{cash}}; checks: {{checks}}; difference preview: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Not Opened",
         "OPEN": "Open",
@@ -9792,11 +9792,24 @@
       "refreshFailed": "The completed receipt is preserved, but the status refresh failed. Check the status again.",
       "checkStatus": "Check Closing Status",
       "selfAuthorizationRejected": "A cashier closing must be authorized by a different user.",
-      "supervisorHandoff": "Ask an authorized supervisor to open this register in their own session and confirm the count.",
+      "supervisorHandoff": "Copy this register link for an independent supervisor with closing permission. Cash settlement permission is required only when the closing moves cash. Ask them to open it in their own session, verify the cash and checks, and finalize. Then check the closing status here.",
       "copyRegisterLink": "Copy Register Link",
       "validationFailed": "The closing was rejected. Review the register and the declared cash before trying again.",
       "retrySameRequest": "Retry Same Request",
-      "recoveryUnavailable": "Closing recovery storage is unavailable. Reload the page before submitting."
+      "recoveryUnavailable": "Closing recovery storage is unavailable. Reload the page before submitting.",
+      "selectRegister": "Select the business date, teller, cashier and currency, then load the register.",
+      "missingClosingPermission": "This session lacks permission to create or authorize a register closing.",
+      "missingSettlementPermission": "This session lacks permission to settle cash from the register.",
+      "missingReadPermission": "This session lacks permission to view register closings.",
+      "invalidCount": "Check denomination values, currency precision, whole quantities and eligible checks. Enter each denomination and check once.",
+      "registerMismatch": "The register selection is invalid or does not match the closing context. Verify the register and business date.",
+      "wrongTenant": "This link is for a different tenant. Sign in to that tenant and open the link again.",
+      "officeForbidden": "This register is outside your authorized office scope.",
+      "accountingPeriodClosed": "The accounting period for this register is closed. Contact your accounting team.",
+      "multiDepositActive": "Complete or cancel the active multi-deposit session before closing this register.",
+      "negativeLedger": "The drawer ledger balance must be corrected before closing.",
+      "apiUnavailable": "The closing service is unavailable. Check the closing status again.",
+      "returnToProvisioning": "Return to Opening and Provisioning"
     },
     "operation": {
       "confirmText": "Post this final deposit for {{cashier}} on {{date}} in {{currency}}? Cash: {{cash}}; checks: {{checks}}."

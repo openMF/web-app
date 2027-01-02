@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "최종 출납 마감 확인",
-      "confirmText": "{{cashier}}의 {{date}}을(를) {{currency}}로 확정하시겠습니까? 예상됨: {{expected}}; 현금: {{cash}}; 수표: {{checks}}; 차이 미리보기: {{difference}}. 승인은 서명된 수석 계산원이 수행합니다.",
+      "confirmText": "{{cashier}} · {{teller}} · {{office}}의 {{date}}을(를) {{currency}}로 확정하시겠습니까? 예상됨: {{expected}}; 현금: {{cash}}; 수표: {{checks}}; 차이 미리보기: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "미개설",
         "OPEN": "열림",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "확인된 영수증은 보존되었지만 상태 갱신에 실패했습니다. 상태를 다시 확인하세요.",
       "checkStatus": "마감 상태 확인",
       "selfAuthorizationRejected": "다른 사용자가 금전함 마감을 승인해야 합니다.",
-      "supervisorHandoff": "권한이 있는 감독자에게 자신의 세션에서 이 금전함을 열고 집계 내역을 확인하도록 요청하세요.",
+      "supervisorHandoff": "마감 권한이 있는 독립 감독자에게 금전함 링크를 복사해 전달하세요. 현금 정산 권한은 마감 시 현금이 이동하는 경우에만 필요합니다. 감독자가 자신의 세션에서 열어 현금과 수표를 확인한 후 마감해야 합니다. 이후 여기에서 마감 상태를 확인하세요.",
       "copyRegisterLink": "금전함 링크 복사",
       "validationFailed": "마감이 거부되었습니다. 금전함과 신고한 현금을 검토한 후 다시 시도하세요.",
       "retrySameRequest": "같은 요청 다시 시도",
-      "recoveryUnavailable": "마감 복구 저장소를 사용할 수 없습니다. 제출하기 전에 페이지를 새로고침하세요."
+      "recoveryUnavailable": "마감 복구 저장소를 사용할 수 없습니다. 제출하기 전에 페이지를 새로고침하세요.",
+      "selectRegister": "영업일, 창구, 출납원 및 통화를 선택한 후 금전함을 불러오세요.",
+      "missingClosingPermission": "이 세션에는 금전함 마감을 생성하거나 승인할 권한이 없습니다.",
+      "missingSettlementPermission": "이 세션에는 금전함의 현금을 정산할 권한이 없습니다.",
+      "missingReadPermission": "이 세션에는 금전함 마감을 조회할 권한이 없습니다.",
+      "invalidCount": "권종, 통화의 소수 자릿수, 정수 수량과 처리 가능한 수표를 확인하세요. 각 권종과 수표는 한 번만 입력하세요.",
+      "registerMismatch": "선택한 금전함이 유효하지 않거나 마감 정보와 일치하지 않습니다. 금전함과 영업일을 확인하세요.",
+      "wrongTenant": "이 링크는 다른 테넌트용입니다. 해당 테넌트에 로그인한 다음 다시 여세요.",
+      "officeForbidden": "이 금전함은 권한이 부여된 지점 범위에 속하지 않습니다.",
+      "accountingPeriodClosed": "이 금전함의 회계 기간이 마감되었습니다. 회계팀에 문의하세요.",
+      "multiDepositActive": "이 금전함을 마감하기 전에 진행 중인 다중 입금 세션을 완료하거나 취소하세요.",
+      "negativeLedger": "마감하기 전에 금전함의 장부 잔액을 수정해야 합니다.",
+      "apiUnavailable": "마감 서비스를 사용할 수 없습니다. 마감 상태를 다시 확인하세요.",
+      "returnToProvisioning": "금전함 개설 및 자금 공급으로 돌아가기"
     },
     "operation": {
       "confirmText": "{{cashier}}에 {{date}}에 대한 최종 입금액을 {{currency}}로 게시하시겠습니까? 현금: {{cash}}; 수표: {{checks}}."

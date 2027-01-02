@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Thibitisha Kufungwa kwa Sajili ya Mwisho ya Pesa",
-      "confirmText": "Je, ungependa kukamilisha {{cashier}} kwa {{date}} kwa {{currency}}? Inatarajiwa: {{expected}}; pesa taslimu: {{cash}}; hundi: {{checks}}; onyesho la kukagua tofauti: {{difference}}. Uidhinishaji unafanywa na keshia mkuu aliyeingia.",
+      "confirmText": "Je, ungependa kukamilisha {{cashier}} · {{teller}} · {{office}} kwa {{date}} kwa {{currency}}? Inatarajiwa: {{expected}}; pesa taslimu: {{cash}}; hundi: {{checks}}; onyesho la kukagua tofauti: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Haijafunguliwa",
         "OPEN": "Imefunguliwa",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "Risiti iliyothibitishwa imehifadhiwa, lakini hali haikusasishwa. Kagua hali tena.",
       "checkStatus": "Kagua hali ya kufunga",
       "selfAuthorizationRejected": "Kufunga droo ya fedha lazima kuidhinishwe na mtumiaji mwingine.",
-      "supervisorHandoff": "Mwombe msimamizi aliyeidhinishwa afungue droo hii katika kipindi chake na athibitishe hesabu.",
+      "supervisorHandoff": "Nakili kiungo cha droo kwa msimamizi huru mwenye ruhusa ya kufunga droo. Ruhusa ya kufanya malipo ya salio la fedha taslimu inahitajika tu ikiwa fedha taslimu zitahamishwa wakati wa kufunga droo. Afungue kiungo katika kipindi chake, athibitishe fedha na hundi, na akamilishe kufunga. Kisha kagua hali ya kufungwa hapa.",
       "copyRegisterLink": "Nakili kiungo cha droo",
       "validationFailed": "Ombi la kufunga limekataliwa. Kagua droo na fedha zilizotangazwa kabla ya kujaribu tena.",
       "retrySameRequest": "Jaribu tena ombi lilelile",
-      "recoveryUnavailable": "Hifadhi ya kurejesha ombi la kufunga haipatikani. Pakia ukurasa upya kabla ya kutuma."
+      "recoveryUnavailable": "Hifadhi ya kurejesha ombi la kufunga haipatikani. Pakia ukurasa upya kabla ya kutuma.",
+      "selectRegister": "Chagua tarehe ya kazi, dirisha, keshia na sarafu, kisha pakia droo ya fedha.",
+      "missingClosingPermission": "Kipindi hiki hakina ruhusa ya kuanzisha au kuidhinisha kufungwa kwa droo.",
+      "missingSettlementPermission": "Kipindi hiki hakina ruhusa ya kulipia salio la fedha taslimu kwenye droo.",
+      "missingReadPermission": "Kipindi hiki hakina ruhusa ya kuona taarifa za kufungwa kwa droo.",
+      "invalidCount": "Kagua madhehebu ya fedha, desimali za sarafu, idadi kamili na hundi zinazostahiki. Ingiza kila dhehebu na hundi mara moja.",
+      "registerMismatch": "Droo iliyochaguliwa si halali au hailingani na taarifa za kufunga. Hakiki droo na tarehe ya kazi.",
+      "wrongTenant": "Kiungo hiki ni cha mpangaji mwingine. Ingia kwenye akaunti ya mpangaji huyo na ufungue kiungo tena.",
+      "officeForbidden": "Droo hii haiko ndani ya wigo wa matawi ulioruhusiwa.",
+      "accountingPeriodClosed": "Kipindi cha uhasibu cha droo hii kimefungwa. Wasiliana na timu ya uhasibu.",
+      "multiDepositActive": "Kamilisha au ghairi kipindi hai cha amana nyingi kabla ya kufunga droo hii.",
+      "negativeLedger": "Salio la droo kwenye leja lazima lirekebishwe kabla ya kufunga.",
+      "apiUnavailable": "Huduma ya kufunga haipatikani. Kagua tena hali ya kufungwa.",
+      "returnToProvisioning": "Rudi kwenye ufunguzi na ugawaji wa fedha"
     },
     "operation": {
       "confirmText": "Ungependa kutuma amana hii ya mwisho ya {{cashier}} tarehe {{date}} kwa {{currency}}? Fedha: {{cash}}; hundi: {{checks}}."

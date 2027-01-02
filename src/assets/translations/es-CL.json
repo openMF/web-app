@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Confirmar cierre final de caja registradora",
-      "confirmText": "¿Finalizar {{cashier}} para {{date}} en {{currency}}? Esperado: {{expected}}; efectivo: {{cash}}; cheques: {{checks}}; vista previa de la diferencia: {{difference}}. La autorización la realiza el cajero jefe registrado.",
+      "confirmText": "¿Finalizar {{cashier}} · {{teller}} · {{office}} para {{date}} en {{currency}}? Esperado: {{expected}}; efectivo: {{cash}}; cheques: {{checks}}; vista previa de la diferencia: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Sin abrir",
         "OPEN": "Abierta",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "Se conserva el comprobante completado, pero falló la actualización del estado. Consulte el estado nuevamente.",
       "checkStatus": "Consultar estado del cierre",
       "selfAuthorizationRejected": "Un usuario distinto debe autorizar el cierre de caja.",
-      "supervisorHandoff": "Pídele a un supervisor autorizado que abra esta caja en su propia sesión y confirme el conteo.",
+      "supervisorHandoff": "Copie el enlace de esta caja para un supervisor independiente con permiso de cierre. El permiso de liquidación de efectivo solo es necesario si el cierre implica un movimiento de efectivo. Pídale que lo abra en su propia sesión, verifique el efectivo y los cheques, y finalice el cierre. Luego consulte aquí el estado del cierre.",
       "copyRegisterLink": "Copiar enlace de la caja",
       "validationFailed": "Se rechazó el cierre. Revisa la caja y el efectivo declarado antes de volver a intentarlo.",
       "retrySameRequest": "Reintentar la misma solicitud",
-      "recoveryUnavailable": "No está disponible el almacenamiento para recuperar el cierre. Recarga la página antes de enviarlo."
+      "recoveryUnavailable": "No está disponible el almacenamiento para recuperar el cierre. Recarga la página antes de enviarlo.",
+      "selectRegister": "Seleccione la fecha de operación, la ventanilla, el cajero y la moneda. Luego cargue la caja.",
+      "missingClosingPermission": "Esta sesión no tiene permiso para crear o autorizar un cierre de caja.",
+      "missingSettlementPermission": "Esta sesión no tiene permiso para liquidar el efectivo de la caja.",
+      "missingReadPermission": "Esta sesión no tiene permiso para consultar cierres de caja.",
+      "invalidCount": "Revise los valores de las denominaciones, la precisión de la moneda, las cantidades enteras y los cheques elegibles. Registre cada denominación y cheque una sola vez.",
+      "registerMismatch": "La caja seleccionada no es válida o no coincide con el contexto de cierre. Verifique la caja y la fecha de operación.",
+      "wrongTenant": "Este enlace corresponde a otro inquilino. Inicie sesión en ese inquilino y vuelva a abrir el enlace.",
+      "officeForbidden": "Esta caja está fuera del ámbito de oficinas que tiene autorizado.",
+      "accountingPeriodClosed": "El período contable de esta caja está cerrado. Contacte al equipo de contabilidad.",
+      "multiDepositActive": "Termine o cancele la sesión activa de depósitos múltiples antes de cerrar esta caja.",
+      "negativeLedger": "Corrija el saldo contable de la caja antes de cerrarla.",
+      "apiUnavailable": "El servicio de cierre no está disponible. Vuelva a consultar el estado del cierre.",
+      "returnToProvisioning": "Volver a Apertura y Provisión"
     },
     "operation": {
       "confirmText": "¿Publicar este depósito final para {{cashier}} el {{date}} en {{currency}}? Efectivo: {{cash}}; cheques: {{checks}}."

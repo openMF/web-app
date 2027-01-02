@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Apstipriniet kases aparāta galīgo slēgšanu",
-      "confirmText": "Vai pabeigt {{cashier}} uz {{date}} šādā valūtā: {{currency}}? Paredzētais: {{expected}}; skaidra nauda: {{cash}}; čeki: {{checks}}; atšķirību priekšskatījums: {{difference}}. Autorizāciju veic galvenais kasieris, kas ir pierakstījies.",
+      "confirmText": "Vai pabeigt {{cashier}} · {{teller}} · {{office}} uz {{date}} šādā valūtā: {{currency}}? Paredzētais: {{expected}}; skaidra nauda: {{cash}}; čeki: {{checks}}; atšķirību priekšskatījums: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Nav atvērta",
         "OPEN": "Atvērta",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "Apstiprinātā kvīts ir saglabāta, bet statusa atjaunināšana neizdevās. Pārbaudiet statusu vēlreiz.",
       "checkStatus": "Pārbaudīt slēgšanas statusu",
       "selfAuthorizationRejected": "Kases slēgšana jāapstiprina citam lietotājam.",
-      "supervisorHandoff": "Lūdziet pilnvarotam uzraugam atvērt šo kasi savā sesijā un apstiprināt skaitījumu.",
+      "supervisorHandoff": "Nokopējiet kases saiti neatkarīgam uzraugam ar kases slēgšanas atļauju. Skaidrās naudas norēķinu atļauja ir nepieciešama tikai tad, ja slēgšanas laikā tiek pārvietota skaidra nauda. Uzraugam saite jāatver savā sesijā, jāpārbauda skaidrā nauda un čeki un jāpabeidz slēgšana. Pēc tam pārbaudiet statusu šeit.",
       "copyRegisterLink": "Kopēt kases saiti",
       "validationFailed": "Slēgšana tika noraidīta. Pirms atkārtota mēģinājuma pārbaudiet kasi un deklarēto skaidro naudu.",
       "retrySameRequest": "Atkārtot to pašu pieprasījumu",
-      "recoveryUnavailable": "Slēgšanas atkopšanas krātuve nav pieejama. Pirms iesniegšanas pārlādējiet lapu."
+      "recoveryUnavailable": "Slēgšanas atkopšanas krātuve nav pieejama. Pirms iesniegšanas pārlādējiet lapu.",
+      "selectRegister": "Atlasiet darba datumu, lodziņu, kasieri un valūtu, pēc tam ielādējiet kasi.",
+      "missingClosingPermission": "Šai sesijai nav atļaujas izveidot vai apstiprināt kases slēgšanu.",
+      "missingSettlementPermission": "Šai sesijai nav atļaujas veikt kases skaidrās naudas norēķinu.",
+      "missingReadPermission": "Šai sesijai nav atļaujas skatīt kases slēgšanas datus.",
+      "invalidCount": "Pārbaudiet nominālvērtības, valūtas precizitāti, veselus daudzumus un derīgos čekus. Katru nominālvērtību un čeku ievadiet vienu reizi.",
+      "registerMismatch": "Atlasītā kase nav derīga vai neatbilst slēgšanas datiem. Pārbaudiet kasi un darba datumu.",
+      "wrongTenant": "Šī saite paredzēta citam īrniekam. Pierakstieties šī īrnieka vidē un atveriet saiti vēlreiz.",
+      "officeForbidden": "Šī kase ir ārpus jums atļauto filiāļu darbības jomas.",
+      "accountingPeriodClosed": "Šīs kases pārskata periods ir slēgts. Sazinieties ar grāmatvedību.",
+      "multiDepositActive": "Pirms kases slēgšanas pabeidziet vai atceliet aktīvo vairāku iemaksu sesiju.",
+      "negativeLedger": "Pirms kases slēgšanas jāizlabo tās uzskaites atlikums.",
+      "apiUnavailable": "Slēgšanas pakalpojums nav pieejams. Pārbaudiet slēgšanas statusu vēlreiz.",
+      "returnToProvisioning": "Atgriezties pie kases atvēršanas un papildināšanas"
     },
     "operation": {
       "confirmText": "Pārskaitīt šo pēdējo depozītu par {{cashier}} šādā datumā: {{date}} šādā valūtā: {{currency}}? Skaidra nauda: {{cash}}; čeki: {{checks}}."

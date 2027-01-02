@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Confirmar fecho definitivo de caixa",
-      "confirmText": "Finalizar {{cashier}} para {{date}} em {{currency}}? Esperado: {{expected}}; dinheiro: {{cash}}; cheques: {{checks}}; visualização da diferença: {{difference}}. A autorização é realizada pelo caixa principal cadastrado.",
+      "confirmText": "Finalizar {{cashier}} · {{teller}} · {{office}} para {{date}} em {{currency}}? Esperado: {{expected}}; dinheiro: {{cash}}; cheques: {{checks}}; visualização da diferença: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Por abrir",
         "OPEN": "Aberta",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "O recibo confirmado foi preservado, mas a atualização do estado falhou. Verifique o estado novamente.",
       "checkStatus": "Verificar estado do fecho",
       "selfAuthorizationRejected": "O fecho de caixa tem de ser autorizado por outro utilizador.",
-      "supervisorHandoff": "Peça a um supervisor autorizado para abrir esta caixa na sua própria sessão e confirmar a contagem.",
+      "supervisorHandoff": "Copie a ligação da caixa para um supervisor independente com permissão de fecho. A permissão de liquidação de numerário só é necessária se o fecho implicar uma transferência de numerário. O supervisor deve abri-la na sua própria sessão, verificar o numerário e os cheques e concluir o fecho. Depois, verifique aqui o estado.",
       "copyRegisterLink": "Copiar ligação da caixa",
       "validationFailed": "O fecho foi rejeitado. Reveja a caixa e o numerário declarado antes de tentar novamente.",
       "retrySameRequest": "Repetir o mesmo pedido",
-      "recoveryUnavailable": "O armazenamento de recuperação do fecho está indisponível. Recarregue a página antes de enviar."
+      "recoveryUnavailable": "O armazenamento de recuperação do fecho está indisponível. Recarregue a página antes de enviar.",
+      "selectRegister": "Selecione a data de negócio, o balcão, o caixa e a moeda e carregue a caixa.",
+      "missingClosingPermission": "Esta sessão não tem permissão para criar ou autorizar um fecho de caixa.",
+      "missingSettlementPermission": "Esta sessão não tem permissão para liquidar o numerário da caixa.",
+      "missingReadPermission": "Esta sessão não tem permissão para consultar fechos de caixa.",
+      "invalidCount": "Verifique as denominações, a precisão da moeda, as quantidades inteiras e os cheques elegíveis. Introduza cada denominação e cheque uma só vez.",
+      "registerMismatch": "A caixa selecionada é inválida ou não corresponde aos dados do fecho. Verifique a caixa e a data de negócio.",
+      "wrongTenant": "Esta ligação corresponde a outro inquilino. Inicie sessão nesse inquilino e abra novamente a ligação.",
+      "officeForbidden": "Esta caixa está fora do âmbito dos balcões autorizados.",
+      "accountingPeriodClosed": "O período contabilístico desta caixa está fechado. Contacte a equipa de contabilidade.",
+      "multiDepositActive": "Conclua ou cancele a sessão ativa de depósitos múltiplos antes de fechar esta caixa.",
+      "negativeLedger": "O saldo contabilístico da caixa tem de ser corrigido antes do fecho.",
+      "apiUnavailable": "O serviço de fecho está indisponível. Verifique novamente o estado do fecho.",
+      "returnToProvisioning": "Voltar à abertura e ao aprovisionamento"
     },
     "operation": {
       "confirmText": "Fazer este depósito final para {{cashier}} em {{date}} em {{currency}}? Dinheiro: {{cash}}; cheques: {{checks}}."

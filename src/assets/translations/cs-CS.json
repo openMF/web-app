@@ -9790,7 +9790,7 @@
     },
     "closing": {
       "confirmTitle": "Potvrďte konečné uzavření pokladny",
-      "confirmText": "Dokončit {{cashier}} na {{date}} v {{currency}}? Očekávané: {{expected}}; hotovost: {{cash}}; šeky: {{checks}}; náhled rozdílu: {{difference}}. Autorizaci provádí přihlášený hlavní pokladník.",
+      "confirmText": "Dokončit {{cashier}} · {{teller}} · {{office}} na {{date}} v {{currency}}? Očekávané: {{expected}}; hotovost: {{cash}}; šeky: {{checks}}; náhled rozdílu: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Neotevřena",
         "OPEN": "Otevřena",
@@ -9805,11 +9805,24 @@
       "refreshFailed": "Potvrzený doklad je zachován, ale aktualizace stavu selhala. Znovu ověřte stav.",
       "checkStatus": "Ověřit stav uzavření",
       "selfAuthorizationRejected": "Uzávěrku pokladny musí schválit jiný uživatel.",
-      "supervisorHandoff": "Požádejte oprávněného vedoucího, aby tuto pokladnu otevřel ve své relaci a potvrdil výsledek sčítání.",
+      "supervisorHandoff": "Zkopírujte odkaz pro nezávislého vedoucího s oprávněním k uzávěrce. Oprávnění k vypořádání hotovosti je nutné pouze při převodu hotovosti v rámci uzávěrky. Vedoucí otevře odkaz ve vlastní relaci, ověří hotovost a šeky a dokončí uzávěrku. Poté zde zkontrolujte její stav.",
       "copyRegisterLink": "Zkopírovat odkaz na pokladnu",
       "validationFailed": "Uzávěrka byla zamítnuta. Před dalším pokusem zkontrolujte pokladnu a vykázanou hotovost.",
       "retrySameRequest": "Opakovat stejný požadavek",
-      "recoveryUnavailable": "Úložiště pro obnovení uzávěrky není dostupné. Před odesláním načtěte stránku znovu."
+      "recoveryUnavailable": "Úložiště pro obnovení uzávěrky není dostupné. Před odesláním načtěte stránku znovu.",
+      "selectRegister": "Vyberte provozní datum, přepážku, pokladníka a měnu a načtěte pokladnu.",
+      "missingClosingPermission": "Tato relace nemá oprávnění vytvořit nebo schválit uzávěrku pokladny.",
+      "missingSettlementPermission": "Tato relace nemá oprávnění vypořádat hotovost z pokladny.",
+      "missingReadPermission": "Tato relace nemá oprávnění zobrazit uzávěrky pokladen.",
+      "invalidCount": "Zkontrolujte nominální hodnoty, přesnost měny, celá množství a způsobilé šeky. Každou hodnotu a každý šek zadejte jednou.",
+      "registerMismatch": "Výběr pokladny je neplatný nebo neodpovídá údajům uzávěrky. Ověřte pokladnu a provozní datum.",
+      "wrongTenant": "Tento odkaz patří jinému nájemci. Přihlaste se k tomuto nájemci a otevřete odkaz znovu.",
+      "officeForbidden": "Tato pokladna není v rozsahu vašich oprávnění k pobočkám.",
+      "accountingPeriodClosed": "Účetní období pro tuto pokladnu je uzavřeno. Kontaktujte účetní oddělení.",
+      "multiDepositActive": "Před uzavřením této pokladny dokončete nebo zrušte aktivní relaci více vkladů.",
+      "negativeLedger": "Před uzavřením je třeba opravit účetní zůstatek pokladny.",
+      "apiUnavailable": "Služba uzávěrek není dostupná. Zkontrolujte stav uzávěrky znovu.",
+      "returnToProvisioning": "Zpět k otevření a dotaci pokladny"
     },
     "operation": {
       "confirmText": "Odeslat tento konečný vklad pro {{cashier}} dne {{date}} v {{currency}}? Hotovost: {{cash}}; šeky: {{checks}}."

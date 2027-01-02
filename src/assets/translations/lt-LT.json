@@ -9788,7 +9788,7 @@
     },
     "closing": {
       "confirmTitle": "Patvirtinti galutinį kasos uždarymą",
-      "confirmText": "Užbaigti {{cashier}} {{date}} {{currency}}? Numatoma: {{expected}}; grynieji pinigai: {{cash}}; čekiai: {{checks}}; skirtumo peržiūra: {{difference}}. Autorizavimą atlieka prisiregistravusi vyriausioji kasininkė.",
+      "confirmText": "Užbaigti {{cashier}} · {{teller}} · {{office}} {{date}} {{currency}}? Numatoma: {{expected}}; grynieji pinigai: {{cash}}; čekiai: {{checks}}; skirtumo peržiūra: {{difference}}.",
       "registerStatus": {
         "NOT_OPENED": "Neatidaryta",
         "OPEN": "Atidaryta",
@@ -9803,11 +9803,24 @@
       "refreshFailed": "Patvirtintas kvitas išsaugotas, bet būsenos atnaujinti nepavyko. Patikrinkite būseną dar kartą.",
       "checkStatus": "Tikrinti uždarymo būseną",
       "selfAuthorizationRejected": "Kasos uždarymą turi patvirtinti kitas naudotojas.",
-      "supervisorHandoff": "Paprašykite įgalioto vadovo atverti šią kasą savo seanse ir patvirtinti skaičiavimo rezultatą.",
+      "supervisorHandoff": "Nukopijuokite kasos nuorodą nepriklausomam vadovui, turinčiam teisę uždaryti kasą. Leidimas atsiskaityti grynaisiais reikalingas tik tada, kai uždarant kasą pervedami grynieji pinigai. Vadovas turi ją atidaryti savo sesijoje, patikrinti grynuosius bei čekius ir užbaigti uždarymą. Tada čia patikrinkite būseną.",
       "copyRegisterLink": "Kopijuoti kasos nuorodą",
       "validationFailed": "Uždarymas atmestas. Prieš bandydami dar kartą patikrinkite kasą ir deklaruotus grynuosius pinigus.",
       "retrySameRequest": "Kartoti tą pačią užklausą",
-      "recoveryUnavailable": "Uždarymo atkūrimo saugykla nepasiekiama. Prieš pateikdami įkelkite puslapį iš naujo."
+      "recoveryUnavailable": "Uždarymo atkūrimo saugykla nepasiekiama. Prieš pateikdami įkelkite puslapį iš naujo.",
+      "selectRegister": "Pasirinkite darbo datą, langelį, kasininką ir valiutą, tada įkelkite kasą.",
+      "missingClosingPermission": "Šioje sesijoje neturite teisės sukurti arba patvirtinti kasos uždarymo.",
+      "missingSettlementPermission": "Šioje sesijoje neturite teisės atsiskaityti už kasos grynuosius.",
+      "missingReadPermission": "Šioje sesijoje neturite teisės peržiūrėti kasos uždarymų.",
+      "invalidCount": "Patikrinkite nominalus, valiutos tikslumą, sveikuosius kiekius ir tinkamus čekius. Kiekvieną nominalą ir čekį įveskite vieną kartą.",
+      "registerMismatch": "Pasirinkta kasa netinkama arba neatitinka uždarymo duomenų. Patikrinkite kasą ir darbo datą.",
+      "wrongTenant": "Ši nuoroda skirta kitam nuomininkui. Prisijunkite prie to nuomininko ir atidarykite nuorodą dar kartą.",
+      "officeForbidden": "Ši kasa nepriklauso jūsų įgaliotiems skyriams.",
+      "accountingPeriodClosed": "Šios kasos apskaitos laikotarpis uždarytas. Kreipkitės į apskaitos skyrių.",
+      "multiDepositActive": "Prieš uždarydami kasą, užbaikite arba atšaukite aktyvią kelių įmokų sesiją.",
+      "negativeLedger": "Prieš uždarant kasą reikia pataisyti apskaitinį likutį.",
+      "apiUnavailable": "Uždarymo paslauga nepasiekiama. Dar kartą patikrinkite uždarymo būseną.",
+      "returnToProvisioning": "Grįžti prie kasos atidarymo ir aprūpinimo"
     },
     "operation": {
       "confirmText": "Paskelbti šį paskutinį indėlį už {{cashier}} {{date}} {{currency}}? Grynieji pinigai: {{cash}}; čekiai: {{checks}}."

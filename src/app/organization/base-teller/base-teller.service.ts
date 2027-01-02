@@ -1039,8 +1039,10 @@ export class BaseTellerService {
     );
   }
 
-  getCashManagementCurrencies(): Observable<{ selectedCurrencyOptions?: CurrencyOption[] }> {
-    return this.http.get<{ selectedCurrencyOptions?: CurrencyOption[] }>('/currencies');
+  getCashManagementCurrencies(
+    options?: BaseTellerReadOptions
+  ): Observable<{ selectedCurrencyOptions?: CurrencyOption[] }> {
+    return this.http.get<{ selectedCurrencyOptions?: CurrencyOption[] }>('/currencies', this.readContext(options));
   }
   /**
    * Searches customers through the Base Teller savings-opening workflow API.
