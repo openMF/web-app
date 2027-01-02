@@ -14,6 +14,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
+/** Custom Imports */
+import { lowercaseColumns } from 'app/core/utils/report-rows';
+
 /**
  * Clients service.
  */
@@ -79,7 +82,7 @@ export class CentersService {
    */
   getCenterSummary(centerId: string): Observable<any> {
     const httpParams = new HttpParams().set('R_groupId', centerId).set('genericResultSet', 'false');
-    return this.http.get(`/runreports/GroupSummaryCounts`, { params: httpParams });
+    return this.http.get<any[]>(`/runreports/GroupSummaryCounts`, { params: httpParams }).pipe(map(lowercaseColumns));
   }
 
   /**

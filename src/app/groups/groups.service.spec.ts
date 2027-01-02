@@ -9,7 +9,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
+import { describe, expect, it, jest, beforeEach, afterEach } from '@jest/globals';
 
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { GroupsService } from './groups.service';
@@ -87,5 +87,22 @@ describe('GroupsService', () => {
       expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
       request.flush([]);
     });
+  });
+
+  it.each([
+    [
+      'MariaDB',
+      { activeClients: 3, overdueGroupLoans: 0 }
+    ],
+    [
+      'PostgreSQL',
+      { activeclients: 3, overduegrouploans: 0 }
+    ]
+  ])('reads the summary counts from %s', (_database, row) => {
+    const loaded = jest.fn();
+    service.getGroupSummary('7').subscribe(loaded);
+    httpMock.expectOne((req) => req.url === '/runreports/GroupSummaryCounts').flush([row]);
+
+    expect(loaded).toHaveBeenCalledWith([{ activeclients: 3, overduegrouploans: 0 }]);
   });
 });

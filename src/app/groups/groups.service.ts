@@ -12,8 +12,10 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 /** Custom Imports */
+import { lowercaseColumns } from 'app/core/utils/report-rows';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
 /** The most meetings that Fineract sends in one response, the newest ones. There are no more pages. */
@@ -105,7 +107,7 @@ export class GroupsService {
    */
   getGroupSummary(groupId: string): Observable<any> {
     const httpParams = new HttpParams().set('R_groupId', groupId).set('genericResultSet', 'false');
-    return this.http.get(`/runreports/GroupSummaryCounts`, { params: httpParams });
+    return this.http.get<any[]>(`/runreports/GroupSummaryCounts`, { params: httpParams }).pipe(map(lowercaseColumns));
   }
 
   /**
