@@ -571,7 +571,10 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit, HasUn
         stepPercentage: 74
       }
     });
-    nextStepDialogRef.afterClosed().subscribe((response: { nextStep: boolean }) => {
+    nextStepDialogRef.afterClosed().subscribe((response?: { nextStep?: boolean }) => {
+      if (!response) {
+        return;
+      }
       if (response.nextStep) {
         this.configurationWizardService.showCreateJournalEntries = false;
         this.configurationWizardService.showCharges = true;

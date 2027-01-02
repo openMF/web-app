@@ -7,7 +7,7 @@
  */
 
 import { ChangeDetectorRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -186,5 +186,72 @@ describe('CreateJournalEntryComponent unsaved changes', () => {
     settle(false);
     await Promise.resolve();
     expect(component.isSubmitting).toBe(false);
+  });
+});
+
+describe('CreateJournalEntryComponent openNextStepDialog', () => {
+  function setupDialog(result: { nextStep: boolean } | undefined) {
+    const wizard = { showCreateJournalEntries: true, showCharges: false };
+    const router = { navigate: jest.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              offices: [],
+              currencies: { selectedCurrencyOptions: [] },
+              paymentTypes: [],
+              glAccounts: [],
+              globalConfig: { enabled: false }
+            })
+          }
+        },
+        { provide: Router, useValue: router },
+        { provide: AccountingService, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 0, 1) } },
+        { provide: Dates, useValue: {} },
+        { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of(result) })) } },
+        { provide: ConfigurationWizardService, useValue: wizard },
+        { provide: PopoverService, useValue: {} },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateJournalEntryComponent());
+    return { component, router, wizard };
+  }
+
+  it('does nothing when the next step dialog is dismissed with undefined', fakeAsync(() => {
+    const { component, router, wizard } = setupDialog(undefined);
+
+    expect(() => {
+      component.openNextStepDialog();
+      tick();
+    }).not.toThrow();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(wizard.showCreateJournalEntries).toBe(true);
+    expect(wizard.showCharges).toBe(false);
+  }));
+
+  it('advances to products when nextStep is true', () => {
+    const { component, router, wizard } = setupDialog({ nextStep: true });
+
+    component.openNextStepDialog();
+
+    expect(wizard.showCreateJournalEntries).toBe(false);
+    expect(wizard.showCharges).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(['/products']);
+  });
+
+  it('navigates home when nextStep is false', () => {
+    const { component, router, wizard } = setupDialog({ nextStep: false });
+
+    component.openNextStepDialog();
+
+    expect(wizard.showCreateJournalEntries).toBe(false);
+    expect(router.navigate).toHaveBeenCalledWith(['/home']);
   });
 });

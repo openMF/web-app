@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
@@ -133,5 +133,76 @@ describe('CreateGlAccountComponent', () => {
 
     expect(pendingApprovalService.handle).toHaveBeenCalledWith(createdResponse);
     expect(openDialog).toHaveBeenCalledWith(false);
+  });
+
+  describe('openDialog', () => {
+    function setupDialog(result: { step: number } | undefined) {
+      const wizard = { showChartofAccountsForm: true, showAccountsLinked: false };
+      const router = {
+        navigate: jest.fn(),
+        routeReuseStrategy: { shouldReuseRoute: () => true },
+        onSameUrlNavigation: 'ignore'
+      };
+      const route = {
+        queryParamMap: of(convertToParamMap({})),
+        data: of({ chartOfAccountsTemplate: {} })
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          UntypedFormBuilder,
+          { provide: AccountingService, useValue: {} },
+          { provide: ActivatedRoute, useValue: route },
+          { provide: Router, useValue: router },
+          { provide: ConfigurationWizardService, useValue: wizard },
+          { provide: PopoverService, useValue: {} },
+          { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of(result) })) } },
+          { provide: PendingApprovalService, useValue: {} }
+        ]
+      });
+      const component = TestBed.runInInjectionContext(() => new CreateGlAccountComponent());
+      return { component, route, router, wizard };
+    }
+
+    it('does nothing when the continue setup dialog is dismissed with undefined', fakeAsync(() => {
+      const { component, router, wizard } = setupDialog(undefined);
+
+      expect(() => {
+        component.openDialog();
+        tick();
+      }).not.toThrow();
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(wizard.showChartofAccountsForm).toBe(true);
+      expect(wizard.showAccountsLinked).toBe(false);
+    }));
+
+    it('navigates back to chart of accounts when step 1 is selected', () => {
+      const { component, route, router, wizard } = setupDialog({ step: 1 });
+
+      component.openDialog();
+
+      expect(wizard.showChartofAccountsForm).toBe(false);
+      expect(router.navigate).toHaveBeenCalledWith(['../../'], { relativeTo: route });
+    });
+
+    it('reloads create GL account when step 2 is selected', () => {
+      const { component, router, wizard } = setupDialog({ step: 2 });
+
+      component.openDialog();
+
+      expect(wizard.showChartofAccountsForm).toBe(true);
+      expect(router.routeReuseStrategy.shouldReuseRoute()).toBe(false);
+      expect(router.onSameUrlNavigation).toBe('reload');
+      expect(router.navigate).toHaveBeenCalledWith(['/accounting/chart-of-accounts/gl-accounts/create']);
+    });
+
+    it('advances to linked accounts when step 3 is selected', () => {
+      const { component, router, wizard } = setupDialog({ step: 3 });
+
+      component.openDialog();
+
+      expect(wizard.showChartofAccountsForm).toBe(false);
+      expect(wizard.showAccountsLinked).toBe(true);
+      expect(router.navigate).toHaveBeenCalledWith(['/accounting']);
+    });
   });
 });
