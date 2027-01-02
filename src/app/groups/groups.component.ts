@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -25,6 +26,8 @@ import { debounceTime } from 'rxjs/operators';
 
 /** Custom Services */
 import { GroupsService } from './groups.service';
+import { AuthenticationService } from '../core/authentication/authentication.service';
+import { SettingsService } from '../settings/settings.service';
 import { AccountNumberComponent } from '../shared/account-number/account-number.component';
 import { ExternalIdentifierComponent } from '../shared/external-identifier/external-identifier.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -54,6 +57,9 @@ export class GroupsComponent implements OnInit, OnDestroy {
   private groupsService = inject(GroupsService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
+  private authentication = inject(AuthenticationService);
+  private settings = inject(SettingsService);
+  private location = inject(Location);
 
   private searchInput$ = new Subject<string>();
   private groupsRequestSub: Subscription | null = null;
@@ -75,12 +81,16 @@ export class GroupsComponent implements OnInit, OnDestroy {
   ];
   currentPage = 0;
   filterText = '';
+  /** Search text shown when the list opens again after Back. */
+  restoredSearch = '';
 
   sortAttribute = '';
   sortDirection = '';
   showClosedGroups = false;
 
   ngOnInit() {
+    this.restoreListState();
+
     this.searchInput$.pipe(debounceTime(DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       if (value !== this.filterText) {
         this.search(value);
@@ -203,8 +213,44 @@ export class GroupsComponent implements OnInit, OnDestroy {
     this.getGroups();
   }
 
+  private listingScope(): string {
+    const credentials = this.authentication.getCredentials();
+    return JSON.stringify([
+      this.settings.server,
+      this.settings.tenantIdentifier,
+      credentials?.userId,
+      credentials?.username,
+      credentials?.officeId
+    ]);
+  }
+
+  /** Keeps the list settings in the browser history entry, so that Back shows the same list. */
+  private saveListState() {
+    this.location.replaceState(this.location.path(true), '', {
+      ...(this.location.getState() as object),
+      groupsList: {
+        scope: this.listingScope(),
+        filterText: this.filterText,
+        currentPage: this.currentPage,
+        pageSize: this.pageSize,
+        sortAttribute: this.sortAttribute,
+        sortDirection: this.sortDirection,
+        showClosedGroups: this.showClosedGroups
+      }
+    });
+  }
+
+  /** A list saved by another user or for another tenant is not restored. */
+  private restoreListState() {
+    const { scope, ...saved } = (this.location.getState() as any)?.groupsList ?? {};
+    if (scope !== this.listingScope()) return;
+    Object.assign(this, saved);
+    this.restoredSearch = this.filterText;
+  }
+
   private getGroups() {
     this.groupsRequestSub?.unsubscribe();
+    this.saveListState();
     this.notExistsGroupsToFilter = false;
     this.isLoading = true;
     this.cdr.markForCheck();
@@ -222,6 +268,11 @@ export class GroupsComponent implements OnInit, OnDestroy {
           const pageItems = this.showClosedGroups
             ? data.pageItems
             : data.pageItems.filter((group: any) => !this.isClosed(group));
+          // The pager is hidden on an empty page, so go back to the first one.
+          if (!pageItems.length && this.currentPage > 0) {
+            this.resetPaginator();
+            return;
+          }
           this.dataSource.data = pageItems;
           this.totalRows = data.totalFilteredRecords;
           this.existsGroupsToFilter = pageItems.length > 0;

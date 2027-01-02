@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
 import { SettingsService } from 'app/settings/settings.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -66,6 +66,52 @@ describe('ClientsComponent — debounce search', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('shows the same search and page when the list opens again from the same history entry', () => {
+    clientsService.searchByText.mockReturnValue(
+      of({ content: Array.from({ length: 50 }, (_, i) => ({ id: i + 1 })), totalElements: 51 } as any)
+    );
+    component.search('amara');
+    clientsService.searchByText.mockReturnValue(of({ content: [{ id: 51 }], totalElements: 51 } as any));
+    component.goToPage(1);
+    clientsService.searchByText.mockClear();
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 1, 50, '', '', []);
+    expect(fixture.nativeElement.querySelector('.search input').value).toBe('amara');
+  });
+
+  it('opens the full list when the history entry was saved by another user', () => {
+    component.search('amara');
+    clientsService.searchByText.mockClear();
+    fixture.destroy();
+    (TestBed.inject(AuthenticationService).getCredentials as jest.Mock).mockReturnValue({
+      userId: 2,
+      permissions: ['ALL_FUNCTIONS']
+    });
+
+    fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, '', '', []);
+    expect(fixture.nativeElement.querySelector('.search input').value).toBe('');
+  });
+
+  it('opens the full list from a new history entry', () => {
+    component.search('amara');
+    clientsService.searchByText.mockClear();
+    fixture.destroy();
+    TestBed.inject(Location).go('/clients');
+
+    fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, '', '', []);
   });
 
   it('should not search before 500 ms have elapsed', () => {
