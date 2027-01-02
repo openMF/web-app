@@ -138,16 +138,23 @@
                 <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
                 <td mat-cell *matCellDef="let chartSlab; let chartSlabIndex = dataIndex">
                   <button
+                    type="button"
                     mat-icon-button
                     color="primary"
                     (click)="editChartSlab(chart.controls.chartSlabs, chartSlabIndex)"
                   >
                     <fa-icon icon="edit"></fa-icon>
                   </button>
-                  <button mat-icon-button color="warn" (click)="delete(chart.controls.chartSlabs, chartSlabIndex)">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    color="warn"
+                    (click)="delete(chart.controls.chartSlabs, chartSlabIndex)"
+                  >
                     <fa-icon icon="trash"></fa-icon>
                   </button>
                   <button
+                    type="button"
                     mat-button
                     color="primary"
                     (click)="
@@ -186,6 +193,7 @@
                       </h4>
                       <div class="flex-13">
                         <button
+                          type="button"
                           mat-raised-button
                           color="primary"
                           (click)="addIncentive(getIncentives(chart.controls.chartSlabs, chartSlabIndex))"
@@ -251,6 +259,7 @@
                             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
                             <td mat-cell *matCellDef="let incentive; let incentiveIndex = index">
                               <button
+                                type="button"
                                 mat-icon-button
                                 color="primary"
                                 (click)="
@@ -263,6 +272,7 @@
                                 <fa-icon icon="edit"></fa-icon>
                               </button>
                               <button
+                                type="button"
                                 mat-icon-button
                                 color="warn"
                                 (click)="

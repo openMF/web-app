@@ -287,6 +287,12 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
     });
   }
 
+  preventInputSubmit(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+    }
+  }
+
   /**
    * Add client.
    */

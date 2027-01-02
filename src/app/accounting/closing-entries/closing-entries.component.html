@@ -6,7 +6,247 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<mifosx-list-page [config]="config" />
+<div class="calendar-page">
+  <!-- Summary -->
+  <section class="calendar-summary">
+    <span class="calendar-summary-icon" aria-hidden="true">
+      <fa-icon icon="calendar-check"></fa-icon>
+    </span>
+    <div class="calendar-summary-text">
+      <h2>{{ 'labels.heading.Closing Entries' | translate }}</h2>
+      <p>{{ 'closingCalendar.intro' | translate }}</p>
+    </div>
+    <div #createButton>
+      <button
+        mat-raised-button
+        color="primary"
+        [disabled]="!ready()"
+        *mifosxHasPermission="'CREATE_GLCLOSURE'"
+        (click)="closeBooks([])"
+      >
+        <fa-icon icon="plus" class="m-r-10" aria-hidden="true"></fa-icon>
+        {{ 'labels.buttons.Create Closure' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <div class="calendar-body">
+    <div class="calendar-card mat-elevation-z2">
+      <!-- Year, search and statuses -->
+      <div #toolbar class="calendar-toolbar">
+        <div class="calendar-year">
+          <button
+            type="button"
+            mat-icon-button
+            [disabled]="year() <= firstYear()"
+            [attr.aria-label]="'labels.buttons.Previous' | translate"
+            (click)="year.set(year() - 1)"
+          >
+            <fa-icon icon="chevron-left"></fa-icon>
+          </button>
+          <strong aria-live="polite">{{ year() }}</strong>
+          <button
+            type="button"
+            mat-icon-button
+            [disabled]="year() >= today().getFullYear()"
+            [attr.aria-label]="'labels.buttons.Next' | translate"
+            (click)="year.set(year() + 1)"
+          >
+            <fa-icon icon="chevron-right"></fa-icon>
+          </button>
+        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="calendar-search">
+          <fa-icon matPrefix icon="search" class="calendar-search-icon"></fa-icon>
+          <input
+            matInput
+            type="search"
+            [formControl]="searchControl"
+            [placeholder]="'labels.buttons.Search' | translate"
+            [attr.aria-label]="'labels.buttons.Search' | translate"
+          />
+        </mat-form-field>
+        <mat-chip-listbox
+          class="calendar-chips"
+          [value]="status()"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          (change)="status.set($event.value ?? 'all')"
+        >
+          @for (chip of chips(); track chip.status) {
+            <mat-chip-option [value]="chip.status">
+              {{ chip.label | translate: { date: through() | dateFormat } }}
+              <span class="calendar-chip-count">{{ chip.count }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
+
+      @if (checkedOffices().length) {
+        <div class="calendar-selection">
+          <span aria-live="polite">
+            {{ 'labels.heading.Offices' | translate }}: <strong>{{ checkedOffices().length }}</strong>
+          </span>
+          <button
+            type="button"
+            mat-raised-button
+            color="primary"
+            [disabled]="!ready()"
+            (click)="closeBooks(checkedOffices())"
+          >
+            <fa-icon icon="lock" class="m-r-10" aria-hidden="true"></fa-icon>
+            {{ 'closingCalendar.closeBooks' | translate }}
+          </button>
+          <button type="button" mat-button (click)="checked.set(noneChecked)">
+            {{ 'labels.buttons.Clear selection' | translate }}
+          </button>
+        </div>
+      }
+
+      <div class="calendar-progress">
+        @if (state() === 'loading') {
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        }
+      </div>
+
+      <!-- Offices by month -->
+      <div #table class="calendar-table-wrapper" [class.calendar-with-details]="selected()">
+        <table class="calendar-table" [attr.aria-busy]="state() === 'loading'">
+          <thead>
+            <tr>
+              <th class="calendar-check" *mifosxHasPermission="'CREATE_GLCLOSURE'">
+                <mat-checkbox
+                  [checked]="allChecked()"
+                  [indeterminate]="!allChecked() && someChecked()"
+                  [disabled]="!rows().length"
+                  [aria-label]="'labels.buttons.Select All' | translate"
+                  (change)="checkAll($event.checked)"
+                ></mat-checkbox>
+              </th>
+              <th scope="col" class="calendar-office">{{ 'labels.inputs.Office' | translate }}</th>
+              <th scope="col" class="calendar-months-cell">
+                <div class="calendar-months">
+                  @for (month of months(); track month.start) {
+                    <button
+                      type="button"
+                      class="calendar-month"
+                      [class.calendar-month-selected]="isThrough(month.through)"
+                      [attr.aria-pressed]="isThrough(month.through)"
+                      [disabled]="!month.through"
+                      [matTooltip]="
+                        month.through ? ('closingCalendar.check' | translate: { date: month.through | dateFormat }) : ''
+                      "
+                      (click)="through.set(month.through)"
+                    >
+                      {{ monthName(month.start) }}
+                    </button>
+                  }
+                </div>
+              </th>
+              <th scope="col" class="calendar-date">{{ 'labels.inputs.Closure Date' | translate }}</th>
+              <th scope="col" class="calendar-days">{{ 'closingCalendar.openDays' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.office.id) {
+              <tr
+                class="calendar-row"
+                [class.calendar-row-selected]="row.office.id === selectedId()"
+                (click)="toggle(row.office.id)"
+              >
+                <td class="calendar-check" *mifosxHasPermission="'CREATE_GLCLOSURE'" (click)="$event.stopPropagation()">
+                  <mat-checkbox
+                    [checked]="checked().has(row.office.id)"
+                    [aria-label]="row.office.name"
+                    (change)="check(row.office.id, $event.checked)"
+                  ></mat-checkbox>
+                </td>
+                <th scope="row" class="calendar-office" [style.--office-level]="treeShown() ? row.office.level : 0">
+                  <button
+                    type="button"
+                    [attr.aria-expanded]="row.office.id === selectedId()"
+                    (click)="toggle(row.office.id); $event.stopPropagation()"
+                  >
+                    {{ row.office.name }}
+                  </button>
+                </th>
+                <td class="calendar-months-cell">
+                  <div class="calendar-track" aria-hidden="true">
+                    @if (throughColumn(); as column) {
+                      <span class="calendar-column" [style.inset-inline-start.%]="column.start"></span>
+                    }
+                    @if (row.year.closed; as span) {
+                      <span
+                        class="calendar-closed"
+                        [style.inset-inline-start.%]="span.start"
+                        [style.width.%]="span.width"
+                      ></span>
+                    }
+                    @if (row.year.open; as span) {
+                      <span
+                        class="calendar-open"
+                        [style.inset-inline-start.%]="span.start"
+                        [style.width.%]="span.width"
+                      ></span>
+                    }
+                    @for (mark of row.year.marks; track $index) {
+                      <span class="calendar-mark" [style.inset-inline-start.%]="mark"></span>
+                    }
+                  </div>
+                </td>
+                <td class="calendar-date" [class]="'calendar-date-' + row.status">
+                  @if (row.office.closedThrough; as date) {
+                    <fa-icon icon="lock" aria-hidden="true"></fa-icon>
+                    {{ date | dateFormat }}
+                  } @else {
+                    {{ 'closingCalendar.never' | translate }}
+                  }
+                </td>
+                <td class="calendar-days">{{ row.openDays === null ? '–' : (row.openDays | number) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (state() === 'failed') {
+        <div class="calendar-message" role="alert">
+          <p>{{ 'errors.generic.unexpectedRetry' | translate }}</p>
+          <button type="button" mat-stroked-button color="primary" (click)="load()">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      } @else if (state() === 'ready' && !rows().length) {
+        <div class="calendar-message">
+          <p>{{ 'labels.text.No data found' | translate }}</p>
+          <button type="button" mat-stroked-button (click)="clearFilters()">
+            {{ 'labels.buttons.Clear filters' | translate }}
+          </button>
+        </div>
+      }
+
+      <!-- Legend -->
+      <ul class="calendar-legend">
+        <li><span class="calendar-closed"></span>{{ 'labels.status.Closed' | translate }}</li>
+        <li><span class="calendar-open"></span>{{ 'closingCalendar.open' | translate }}</li>
+        <li><span class="calendar-mark"></span>{{ 'labels.inputs.Closing Date' | translate }}</li>
+      </ul>
+    </div>
+
+    @if (selected(); as office) {
+      <aside #details class="calendar-details mat-elevation-z2" [attr.aria-label]="office.name">
+        <mifosx-office-books
+          [office]="office"
+          [subOffices]="subOffices()"
+          [through]="through()"
+          [today]="today()"
+          [ready]="ready()"
+          (closed)="selectedId.set(null)"
+          (closeBooks)="closeBooks($event)"
+          (changed)="load()"
+        ></mifosx-office-books>
+      </aside>
+    }
+  </div>
+</div>
 
 <ng-template #createStep let-popover="popover">
   <h2>{{ 'labels.heading.Create Closure' | translate }}</h2>
@@ -21,7 +261,7 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(filterStep, list().toolbar(), 'bottom')"
+      (click)="popover.close(); showPopover(filterStep, toolbarRef(), 'bottom')"
     >
       {{ 'labels.buttons.Next' | translate }}
     </button>
@@ -37,11 +277,11 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(createStep, list().createButton(), 'bottom')"
+      (click)="popover.close(); showPopover(createStep, createButtonRef(), 'bottom')"
     >
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(tableStep, list().table(), 'top')">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(tableStep, tableRef(), 'top')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -61,7 +301,7 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(filterStep, list().toolbar(), 'bottom')"
+      (click)="popover.close(); showPopover(filterStep, toolbarRef(), 'bottom')"
     >
       {{ 'labels.buttons.Back' | translate }}
     </button>
