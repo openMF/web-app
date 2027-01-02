@@ -183,14 +183,20 @@ export class InvestorsComponent implements OnInit {
     this.externalAssetOwnerService
       .searchExternalAssetOwnerTransfer(payload)
       .pipe(take(1))
-      .subscribe((response: any) => {
-        this.totalRows = response.totalElements;
-        this.existsDataToFilter = response.totalElements > 0;
-        this.dataSource.data = response.content;
-        this.searchResults = response.content;
-        this.isLoading = false;
-        // OnPush: the response arrives after the click, so the view has to be told to update.
-        this.cdr.markForCheck();
+      .subscribe({
+        next: (response: any) => {
+          this.totalRows = response.totalElements;
+          this.existsDataToFilter = response.totalElements > 0;
+          this.dataSource.data = response.content;
+          this.searchResults = response.content;
+          this.isLoading = false;
+          // OnPush: the response arrives after the click, so the view has to be told to update.
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        }
       });
   }
 
