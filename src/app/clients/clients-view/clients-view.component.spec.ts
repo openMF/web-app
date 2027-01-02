@@ -17,7 +17,6 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 
 import { ClientsViewComponent } from './clients-view.component';
 import { ClientsService } from '../clients.service';
-import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
 import { InvestmentAccessService } from 'app/products/investment-products/investment-access.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { HasPermissionDirective } from 'app/directives/has-permission/has-permission.directive';
@@ -65,7 +64,6 @@ describe('ClientsViewComponent Actions menu', () => {
         { provide: ActivatedRoute, useValue: route },
         { provide: Router, useValue: router },
         { provide: ClientsService, useValue: { getClientProfileImage: () => of(null) } },
-        { provide: CreditBureauService, useValue: {} },
         { provide: InvestmentAccessService, useValue: { has: () => false } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
       ]

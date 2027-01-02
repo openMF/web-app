@@ -95,10 +95,7 @@ export interface AuditParams {
   endDate?: string;
 }
 
-export type CbildRole = 'KYC_OFFICER' | 'CREDIT_ANALYST' | 'COMPLIANCE';
-
-export const CBILD_ROLE_LABELS: Record<CbildRole, string> = {
-  KYC_OFFICER: 'KYC Officer',
-  CREDIT_ANALYST: 'Credit Analyst',
-  COMPLIANCE: 'Compliance'
-};
+export const CBILD_CREDENTIALS_KEY = 'cbild_credentials';
+export const CBILD_USERNAME_KEY = 'cbild_username';
+/** Legacy key previously written by client-side role switching; cleared on sign-out and logout. */
+export const CBILD_LEGACY_ROLE_KEY = 'cbild_role';

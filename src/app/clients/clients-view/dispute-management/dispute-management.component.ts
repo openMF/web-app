@@ -19,7 +19,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AlertService } from 'app/core/alert/alert.service';
 import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
-import { DisputeCase, CbildRole, CBILD_ROLE_LABELS } from 'app/credit-bureau/credit-bureau.models';
+import { DisputeCase } from 'app/credit-bureau/credit-bureau.models';
+import { CbildLoginComponent } from 'app/credit-bureau/cbild-login/cbild-login.component';
+import { CbildSessionBarComponent } from 'app/credit-bureau/cbild-session-bar/cbild-session-bar.component';
 
 /**
  * CB-ILD Dispute Management — MX-279 Tab 4.
@@ -38,25 +40,20 @@ import { DisputeCase, CbildRole, CBILD_ROLE_LABELS } from 'app/credit-bureau/cre
     ...STANDALONE_SHARED_IMPORTS,
     MatIcon,
     MatDivider,
-    FormsModule
+    FormsModule,
+    CbildLoginComponent,
+    CbildSessionBarComponent
   ]
 })
 export class DisputeManagementComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
-  private creditBureauService = inject(CreditBureauService);
+  readonly creditBureauService = inject(CreditBureauService);
   private alertService = inject(AlertService);
   private cdr = inject(ChangeDetectorRef);
   private translateService = inject(TranslateService);
   private fb = inject(FormBuilder);
 
   clientId: number;
-  selectedRole: CbildRole = 'CREDIT_ANALYST';
-
-  roles: { value: CbildRole; label: string }[] = [
-    { value: 'KYC_OFFICER', label: CBILD_ROLE_LABELS.KYC_OFFICER },
-    { value: 'CREDIT_ANALYST', label: CBILD_ROLE_LABELS.CREDIT_ANALYST },
-    { value: 'COMPLIANCE', label: CBILD_ROLE_LABELS.COMPLIANCE }
-  ];
 
   // Raise dispute form
   raiseForm: FormGroup;
@@ -72,11 +69,8 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
   isUpdating = false;
   resolutionNotesMap = new Map<number, string>();
 
-  get isCompliance(): boolean {
-    return this.selectedRole === 'COMPLIANCE';
-  }
-
   private destroy$ = new Subject<void>();
+  private sessionReset$ = new Subject<void>();
 
   constructor() {
     const rawId = this.route.parent?.snapshot.params['clientId'];
@@ -84,10 +78,7 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const saved = this.creditBureauService.getRole();
-    this.selectedRole = saved;
-    this.creditBureauService.setRole(this.selectedRole);
-
+    this.creditBureauService.sessionEnded$.pipe(takeUntil(this.destroy$)).subscribe(() => this.onSignedOut());
     this.raiseForm = this.fb.group({
       submissionRecordId: [
         null,
@@ -106,11 +97,16 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
     });
   }
 
-  onRoleChange(role: CbildRole): void {
-    this.selectedRole = role;
-    this.creditBureauService.setRole(role);
+  onSignedOut(): void {
+    this.sessionReset$.next();
     this.raisedDispute = null;
     this.lookedUpDispute = null;
+    this.lookupDisputeId = null;
+    this.isRaising = false;
+    this.isLooking = false;
+    this.isUpdating = false;
+    this.resolutionNotesMap.clear();
+    this.raiseForm?.reset();
     this.cdr.markForCheck();
   }
 
@@ -126,7 +122,7 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .createDispute(+submissionRecordId, disputeDetails)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: (dispute: DisputeCase) => {
           this.raisedDispute = dispute;
@@ -154,7 +150,7 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .getDispute(this.lookupDisputeId)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: (dispute: DisputeCase) => {
           this.lookedUpDispute = dispute;
@@ -177,7 +173,7 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .updateDisputeStatus(dispute.id, newStatus, notes)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: (updated: DisputeCase) => {
           if (this.raisedDispute?.id === dispute.id) this.raisedDispute = updated;
@@ -216,7 +212,7 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
   }
 
   canResolve(dispute: DisputeCase): boolean {
-    return this.isCompliance && dispute.status === 'UNDER_REVIEW';
+    return dispute.status === 'UNDER_REVIEW';
   }
 
   private getErrorMessage(err: HttpErrorResponse): string {
@@ -236,6 +232,8 @@ export class DisputeManagementComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sessionReset$.next();
+    this.sessionReset$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }

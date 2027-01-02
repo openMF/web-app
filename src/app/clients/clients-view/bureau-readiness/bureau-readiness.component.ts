@@ -21,7 +21,9 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
 import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
-import { KycReadinessResult, CbildRole, CBILD_ROLE_LABELS } from 'app/credit-bureau/credit-bureau.models';
+import { KycReadinessResult } from 'app/credit-bureau/credit-bureau.models';
+import { CbildLoginComponent } from 'app/credit-bureau/cbild-login/cbild-login.component';
+import { CbildSessionBarComponent } from 'app/credit-bureau/cbild-session-bar/cbild-session-bar.component';
 
 @Component({
   selector: 'mifosx-bureau-readiness',
@@ -39,12 +41,14 @@ import { KycReadinessResult, CbildRole, CBILD_ROLE_LABELS } from 'app/credit-bur
     MatListItemTitle,
     MatIcon,
     MatDivider,
-    FormsModule
+    FormsModule,
+    CbildLoginComponent,
+    CbildSessionBarComponent
   ]
 })
 export class BureauReadinessComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
-  private creditBureauService = inject(CreditBureauService);
+  readonly creditBureauService = inject(CreditBureauService);
   private alertService = inject(AlertService);
   private cdr = inject(ChangeDetectorRef);
   private translateService = inject(TranslateService);
@@ -53,14 +57,9 @@ export class BureauReadinessComponent implements OnInit, OnDestroy {
   isLoading = false;
   hasError = false;
   result: KycReadinessResult | null = null;
-  selectedRole: CbildRole = 'KYC_OFFICER';
-
-  roles: { value: CbildRole; label: string }[] = [
-    { value: 'KYC_OFFICER', label: CBILD_ROLE_LABELS.KYC_OFFICER },
-    { value: 'COMPLIANCE', label: CBILD_ROLE_LABELS.COMPLIANCE }
-  ];
 
   private destroy$ = new Subject<void>();
+  private sessionReset$ = new Subject<void>();
 
   constructor() {
     const rawId = this.route.parent?.snapshot.params['clientId'];
@@ -71,17 +70,18 @@ export class BureauReadinessComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const saved = this.creditBureauService.getRole();
-    this.selectedRole = saved === 'CREDIT_ANALYST' ? 'KYC_OFFICER' : saved;
-    this.creditBureauService.setRole(this.selectedRole);
-    this.loadReadiness();
+    this.creditBureauService.sessionEnded$.pipe(takeUntil(this.destroy$)).subscribe(() => this.onSignedOut());
+    if (this.creditBureauService.isSignedIn()) {
+      this.loadReadiness();
+    }
   }
 
-  onRoleChange(role: CbildRole): void {
-    this.selectedRole = role;
-    this.creditBureauService.setRole(role);
+  onSignedOut(): void {
+    this.sessionReset$.next();
     this.result = null;
-    this.loadReadiness();
+    this.hasError = false;
+    this.isLoading = false;
+    this.cdr.markForCheck();
   }
 
   loadReadiness(): void {
@@ -91,7 +91,7 @@ export class BureauReadinessComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .getBureauReadiness(this.clientId)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
           this.result = data;
@@ -141,6 +141,8 @@ export class BureauReadinessComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sessionReset$.next();
+    this.sessionReset$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }

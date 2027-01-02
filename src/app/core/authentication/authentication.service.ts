@@ -39,6 +39,12 @@ import {
   TENANT_MASTER_CREDENTIALS_KEY,
   TENANT_MASTER_USERNAME_KEY
 } from 'app/system/tenant-management/models/tenant.model';
+import {
+  CBILD_CREDENTIALS_KEY,
+  CBILD_LEGACY_ROLE_KEY,
+  CBILD_USERNAME_KEY
+} from 'app/credit-bureau/credit-bureau.models';
+import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
 
 /** Custom Utilities */
 import { DEFAULT_RETURN_URL, sanitizeReturnUrl } from '../utils/return-url.utils';
@@ -69,6 +75,7 @@ export class AuthenticationService {
   private translateService = inject(TranslateService);
   private sessionSyncService = inject(SessionSyncService);
   private idleTimeoutService = inject(IdleTimeoutService);
+  private creditBureauService = inject(CreditBureauService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
@@ -356,8 +363,9 @@ export class AuthenticationService {
       // or a password change is abandoned.
       delete this.credentials;
       if (replaced) {
-        // Its idle time belongs to the sign-in it replaces. A copy of the same sign-in keeps it.
+        // Its idle time and CB-ILD session belong to the sign-in it replaces. A copy of the same sign-in keeps them.
         this.idleTimeoutService.discardSignIn();
+        this.creditBureauService.signOut();
       }
       this.restoreSession(sourceStorage);
       if (this.router.url.startsWith('/login')) {
@@ -391,6 +399,7 @@ export class AuthenticationService {
           this.startSessionEpoch();
           delete this.credentials;
           this.idleTimeoutService.discardSignIn();
+          this.creditBureauService.signOut();
         }
         this.restoreSession(sourceStorage);
       });
@@ -1010,7 +1019,13 @@ export class AuthenticationService {
         // this tab. Leaving it behind would let whoever logs in next administer every tenant.
         store.removeItem(TENANT_MASTER_CREDENTIALS_KEY);
         store.removeItem(TENANT_MASTER_USERNAME_KEY);
+        // CB-ILD uses a separate in-memory credential; clear it (and any legacy storage keys)
+        // on logout so the next signed-in user cannot reuse the previous CB-ILD session.
+        store.removeItem(CBILD_CREDENTIALS_KEY);
+        store.removeItem(CBILD_USERNAME_KEY);
+        store.removeItem(CBILD_LEGACY_ROLE_KEY);
       });
+      this.creditBureauService.signOut();
       this.cleanupLegacyStorage();
 
       if (broadcast && this.storage === sessionStorage) {

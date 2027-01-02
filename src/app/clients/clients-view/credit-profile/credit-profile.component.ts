@@ -19,7 +19,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AlertService } from 'app/core/alert/alert.service';
 import { CreditBureauService } from 'app/credit-bureau/credit-bureau.service';
-import { BureauResponseDTO, CbildRole, CBILD_ROLE_LABELS } from 'app/credit-bureau/credit-bureau.models';
+import { BureauResponseDTO } from 'app/credit-bureau/credit-bureau.models';
+import { CbildLoginComponent } from 'app/credit-bureau/cbild-login/cbild-login.component';
+import { CbildSessionBarComponent } from 'app/credit-bureau/cbild-session-bar/cbild-session-bar.component';
 
 interface Tradeline {
   creditorName?: string;
@@ -47,12 +49,14 @@ interface Tradeline {
     MatIcon,
     MatDivider,
     MatProgressBar,
-    FormsModule
+    FormsModule,
+    CbildLoginComponent,
+    CbildSessionBarComponent
   ]
 })
 export class CreditProfileComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
-  private creditBureauService = inject(CreditBureauService);
+  readonly creditBureauService = inject(CreditBureauService);
   private alertService = inject(AlertService);
   private cdr = inject(ChangeDetectorRef);
   private translateService = inject(TranslateService);
@@ -63,14 +67,9 @@ export class CreditProfileComponent implements OnInit, OnDestroy {
   isEmpty = false;
   result: BureauResponseDTO | null = null;
   tradelines: Tradeline[] = [];
-  selectedRole: CbildRole = 'CREDIT_ANALYST';
-
-  roles: { value: CbildRole; label: string }[] = [
-    { value: 'CREDIT_ANALYST', label: CBILD_ROLE_LABELS.CREDIT_ANALYST },
-    { value: 'COMPLIANCE', label: CBILD_ROLE_LABELS.COMPLIANCE }
-  ];
 
   private destroy$ = new Subject<void>();
+  private sessionReset$ = new Subject<void>();
 
   constructor() {
     const rawId = this.route.parent?.snapshot.params['clientId'];
@@ -78,18 +77,20 @@ export class CreditProfileComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const saved = this.creditBureauService.getRole();
-    this.selectedRole = saved === 'KYC_OFFICER' ? 'CREDIT_ANALYST' : saved;
-    this.creditBureauService.setRole(this.selectedRole);
-    this.loadProfile();
+    this.creditBureauService.sessionEnded$.pipe(takeUntil(this.destroy$)).subscribe(() => this.onSignedOut());
+    if (this.creditBureauService.isSignedIn()) {
+      this.loadProfile();
+    }
   }
 
-  onRoleChange(role: CbildRole): void {
-    this.selectedRole = role;
-    this.creditBureauService.setRole(role);
+  onSignedOut(): void {
+    this.sessionReset$.next();
     this.result = null;
+    this.tradelines = [];
     this.isEmpty = false;
-    this.loadProfile();
+    this.hasError = false;
+    this.isLoading = false;
+    this.cdr.markForCheck();
   }
 
   loadProfile(): void {
@@ -100,7 +101,7 @@ export class CreditProfileComponent implements OnInit, OnDestroy {
 
     this.creditBureauService
       .getBureauResponse(this.clientId)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.sessionReset$), takeUntil(this.destroy$))
       .subscribe({
         next: (data: BureauResponseDTO) => {
           if (!data || !data.ficoScore) {
@@ -172,6 +173,8 @@ export class CreditProfileComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sessionReset$.next();
+    this.sessionReset$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
