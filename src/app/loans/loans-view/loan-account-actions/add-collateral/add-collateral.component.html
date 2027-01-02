@@ -50,7 +50,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!collateralForm.valid"
+            [disabled]="!collateralForm.valid || isSubmitting"
             *mifosxHasPermission="'CREATE_COLLATERAL'"
           >
             {{ 'labels.buttons.Submit' | translate }}
