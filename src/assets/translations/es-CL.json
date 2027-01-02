@@ -7140,6 +7140,9 @@
       "GLAccount Balances Application": "Esto facilita que una organización que desee migrar a Mifos transfiera saldos de cuentas del libro mayor (desde su aplicación de contabilidad existente o sistema manual) a Mifos X Accounting.",
       "GLIM Account View": "Vista de cuenta GLIM",
       "GLIM account not reloaded": "La acción se realizó, pero no se pudieron cargar los préstamos actualizados. Actualice antes de continuar.",
+      "Bulk JLG group has no meeting": "Este grupo no tiene reunión. Para que los préstamos sigan las fechas de reunión, adjunte una primero.",
+      "Bulk JLG loans may have been created": "Es posible que los préstamos se hayan creado, pero Fineract no lo confirmó. Revise los préstamos de los miembros antes de volver a solicitarlos:",
+      "Tranches fix the principal of every loan": "Los tramos del paso Términos fijan el capital de cada préstamo.",
       "GLIM action may have been applied": "Es posible que la acción se haya realizado, pero Fineract no lo confirmó. Actualice para revisar los préstamos antes de intentarlo de nuevo.",
       "GLIM members have different statuses": "Los préstamos de los miembros tienen estados distintos, por lo que algunas acciones grupales no están disponibles.",
       "GSIM account not fully loaded": "No se pudieron cargar todas las cuentas de ahorro de los miembros. Actualice antes de continuar.",
@@ -9840,6 +9843,55 @@
       "options": "No se pudieron cargar las opciones de administración de efectivo",
       "receipt": "No se pudo cargar el recibo"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Con fallos ahora: {{count}} de {{total}} instrucciones permanentes",
+    "noneFailing": "Ninguna instrucción permanente falla ahora",
+    "runTotals": "Ejecuciones: {{total}} · Correctas: {{succeeded}} · Fallidas: {{failed}}",
+    "health": {
+      "ALL": "Todas",
+      "FAILING": "Con fallos ahora",
+      "RECOVERED": "Recuperadas",
+      "WORKING": "Sin fallos"
+    },
+    "search": "Buscar por cliente o cuenta",
+    "period": {
+      "30": "30 días",
+      "90": "90 días",
+      "365": "12 meses",
+      "CUSTOM": "Personalizado"
+    },
+    "truncated": "Se muestran las últimas {{shown}} de {{total}} ejecuciones. Elija un período más corto para ver el resto.",
+    "empty": "Ninguna instrucción permanente se ejecutó en este período",
+    "outcome": {
+      "NONE": "Sin ejecución",
+      "SUCCEEDED": "Correcta",
+      "FAILED": "Fallida",
+      "MIXED": "Algunas ejecuciones fallaron"
+    },
+    "daysPerBar": "Cada barra son {{count}} días",
+    "lastFailed": "La última ejecución falló",
+    "lastFailedInARow": "Las últimas {{count}} ejecuciones fallaron",
+    "lastRun": "Última ejecución",
+    "amountMoved": "Importe transferido",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "No hay dinero suficiente en la cuenta",
+      "INVALID": "La transferencia no era válida",
+      "PLATFORM": "El sistema no pudo hacer la transferencia",
+      "OTHER": "La transferencia falló"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Deposite dinero en la cuenta de origen o cambie la instrucción.",
+      "OTHER": "Abra la instrucción y revise las dos cuentas."
+    },
+    "failingSince": "Falla desde",
+    "firstFailure": "Primer fallo de este período",
+    "serverMessage": "Mensaje del servidor",
+    "runHistory": "Historial de ejecuciones",
+    "showEveryRun": "Mostrar cada ejecución",
+    "groupRuns": "Agrupar ejecuciones",
+    "failedRuns": "Ejecuciones fallidas",
+    "successfulRuns": "Ejecuciones correctas"
   },
   "transactionHistory": {
     "title": "Historial de transacciones",
@@ -14068,6 +14120,24 @@
     "pages": "Panel de incorporación",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Una vez cerrada una oficina, no se pueden agregar ni revertir asientos con fecha hasta la fecha de cierre. Cerrar una oficina no cierra sus suboficinas.",
+    "closedThrough": "Cerrada hasta el {{date}}",
+    "check": "Mostrar qué oficinas están cerradas hasta el {{date}}",
+    "never": "Nunca cerrada",
+    "behind": "Atrasada",
+    "later": "Abierta después",
+    "open": "Abierto",
+    "openDays": "Días abiertos",
+    "openEntries": "Asientos aún sin cerrar",
+    "openSince": "Abierta desde el {{date}}",
+    "closeBooks": "Cerrar libros",
+    "effect": "Ya no se podrán agregar ni revertir asientos con fecha hasta el {{date}}.",
+    "openSubOffices": "Suboficinas no cerradas hasta el {{date}}",
+    "closeSubOffices": "Cerrar estas suboficinas",
+    "reopen": "Reabrir",
+    "reopenEffect": "Se podrán volver a agregar y revertir asientos de"
+  },
   "recordListing": {
     "loadingMore": "Cargando más créditos…",
     "incomplete": "No se pudieron cargar algunos créditos. Los resultados están incompletos.",
@@ -16379,5 +16449,23 @@
       "more": "Este evento tiene otros datos técnicos que no se muestran aquí.",
       "resourceNeeded": "Elige también el tipo de registro."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Vencido a esta fecha",
+    "everything": "Todo lo adeudado",
+    "progress": "{{paid}} de {{total}} cuotas pagadas",
+    "pickHint": "Seleccione una cuota para pagar todo hasta esa cuota inclusive.",
+    "thisRepayment": "Este pago",
+    "installment": "Cuota {{number}}, vence el {{date}}, {{amount}} pendiente",
+    "covers": "Qué cubre este pago",
+    "enterAmount": "Ingrese un monto para ver qué cubre.",
+    "noSplit": "Este préstamo distribuye los pagos con sus propias reglas, por lo que la distribución solo se conoce al guardar el pago.",
+    "settled": "Pagada por completo",
+    "left": "Quedan {{amount}}",
+    "surplus": "Son {{amount}} más de lo que se adeuda. El préstamo quedará con un pago en exceso.",
+    "backdated": "Hay un pago posterior el {{date}}. Se distribuirá de nuevo después de guardar este.",
+    "recalculates": "El interés de este préstamo depende de la fecha de pago, por lo que la distribución exacta solo se conoce al guardar el pago.",
+    "preview": "Esta es una vista previa. La distribución exacta se calcula al guardar el pago.",
+    "loadFailed": "No se pudieron cargar las cuotas. Aún puede ingresar el pago."
   }
 }

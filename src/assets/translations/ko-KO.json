@@ -7136,6 +7136,9 @@
       "GLAccount Balances Application": "이를 통해 Mifos로 이전하려는 조직이 GL 계정 잔액(기존 회계 애플리케이션 또는 수동 시스템에서)을 Mifos X 회계로 이전하기가 더 쉬워졌습니다.",
       "GLIM Account View": "GLIM 계정 보기",
       "GLIM account not reloaded": "작업이 완료되었지만 업데이트된 대출을 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
+      "Bulk JLG group has no meeting": "이 그룹에는 회의가 없습니다. 대출이 회의 날짜를 따르게 하려면 먼저 회의를 첨부하세요.",
+      "Bulk JLG loans may have been created": "대출이 생성되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 신청하기 전에 회원의 대출을 확인하세요:",
+      "Tranches fix the principal of every loan": "조건 단계의 분할 실행 금액이 각 대출의 원금을 정합니다.",
       "GLIM action may have been applied": "작업이 완료되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 시도하기 전에 새로 고쳐 대출을 확인하세요.",
       "GLIM members have different statuses": "구성원 대출의 상태가 서로 달라 일부 그룹 작업을 사용할 수 없습니다.",
       "GSIM account not fully loaded": "구성원 저축 계좌를 모두 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
@@ -9840,6 +9843,55 @@
       "options": "현금 관리 옵션을 로드할 수 없습니다.",
       "receipt": "영수증을 로드할 수 없습니다."
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "현재 실패 중: 자동이체 {{total}}건 중 {{count}}건",
+    "noneFailing": "현재 실패 중인 자동이체가 없습니다",
+    "runTotals": "실행: {{total}} · 성공: {{succeeded}} · 실패: {{failed}}",
+    "health": {
+      "ALL": "전체",
+      "FAILING": "현재 실패 중",
+      "RECOVERED": "복구됨",
+      "WORKING": "실패 없음"
+    },
+    "search": "고객 또는 계좌로 검색",
+    "period": {
+      "30": "30일",
+      "90": "90일",
+      "365": "12개월",
+      "CUSTOM": "사용자 지정"
+    },
+    "truncated": "전체 {{total}}건 중 최근 {{shown}}건을 표시합니다. 나머지를 보려면 더 짧은 기간을 선택하세요.",
+    "empty": "이 기간에 실행된 자동이체가 없습니다",
+    "outcome": {
+      "NONE": "실행 없음",
+      "SUCCEEDED": "성공",
+      "FAILED": "실패",
+      "MIXED": "일부 실행 실패"
+    },
+    "daysPerBar": "막대 하나는 {{count}}일입니다",
+    "lastFailed": "마지막 실행이 실패했습니다",
+    "lastFailedInARow": "최근 {{count}}회 연속 실패했습니다",
+    "lastRun": "마지막 실행",
+    "amountMoved": "이체 금액",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "계좌 잔액이 부족합니다",
+      "INVALID": "유효하지 않은 이체입니다",
+      "PLATFORM": "시스템에서 이체를 처리하지 못했습니다",
+      "OTHER": "이체에 실패했습니다"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "출금 계좌에 입금하거나 자동이체를 변경하세요.",
+      "OTHER": "자동이체를 열어 두 계좌를 확인하세요."
+    },
+    "failingSince": "실패 시작일",
+    "firstFailure": "이 기간의 첫 실패",
+    "serverMessage": "서버 메시지",
+    "runHistory": "실행 내역",
+    "showEveryRun": "모든 실행 표시",
+    "groupRuns": "실행 묶기",
+    "failedRuns": "실패한 실행",
+    "successfulRuns": "성공한 실행"
   },
   "transactionHistory": {
     "title": "거래 내역",
@@ -14221,6 +14273,24 @@
     "pages": "온보딩 보드",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "지점을 마감하면 마감일까지의 분개를 추가하거나 취소할 수 없습니다. 지점을 마감해도 하위 지점은 마감되지 않습니다.",
+    "closedThrough": "{{date}}까지 마감됨",
+    "check": "{{date}}까지 마감된 지점 보기",
+    "never": "마감한 적 없음",
+    "behind": "지연됨",
+    "later": "이후 개설",
+    "open": "미마감",
+    "openDays": "미마감 일수",
+    "openEntries": "아직 마감되지 않은 분개",
+    "openSince": "{{date}}부터 미마감",
+    "closeBooks": "장부 마감",
+    "effect": "{{date}}까지의 분개는 더 이상 추가하거나 취소할 수 없습니다.",
+    "openSubOffices": "{{date}}까지 마감되지 않은 하위 지점",
+    "closeSubOffices": "이 하위 지점 마감",
+    "reopen": "마감 취소",
+    "reopenEffect": "다음 기간의 분개를 다시 추가하고 취소할 수 있습니다"
+  },
   "recordListing": {
     "loadingMore": "추가 대출 불러오는 중…",
     "incomplete": "일부 대출을 불러오지 못했습니다. 결과가 완전하지 않습니다.",
@@ -16532,5 +16602,23 @@
       "more": "이 이벤트에는 여기에 표시되지 않는 다른 기술 데이터가 있습니다.",
       "resourceNeeded": "기록 유형도 선택하십시오."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "이 날짜까지 납부할 금액",
+    "everything": "전체 미납액",
+    "progress": "{{total}}회 중 {{paid}}회 납부",
+    "pickHint": "할부를 선택하면 해당 할부까지의 금액이 모두 입력됩니다.",
+    "thisRepayment": "이번 상환",
+    "installment": "{{number}}회차, 납기일 {{date}}, 미납액 {{amount}}",
+    "covers": "이번 상환으로 납부되는 항목",
+    "enterAmount": "금액을 입력하면 납부되는 항목이 표시됩니다.",
+    "noSplit": "이 대출은 자체 규칙에 따라 상환금을 배분하므로 상환을 저장한 후에만 배분 내역을 알 수 있습니다.",
+    "settled": "완납",
+    "left": "{{amount}} 남음",
+    "surplus": "대출 미납액보다 {{amount}} 많습니다. 대출이 초과 납부됩니다.",
+    "backdated": "{{date}}에 이후 상환이 있습니다. 이번 상환을 저장하면 다시 배분됩니다.",
+    "recalculates": "이 대출의 이자는 상환일에 따라 달라지므로 상환을 저장한 후에만 정확한 배분 내역을 알 수 있습니다.",
+    "preview": "미리보기입니다. 정확한 배분은 상환을 저장할 때 계산됩니다.",
+    "loadFailed": "할부 내역을 불러오지 못했습니다. 상환은 계속 입력할 수 있습니다."
   }
 }

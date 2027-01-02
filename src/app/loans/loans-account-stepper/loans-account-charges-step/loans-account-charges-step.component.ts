@@ -341,15 +341,18 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
-        const dateFormat = this.settingsService.dateFormat;
-        const date = this.dateUtils.formatDate(response.data.value.date, dateFormat);
+        const date = response.data.value.date;
         switch (charge.chargeTimeType.value) {
           case 'Specified due date':
           case 'Weekly Fee':
+            // Keep the picked date itself. As text like 05/11/2027 it could be read again as another day.
             newCharge = { ...charge, dueDate: date };
             break;
           case 'Annual Fee':
-            newCharge = { ...charge, feeOnMonthDay: date };
+            newCharge = {
+              ...charge,
+              feeOnMonthDay: this.dateUtils.formatDate(date, this.settingsService.dateFormat)
+            };
             break;
         }
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);

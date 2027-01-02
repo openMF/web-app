@@ -92,6 +92,8 @@ export class FixedDepositAccountPreviewStepComponent implements OnChanges {
   @Input() fixedDepositsAccountProductTemplate: any;
   /** Fixed Deposits Account Data */
   @Input() fixedDepositAccountData: any;
+  /** Turns Submit off after it was clicked. */
+  @Input() submitting = false;
 
   /** Transfers to savings are not offered for a group, so they are not shown either. */
   get isGroupAccount(): boolean {

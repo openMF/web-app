@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -58,6 +58,10 @@ export class CreateRecurringDepositsAccountComponent {
   private dateUtils = inject(Dates);
   private recurringDepositsService = inject(RecurringDepositsService);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+
+  /** True from Submit until the request fails, so a second click sends nothing. */
+  isSubmitting = false;
 
   /** Imports all the step component */
   @ViewChild(RecurringDepositsAccountDetailsStepComponent, { static: true })
@@ -149,6 +153,9 @@ export class CreateRecurringDepositsAccountComponent {
    * Submits the recurring deposit form to create a new recurring deposit account
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const monthDayFormat = 'dd MMMM';
@@ -172,17 +179,25 @@ export class CreateRecurringDepositsAccountComponent {
       locale
     };
 
-    this.recurringDepositsService.createRecurringDepositAccount(recurringDepositAccount).subscribe((response: any) => {
-      if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
-        return;
+    this.isSubmitting = true;
+    this.recurringDepositsService.createRecurringDepositAccount(recurringDepositAccount).subscribe({
+      next: (response: any) => {
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      error: () => {
+        // The request failed, so the officer can fix it and send it again.
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
       }
-      this.router.navigate(
-        [
-          '../',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
     });
   }
 }

@@ -7137,6 +7137,9 @@
       "GLAccount Balances Application": "Taip organizacijai, norinčiai pereiti prie „Mifos“, lengviau perkelti GL sąskaitų likučius (iš esamos apskaitos programos ar rankinės sistemos) į „Mifos X Accounting“.",
       "GLIM Account View": "GLIM paskyros vaizdas",
       "GLIM account not reloaded": "Veiksmas atliktas, tačiau atnaujintų paskolų įkelti nepavyko. Prieš tęsdami atnaujinkite.",
+      "Bulk JLG group has no meeting": "Ši grupė neturi susitikimo. Kad paskolos sektų susitikimų datas, pirmiausia jį pridėkite.",
+      "Bulk JLG loans may have been created": "Paskolos galėjo būti sukurtos, tačiau Fineract to nepatvirtino. Prieš teikdami paraišką dar kartą, patikrinkite narių paskolas:",
+      "Tranches fix the principal of every loan": "Sąlygų žingsnio dalys nustato kiekvienos paskolos pagrindinę sumą.",
       "GLIM action may have been applied": "Veiksmas galėjo būti atliktas, tačiau Fineract to nepatvirtino. Prieš bandydami dar kartą, atnaujinkite ir patikrinkite paskolas.",
       "GLIM members have different statuses": "Narių paskolų būsenos skiriasi, todėl kai kurie grupės veiksmai negalimi.",
       "GSIM account not fully loaded": "Nepavyko įkelti visų narių taupomųjų sąskaitų. Prieš tęsdami atnaujinkite.",
@@ -9840,6 +9843,55 @@
       "options": "Nepavyko įkelti grynųjų pinigų valdymo parinkčių",
       "receipt": "Nepavyko įkelti kvito"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Dabar nepavyksta: {{count}} iš {{total}} nuolatinių nurodymų",
+    "noneFailing": "Dabar visi nuolatiniai nurodymai vykdomi be klaidų",
+    "runTotals": "Vykdymai: {{total}} · Sėkmingi: {{succeeded}} · Nesėkmingi: {{failed}}",
+    "health": {
+      "ALL": "Visi",
+      "FAILING": "Dabar nepavyksta",
+      "RECOVERED": "Atsistatę",
+      "WORKING": "Be klaidų"
+    },
+    "search": "Ieškoti pagal klientą arba sąskaitą",
+    "period": {
+      "30": "30 dienų",
+      "90": "90 dienų",
+      "365": "12 mėnesių",
+      "CUSTOM": "Pasirinktinis"
+    },
+    "truncated": "Rodomi naujausi vykdymai: {{shown}} iš {{total}}. Norėdami matyti kitus, pasirinkite trumpesnį laikotarpį.",
+    "empty": "Šiuo laikotarpiu nebuvo vykdytas nė vienas nuolatinis nurodymas",
+    "outcome": {
+      "NONE": "Nevykdyta",
+      "SUCCEEDED": "Pavyko",
+      "FAILED": "Nepavyko",
+      "MIXED": "Kai kurie vykdymai nepavyko"
+    },
+    "daysPerBar": "Dienų viename stulpelyje: {{count}}",
+    "lastFailed": "Paskutinis vykdymas nepavyko",
+    "lastFailedInARow": "Paskutinių nesėkmingų vykdymų skaičius: {{count}}",
+    "lastRun": "Paskutinis vykdymas",
+    "amountMoved": "Pervesta suma",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Sąskaitoje nepakanka pinigų",
+      "INVALID": "Pervedimas buvo netinkamas",
+      "PLATFORM": "Sistema negalėjo atlikti pervedimo",
+      "OTHER": "Pervedimas nepavyko"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Įneškite pinigų į sąskaitą, iš kurios pervedama, arba pakeiskite nurodymą.",
+      "OTHER": "Atidarykite nurodymą ir patikrinkite abi sąskaitas."
+    },
+    "failingSince": "Nepavyksta nuo",
+    "firstFailure": "Pirmoji klaida šiuo laikotarpiu",
+    "serverMessage": "Serverio pranešimas",
+    "runHistory": "Vykdymų istorija",
+    "showEveryRun": "Rodyti kiekvieną vykdymą",
+    "groupRuns": "Grupuoti vykdymus",
+    "failedRuns": "Nesėkmingi vykdymai",
+    "successfulRuns": "Sėkmingi vykdymai"
   },
   "transactionHistory": {
     "title": "Operacijų istorija",
@@ -14221,6 +14273,24 @@
     "pages": "Klientų įtraukimo lenta",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Uždarius skyrių, įrašų, kurių data ne vėlesnė už uždarymo datą, nebegalima pridėti ar atšaukti. Uždarius skyrių, jo pavaldūs skyriai neuždaromi.",
+    "closedThrough": "Uždaryta iki {{date}}",
+    "check": "Rodyti skyrius, uždarytus iki {{date}}",
+    "never": "Niekada neuždaryta",
+    "behind": "Vėluoja",
+    "later": "Atidaryta vėliau",
+    "open": "Atvira",
+    "openDays": "Atviros dienos",
+    "openEntries": "Dar neuždaryti įrašai",
+    "openSince": "Atvira nuo {{date}}",
+    "closeBooks": "Uždaryti knygas",
+    "effect": "Įrašų iki {{date}} nebebus galima pridėti ar atšaukti.",
+    "openSubOffices": "Pavaldūs skyriai, neuždaryti iki {{date}}",
+    "closeSubOffices": "Uždaryti šiuos skyrius",
+    "reopen": "Atidaryti iš naujo",
+    "reopenEffect": "Įrašus vėl bus galima pridėti ir atšaukti už laikotarpį"
+  },
   "recordListing": {
     "loadingMore": "Įkeliama daugiau paskolų…",
     "incomplete": "Kai kurių paskolų nepavyko įkelti. Rezultatai neišsamūs.",
@@ -16532,5 +16602,23 @@
       "more": "Šis įvykis turi kitų techninių duomenų, kurie čia nerodomi.",
       "resourceNeeded": "Pasirinkite ir įrašo tipą."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Mokėtina iki šios datos",
+    "everything": "Visa skola",
+    "progress": "Sumokėta įmokų: {{paid}} iš {{total}}",
+    "pickHint": "Pasirinkite įmoką, kad sumokėtumėte viską iki jos imtinai.",
+    "thisRepayment": "Šis mokėjimas",
+    "installment": "Įmoka {{number}}, mokėti iki {{date}}, liko {{amount}}",
+    "covers": "Ką padengia šis mokėjimas",
+    "enterAmount": "Įveskite sumą, kad pamatytumėte, ką ji padengia.",
+    "noSplit": "Ši paskola mokėjimus paskirsto pagal savo taisykles, todėl paskirstymas žinomas tik įrašius mokėjimą.",
+    "settled": "Visiškai sumokėta",
+    "left": "Liko {{amount}}",
+    "surplus": "Tai {{amount}} daugiau, nei skolinga. Paskola bus permokėta.",
+    "backdated": "Yra vėlesnis mokėjimas {{date}}. Įrašius šį mokėjimą, jis bus paskirstytas iš naujo.",
+    "recalculates": "Šios paskolos palūkanos priklauso nuo mokėjimo datos, todėl tikslus paskirstymas žinomas tik įrašius mokėjimą.",
+    "preview": "Tai peržiūra. Tikslus paskirstymas apskaičiuojamas įrašant mokėjimą.",
+    "loadFailed": "Nepavyko įkelti įmokų. Mokėjimą vis tiek galite įvesti."
   }
 }

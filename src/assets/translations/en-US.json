@@ -7198,6 +7198,9 @@
       "GLAccount Balances Application": "This makes it easier for an organization wanting to move to Mifos® to transfer GL account balances (from their existing accounting application or manual system) to Mifos X Accounting.",
       "GLIM Account View": "GLIM Account View",
       "GLIM account not reloaded": "The action was done, but the updated loans could not be loaded. Refresh before you continue.",
+      "Bulk JLG group has no meeting": "This group has no meeting. To let the loans follow the meeting dates, attach one first.",
+      "Bulk JLG loans may have been created": "The loans may have been created, but Fineract did not confirm it. Check the loans of the members before you apply again:",
+      "Tranches fix the principal of every loan": "The tranches of the Terms step fix the principal of every loan.",
       "GLIM action may have been applied": "The action may have been done, but Fineract did not confirm it. Refresh to check the loans before trying again.",
       "GLIM members have different statuses": "The member loans have different statuses, so some group actions are not available.",
       "GSIM account not fully loaded": "The member savings accounts could not all be loaded. Refresh before you continue.",
@@ -9829,6 +9832,55 @@
       "options": "Cash-management options could not be loaded",
       "receipt": "Receipt could not be loaded"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Failing now: {{count}} of {{total}} standing instructions",
+    "noneFailing": "No standing instruction is failing now",
+    "runTotals": "Runs: {{total}} · Succeeded: {{succeeded}} · Failed: {{failed}}",
+    "health": {
+      "ALL": "All",
+      "FAILING": "Failing now",
+      "RECOVERED": "Recovered",
+      "WORKING": "No failures"
+    },
+    "search": "Search by client or account",
+    "period": {
+      "30": "30 days",
+      "90": "90 days",
+      "365": "12 months",
+      "CUSTOM": "Custom"
+    },
+    "truncated": "Showing the latest {{shown}} of {{total}} runs. Choose a shorter period to see the rest.",
+    "empty": "No standing instruction ran in this period",
+    "outcome": {
+      "NONE": "No run",
+      "SUCCEEDED": "Succeeded",
+      "FAILED": "Failed",
+      "MIXED": "Some runs failed"
+    },
+    "daysPerBar": "Each bar is {{count}} days",
+    "lastFailed": "The last run failed",
+    "lastFailedInARow": "The last {{count}} runs failed",
+    "lastRun": "Last run",
+    "amountMoved": "Amount moved",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Not enough money in the account",
+      "INVALID": "The transfer was not valid",
+      "PLATFORM": "The system could not make the transfer",
+      "OTHER": "The transfer failed"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Put money into the account the transfer comes from, or change the instruction.",
+      "OTHER": "Open the instruction and check both accounts."
+    },
+    "failingSince": "Failing since",
+    "firstFailure": "First failure in this period",
+    "serverMessage": "Message from the server",
+    "runHistory": "Run history",
+    "showEveryRun": "Show every run",
+    "groupRuns": "Group runs",
+    "failedRuns": "Failed runs",
+    "successfulRuns": "Successful runs"
   },
   "transactionHistory": {
     "title": "Transaction History",
@@ -14350,6 +14402,24 @@
     "pages": "Onboarding Board",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Once an office is closed, entries dated up to its closing date can't be added or reversed. Closing an office doesn't close its sub-offices.",
+    "closedThrough": "Closed through {{date}}",
+    "check": "Show which offices are closed through {{date}}",
+    "never": "Never closed",
+    "behind": "Behind",
+    "later": "Opened later",
+    "open": "Open",
+    "openDays": "Open days",
+    "openEntries": "Entries not locked yet",
+    "openSince": "Open since {{date}}",
+    "closeBooks": "Close books",
+    "effect": "Entries dated up to {{date}} can no longer be added or reversed.",
+    "openSubOffices": "Sub-offices not closed through {{date}}",
+    "closeSubOffices": "Close these sub-offices",
+    "reopen": "Reopen",
+    "reopenEffect": "Entries can be added and reversed again for"
+  },
   "recordListing": {
     "datatableLimit": "Loans can use up to {{count}} data tables across columns and filters. Extra saved columns are hidden.",
     "invalidDateRange": "Start date must be on or before the end date.",
@@ -16665,5 +16735,23 @@
       "more": "This event has other technical data that is not shown here.",
       "resourceNeeded": "Choose the type of record as well."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Due by this date",
+    "everything": "Everything owed",
+    "progress": "{{paid}} of {{total}} installments paid",
+    "pickHint": "Select an installment to pay everything up to it.",
+    "thisRepayment": "This repayment",
+    "installment": "Installment {{number}}, due {{date}}, {{amount}} owed",
+    "covers": "What this repayment covers",
+    "enterAmount": "Enter an amount to see what it covers.",
+    "noSplit": "This loan has its own way of splitting payments, so the split is only known once the repayment is saved.",
+    "settled": "Paid in full",
+    "left": "{{amount}} left",
+    "surplus": "This is {{amount}} more than the loan owes. The loan will be overpaid.",
+    "backdated": "There is a later repayment on {{date}}. It will be split again after this one is saved.",
+    "recalculates": "Interest on this loan depends on the payment date, so the exact split is only known once the repayment is saved.",
+    "preview": "This is a preview. The exact split is worked out when the repayment is saved.",
+    "loadFailed": "The installments could not be loaded. You can still enter the repayment."
   }
 }

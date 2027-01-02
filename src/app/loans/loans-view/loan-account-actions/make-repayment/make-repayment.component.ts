@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  inject,
+  ChangeDetectorRef,
+  DestroyRef,
+  viewChild
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, switchMap, tap } from 'rxjs/operators';
@@ -20,11 +29,15 @@ import { PenaltyManagementService } from 'app/loans/services/penalty-management.
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
 import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
 import { WorkingCapitalTransactionTemplateCommand } from 'app/loans/models/working-capital/working-capital-loan-account.model';
+import { RepaymentPickerComponent } from './repayment-picker/repayment-picker.component';
+import { PickedAmount, RepaymentPlanStore } from './repayment-plan.store';
+import { RepaymentSplitComponent } from './repayment-split/repayment-split.component';
 
 /**
  * Loan Make Repayment Component
@@ -36,9 +49,13 @@ import { WorkingCapitalTransactionTemplateCommand } from 'app/loans/models/worki
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     InputAmountComponent,
+    MatProgressBar,
     MatSlideToggle,
-    FormatNumberPipe
+    FormatNumberPipe,
+    RepaymentPickerComponent,
+    RepaymentSplitComponent
   ],
+  providers: [RepaymentPlanStore],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent implements OnInit {
@@ -49,6 +66,9 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
   private destroyRef = inject(DestroyRef);
   private alertService = inject(AlertService);
   private translate = inject(TranslateService);
+  /** What the loan owes and what the entered amount pays. Only filled when showsPlan is true. */
+  protected plan = inject(RepaymentPlanStore);
+  private amountField = viewChild(InputAmountComponent, { read: ElementRef });
 
   /** Payment Type Options */
   paymentTypes: PaymentType[] = [];
@@ -85,6 +105,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
   command = '';
   classificationOptions: any[] = [];
   private originalAmount = 0;
+  /** The last amount picked from what the loan owes. It only counts while that amount is still in the form. */
+  private picked: PickedAmount | null = null;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
@@ -112,7 +134,59 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     if (this.loanProductService.isLoanProduct && this.isRepayment()) {
       this.loadPenalties();
     }
+    if (this.showsPlan) {
+      this.plan.load(this.loanId);
+      this.updatePlan();
+      this.repaymentLoanForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.updatePlan());
+    }
     this.watchWorkingCapitalQuoteDate();
+  }
+
+  /** Whether the page shows what the repayment covers. The other actions follow rules of their own. */
+  get showsPlan(): boolean {
+    return this.loanProductService.isLoanProduct && this.isRepayment();
+  }
+
+  /** Fills in an amount picked from what the loan owes, and remembers what it was picked to pay. */
+  pickAmount(picked: PickedAmount): void {
+    this.picked = picked;
+    this.fillAmount(picked.amount);
+  }
+
+  private fillAmount(amount: number): void {
+    const control = this.repaymentLoanForm.controls['transactionAmount'];
+    control.setValue(amount);
+    control.markAsDirty();
+    this.formatAmount();
+  }
+
+  /** The amount field only formats its value when it is left, not when the page fills it in. */
+  private formatAmount(): void {
+    this.amountField()?.nativeElement.querySelector('input')?.dispatchEvent(new Event('blur'));
+  }
+
+  /** Hands the entered amount, date and waived penalties to the plan. */
+  private updatePlan(): void {
+    if (!this.showsPlan) {
+      return;
+    }
+    const { transactionAmount, transactionDate } = this.repaymentLoanForm.value;
+    this.plan.amount.set(Number(transactionAmount) || 0);
+    this.plan.date.set(
+      transactionDate instanceof Date
+        ? new Date(transactionDate.getFullYear(), transactionDate.getMonth(), transactionDate.getDate())
+        : null
+    );
+    this.plan.waived.set(
+      this.waivePenalties
+        ? this.penalties
+            .filter((penalty: any) => this.selectedPenalties.includes(penalty.id))
+            .map((penalty: any) => ({
+              dueDate: penalty.dueDate,
+              amount: penalty.amountOutstanding || penalty.amount || 0
+            }))
+        : []
+    );
   }
 
   /**
@@ -332,9 +406,9 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
       this.selectedPenalties = [];
       this.selectAllPenalties = false;
       this.updateTransactionAmountValidators(false);
-      this.recalculateTransactionAmount();
+      this.recalculateForWaive();
     } else {
-      this.recalculateTransactionAmount();
+      this.recalculateForWaive();
     }
   }
 
@@ -346,7 +420,7 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     const result = this.penaltyManagementService.toggleSelectAllPenalties(this.selectAllPenalties, this.penalties);
     this.selectAllPenalties = result.selectAllPenalties;
     this.selectedPenalties = result.selectedPenalties;
-    this.recalculateTransactionAmount();
+    this.recalculateForWaive();
   }
 
   /**
@@ -361,7 +435,7 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     );
     this.selectedPenalties = result.selectedPenalties;
     this.selectAllPenalties = result.selectAllPenalties;
-    this.recalculateTransactionAmount();
+    this.recalculateForWaive();
   }
 
   /**
@@ -380,6 +454,20 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
   }
 
   /**
+   * Works out the amount again after the penalties to waive changed. An amount picked from what the loan owes stays
+   * picked, so someone paying everything due does not end up paying only the next installment.
+   */
+  private recalculateForWaive(): void {
+    const picked = this.picked?.amount === this.plan.amount() ? this.picked : null;
+    this.recalculateTransactionAmount();
+    const amount = picked ? this.plan.amountUpTo(picked.upTo) : 0;
+    if (amount > 0) {
+      this.fillAmount(amount);
+    }
+    this.picked = picked && { ...picked, amount: this.plan.amount() };
+  }
+
+  /**
    * Recalculate transaction amount when penalties are waived
    */
   recalculateTransactionAmount() {
@@ -393,6 +481,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
         },
         { emitEvent: false }
       );
+      this.formatAmount();
+      this.updatePlan();
       return;
     }
 
@@ -425,6 +515,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
       },
       { emitEvent: false }
     );
+    this.formatAmount();
+    this.updatePlan();
   }
 
   /**
@@ -563,6 +655,9 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
             this.penalties.length > 0 &&
             this.penalties.every((penalty: any) => this.selectedPenalties.includes(penalty.id));
           this.recalculateTransactionAmount();
+          if (this.showsPlan) {
+            this.plan.reload();
+          }
           this.isSubmitting = false;
           this.cdr.markForCheck();
         },

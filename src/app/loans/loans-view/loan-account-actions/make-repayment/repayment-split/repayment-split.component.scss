@@ -1,0 +1,158 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  color: var(--ds-text-1);
+
+  p {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 13px;
+  }
+}
+
+h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  border-radius: var(--ds-radius-sm, 4px);
+  overflow: hidden;
+
+  span {
+    min-width: 4px;
+    background-color: var(--part);
+  }
+}
+
+.penalty {
+  --part: var(--ds-alert);
+}
+
+.fee {
+  --part: var(--ds-partial);
+}
+
+.interest {
+  --part: var(--ds-blue-400);
+}
+
+.principal {
+  --part: var(--ds-blue-700);
+}
+
+dl {
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 4px 0;
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.parts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &::before {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background-color: var(--part);
+    content: '';
+  }
+}
+
+.covered {
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ds-border);
+  border-bottom: 1px solid var(--ds-border);
+  overflow-y: auto;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 8px 0;
+  }
+
+  li + li {
+    border-top: 1px solid var(--ds-border);
+  }
+
+  .sum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result {
+    flex-basis: 100%;
+    color: var(--ds-text-2);
+    font-size: 13px;
+  }
+
+  .settled {
+    color: var(--ds-paid);
+  }
+}
+
+.after {
+  dd {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  span,
+  fa-icon {
+    color: var(--ds-text-2);
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  .late {
+    color: var(--ds-alert);
+  }
+}
+
+.split .warning {
+  padding: 8px 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-partial-bg);
+  color: var(--ds-text-1);
+
+  fa-icon {
+    margin-inline-end: 8px;
+    color: var(--ds-partial);
+  }
+}

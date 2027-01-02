@@ -1,0 +1,179 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container">
+  @if (!hasMeeting) {
+    <p role="note" data-testid="no-meeting">
+      {{ 'labels.text.Bulk JLG group has no meeting' | translate }}
+      @if (!group.centerId) {
+        <a *mifosxHasPermission="'CREATE_CALENDAR'" [routerLink]="['/groups', group.id, 'actions', 'Attach Meeting']">
+          {{ 'labels.buttons.Attach Meeting' | translate }}
+        </a>
+      }
+    </p>
+  }
+
+  <mat-stepper orientation="vertical" [linear]="false" class="mat-elevation-z8" labelPosition="bottom">
+    <ng-template matStepperIcon="number">
+      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+    </ng-template>
+    <ng-template matStepperIcon="edit">
+      <fa-icon icon="pencil-alt" size="sm"></fa-icon>
+    </ng-template>
+    <ng-template matStepperIcon="done">
+      <fa-icon icon="check" size="sm"></fa-icon>
+    </ng-template>
+    <ng-template matStepperIcon="error">
+      <fa-icon icon="exclamation-triangle" size="lg"></fa-icon>
+    </ng-template>
+    <ng-template matStepperIcon="repayment">
+      <fa-icon icon="calendar" size="sm"></fa-icon>
+    </ng-template>
+    <ng-template matStepperIcon="preview">
+      <fa-icon icon="eye" size="sm"></fa-icon>
+    </ng-template>
+
+    <mat-step [stepControl]="detailsStep.loansAccountDetailsForm">
+      <ng-template matStepLabel>{{ 'labels.inputs.DETAILS' | translate }}</ng-template>
+      <mifosx-loans-account-details-step
+        [loansAccountTemplate]="loansAccountTemplate"
+        [loanProductsBasicDetails]="loanProductsBasicDetails"
+        [loanPerMember]="true"
+        (loansAccountProductTemplate)="setTemplate($event)"
+      ></mifosx-loans-account-details-step>
+    </mat-step>
+
+    <mat-step [stepControl]="termsStep.loansAccountTermsForm">
+      <ng-template matStepLabel>{{ 'labels.inputs.TERMS' | translate }}</ng-template>
+      <mifosx-loans-account-terms-step
+        [loansAccountProductTemplate]="loansAccountProductTemplate"
+        [loansAccountTemplate]="loansAccountTemplate"
+        [allowMeetingSync]="true"
+        [loanPerMember]="true"
+      ></mifosx-loans-account-terms-step>
+    </mat-step>
+
+    <mat-step>
+      <ng-template matStepLabel>{{ 'labels.heading.Client Members' | translate }}</ng-template>
+      <mifosx-bulk-jlg-members
+        [members]="members"
+        [productTemplate]="loansAccountProductTemplate"
+        [principal]="terms.principalAmount"
+        [numberOfRepayments]="terms.numberOfRepayments"
+        [interestRatePerPeriod]="sharedInterestRate"
+        [principalFromTranches]="hasTranches"
+      ></mifosx-bulk-jlg-members>
+    </mat-step>
+
+    <mat-step>
+      <ng-template matStepLabel>{{ 'labels.inputs.CHARGES' | translate }}</ng-template>
+      <mifosx-loans-account-charges-step
+        [loansAccountProductTemplate]="loansAccountProductTemplate"
+        [loansAccountTemplate]="loansAccountTemplate"
+        [loansSavingsAccountLinked]="everyLoanLinked"
+        [loanEnableDownPayment]="terms.enableDownPayment"
+      ></mifosx-loans-account-charges-step>
+    </mat-step>
+
+    @if (applicationValid) {
+      <mat-step state="repayment" completed>
+        <ng-template matStepLabel>{{ 'labels.inputs.REPAYMENT SCHEDULE' | translate }}</ng-template>
+        <ng-container [ngTemplateOutlet]="memberSelect"></ng-container>
+        <!-- A new step for another member or other terms, so a schedule is never shown for terms it was not made for. -->
+        @for (key of [scheduleKey(previewLoan)]; track key) {
+          <mifosx-loans-account-schedule-step
+            [loansAccountTemplate]="memberTemplate(previewLoan)"
+            [loansAccountProductTemplate]="loansAccountProductTemplate"
+            [loansAccount]="memberLoan(previewLoan)"
+            [currencyCode]="currencyCode"
+          ></mifosx-loans-account-schedule-step>
+        }
+      </mat-step>
+    }
+
+    @for (datatable of datatables; track datatable.registeredTableName) {
+      <mat-step>
+        <ng-template matStepLabel>{{ datatable.registeredTableName }}</ng-template>
+        <mifosx-loans-account-datatable-step [datatableData]="datatable" #dtloan></mifosx-loans-account-datatable-step>
+      </mat-step>
+    }
+
+    @if (applicationValid) {
+      <mat-step state="preview" completed>
+        <ng-template matStepLabel>{{ 'labels.inputs.PREVIEW' | translate }}</ng-template>
+
+        <div class="loans">
+          <table data-testid="jlg-loans">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'labels.inputs.Client Name' | translate }}</th>
+                <th scope="col">{{ 'labels.inputs.Loan Purpose' | translate }}</th>
+                <th scope="col" class="number">{{ 'labels.inputs.Principal' | translate }}</th>
+                <th scope="col" class="number">{{ 'labels.inputs.Number of repayments' | translate }}</th>
+                @if (sharedInterestRate !== null) {
+                  <th scope="col" class="number">{{ 'labels.inputs.Nominal interest rate' | translate }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (loan of loans; track loan.member.id) {
+                <tr>
+                  <td>{{ loan.member.displayName }}</td>
+                  <td>{{ purposeName(loan) }}</td>
+                  <td class="number">{{ loan.principal | formatNumber }}</td>
+                  <td class="number">{{ loan.numberOfRepayments }}</td>
+                  @if (sharedInterestRate !== null) {
+                    <td class="number">{{ loan.interestRatePerPeriod | formatNumber }}%</td>
+                  }
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="2">{{ 'labels.inputs.Total' | translate }}</th>
+                <td class="number">{{ totalPrincipal | formatNumber }} {{ currencyCode }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        @if (outcomeUnknown()) {
+          <p role="alert" data-testid="outcome-unknown">
+            {{ 'labels.text.Bulk JLG loans may have been created' | translate }}
+            <a [routerLink]="groupPage">{{ group.name }}</a>
+          </p>
+        }
+
+        <ng-container [ngTemplateOutlet]="memberSelect"></ng-container>
+        @if (previewLoan; as loan) {
+          <mifosx-loans-account-preview-step
+            [loansAccountTemplate]="memberTemplate(loan)"
+            [loansAccountProductTemplate]="memberProductTemplate(loan)"
+            [loansAccount]="memberLoan(loan)"
+            [loanRates]="termsStep.selectedRates"
+            [loanProductsBasicDetails]="loanProductsBasicDetails"
+            [submitting]="submitBlocked()"
+            [cancelLink]="groupPage"
+            (submitEvent)="submit()"
+          ></mifosx-loans-account-preview-step>
+        }
+      </mat-step>
+    }
+  </mat-stepper>
+</div>
+
+<ng-template #memberSelect>
+  <mat-form-field class="member-select">
+    <mat-label>{{ 'labels.inputs.Client Name' | translate }}</mat-label>
+    <mat-select [ngModel]="previewLoan?.member.id" (ngModelChange)="previewMemberId = $event">
+      @for (loan of loans; track loan.member.id) {
+        <mat-option [value]="loan.member.id">{{ loan.member.displayName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</ng-template>

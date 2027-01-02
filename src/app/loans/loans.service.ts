@@ -64,6 +64,7 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
 ]);
 
 import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
+import { JlgBatchResponse } from './bulk-jlg-loans/bulk-jlg-loans.model';
 
 /** Origination screens show their own error states, keep shared session cleanup and always read current data. */
 export function localCreditOriginationContext(): HttpContext {
@@ -247,6 +248,32 @@ export class LoansService {
       .set('locale', this.settingsService.language.code)
       .set('dateFormat', this.settingsService.dateFormat);
     return this.http.get(`/loans/${loanId}/transactions/template`, { params: httpParams });
+  }
+
+  /** The installments and earlier transactions the Make Repayment page works out the split of a payment from. */
+  getRepaymentPlanLoan(loanId: string): Observable<any> {
+    const httpParams = new HttpParams().set('associations', 'repaymentSchedule,transactions');
+    return this.http.get(`/loans/${loanId}`, { params: httpParams, context: localUncachedContext() });
+  }
+
+  /** The amount that closes a loan on a date. */
+  getLoanPayoffQuote(loanId: string, date: Date): Observable<any> {
+    const httpParams = new HttpParams()
+      .set('command', 'prepayLoan')
+      .set('transactionDate', this.dateUtils.formatDate(date, this.settingsService.dateFormat))
+      .set('locale', this.settingsService.language.code)
+      .set('dateFormat', this.settingsService.dateFormat);
+    return this.http.get(`/loans/${loanId}/transactions/template`, {
+      params: httpParams,
+      context: localUncachedContext()
+    });
+  }
+
+  /** The order in which a loan product splits payments. Only products with the advanced strategy have one. */
+  getLoanProductPaymentAllocation(loanProductId: number): Observable<any[]> {
+    return this.http
+      .get<any>(`/loanproducts/${loanProductId}`, { context: localUncachedContext() })
+      .pipe(map((product) => product?.paymentAllocation ?? []));
   }
 
   getLoanContractTerminationTemplate(loanId: string, transactionDate: string): Observable<any> {
@@ -922,6 +949,22 @@ export class LoansService {
     return this.http.get('/loans/template', { params: httpParams });
   }
 
+  /**
+   * Gets the template for JLG loans to several members of a group. With a product, it has the savings accounts and
+   * the terms of the borrower cycle of every active member.
+   * @param {any} groupId Group ID
+   * @param {any} productId Product ID
+   */
+  getJlgBulkLoansAccountTemplateResource(groupId: any, productId?: any): Observable<any> {
+    let httpParams = new HttpParams()
+      .set('activeOnly', 'true')
+      .set('staffInSelectedOfficeOnly', 'true')
+      .set('templateType', 'jlgbulk')
+      .set('groupId', groupId);
+    httpParams = productId ? httpParams.set('productId', productId) : httpParams;
+    return this.http.get('/loans/template', { params: httpParams });
+  }
+
   getWorkingCapitalLoansAccountTemplate(clientId: number, productId?: number): Observable<any> {
     let httpParams = new HttpParams().set('clientId', clientId);
     httpParams = productId ? httpParams.set('productId', productId) : httpParams;
@@ -1232,6 +1275,14 @@ export class LoansService {
 
   createGlimAccount(payload: any): Observable<any> {
     return this.http.post('/batches?enclosingTransaction=true', payload);
+  }
+
+  /**
+   * Creates the JLG loans of several members in one transaction, so either all of them get a loan or none.
+   * @param {object[]} requests One batch request per loan.
+   */
+  createJlgLoans(requests: object[]): Observable<JlgBatchResponse[]> {
+    return this.http.post<JlgBatchResponse[]>('/batches?enclosingTransaction=true', requests);
   }
 
   calculateLoanSchedule(payload: any): Observable<any> {

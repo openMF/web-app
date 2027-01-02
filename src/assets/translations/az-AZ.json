@@ -6684,6 +6684,9 @@
       "GLAccount Balances Application": "Bu, Mifos® sisteminə keçmək istəyən təşkilata baş kitab hesablarının qalıqlarını mövcud mühasibat tətbiqindən və ya əl ilə aparılan sistemdən Mifos X mühasibat uçotuna köçürməyi asanlaşdırır.",
       "GLIM Account View": "Fərdi izlənən qrup krediti hesabına baxış",
       "GLIM account not reloaded": "Əməliyyat yerinə yetirildi, lakin yenilənmiş kreditlər yüklənə bilmədi. Davam etməzdən əvvəl yeniləyin.",
+      "Bulk JLG group has no meeting": "Bu qrupun görüşü yoxdur. Kreditlərin görüş tarixlərinə uyğun olması üçün əvvəlcə görüş əlaqələndirin.",
+      "Bulk JLG loans may have been created": "Kreditlər yaradılmış ola bilər, lakin Fineract bunu təsdiqləmədi. Yenidən müraciət etməzdən əvvəl üzvlərin kreditlərini yoxlayın:",
+      "Tranches fix the principal of every loan": "Şərtlər addımındakı tranşlar hər kreditin əsas borcunu müəyyən edir.",
       "GLIM action may have been applied": "Əməliyyat yerinə yetirilmiş ola bilər, lakin Fineract bunu təsdiqləmədi. Yenidən cəhd etməzdən əvvəl kreditləri görmək üçün yeniləyin.",
       "GLIM members have different statuses": "Üzv kreditlərinin statusları fərqlidir, buna görə bəzi qrup əməliyyatları mövcud deyil.",
       "GSIM account not fully loaded": "Üzvlərin bütün əmanət hesabları yüklənə bilmədi. Davam etməzdən əvvəl yeniləyin.",
@@ -9317,6 +9320,55 @@
       "options": "Nağd pul idarəetmə seçimlərini yükləmək mümkün olmadı",
       "receipt": "Qəbzi yükləmək mümkün olmadı"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Hazırda uğursuz: {{total}} daimi tapşırıqdan {{count}}",
+    "noneFailing": "Hazırda uğursuz daimi tapşırıq yoxdur",
+    "runTotals": "İcralar: {{total}} · Uğurlu: {{succeeded}} · Uğursuz: {{failed}}",
+    "health": {
+      "ALL": "Hamısı",
+      "FAILING": "Hazırda uğursuz",
+      "RECOVERED": "Bərpa olunub",
+      "WORKING": "Xətasız"
+    },
+    "search": "Müştəri və ya hesab üzrə axtar",
+    "period": {
+      "30": "30 gün",
+      "90": "90 gün",
+      "365": "12 ay",
+      "CUSTOM": "Fərdi"
+    },
+    "truncated": "{{total}} icradan son {{shown}} göstərilir. Qalanlarını görmək üçün daha qısa dövr seçin.",
+    "empty": "Bu dövrdə heç bir daimi tapşırıq icra olunmayıb",
+    "outcome": {
+      "NONE": "İcra yoxdur",
+      "SUCCEEDED": "Uğurlu",
+      "FAILED": "Uğursuz",
+      "MIXED": "Bəzi icralar uğursuz oldu"
+    },
+    "daysPerBar": "Hər sütun {{count}} gündür",
+    "lastFailed": "Son icra uğursuz oldu",
+    "lastFailedInARow": "Son {{count}} icra uğursuz oldu",
+    "lastRun": "Son icra",
+    "amountMoved": "Köçürülən məbləğ",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Hesabda kifayət qədər pul yoxdur",
+      "INVALID": "Köçürmə etibarlı deyildi",
+      "PLATFORM": "Sistem köçürməni edə bilmədi",
+      "OTHER": "Köçürmə uğursuz oldu"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Mənbə hesabına pul yatırın və ya tapşırığı dəyişin.",
+      "OTHER": "Tapşırığı açın və hər iki hesabı yoxlayın."
+    },
+    "failingSince": "Uğursuzluğun başlanğıcı",
+    "firstFailure": "Bu dövrdə ilk uğursuzluq",
+    "serverMessage": "Serverin mesajı",
+    "runHistory": "İcra tarixçəsi",
+    "showEveryRun": "Hər icranı göstər",
+    "groupRuns": "İcraları qruplaşdır",
+    "failedRuns": "Uğursuz icralar",
+    "successfulRuns": "Uğurlu icralar"
   },
   "transactionHistory": {
     "title": "Əməliyyat tarixçəsi",
@@ -14209,6 +14261,24 @@
     "pages": "Qeydiyyat lövhəsi",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Ofis bağlandıqdan sonra bağlanış tarixinə qədər olan yazılışlar əlavə edilə və ya ləğv oluna bilməz. Ofisin bağlanması onun alt ofislərini bağlamır.",
+    "closedThrough": "{{date}} tarixinədək bağlıdır",
+    "check": "{{date}} tarixinədək bağlanmış ofisləri göstər",
+    "never": "Heç vaxt bağlanmayıb",
+    "behind": "Geridə qalır",
+    "later": "Sonra açılıb",
+    "open": "Açıq",
+    "openDays": "Açıq günlər",
+    "openEntries": "Hələ bağlanmamış yazılışlar",
+    "openSince": "{{date}} tarixindən açıqdır",
+    "closeBooks": "Kitabları bağla",
+    "effect": "{{date}} tarixinədək olan yazılışlar daha əlavə edilə və ya ləğv oluna bilməz.",
+    "openSubOffices": "{{date}} tarixinədək bağlanmamış alt ofislər",
+    "closeSubOffices": "Bu alt ofisləri bağla",
+    "reopen": "Yenidən aç",
+    "reopenEffect": "Yazılışlar yenidən əlavə və ləğv edilə bilər"
+  },
   "recordListing": {
     "loadingMore": "Daha çox kredit yüklənir…",
     "incomplete": "Bəzi kreditlər yüklənmədi. Nəticələr natamamdır.",
@@ -16520,5 +16590,23 @@
       "more": "Bu hadisənin burada göstərilməyən digər texniki məlumatları var.",
       "resourceNeeded": "Qeydin növünü də seçin."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Bu tarixə qədər ödənilməli",
+    "everything": "Bütün borc",
+    "progress": "{{total}} hissədən {{paid}} ödənilib",
+    "pickHint": "Seçilmiş hissə daxil olmaqla ona qədər hər şeyi ödəmək üçün hissəni seçin.",
+    "thisRepayment": "Bu ödəniş",
+    "installment": "{{number}} nömrəli hissə, son tarix {{date}}, borc {{amount}}",
+    "covers": "Bu ödəniş nəyi əhatə edir",
+    "enterAmount": "Nəyi əhatə etdiyini görmək üçün məbləği daxil edin.",
+    "noSplit": "Bu kredit ödənişləri öz qaydaları ilə bölür, ona görə də bölgü yalnız ödəniş saxlanıldıqdan sonra məlum olur.",
+    "settled": "Tam ödənilib",
+    "left": "{{amount}} qalıb",
+    "surplus": "Bu, kredit borcundan {{amount}} çoxdur. Kredit artıq ödənilmiş olacaq.",
+    "backdated": "{{date}} tarixində daha sonrakı ödəniş var. Bu ödəniş saxlanıldıqdan sonra o yenidən bölünəcək.",
+    "recalculates": "Bu kreditin faizi ödəniş tarixindən asılıdır, ona görə də dəqiq bölgü yalnız ödəniş saxlanıldıqdan sonra məlum olur.",
+    "preview": "Bu, ilkin baxışdır. Dəqiq bölgü ödəniş saxlanılarkən hesablanır.",
+    "loadFailed": "Hissələri yükləmək mümkün olmadı. Ödənişi yenə də daxil edə bilərsiniz."
   }
 }

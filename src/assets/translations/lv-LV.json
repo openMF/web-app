@@ -7137,6 +7137,9 @@
       "GLAccount Balances Application": "Tādējādi organizācijai, kas vēlas pāriet uz Mifos, ir vieglāk pārsūtīt GL kontu atlikumus (no esošās grāmatvedības lietojumprogrammas vai manuālās sistēmas) uz Mifos X Accounting.",
       "GLIM Account View": "GLIM konta skats",
       "GLIM account not reloaded": "Darbība ir izpildīta, taču atjauninātos aizdevumus neizdevās ielādēt. Pirms turpināt, atsvaidziniet.",
+      "Bulk JLG group has no meeting": "Šai grupai nav sapulces. Lai aizdevumi sekotu sapulču datumiem, vispirms pievienojiet to.",
+      "Bulk JLG loans may have been created": "Aizdevumi, iespējams, ir izveidoti, taču Fineract to neapstiprināja. Pirms piesakāties vēlreiz, pārbaudiet dalībnieku aizdevumus:",
+      "Tranches fix the principal of every loan": "Nosacījumu soļa daļas nosaka katra aizdevuma pamatsummu.",
       "GLIM action may have been applied": "Darbība, iespējams, ir izpildīta, taču Fineract to neapstiprināja. Pirms mēģināt vēlreiz, atsvaidziniet un pārbaudiet aizdevumus.",
       "GLIM members have different statuses": "Dalībnieku aizdevumiem ir atšķirīgi statusi, tāpēc dažas grupas darbības nav pieejamas.",
       "GSIM account not fully loaded": "Neizdevās ielādēt visus dalībnieku krājkontus. Pirms turpināt, atsvaidziniet.",
@@ -9840,6 +9843,55 @@
       "options": "Nevarēja ielādēt skaidras naudas pārvaldības opcijas",
       "receipt": "Kvītu nevarēja ielādēt"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Pašlaik neizdodas: {{count}} no {{total}} regulārajiem rīkojumiem",
+    "noneFailing": "Pašlaik visi regulārie rīkojumi tiek izpildīti bez kļūdām",
+    "runTotals": "Izpildes: {{total}} · Sekmīgas: {{succeeded}} · Nesekmīgas: {{failed}}",
+    "health": {
+      "ALL": "Visi",
+      "FAILING": "Pašlaik neizdodas",
+      "RECOVERED": "Atjaunojušies",
+      "WORKING": "Bez kļūdām"
+    },
+    "search": "Meklēt pēc klienta vai konta",
+    "period": {
+      "30": "30 dienas",
+      "90": "90 dienas",
+      "365": "12 mēneši",
+      "CUSTOM": "Pielāgots"
+    },
+    "truncated": "Rādītas jaunākās izpildes: {{shown}} no {{total}}. Lai redzētu pārējās, izvēlieties īsāku periodu.",
+    "empty": "Šajā periodā nav izpildīts neviens regulārais rīkojums",
+    "outcome": {
+      "NONE": "Nav izpildes",
+      "SUCCEEDED": "Izdevās",
+      "FAILED": "Neizdevās",
+      "MIXED": "Dažas izpildes neizdevās"
+    },
+    "daysPerBar": "Dienas vienā joslā: {{count}}",
+    "lastFailed": "Pēdējā izpilde neizdevās",
+    "lastFailedInARow": "Pēdējo nesekmīgo izpilžu skaits: {{count}}",
+    "lastRun": "Pēdējā izpilde",
+    "amountMoved": "Pārskaitītā summa",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Kontā nepietiek naudas",
+      "INVALID": "Pārskaitījums nebija derīgs",
+      "PLATFORM": "Sistēma nevarēja veikt pārskaitījumu",
+      "OTHER": "Pārskaitījums neizdevās"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Iemaksājiet naudu kontā, no kura pārskaita, vai mainiet rīkojumu.",
+      "OTHER": "Atveriet rīkojumu un pārbaudiet abus kontus."
+    },
+    "failingSince": "Neizdodas kopš",
+    "firstFailure": "Pirmā kļūda šajā periodā",
+    "serverMessage": "Servera ziņojums",
+    "runHistory": "Izpilžu vēsture",
+    "showEveryRun": "Rādīt katru izpildi",
+    "groupRuns": "Grupēt izpildes",
+    "failedRuns": "Nesekmīgas izpildes",
+    "successfulRuns": "Sekmīgas izpildes"
   },
   "transactionHistory": {
     "title": "Darījumu vēsture",
@@ -14221,6 +14273,24 @@
     "pages": "Klientu uzņemšanas panelis",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Pēc filiāles slēgšanas ierakstus ar datumu līdz slēgšanas datumam vairs nevar pievienot vai atcelt. Slēdzot filiāli, tās apakšfiliāles netiek slēgtas.",
+    "closedThrough": "Slēgts līdz {{date}}",
+    "check": "Rādīt filiāles, kas slēgtas līdz {{date}}",
+    "never": "Nekad nav slēgts",
+    "behind": "Kavējas",
+    "later": "Atvērta vēlāk",
+    "open": "Atvērts",
+    "openDays": "Atvērtās dienas",
+    "openEntries": "Vēl neslēgtie ieraksti",
+    "openSince": "Atvērts kopš {{date}}",
+    "closeBooks": "Slēgt grāmatas",
+    "effect": "Ierakstus ar datumu līdz {{date}} vairs nevarēs pievienot vai atcelt.",
+    "openSubOffices": "Apakšfiliāles, kas nav slēgtas līdz {{date}}",
+    "closeSubOffices": "Slēgt šīs apakšfiliāles",
+    "reopen": "Atvērt no jauna",
+    "reopenEffect": "Ierakstus atkal varēs pievienot un atcelt par periodu"
+  },
   "recordListing": {
     "loadingMore": "Ielādē papildu aizdevumus…",
     "incomplete": "Dažus aizdevumus neizdevās ielādēt. Rezultāti ir nepilnīgi.",
@@ -16532,5 +16602,23 @@
       "more": "Šim notikumam ir citi tehniskie dati, kas šeit netiek rādīti.",
       "resourceNeeded": "Izvēlieties arī ieraksta veidu."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Maksājams līdz šim datumam",
+    "everything": "Viss parāds",
+    "progress": "Samaksāti {{paid}} no {{total}} maksājumiem",
+    "pickHint": "Izvēlieties maksājumu, lai samaksātu visu līdz tam ieskaitot.",
+    "thisRepayment": "Šī atmaksa",
+    "installment": "{{number}}. maksājums, termiņš {{date}}, parāds {{amount}}",
+    "covers": "Ko sedz šī atmaksa",
+    "enterAmount": "Ievadiet summu, lai redzētu, ko tā sedz.",
+    "noSplit": "Šis aizdevums sadala maksājumus pēc saviem noteikumiem, tāpēc sadalījums ir zināms tikai pēc atmaksas saglabāšanas.",
+    "settled": "Pilnībā samaksāts",
+    "left": "Atlikuši {{amount}}",
+    "surplus": "Tas ir par {{amount}} vairāk nekā aizdevuma parāds. Aizdevums tiks pārmaksāts.",
+    "backdated": "Ir vēlāka atmaksa {{date}}. Tā tiks sadalīta no jauna pēc šīs saglabāšanas.",
+    "recalculates": "Šī aizdevuma procenti ir atkarīgi no maksājuma datuma, tāpēc precīzs sadalījums ir zināms tikai pēc atmaksas saglabāšanas.",
+    "preview": "Šis ir priekšskatījums. Precīzs sadalījums tiek aprēķināts, saglabājot atmaksu.",
+    "loadFailed": "Maksājumus neizdevās ielādēt. Atmaksu joprojām varat ievadīt."
   }
 }

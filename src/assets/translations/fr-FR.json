@@ -7137,6 +7137,9 @@
       "GLAccount Balances Application": "Cela permet à une organisation souhaitant passer à Mifos de transférer plus facilement les soldes des comptes GL (depuis son application comptable existante ou son système manuel) vers Mifos X Accounting.",
       "GLIM Account View": "Vue du compte GLIM",
       "GLIM account not reloaded": "L’action a été effectuée, mais les prêts mis à jour n’ont pas pu être chargés. Actualisez avant de continuer.",
+      "Bulk JLG group has no meeting": "Ce groupe n’a pas de réunion. Pour que les prêts suivent les dates de réunion, joignez-en une d’abord.",
+      "Bulk JLG loans may have been created": "Les prêts ont peut-être été créés, mais Fineract ne l’a pas confirmé. Vérifiez les prêts des membres avant de refaire la demande :",
+      "Tranches fix the principal of every loan": "Les tranches de l’étape Conditions fixent le capital de chaque prêt.",
       "GLIM action may have been applied": "L’action a peut-être été effectuée, mais Fineract ne l’a pas confirmé. Actualisez pour vérifier les prêts avant de réessayer.",
       "GLIM members have different statuses": "Les prêts des membres ont des statuts différents, certaines actions de groupe ne sont donc pas disponibles.",
       "GSIM account not fully loaded": "Les comptes d'épargne des membres n'ont pas tous pu être chargés. Actualisez avant de continuer.",
@@ -9840,6 +9843,55 @@
       "options": "Les options de gestion de trésorerie n'ont pas pu être chargées",
       "receipt": "Le reçu n'a pas pu être chargé"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "En échec actuellement : {{count}} sur {{total}} instructions permanentes",
+    "noneFailing": "Aucune instruction permanente n’est en échec actuellement",
+    "runTotals": "Exécutions : {{total}} · Réussies : {{succeeded}} · Échouées : {{failed}}",
+    "health": {
+      "ALL": "Toutes",
+      "FAILING": "En échec",
+      "RECOVERED": "Rétablies",
+      "WORKING": "Sans échec"
+    },
+    "search": "Rechercher par client ou compte",
+    "period": {
+      "30": "30 jours",
+      "90": "90 jours",
+      "365": "12 mois",
+      "CUSTOM": "Personnalisé"
+    },
+    "truncated": "Affichage des {{shown}} dernières exécutions sur {{total}}. Choisissez une période plus courte pour voir les autres.",
+    "empty": "Aucune instruction permanente exécutée sur cette période",
+    "outcome": {
+      "NONE": "Aucune exécution",
+      "SUCCEEDED": "Réussie",
+      "FAILED": "Échouée",
+      "MIXED": "Certaines exécutions ont échoué"
+    },
+    "daysPerBar": "Chaque barre représente {{count}} jours",
+    "lastFailed": "La dernière exécution a échoué",
+    "lastFailedInARow": "Les {{count}} dernières exécutions ont échoué",
+    "lastRun": "Dernière exécution",
+    "amountMoved": "Montant transféré",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Solde insuffisant sur le compte",
+      "INVALID": "Le virement n’était pas valide",
+      "PLATFORM": "Le système n’a pas pu effectuer le virement",
+      "OTHER": "Le virement a échoué"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Approvisionnez le compte débité ou modifiez l’instruction.",
+      "OTHER": "Ouvrez l’instruction et vérifiez les deux comptes."
+    },
+    "failingSince": "En échec depuis",
+    "firstFailure": "Premier échec de cette période",
+    "serverMessage": "Message du serveur",
+    "runHistory": "Historique des exécutions",
+    "showEveryRun": "Afficher chaque exécution",
+    "groupRuns": "Regrouper les exécutions",
+    "failedRuns": "Exécutions échouées",
+    "successfulRuns": "Exécutions réussies"
   },
   "transactionHistory": {
     "title": "Historique des transactions",
@@ -14221,6 +14273,24 @@
     "pages": "Tableau d’intégration",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Une fois une agence clôturée, les écritures datées jusqu'à la date de clôture ne peuvent plus être ajoutées ni annulées. Clôturer une agence ne clôture pas ses sous-agences.",
+    "closedThrough": "Clôturée jusqu'au {{date}}",
+    "check": "Afficher les agences clôturées jusqu'au {{date}}",
+    "never": "Jamais clôturée",
+    "behind": "En retard",
+    "later": "Ouverte plus tard",
+    "open": "Ouvert",
+    "openDays": "Jours ouverts",
+    "openEntries": "Écritures non encore clôturées",
+    "openSince": "Ouverte depuis le {{date}}",
+    "closeBooks": "Clôturer les comptes",
+    "effect": "Les écritures datées jusqu'au {{date}} ne pourront plus être ajoutées ni annulées.",
+    "openSubOffices": "Sous-agences non clôturées jusqu'au {{date}}",
+    "closeSubOffices": "Clôturer ces sous-agences",
+    "reopen": "Rouvrir",
+    "reopenEffect": "Les écritures pourront de nouveau être ajoutées et annulées pour la période"
+  },
   "recordListing": {
     "loadingMore": "Chargement de prêts supplémentaires…",
     "incomplete": "Certains prêts n’ont pas pu être chargés. Les résultats sont incomplets.",
@@ -16532,5 +16602,23 @@
       "more": "Cet événement contient d'autres données techniques qui ne sont pas affichées ici.",
       "resourceNeeded": "Choisissez aussi le type d'enregistrement."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Dû à cette date",
+    "everything": "Totalité due",
+    "progress": "{{paid}} échéances payées sur {{total}}",
+    "pickHint": "Sélectionnez une échéance pour tout payer jusqu'à celle-ci incluse.",
+    "thisRepayment": "Ce remboursement",
+    "installment": "Échéance {{number}}, due le {{date}}, {{amount}} restant dû",
+    "covers": "Ce que couvre ce remboursement",
+    "enterAmount": "Saisissez un montant pour voir ce qu'il couvre.",
+    "noSplit": "Ce prêt répartit les paiements selon ses propres règles. La répartition n'est donc connue qu'après l'enregistrement du remboursement.",
+    "settled": "Entièrement payée",
+    "left": "Reste {{amount}}",
+    "surplus": "C'est {{amount}} de plus que le montant dû. Le prêt sera en trop-perçu.",
+    "backdated": "Il existe un remboursement ultérieur le {{date}}. Il sera réparti à nouveau après l'enregistrement de celui-ci.",
+    "recalculates": "Les intérêts de ce prêt dépendent de la date de paiement. La répartition exacte n'est donc connue qu'après l'enregistrement du remboursement.",
+    "preview": "Ceci est un aperçu. La répartition exacte est calculée lors de l'enregistrement du remboursement.",
+    "loadFailed": "Les échéances n'ont pas pu être chargées. Vous pouvez tout de même saisir le remboursement."
   }
 }

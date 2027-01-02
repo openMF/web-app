@@ -7138,6 +7138,9 @@
       "GLAccount Balances Application": "To usnadňuje organizaci, která se chce přestěhovat do Mifos, převést zůstatky účtů GL (z jejich stávající účetní aplikace nebo manuálního systému) do Mifos X Accounting.",
       "GLIM Account View": "Zobrazení účtu GLIM",
       "GLIM account not reloaded": "Akce byla provedena, ale aktualizované úvěry se nepodařilo načíst. Než budete pokračovat, obnovte je.",
+      "Bulk JLG group has no meeting": "Tato skupina nemá schůzku. Aby se úvěry řídily termíny schůzek, nejprve ji připojte.",
+      "Bulk JLG loans may have been created": "Úvěry mohly být vytvořeny, ale Fineract to nepotvrdil. Než o ně požádáte znovu, zkontrolujte úvěry členů:",
+      "Tranches fix the principal of every loan": "Tranše z kroku Podmínky určují jistinu každého úvěru.",
       "GLIM action may have been applied": "Akce mohla být provedena, ale Fineract to nepotvrdil. Než to zkusíte znovu, obnovte úvěry a zkontrolujte je.",
       "GLIM members have different statuses": "Úvěry členů mají různé stavy, proto některé skupinové akce nejsou k dispozici.",
       "GSIM account not fully loaded": "Spořicí účty členů se nepodařilo načíst všechny. Před pokračováním obnovte stránku.",
@@ -9842,6 +9845,55 @@
       "options": "Možnosti správy hotovosti nelze načíst",
       "receipt": "Účtenku se nepodařilo načíst"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Nyní selhává: {{count}} z {{total}} trvalých příkazů",
+    "noneFailing": "Žádný trvalý příkaz nyní neselhává",
+    "runTotals": "Spuštění: {{total}} · Úspěšná: {{succeeded}} · Neúspěšná: {{failed}}",
+    "health": {
+      "ALL": "Vše",
+      "FAILING": "Nyní selhává",
+      "RECOVERED": "Obnovené",
+      "WORKING": "Bez selhání"
+    },
+    "search": "Hledat podle klienta nebo účtu",
+    "period": {
+      "30": "30 dní",
+      "90": "90 dní",
+      "365": "12 měsíců",
+      "CUSTOM": "Vlastní"
+    },
+    "truncated": "Zobrazeno posledních {{shown}} z {{total}} spuštění. Ostatní zobrazíte volbou kratšího období.",
+    "empty": "V tomto období nebyl spuštěn žádný trvalý příkaz",
+    "outcome": {
+      "NONE": "Bez spuštění",
+      "SUCCEEDED": "Úspěšné",
+      "FAILED": "Neúspěšné",
+      "MIXED": "Některá spuštění selhala"
+    },
+    "daysPerBar": "Počet dní v jednom sloupci: {{count}}",
+    "lastFailed": "Poslední spuštění selhalo",
+    "lastFailedInARow": "Počet posledních neúspěšných spuštění: {{count}}",
+    "lastRun": "Poslední spuštění",
+    "amountMoved": "Převedená částka",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Na účtu není dost peněz",
+      "INVALID": "Převod nebyl platný",
+      "PLATFORM": "Systém nemohl převod provést",
+      "OTHER": "Převod selhal"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Vložte peníze na zdrojový účet nebo příkaz změňte.",
+      "OTHER": "Otevřete příkaz a zkontrolujte oba účty."
+    },
+    "failingSince": "Selhává od",
+    "firstFailure": "První selhání v tomto období",
+    "serverMessage": "Zpráva ze serveru",
+    "runHistory": "Historie spuštění",
+    "showEveryRun": "Zobrazit každé spuštění",
+    "groupRuns": "Seskupit spuštění",
+    "failedRuns": "Neúspěšná spuštění",
+    "successfulRuns": "Úspěšná spuštění"
   },
   "transactionHistory": {
     "title": "Historie transakcí",
@@ -14223,6 +14275,24 @@
     "pages": "Přehled onboardingu",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Po uzavření pobočky nelze přidat ani stornovat záznamy s datem do data uzávěrky. Uzavřením pobočky se neuzavřou její podřízené pobočky.",
+    "closedThrough": "Uzavřeno do {{date}}",
+    "check": "Zobrazit pobočky uzavřené do {{date}}",
+    "never": "Nikdy neuzavřeno",
+    "behind": "Opožděné",
+    "later": "Otevřeno později",
+    "open": "Otevřené",
+    "openDays": "Otevřené dny",
+    "openEntries": "Dosud neuzavřené záznamy",
+    "openSince": "Otevřeno od {{date}}",
+    "closeBooks": "Uzavřít knihy",
+    "effect": "Záznamy s datem do {{date}} už nebude možné přidat ani stornovat.",
+    "openSubOffices": "Podřízené pobočky neuzavřené do {{date}}",
+    "closeSubOffices": "Uzavřít tyto pobočky",
+    "reopen": "Znovu otevřít",
+    "reopenEffect": "Záznamy bude opět možné přidávat a stornovat za období"
+  },
   "recordListing": {
     "loadingMore": "Načítají se další úvěry…",
     "incomplete": "Některé úvěry se nenačetly. Výsledky jsou neúplné.",
@@ -16534,5 +16604,23 @@
       "more": "Tato událost obsahuje další technické údaje, které se zde nezobrazují.",
       "resourceNeeded": "Zvolte také typ záznamu."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Splatné k tomuto datu",
+    "everything": "Vše dlužné",
+    "progress": "Zaplaceno {{paid}} z {{total}} splátek",
+    "pickHint": "Vyberte splátku a zaplaťte vše až do ní včetně.",
+    "thisRepayment": "Tato platba",
+    "installment": "Splátka {{number}}, splatná {{date}}, dluží se {{amount}}",
+    "covers": "Co tato platba pokryje",
+    "enterAmount": "Zadejte částku a uvidíte, co pokryje.",
+    "noSplit": "Tento úvěr rozděluje platby podle vlastních pravidel, proto je rozdělení známé až po uložení platby.",
+    "settled": "Zaplaceno v plné výši",
+    "left": "Zbývá {{amount}}",
+    "surplus": "To je o {{amount}} více, než kolik se na úvěru dluží. Úvěr bude přeplacen.",
+    "backdated": "Existuje pozdější platba ze dne {{date}}. Po uložení této platby se rozdělí znovu.",
+    "recalculates": "Úrok tohoto úvěru závisí na datu platby, proto je přesné rozdělení známé až po uložení platby.",
+    "preview": "Toto je náhled. Přesné rozdělení se vypočítá při uložení platby.",
+    "loadFailed": "Splátky se nepodařilo načíst. Platbu můžete přesto zadat."
   }
 }

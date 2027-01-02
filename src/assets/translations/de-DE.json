@@ -7138,6 +7138,9 @@
       "GLAccount Balances Application": "Dies macht es für eine Organisation, die auf Mifos® umsteigen möchte, einfacher, Sachkontensalden (von ihrer vorhandenen Buchhaltungsanwendung oder ihrem manuellen System) an Mifos X Accounting zu übertragen.",
       "GLIM Account View": "GLIM-Kontoansicht",
       "GLIM account not reloaded": "Die Aktion wurde ausgeführt, aber die aktualisierten Kredite konnten nicht geladen werden. Aktualisieren Sie, bevor Sie fortfahren.",
+      "Bulk JLG group has no meeting": "Diese Gruppe hat keine Besprechung. Fügen Sie zuerst eine hinzu, damit die Kredite den Besprechungsterminen folgen.",
+      "Bulk JLG loans may have been created": "Die Kredite wurden möglicherweise angelegt, aber Fineract hat es nicht bestätigt. Prüfen Sie die Kredite der Mitglieder, bevor Sie sie erneut beantragen:",
+      "Tranches fix the principal of every loan": "Die Tranchen aus dem Schritt Bedingungen legen den Kreditbetrag jedes Kredits fest.",
       "GLIM action may have been applied": "Die Aktion wurde möglicherweise ausgeführt, aber Fineract hat es nicht bestätigt. Aktualisieren Sie und prüfen Sie die Kredite, bevor Sie es erneut versuchen.",
       "GLIM members have different statuses": "Die Kredite der Mitglieder haben unterschiedliche Status, daher sind einige Gruppenaktionen nicht verfügbar.",
       "GSIM account not fully loaded": "Nicht alle Sparkonten der Mitglieder konnten geladen werden. Aktualisieren Sie, bevor Sie fortfahren.",
@@ -9842,6 +9845,55 @@
       "options": "Cash-Management-Optionen konnten nicht geladen werden",
       "receipt": "Der Beleg konnte nicht geladen werden"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Derzeit fehlerhaft: {{count}} von {{total}} Daueraufträgen",
+    "noneFailing": "Derzeit schlägt kein Dauerauftrag fehl",
+    "runTotals": "Ausführungen: {{total}} · Erfolgreich: {{succeeded}} · Fehlgeschlagen: {{failed}}",
+    "health": {
+      "ALL": "Alle",
+      "FAILING": "Derzeit fehlerhaft",
+      "RECOVERED": "Wieder in Ordnung",
+      "WORKING": "Ohne Fehler"
+    },
+    "search": "Nach Kunde oder Konto suchen",
+    "period": {
+      "30": "30 Tage",
+      "90": "90 Tage",
+      "365": "12 Monate",
+      "CUSTOM": "Benutzerdefiniert"
+    },
+    "truncated": "Es werden die letzten {{shown}} von {{total}} Ausführungen angezeigt. Wählen Sie einen kürzeren Zeitraum, um die übrigen zu sehen.",
+    "empty": "In diesem Zeitraum wurde kein Dauerauftrag ausgeführt",
+    "outcome": {
+      "NONE": "Keine Ausführung",
+      "SUCCEEDED": "Erfolgreich",
+      "FAILED": "Fehlgeschlagen",
+      "MIXED": "Einige Ausführungen fehlgeschlagen"
+    },
+    "daysPerBar": "Jeder Balken steht für {{count}} Tage",
+    "lastFailed": "Die letzte Ausführung ist fehlgeschlagen",
+    "lastFailedInARow": "Die letzten {{count}} Ausführungen sind fehlgeschlagen",
+    "lastRun": "Letzte Ausführung",
+    "amountMoved": "Überwiesener Betrag",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Nicht genug Geld auf dem Konto",
+      "INVALID": "Die Überweisung war ungültig",
+      "PLATFORM": "Das System konnte die Überweisung nicht ausführen",
+      "OTHER": "Die Überweisung ist fehlgeschlagen"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Zahlen Sie Geld auf das Ausgangskonto ein oder ändern Sie den Dauerauftrag.",
+      "OTHER": "Öffnen Sie den Dauerauftrag und prüfen Sie beide Konten."
+    },
+    "failingSince": "Fehlerhaft seit",
+    "firstFailure": "Erster Fehler in diesem Zeitraum",
+    "serverMessage": "Meldung vom Server",
+    "runHistory": "Ausführungsverlauf",
+    "showEveryRun": "Jede Ausführung anzeigen",
+    "groupRuns": "Ausführungen gruppieren",
+    "failedRuns": "Fehlgeschlagene Ausführungen",
+    "successfulRuns": "Erfolgreiche Ausführungen"
   },
   "transactionHistory": {
     "title": "Transaktionsverlauf",
@@ -14223,6 +14275,24 @@
     "pages": "Onboarding-Übersicht",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Nach dem Abschluss einer Filiale können Buchungen bis zum Abschlussdatum nicht mehr hinzugefügt oder storniert werden. Untergeordnete Filialen werden dabei nicht abgeschlossen.",
+    "closedThrough": "Abgeschlossen bis {{date}}",
+    "check": "Filialen anzeigen, die bis {{date}} abgeschlossen sind",
+    "never": "Nie abgeschlossen",
+    "behind": "Im Rückstand",
+    "later": "Später eröffnet",
+    "open": "Offen",
+    "openDays": "Offene Tage",
+    "openEntries": "Noch nicht abgeschlossene Buchungen",
+    "openSince": "Offen seit {{date}}",
+    "closeBooks": "Bücher schließen",
+    "effect": "Buchungen bis {{date}} können nicht mehr hinzugefügt oder storniert werden.",
+    "openSubOffices": "Untergeordnete Filialen, die nicht bis {{date}} abgeschlossen sind",
+    "closeSubOffices": "Diese Filialen abschließen",
+    "reopen": "Wieder öffnen",
+    "reopenEffect": "Buchungen können wieder hinzugefügt und storniert werden für"
+  },
   "recordListing": {
     "loadingMore": "Weitere Kredite werden geladen…",
     "incomplete": "Einige Kredite konnten nicht geladen werden. Die Ergebnisse sind unvollständig.",
@@ -16534,5 +16604,23 @@
       "more": "Dieses Ereignis enthält weitere technische Daten, die hier nicht angezeigt werden.",
       "resourceNeeded": "Wählen Sie auch die Art des Datensatzes."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Bis zu diesem Datum fällig",
+    "everything": "Gesamter offener Betrag",
+    "progress": "{{paid}} von {{total}} Raten bezahlt",
+    "pickHint": "Wählen Sie eine Rate, um alles bis einschließlich dieser Rate zu bezahlen.",
+    "thisRepayment": "Diese Rückzahlung",
+    "installment": "Rate {{number}}, fällig am {{date}}, {{amount}} offen",
+    "covers": "Was diese Rückzahlung abdeckt",
+    "enterAmount": "Geben Sie einen Betrag ein, um zu sehen, was er abdeckt.",
+    "noSplit": "Dieses Darlehen teilt Zahlungen nach eigenen Regeln auf. Die Aufteilung steht daher erst nach dem Speichern der Rückzahlung fest.",
+    "settled": "Vollständig bezahlt",
+    "left": "{{amount}} offen",
+    "surplus": "Das sind {{amount}} mehr, als für das Darlehen geschuldet wird. Das Darlehen wird überzahlt.",
+    "backdated": "Es gibt eine spätere Rückzahlung am {{date}}. Sie wird neu aufgeteilt, nachdem diese gespeichert wurde.",
+    "recalculates": "Die Zinsen dieses Darlehens hängen vom Zahlungsdatum ab. Die genaue Aufteilung steht daher erst nach dem Speichern der Rückzahlung fest.",
+    "preview": "Dies ist eine Vorschau. Die genaue Aufteilung wird beim Speichern der Rückzahlung berechnet.",
+    "loadFailed": "Die Raten konnten nicht geladen werden. Sie können die Rückzahlung trotzdem erfassen."
   }
 }

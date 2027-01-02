@@ -402,3 +402,151 @@ describe('ChargesTabComponent of a group', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/groups/13/recurring-deposits-accounts', { skipLocationChange: true });
   });
 });
+
+interface DialogCloseResult {
+  data?: { value: { amount: number; dueDate?: Date } };
+  confirm?: boolean;
+  delete?: boolean;
+}
+
+describe('Recurring Deposits ChargesTabComponent dialog dismiss handling', () => {
+  let executeSavingsAccountChargesCommand: jest.Mock;
+  let editSavingsAccountCharge: jest.Mock;
+  let deleteSavingsAccountCharge: jest.Mock;
+  let formatDate: jest.Mock;
+  let navigateByUrl: jest.Mock;
+  let navigate: jest.Mock;
+
+  function createComponent(dialogResult: DialogCloseResult | undefined): ChargesTabComponent {
+    executeSavingsAccountChargesCommand = jest.fn().mockReturnValue(of({ resourceId: 7 }));
+    editSavingsAccountCharge = jest.fn().mockReturnValue(of({ resourceId: 7 }));
+    deleteSavingsAccountCharge = jest.fn().mockReturnValue(of({ resourceId: 7 }));
+    formatDate = jest.fn().mockReturnValue('29 December 2026');
+    navigateByUrl = jest.fn().mockResolvedValue(true);
+    navigate = jest.fn().mockResolvedValue(true);
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { parent: { data: of({ recurringDepositsAccountData: { id: 3, clientId: 1, charges: [] } }) } }
+        },
+        {
+          provide: Router,
+          useValue: { url: '/clients/1/recurring-deposits-accounts/3/charges', navigateByUrl, navigate }
+        },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(dialogResult) }) } },
+        {
+          provide: SavingsService,
+          useValue: {
+            executeSavingsAccountChargesCommand,
+            editSavingsAccountCharge,
+            deleteSavingsAccountCharge
+          }
+        },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: PendingApprovalService, useValue: { handle: jest.fn().mockReturnValue(false) } }
+      ]
+    });
+
+    return TestBed.runInInjectionContext(() => new ChargesTabComponent());
+  }
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.clearAllMocks();
+  });
+
+  const actions: [
+    string,
+    (component: ChargesTabComponent) => void
+  ][] = [
+    [
+      'payCharge',
+      (component) => component.payCharge(7)
+    ],
+    [
+      'waiveCharge',
+      (component) => component.waiveCharge(7)
+    ],
+    [
+      'inactivateCharge',
+      (component) => component.inactivateCharge(7)
+    ],
+    [
+      'editCharge',
+      (component) => component.editCharge({ id: 7, amount: 50 })
+    ],
+    [
+      'deleteCharge',
+      (component) => component.deleteCharge(7)
+    ]
+  ];
+
+  it.each(actions)('does not throw or call service when %s dialog is dismissed with undefined', (_name, run) => {
+    jest.useFakeTimers();
+    const component = createComponent(undefined);
+
+    expect(() => {
+      run(component);
+      jest.runAllTimers();
+    }).not.toThrow();
+    expect(executeSavingsAccountChargesCommand).not.toHaveBeenCalled();
+    expect(editSavingsAccountCharge).not.toHaveBeenCalled();
+    expect(deleteSavingsAccountCharge).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('pays the charge when payCharge dialog is submitted', () => {
+    const dueDate = new Date(2026, 11, 29);
+    const component = createComponent({ data: { value: { amount: 100, dueDate } } });
+
+    component.payCharge(7);
+
+    expect(formatDate).toHaveBeenCalledWith(dueDate, 'dd MMMM yyyy');
+    expect(executeSavingsAccountChargesCommand).toHaveBeenCalledWith(
+      3,
+      'paycharge',
+      { amount: 100, dueDate: '29 December 2026', dateFormat: 'dd MMMM yyyy', locale: 'en' },
+      7
+    );
+  });
+
+  it('waives the charge when waiveCharge dialog is confirmed', () => {
+    const component = createComponent({ confirm: true });
+
+    component.waiveCharge(7);
+
+    expect(executeSavingsAccountChargesCommand).toHaveBeenCalledWith(3, 'waive', {}, 7);
+  });
+
+  it('inactivates the charge when inactivateCharge dialog is confirmed', () => {
+    const component = createComponent({ confirm: true });
+
+    component.inactivateCharge(7);
+
+    expect(executeSavingsAccountChargesCommand).toHaveBeenCalledWith(3, 'inactivate', {}, 7);
+  });
+
+  it('edits the charge when editCharge dialog is submitted', () => {
+    const component = createComponent({ data: { value: { amount: 75 } } });
+
+    component.editCharge({ id: 7, amount: 50 });
+
+    expect(editSavingsAccountCharge).toHaveBeenCalledWith(
+      3,
+      { amount: 75, dateFormat: 'dd MMMM yyyy', locale: 'en' },
+      7
+    );
+  });
+
+  it('deletes the charge when deleteCharge dialog is confirmed', () => {
+    const component = createComponent({ delete: true });
+
+    component.deleteCharge(7);
+
+    expect(deleteSavingsAccountCharge).toHaveBeenCalledWith(3, 7);
+  });
+});

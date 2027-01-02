@@ -1,0 +1,230 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<aside class="panel mat-elevation-z2" [attr.aria-label]="history().name">
+  <header class="panel-header">
+    <div class="panel-heading">
+      <h3 class="panel-title">{{ history().from.clientName || history().name }}</h3>
+      <p class="panel-secondary">{{ history().name }}</p>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="closed.emit()"
+      [matTooltip]="'labels.buttons.Close' | translate"
+      [attr.aria-label]="'labels.buttons.Close' | translate"
+    >
+      <fa-icon icon="times"></fa-icon>
+    </button>
+  </header>
+
+  <!-- Why it fails -->
+  @if (failingSince(); as since) {
+    @let last = history().runs[0];
+    <section class="panel-problem">
+      <strong>
+        <fa-icon icon="exclamation-circle" class="panel-icon-start"></fa-icon>
+        {{ 'standingInstructionRuns.reason.' + last.reason | translate }}
+      </strong>
+      <p>
+        {{
+          (hasMovedMoney() ? 'standingInstructionRuns.failingSince' : 'standingInstructionRuns.firstFailure')
+            | translate
+        }}: {{ dateOfDay(since) | dateFormat }}
+      </p>
+      <p>
+        {{
+          (last.reason === 'NOT_ENOUGH_MONEY'
+            ? 'standingInstructionRuns.advice.NOT_ENOUGH_MONEY'
+            : 'standingInstructionRuns.advice.OTHER'
+          ) | translate
+        }}
+      </p>
+      @if (last.message) {
+        <p class="panel-message">
+          {{ 'standingInstructionRuns.serverMessage' | translate }}: <code>{{ last.message }}</code>
+        </p>
+      }
+    </section>
+  }
+
+  <!-- The two accounts -->
+  <ol class="panel-route">
+    @for (
+      stop of [
+        { label: 'labels.inputs.From Account', party: history().from },
+        { label: 'labels.inputs.To Account', party: history().to }
+      ];
+      track stop.label
+    ) {
+      <li class="panel-stop">
+        <span class="panel-stop-icon" aria-hidden="true">
+          <fa-icon [icon]="stop.party.isLoan ? 'hand-holding-usd' : 'piggy-bank'"></fa-icon>
+        </span>
+        <span class="panel-stop-text">
+          <span class="panel-secondary">{{ stop.label | translate }}</span>
+          @if (stop.party.link) {
+            <a [routerLink]="stop.party.link">{{ stop.party.productName }} · {{ stop.party.accountNo }}</a>
+          } @else {
+            <span>{{ stop.party.productName }} · {{ stop.party.accountNo }}</span>
+          }
+          @if (stop.party.clientName) {
+            <span class="panel-secondary">{{ stop.party.clientName }} ({{ stop.party.clientId }})</span>
+          }
+        </span>
+      </li>
+    }
+  </ol>
+
+  <!-- Setup -->
+  <section [attr.aria-busy]="!setup() && !setupFailed()">
+    @if (setup(); as setup) {
+      <dl class="panel-facts">
+        @if (setup.status) {
+          <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+          <dd>{{ optionLabels + setup.status.code | translate }}</dd>
+        }
+        @if (setup.transferType) {
+          <dt>{{ 'labels.inputs.Transfer Type' | translate }}</dt>
+          <dd>{{ optionLabels + setup.transferType.code | translate }}</dd>
+        }
+        <dt>{{ 'labels.inputs.Amount' | translate }}</dt>
+        <dd>
+          @if (isDuesAmount()) {
+            {{ optionLabels + 'standingInstructionType.dues' | translate }}
+          } @else {
+            {{ setup.amount | formatNumber }}
+          }
+        </dd>
+        <dt>{{ 'labels.inputs.Recurrence' | translate }}</dt>
+        <dd>
+          @if (isAsPerDues()) {
+            {{ optionLabels + 'accountTransferRecurrenceType.as.per.dues' | translate }}
+          } @else {
+            {{ setup.recurrenceInterval }}
+            @if (setup.recurrenceFrequency) {
+              {{ optionLabels + setup.recurrenceFrequency.code | translate }}
+            }
+          }
+        </dd>
+        @if (setup.priority) {
+          <dt>{{ 'labels.inputs.Priority' | translate }}</dt>
+          <dd>{{ optionLabels + setup.priority.code | translate }}</dd>
+        }
+        @if (setup.validFrom) {
+          <dt>{{ 'labels.inputs.Validity' | translate }}</dt>
+          <dd>
+            {{ setup.validFrom | dateFormat }} –
+            @if (setup.validTill) {
+              {{ setup.validTill | dateFormat }}
+            }
+          </dd>
+        }
+        @if (hasMovedMoney()) {
+          <dt>{{ 'standingInstructionRuns.amountMoved' | translate }}</dt>
+          <dd>{{ history().amountMoved | formatNumber }}</dd>
+        }
+      </dl>
+    } @else if (setupFailed()) {
+      <div class="panel-retry" role="alert">
+        <span>{{ 'labels.text.Failed to load' | translate }}</span>
+        <button mat-stroked-button type="button" (click)="reloadSetup()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    } @else {
+      <mat-progress-bar
+        mode="indeterminate"
+        [attr.aria-label]="'labels.text.Loading data' | translate"
+      ></mat-progress-bar>
+    }
+  </section>
+
+  <!-- Runs -->
+  <section>
+    <div class="panel-runs-header">
+      <h4 class="panel-subtitle">
+        {{ 'standingInstructionRuns.runHistory' | translate }}
+        <span class="panel-count">{{ history().runs.length }}</span>
+      </h4>
+      @if (stretches().length < history().runs.length) {
+        <button mat-button type="button" (click)="showEveryRun.set(!showEveryRun())">
+          {{
+            (showEveryRun() ? 'standingInstructionRuns.groupRuns' : 'standingInstructionRuns.showEveryRun') | translate
+          }}
+        </button>
+      }
+    </div>
+    <ol class="panel-runs" tabindex="0" [attr.aria-label]="'standingInstructionRuns.runHistory' | translate">
+      @if (showEveryRun()) {
+        @for (run of history().runs; track $index) {
+          <li class="panel-run" [class.panel-run-failed]="run.failed" [class.panel-run-partial]="run.partial">
+            <span class="panel-run-text">
+              <span class="panel-run-title">{{ dateOfDay(run.day) | dateFormat }}</span>
+              <span class="panel-secondary">
+                {{
+                  (run.failed
+                    ? 'standingInstructionRuns.reason.' + run.reason
+                    : run.partial
+                      ? 'labels.catalogs.Partial'
+                      : 'standingInstructionRuns.outcome.SUCCEEDED'
+                  ) | translate
+                }}
+              </span>
+            </span>
+            @if (run.amount !== null) {
+              <span class="panel-run-amount">{{ run.amount | formatNumber }}</span>
+            }
+          </li>
+        }
+      } @else {
+        @for (stretch of stretches(); track $index) {
+          <li class="panel-run" [class.panel-run-failed]="stretch.failed" [class.panel-run-partial]="stretch.partial">
+            <span class="panel-run-text">
+              <span class="panel-run-title">
+                {{
+                  (stretch.failed
+                    ? 'standingInstructionRuns.failedRuns'
+                    : stretch.partial
+                      ? 'labels.catalogs.Partial'
+                      : 'standingInstructionRuns.successfulRuns'
+                  ) | translate
+                }}: {{ stretch.count }}
+              </span>
+              <span class="panel-secondary">
+                @if (stretch.fromDay !== stretch.toDay) {
+                  {{ dateOfDay(stretch.fromDay) | dateFormat }} –
+                }
+                {{ dateOfDay(stretch.toDay) | dateFormat }}
+              </span>
+              @if (stretch.failed) {
+                <span class="panel-secondary">
+                  {{ 'standingInstructionRuns.reason.' + stretch.reason | translate }}
+                </span>
+              }
+            </span>
+            @if (!stretch.failed) {
+              <span class="panel-run-amount">{{ stretch.amount | formatNumber }}</span>
+            }
+          </li>
+        }
+      }
+    </ol>
+  </section>
+
+  @if (history().from.clientId) {
+    <a
+      mat-stroked-button
+      class="panel-open"
+      [routerLink]="['/clients', history().from.clientId, 'standing-instructions', history().id, 'view']"
+    >
+      <fa-icon icon="eye" class="panel-icon-start"></fa-icon>
+      {{ 'tooltips.View Standing Instruction' | translate }}
+    </a>
+  }
+</aside>

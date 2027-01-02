@@ -7137,6 +7137,9 @@
       "GLAccount Balances Application": "Ciò rende più semplice per un'organizzazione che desidera passare a Mifos trasferire i saldi dei conti GL (dall'applicazione di contabilità esistente o dal sistema manuale) a Mifos X Accounting.",
       "GLIM Account View": "Visualizzazione dell'account GLIM",
       "GLIM account not reloaded": "L'azione è stata eseguita, ma i prestiti aggiornati non sono stati caricati. Aggiorna prima di continuare.",
+      "Bulk JLG group has no meeting": "Questo gruppo non ha una riunione. Per far seguire ai prestiti le date delle riunioni, allegane prima una.",
+      "Bulk JLG loans may have been created": "I prestiti potrebbero essere stati creati, ma Fineract non lo ha confermato. Controlla i prestiti dei membri prima di ripetere la richiesta:",
+      "Tranches fix the principal of every loan": "Le tranche del passaggio Termini fissano il capitale di ogni prestito.",
       "GLIM action may have been applied": "L'azione potrebbe essere stata eseguita, ma Fineract non lo ha confermato. Aggiorna per controllare i prestiti prima di riprovare.",
       "GLIM members have different statuses": "I prestiti dei membri hanno stati diversi, quindi alcune azioni di gruppo non sono disponibili.",
       "GSIM account not fully loaded": "Non è stato possibile caricare tutti i conti di risparmio dei membri. Aggiorna prima di continuare.",
@@ -9840,6 +9843,55 @@
       "options": "Impossibile caricare le opzioni di gestione della liquidità",
       "receipt": "Impossibile caricare la ricevuta"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Con errori ora: {{count}} di {{total}} istruzioni permanenti",
+    "noneFailing": "Nessuna istruzione permanente ha errori ora",
+    "runTotals": "Esecuzioni: {{total}} · Riuscite: {{succeeded}} · Non riuscite: {{failed}}",
+    "health": {
+      "ALL": "Tutte",
+      "FAILING": "Con errori ora",
+      "RECOVERED": "Ripristinate",
+      "WORKING": "Senza errori"
+    },
+    "search": "Cerca per cliente o conto",
+    "period": {
+      "30": "30 giorni",
+      "90": "90 giorni",
+      "365": "12 mesi",
+      "CUSTOM": "Personalizzato"
+    },
+    "truncated": "Sono mostrate le ultime {{shown}} di {{total}} esecuzioni. Scegli un periodo più breve per vedere le altre.",
+    "empty": "Nessuna istruzione permanente eseguita in questo periodo",
+    "outcome": {
+      "NONE": "Nessuna esecuzione",
+      "SUCCEEDED": "Riuscita",
+      "FAILED": "Non riuscita",
+      "MIXED": "Alcune esecuzioni non riuscite"
+    },
+    "daysPerBar": "Ogni barra equivale a {{count}} giorni",
+    "lastFailed": "L’ultima esecuzione non è riuscita",
+    "lastFailedInARow": "Le ultime {{count}} esecuzioni non sono riuscite",
+    "lastRun": "Ultima esecuzione",
+    "amountMoved": "Importo trasferito",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Denaro insufficiente sul conto",
+      "INVALID": "Il trasferimento non era valido",
+      "PLATFORM": "Il sistema non ha potuto eseguire il trasferimento",
+      "OTHER": "Il trasferimento non è riuscito"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Versa denaro sul conto di origine o modifica l’istruzione.",
+      "OTHER": "Apri l’istruzione e controlla entrambi i conti."
+    },
+    "failingSince": "Con errori dal",
+    "firstFailure": "Primo errore in questo periodo",
+    "serverMessage": "Messaggio del server",
+    "runHistory": "Cronologia delle esecuzioni",
+    "showEveryRun": "Mostra ogni esecuzione",
+    "groupRuns": "Raggruppa le esecuzioni",
+    "failedRuns": "Esecuzioni non riuscite",
+    "successfulRuns": "Esecuzioni riuscite"
   },
   "transactionHistory": {
     "title": "Cronologia transazioni",
@@ -14221,6 +14273,24 @@
     "pages": "Pannello di onboarding",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Dopo la chiusura di una filiale, le registrazioni con data fino alla data di chiusura non possono essere aggiunte né stornate. La chiusura di una filiale non chiude le sue sottofiliali.",
+    "closedThrough": "Chiusa fino al {{date}}",
+    "check": "Mostra le filiali chiuse fino al {{date}}",
+    "never": "Mai chiusa",
+    "behind": "In ritardo",
+    "later": "Aperta dopo",
+    "open": "Aperto",
+    "openDays": "Giorni aperti",
+    "openEntries": "Registrazioni non ancora chiuse",
+    "openSince": "Aperta dal {{date}}",
+    "closeBooks": "Chiudi i libri",
+    "effect": "Le registrazioni con data fino al {{date}} non potranno più essere aggiunte né stornate.",
+    "openSubOffices": "Sottofiliali non chiuse fino al {{date}}",
+    "closeSubOffices": "Chiudi queste sottofiliali",
+    "reopen": "Riapri",
+    "reopenEffect": "Sarà di nuovo possibile aggiungere e stornare registrazioni per il periodo"
+  },
   "recordListing": {
     "loadingMore": "Caricamento di altri prestiti…",
     "incomplete": "Alcuni prestiti non sono stati caricati. I risultati sono incompleti.",
@@ -16532,5 +16602,23 @@
       "more": "Questo evento contiene altri dati tecnici che non sono mostrati qui.",
       "resourceNeeded": "Scegli anche il tipo di registrazione."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Dovuto a questa data",
+    "everything": "Tutto il dovuto",
+    "progress": "{{paid}} rate pagate su {{total}}",
+    "pickHint": "Seleziona una rata per pagare tutto fino a quella rata inclusa.",
+    "thisRepayment": "Questo rimborso",
+    "installment": "Rata {{number}}, scadenza {{date}}, {{amount}} da pagare",
+    "covers": "Cosa copre questo rimborso",
+    "enterAmount": "Inserisci un importo per vedere cosa copre.",
+    "noSplit": "Questo prestito ripartisce i pagamenti con regole proprie, quindi la ripartizione si conosce solo dopo il salvataggio del rimborso.",
+    "settled": "Pagata per intero",
+    "left": "Restano {{amount}}",
+    "surplus": "Sono {{amount}} in più di quanto dovuto. Il prestito risulterà pagato in eccesso.",
+    "backdated": "Esiste un rimborso successivo del {{date}}. Verrà ripartito di nuovo dopo il salvataggio di questo.",
+    "recalculates": "Gli interessi di questo prestito dipendono dalla data di pagamento, quindi la ripartizione esatta si conosce solo dopo il salvataggio del rimborso.",
+    "preview": "Questa è un'anteprima. La ripartizione esatta viene calcolata al salvataggio del rimborso.",
+    "loadFailed": "Impossibile caricare le rate. Puoi comunque inserire il rimborso."
   }
 }

@@ -7137,6 +7137,9 @@
       "GLAccount Balances Application": "Hii hurahisisha shirika linalotaka kuhamia Mifos kuhamisha salio la akaunti ya GL (kutoka maombi yao ya uhasibu iliyopo au mfumo wao wenyewe) hadi Mifos X Accounting.",
       "GLIM Account View": "Mwonekano wa Akaunti ya GLIM",
       "GLIM account not reloaded": "Kitendo kimefanyika, lakini mikopo iliyosasishwa haikuweza kupakiwa. Onyesha upya kabla ya kuendelea.",
+      "Bulk JLG group has no meeting": "Kikundi hiki hakina mkutano. Ili mikopo ifuate tarehe za mikutano, ambatanisha mkutano kwanza.",
+      "Bulk JLG loans may have been created": "Huenda mikopo imeundwa, lakini Fineract haikuthibitisha. Angalia mikopo ya wanachama kabla ya kuomba tena:",
+      "Tranches fix the principal of every loan": "Awamu za hatua ya Masharti huweka kiasi cha msingi cha kila mkopo.",
       "GLIM action may have been applied": "Huenda kitendo kimefanyika, lakini Fineract haikuthibitisha. Onyesha upya ili kuangalia mikopo kabla ya kujaribu tena.",
       "GLIM members have different statuses": "Mikopo ya wanachama ina hali tofauti, kwa hivyo baadhi ya vitendo vya kikundi havipatikani.",
       "GSIM account not fully loaded": "Akaunti zote za akiba za wanachama hazikuweza kupakiwa. Onyesha upya kabla ya kuendelea.",
@@ -9840,6 +9843,55 @@
       "options": "Chaguo za usimamizi wa pesa hazikuweza kupakiwa",
       "receipt": "Risiti haikuweza kupakiwa"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Yanayoshindwa sasa: {{count}} kati ya maagizo ya kudumu {{total}}",
+    "noneFailing": "Hakuna agizo la kudumu linaloshindwa sasa",
+    "runTotals": "Utekelezaji: {{total}} · Uliofaulu: {{succeeded}} · Ulioshindwa: {{failed}}",
+    "health": {
+      "ALL": "Yote",
+      "FAILING": "Yanashindwa sasa",
+      "RECOVERED": "Yamerejea",
+      "WORKING": "Bila kushindwa"
+    },
+    "search": "Tafuta kwa mteja au akaunti",
+    "period": {
+      "30": "Siku 30",
+      "90": "Siku 90",
+      "365": "Miezi 12",
+      "CUSTOM": "Maalum"
+    },
+    "truncated": "Inaonyesha utekelezaji {{shown}} wa karibuni kati ya {{total}}. Chagua kipindi kifupi zaidi kuona mwingine.",
+    "empty": "Hakuna agizo la kudumu lililotekelezwa katika kipindi hiki",
+    "outcome": {
+      "NONE": "Hakuna utekelezaji",
+      "SUCCEEDED": "Umefaulu",
+      "FAILED": "Umeshindwa",
+      "MIXED": "Baadhi ya utekelezaji umeshindwa"
+    },
+    "daysPerBar": "Kila mstari ni siku {{count}}",
+    "lastFailed": "Utekelezaji wa mwisho umeshindwa",
+    "lastFailedInARow": "Utekelezaji {{count}} wa mwisho umeshindwa",
+    "lastRun": "Utekelezaji wa mwisho",
+    "amountMoved": "Kiasi kilichohamishwa",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Hakuna pesa za kutosha kwenye akaunti",
+      "INVALID": "Uhamisho haukuwa halali",
+      "PLATFORM": "Mfumo haukuweza kufanya uhamisho",
+      "OTHER": "Uhamisho umeshindwa"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Weka pesa kwenye akaunti inayotoa uhamisho, au badilisha agizo.",
+      "OTHER": "Fungua agizo na uangalie akaunti zote mbili."
+    },
+    "failingSince": "Inashindwa tangu",
+    "firstFailure": "Kushindwa kwa kwanza katika kipindi hiki",
+    "serverMessage": "Ujumbe kutoka kwa seva",
+    "runHistory": "Historia ya utekelezaji",
+    "showEveryRun": "Onyesha kila utekelezaji",
+    "groupRuns": "Panga utekelezaji kwa vikundi",
+    "failedRuns": "Utekelezaji ulioshindwa",
+    "successfulRuns": "Utekelezaji uliofaulu"
   },
   "transactionHistory": {
     "title": "Historia ya miamala",
@@ -14221,6 +14273,24 @@
     "pages": "Bodi ya uandikishaji",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Ofisi ikishafungwa, maingizo ya hadi tarehe ya kufunga hayawezi kuongezwa wala kubatilishwa. Kufunga ofisi hakufungi ofisi zake ndogo.",
+    "closedThrough": "Imefungwa hadi {{date}}",
+    "check": "Onyesha ofisi zilizofungwa hadi {{date}}",
+    "never": "Haijawahi kufungwa",
+    "behind": "Imechelewa",
+    "later": "Ilifunguliwa baadaye",
+    "open": "Wazi",
+    "openDays": "Siku zilizo wazi",
+    "openEntries": "Maingizo ambayo bado hayajafungwa",
+    "openSince": "Wazi tangu {{date}}",
+    "closeBooks": "Funga vitabu",
+    "effect": "Maingizo ya hadi {{date}} hayataweza tena kuongezwa wala kubatilishwa.",
+    "openSubOffices": "Ofisi ndogo ambazo hazijafungwa hadi {{date}}",
+    "closeSubOffices": "Funga ofisi hizi ndogo",
+    "reopen": "Fungua tena",
+    "reopenEffect": "Maingizo yanaweza kuongezwa na kubatilishwa tena kwa kipindi cha"
+  },
   "recordListing": {
     "loadingMore": "Inapakia mikopo zaidi…",
     "incomplete": "Baadhi ya mikopo haikuweza kupakiwa. Matokeo hayajakamilika.",
@@ -16532,5 +16602,23 @@
       "more": "Tukio hili lina data nyingine ya kiufundi ambayo haionyeshwi hapa.",
       "resourceNeeded": "Chagua pia aina ya rekodi."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Inayodaiwa hadi tarehe hii",
+    "everything": "Deni lote",
+    "progress": "Awamu {{paid}} kati ya {{total}} zimelipwa",
+    "pickHint": "Chagua awamu ili kulipa kila kitu hadi awamu hiyo.",
+    "thisRepayment": "Malipo haya",
+    "installment": "Awamu ya {{number}}, mwisho wa kulipa {{date}}, deni {{amount}}",
+    "covers": "Malipo haya yanalipia nini",
+    "enterAmount": "Weka kiasi ili kuona kinalipia nini.",
+    "noSplit": "Mkopo huu hugawa malipo kwa kanuni zake, kwa hiyo mgawanyo hujulikana tu baada ya malipo kuhifadhiwa.",
+    "settled": "Imelipwa kikamilifu",
+    "left": "Imebaki {{amount}}",
+    "surplus": "Hii ni {{amount}} zaidi ya deni la mkopo. Mkopo utakuwa umelipwa kupita kiasi.",
+    "backdated": "Kuna malipo ya baadaye ya tarehe {{date}}. Yatagawanywa upya baada ya haya kuhifadhiwa.",
+    "recalculates": "Riba ya mkopo huu inategemea tarehe ya malipo, kwa hiyo mgawanyo kamili hujulikana tu baada ya malipo kuhifadhiwa.",
+    "preview": "Hili ni onyesho la awali. Mgawanyo kamili huhesabiwa malipo yanapohifadhiwa.",
+    "loadFailed": "Awamu hazikuweza kupakiwa. Bado unaweza kuweka malipo."
   }
 }

@@ -1,0 +1,232 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+.picker {
+  padding: 16px 24px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  color: var(--ds-text-1);
+
+  p {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 13px;
+  }
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+button {
+  border: 1px solid var(--ds-border-strong);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-600);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.amount {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--ds-radius, 8px);
+  font-size: 13px;
+  text-align: start;
+
+  strong {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  .for {
+    color: var(--ds-text-2);
+  }
+
+  &.overdue strong {
+    color: var(--ds-alert);
+  }
+
+  &:hover {
+    border-color: var(--ds-blue-600);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--ds-blue-600);
+    background-color: var(--ds-blue-50);
+    box-shadow: inset 0 0 0 1px var(--ds-blue-600);
+  }
+}
+
+.strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 24px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  li::before {
+    width: 12px;
+    height: 12px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    content: '';
+  }
+
+  .paid::before {
+    background-color: var(--ds-zero);
+  }
+
+  .covered::before {
+    background-color: var(--ds-blue-600);
+  }
+
+  .late::before {
+    border-color: var(--ds-alert);
+    background-color: var(--ds-alert-bg);
+  }
+}
+
+// Long loans have hundreds of installments, so the strip scrolls and the page does not.
+.strip {
+  display: flex;
+  gap: 8px;
+  margin: 8px -8px 0;
+  padding: 8px;
+  overflow-x: auto;
+  list-style: none;
+
+  li {
+    flex: 1 0 72px;
+  }
+}
+
+.bucket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius, 8px);
+  font-size: 12px;
+
+  .number {
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .date {
+    color: var(--ds-text-2);
+    white-space: nowrap;
+  }
+
+  &.overdue .date {
+    color: var(--ds-alert);
+  }
+}
+
+.level {
+  display: flex;
+  position: relative;
+  flex-direction: column-reverse;
+  width: 100%;
+  height: 72px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface-alt);
+  overflow: hidden;
+
+  .overdue & {
+    border-color: var(--ds-alert);
+    background-color: var(--ds-alert-bg);
+  }
+
+  .bucket:hover:enabled & {
+    border-color: var(--ds-blue-600);
+    box-shadow: 0 0 0 1px var(--ds-blue-600);
+  }
+
+  .paid {
+    background-color: var(--ds-zero);
+  }
+
+  .covered {
+    background-color: var(--ds-blue-600);
+    transition: height 200ms ease-out;
+  }
+
+  fa-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: var(--ds-surface);
+    font-size: 16px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level .covered {
+    transition: none;
+  }
+}
+
+@media (width <= 600px) {
+  .picker {
+    padding: 16px;
+  }
+}

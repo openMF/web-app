@@ -1348,6 +1348,16 @@ describe('LoansAccountTermsStepComponent — collateral for a JLG application', 
     expect(component.loanCollateral.collateral).toEqual([]);
   });
 
+  it('does not offer collateral, or send it, for terms shared by the members of a group', () => {
+    component.loansAccountTemplate = { group: { id: 2 } };
+    expect(component.collateralAllowed).toBe(true);
+
+    component.loanPerMember = true;
+
+    expect(component.collateralAllowed).toBe(false);
+    expect(component.loanCollateral.collateral).toEqual([]);
+  });
+
   it('keeps collateral for an individual loan', () => {
     component.loansAccountTemplate = { clientId: 1 };
 

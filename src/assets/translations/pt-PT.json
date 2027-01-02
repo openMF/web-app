@@ -7137,6 +7137,9 @@
       "GLAccount Balances Application": "Isso torna mais fácil para uma organização que deseja migrar para o Mifos transferir saldos de contas contábeis (de seu aplicativo de contabilidade ou sistema manual existente) para o Mifos X Accounting.",
       "GLIM Account View": "Visualização da conta GLIM",
       "GLIM account not reloaded": "A ação foi realizada, mas não foi possível carregar os empréstimos atualizados. Atualize antes de continuar.",
+      "Bulk JLG group has no meeting": "Este grupo não tem reunião. Para que os empréstimos sigam as datas das reuniões, anexe uma primeiro.",
+      "Bulk JLG loans may have been created": "Os empréstimos podem ter sido criados, mas o Fineract não o confirmou. Verifique os empréstimos dos membros antes de voltar a solicitá-los:",
+      "Tranches fix the principal of every loan": "As tranches do passo Termos fixam o capital de cada empréstimo.",
       "GLIM action may have been applied": "A ação pode ter sido realizada, mas o Fineract não o confirmou. Atualize para verificar os empréstimos antes de tentar novamente.",
       "GLIM members have different statuses": "Os empréstimos dos membros têm estados diferentes, pelo que algumas ações de grupo não estão disponíveis.",
       "GSIM account not fully loaded": "Não foi possível carregar todas as contas de poupança dos membros. Atualize antes de continuar.",
@@ -9840,6 +9843,55 @@
       "options": "Não foi possível carregar as opções de gerenciamento de caixa",
       "receipt": "Não foi possível carregar o recibo"
     }
+  },
+  "standingInstructionRuns": {
+    "failingNow": "Com falhas agora: {{count}} de {{total}} instruções permanentes",
+    "noneFailing": "Nenhuma instrução permanente está a falhar agora",
+    "runTotals": "Execuções: {{total}} · Com êxito: {{succeeded}} · Falhadas: {{failed}}",
+    "health": {
+      "ALL": "Todas",
+      "FAILING": "Com falhas agora",
+      "RECOVERED": "Recuperadas",
+      "WORKING": "Sem falhas"
+    },
+    "search": "Pesquisar por cliente ou conta",
+    "period": {
+      "30": "30 dias",
+      "90": "90 dias",
+      "365": "12 meses",
+      "CUSTOM": "Personalizado"
+    },
+    "truncated": "A mostrar as últimas {{shown}} de {{total}} execuções. Escolha um período mais curto para ver as restantes.",
+    "empty": "Nenhuma instrução permanente foi executada neste período",
+    "outcome": {
+      "NONE": "Sem execução",
+      "SUCCEEDED": "Com êxito",
+      "FAILED": "Falhada",
+      "MIXED": "Algumas execuções falharam"
+    },
+    "daysPerBar": "Cada barra representa {{count}} dias",
+    "lastFailed": "A última execução falhou",
+    "lastFailedInARow": "As últimas {{count}} execuções falharam",
+    "lastRun": "Última execução",
+    "amountMoved": "Montante transferido",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Não há dinheiro suficiente na conta",
+      "INVALID": "A transferência não era válida",
+      "PLATFORM": "O sistema não conseguiu fazer a transferência",
+      "OTHER": "A transferência falhou"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Deposite dinheiro na conta de origem ou altere a instrução.",
+      "OTHER": "Abra a instrução e verifique as duas contas."
+    },
+    "failingSince": "A falhar desde",
+    "firstFailure": "Primeira falha neste período",
+    "serverMessage": "Mensagem do servidor",
+    "runHistory": "Histórico de execuções",
+    "showEveryRun": "Mostrar cada execução",
+    "groupRuns": "Agrupar execuções",
+    "failedRuns": "Execuções falhadas",
+    "successfulRuns": "Execuções com êxito"
   },
   "transactionHistory": {
     "title": "Histórico de transações",
@@ -14221,6 +14273,24 @@
     "pages": "Painel de integração",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Depois de fechar uma agência, não é possível adicionar nem reverter lançamentos com data até à data de fecho. Fechar uma agência não fecha as suas subagências.",
+    "closedThrough": "Fechada até {{date}}",
+    "check": "Mostrar as agências fechadas até {{date}}",
+    "never": "Nunca fechada",
+    "behind": "Em atraso",
+    "later": "Aberta depois",
+    "open": "Aberto",
+    "openDays": "Dias abertos",
+    "openEntries": "Lançamentos ainda não fechados",
+    "openSince": "Aberta desde {{date}}",
+    "closeBooks": "Fechar a contabilidade",
+    "effect": "Já não será possível adicionar nem reverter lançamentos com data até {{date}}.",
+    "openSubOffices": "Subagências não fechadas até {{date}}",
+    "closeSubOffices": "Fechar estas subagências",
+    "reopen": "Reabrir",
+    "reopenEffect": "Será novamente possível adicionar e reverter lançamentos do período"
+  },
   "recordListing": {
     "loadingMore": "A carregar mais empréstimos…",
     "incomplete": "Não foi possível carregar alguns empréstimos. Os resultados estão incompletos.",
@@ -16532,5 +16602,23 @@
       "more": "Este evento tem outros dados técnicos que não são mostrados aqui.",
       "resourceNeeded": "Escolha também o tipo de registo."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Em dívida até esta data",
+    "everything": "Tudo o que é devido",
+    "progress": "{{paid}} de {{total}} prestações pagas",
+    "pickHint": "Selecione uma prestação para pagar tudo até essa prestação, inclusive.",
+    "thisRepayment": "Este reembolso",
+    "installment": "Prestação {{number}}, vence em {{date}}, {{amount}} em dívida",
+    "covers": "O que este reembolso cobre",
+    "enterAmount": "Introduza um montante para ver o que cobre.",
+    "noSplit": "Este empréstimo distribui os pagamentos com regras próprias, pelo que a distribuição só é conhecida depois de guardar o reembolso.",
+    "settled": "Paga na totalidade",
+    "left": "Faltam {{amount}}",
+    "surplus": "São {{amount}} a mais do que o empréstimo deve. O empréstimo ficará pago em excesso.",
+    "backdated": "Existe um reembolso posterior em {{date}}. Será distribuído novamente depois de guardar este.",
+    "recalculates": "Os juros deste empréstimo dependem da data de pagamento, pelo que a distribuição exata só é conhecida depois de guardar o reembolso.",
+    "preview": "Esta é uma pré-visualização. A distribuição exata é calculada ao guardar o reembolso.",
+    "loadFailed": "Não foi possível carregar as prestações. Ainda pode introduzir o reembolso."
   }
 }

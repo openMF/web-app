@@ -19,6 +19,7 @@ import { PenaltyManagementService } from 'app/loans/services/penalty-management.
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { MakeRepaymentComponent } from './make-repayment.component';
+import { RepaymentPlanStore } from './repayment-plan.store';
 
 /**
  * This screen is shared by term, progressive and Working Capital loans, so the tests that matter most here are the
@@ -49,6 +50,7 @@ describe('MakeRepaymentComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         FormBuilder,
+        RepaymentPlanStore,
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '1' } } } },
         { provide: Router, useValue: { navigate: jest.fn() } },
@@ -70,7 +72,12 @@ describe('MakeRepaymentComponent', () => {
           provide: Dates,
           useValue: {
             formatDate: (date: Date) =>
-              date instanceof Date ? `${date.getDate()} January ${date.getFullYear()}` : String(date)
+              date instanceof Date ? `${date.getDate()} January ${date.getFullYear()}` : String(date),
+            parseDate: ([
+              year,
+              month,
+              day
+            ]: number[]) => new Date(year, month - 1, day)
           }
         },
         penaltyServiceProvider,
@@ -87,7 +94,8 @@ describe('MakeRepaymentComponent', () => {
 
   beforeEach(() => {
     loansServiceStub = {
-      getWorkingCapitalLoanTransactionTemplate: jest.fn().mockReturnValue(of({ ...template, expectedAmount: 9000 }))
+      getWorkingCapitalLoanTransactionTemplate: jest.fn().mockReturnValue(of({ ...template, expectedAmount: 9000 })),
+      getRepaymentPlanLoan: jest.fn(() => of({ currency: { code: 'EUR', decimalPlaces: 2 } }))
     };
     penaltyServiceProvider = { provide: PenaltyManagementService, useValue: { loadPenalties: jest.fn(() => of([])) } };
   });
@@ -237,6 +245,36 @@ describe('MakeRepaymentComponent', () => {
     expect(payload).not.toHaveProperty('skipFeeRefund');
   });
 
+  describe('what the repayment covers', () => {
+    it('follows the amount and the date, without the time of day', () => {
+      const component = createComponent(false, { ...template, amount: 100 });
+      const plan = TestBed.inject(RepaymentPlanStore);
+      expect(loansServiceStub.getRepaymentPlanLoan).toHaveBeenCalledWith('1');
+      expect(plan.amount()).toBe(100);
+
+      component.repaymentLoanForm.patchValue({ transactionAmount: '40.5', transactionDate: new Date(2026, 0, 5, 14) });
+
+      expect(plan.amount()).toBe(40.5);
+      expect(plan.date()).toEqual(new Date(2026, 0, 5));
+    });
+
+    it('fills in a picked amount', () => {
+      const component = createComponent(false, { ...template, amount: 100 });
+
+      component.pickAmount({ amount: 330, upTo: 3 });
+
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(330);
+      expect(component.repaymentLoanForm.dirty).toBe(true);
+      expect(TestBed.inject(RepaymentPlanStore).amount()).toBe(330);
+    });
+
+    it('is left out for Working Capital loans and for the other actions', () => {
+      expect(createComponent(true).showsPlan).toBe(false);
+      expect(createComponent(false, { ...template, actionName: 'Goodwill Credit' }).showsPlan).toBe(false);
+      expect(loansServiceStub.getRepaymentPlanLoan).not.toHaveBeenCalled();
+    });
+  });
+
   describe('waiving penalties with a repayment', () => {
     /**
      * Builds a term loan repayment with the real penalty service, the given penalties selected for waiving.
@@ -275,6 +313,98 @@ describe('MakeRepaymentComponent', () => {
         expect.objectContaining({ transactionAmount: 75 }),
         'repayment'
       );
+    });
+
+    it('tells the plan which penalties are waived and loads the loan again once Fineract waived them', () => {
+      const component = createRepaymentWithPenalties([3], { penaltyChargesPortion: 25 });
+      const plan = TestBed.inject(RepaymentPlanStore);
+      expect(plan.waived()).toEqual([{ dueDate: undefined, amount: 25 }]);
+      expect(plan.amount()).toBe(75);
+
+      loansServiceStub.submitLoanActionButton.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+      component.submit();
+
+      expect(plan.waived()).toEqual([]);
+      expect(loansServiceStub.getRepaymentPlanLoan).toHaveBeenCalledTimes(2);
+    });
+
+    const period = (number: number, penaltyChargesOutstanding = 0, principalOutstanding = 100) => ({
+      period: number,
+      fromDate: [
+        2025,
+        number,
+        1
+      ],
+      dueDate: [
+        2025,
+        number + 1,
+        1
+      ],
+      principalOutstanding,
+      penaltyChargesOutstanding
+    });
+
+    it('does not take the amount the page starts with for a picked one', () => {
+      loansServiceStub.getRepaymentPlanLoan.mockReturnValue(
+        of({ repaymentSchedule: { periods: [
+              period(1, 25, 0),
+              period(2),
+              period(3)
+            ] } })
+      );
+      const component = createRepaymentWithPenalties([3], { amount: 25, penaltyChargesPortion: 25 });
+      component.penalties[0].dueDate = new Date(2025, 0, 15);
+      component.toggleWaivePenalties();
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(25);
+
+      component.toggleWaivePenalties();
+      component.togglePenaltySelection(3);
+
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(0);
+    });
+
+    it('keeps the picked installments when the waived penalty was all a later one owed', () => {
+      loansServiceStub.getRepaymentPlanLoan.mockReturnValue(
+        of({ repaymentSchedule: { periods: [
+              period(1),
+              period(2),
+              period(3, 25, 0)
+            ] } })
+      );
+      const component = createRepaymentWithPenalties([3], { penaltyChargesPortion: 0 });
+      component.penalties[0].dueDate = new Date(2025, 2, 15);
+      component.toggleWaivePenalties();
+      component.pickAmount({ amount: 200, upTo: 2 });
+
+      component.toggleWaivePenalties();
+      component.togglePenaltySelection(3);
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(200);
+
+      component.toggleWaivePenalties();
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(200);
+    });
+
+    it('keeps paying everything due when a penalty is waived after that amount was picked', () => {
+      loansServiceStub.getRepaymentPlanLoan.mockReturnValue(
+        of({ repaymentSchedule: { periods: [
+              period(1),
+              period(2, 25),
+              { ...period(3), dueDate: [
+                  2027,
+                  1,
+                  1
+                ] }
+            ] } })
+      );
+      const component = createRepaymentWithPenalties([3], { penaltyChargesPortion: 0 });
+      component.penalties[0].dueDate = new Date(2025, 1, 15);
+      component.toggleWaivePenalties();
+      component.pickAmount({ amount: 225, upTo: 2 });
+
+      component.toggleWaivePenalties();
+      component.togglePenaltySelection(3);
+
+      expect(component.repaymentLoanForm.value.transactionAmount).toBe(200);
     });
 
     it('waives only the penalties that are left when one waive of several was refused', () => {
