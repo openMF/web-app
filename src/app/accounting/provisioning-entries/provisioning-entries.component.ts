@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -78,6 +78,11 @@ export class ProvisioningEntriesComponent implements OnInit {
   ];
   /** Data source for provisioning entries table. */
   dataSource: MatTableDataSource<any>;
+  /**
+   * True from Recreate until it is refused. Two requests at once each add the entry's rows again,
+   * so its reserved amount would be counted twice.
+   */
+  readonly isRecreating = signal(false);
 
   /** Paginator for provisioning entries table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -153,19 +158,28 @@ export class ProvisioningEntriesComponent implements OnInit {
    * @param {string} provisioningEntryId Provisioning entry id.
    */
   recreateProvisioning($event: Event, provisioningEntryId: string) {
-    this.accountingService.recreateProvisioningEntries(provisioningEntryId).subscribe((response: any) => {
-      if (this.pendingApproval.handle(response)) {
-        return;
-      }
-      this.router.navigate(
-        [
-          'view',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
-    });
     $event.stopPropagation();
+    if (this.isRecreating()) {
+      return;
+    }
+    this.isRecreating.set(true);
+    this.accountingService.recreateProvisioningEntries(provisioningEntryId).subscribe({
+      next: (response: any) => {
+        // A request sent for approval keeps Recreate disabled too, so it is not sent for approval twice.
+        if (this.pendingApproval.handle(response)) {
+          return;
+        }
+        this.router.navigate(
+          [
+            'view',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      // The entry was not recreated, so Recreate can be used again.
+      error: () => this.isRecreating.set(false)
+    });
   }
 
   /**

@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -46,6 +46,11 @@ export class CreateProvisioningEntryComponent implements OnInit {
   maxDate = new Date();
   /** Provisioning entry form. */
   provisioningEntryForm: UntypedFormGroup;
+  /**
+   * True from Submit until the entry is refused, so a double click does not create a second entry for the same date.
+   * Fineract's check for an entry on that date misses two requests at once.
+   */
+  readonly isSubmitting = signal(false);
 
   /**
    * Creates the provisioning entry form.
@@ -73,6 +78,9 @@ export class CreateProvisioningEntryComponent implements OnInit {
    * if successful redirects to view created entry.
    */
   submit() {
+    if (this.isSubmitting()) {
+      return;
+    }
     const provisioningEntry = this.provisioningEntryForm.value;
     // TODO: Update once language and date settings are setup
     provisioningEntry.locale = this.settingsService.language.code;
@@ -80,17 +88,23 @@ export class CreateProvisioningEntryComponent implements OnInit {
     if (provisioningEntry.date instanceof Date) {
       provisioningEntry.date = this.dateUtils.formatDate(provisioningEntry.date, this.settingsService.dateFormat);
     }
-    this.accountingService.createProvisioningEntry(provisioningEntry).subscribe((response: any) => {
-      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
-        return;
-      }
-      this.router.navigate(
-        [
-          '../view',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting.set(true);
+    this.accountingService.createProvisioningEntry(provisioningEntry).subscribe({
+      next: (response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../view',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      // Nothing was created, so the entry can be sent again.
+      error: () => this.isSubmitting.set(false)
     });
   }
 }

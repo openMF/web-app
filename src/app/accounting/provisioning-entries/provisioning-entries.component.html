@@ -57,7 +57,7 @@
           <button
             mat-button
             (click)="recreateProvisioning($event, provisioningEntry.id)"
-            [disabled]="provisioningEntry.journalEntry"
+            [disabled]="provisioningEntry.journalEntry || isRecreating()"
             color="primary"
           >
             <fa-icon icon="edit" class="m-r-10"></fa-icon>{{ 'labels.buttons.Recreate' | translate }}
