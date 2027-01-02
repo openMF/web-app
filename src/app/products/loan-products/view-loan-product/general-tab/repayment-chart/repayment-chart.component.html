@@ -1,0 +1,101 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<ul class="legend" aria-hidden="true">
+  <li><span class="key principal"></span>{{ 'labels.inputs.Principal' | translate }}</li>
+  <li><span class="key interest"></span>{{ 'labels.inputs.Interest' | translate }}</li>
+  @if (hasFees()) {
+    <li><span class="key fees"></span>{{ 'labels.inputs.Fees' | translate }}</li>
+  }
+</ul>
+
+<div class="chart">
+  <div class="axis" aria-hidden="true">
+    @for (tick of ticks(); track tick) {
+      <span class="tick" [style.top.%]="topOf(tick)">{{ tickLabel(tick) }}</span>
+    }
+  </div>
+
+  <div class="frame">
+    <div
+      class="plot"
+      role="slider"
+      tabindex="0"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="estimate().installments.length"
+      [attr.aria-valuenow]="pickedIndex() + 1"
+      [attr.aria-label]="'productEstimate.schedule' | translate"
+      [attr.aria-valuetext]="
+        (picked().dueDate | dateFormat) +
+        ', ' +
+        (picked().total | currency: currencyCode() : 'symbol-narrow' : digits())
+      "
+      (pointermove)="point($event)"
+      (pointerdown)="point($event)"
+      (keydown)="onKey($event)"
+    >
+      @for (tick of ticks(); track tick) {
+        <span class="grid-line" [style.top.%]="topOf(tick)"></span>
+      }
+      <span
+        class="band"
+        [class.line]="!isSeparate()"
+        [style.left.%]="pickedIndex() * slot()"
+        [style.width.%]="slot()"
+      ></span>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" [class.separate]="isSeparate()">
+        @for (column of columns(); track column.part) {
+          <path [class]="column.part" [attr.d]="column.path"></path>
+        }
+      </svg>
+    </div>
+    <div class="dates" aria-hidden="true">
+      <span>{{ estimate().installments[0].dueDate | dateFormat }}</span>
+      @if (estimate().installments.length > 1) {
+        <span>{{ estimate().installments.at(-1).dueDate | dateFormat }}</span>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="picked">
+  <p class="name">
+    <strong>
+      @if (picked().number) {
+        {{ 'productEstimate.installment' | translate: { number: picked().number } }}
+      } @else {
+        {{ 'productEstimate.downPayment' | translate }}
+      }
+    </strong>
+    <span>{{ picked().dueDate | dateFormat }}</span>
+  </p>
+  <dl>
+    <div>
+      <dt>{{ 'labels.inputs.Principal' | translate }}</dt>
+      <dd>{{ picked().principal | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Interest' | translate }}</dt>
+      <dd>{{ picked().interest | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+    </div>
+    @if (hasFees()) {
+      <div>
+        <dt>{{ 'labels.inputs.Fees' | translate }}</dt>
+        <dd>{{ picked().fees | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'labels.inputs.Total' | translate }}</dt>
+      <dd class="total">{{ picked().total | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'productEstimate.stillOwed' | translate }}</dt>
+      <dd>{{ picked().balance | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+    </div>
+  </dl>
+</div>

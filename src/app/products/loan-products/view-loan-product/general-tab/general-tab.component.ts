@@ -11,6 +11,8 @@ import { ActivatedRoute } from '@angular/router';
 import { LoanProduct } from '../../models/loan-product.model';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoanProductSummaryComponent } from '../../common/loan-product-summary/loan-product-summary.component';
+import { ProductRulesComponent } from './product-rules/product-rules.component';
+import { RepaymentEstimatorComponent } from './repayment-estimator/repayment-estimator.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from '../../common/loan-product-base.component';
 
@@ -21,7 +23,9 @@ import { LoanProductBaseComponent } from '../../common/loan-product-base.compone
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
-    LoanProductSummaryComponent
+    LoanProductSummaryComponent,
+    ProductRulesComponent,
+    RepaymentEstimatorComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

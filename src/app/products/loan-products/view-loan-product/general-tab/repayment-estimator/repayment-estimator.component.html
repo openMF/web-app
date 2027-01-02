@@ -1,0 +1,266 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="head">
+  <div>
+    <h3 class="title">{{ 'productEstimate.title' | translate }}</h3>
+    <p class="secondary">{{ 'productEstimate.subtitle' | translate }}</p>
+  </div>
+  <button mat-button type="button" class="reset" [class.is-hidden]="!isChanged()" (click)="reset()">
+    {{ 'labels.buttons.Reset' | translate }}
+  </button>
+</div>
+
+<div class="columns">
+  <form class="terms" [formGroup]="form">
+    <div class="term">
+      <mat-form-field class="field" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Principal' | translate }}</mat-label>
+        <input matInput type="number" formControlName="principal" [errorStateMatcher]="errorStateMatcher" />
+        <span matTextSuffix>{{ currencyCode() }}</span>
+        @if (!sliders().principal) {
+          <mat-hint>
+            @if (ranges().principal.min !== null) {
+              {{
+                'productEstimate.from'
+                  | translate
+                    : { value: (ranges().principal.min | currency: currencyCode() : 'symbol-narrow' : '1.0-2') }
+              }}
+            }
+            @if (ranges().principal.max !== null) {
+              {{
+                'productEstimate.upTo'
+                  | translate
+                    : { value: (ranges().principal.max | currency: currencyCode() : 'symbol-narrow' : '1.0-2') }
+              }}
+            }
+            @if (ranges().principal.min === null && ranges().principal.max === null) {
+              {{ 'productEstimate.noLimits' | translate }}
+            }
+          </mat-hint>
+        }
+        <mat-error>{{ 'productEstimate.outsideLimits' | translate }}</mat-error>
+      </mat-form-field>
+      @if (sliders().principal; as slider) {
+        <mat-slider class="slider" [min]="0" [max]="slider.last" [step]="1" [displayWith]="sliderText('principal')">
+          <input
+            matSliderThumb
+            [value]="position('principal')"
+            (valueChange)="slide('principal', $event)"
+            [attr.aria-label]="'labels.inputs.Principal' | translate"
+          />
+        </mat-slider>
+        <p class="limits" aria-hidden="true">
+          <span>{{ ranges().principal.min | currency: currencyCode() : 'symbol-narrow' : '1.0-2' }}</span>
+          <span>{{ ranges().principal.max | currency: currencyCode() : 'symbol-narrow' : '1.0-2' }}</span>
+        </p>
+      }
+    </div>
+
+    <div class="term">
+      <mat-form-field class="field" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Number of Repayments' | translate }}</mat-label>
+        <input matInput type="number" formControlName="repayments" [errorStateMatcher]="errorStateMatcher" />
+
+        @if (!sliders().repayments) {
+          <mat-hint>
+            @if (ranges().repayments.min !== null) {
+              {{ 'productEstimate.from' | translate: { value: (ranges().repayments.min | number) } }}
+            }
+            @if (ranges().repayments.max !== null) {
+              {{ 'productEstimate.upTo' | translate: { value: (ranges().repayments.max | number) } }}
+            }
+            @if (ranges().repayments.min === null && ranges().repayments.max === null) {
+              {{ 'productEstimate.noLimits' | translate }}
+            }
+          </mat-hint>
+        }
+        <mat-error>{{ 'productEstimate.outsideLimits' | translate }}</mat-error>
+      </mat-form-field>
+      @if (sliders().repayments; as slider) {
+        <mat-slider class="slider" [min]="0" [max]="slider.last" [step]="1" [displayWith]="sliderText('repayments')">
+          <input
+            matSliderThumb
+            [value]="position('repayments')"
+            (valueChange)="slide('repayments', $event)"
+            [attr.aria-label]="'labels.inputs.Number of Repayments' | translate"
+          />
+        </mat-slider>
+        <p class="limits" aria-hidden="true">
+          <span>{{ ranges().repayments.min | number }}</span>
+          <span>{{ ranges().repayments.max | number }}</span>
+        </p>
+      }
+      <p class="secondary">
+        {{ 'labels.inputs.Repay Every' | translate }}: {{ product().repaymentEvery }}
+        {{ product().repaymentFrequencyType.value | translateKey: 'catalogs' }}
+      </p>
+    </div>
+
+    <div class="term">
+      <mat-form-field class="field" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Nominal interest rate' | translate }}</mat-label>
+        <input matInput type="number" formControlName="rate" [errorStateMatcher]="errorStateMatcher" />
+        <span matTextSuffix>%</span>
+        @if (!sliders().rate) {
+          <mat-hint>
+            @if (ranges().rate.min !== null) {
+              {{ 'productEstimate.from' | translate: { value: (ranges().rate.min | number: '1.0-4') + '%' } }}
+            }
+            @if (ranges().rate.max !== null) {
+              {{ 'productEstimate.upTo' | translate: { value: (ranges().rate.max | number: '1.0-4') + '%' } }}
+            }
+            @if (ranges().rate.min === null && ranges().rate.max === null) {
+              {{ 'productEstimate.noLimits' | translate }}
+            }
+          </mat-hint>
+        }
+        <mat-error>{{ 'productEstimate.outsideLimits' | translate }}</mat-error>
+      </mat-form-field>
+      @if (sliders().rate; as slider) {
+        <mat-slider class="slider" [min]="0" [max]="slider.last" [step]="1" [displayWith]="sliderText('rate')">
+          <input
+            matSliderThumb
+            [value]="position('rate')"
+            (valueChange)="slide('rate', $event)"
+            [attr.aria-label]="'labels.inputs.Nominal interest rate' | translate"
+          />
+        </mat-slider>
+        <p class="limits" aria-hidden="true">
+          <span>{{ ranges().rate.min | number: '1.0-4' }}%</span>
+          <span>{{ ranges().rate.max | number: '1.0-4' }}%</span>
+        </p>
+      }
+      <p class="secondary">
+        {{ (isFloating() ? 'Per year' : product().interestRateFrequencyType?.value) | translateKey: 'catalogs' }}
+        @if (showsYearlyRate()) {
+          <strong>{{ 'productEstimate.perYear' | translate: { rate: (yearlyRate() | number: '1.0-2') } }}</strong>
+        }
+      </p>
+    </div>
+  </form>
+
+  @if (estimate(); as result) {
+    <div class="result">
+      <dl class="figures">
+        <div class="main">
+          <dt>{{ 'productEstimate.eachPayment' | translate }}</dt>
+          @if (payment().usual !== null) {
+            <dd>{{ payment().usual | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+            @if (!payment().isSteady) {
+              <dd class="more">
+                {{ payment().lowest | currency: currencyCode() : 'symbol-narrow' : digits() }} –
+                {{ payment().highest | currency: currencyCode() : 'symbol-narrow' : digits() }}
+              </dd>
+            } @else if (lastPayment().total !== payment().usual) {
+              <dd class="more">
+                {{
+                  'productEstimate.lastPayment'
+                    | translate
+                      : { amount: (lastPayment().total | currency: currencyCode() : 'symbol-narrow' : digits()) }
+                }}
+              </dd>
+            }
+          } @else {
+            <dd>
+              {{ payment().lowest | currency: currencyCode() : 'symbol-narrow' : digits() }} –
+              {{ payment().highest | currency: currencyCode() : 'symbol-narrow' : digits() }}
+            </dd>
+          }
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Interest' | translate }}</dt>
+          <dd>{{ result.interest | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Fees' | translate }}</dt>
+          <dd>{{ result.fees | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+          @if (result.feesAtDisbursement) {
+            <dd class="more">
+              {{
+                'productEstimate.feesAtStart'
+                  | translate
+                    : { amount: (result.feesAtDisbursement | currency: currencyCode() : 'symbol-narrow' : digits()) }
+              }}
+            </dd>
+          }
+        </div>
+        <div>
+          <dt>{{ 'productEstimate.paidBack' | translate }}</dt>
+          <dd>{{ result.total | currency: currencyCode() : 'symbol-narrow' : digits() }}</dd>
+          <dd class="more">
+            {{ 'productEstimate.perHundred' | translate: { amount: (paidPerHundred() | number: '1.2-2') } }}
+          </dd>
+        </div>
+      </dl>
+
+      <mifosx-repayment-chart
+        [estimate]="result"
+        [currencyCode]="currencyCode()"
+        [digits]="digits()"
+      ></mifosx-repayment-chart>
+
+      <button
+        mat-button
+        type="button"
+        class="toggle"
+        [attr.aria-expanded]="showsSchedule()"
+        (click)="showsSchedule.set(!showsSchedule())"
+      >
+        {{ (showsSchedule() ? 'productEstimate.hideSchedule' : 'productEstimate.showSchedule') | translate }}
+      </button>
+      @if (showsSchedule()) {
+        <div class="schedule" tabindex="0" role="region" [attr.aria-label]="'productEstimate.schedule' | translate">
+          <table mat-table [dataSource]="result.installments">
+            <ng-container matColumnDef="number">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let row">{{ row.number || ('productEstimate.downPayment' | translate) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="dueDate">
+              <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Due Date' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.dueDate | dateFormat }}</td>
+            </ng-container>
+            <ng-container matColumnDef="principal">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'labels.inputs.Principal' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="amount">{{ row.principal | number: digits() }}</td>
+            </ng-container>
+            <ng-container matColumnDef="interest">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'labels.inputs.Interest' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="amount">{{ row.interest | number: digits() }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fees">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'labels.inputs.Fees' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="amount">{{ row.fees | number: digits() }}</td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'labels.inputs.Total' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="amount">{{ row.total | number: digits() }}</td>
+            </ng-container>
+            <ng-container matColumnDef="balance">
+              <th mat-header-cell *matHeaderCellDef class="amount">{{ 'productEstimate.stillOwed' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="amount">{{ row.balance | number: digits() }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="scheduleColumns(); sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: scheduleColumns()"></tr>
+          </table>
+        </div>
+      }
+
+      <p class="secondary note">
+        {{ 'productEstimate.disclaimer' | translate }}
+        @for (note of notes(); track note) {
+          {{ note | translate }}
+        }
+      </p>
+    </div>
+  } @else if (isFloating()) {
+    <p class="result secondary">
+      {{ 'productEstimate.noteFloating' | translate }} {{ 'productEstimate.enterRate' | translate }}
+    </p>
+  }
+</div>
