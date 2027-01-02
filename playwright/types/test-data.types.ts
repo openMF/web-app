@@ -98,6 +98,14 @@ export interface TestGroup extends TestEntityIdentity {
   members?: readonly number[];
 }
 
+/** Created Fineract center as seen by E2E specs. */
+export interface TestCenter extends TestEntityIdentity {
+  officeId: number;
+  status?: TestStatus;
+  /** Member group `resourceId`s, if the center was created with groups. */
+  groupMembers?: readonly number[];
+}
+
 /** Created Fineract user as seen by E2E specs. */
 export interface TestUser {
   resourceId: number;
