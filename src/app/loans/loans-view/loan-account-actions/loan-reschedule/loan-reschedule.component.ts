@@ -166,6 +166,12 @@ export class LoanRescheduleComponent extends LoanAccountActionsBaseComponent imp
     if (!this.adjustinterestrates.value) {
       rescheduleLoanFormData.newInterestRate = '';
     }
+    // The rate input gives the typed text. Fineract reads text with the user's locale, so in Spanish
+    // "12.5" was read as 125. A number is read as it is. "12,5" stays text, which Fineract reads correctly.
+    const newInterestRate = rescheduleLoanFormData.newInterestRate;
+    if (typeof newInterestRate === 'string' && newInterestRate.trim() !== '' && !isNaN(Number(newInterestRate))) {
+      rescheduleLoanFormData.newInterestRate = Number(newInterestRate);
+    }
     const data = {
       ...rescheduleLoanFormData,
       dateFormat,

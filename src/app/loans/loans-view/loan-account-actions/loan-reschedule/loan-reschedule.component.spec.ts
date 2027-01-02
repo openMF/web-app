@@ -172,10 +172,27 @@ describe('LoanRescheduleComponent', () => {
           graceOnPrincipal: '2',
           graceOnInterest: '3',
           extraTerms: '4',
-          newInterestRate: '20'
+          newInterestRate: 20
         })
       );
     });
+  });
+
+  // Fineract reads text with the user's locale, so in Spanish the text "12.5" is read as 125
+  it.each([
+    { typed: '12.5', sent: 12.5 },
+    { typed: '20', sent: 20 },
+    { typed: '12,5', sent: '12,5' },
+    { typed: '', sent: '' }
+  ])('sends a new interest rate typed as "$typed" as $sent', ({ typed, sent }) => {
+    loansServiceStub.submitRescheduleData = jest.fn(() => of({}));
+    const component = createComponent();
+    component.adjustinterestrates.setValue(true);
+    component.rescheduleLoanForm.patchValue({ newInterestRate: typed });
+
+    component.submit();
+
+    expect(loansServiceStub.submitRescheduleData.mock.calls[0][0].newInterestRate).toBe(sent);
   });
 
   describe('waiving penalties with the reschedule', () => {
