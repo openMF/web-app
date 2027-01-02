@@ -38,7 +38,7 @@ filenames and imports together when deploying.
 To build a container image from this checkout:
 
 ```bash
-docker build --build-arg BUILDER_IMAGE=node:24-alpine \
+docker build --build-arg BUILDER_IMAGE=node:26.13.0-alpine3.24 \
   --build-arg NGINX_IMAGE=nginx:stable-alpine \
   -t mifos/web-app:client-reports .
 ```
