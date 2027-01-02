@@ -91,14 +91,16 @@
           </mat-error>
         }
       </mat-form-field>
-      <mat-form-field class="flex-48">
-        <mat-label>{{ 'labels.inputs.External id' | translate }}</mat-label>
-        <input
-          matInput
-          formControlName="externalId"
-          matTooltip="{{ 'tooltips.Provides an external id' | translate }}"
-        />
-      </mat-form-field>
+      @if (!loanPerMember) {
+        <mat-form-field class="flex-48">
+          <mat-label>{{ 'labels.inputs.External id' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="externalId"
+            matTooltip="{{ 'tooltips.Provides an external id' | translate }}"
+          />
+        </mat-form-field>
+      }
       <mat-form-field class="flex-48">
         <mat-label>{{ 'labels.inputs.Loan Originator' | translate }}</mat-label>
         <mat-select
@@ -180,27 +182,29 @@
       @if (loanProductService.isLoanProduct) {
         <mat-divider class="flex-98"></mat-divider>
         <h3 class="mat-h3 flex-fill">{{ 'labels.heading.Savings Linkage' | translate }}</h3>
-        <mat-form-field class="flex-48">
-          <mat-label>{{ 'labels.inputs.Link savings' | translate }}</mat-label>
-          <mat-select formControlName="linkAccountId">
-            @for (savingaccount of accountLinkingOptions; track savingaccount) {
-              <mat-option [value]="savingaccount.id">
-                ({{ savingaccount.accountNo }}) {{ savingaccount.productName }}
-              </mat-option>
+        @if (!loanPerMember) {
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Link savings' | translate }}</mat-label>
+            <mat-select formControlName="linkAccountId">
+              @for (savingaccount of accountLinkingOptions; track savingaccount) {
+                <mat-option [value]="savingaccount.id">
+                  ({{ savingaccount.accountNo }}) {{ savingaccount.productName }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (loansAccountDetailsForm.get('linkAccountId')?.value) {
+              <button
+                type="button"
+                matSuffix
+                mat-icon-button
+                [attr.aria-label]="'labels.buttons.Clear' | translate"
+                (click)="clearLinkedAccount($event)"
+              >
+                <fa-icon icon="close" size="md"></fa-icon>
+              </button>
             }
-          </mat-select>
-          @if (loansAccountDetailsForm.get('linkAccountId')?.value) {
-            <button
-              type="button"
-              matSuffix
-              mat-icon-button
-              [attr.aria-label]="'labels.buttons.Clear' | translate"
-              (click)="clearLinkedAccount($event)"
-            >
-              <fa-icon icon="close" size="md"></fa-icon>
-            </button>
-          }
-        </mat-form-field>
+          </mat-form-field>
+        }
         <mat-checkbox class="flex-48" formControlName="createStandingInstructionAtDisbursement">
           <p>{{ 'labels.inputs.Create standing instructions at disbursement' | translate }}</p>
         </mat-checkbox>

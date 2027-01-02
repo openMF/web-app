@@ -11,6 +11,8 @@ import { TestBed } from '@angular/core/testing';
 import { ROUTES, Route, RouteReuseStrategy, Routes, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { RouteReusableStrategy } from 'app/core/route/route-reusable-strategy';
+import { CreateBulkJlgLoansComponent } from './bulk-jlg-loans/create-bulk-jlg-loans/create-bulk-jlg-loans.component';
+import { stayWhileSubmittingGuard } from './glim-account/stay-while-submitting.guard';
 import { LoansRoutingModule } from './loans-routing.module';
 
 // Published as ES modules only, which Jest does not load; the routes do not need them.
@@ -32,6 +34,15 @@ function findRoute(routes: Routes, path: string): Route | undefined {
 }
 
 describe('LoansRoutingModule', () => {
+  it('opens the bulk JLG loan application and keeps the user there while it is sent', () => {
+    TestBed.configureTestingModule({ imports: [LoansRoutingModule] });
+    const create = findRoute(TestBed.inject(ROUTES).flat(), 'bulk-jlg-loans')?.children?.[0];
+
+    expect(create?.path).toBe('create');
+    expect(create?.component).toBe(CreateBulkJlgLoansComponent);
+    expect(create?.canDeactivate).toEqual([stayWhileSubmittingGuard]);
+  });
+
   describe(':loanId/actions/:action', () => {
     let harness: RouterTestingHarness;
 

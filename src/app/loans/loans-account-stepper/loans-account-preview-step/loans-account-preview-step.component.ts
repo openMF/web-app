@@ -114,6 +114,8 @@ export class LoansAccountPreviewStepComponent extends LoanProductBaseComponent i
   /** Submit Loans Account */
   /** Disables the submit button while the loans account is being created */
   @Input() submitting = false;
+  /** Page the Cancel button opens */
+  @Input() cancelLink: (string | number)[] = ['..'];
   @Output() submitEvent = new EventEmitter();
 
   /** Charges Displayed Columns */

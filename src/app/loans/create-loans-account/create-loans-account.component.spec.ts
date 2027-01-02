@@ -6,7 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe, registerLocaleData } from '@angular/common';
+import localeFR from '@angular/common/locales/fr';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { TranslateService } from '@ngx-translate/core';
 import { provideHttpClient } from '@angular/common/http';
 import { ActivatedRoute, Navigation, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -16,7 +21,10 @@ import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { loanProduct } from '../credit-origination/credit-quotation.fixtures';
+import { LoansAccountChargesStepComponent } from '../loans-account-stepper/loans-account-charges-step/loans-account-charges-step.component';
 import { CreateLoansAccountComponent } from './create-loans-account.component';
+
+registerLocaleData(localeFR);
 
 // The stepper pulls in the schedule tab, whose PDF export imports these ES-module-only packages.
 jest.mock('jspdf', () => ({ jsPDF: jest.fn() }));
@@ -471,5 +479,59 @@ describe('CreateLoansAccountComponent — unsaved changes', () => {
 
     expect(component.isSubmitting).toBe(false);
     expect(component.hasUnsavedChanges()).toBe(true);
+  });
+});
+
+describe('CreateLoansAccountComponent — due date of a charge', () => {
+  // setup-jest.ts replaces localStorage with jest.fn() mocks, so the stored UI language is stubbed on getItem.
+  const getItem = localStorage.getItem as jest.Mock;
+
+  afterEach(() => getItem.mockReset());
+
+  it.each([
+    { language: 'en', dateFormat: 'dd/MM/yyyy', month: 11, day: 15, sent: '15/11/2027' },
+    { language: 'en', dateFormat: 'dd/MM/yyyy', month: 11, day: 5, sent: '05/11/2027' },
+    { language: 'fr', dateFormat: 'dd MMMM yyyy', month: 2, day: 15, sent: '15 février 2027' }
+  ])('sends the picked date as $sent ($language, $dateFormat)', ({ language, dateFormat, month, day, sent }) => {
+    getItem.mockImplementation((key: string) => (key === 'mifosXLanguage' ? JSON.stringify({ code: language }) : null));
+    const answer = { data: { value: { date: new Date(2027, month - 1, day) } } };
+    TestBed.configureTestingModule({
+      imports: [CreateLoansAccountComponent],
+      providers: [
+        provideHttpClient(),
+        DatePipe,
+        { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
+        { provide: Router, useValue: { navigate: jest.fn(), currentNavigation: (): Navigation | null => null } },
+        { provide: LoanProductService, useValue: { isLoanProduct: true, loanAccountPath: 'loans' } },
+        { provide: SettingsService, useValue: { language: { code: language }, dateFormat, maxFutureDate: new Date() } },
+        { provide: ClientsService, useValue: {} },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(answer) }) } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    }).overrideComponent(CreateLoansAccountComponent, { set: { template: '', imports: [] } });
+    const create = jest.spyOn(TestBed.inject(LoansService), 'createLoansAccount').mockReturnValue(new Subject());
+    const component = TestBed.createComponent(CreateLoansAccountComponent).componentInstance;
+    const chargesStep = TestBed.runInInjectionContext(() => new LoansAccountChargesStepComponent());
+    const fee = { chargeId: 6, amount: 5, chargeTimeType: { value: 'Specified due date' } };
+    chargesStep.chargesDataSource = [fee];
+    chargesStep.editChargeDate(fee);
+    component.loansAccountDetailsStep = { loansAccountDetails: { productId: 11 } } as any;
+    component.loansAccountTermsStep = {
+      loansAccountTerms: {},
+      loanCollateral: { collateral: [] },
+      disbursementData: { disbursementData: [] }
+    } as any;
+    component.loansAccountChargesStep = chargesStep;
+    component.loansAccountTemplate = { clientId: 3 };
+    component.loansAccountProductTemplate = {};
+
+    component.submit();
+
+    expect(create).toHaveBeenCalledWith(
+      'loans',
+      expect.objectContaining({ charges: [{ chargeId: 6, amount: 5, dueDate: sent }], dateFormat, locale: language }),
+      expect.any(String)
+    );
   });
 });
