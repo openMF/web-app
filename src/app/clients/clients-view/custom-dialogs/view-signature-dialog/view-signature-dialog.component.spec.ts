@@ -57,6 +57,7 @@ describe('ViewSignatureDialogComponent', () => {
     fixture.detectChanges();
 
     expect(img().getAttribute('src')).toBe('data:image/png;base64,' + btoa('signature'));
+    expect(img().getAttribute('alt')).toBe('labels.alt.Client signature');
   });
 
   it('offers to upload or draw a signature when the client has none', () => {

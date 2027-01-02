@@ -8560,8 +8560,12 @@
       }
     },
     "alt": {
+      "Application logo": "애플리케이션 로고",
       "Center profile placeholder": "센터 프로필 자리 표시자",
-      "Group profile placeholder": "그룹 프로필 자리 표시자"
+      "Client signature": "고객 서명",
+      "Group profile placeholder": "그룹 프로필 자리 표시자",
+      "Mifos logo": "Mifos 로고",
+      "User profile photo": "사용자 프로필 사진"
     },
     "anpa": {
       "title": "NPA 회계",

@@ -8557,8 +8557,12 @@
       }
     },
     "alt": {
+      "Application logo": "Application logo",
       "Center profile placeholder": "Center profile placeholder",
-      "Group profile placeholder": "Group profile placeholder"
+      "Client signature": "Client signature",
+      "Group profile placeholder": "Group profile placeholder",
+      "Mifos logo": "Mifos logo",
+      "User profile photo": "User profile photo"
     },
     "anpa": {
       "title": "NPA Accounting",

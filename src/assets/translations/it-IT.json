@@ -8560,8 +8560,12 @@
       }
     },
     "alt": {
+      "Application logo": "Logo dell'applicazione",
       "Center profile placeholder": "Segnaposto profilo centro",
-      "Group profile placeholder": "Segnaposto profilo gruppo"
+      "Client signature": "Firma del cliente",
+      "Group profile placeholder": "Segnaposto profilo gruppo",
+      "Mifos logo": "Logo Mifos",
+      "User profile photo": "Foto profilo utente"
     },
     "anpa": {
       "title": "Contabilità NPA",

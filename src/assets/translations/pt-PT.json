@@ -8560,8 +8560,12 @@
       }
     },
     "alt": {
+      "Application logo": "Logótipo da aplicação",
       "Center profile placeholder": "Placeholder de perfil do centro",
-      "Group profile placeholder": "Placeholder de perfil do grupo"
+      "Client signature": "Assinatura do cliente",
+      "Group profile placeholder": "Placeholder de perfil do grupo",
+      "Mifos logo": "Logótipo do Mifos",
+      "User profile photo": "Foto de perfil do utilizador"
     },
     "anpa": {
       "title": "Contabilidade NPA",
