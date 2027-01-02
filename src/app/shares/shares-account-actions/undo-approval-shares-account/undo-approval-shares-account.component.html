@@ -21,7 +21,9 @@
         <button type="button" mat-raised-button [routerLink]="['../../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="warn">{{ 'labels.buttons.Submit' | translate }}</button>
+        <button mat-raised-button color="warn" [disabled]="isSubmitting">
+          {{ 'labels.buttons.Submit' | translate }}
+        </button>
       </mat-card-actions>
     </form>
   </mat-card>

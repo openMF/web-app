@@ -7,7 +7,8 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
@@ -34,9 +35,13 @@ export class UndoApprovalSharesAccountComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private pendingApproval = inject(PendingApprovalService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Shares Account Id */
   accountId: any;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {SharesService} sharesService Shares Service
@@ -52,9 +57,24 @@ export class UndoApprovalSharesAccountComponent {
    * if successful redirects to the share account.
    */
   submit() {
-    this.sharesService.executeSharesAccountCommand(this.accountId, 'undoapproval', {}).subscribe((response: any) => {
-      this.pendingApproval.handle(response);
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    if (this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
+    this.sharesService
+      .executeSharesAccountCommand(this.accountId, 'undoapproval', {})
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
+          this.router.navigate(['../../'], { relativeTo: this.route });
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

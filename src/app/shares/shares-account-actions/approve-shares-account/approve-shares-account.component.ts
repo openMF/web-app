@@ -7,7 +7,8 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -40,6 +41,8 @@ export class ApproveSharesAccountComponent implements OnInit {
   private router = inject(Router);
   private settingsService = inject(SettingsService);
   private pendingApproval = inject(PendingApprovalService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -49,6 +52,8 @@ export class ApproveSharesAccountComponent implements OnInit {
   approveSharesAccountForm: UntypedFormGroup;
   /** Shares Account Id */
   accountId: any;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -88,6 +93,12 @@ export class ApproveSharesAccountComponent implements OnInit {
    * if successful redirects to the share account.
    */
   submit() {
+    if (this.approveSharesAccountForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const approveSharesAccountFormData = this.approveSharesAccountForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -100,9 +111,18 @@ export class ApproveSharesAccountComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.sharesService.executeSharesAccountCommand(this.accountId, 'approve', data).subscribe((response: any) => {
-      this.pendingApproval.handle(response);
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.sharesService
+      .executeSharesAccountCommand(this.accountId, 'approve', data)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
+          this.router.navigate(['../../'], { relativeTo: this.route });
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }
