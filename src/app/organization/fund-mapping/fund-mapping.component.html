@@ -296,7 +296,9 @@
           <td mat-cell *matCellDef="let loan">{{ loan.officeName }}</td>
         </ng-container>
         <ng-container matColumnDef="productName">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Product Name' | translate }}</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="loanProductName">
+            {{ 'labels.inputs.Product Name' | translate }}
+          </th>
           <td mat-cell *matCellDef="let loan">{{ loan.loanProductName }}</td>
         </ng-container>
         <ng-container matColumnDef="count">
@@ -304,7 +306,9 @@
           <td mat-cell *matCellDef="let loan">{{ loan.count }}</td>
         </ng-container>
         <ng-container matColumnDef="outstanding">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Outstanding' | translate }}</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="loanOutStanding">
+            {{ 'labels.inputs.Outstanding' | translate }}
+          </th>
           <td mat-cell *matCellDef="let loan">{{ loan.loanOutStanding }}</td>
         </ng-container>
         <ng-container matColumnDef="percentage">
