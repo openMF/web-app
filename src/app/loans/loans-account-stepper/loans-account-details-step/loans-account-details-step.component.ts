@@ -27,6 +27,7 @@ import { TranslateService } from '@ngx-translate/core';
 /** Custom Services */
 import { LoansService } from '../../loans.service';
 import { Commons } from 'app/core/utils/commons';
+import { Logger } from 'app/core/logger/logger.service';
 import { ReplaySubject, Subscription } from 'rxjs';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
@@ -47,6 +48,8 @@ import { SystemService } from 'app/system/system.service';
 import { GlobalConfiguration } from 'app/system/configurations/global-configurations-tab/configuration.model';
 
 import { Dates } from 'app/core/utils/dates';
+
+const log = new Logger('LoansAccountDetailsStepComponent');
 /**
  * Loans Account Details Step
  */
@@ -457,7 +460,7 @@ export class LoansAccountDetailsStepComponent extends LoanProductBaseComponent i
             error: () => this.cdr.markForCheck()
           });
       } else {
-        console.log(this.productSelected.productType + ' not implemented');
+        log.warn(`${this.productSelected.productType} not implemented`);
       }
     }
   }
