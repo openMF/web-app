@@ -37,7 +37,7 @@ import {
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { finalize, takeUntil, switchMap } from 'rxjs/operators';
+import { distinctUntilChanged, finalize, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 /** Services Import */
 import { CollectionsService } from '../collections.service';
@@ -233,6 +233,11 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
       .valueChanges.pipe(
         takeUntil(this.buildDependencies$),
         takeUntilDestroyed(this.destroyRef),
+        distinctUntilChanged(),
+        tap(() => {
+          this.loanOfficerData = [];
+          this.collectionSheetForm.get('staffId').setValue('');
+        }),
         switchMap((value: any) => this.organizationService.getStaffs(value))
       )
       .subscribe((response: any) => {
