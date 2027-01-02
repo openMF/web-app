@@ -166,7 +166,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="!centerForm.valid"
+          [disabled]="!centerForm.valid || isSubmitting"
           (click)="submit()"
           *mifosxHasPermission="'CREATE_CENTER'"
         >

@@ -105,4 +105,44 @@ describe('CreateCenterComponent', () => {
     expect(component.staffData).toEqual([]);
     expect(component.groupsData).toEqual([]);
   });
+
+  function fillRequiredFields() {
+    component.centerForm.controls['name'].setValue('Center A');
+    component.centerForm.controls['officeId'].setValue(1);
+    component.centerForm.controls['submittedOnDate'].setValue(new Date(2026, 8, 1));
+  }
+
+  it('should send active as false when the Active checkbox is left unticked', () => {
+    fillRequiredFields();
+
+    component.submit();
+
+    expect(centersService.createCenter).toHaveBeenCalledTimes(1);
+    expect((centersService.createCenter.mock.calls[0][0] as any).active).toBe(false);
+  });
+
+  it('should send only one create request when Submit is clicked twice', () => {
+    const response$ = new Subject<any>();
+    centersService.createCenter.mockReturnValueOnce(response$);
+    fillRequiredFields();
+
+    component.submit();
+    component.submit();
+
+    expect(centersService.createCenter).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+  });
+
+  it('should let the user retry after the create request fails', () => {
+    const response$ = new Subject<any>();
+    centersService.createCenter.mockReturnValueOnce(response$);
+    fillRequiredFields();
+
+    component.submit();
+    response$.error(new Error('Server error'));
+    component.submit();
+
+    expect(component.isSubmitting).toBe(true);
+    expect(centersService.createCenter).toHaveBeenCalledTimes(2);
+  });
 });
