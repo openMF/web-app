@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
@@ -38,6 +38,10 @@ export class CreateDividendComponent implements OnInit {
   private productService = inject(ProductsService);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+
+  /** True from Submit until the request fails, so a second click sends nothing. */
+  isSubmitting = false;
 
   /** Create Dividend Form. */
   createDividendForm: UntypedFormGroup;
@@ -92,6 +96,9 @@ export class CreateDividendComponent implements OnInit {
    * Submits Create Dividend form.
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const createDividendFormData = this.createDividendForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -111,8 +118,16 @@ export class CreateDividendComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.productService.createDividend(this.shareProductData.id, data).subscribe((response: any) => {
-      this.router.navigate(['../'], { relativeTo: this.route });
+    this.isSubmitting = true;
+    this.productService.createDividend(this.shareProductData.id, data).subscribe({
+      next: () => {
+        this.router.navigate(['../'], { relativeTo: this.route });
+      },
+      error: () => {
+        // The request failed, so the user can fix it and send it again.
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 }

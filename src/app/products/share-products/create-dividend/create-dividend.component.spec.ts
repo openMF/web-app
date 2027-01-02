@@ -6,10 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ChangeDetectorRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -41,6 +45,7 @@ describe('CreateDividendComponent', () => {
         { provide: ActivatedRoute, useValue: route },
         { provide: Router, useValue: routerStub },
         { provide: ProductsService, useValue: productsServiceStub },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         {
           provide: SettingsService,
           useValue: {
@@ -91,5 +96,83 @@ describe('CreateDividendComponent', () => {
 
     expect(productsServiceStub.createDividend).toHaveBeenCalledTimes(1);
     expect(routerStub.navigate).toHaveBeenCalledWith(['../'], { relativeTo: route });
+  });
+});
+
+describe('CreateDividendComponent Submit button', () => {
+  let fixture: ComponentFixture<CreateDividendComponent>;
+  let createResponse: Subject<any>;
+  let createDividend: jest.Mock;
+
+  beforeEach(() => {
+    createResponse = new Subject<any>();
+    createDividend = jest.fn(() => createResponse);
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        provideNativeDateAdapter(),
+        provideNoopAnimations(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({ shareProduct: { id: 4, currency: { code: 'USD', decimalPlaces: 2 } } }) }
+        },
+        { provide: ProductsService, useValue: { createDividend } },
+        {
+          provide: SettingsService,
+          useValue: {
+            businessDate: new Date(2026, 11, 27),
+            dateFormat: 'dd MMMM yyyy',
+            language: { code: 'en' }
+          }
+        },
+        { provide: Dates, useValue: { formatDate: (date: Date) => `${date.getDate()} December 2026` } }
+      ]
+    });
+    jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(CreateDividendComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.createDividendForm.setValue({
+      dividendPeriodStartDate: new Date(2026, 11, 1),
+      dividendPeriodEndDate: new Date(2026, 11, 25),
+      dividendAmount: '100'
+    });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  });
+
+  const submitButton = (): HTMLButtonElement =>
+    Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button')).find((button) =>
+      button.textContent.includes('labels.buttons.Submit')
+    );
+
+  it('creates one dividend when Submit is double clicked', () => {
+    submitButton().click();
+    submitButton().click();
+    fixture.detectChanges();
+
+    expect(createDividend).toHaveBeenCalledTimes(1);
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('sends nothing more after the dividend is created', () => {
+    submitButton().click();
+    createResponse.next({ resourceId: 4, subResourceId: 7 });
+    fixture.detectChanges();
+    submitButton().click();
+
+    expect(createDividend).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the dividend be sent again, with the same dates, after Fineract refuses it', () => {
+    submitButton().click();
+    fixture.detectChanges();
+    createResponse.error({ status: 400 });
+    fixture.detectChanges();
+
+    expect(submitButton().disabled).toBe(false);
+    submitButton().click();
+    expect(createDividend).toHaveBeenCalledTimes(2);
+    expect(createDividend.mock.calls[1]).toEqual(createDividend.mock.calls[0]);
   });
 });
