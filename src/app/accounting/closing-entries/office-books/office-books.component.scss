@@ -1,0 +1,184 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.books-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.books-title {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.books-close {
+  flex: none;
+  margin: -8px;
+}
+
+.books-status {
+  display: flex;
+  gap: 8px;
+  color: var(--calendar-behind);
+  font-weight: 500;
+}
+
+.books-status-closed {
+  color: var(--calendar-closed);
+}
+
+.books-status-later {
+  color: var(--ds-text-2);
+}
+
+.books-tiles {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.books-tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface-alt);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 32px;
+  }
+}
+
+.books-note {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.books-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-inline-start: 4px solid var(--calendar-behind);
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-surface-alt);
+}
+
+.books-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// ===== Closures =====
+.books-subtitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.books-closures {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+
+.books-closure {
+  position: relative;
+  padding: 0 0 16px 24px;
+
+  // The line and its dots
+  &::before,
+  &::after {
+    position: absolute;
+    content: '';
+  }
+
+  &::before {
+    inset: 16px auto -16px 4px;
+    border-inline-start: 1px solid var(--ds-border-strong);
+  }
+
+  &::after {
+    top: 16px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--ds-border-strong);
+  }
+
+  &:last-child::before {
+    display: none;
+  }
+}
+
+.books-closure-latest::after {
+  background-color: var(--calendar-closed);
+}
+
+.books-closure-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+
+  a {
+    color: var(--calendar-accent);
+    font-weight: 500;
+  }
+
+  button {
+    --mat-icon-button-state-layer-size: 40px;
+    --mat-icon-button-icon-size: 16px;
+
+    padding: 8px;
+    color: var(--ds-text-2);
+  }
+}
+
+.books-comment {
+  overflow-wrap: anywhere;
+}
+
+.books-comments {
+  width: 100%;
+}

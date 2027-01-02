@@ -14261,6 +14261,24 @@
     "pages": "Přehled onboardingu",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Po uzavření pobočky nelze přidat ani stornovat záznamy s datem do data uzávěrky. Uzavřením pobočky se neuzavřou její podřízené pobočky.",
+    "closedThrough": "Uzavřeno do {{date}}",
+    "check": "Zobrazit pobočky uzavřené do {{date}}",
+    "never": "Nikdy neuzavřeno",
+    "behind": "Opožděné",
+    "later": "Otevřeno později",
+    "open": "Otevřené",
+    "openDays": "Otevřené dny",
+    "openEntries": "Dosud neuzavřené záznamy",
+    "openSince": "Otevřeno od {{date}}",
+    "closeBooks": "Uzavřít knihy",
+    "effect": "Záznamy s datem do {{date}} už nebude možné přidat ani stornovat.",
+    "openSubOffices": "Podřízené pobočky neuzavřené do {{date}}",
+    "closeSubOffices": "Uzavřít tyto pobočky",
+    "reopen": "Znovu otevřít",
+    "reopenEffect": "Záznamy bude opět možné přidávat a stornovat za období"
+  },
   "recordListing": {
     "loadingMore": "Načítají se další úvěry…",
     "incomplete": "Některé úvěry se nenačetly. Výsledky jsou neúplné.",

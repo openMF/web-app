@@ -14394,6 +14394,24 @@
     "pages": "Panel de incorporación",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Una vez cerrada una oficina, no se pueden agregar ni revertir asientos con fecha hasta la fecha de cierre. Cerrar una oficina no cierra sus suboficinas.",
+    "closedThrough": "Cerrada hasta el {{date}}",
+    "check": "Mostrar qué oficinas están cerradas hasta el {{date}}",
+    "never": "Nunca cerrada",
+    "behind": "Atrasada",
+    "later": "Abierta después",
+    "open": "Abierto",
+    "openDays": "Días abiertos",
+    "openEntries": "Asientos aún sin cerrar",
+    "openSince": "Abierta desde el {{date}}",
+    "closeBooks": "Cerrar libros",
+    "effect": "Ya no se podrán agregar ni revertir asientos con fecha hasta el {{date}}.",
+    "openSubOffices": "Suboficinas no cerradas hasta el {{date}}",
+    "closeSubOffices": "Cerrar estas suboficinas",
+    "reopen": "Reabrir",
+    "reopenEffect": "Se podrán volver a agregar y revertir asientos de"
+  },
   "recordListing": {
     "datatableLimit": "Los préstamos pueden usar hasta {{count}} tablas de datos entre columnas y filtros. Se ocultan las columnas guardadas que exceden el límite.",
     "invalidDateRange": "La fecha de inicio debe ser anterior o igual a la fecha de fin.",

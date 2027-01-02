@@ -1,0 +1,172 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="books-header">
+  <div class="books-title">
+    <h3>{{ office().name }}</h3>
+    <p class="books-status" [class]="'books-status-' + status()">
+      <fa-icon [icon]="office().closedThrough ? 'lock' : 'lock-open'" aria-hidden="true"></fa-icon>
+      @if (office().closedThrough) {
+        {{ 'closingCalendar.closedThrough' | translate: { date: office().closedThrough | dateFormat } }}
+      } @else {
+        {{ 'closingCalendar.never' | translate }}
+      }
+    </p>
+  </div>
+  <button
+    type="button"
+    mat-icon-button
+    class="books-close"
+    [attr.aria-label]="'labels.buttons.Close' | translate"
+    [disabled]="saving()"
+    (click)="closed.emit()"
+  >
+    <fa-icon icon="times"></fa-icon>
+  </button>
+</header>
+
+<!-- What is still open -->
+<dl class="books-tiles">
+  <div class="books-tile">
+    <dt>{{ 'closingCalendar.openDays' | translate }}</dt>
+    <dd>{{ openDays() === null ? '–' : (openDays() | number) }}</dd>
+  </div>
+  @if (entries() !== null) {
+    <div class="books-tile">
+      <dt>{{ 'closingCalendar.openEntries' | translate }}</dt>
+      <dd>{{ entries() === undefined ? '…' : (entries() | number) }}</dd>
+    </div>
+  }
+</dl>
+@if (openSince(); as since) {
+  <p class="books-note">{{ 'closingCalendar.openSince' | translate: { date: since | dateFormat } }}</p>
+}
+<button
+  type="button"
+  mat-raised-button
+  color="primary"
+  *mifosxHasPermission="'CREATE_GLCLOSURE'"
+  [disabled]="!ready()"
+  (click)="closeBooks.emit([office().id])"
+>
+  <fa-icon icon="lock" class="m-r-10" aria-hidden="true"></fa-icon>
+  {{ 'closingCalendar.closeBooks' | translate }}
+</button>
+
+<!-- Closing an office leaves its sub-offices open -->
+@if (openSubOffices().length) {
+  <div class="books-notice">
+    <p>
+      {{ 'closingCalendar.openSubOffices' | translate: { date: through() | dateFormat } }}:
+      <strong>{{ openSubOffices().length }} / {{ subOffices().length }}</strong>
+    </p>
+    <button
+      type="button"
+      mat-stroked-button
+      *mifosxHasPermission="'CREATE_GLCLOSURE'"
+      [disabled]="!ready()"
+      (click)="closeSubOffices()"
+    >
+      {{ 'closingCalendar.closeSubOffices' | translate }}
+    </button>
+  </div>
+}
+
+<!-- Closures -->
+<section>
+  <h4 class="books-subtitle">{{ 'labels.heading.Closing Entries' | translate }}</h4>
+  @if (!office().closures.length) {
+    <p class="books-note">{{ 'closingCalendar.never' | translate }}</p>
+  }
+  <ol class="books-closures">
+    @for (closure of shownClosures(); track closure.id; let latest = $first) {
+      <li class="books-closure" [class.books-closure-latest]="latest">
+        <div class="books-closure-head">
+          <a [routerLink]="['view', closure.id]">{{ closure.date | dateFormat }}</a>
+          <span>
+            <button
+              type="button"
+              mat-icon-button
+              *mifosxHasPermission="'UPDATE_GLCLOSURE'"
+              [matTooltip]="'labels.inputs.Comments' | translate"
+              [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + ('labels.inputs.Comments' | translate)"
+              [disabled]="saving()"
+              (click)="edit(closure)"
+            >
+              <fa-icon icon="edit"></fa-icon>
+            </button>
+            @if (latest) {
+              <button
+                type="button"
+                mat-icon-button
+                *mifosxHasPermission="'DELETE_GLCLOSURE'"
+                [matTooltip]="'closingCalendar.reopen' | translate"
+                [attr.aria-label]="'closingCalendar.reopen' | translate"
+                [disabled]="!ready()"
+                (click)="askToReopen()"
+              >
+                <fa-icon icon="lock-open"></fa-icon>
+              </button>
+            }
+          </span>
+        </div>
+        @if (editing() === closure.id) {
+          <mat-form-field class="books-comments">
+            <mat-label>{{ 'labels.inputs.Comments' | translate }}</mat-label>
+            <textarea matInput cdkTextareaAutosize [formControl]="comments" [readonly]="saving()"></textarea>
+          </mat-form-field>
+          <div class="books-actions">
+            <button type="button" mat-button (click)="editing.set(null)">
+              {{ 'labels.buttons.Cancel' | translate }}
+            </button>
+            <button
+              type="button"
+              mat-raised-button
+              color="primary"
+              [disabled]="saving()"
+              (click)="saveComments(closure)"
+            >
+              {{ 'labels.buttons.Save' | translate }}
+            </button>
+          </div>
+        } @else if (closure.comments) {
+          <p class="books-comment">{{ closure.comments }}</p>
+        }
+        <p class="books-note">{{ closure.createdByUsername }} · {{ closure.createdDate | dateFormat }}</p>
+        @if (latest && reopening()) {
+          <div class="books-notice" role="alert">
+            <p>
+              {{ 'closingCalendar.reopenEffect' | translate }}:
+              <strong>
+                @if (reopenedDays().from; as from) {
+                  {{ from | dateFormat }} –
+                } @else {
+                  ≤
+                }
+                {{ reopenedDays().to | dateFormat }}
+              </strong>
+            </p>
+            <div class="books-actions">
+              <button type="button" mat-button (click)="reopening.set(false)">
+                {{ 'labels.buttons.Cancel' | translate }}
+              </button>
+              <button type="button" mat-raised-button color="warn" [disabled]="!ready()" (click)="reopen()">
+                {{ 'closingCalendar.reopen' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+  @if (shownClosures().length < office().closures.length) {
+    <button type="button" mat-button (click)="showAll.set(true)">
+      {{ 'labels.buttons.View History' | translate }} ({{ office().closures.length }})
+    </button>
+  }
+</section>

@@ -14247,6 +14247,24 @@
     "pages": "Qeydiyyat lövhəsi",
     "utc": "UTC"
   },
+  "closingCalendar": {
+    "intro": "Ofis bağlandıqdan sonra bağlanış tarixinə qədər olan yazılışlar əlavə edilə və ya ləğv oluna bilməz. Ofisin bağlanması onun alt ofislərini bağlamır.",
+    "closedThrough": "{{date}} tarixinədək bağlıdır",
+    "check": "{{date}} tarixinədək bağlanmış ofisləri göstər",
+    "never": "Heç vaxt bağlanmayıb",
+    "behind": "Geridə qalır",
+    "later": "Sonra açılıb",
+    "open": "Açıq",
+    "openDays": "Açıq günlər",
+    "openEntries": "Hələ bağlanmamış yazılışlar",
+    "openSince": "{{date}} tarixindən açıqdır",
+    "closeBooks": "Kitabları bağla",
+    "effect": "{{date}} tarixinədək olan yazılışlar daha əlavə edilə və ya ləğv oluna bilməz.",
+    "openSubOffices": "{{date}} tarixinədək bağlanmamış alt ofislər",
+    "closeSubOffices": "Bu alt ofisləri bağla",
+    "reopen": "Yenidən aç",
+    "reopenEffect": "Yazılışlar yenidən əlavə və ləğv edilə bilər"
+  },
   "recordListing": {
     "loadingMore": "Daha çox kredit yüklənir…",
     "incomplete": "Bəzi kreditlər yüklənmədi. Nəticələr natamamdır.",
