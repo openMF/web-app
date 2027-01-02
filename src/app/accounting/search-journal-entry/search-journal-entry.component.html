@@ -52,7 +52,7 @@
     <div class="field">
       <label class="field-label">{{ 'labels.inputs.Filter' | translate }}</label>
       <mat-form-field appearance="outline" class="je-field">
-        <mat-select [formControl]="entryTypeFilter" (selectionChange)="applyFilter($event.value, 'manualEntriesOnly')">
+        <mat-select [formControl]="entryTypeFilter">
           @for (filter of entryTypeFilterData; track filter) {
             <mat-option [value]="filter.value">
               {{ filter.option | translate }}

@@ -11,11 +11,13 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   ViewChild,
   AfterViewInit,
   inject
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { UntypedFormControl } from '@angular/forms';
@@ -91,6 +93,7 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
   private dateUtils = inject(Dates);
   private route = inject(ActivatedRoute);
   private changeDetectorRef = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Minimum transaction date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -118,11 +121,11 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
     },
     {
       option: 'labels.inputs.Manual Entries',
-      value: true
+      value: 'MANUAL'
     },
     {
       option: 'labels.inputs.System Entries',
-      value: false // Bug: unable to implement from server side
+      value: 'SYSTEM'
     }
   ];
   /** Transaction date from form control. */
@@ -163,7 +166,7 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
       value: ''
     },
     {
-      type: 'manualEntriesOnly',
+      type: 'entrySource',
       value: ''
     },
     {
@@ -230,7 +233,7 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
 
   /**
    * Subscribes to all search filters:
-   * Office Name, GL Account, Transaction ID, Transaction Date From, Transaction Date To,
+   * Office Name, GL Account, Entry Type, Transaction ID, Transaction Date From, Transaction Date To,
    * sort change and page change.
    */
   ngAfterViewInit() {
@@ -253,6 +256,17 @@ export class SearchJournalEntryComponent implements OnInit, AfterViewInit {
         tap((filterValue) => {
           this.applyFilter(filterValue, 'glAccountId');
         })
+      )
+      .subscribe();
+
+    this.entryTypeFilter.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        tap((filterValue) => {
+          this.applyFilter(filterValue, 'entrySource');
+        }),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
 
