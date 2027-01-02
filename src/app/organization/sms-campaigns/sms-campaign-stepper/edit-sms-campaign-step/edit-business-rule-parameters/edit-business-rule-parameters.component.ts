@@ -40,6 +40,24 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
+ * Parses SMS campaign paramValue into a plain object, defaulting to `{}` when missing or invalid.
+ */
+function parseParamValue(raw: unknown): Record<string, any> {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, any>;
+  }
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, any>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Edit Business Rule Parameters.
  */
 @Component({
@@ -89,7 +107,7 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
   ngOnChanges() {
     if (this.paramData) {
       this.ReportForm = new FormGroup({});
-      this.paramValue = JSON.parse(this.smsCampaign.paramValue);
+      this.paramValue = parseParamValue(this.smsCampaign?.paramValue);
       this.createRunReportForm();
       this.disableFormWhenValid();
       this.getResponseHeaders();
@@ -105,18 +123,22 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
       if (!param.parentParameterName) {
         // Non Child Parameter
         this.ReportForm.addControl(param.name, new FormControl('', Validators.required));
-        const controlValue = this.paramValue[param.variable].toString();
+        const rawValue = this.paramValue[param.variable];
         switch (param.displayType) {
           case 'text':
-            this.ReportForm.get(param.name).patchValue(controlValue);
+            if (rawValue !== undefined && rawValue !== null) {
+              this.ReportForm.get(param.name).patchValue(String(rawValue));
+            }
             break;
           case 'select':
             this.fetchSelectOptions(param, param.name);
             break;
           case 'date':
-            const dateFormat = this.settingsService.dateFormat;
-            const newControlValue = this.dateUtils.formatDate(controlValue, dateFormat);
-            this.ReportForm.get(param.name).patchValue(newControlValue);
+            if (rawValue !== undefined && rawValue !== null) {
+              const dateFormat = this.settingsService.dateFormat;
+              const newControlValue = this.dateUtils.formatDate(String(rawValue), dateFormat);
+              this.ReportForm.get(param.name).patchValue(newControlValue);
+            }
             break;
         }
       } else {
@@ -182,9 +204,14 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
         if (param.selectAll === 'Y') {
           param.selectOptions.push({ id: '-1', name: 'All' });
         }
-        const optionId = this.paramValue[param.variable].toString();
-        const option = options.find((entry) => entry.id === optionId);
-        this.ReportForm.get(param.name).patchValue({ id: optionId, name: option.name });
+        const rawValue = this.paramValue?.[param.variable];
+        if (rawValue !== undefined && rawValue !== null) {
+          const optionId = String(rawValue);
+          const option = options.find((entry) => entry.id === optionId);
+          if (option) {
+            this.ReportForm.get(param.name)?.patchValue({ id: optionId, name: option.name });
+          }
+        }
         this.cdr.markForCheck();
       });
   }
@@ -224,6 +251,9 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
       value
     ] of Object.entries(response)) {
       const param: ReportParameter = this.paramData.find((_entry: any) => _entry.variable === key);
+      if (!param) {
+        continue;
+      }
       newKey = forHeaders ? param.inputName : param.variable;
       formattedResponse[newKey] = value;
     }
@@ -236,9 +266,13 @@ export class EditBusinessRuleParametersComponent implements OnInit, OnChanges {
    * TODO: Replace report object with report name once reports service is refactored.
    */
   getResponseHeaders() {
-    const reportName = this.paramValue.reportName;
-    delete this.paramValue.reportName;
-    const formattedResponse = this.formatUserResponse(this.paramValue, true);
+    const { reportName, ...params } = this.paramValue ?? {};
+    if (!reportName) {
+      this.templateParameters.emit(null);
+      this.ReportForm.disable();
+      return;
+    }
+    const formattedResponse = this.formatUserResponse(params, true);
     this.reportsService
       .getRunReportData(reportName, formattedResponse)
       .pipe(take(1))
