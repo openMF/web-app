@@ -7,11 +7,13 @@
  */
 
 /** Angular Imports */
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
+import { Dates } from 'app/core/utils/dates';
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { maxNumberValueValidator } from 'app/shared/validators/max-number-value.validator';
@@ -41,6 +43,7 @@ import {
   withdrawalFeeRulesPayload
 } from 'app/products/charges/models/withdrawal-fee-rules';
 import { WithdrawalFeeRulesFieldsComponent } from '../withdrawal-fee-rules-fields/withdrawal-fee-rules-fields.component';
+import { repeatUnitLabel } from '../charge-presentation';
 
 /**
  * Edit Charge component.
@@ -65,10 +68,17 @@ export class EditChargeComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private dateUtils = inject(Dates);
   private destroyRef = inject(DestroyRef);
 
   /** Selected Data. */
   chargeData: any;
+  /** Minimum due date allowed. */
+  minDate = new Date(2000, 0, 1);
+  /** Maximum due date allowed. */
+  maxDate = new Date(new Date().setFullYear(new Date().getFullYear() + 1));
+  /** Repeat every label. */
+  repeatEveryLabel = '';
   /** Charge form. */
   chargeForm: UntypedFormGroup;
   /** Select Income. */
@@ -184,6 +194,17 @@ export class EditChargeComponent implements OnInit {
         this.chargeTimeTypeOptions = this.chargeData.savingsChargeTimeTypeOptions;
         this.chargeCalculationTypeOptions = this.chargeData.savingsChargeCalculationTypeOptions;
         this.addFeeFrequency = false;
+        this.applySavingsFeeRules(
+          this.chargeData.chargeTimeType.id,
+          this.chargeData.feeOnMonthDay,
+          this.chargeData.feeInterval
+        );
+        this.chargeForm
+          .get('chargeTimeType')
+          .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((chargeTimeType: number) => {
+            this.applySavingsFeeRules(chargeTimeType);
+          });
         break;
       }
       case 'Shares': {
@@ -281,6 +302,76 @@ export class EditChargeComponent implements OnInit {
     }
   }
 
+  /** Parses Fineract's `[month, day]` or `--MM-DD` due day into a Date for the datepicker. */
+  private parseFeeOnMonthDay(value: any): Date | '' {
+    if (!value) {
+      return '';
+    }
+    if (value instanceof Date) {
+      return value;
+    }
+    if (Array.isArray(value) && value.length >= 2) {
+      return new Date(2000, Number(value[0]) - 1, Number(value[1]));
+    }
+    if (typeof value === 'string') {
+      const isoMatch = /^--(\d{2})-(\d{2})$/.exec(value);
+      if (isoMatch) {
+        return new Date(2000, Number(isoMatch[1]) - 1, Number(isoMatch[2]));
+      }
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? '' : parsed;
+    }
+    return '';
+  }
+
+  /** Adds or removes due day and interval controls for Annual (6), Monthly (7), and Weekly (11) savings fees. */
+  private applySavingsFeeRules(chargeTimeType: number, feeOnMonthDay?: any, feeInterval?: any) {
+    this.chargeForm.removeControl('feeOnMonthDay');
+    this.chargeForm.removeControl('feeInterval');
+    switch (chargeTimeType) {
+      case 6: // Annual Fee
+        this.chargeForm.addControl(
+          'feeOnMonthDay',
+          this.formBuilder.control(this.parseFeeOnMonthDay(feeOnMonthDay), Validators.required)
+        );
+        break;
+      case 7: // Monthly Fee
+        this.chargeForm.addControl(
+          'feeOnMonthDay',
+          this.formBuilder.control(this.parseFeeOnMonthDay(feeOnMonthDay), Validators.required)
+        );
+        this.chargeForm.addControl(
+          'feeInterval',
+          this.formBuilder.control(feeInterval ?? '', [
+            Validators.required,
+            Validators.min(1),
+            Validators.max(12),
+            Validators.pattern('^[1-9]\\d*$')
+          ])
+        );
+        this.repeatEveryLabel = repeatUnitLabel({
+          ...this.chargeData,
+          feeFrequency: undefined,
+          chargeTimeType: { id: chargeTimeType, code: '', value: '' }
+        });
+        break;
+      case 11: // Weekly Fee
+        this.chargeForm.addControl(
+          'feeInterval',
+          this.formBuilder.control(feeInterval ?? '', [
+            Validators.required,
+            Validators.pattern('^[1-9]\\d*$')
+          ])
+        );
+        this.repeatEveryLabel = repeatUnitLabel({
+          ...this.chargeData,
+          feeFrequency: undefined,
+          chargeTimeType: { id: chargeTimeType, code: '', value: '' }
+        });
+        break;
+    }
+  }
+
   /**
    * Get Add Fee Frequency value.
    */
@@ -307,6 +398,19 @@ export class EditChargeComponent implements OnInit {
     delete charges[CHARGE_AMORTIZATION_GROUP];
     delete charges[WITHDRAWAL_FEE_RULES_GROUP];
     charges.locale = this.settingsService.language.code;
+    if (this.chargeForm.contains('feeOnMonthDay')) {
+      if (charges.feeOnMonthDay) {
+        const monthDayFormat = 'dd MMM';
+        charges.feeOnMonthDay = this.dateUtils.formatMonthDay(
+          charges.feeOnMonthDay,
+          monthDayFormat,
+          this.settingsService.dateFormat
+        );
+        charges.monthDayFormat = monthDayFormat;
+      } else {
+        delete charges.feeOnMonthDay;
+      }
+    }
     if (charges.taxGroupId === '' || charges.taxGroupId === null || charges.taxGroupId === undefined) {
       delete charges.taxGroupId;
     }
