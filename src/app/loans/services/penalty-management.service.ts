@@ -48,21 +48,22 @@ export class PenaltyManagementService {
         }
 
         const filteredPenalties = this.filterPenaltyCharges(charges);
-        // Parse dates for proper display
-        // The dueDate on each penalty corresponds to the installment due date in the payment schedule
-        filteredPenalties.forEach((penalty: any) => {
-          if (penalty.dueDate) {
-            penalty.dueDate = this.dateUtils.parseDate(penalty.dueDate);
+        // Clone items, normalize outstanding amount to number, and parse dueDate without mutating source objects.
+        const parsedPenalties = filteredPenalties.map((penalty: any) => ({
+          ...penalty,
+          amountOutstanding: this.resolveOutstandingAmount(penalty),
+          ...(penalty.dueDate ? { dueDate: this.dateUtils.parseDate(penalty.dueDate) } : {})
+        }));
+        // Sort chronologically with valid dates first and missing/invalid dates last.
+        parsedPenalties.sort((a: any, b: any) => {
+          const timeA = this.dueTimestamp(a?.dueDate);
+          const timeB = this.dueTimestamp(b?.dueDate);
+          if (timeA === timeB) {
+            return 0;
           }
+          return timeA - timeB;
         });
-        // Sort by due date to show penalties in chronological order
-        filteredPenalties.sort((a: any, b: any) => {
-          if (a.dueDate && b.dueDate) {
-            return a.dueDate.getTime() - b.dueDate.getTime();
-          }
-          return 0;
-        });
-        return filteredPenalties;
+        return parsedPenalties;
       })
     );
   }
@@ -87,8 +88,7 @@ export class PenaltyManagementService {
       }
       // Check if it's a penalty charge
       const isPenalty =
-        charge.penalty ||
-        charge.penalty === 'true' ||
+        this.toBooleanFlag(charge.penalty) ||
         (charge.chargeTimeType &&
           (charge.chargeTimeType.value?.toLowerCase().includes('overdue') ||
             charge.chargeTimeType.code?.toLowerCase().includes('overdue') ||
@@ -99,14 +99,13 @@ export class PenaltyManagementService {
       }
 
       // Check if already waived or paid
-      if (charge.waived || charge.waived === 'true' || charge.paid || charge.paid === 'true') {
+      if (this.toBooleanFlag(charge.waived) || this.toBooleanFlag(charge.paid)) {
         return false;
       }
 
       // Check if has outstanding amount
-      const outstanding =
-        charge.amountOutstanding || charge.amountOutstanding === 0 ? charge.amountOutstanding : charge.amount;
-      return outstanding > 0;
+      const outstanding = this.resolveOutstandingAmount(charge);
+      return Number.isFinite(outstanding) && outstanding > 0;
     });
   }
 
@@ -120,10 +119,11 @@ export class PenaltyManagementService {
     selectAllPenalties: boolean,
     penalties: any[]
   ): { selectAllPenalties: boolean; selectedPenalties: number[] } {
-    const newSelectAll = !selectAllPenalties;
+    const validIds = this.extractValidPenaltyIds(penalties);
+    const newSelectAll = !selectAllPenalties && validIds.length > 0;
     return {
       selectAllPenalties: newSelectAll,
-      selectedPenalties: newSelectAll ? penalties.map((penalty: any) => penalty.id) : []
+      selectedPenalties: newSelectAll ? validIds : []
     };
   }
 
@@ -139,19 +139,21 @@ export class PenaltyManagementService {
     selectedPenalties: number[],
     penalties: any[]
   ): { selectedPenalties: number[]; selectAllPenalties: boolean } {
-    const newSelectedPenalties = [...selectedPenalties];
-    const index = newSelectedPenalties.indexOf(penaltyId);
-    if (index > -1) {
-      newSelectedPenalties.splice(index, 1);
-    } else {
-      newSelectedPenalties.push(penaltyId);
+    const validIds = this.extractValidPenaltyIds(penalties);
+    const validIdSet = new Set(validIds);
+    const currentSet = new Set(
+      (Array.isArray(selectedPenalties) ? selectedPenalties : []).filter((id) => validIdSet.has(id))
+    );
+    if (validIdSet.has(penaltyId)) {
+      if (currentSet.has(penaltyId)) {
+        currentSet.delete(penaltyId);
+      } else {
+        currentSet.add(penaltyId);
+      }
     }
-    // Update select all checkbox state
-    const len = penalties.length;
-    const selectAllPenalties = len === 0 ? false : newSelectedPenalties.length === len;
     return {
-      selectedPenalties: newSelectedPenalties,
-      selectAllPenalties
+      selectedPenalties: [...currentSet],
+      selectAllPenalties: validIds.length > 0 && validIds.every((id) => currentSet.has(id))
     };
   }
 
@@ -162,7 +164,7 @@ export class PenaltyManagementService {
    * @returns True if penalty is selected
    */
   isPenaltySelected(penaltyId: number, selectedPenalties: number[]): boolean {
-    return selectedPenalties.includes(penaltyId);
+    return Array.isArray(selectedPenalties) && selectedPenalties.includes(penaltyId);
   }
 
   /**
@@ -211,14 +213,17 @@ export class PenaltyManagementService {
     penaltyIds: number[],
     onWaived?: (penaltyId: number) => void
   ): Observable<any[]> {
-    if (!penaltyIds || penaltyIds.length === 0) {
+    const uniqueIds = Array.isArray(penaltyIds)
+      ? [...new Set(penaltyIds.filter((id) => Number.isSafeInteger(id) && id > 0))]
+      : [];
+    if (uniqueIds.length === 0) {
       return of([]);
     }
 
     // Process waive requests sequentially to avoid race conditions.
     // Each waive modifies the loan state on the backend, so the next
     // request must wait for the previous one to complete.
-    return from(penaltyIds).pipe(
+    return from(uniqueIds).pipe(
       concatMap((chargeId: number) =>
         this.loanService
           .executeLoansAccountChargesCommand(loanAccountPath, loanId, 'waive', {}, chargeId)
@@ -226,5 +231,42 @@ export class PenaltyManagementService {
       ),
       toArray()
     );
+  }
+
+  private resolveOutstandingAmount(charge: any): number {
+    const rawOutstanding =
+      charge.amountOutstanding !== null && charge.amountOutstanding !== undefined && charge.amountOutstanding !== ''
+        ? charge.amountOutstanding
+        : charge.amount;
+    return Number(rawOutstanding);
+  }
+
+  private toBooleanFlag(value: unknown): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+    if (typeof value === 'string') {
+      return value.trim().toLowerCase() === 'true';
+    }
+    return false;
+  }
+
+  private dueTimestamp(value: unknown): number {
+    if (!(value instanceof Date)) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const time = value.getTime();
+    return Number.isFinite(time) ? time : Number.POSITIVE_INFINITY;
+  }
+
+  private extractValidPenaltyIds(penalties: any[]): number[] {
+    if (!Array.isArray(penalties)) {
+      return [];
+    }
+    return [
+      ...new Set(
+        penalties.map((penalty: any) => penalty?.id).filter((id): id is number => Number.isSafeInteger(id) && id > 0)
+      )
+    ];
   }
 }
