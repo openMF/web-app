@@ -15,35 +15,89 @@ import { Observable } from 'rxjs';
 
 /** Environment Configuration */
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from '../../../environments/environment';
 
 /**
- * Http request interceptor to prefix a request with `serverUrl`.
+ * Http request interceptor to prefix relative requests with the serverUrl.
  */
 @Injectable()
 export class ApiPrefixInterceptor implements HttpInterceptor {
   private settingsService = inject(SettingsService);
 
   /**
-   * Intercepts a Http request and prefixes it with `serverUrl`.
+   * Intercepts a Http request and prefixes relative URLs with the appropriate server URL.
    */
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    let baseUrl = this.settingsService.serverUrl;
-
-    const versionRegex = /^\/(v[1-9][0-9]*\/).*$/;
-    if (versionRegex.test(request.url)) {
-      baseUrl = this.settingsService.baseServerUrl;
-    }
-    if (request.url.includes('/actuator/')) {
-      baseUrl = this.settingsService.serverHost;
+    if (this.isAbsoluteOrExternal(request.url)) {
+      return next.handle(request);
     }
 
-    /**
-     * Ignore URLs that are complete for i18n
-     * **__NOTE__** OAuth2 endpoints are handled by angular-oauth2-oidc library
-     */
-    if (!request.url.includes('http:') && !request.url.includes('https:')) {
-      request = request.clone({ url: baseUrl + request.url });
+    const path = request.url.split('?')[0];
+
+    const serverHost = this.settingsService.serverHost || environment.baseApiUrl || environment.serverUrl || '';
+    const baseServerUrl =
+      this.settingsService.baseServerUrl || (serverHost ? `${serverHost}${environment.apiProvider || ''}` : '');
+    const defaultServerUrl =
+      this.settingsService.serverUrl || (baseServerUrl ? `${baseServerUrl}${environment.apiVersion || ''}` : '');
+
+    let baseUrl = defaultServerUrl;
+
+    // Requests with an explicit API version (e.g. /v1/..., /v2/..., v2/...) use baseServerUrl
+    const versionRegex = /^\/?v[1-9][0-9]*(\/|$)/;
+    if (versionRegex.test(path)) {
+      baseUrl = baseServerUrl;
     }
+
+    // Actuator endpoints target serverHost
+    if (/(^|\/)actuator(\/|$)/.test(path)) {
+      baseUrl = serverHost;
+    }
+
+    const prefixedUrl = this.prefixUrl(baseUrl, request.url);
+    request = request.clone({ url: prefixedUrl });
+
     return next.handle(request);
+  }
+
+  /**
+   * Determines if a URL is already absolute, protocol-relative, or a browser-native scheme.
+   */
+  private isAbsoluteOrExternal(url: string): boolean {
+    if (!url || typeof url !== 'string') {
+      return true;
+    }
+
+    // Protocol-relative URLs (e.g. //api.external.com)
+    if (url.startsWith('//')) {
+      return true;
+    }
+
+    // Blob and data URLs
+    if (url.startsWith('blob:') || url.startsWith('data:')) {
+      return true;
+    }
+
+    // URLs with an absolute scheme (e.g. http://, https://, ftp://)
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * Combines a base URL and relative URL cleanly without double or missing slashes.
+   */
+  private prefixUrl(baseUrl: string, url: string): string {
+    if (!baseUrl) {
+      return url;
+    }
+    if (baseUrl.endsWith('/') && url.startsWith('/')) {
+      return `${baseUrl}${url.slice(1)}`;
+    }
+    if (!baseUrl.endsWith('/') && !url.startsWith('/')) {
+      return `${baseUrl}/${url}`;
+    }
+    return `${baseUrl}${url}`;
   }
 }
