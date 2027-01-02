@@ -258,11 +258,13 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
           columnName: response.name,
           columnDisplayType: response.type,
           isColumnNullable: !response.mandatory,
-          isColumnUnique: response.unique,
+          // The dialog leaves out Unique when it is disabled, as it is for a mandatory column.
+          isColumnUnique: response.unique ?? column.isColumnUnique,
           isColumnIndexed: response.indexed,
           columnLength: response.length,
           columnCode: response.code,
-          type: 'existing'
+          // The table is not created yet, so every field of the column can still be edited.
+          type: 'new'
         };
         this.dataSource.data = this.columnData;
       }

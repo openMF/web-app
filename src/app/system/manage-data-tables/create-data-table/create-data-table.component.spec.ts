@@ -141,6 +141,41 @@ describe('CreateDataTableComponent', () => {
     ]);
   });
 
+  it('creates a column with all its details after it is edited twice (WEB-2110)', () => {
+    const column = { type: 'String', length: 50, mandatory: false, unique: false, indexed: true, code: '' };
+    const answers = [
+      'col1',
+      'col2',
+      'col3'
+    ].map((name) => ({ afterClosed: () => of({ ...column, name }) }));
+    answers.forEach((answer) => dialogOpenSpy.mockReturnValueOnce(answer));
+
+    component.addColumn();
+    component.editColumn(component.columnData[0]);
+    component.editColumn(component.columnData[0]);
+
+    // The dialog disables Type and hides Length for an existing column.
+    const [
+      ,
+      { data }
+    ] = dialogOpenSpy.mock.lastCall as any[];
+    expect(data).toMatchObject({ columnName: 'col2', type: 'new' });
+
+    component.submit();
+    const [[request]] = (TestBed.inject(SystemService).createDataTable as jest.Mock).mock.calls as any[][];
+    expect(request.columns).toEqual([{ ...column, name: 'col3' }]);
+  });
+
+  it('keeps a mandatory column unique when it is edited', () => {
+    const column = { name: 'phone', type: 'String', length: 50, mandatory: true, indexed: false, code: '' };
+    dialogOpenSpy.mockReturnValueOnce({ afterClosed: () => of({ ...column, unique: true }) });
+    component.addColumn();
+    dialogOpenSpy.mockReturnValueOnce({ afterClosed: () => of({ ...column, length: 60 }) });
+    component.editColumn(component.columnData[0]);
+
+    expect(component.columnData[0]).toMatchObject({ isColumnUnique: true, columnLength: 60 });
+  });
+
   it('counts the added columns in the paginator', async () => {
     addColumn('village', 'Text');
     addColumn('age', 'Number');
