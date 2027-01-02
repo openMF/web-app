@@ -96,7 +96,6 @@ export class AddClientChargeComponent implements OnInit {
       .subscribe({
         next: (data: any) => {
           this.chargeDetails = data;
-          const chargeTimeType = data.chargeTimeType.id;
           if (
             data.chargeTimeType.value === 'Withdrawal Fee' ||
             data.chargeTimeType.value === 'Saving No Activity Fee'
@@ -116,8 +115,16 @@ export class AddClientChargeComponent implements OnInit {
           } else {
             this.clientChargeForm.removeControl('feeOnMonthDay');
           }
-          if (chargeTimeType.value === 'Monthly Fee') {
-            this.clientChargeForm.addControl('feeInterval', new FormControl(data.feeInterval, Validators.required));
+          if (data.chargeTimeType.value === 'Monthly Fee') {
+            this.clientChargeForm.setControl(
+              'feeInterval',
+              new FormControl(data.feeInterval, [
+                Validators.required,
+                Validators.min(1),
+                Validators.max(12),
+                Validators.pattern('^[1-9]\\d*$')
+              ])
+            );
           } else {
             this.clientChargeForm.removeControl('feeInterval');
           }

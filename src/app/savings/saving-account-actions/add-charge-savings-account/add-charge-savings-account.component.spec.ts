@@ -181,4 +181,55 @@ describe('AddChargeSavingsAccountComponent', () => {
 
     expect(createSavingsCharge).toHaveBeenCalledTimes(1);
   });
+
+  it('adds and renders the feeInterval control for Monthly Fee charges', () => {
+    pickWithdrawalFee(
+      of({
+        amount: 50,
+        chargeCalculationType: { id: 1 },
+        chargeTimeType: { id: 7, value: 'Monthly Fee' },
+        feeInterval: 2
+      })
+    );
+
+    const component = fixture.componentInstance;
+    expect(component.savingsChargeForm.contains('feeInterval')).toBe(true);
+    expect(component.savingsChargeForm.get('feeInterval')?.value).toBe(2);
+    const feeIntervalInput: HTMLInputElement | null = fixture.nativeElement.querySelector(
+      'input[formControlName="feeInterval"]'
+    );
+    expect(feeIntervalInput).not.toBeNull();
+    expect(feeIntervalInput?.value).toBe('2');
+
+    pickWithdrawalFee(
+      of({
+        amount: 60,
+        chargeCalculationType: { id: 1 },
+        chargeTimeType: { id: 7, value: 'Monthly Fee' },
+        feeInterval: 6
+      })
+    );
+    expect(component.savingsChargeForm.get('feeInterval')?.value).toBe(6);
+    expect(fixture.nativeElement.querySelector('input[formControlName="feeInterval"]')?.value).toBe('6');
+
+    const feeIntervalControl = component.savingsChargeForm.get('feeInterval');
+    feeIntervalControl?.setValue('abc');
+    expect(feeIntervalControl?.hasError('pattern')).toBe(true);
+    feeIntervalControl?.setValue('1.5');
+    expect(feeIntervalControl?.hasError('pattern')).toBe(true);
+    feeIntervalControl?.setValue('13');
+    expect(feeIntervalControl?.hasError('max')).toBe(true);
+    feeIntervalControl?.setValue('2');
+    expect(feeIntervalControl?.valid).toBe(true);
+
+    pickWithdrawalFee(
+      of({
+        amount: 40,
+        chargeCalculationType: { id: 1 },
+        chargeTimeType: { id: 5, value: 'Withdrawal Fee' }
+      })
+    );
+    expect(component.savingsChargeForm.contains('feeInterval')).toBe(false);
+    expect(fixture.nativeElement.querySelector('input[formControlName="feeInterval"]')).toBeNull();
+  });
 });

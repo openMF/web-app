@@ -108,7 +108,6 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
       )
       .subscribe((data: any) => {
         this.chargeDetails = data;
-        const chargeTimeType = data.chargeTimeType.id;
         if (data.chargeTimeType.value === 'Withdrawal Fee' || data.chargeTimeType.value === 'Saving No Activity Fee') {
           this.chargeDetails.dueDateNotRequired = true;
         }
@@ -125,10 +124,15 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
         } else {
           this.recurringDepositsChargeForm.removeControl('feeOnMonthDay');
         }
-        if (chargeTimeType.value === 'Monthly Fee') {
-          this.recurringDepositsChargeForm.addControl(
+        if (data.chargeTimeType.value === 'Monthly Fee') {
+          this.recurringDepositsChargeForm.setControl(
             'feeInterval',
-            new UntypedFormControl(data.feeInterval, Validators.required)
+            new UntypedFormControl(data.feeInterval, [
+              Validators.required,
+              Validators.min(1),
+              Validators.max(12),
+              Validators.pattern('^[1-9]\\d*$')
+            ])
           );
         } else {
           this.recurringDepositsChargeForm.removeControl('feeInterval');
