@@ -22,16 +22,18 @@
       }
     </div>
     <div #createButton>
-      <ng-template
-        [ngTemplateOutlet]="ifAllowed"
-        [ngTemplateOutletContext]="{ permission: config().create.permission, content: create }"
-      ></ng-template>
-      <ng-template #create>
-        <button mat-raised-button color="primary" [routerLink]="['create']">
-          <fa-icon icon="plus" class="list-page-icon-start"></fa-icon>
-          {{ config().create.label | translate }}
-        </button>
-      </ng-template>
+      @if (config().create; as creation) {
+        <ng-template
+          [ngTemplateOutlet]="ifAllowed"
+          [ngTemplateOutletContext]="{ permission: creation.permission, content: create }"
+        ></ng-template>
+        <ng-template #create>
+          <button mat-raised-button color="primary" [routerLink]="['create']">
+            <fa-icon icon="plus" class="list-page-icon-start"></fa-icon>
+            {{ creation.label | translate }}
+          </button>
+        </ng-template>
+      }
     </div>
   </section>
 

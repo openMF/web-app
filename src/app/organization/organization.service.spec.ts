@@ -150,4 +150,46 @@ describe('Office extension API contracts', () => {
     expect(local.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
     local.flush([]);
   });
+
+  describe('scheduled reports', () => {
+    const pageUrl = (offset: number) => `/reportmailingjobs?offset=${offset}&limit=100`;
+    const rows = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, index) => ({ id: from + index }));
+
+    it('reads every page when there are more reports than Fineract returns at a time', () => {
+      const result = jest.fn();
+      service.getScheduledReports().subscribe(result);
+      http.expectOne(pageUrl(0)).flush({ totalFilteredRecords: 201, pageItems: rows(1, 100) });
+      http.expectOne(pageUrl(100)).flush({ totalFilteredRecords: 201, pageItems: rows(101, 200) });
+      expect(result).not.toHaveBeenCalled();
+      http.expectOne(pageUrl(200)).flush({ totalFilteredRecords: 201, pageItems: rows(201, 201) });
+      expect(result).toHaveBeenCalledTimes(1);
+      expect(result).toHaveBeenCalledWith(rows(1, 201));
+    });
+
+    it('sends one request when the first page has every report', () => {
+      const result = jest.fn();
+      service.getScheduledReports().subscribe(result);
+      http.expectOne(pageUrl(0)).flush({ totalFilteredRecords: 2, pageItems: rows(1, 2) });
+      expect(result).toHaveBeenCalledWith(rows(1, 2));
+    });
+
+    it('stops at an empty page even when the total says that there is more', () => {
+      const result = jest.fn();
+      service.getScheduledReports().subscribe(result);
+      http.expectOne(pageUrl(0)).flush({ totalFilteredRecords: 101, pageItems: rows(1, 100) });
+      http.expectOne(pageUrl(100)).flush({ totalFilteredRecords: 101, pageItems: [] });
+      expect(result).toHaveBeenCalledWith(rows(1, 100));
+    });
+
+    it('fails instead of showing a part of the reports when a later page fails', () => {
+      const result = jest.fn();
+      const failure = jest.fn();
+      service.getScheduledReports().subscribe({ next: result, error: failure });
+      http.expectOne(pageUrl(0)).flush({ totalFilteredRecords: 101, pageItems: rows(1, 100) });
+      http.expectOne(pageUrl(100)).flush({}, { status: 500, statusText: 'Request failed' });
+      expect(result).not.toHaveBeenCalled();
+      expect(failure).toHaveBeenCalledTimes(1);
+    });
+  });
 });

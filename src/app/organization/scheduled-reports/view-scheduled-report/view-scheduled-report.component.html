@@ -1,0 +1,72 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container">
+  <mat-card>
+    <mat-card-content>
+      <div class="layout-row-wrap">
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Name' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().name }}</div>
+        @if (report().description) {
+          <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Description' | translate }}</div>
+          <div class="flex-50 wrap-content">{{ report().description }}</div>
+        }
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Status' | translate }}</div>
+        <div class="flex-50 wrap-content">
+          {{ (report().isActive ? 'labels.inputs.Active' : 'labels.catalogs.Inactive') | translate }}
+        </div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Report Name' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().stretchyReport?.reportName }}</div>
+        @if (parameters().length) {
+          <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Report Parameters' | translate }}</div>
+          <div class="flex-50 wrap-content">
+            @for (parameter of parameters(); track parameter.name) {
+              <div>{{ parameter.name }}: {{ parameter.value }}</div>
+            }
+          </div>
+        }
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Repeats' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().recurrence | recurrenceRule }}</div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Start Date' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().startDateTime | datetimeFormat }}</div>
+        @if (report().nextRunDateTime) {
+          <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Next Run' | translate }}</div>
+          <div class="flex-50 wrap-content">{{ report().nextRunDateTime | datetimeFormat }}</div>
+        }
+        @if (report().previousRunDateTime) {
+          <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Previous Run' | translate }}</div>
+          <div class="flex-50 wrap-content">{{ report().previousRunDateTime | datetimeFormat }}</div>
+        }
+        @if (runResult()) {
+          <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Previous Run Status' | translate }}</div>
+          <div class="flex-50 wrap-content">{{ runResult() | translate }}</div>
+        }
+        @if (report().previousRunErrorMessage) {
+          <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Error Message' | translate }}</div>
+          <div class="flex-50 wrap-content">{{ report().previousRunErrorMessage }}</div>
+        }
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Number of Runs' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().numberOfRuns ?? 0 }}</div>
+      </div>
+      <h3 class="mat-h3 m-t-20">{{ 'labels.heading.Email' | translate }}</h3>
+      <div class="layout-row-wrap">
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Email Recipients' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ recipients() }}</div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Email Subject' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().emailSubject }}</div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Email Message' | translate }}</div>
+        <div class="flex-50 wrap-content message">{{ report().emailMessage }}</div>
+        <div class="flex-50 mat-body-strong">{{ 'labels.inputs.Attachment Format' | translate }}</div>
+        <div class="flex-50 wrap-content">{{ report().emailAttachmentFileFormat?.value | uppercase }}</div>
+      </div>
+    </mat-card-content>
+    <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+      <button type="button" mat-raised-button [routerLink]="['../']">{{ 'labels.buttons.Back' | translate }}</button>
+    </mat-card-actions>
+  </mat-card>
+</div>

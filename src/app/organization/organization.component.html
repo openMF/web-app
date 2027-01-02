@@ -619,6 +619,34 @@
             </mat-list-item>
           </div>
 
+          <div #scheduledreports>
+            <mat-list-item *mifosxHasPermission="'READ_REPORTMAILINGJOB'">
+              <div class="menu-list-item-content">
+                <div class="menu-left-section" [routerLink]="['scheduled-reports']">
+                  <mat-icon matListIcon>
+                    <fa-icon icon="clock" size="sm"></fa-icon>
+                  </mat-icon>
+                  <div matLine>
+                    {{ 'labels.heading.Scheduled Reports' | translate }}
+                    @if (arrowBooleans[21]) {
+                      <p matLine [routerLink]="['scheduled-reports']" class="menu-explanation">
+                        {{ 'labels.text.Reports that are sent by email on a schedule' | translate }}
+                      </p>
+                    }
+                  </div>
+                </div>
+                <div class="menu-right-section">
+                  @if (!arrowBooleans[21]) {
+                    <fa-icon (click)="arrowBooleansToggle(21)" icon="arrow-down" size="md"></fa-icon>
+                  }
+                  @if (arrowBooleans[21]) {
+                    <fa-icon (click)="arrowBooleansToggle(21)" icon="arrow-up" size="md"></fa-icon>
+                  }
+                </div>
+              </div>
+            </mat-list-item>
+          </div>
+
           <div #bulkimport>
             <mat-list-item *mifosxHasPermission="'READ_IMPORT'">
               <div class="menu-list-item-content">

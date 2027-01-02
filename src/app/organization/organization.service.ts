@@ -14,12 +14,21 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { normalizeOfficeTime } from './offices/view-office/schedules-tab/office-schedule-time';
-import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
+import { catchError, EMPTY, expand, map, Observable, of, reduce, switchMap, throwError } from 'rxjs';
 
 /** Custom Imports. */
 import { SettingsService } from 'app/settings/settings.service';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
+import { ScheduledReport } from './scheduled-reports/scheduled-report.model';
+
+/** The most rows that Fineract returns at a time. */
+const MAX_PAGE_SIZE = 100;
+
+interface ScheduledReportsPage {
+  pageItems: ScheduledReport[];
+  totalFilteredRecords: number;
+}
 
 /**
  * Organization service.
@@ -440,6 +449,42 @@ export class OrganizationService {
    */
   updateCurrencies(currencies: any[]): Observable<any> {
     return this.http.put('/currencies', { currencies });
+  }
+
+  /**
+   * Reads every report that is sent by email on a schedule. Fineract returns 10 rows when no limit is sent
+   * and at most 100 at a time, so all pages are read. If one of them fails, the whole read fails.
+   * @returns {Observable<ScheduledReport[]>} Scheduled reports.
+   */
+  getScheduledReports(): Observable<ScheduledReport[]> {
+    return this.getScheduledReportsPage(0).pipe(
+      map((page) => ({ page, read: page.pageItems.length })),
+      expand(({ page, read }) =>
+        // An empty page ends the list even when the total says that there is more.
+        page.pageItems.length && read < page.totalFilteredRecords
+          ? this.getScheduledReportsPage(read).pipe(map((next) => ({ page: next, read: read + next.pageItems.length })))
+          : EMPTY
+      ),
+      reduce((reports, { page }) => reports.concat(page.pageItems), [] as ScheduledReport[])
+    );
+  }
+
+  private getScheduledReportsPage(offset: number): Observable<ScheduledReportsPage> {
+    const params = new HttpParams().set('offset', offset).set('limit', MAX_PAGE_SIZE);
+    return this.http.get<Partial<ScheduledReportsPage>>('/reportmailingjobs', { params }).pipe(
+      map((page) => ({
+        pageItems: page?.pageItems ?? [],
+        totalFilteredRecords: page?.totalFilteredRecords ?? 0
+      }))
+    );
+  }
+
+  /**
+   * @param {string} id ID of the scheduled report.
+   * @returns {Observable<ScheduledReport>} Scheduled report.
+   */
+  getScheduledReport(id: string): Observable<ScheduledReport> {
+    return this.http.get<ScheduledReport>(`/reportmailingjobs/${id}`);
   }
 
   /**

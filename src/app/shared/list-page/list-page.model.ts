@@ -95,8 +95,8 @@ export interface ListPageConfig<T extends ListItem> {
   icon: IconProp;
   /** Loads the items. It is called again by Retry and after an item is deleted. */
   load: () => Observable<T[]>;
-  /** Leave out the permission when every user of the list may create items. */
-  create: { label: string; permission?: string };
+  /** Leave it out when the items have no Create page, and the permission when every user of the list may create items. */
+  create?: { label: string; permission?: string };
   /** Leave it out when the items have no Edit page. */
   editPermission?: string;
   /** Whether this item can be edited. Defaults to every item. */
