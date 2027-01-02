@@ -16570,5 +16570,23 @@
       "more": "Šim notikumam ir citi tehniskie dati, kas šeit netiek rādīti.",
       "resourceNeeded": "Izvēlieties arī ieraksta veidu."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Maksājams līdz šim datumam",
+    "everything": "Viss parāds",
+    "progress": "Samaksāti {{paid}} no {{total}} maksājumiem",
+    "pickHint": "Izvēlieties maksājumu, lai samaksātu visu līdz tam ieskaitot.",
+    "thisRepayment": "Šī atmaksa",
+    "installment": "{{number}}. maksājums, termiņš {{date}}, parāds {{amount}}",
+    "covers": "Ko sedz šī atmaksa",
+    "enterAmount": "Ievadiet summu, lai redzētu, ko tā sedz.",
+    "noSplit": "Šis aizdevums sadala maksājumus pēc saviem noteikumiem, tāpēc sadalījums ir zināms tikai pēc atmaksas saglabāšanas.",
+    "settled": "Pilnībā samaksāts",
+    "left": "Atlikuši {{amount}}",
+    "surplus": "Tas ir par {{amount}} vairāk nekā aizdevuma parāds. Aizdevums tiks pārmaksāts.",
+    "backdated": "Ir vēlāka atmaksa {{date}}. Tā tiks sadalīta no jauna pēc šīs saglabāšanas.",
+    "recalculates": "Šī aizdevuma procenti ir atkarīgi no maksājuma datuma, tāpēc precīzs sadalījums ir zināms tikai pēc atmaksas saglabāšanas.",
+    "preview": "Šis ir priekšskatījums. Precīzs sadalījums tiek aprēķināts, saglabājot atmaksu.",
+    "loadFailed": "Maksājumus neizdevās ielādēt. Atmaksu joprojām varat ievadīt."
   }
 }

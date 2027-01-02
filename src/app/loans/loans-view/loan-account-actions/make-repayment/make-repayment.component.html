@@ -6,7 +6,20 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container mat-elevation-z8">
+@if (showsPlan && plan.state() === 'loading') {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+@if (showsPlan && plan.state() === 'failed') {
+  <p class="plan-failed" role="alert">
+    {{ 'repaymentPlan.loadFailed' | translate }}
+    <button type="button" mat-button (click)="plan.reload()">{{ 'labels.buttons.Retry' | translate }}</button>
+  </p>
+}
+
+<div class="container mat-elevation-z8" [class.with-plan]="showsPlan && plan.loan()">
+  @if (showsPlan && plan.loan()) {
+    <mifosx-repayment-picker (picked)="pickAmount($event)"></mifosx-repayment-picker>
+  }
   @if (repaymentLoanForm) {
     <mat-card>
       <form [formGroup]="repaymentLoanForm" (ngSubmit)="submit()">
@@ -32,7 +45,7 @@
               }
             </mat-form-field>
 
-            @if (showDetails()) {
+            @if (showDetails() && !(showsPlan && plan.rules())) {
               <div class="layout-row-wrap">
                 <div class="flex-50 mat-body-strong">
                   {{ 'labels.inputs.Principal' | translate }}
@@ -204,5 +217,8 @@
         </mat-card-content>
       </form>
     </mat-card>
+  }
+  @if (showsPlan && plan.loan()) {
+    <mifosx-repayment-split></mifosx-repayment-split>
   }
 </div>

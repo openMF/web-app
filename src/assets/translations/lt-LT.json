@@ -16570,5 +16570,23 @@
       "more": "Šis įvykis turi kitų techninių duomenų, kurie čia nerodomi.",
       "resourceNeeded": "Pasirinkite ir įrašo tipą."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Mokėtina iki šios datos",
+    "everything": "Visa skola",
+    "progress": "Sumokėta įmokų: {{paid}} iš {{total}}",
+    "pickHint": "Pasirinkite įmoką, kad sumokėtumėte viską iki jos imtinai.",
+    "thisRepayment": "Šis mokėjimas",
+    "installment": "Įmoka {{number}}, mokėti iki {{date}}, liko {{amount}}",
+    "covers": "Ką padengia šis mokėjimas",
+    "enterAmount": "Įveskite sumą, kad pamatytumėte, ką ji padengia.",
+    "noSplit": "Ši paskola mokėjimus paskirsto pagal savo taisykles, todėl paskirstymas žinomas tik įrašius mokėjimą.",
+    "settled": "Visiškai sumokėta",
+    "left": "Liko {{amount}}",
+    "surplus": "Tai {{amount}} daugiau, nei skolinga. Paskola bus permokėta.",
+    "backdated": "Yra vėlesnis mokėjimas {{date}}. Įrašius šį mokėjimą, jis bus paskirstytas iš naujo.",
+    "recalculates": "Šios paskolos palūkanos priklauso nuo mokėjimo datos, todėl tikslus paskirstymas žinomas tik įrašius mokėjimą.",
+    "preview": "Tai peržiūra. Tikslus paskirstymas apskaičiuojamas įrašant mokėjimą.",
+    "loadFailed": "Nepavyko įkelti įmokų. Mokėjimą vis tiek galite įvesti."
   }
 }

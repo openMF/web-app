@@ -16570,5 +16570,23 @@
       "more": "Cet événement contient d'autres données techniques qui ne sont pas affichées ici.",
       "resourceNeeded": "Choisissez aussi le type d'enregistrement."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Dû à cette date",
+    "everything": "Totalité due",
+    "progress": "{{paid}} échéances payées sur {{total}}",
+    "pickHint": "Sélectionnez une échéance pour tout payer jusqu'à celle-ci incluse.",
+    "thisRepayment": "Ce remboursement",
+    "installment": "Échéance {{number}}, due le {{date}}, {{amount}} restant dû",
+    "covers": "Ce que couvre ce remboursement",
+    "enterAmount": "Saisissez un montant pour voir ce qu'il couvre.",
+    "noSplit": "Ce prêt répartit les paiements selon ses propres règles. La répartition n'est donc connue qu'après l'enregistrement du remboursement.",
+    "settled": "Entièrement payée",
+    "left": "Reste {{amount}}",
+    "surplus": "C'est {{amount}} de plus que le montant dû. Le prêt sera en trop-perçu.",
+    "backdated": "Il existe un remboursement ultérieur le {{date}}. Il sera réparti à nouveau après l'enregistrement de celui-ci.",
+    "recalculates": "Les intérêts de ce prêt dépendent de la date de paiement. La répartition exacte n'est donc connue qu'après l'enregistrement du remboursement.",
+    "preview": "Ceci est un aperçu. La répartition exacte est calculée lors de l'enregistrement du remboursement.",
+    "loadFailed": "Les échéances n'ont pas pu être chargées. Vous pouvez tout de même saisir le remboursement."
   }
 }

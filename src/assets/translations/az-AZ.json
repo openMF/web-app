@@ -16558,5 +16558,23 @@
       "more": "Bu hadisənin burada göstərilməyən digər texniki məlumatları var.",
       "resourceNeeded": "Qeydin növünü də seçin."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Bu tarixə qədər ödənilməli",
+    "everything": "Bütün borc",
+    "progress": "{{total}} hissədən {{paid}} ödənilib",
+    "pickHint": "Seçilmiş hissə daxil olmaqla ona qədər hər şeyi ödəmək üçün hissəni seçin.",
+    "thisRepayment": "Bu ödəniş",
+    "installment": "{{number}} nömrəli hissə, son tarix {{date}}, borc {{amount}}",
+    "covers": "Bu ödəniş nəyi əhatə edir",
+    "enterAmount": "Nəyi əhatə etdiyini görmək üçün məbləği daxil edin.",
+    "noSplit": "Bu kredit ödənişləri öz qaydaları ilə bölür, ona görə də bölgü yalnız ödəniş saxlanıldıqdan sonra məlum olur.",
+    "settled": "Tam ödənilib",
+    "left": "{{amount}} qalıb",
+    "surplus": "Bu, kredit borcundan {{amount}} çoxdur. Kredit artıq ödənilmiş olacaq.",
+    "backdated": "{{date}} tarixində daha sonrakı ödəniş var. Bu ödəniş saxlanıldıqdan sonra o yenidən bölünəcək.",
+    "recalculates": "Bu kreditin faizi ödəniş tarixindən asılıdır, ona görə də dəqiq bölgü yalnız ödəniş saxlanıldıqdan sonra məlum olur.",
+    "preview": "Bu, ilkin baxışdır. Dəqiq bölgü ödəniş saxlanılarkən hesablanır.",
+    "loadFailed": "Hissələri yükləmək mümkün olmadı. Ödənişi yenə də daxil edə bilərsiniz."
   }
 }

@@ -248,6 +248,32 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}/transactions/template`, { params: httpParams });
   }
 
+  /** The installments and earlier transactions the Make Repayment page works out the split of a payment from. */
+  getRepaymentPlanLoan(loanId: string): Observable<any> {
+    const httpParams = new HttpParams().set('associations', 'repaymentSchedule,transactions');
+    return this.http.get(`/loans/${loanId}`, { params: httpParams, context: localUncachedContext() });
+  }
+
+  /** The amount that closes a loan on a date. */
+  getLoanPayoffQuote(loanId: string, date: Date): Observable<any> {
+    const httpParams = new HttpParams()
+      .set('command', 'prepayLoan')
+      .set('transactionDate', this.dateUtils.formatDate(date, this.settingsService.dateFormat))
+      .set('locale', this.settingsService.language.code)
+      .set('dateFormat', this.settingsService.dateFormat);
+    return this.http.get(`/loans/${loanId}/transactions/template`, {
+      params: httpParams,
+      context: localUncachedContext()
+    });
+  }
+
+  /** The order in which a loan product splits payments. Only products with the advanced strategy have one. */
+  getLoanProductPaymentAllocation(loanProductId: number): Observable<any[]> {
+    return this.http
+      .get<any>(`/loanproducts/${loanProductId}`, { context: localUncachedContext() })
+      .pipe(map((product) => product?.paymentAllocation ?? []));
+  }
+
   getLoanContractTerminationTemplate(loanId: string, transactionDate: string): Observable<any> {
     if (!transactionDate) {
       transactionDate = this.dateUtils.formatDate(this.settingsService.businessDate, this.settingsService.dateFormat);

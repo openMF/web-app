@@ -16703,5 +16703,23 @@
       "more": "This event has other technical data that is not shown here.",
       "resourceNeeded": "Choose the type of record as well."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Due by this date",
+    "everything": "Everything owed",
+    "progress": "{{paid}} of {{total}} installments paid",
+    "pickHint": "Select an installment to pay everything up to it.",
+    "thisRepayment": "This repayment",
+    "installment": "Installment {{number}}, due {{date}}, {{amount}} owed",
+    "covers": "What this repayment covers",
+    "enterAmount": "Enter an amount to see what it covers.",
+    "noSplit": "This loan has its own way of splitting payments, so the split is only known once the repayment is saved.",
+    "settled": "Paid in full",
+    "left": "{{amount}} left",
+    "surplus": "This is {{amount}} more than the loan owes. The loan will be overpaid.",
+    "backdated": "There is a later repayment on {{date}}. It will be split again after this one is saved.",
+    "recalculates": "Interest on this loan depends on the payment date, so the exact split is only known once the repayment is saved.",
+    "preview": "This is a preview. The exact split is worked out when the repayment is saved.",
+    "loadFailed": "The installments could not be loaded. You can still enter the repayment."
   }
 }

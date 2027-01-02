@@ -16570,5 +16570,23 @@
       "more": "Tukio hili lina data nyingine ya kiufundi ambayo haionyeshwi hapa.",
       "resourceNeeded": "Chagua pia aina ya rekodi."
     }
+  },
+  "repaymentPlan": {
+    "dueByDate": "Inayodaiwa hadi tarehe hii",
+    "everything": "Deni lote",
+    "progress": "Awamu {{paid}} kati ya {{total}} zimelipwa",
+    "pickHint": "Chagua awamu ili kulipa kila kitu hadi awamu hiyo.",
+    "thisRepayment": "Malipo haya",
+    "installment": "Awamu ya {{number}}, mwisho wa kulipa {{date}}, deni {{amount}}",
+    "covers": "Malipo haya yanalipia nini",
+    "enterAmount": "Weka kiasi ili kuona kinalipia nini.",
+    "noSplit": "Mkopo huu hugawa malipo kwa kanuni zake, kwa hiyo mgawanyo hujulikana tu baada ya malipo kuhifadhiwa.",
+    "settled": "Imelipwa kikamilifu",
+    "left": "Imebaki {{amount}}",
+    "surplus": "Hii ni {{amount}} zaidi ya deni la mkopo. Mkopo utakuwa umelipwa kupita kiasi.",
+    "backdated": "Kuna malipo ya baadaye ya tarehe {{date}}. Yatagawanywa upya baada ya haya kuhifadhiwa.",
+    "recalculates": "Riba ya mkopo huu inategemea tarehe ya malipo, kwa hiyo mgawanyo kamili hujulikana tu baada ya malipo kuhifadhiwa.",
+    "preview": "Hili ni onyesho la awali. Mgawanyo kamili huhesabiwa malipo yanapohifadhiwa.",
+    "loadFailed": "Awamu hazikuweza kupakiwa. Bado unaweza kuweka malipo."
   }
 }

@@ -14,6 +14,59 @@
   max-width: 37rem;
 }
 
+// The form and what the repayment covers, side by side.
+.container.with-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: none;
+  box-shadow: none;
+
+  mifosx-repayment-picker {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  mat-card {
+    flex: 3 1 400px;
+    min-width: 0;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg, 12px);
+    box-shadow: none;
+  }
+
+  // Short fields share a row, so the whole form fits next to what it covers.
+  .layout-column {
+    flex-flow: row wrap;
+    gap: 0 16px;
+
+    > div,
+    > mat-checkbox,
+    > mat-form-field {
+      flex: 1 1 100%;
+    }
+
+    > mat-form-field:not(:has(textarea)),
+    > mifosx-input-amount {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 200px;
+    }
+  }
+
+  mifosx-repayment-split {
+    position: sticky;
+    top: 16px;
+    flex: 2 1 320px;
+    min-width: 0;
+  }
+}
+
+.plan-failed {
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
 .right-input {
   text-align: right;
 }
