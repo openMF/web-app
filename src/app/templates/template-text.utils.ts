@@ -40,6 +40,12 @@ const BLOCK_TAGS = new Set([
   'FOOTER'
 ]);
 
+/** Elements that plain text can express with new lines. */
+const PLAIN_TAGS = new Set([
+  'P',
+  'BR'
+]);
+
 /** Elements whose content never belongs to the readable text. */
 const SKIPPED_TAGS = new Set([
   'SCRIPT',
@@ -62,6 +68,22 @@ interface TextChunk {
  */
 export function isHtmlText(text: string | null | undefined): boolean {
   return !!text && HTML_TAG_PATTERN.test(text);
+}
+
+/**
+ * Tells whether HTML markup has formatting that plain text can't keep, such as bold text, lists, links or images.
+ * Paragraphs and line breaks without attributes are kept by htmlToPlainText, so they don't count.
+ * @param {string} html HTML markup.
+ * @returns {boolean} True when converting to plain text would remove formatting.
+ */
+export function hasFormatting(html: string | null | undefined): boolean {
+  if (!html) {
+    return false;
+  }
+  const parsed = new DOMParser().parseFromString(html, 'text/html');
+  return Array.from(parsed.querySelectorAll('head *, body *')).some(
+    (element) => !PLAIN_TAGS.has(element.tagName) || element.attributes.length > 0
+  );
 }
 
 /**

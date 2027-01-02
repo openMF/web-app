@@ -6647,7 +6647,8 @@
       "Deactivate tenant": "Deaktyvuoti nuomininką {{identifier}} — visos jam skirtos užklausos bus atmestos, kol jis nebus vėl aktyvuotas",
       "Suspend tenant": "Sustabdyti nuomininką {{identifier}} — visos jam skirtos užklausos bus atmestos, kol jis nebus vėl aktyvuotas",
       "Remove tenant": "Pašalinti {{identifier}} registro įrašą — jo duomenų bazė lieka nepaliesta ir jokie nuomininko duomenys nėra ištrinami",
-      "You have unsaved changes on this page": "Šiame puslapyje yra neišsaugotų pakeitimų. Jei dabar išeisite, įvesta informacija bus prarasta."
+      "You have unsaved changes on this page": "Šiame puslapyje yra neišsaugotų pakeitimų. Jei dabar išeisite, įvesta informacija bus prarasta.",
+      "Plain text cannot keep the formatting": "Paprastas tekstas negali išsaugoti šio šablono formatavimo, nuorodų ir paveikslėlių. Ar norite perjungti į paprastą tekstą"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "Mokesčių amortizacija nepalaikoma taikant pinigų principu pagrįstą apskaitą",

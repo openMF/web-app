@@ -6648,7 +6648,8 @@
       "Deactivate tenant": "Deaktivovat tenanta {{identifier}} — všechny požadavky na něj budou odmítnuty, dokud nebude znovu aktivován",
       "Suspend tenant": "Pozastavit tenanta {{identifier}} — všechny požadavky na něj budou odmítnuty, dokud nebude znovu aktivován",
       "Remove tenant": "Odebrat záznam v registru pro {{identifier}} — jeho databáze zůstane nedotčena a žádná data tenanta se nesmažou",
-      "You have unsaved changes on this page": "Na této stránce máte neuložené změny. Pokud ji nyní opustíte, zadané údaje budou ztraceny."
+      "You have unsaved changes on this page": "Na této stránce máte neuložené změny. Pokud ji nyní opustíte, zadané údaje budou ztraceny.",
+      "Plain text cannot keep the formatting": "Prostý text nedokáže zachovat formátování, odkazy a obrázky této šablony. Chcete přepnout na prostý text"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "Amortizace poplatků není podporována u hotovostního účetnictví",

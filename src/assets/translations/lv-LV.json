@@ -6647,7 +6647,8 @@
       "Deactivate tenant": "Deaktivizēt nomnieku {{identifier}} — visi tam adresētie pieprasījumi tiks noraidīti, līdz tas tiks atkal aktivizēts",
       "Suspend tenant": "Apturēt nomnieku {{identifier}} — visi tam adresētie pieprasījumi tiks noraidīti, līdz tas tiks atkal aktivizēts",
       "Remove tenant": "Noņemt {{identifier}} reģistra ierakstu — tā datubāze paliek neskarta un nomnieka dati netiek dzēsti",
-      "You have unsaved changes on this page": "Šajā lapā ir nesaglabātas izmaiņas. Ja tagad aiziesiet, ievadītā informācija tiks zaudēta."
+      "You have unsaved changes on this page": "Šajā lapā ir nesaglabātas izmaiņas. Ja tagad aiziesiet, ievadītā informācija tiks zaudēta.",
+      "Plain text cannot keep the formatting": "Vienkāršs teksts nevar saglabāt šīs veidnes formatējumu, saites un attēlus. Vai vēlaties pārslēgties uz vienkāršu tekstu"
     },
     "text": {
       "Charge amortization is not supported with cash based accounting": "Maksu amortizācija netiek atbalstīta ar kases principa uzskaiti",

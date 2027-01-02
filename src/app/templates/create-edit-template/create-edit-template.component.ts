@@ -19,11 +19,20 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 /** Custom Imports */
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { clientParameterLabels, loanParameterLabels, repaymentParameterLabels } from '../template-parameter-labels';
-import { TemplateTextFormat, htmlToPlainText, isHtmlText, plainTextToHtml } from '../template-text.utils';
+import {
+  TemplateTextFormat,
+  hasFormatting,
+  htmlToPlainText,
+  isHtmlText,
+  plainTextToHtml
+} from '../template-text.utils';
 import { TemplateMapper } from '../template.model';
 
 /** Custom Services */
@@ -79,6 +88,8 @@ export class CreateEditComponent implements OnInit {
   private themingService = inject(ThemingService);
   private destroyRef = inject(DestroyRef);
   private changeDetector = inject(ChangeDetectorRef);
+  private dialog = inject(MatDialog);
+  private translateService = inject(TranslateService);
 
   themeKey = 'light-theme';
   /** Set once the theme active on load has been received; only later emissions re-create the editor. */
@@ -126,6 +137,8 @@ export class CreateEditComponent implements OnInit {
   mode: 'create' | 'edit';
   /** Format the template text is authored in: HTML through TinyMCE or plain text stored verbatim. */
   textFormat: TemplateTextFormat = 'html';
+  /** The HTML before the last switch to plain text, and the plain text it became. */
+  private htmlBeforePlainText: { html: string; plainText: string } | null = null;
   /** Text format choices offered above the editor. */
   textFormatOptions: { value: TemplateTextFormat; label: string }[] = [
     { value: 'plain', label: 'labels.inputs.Plain Text' },
@@ -255,13 +268,15 @@ export class CreateEditComponent implements OnInit {
             mappersvalue: new FormControl('loans/{{loanId}}?associations=all&tenantIdentifier=' + tenantIdentifier)
           });
         }
+        this.htmlBeforePlainText = null;
         this.templateForm.get('text').setValue('');
       });
     this.templateForm
       .get('type')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((typeId: number | null) => {
-        if (!this.templateForm.get('text').value) {
+        // A template with only an image is empty as plain text, but its HTML can still come back.
+        if (!this.templateForm.get('text').value && !this.toHtml('')) {
           this.textFormat = this.isSmsType(typeId) ? 'plain' : 'html';
         }
       });
@@ -282,7 +297,7 @@ export class CreateEditComponent implements OnInit {
 
   /**
    * Switches the text editor between plain text and HTML.
-   * The current text is converted so that nothing visible is lost.
+   * Plain text can't keep formatting, so the user confirms before it is removed.
    * @param {TemplateTextFormat} format Target text format.
    */
   setTextFormat(format: TemplateTextFormat) {
@@ -290,9 +305,61 @@ export class CreateEditComponent implements OnInit {
       return;
     }
     const current = this.getEditorContent();
-    const converted = format === 'plain' ? htmlToPlainText(current) : plainTextToHtml(current);
+    if (format === 'html') {
+      this.applyTextFormat('html', this.toHtml(current));
+      this.htmlBeforePlainText = null;
+    } else if (hasFormatting(current)) {
+      this.confirmPlainText(current);
+    } else {
+      this.switchToPlainText(current);
+    }
+  }
+
+  /**
+   * Asks before the formatting of the text is removed.
+   * @param {string} html Current HTML of the template.
+   */
+  private confirmPlainText(html: string) {
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        data: {
+          heading: this.translateService.instant('labels.inputs.Plain Text'),
+          dialogContext: this.translateService.instant('labels.dialogContext.Plain text cannot keep the formatting')
+        }
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response?: { confirm: boolean }) => {
+        if (response?.confirm) {
+          this.switchToPlainText(html);
+          this.changeDetector.markForCheck();
+        }
+      });
+  }
+
+  /**
+   * Shows the text as plain text, and remembers the HTML in case the user switches back.
+   * @param {string} html Current HTML of the template.
+   */
+  private switchToPlainText(html: string) {
+    const plainText = htmlToPlainText(html);
+    this.htmlBeforePlainText = { html, plainText };
+    this.applyTextFormat('plain', plainText);
+  }
+
+  /**
+   * Gets the HTML for a plain text. Text that was not edited since the switch gets its original HTML back.
+   * @param {string} plainText Current plain text of the template.
+   */
+  private toHtml(plainText: string): string {
+    return this.htmlBeforePlainText?.plainText === plainText
+      ? this.htmlBeforePlainText.html
+      : plainTextToHtml(plainText);
+  }
+
+  private applyTextFormat(format: TemplateTextFormat, text: string) {
     // The editor for the old format is about to be destroyed, so only the control needs the new value.
-    this.templateForm.get('text').setValue(converted, { emitModelToViewChange: false });
+    this.templateForm.get('text').setValue(text, { emitModelToViewChange: false });
     this.textFormat = format;
   }
 

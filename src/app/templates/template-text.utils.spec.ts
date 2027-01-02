@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { htmlToPlainText, isHtmlText, plainTextToHtml } from './template-text.utils';
+import { hasFormatting, htmlToPlainText, isHtmlText, plainTextToHtml } from './template-text.utils';
 
 describe('template text utils', () => {
   describe('isHtmlText', () => {
@@ -19,6 +19,29 @@ describe('template text utils', () => {
       expect(isHtmlText('Dear {{client.displayName}}, balance < 5')).toBe(false);
       expect(isHtmlText('')).toBe(false);
       expect(isHtmlText(null)).toBe(false);
+    });
+  });
+
+  describe('hasFormatting', () => {
+    it.each([
+      '<h2>Title</h2>',
+      '<p>Dear <strong>{{name}}</strong></p>',
+      '<ul><li>one</li></ul>',
+      '<table><tbody><tr><td>1</td></tr></tbody></table>',
+      '<p style="text-align: center;">centred</p>',
+      '<p><img src="logo.png"></p>',
+      '<style>p { color: red; }</style><p>styled</p>'
+    ])('finds what plain text would lose in %s', (html) => {
+      expect(hasFormatting(html)).toBe(true);
+    });
+
+    it.each([
+      '<p>One</p>\n<p>Two<br>Three &amp; four</p>',
+      'Dear {{name}}, balance < 5',
+      '',
+      null
+    ])('finds nothing to lose in %s', (html) => {
+      expect(hasFormatting(html)).toBe(false);
     });
   });
 

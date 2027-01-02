@@ -9,10 +9,11 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
@@ -44,6 +45,10 @@ describe('CreateEditComponent', () => {
   let router: { navigate: jest.Mock };
   let templatesService: { createTemplate: jest.Mock; updateTemplate: jest.Mock };
   let changeDetector: { markForCheck: jest.Mock };
+  let dialog: { open: jest.Mock };
+
+  const answerDialog = (answer?: { confirm: boolean }) =>
+    dialog.open.mockReturnValue({ afterClosed: () => of(answer) });
 
   function createComponent(
     mode: 'create' | 'edit',
@@ -53,6 +58,7 @@ describe('CreateEditComponent', () => {
     TestBed.resetTestingModule();
     router = { navigate: jest.fn() };
     changeDetector = { markForCheck: jest.fn() };
+    dialog = { open: jest.fn() };
     templatesService = {
       createTemplate: jest.fn().mockReturnValue(of({ resourceId: 77 })),
       updateTemplate: jest.fn().mockReturnValue(of({ resourceId: data.template?.id }))
@@ -65,7 +71,9 @@ describe('CreateEditComponent', () => {
         { provide: Router, useValue: router },
         { provide: TemplatesService, useValue: templatesService },
         { provide: ThemingService, useValue: { theme } },
-        { provide: ChangeDetectorRef, useValue: changeDetector }
+        { provide: ChangeDetectorRef, useValue: changeDetector },
+        { provide: MatDialog, useValue: dialog },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
     });
 
@@ -233,16 +241,106 @@ describe('CreateEditComponent', () => {
     });
 
     it('converts the text when switching between HTML and plain text', () => {
-      const component = createComponent('edit');
-      component.templateForm.get('text').setValue('<p>Hello <b>{{name}}</b></p>\n<p>You &amp; yours</p>');
+      const component = createComponent('edit', withText('<p>Hello {{name}}</p>\n<p>You &amp; yours</p>'));
 
       component.setTextFormat('plain');
       expect(component.textFormat).toBe('plain');
       expect(component.templateForm.get('text').value).toBe('Hello {{name}}\n\nYou & yours');
 
+      component.templateForm.get('text').setValue('Hi {{name}}\n\nYou & yours');
       component.setTextFormat('html');
       expect(component.textFormat).toBe('html');
-      expect(component.templateForm.get('text').value).toBe('<p>Hello {{name}}</p><p>You &amp; yours</p>');
+      expect(component.templateForm.get('text').value).toBe('<p>Hi {{name}}</p><p>You &amp; yours</p>');
+      expect(dialog.open).not.toHaveBeenCalled();
+    });
+
+    describe('of a template with formatting', () => {
+      const formatted = '<h2>Notice</h2>\n<p>Dear <strong>{{name}}</strong></p>\n<p><img src="logo.png"></p>';
+      const text = (component: CreateEditComponent) => component.templateForm.get('text').value;
+
+      it('asks before the formatting is removed', () => {
+        const component = createComponent('edit', withText(formatted));
+        answerDialog({ confirm: true });
+
+        component.setTextFormat('plain');
+
+        expect(dialog.open).toHaveBeenCalledTimes(1);
+        expect(dialog.open.mock.calls[0][1].data.dialogContext).toBe(
+          'labels.dialogContext.Plain text cannot keep the formatting'
+        );
+        expect(component.textFormat).toBe('plain');
+        expect(text(component)).toBe('Notice\n\nDear {{name}}\n\n');
+        expect(changeDetector.markForCheck).toHaveBeenCalled();
+      });
+
+      it.each([
+        [
+          'cancelled',
+          { confirm: false }
+        ],
+        [
+          'dismissed',
+          undefined
+        ]
+      ])('keeps the HTML when the question is %s', (_how, answer) => {
+        const component = createComponent('edit', withText(formatted));
+        answerDialog(answer);
+
+        component.setTextFormat('plain');
+
+        expect(component.textFormat).toBe('html');
+        expect(text(component)).toBe(formatted);
+      });
+
+      it('gets its formatting back when the plain text was not edited', () => {
+        const component = createComponent('edit', withText(formatted));
+        answerDialog({ confirm: true });
+
+        component.setTextFormat('plain');
+        component.setTextFormat('html');
+        component.submit();
+
+        expect(templatesService.updateTemplate.mock.calls[0][0].text).toBe(formatted);
+      });
+
+      it('uses the new text when the plain text was edited', () => {
+        const component = createComponent('edit', withText(formatted));
+        answerDialog({ confirm: true });
+
+        component.setTextFormat('plain');
+        component.templateForm.get('text').setValue('New text');
+        component.setTextFormat('html');
+
+        expect(text(component)).toBe('<p>New text</p>');
+      });
+
+      it('keeps an image that plain text can not show when the type is changed', () => {
+        const image = '<p><img src="logo.png"></p>';
+        const component = createComponent('edit', withText(image));
+        answerDialog({ confirm: true });
+
+        component.setTextFormat('plain');
+        component.templateForm.get('type').setValue(0);
+        expect(component.textFormat).toBe('plain');
+
+        component.setTextFormat('html');
+        expect(text(component)).toBe(image);
+
+        component.templateForm.get('text').setValue('');
+        component.templateForm.get('type').setValue(2);
+        expect(component.textFormat).toBe('plain');
+      });
+
+      it('does not bring back the old text after the entity is changed', () => {
+        const component = createComponent('edit', withText('<p><img src="logo.png"></p>'));
+        answerDialog({ confirm: true });
+
+        component.setTextFormat('plain');
+        component.templateForm.get('entity').setValue(1);
+        component.setTextFormat('html');
+
+        expect(text(component)).toBe('');
+      });
     });
 
     it('submits leading and trailing whitespace unchanged after a round trip through HTML and back', () => {
