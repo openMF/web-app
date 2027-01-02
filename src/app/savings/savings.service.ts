@@ -517,11 +517,15 @@ export class SavingsService {
   /**
    * Reads whether withdrawals can be forced, and how far below zero. A user who may not read global
    * configurations, or a server without the setting, gets it as disabled, without an error alert.
-   * Any other failure is marked, so that the page can offer to read the setting again.
+   * Any other failure is marked, so that the page can offer to read the setting again. The server reads
+   * a negative limit as its absolute value, so -100 and 100 mean the same.
    */
   getForceWithdrawalSetting(): Observable<ForceWithdrawalSetting> {
     return this.systemService.getConfigurationByName('allow-force-withdrawal-on-savings-account', true).pipe(
-      map((configuration) => ({ enabled: configuration?.enabled === true, limit: configuration?.value ?? 0 })),
+      map((configuration) => ({
+        enabled: configuration?.enabled === true,
+        limit: Math.abs(configuration?.value ?? 0)
+      })),
       catchError((error) =>
         of({
           enabled: false,
