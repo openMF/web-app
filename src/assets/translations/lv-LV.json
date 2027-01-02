@@ -5078,6 +5078,7 @@
       "Linked Savings Account": "Saistīts krājkonts",
       "Linked Savings Account(Dividend Posting)": "Saistīts krājkonts (dividenžu grāmatošana)",
       "Linked to floating interest rates": "Saistīts ar mainīgajām procentu likmēm",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "Kontu saraksts",
       "Loading vendors": {
         "": {
@@ -5518,6 +5519,7 @@
       "Repayment Schedule Parameters": "Atmaksas grafika parametri",
       "Repayment Scheduling Type": "Atmaksas plānošanas veids",
       "Repayment start date type": "Atmaksas sākuma datuma veids",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "Atmaksas stratēģija",
       "Repayment scheduled to": "Atmaksa paredzēta līdz",
       "Repayment strategy": "Atmaksas stratēģija",
@@ -5559,6 +5561,7 @@
       "Results": "Rezultāti",
       "Reversal External Id": "Ārējais atcelšanas ID",
       "Reversed": "Apgriezts",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "Pārskatīts sanāksmes datums",
       "Role": "Loma",
       "Role Description": "Lomas apraksts",

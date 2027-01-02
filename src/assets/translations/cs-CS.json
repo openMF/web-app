@@ -5079,6 +5079,7 @@
       "Linked Savings Account": "Propojený spořicí účet",
       "Linked Savings Account(Dividend Posting)": "Propojený spořicí účet (zaúčtování dividendy)",
       "Linked to floating interest rates": "Vázané na pohyblivé úrokové sazby",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "Seznam účtů",
       "Loading vendors": {
         "": {
@@ -5519,6 +5520,7 @@
       "Repayment Schedule Parameters": "Parametry splátkového kalendáře",
       "Repayment Scheduling Type": "Typ splátkového kalendáře",
       "Repayment start date type": "Typ data zahájení splácení",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "Strategie splácení",
       "Repayment scheduled to": "Splátka naplánována na",
       "Repayment strategy": "Strategii splácení",
@@ -5560,6 +5562,7 @@
       "Results": "Výsledky",
       "Reversal External Id": "Externí ID storna",
       "Reversed": "Obrácené",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "Upravený termín schůzky",
       "Role": "Role",
       "Role Description": "Popis role",

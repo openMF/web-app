@@ -5078,6 +5078,7 @@
       "Linked Savings Account": "Susieta taupomoji sąskaita",
       "Linked Savings Account(Dividend Posting)": "Susieta taupomoji sąskaita (dividendų mokėjimas)",
       "Linked to floating interest rates": "Susietas su kintamomis palūkanų normomis",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "Sąskaitų sąrašas",
       "Loading vendors": {
         "": {
@@ -5518,6 +5519,7 @@
       "Repayment Schedule Parameters": "Grąžinimo grafiko parametrai",
       "Repayment Scheduling Type": "Grąžinimo grafiko tipas",
       "Repayment start date type": "Grąžinimo pradžios datos tipas",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "Grąžinimo strategija",
       "Repayment scheduled to": "Grąžinimas numatytas iki",
       "Repayment strategy": "Grąžinimo strategija",
@@ -5559,6 +5561,7 @@
       "Results": "Rezultatai",
       "Reversal External Id": "Išorinis atšaukimo ID",
       "Reversed": "Atvirkščiai",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "Patikslinta susirinkimo data",
       "Role": "Vaidmuo",
       "Role Description": "Vaidmenų aprašymas",

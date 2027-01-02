@@ -5078,6 +5078,7 @@
       "Linked Savings Account": "Akaunti ya Akiba Iliyounganishwa",
       "Linked Savings Account(Dividend Posting)": "Akaunti ya Akiba Iliyounganishwa (Uchapishaji wa Gawio)",
       "Linked to floating interest rates": "Imehusishwa na viwango vya riba vinavyoelea",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "Orodha ya Hesabu",
       "Loading vendors": {
         "": {
@@ -5518,6 +5519,7 @@
       "Repayment Schedule Parameters": "Vigezo vya Ratiba ya Marejesho",
       "Repayment Scheduling Type": "Aina ya Ratiba ya Ulipaji",
       "Repayment start date type": "Aina ya tarehe ya kuanza marejesho",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "Mkakati wa Urejeshaji",
       "Repayment scheduled to": "Ulipaji umepangwa",
       "Repayment strategy": "Mkakati wa ulipaji",
@@ -5559,6 +5561,7 @@
       "Results": "Matokeo",
       "Reversal External Id": "Kitambulisho cha Nje cha Ubatilishaji",
       "Reversed": "Imebadilishwa",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "Tarehe ya Mkutano Iliyorekebishwa",
       "Role": "Jukumu",
       "Role Description": "Maelezo ya Wajibu",

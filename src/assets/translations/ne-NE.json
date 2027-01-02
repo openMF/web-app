@@ -5078,6 +5078,7 @@
       "Linked Savings Account": "लिङ्क गरिएको बचत खाता",
       "Linked Savings Account(Dividend Posting)": "लिङ्क गरिएको बचत खाता (लाभांश पोस्टिङ)",
       "Linked to floating interest rates": "फ्लोटिंग ब्याज दरसँग जोडिएको छ",
+      "Linked Transactions": "Linked Transactions",
       "List of Accounts": "खाताहरूको सूची",
       "Loading vendors": {
         "": {
@@ -5518,6 +5519,7 @@
       "Repayment Schedule Parameters": "भुक्तानी तालिका प्यारामिटरहरू",
       "Repayment Scheduling Type": "भुक्तानी समय तालिका प्रकार",
       "Repayment start date type": "भुक्तानी सुरु मितिको प्रकार",
+      "Repayment Transaction": "Repayment Transaction",
       "Repayment Strategy": "पुन: भुक्तानी रणनीति",
       "Repayment scheduled to": "चुक्ता गर्ने तालिका तय भएको छ",
       "Repayment strategy": "भुक्तानी रणनीति",
@@ -5559,6 +5561,7 @@
       "Results": "नतिजाहरू",
       "Reversal External Id": "उल्टाउने बाह्य आईडी",
       "Reversed": "उल्टो",
+      "Reversed On Date": "Reversed On Date",
       "Revised Meeting Date": "परिमार्जित बैठक मिति",
       "Role": "भूमिका",
       "Role Description": "भूमिका विवरण",
