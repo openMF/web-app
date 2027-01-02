@@ -79,6 +79,8 @@ export class CreateCenterComponent implements OnInit {
   private groupsRequest?: Subscription;
   /** In-flight staff request, cancelled when another office is picked. */
   private staffRequest?: Subscription;
+  /** True while the create request is in flight, so a double click sends only one request. */
+  isSubmitting = false;
 
   /**
    * Retrieves the offices data from `resolve`.
@@ -126,7 +128,8 @@ export class CreateCenterComponent implements OnInit {
       ],
       staffId: [''],
       externalId: [''],
-      active: ['']
+      // Fineract needs a boolean; an empty string is rejected with "Active flag is required."
+      active: [false]
     });
     this.buildDependencies();
   }
@@ -195,6 +198,9 @@ export class CreateCenterComponent implements OnInit {
    * if successful redirects to centers.
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     const centerFormData = this.centerForm.value;
     const prevSubmittedOnDate: Date = this.centerForm.value.submittedOnDate;
     const prevActivationDate: Date = this.centerForm.value.activationDate;
@@ -213,8 +219,16 @@ export class CreateCenterComponent implements OnInit {
     };
     data.groupMembers = [];
     this.groupMembers.forEach((group: any) => data.groupMembers.push(group.id));
-    this.centerService.createCenter(data).subscribe((response: any) => {
-      this.router.navigate(['../centers']);
+    this.isSubmitting = true;
+    this.centerService.createCenter(data).subscribe({
+      next: () => {
+        this.router.navigate(['../centers']);
+      },
+      // Errors are reported by the HTTP error interceptor; let the user retry.
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
     });
   }
 }
