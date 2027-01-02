@@ -244,6 +244,25 @@ const SOURCES: Record<ReceiptSourceType, { json: string; reference: string; labe
     reference: 'TRF-SYN-0001',
     label: 'accountTransfer.amount',
     amount: '1234567890123.45 MXN'
+  },
+  FX_TRANSACTION: {
+    json: `{ "id": 9, "folio": "V-000001", "operation": "SALE", "status": "COMPLETED",
+      "institution": "Synthetic Institution", "operatorName": "synthetic.operator", "businessDate": "2026-12-04",
+      "customer": { "id": 41, "number": "CL-000041", "displayName": "Ana Synthetic", "officeId": 1, "active": true },
+      "cashier": { "cashierId": 31, "cashierName": "Synthetic Cashier", "tellerName": "Window 2",
+      "officeName": "Synthetic Branch" }, "rate": { "rateId": 7, "version": 4, "appliedRate": 18.6000 },
+      "baseCurrency": "USD", "usdAmount": 350.00, "quoteCurrency": "MXN", "quoteAmount": 6510.00,
+      "rounding": { "exactAmount": 6510.000000, "decimalPlaces": 2, "mode": "HALF_UP" },
+      "usdCash": { "currencyCode": "USD", "direction": "OUTFLOW", "denominationTotal": 350.00, "denominations": [
+        { "id": "USD-50", "currencyCode": "USD", "type": "BANKNOTE", "value": 50.00, "quantity": 7, "amount": 350.00 }
+      ] },
+      "quoteCash": { "currencyCode": "MXN", "direction": "INFLOW", "denominationTotal": 6510.00, "denominations": [
+        { "id": "MXN-500", "currencyCode": "MXN", "type": "BANKNOTE", "value": 500.00, "quantity": 13, "amount": 6500.00 },
+        { "id": "MXN-10", "currencyCode": "MXN", "type": "COIN", "value": 10.00, "quantity": 1, "amount": 10.00 }
+      ] } }`,
+    reference: 'V-000001',
+    label: 'fx.usdAmount',
+    amount: '350.00 USD'
   }
 };
 
@@ -315,7 +334,7 @@ describe('buildReceiptDocument', () => {
       expect(document.reference).toBe(fixture.reference);
       expect(amountOf(document, fixture.label)).toBe(fixture.amount);
       for (const entry of fields(document)) {
-        expect(entry.text ?? entry.date ?? entry.valueKey ?? entry.money).toBeTruthy();
+        expect(entry.text ?? entry.date ?? entry.valueKey ?? entry.money ?? entry.rate).toBeTruthy();
         expect(entry.text ?? '').not.toMatch(/[{}[\]]|\[object/);
       }
     }
@@ -370,6 +389,34 @@ describe('buildReceiptDocument', () => {
       'cashExchange.delivered'
     ]);
     expect(exchange.denominations[1].lines[0].typeKey).toBe('transactionHistory.denominationTypes.COIN');
+  });
+
+  it('prints a foreign currency trade with both currencies apart, its rate and its own folio label', () => {
+    const document = build('FX_TRANSACTION', SOURCES.FX_TRANSACTION.json);
+    expect(document.referenceLabel).toBe('fx.trade.folio');
+    expect(amountOf(document, 'fx.trade.totalToCharge')).toBe('6510.00 MXN');
+    expect(decimalToString(fieldBy(document, 'fx.trade.appliedRate')!.rate!)).toBe('18.6000');
+    expect(fieldBy(document, 'labels.inputs.Cashier')?.text).toBe('Synthetic Cashier · Window 2');
+    expect(
+      document.denominations.map(({ kind, currencyCode, lines }) => [
+        kind,
+        currencyCode,
+        lines.length
+      ])
+    ).toEqual([
+      [
+        'received',
+        'MXN',
+        2
+      ],
+      [
+        'delivered',
+        'USD',
+        1
+      ]
+    ]);
+    // A history reprint is labelled as one; only the workflow that issued the receipt prints the original.
+    expect(document.original).toBeUndefined();
   });
 
   it('prints check identification without account or routing numbers', () => {

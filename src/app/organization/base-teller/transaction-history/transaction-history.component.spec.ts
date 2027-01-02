@@ -703,6 +703,65 @@ describe('TransactionHistoryComponent', () => {
       expect(field('Total')).toBe('Not Applicable');
     });
 
+    it('shows both currencies of a foreign currency trade in their own direction and never as zero', () => {
+      const foreignCurrency = {
+        operation: 'PURCHASE',
+        baseCurrency: 'USD',
+        baseAmount: 485,
+        baseDirection: 'INFLOW' as const,
+        quoteCurrency: 'MXN',
+        quoteAmount: 8633,
+        quoteDirection: 'OUTFLOW' as const,
+        appliedRate: 17.8,
+        reference: 'Synthetic remittance'
+      };
+      const row: TransactionHistoryItem = {
+        ...item,
+        historyId: 'FX_TRANSACTION:9',
+        operation: 'FOREIGN_CURRENCY_PURCHASE',
+        concept: 'FOREIGN_CURRENCY',
+        reference: 'C-000001',
+        inflow: 0,
+        outflow: 0,
+        currencyCode: undefined,
+        foreignCurrency
+      };
+      service.search.mockReturnValue(of({ ...searchResult, items: [row] }));
+      service.getDetail.mockReturnValue(
+        of({
+          ...detail,
+          historyId: row.historyId,
+          operation: row.operation,
+          concept: row.concept,
+          reference: row.reference,
+          currencyCode: undefined,
+          total: undefined,
+          foreignCurrency
+        })
+      );
+      component.search();
+      fixture.detectChanges();
+      const cell = (column: string) =>
+        fixture.nativeElement.querySelector(`td.mat-column-${column}`).textContent.replace(/\s+/g, ' ').trim();
+      expect(cell('inflow')).toBe('485.00 USD');
+      expect(cell('outflow')).toBe('8,633.00 MXN');
+      expect(cell('currencyCode')).toContain('USD / MXN');
+      expect(cell('currencyCode')).toContain('17.8000');
+
+      component.openDetail(row);
+      fixture.detectChanges();
+      const panel = fixture.nativeElement.querySelector('.detail-panel').textContent.replace(/\s+/g, ' ');
+      for (const shown of [
+        'C-000001',
+        'Head Office',
+        '485.00',
+        '8,633.00',
+        '17.8000',
+        'Synthetic remittance'
+      ]) expect(panel).toContain(shown);
+      expect(panel).not.toContain('transactionHistory.fields.cashReceived');
+    });
+
     it('switches system values to Spanish and back without a request, keeping tenant data and filter codes', () => {
       useLanguage('en-US');
       show({ concept: 'Power' });

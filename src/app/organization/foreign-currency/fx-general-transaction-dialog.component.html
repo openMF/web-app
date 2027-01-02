@@ -1,0 +1,153 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="dialog-heading">
+  <h2 mat-dialog-title>{{ 'fx.trade.generalTransaction' | translate }}</h2>
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="stage() === 'executing' || stage() === 'unknown'"
+    [attr.aria-label]="'fx.trade.returnToBreakdown' | translate"
+    (click)="back()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content [attr.aria-busy]="stage() === 'executing'">
+  <p class="hint">{{ 'fx.trade.reviewHint' | translate }}</p>
+
+  <dl class="terms">
+    <div>
+      <dt>{{ 'transactionHistory.fields.operation' | translate }}</dt>
+      <dd>
+        {{ (preview.operation === 'SALE' ? 'fx.trade.saleTitle' : 'fx.trade.purchaseTitle') | translate }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'fx.customer' | translate }}</dt>
+      <dd>{{ preview.customer.displayName }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'fx.trade.appliedRate' | translate }}</dt>
+      <dd>{{ preview.rate.appliedRate | fxAmount: rateDecimals }}</dd>
+    </div>
+    @if (preview.identification; as identification) {
+      <div>
+        <dt>{{ 'transactionHistory.fields.identification' | translate }}</dt>
+        <dd>{{ identification.type }} {{ identification.maskedReference }}</dd>
+      </div>
+    }
+    @if (preview.reference) {
+      <div>
+        <dt>{{ 'fx.reference' | translate }}</dt>
+        <dd>{{ preview.reference }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="table-wrapper" tabindex="0" role="region" [attr.aria-label]="'fx.trade.generalTransaction' | translate">
+    <table>
+      <thead>
+        <tr>
+          <td></td>
+          @for (movement of movements; track movement.currencyCode) {
+            <th scope="colgroup" colspan="2" class="currency">{{ movement.currencyCode }}</th>
+          }
+        </tr>
+        <tr>
+          <td></td>
+          @for (movement of movements; track movement.currencyCode) {
+            <th scope="col">{{ 'fx.inflow' | translate }}</th>
+            <th scope="col">{{ 'fx.outflow' | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.label) {
+          <tr>
+            <th scope="row">{{ row.label | translate }}</th>
+            @for (movement of movements; track movement.currencyCode) {
+              <td class="in" [class.zero]="isZero(movement[row.inflow])">
+                {{ movement[row.inflow] | fxAmount: decimals(movement.currencyCode) }}
+              </td>
+              <td class="out" [class.zero]="isZero(movement[row.outflow])">
+                {{ movement[row.outflow] | fxAmount: decimals(movement.currencyCode) }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{ 'transactionHistory.fields.total' | translate }}</th>
+          @for (movement of movements; track movement.currencyCode) {
+            <td class="in" [class.zero]="isZero(movement.totalInflow)">
+              {{ movement.totalInflow | fxAmount: decimals(movement.currencyCode) }}
+            </td>
+            <td class="out" [class.zero]="isZero(movement.totalOutflow)">
+              {{ movement.totalOutflow | fxAmount: decimals(movement.currencyCode) }}
+            </td>
+          }
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <ul class="reconciliation" [class.unbalanced]="!reconciled">
+    @for (leg of legs; track leg.currencyCode) {
+      <li>
+        <mat-icon aria-hidden="true">{{ leg.balanced ? 'check' : 'error_outline' }}</mat-icon>
+        <span
+          >{{ leg.currencyCode }} ·
+          {{ (leg.balanced ? 'fx.trade.balanced' : 'fx.trade.errors.breakdown') | translate }}</span
+        >
+        <strong>
+          {{ leg.captured | fxAmount: decimals(leg.currencyCode) }}
+          {{ 'fx.trade.ofRequired' | translate: { amount: leg.required | fxAmount: decimals(leg.currencyCode) } }}
+        </strong>
+      </li>
+    }
+  </ul>
+
+  <div aria-live="assertive">
+    @switch (stage()) {
+      @case ('executing') {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'fx.trade.registering' | translate" />
+        <p class="stage">{{ 'fx.trade.registering' | translate }}</p>
+      }
+      @case ('unknown') {
+        <p class="stage warning">{{ 'fx.trade.outcomeUnknown' | translate }}</p>
+      }
+      @case ('not-executed') {
+        <p class="stage warning">{{ 'fx.trade.notExecuted' | translate }}</p>
+      }
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (stage() === 'unknown') {
+    <button mat-raised-button color="primary" type="button" (click)="checkStatus()">
+      <mat-icon aria-hidden="true">sync</mat-icon>{{ 'fx.trade.checkStatus' | translate }}
+    </button>
+  } @else {
+    <button mat-stroked-button type="button" [disabled]="stage() === 'executing'" (click)="back()">
+      {{ 'fx.trade.returnToBreakdown' | translate }}
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      type="button"
+      [disabled]="stage() === 'executing' || !reconciled"
+      (click)="finalize()"
+    >
+      <mat-icon aria-hidden="true">print</mat-icon>{{ 'fx.trade.finalize' | translate }}
+    </button>
+  }
+</mat-dialog-actions>

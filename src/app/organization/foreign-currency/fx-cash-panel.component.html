@@ -1,0 +1,160 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let gap =
+  {
+    currency: breakdown().currencyCode,
+    amount: missing() | fxAmount: breakdown().decimalPlaces
+  };
+<section class="cash-panel" [class.cash-in]="inflow()" [attr.aria-labelledby]="titleId()">
+  <header>
+    <h3 [id]="titleId()">
+      <mat-icon aria-hidden="true">{{ inflow() ? 'south' : 'north' }}</mat-icon>
+      {{ (inflow() ? 'fx.trade.cashIn' : 'fx.trade.cashOut') | translate }} · {{ breakdown().currencyCode }}
+    </h3>
+    <p
+      class="cash-status"
+      role="status"
+      [class.balanced]="breakdown().status() === 'balanced'"
+      [class.unbalanced]="['short', 'excess', 'stock', 'invalid'].includes(breakdown().status())"
+    >
+      @switch (breakdown().status()) {
+        @case ('balanced') {
+          <mat-icon aria-hidden="true">check</mat-icon>{{ 'fx.trade.balanced' | translate }}
+        }
+        @case ('short') {
+          {{ 'fx.trade.remaining' | translate: gap }}
+        }
+        @case ('excess') {
+          {{ 'fx.trade.surplus' | translate: gap }}
+        }
+        @case ('stock') {
+          {{ 'fx.trade.errors.denominationStock' | translate }}
+        }
+        @case ('invalid') {
+          {{ 'fx.trade.quantityInvalid' | translate }}
+        }
+      }
+    </p>
+  </header>
+
+  @switch (breakdown().status()) {
+    @case ('loading') {
+      <p class="cash-note" role="status">{{ 'fx.loading' | translate }}</p>
+    }
+    @case ('failed') {
+      <p class="cash-note cash-alert" role="alert">{{ breakdown().error()!.key | translate }}</p>
+    }
+    @case ('unconfigured') {
+      <p class="cash-note cash-alert" role="alert">
+        {{ 'fx.noDenominations' | translate }}
+      </p>
+    }
+    @case ('insufficient') {
+      <p class="cash-note cash-alert" role="alert">{{ 'fx.trade.errors.insufficientCash' | translate }}</p>
+    }
+  }
+  @if (breakdown().status() === 'failed' || link()) {
+    <div class="cash-actions">
+      @if (breakdown().status() === 'failed') {
+        <button mat-stroked-button type="button" (click)="retry.emit()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      }
+      @if (link(); as target) {
+        <a mat-button [routerLink]="target.route">{{ target.label | translate }}</a>
+      }
+    </div>
+  }
+  @if (breakdown().cleared()) {
+    <p class="cash-note cash-alert" role="alert">{{ 'fx.trade.errors.denominationsChanged' | translate }}</p>
+  }
+
+  @if (!breakdown().error() && !breakdown().loading() && groups().length) {
+    <div class="cash-groups">
+      @for (group of groups(); track group.label) {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ group.label | translate }}</th>
+              <th scope="col">{{ 'fx.quantity' | translate }}</th>
+              <th scope="col" class="cash-amount">{{ 'transactionHistory.fields.amount' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of group.rows; track row.line.id) {
+              @let value = row.value | fxAmount: valuePlaces(row.value);
+              @let named = { value: value, currency: breakdown().currencyCode };
+              <tr>
+                <th scope="row">
+                  <span class="denomination" [class.coin]="group.coin">{{ value }}</span>
+                </th>
+                <td>
+                  <div class="stepper" [class.stepper-invalid]="row.amount === null || row.exceedsStock">
+                    <button
+                      type="button"
+                      [disabled]="!breakdown().canStep(row, -1)"
+                      [attr.aria-label]="'fx.trade.removeOne' | translate: named"
+                      (click)="breakdown().step(row, -1)"
+                    >
+                      <mat-icon aria-hidden="true">remove</mat-icon>
+                    </button>
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="1"
+                      #quantity
+                      [formControl]="row.control"
+                      [attr.aria-label]="'fx.trade.quantityOf' | translate: named"
+                      [attr.aria-invalid]="row.amount === null || row.exceedsStock"
+                      [attr.aria-describedby]="inflow() ? null : 'fx-stock-' + row.line.id"
+                      (focus)="quantity.select()"
+                      (blur)="settle(row)"
+                    />
+                    <button
+                      type="button"
+                      [disabled]="!breakdown().canStep(row, 1)"
+                      [attr.aria-label]="'fx.trade.addOne' | translate: named"
+                      (click)="breakdown().step(row, 1)"
+                    >
+                      <mat-icon aria-hidden="true">add</mat-icon>
+                    </button>
+                  </div>
+                  @if (!inflow()) {
+                    <small class="stock" [id]="'fx-stock-' + row.line.id" [class.stock-exceeded]="row.exceedsStock">{{
+                      'fx.trade.inDrawer' | translate: { quantity: row.line.availableQuantity }
+                    }}</small>
+                  }
+                </td>
+                <td class="cash-amount" [class.cash-used]="!!row.control.value">
+                  {{ row.amount | fxAmount: breakdown().decimalPlaces }}
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="2">{{ 'fx.trade.subtotal' | translate }}</th>
+              <td class="cash-amount">{{ group.total | fxAmount: breakdown().decimalPlaces }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      }
+    </div>
+    <footer [class.balanced]="breakdown().status() === 'balanced'">
+      <span>{{ 'fx.trade.captured' | translate }}</span>
+      <p>
+        <strong>{{ breakdown().captured() | fxAmount: breakdown().decimalPlaces }}</strong>
+        {{
+          'fx.trade.ofRequired' | translate: { amount: breakdown().required() | fxAmount: breakdown().decimalPlaces }
+        }}
+      </p>
+    </footer>
+  }
+</section>

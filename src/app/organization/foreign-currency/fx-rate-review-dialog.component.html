@@ -1,0 +1,83 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>
+  {{ (data.publish ? 'fx.rates.review.publishTitle' : 'fx.rates.review.draftTitle') | translate }}
+</h2>
+<mat-dialog-content>
+  <dl class="fx-context">
+    <div>
+      <dt>{{ 'fx.rates.review.branches' | translate }}</dt>
+      <dd>{{ data.changes.length }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'fx.effectiveDate' | translate }}</dt>
+      <dd>{{ data.preview.effectiveDate | dateFormat }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'fx.dailyBaseRate' | translate }}</dt>
+      <dd>
+        {{ data.preview.dailyBaseRate | fxRate: data.decimals }}
+        <small>{{ 'fx.rates.unit' | translate: { currency: data.preview.quoteCurrency } }}</small>
+      </dd>
+    </div>
+  </dl>
+  <div class="fx-table fx-card-box" role="region" tabindex="0" [attr.aria-label]="'fx.rates.branches' | translate">
+    <table mat-table [dataSource]="data.changes" class="fx-plain-table fx-card-table">
+      <ng-container matColumnDef="branch">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.branch' | translate }}</th>
+        <td mat-cell *matCellDef="let change">
+          <strong>{{ change.branch.name }}</strong>
+          @if (inverted(change)) {
+            <p class="fx-row-warning">{{ 'fx.rates.inverted' | translate }}</p>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="points">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.review.points' | translate }}</th>
+        <td mat-cell *matCellDef="let change" [attr.data-label]="'fx.rates.review.points' | translate">
+          {{ change.proposed.buyPoints | fxRate: data.decimals : true }} /
+          {{ change.proposed.sellPoints | fxRate: data.decimals : true }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="previous">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.review.previous' | translate }}</th>
+        <td mat-cell *matCellDef="let change" [attr.data-label]="'fx.rates.review.previous' | translate">
+          @if (previous(change); as last) {
+            {{ last.purchaseRate | fxRate: data.decimals }} / {{ last.saleRate | fxRate: data.decimals }}
+            @if (!change.inForce) {
+              <small>{{ last.effectiveDate | dateFormat }}</small>
+            }
+          } @else {
+            {{ 'fx.rates.review.none' | translate }}
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="proposed">
+        <th mat-header-cell *matHeaderCellDef>{{ 'fx.rates.review.proposed' | translate }}</th>
+        <td mat-cell *matCellDef="let change" [attr.data-label]="'fx.rates.review.proposed' | translate">
+          <strong>
+            {{ change.purchaseRate | fxRate: data.decimals }} / {{ change.saleRate | fxRate: data.decimals }}
+          </strong>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+  <div class="fx-notice" role="note">
+    <mat-icon aria-hidden="true">{{ data.publish ? 'restart_alt' : 'info' }}</mat-icon>
+    <p>{{ (data.publish ? 'fx.rates.restartWarning' : 'fx.rates.review.draftNote') | translate }}</p>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'fx.rates.review.cancel' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" [mat-dialog-close]="true">
+    {{ (data.publish ? 'fx.rates.publish' : 'fx.rates.saveDraft') | translate }}
+  </button>
+</mat-dialog-actions>

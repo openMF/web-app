@@ -1,0 +1,235 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="trade-heading">
+  <h1 #heading tabindex="-1">{{ (purchase() ? 'fx.trade.purchaseTitle' : 'fx.trade.saleTitle') | translate }}</h1>
+  <ol class="steps">
+    @for (label of steps; track label) {
+      @let number = $index + 1;
+      <li
+        [class.done]="number < step() || trade()"
+        [class.current]="number === step() && !trade()"
+        [attr.aria-current]="number === step() ? 'step' : null"
+      >
+        <span class="step-number">
+          @if (number < step() || trade()) {
+            <mat-icon [attr.aria-label]="'creditPayment.status.COMPLETED' | translate" role="img">check</mat-icon>
+          } @else {
+            {{ number }}
+          }
+        </span>
+        {{ label | translate }}
+      </li>
+    }
+  </ol>
+</header>
+
+@if (trade(); as completed) {
+  <mifosx-fx-trade-receipt
+    [trade]="completed"
+    [usdDecimals]="usdDecimals()"
+    [autoPrint]="true"
+    (newTransaction)="closed.emit()"
+  />
+} @else {
+  <mifosx-fx-trade-summary
+    [purchase]="purchase()"
+    [base]="{ currencyCode: 'USD', decimalPlaces: usdDecimals(), amount: quote()?.usdAmount ?? null }"
+    [quote]="{ currencyCode: nationalCurrency(), decimalPlaces: quoteDecimals(), amount: quote()?.quoteAmount ?? null }"
+    [rate]="quote()?.rate?.appliedRate ?? null"
+  />
+
+  @if (step() === 1) {
+    <div class="capture" [formGroup]="form">
+      <section class="panel customer-panel" aria-labelledby="fx-customer-heading">
+        <h2 id="fx-customer-heading">{{ 'fx.customer' | translate }}</h2>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'fx.customerSearch' | translate }}</mat-label>
+          <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+          <input matInput type="search" autocomplete="off" maxlength="100" [formControl]="search" />
+          <mat-hint>{{ 'fx.trade.customerHint' | translate }}</mat-hint>
+        </mat-form-field>
+        <div aria-live="polite">
+          @if (searching()) {
+            <mat-progress-bar mode="indeterminate" [attr.aria-label]="'fx.loading' | translate" />
+          }
+          @if (customers(); as page) {
+            <p class="count">{{ 'fx.trade.customersFound' | translate: { count: page.totalFilteredRecords } }}</p>
+          }
+        </div>
+        @if (searchError()) {
+          <div class="alert" role="alert">
+            <p>{{ searchError() | translate }}</p>
+            <button mat-button type="button" (click)="searchAgain()">{{ 'labels.buttons.Retry' | translate }}</button>
+          </div>
+        }
+        @if (customers(); as page) {
+          @if (page.pageItems.length) {
+            <ul class="customers">
+              @for (candidate of page.pageItems; track candidate.id) {
+                <li>
+                  <button
+                    type="button"
+                    [class.selected]="customer()?.id === candidate.id"
+                    [attr.aria-pressed]="customer()?.id === candidate.id"
+                    [disabled]="!candidate.active"
+                    (click)="selectCustomer(candidate)"
+                  >
+                    <span>
+                      <strong>{{ candidate.displayName }}</strong>
+                      <small>{{ 'fx.clientNumber' | translate }} {{ candidate.number }}</small>
+                    </span>
+                    @if (!candidate.active) {
+                      <small>{{ 'fx.inactive' | translate }}</small>
+                    }
+                    <mat-icon aria-hidden="true">{{
+                      customer()?.id === candidate.id ? 'check_circle' : 'radio_button_unchecked'
+                    }}</mat-icon>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (page.totalFilteredRecords > customerPageSize) {
+            <mat-paginator
+              [length]="page.totalFilteredRecords"
+              [pageIndex]="customerOffset() / customerPageSize"
+              [pageSize]="customerPageSize"
+              [hidePageSize]="true"
+              (page)="changeCustomerPage($event)"
+            />
+          }
+        }
+
+        @if (purchase()) {
+          @if (customer()) {
+            @if (identifierError()) {
+              <div class="alert" role="alert">
+                <p>{{ identifierError() | translate }}</p>
+                @if (canReadIdentifiers) {
+                  <button mat-button type="button" (click)="loadIdentifiers()">
+                    {{ 'labels.buttons.Retry' | translate }}
+                  </button>
+                }
+              </div>
+            } @else if (identifiers()?.length === 0) {
+              <p class="alert" role="alert">{{ 'fx.trade.errors.noIdentification' | translate }}</p>
+            } @else if (identifiers()) {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'transactionHistory.fields.identification' | translate }}</mat-label>
+                <mat-select formControlName="identifierId" required>
+                  @for (identifier of identifiers(); track identifier.id) {
+                    <mat-option [value]="identifier.id">{{ identifier.type }} {{ identifier.masked }}</mat-option>
+                  }
+                </mat-select>
+                <mat-hint>{{ 'fx.trade.identificationHint' | translate }}</mat-hint>
+                <mat-error>{{ 'fx.trade.errors.identification' | translate }}</mat-error>
+              </mat-form-field>
+            } @else {
+              <p role="status">{{ 'fx.loading' | translate }}</p>
+            }
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fx.reference' | translate }}</mat-label>
+            <input matInput formControlName="reference" autocomplete="off" maxlength="100" required />
+            <mat-hint>{{ 'fx.trade.referenceHint' | translate }}</mat-hint>
+            <mat-error>{{ 'fx.trade.errors.reference' | translate }}</mat-error>
+          </mat-form-field>
+        }
+      </section>
+
+      <section class="panel amount-panel" aria-labelledby="fx-amount-heading">
+        <h2 id="fx-amount-heading">{{ 'transactionHistory.fields.amount' | translate }}</h2>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'fx.usdAmount' | translate }}</mat-label>
+          <span matTextPrefix>USD&nbsp;</span>
+          <input matInput class="amount" formControlName="usdAmount" inputmode="decimal" autocomplete="off" required />
+          <mat-error>{{ 'fx.invalidAmount' | translate }}</mat-error>
+        </mat-form-field>
+        <dl>
+          <div>
+            <dt>{{ 'fx.trade.appliedRate' | translate }}</dt>
+            <dd>{{ quote()?.rate?.appliedRate | fxAmount: rateDecimals }}</dd>
+          </div>
+          @if (quote(); as current) {
+            <div>
+              <dt>{{ 'fx.version' | translate }}</dt>
+              <dd>{{ current.rate.version }}</dd>
+            </div>
+          }
+          <div class="total">
+            <dt>{{ (purchase() ? 'fx.trade.totalToPay' : 'fx.trade.totalToCharge') | translate }}</dt>
+            <dd>{{ nationalCurrency() }} {{ quote()?.quoteAmount | fxAmount: quoteDecimals() }}</dd>
+          </div>
+        </dl>
+        <div aria-live="polite">
+          @if (quoting()) {
+            <p>{{ 'fx.trade.calculating' | translate }}</p>
+          } @else if (quoteError(); as failure) {
+            <div class="alert">
+              <p>{{ failure.key | translate }}</p>
+              <button mat-button type="button" (click)="requote()">{{ 'labels.buttons.Retry' | translate }}</button>
+            </div>
+          } @else {
+            <p>{{ 'fx.trade.conversionHint' | translate }}</p>
+          }
+        </div>
+      </section>
+    </div>
+  } @else {
+    @if (error(); as failure) {
+      <p class="alert" role="alert">{{ failure.key | translate }}</p>
+    }
+    @if (quoteError(); as failure) {
+      <div class="alert" role="alert">
+        <p>{{ failure.key | translate }}</p>
+        <button mat-button type="button" (click)="requote()">{{ 'labels.buttons.Retry' | translate }}</button>
+      </div>
+    }
+    <!-- The captured cash is locked while the backend validates it. -->
+    <fieldset [disabled]="reviewing()" [attr.aria-label]="'fx.denominations' | translate">
+      @for (breakdown of breakdowns(); track breakdown) {
+        <mifosx-fx-cash-panel [breakdown]="breakdown" (retry)="loadDenominations()" />
+      }
+    </fieldset>
+  }
+
+  <footer class="trade-actions">
+    @if (step() === 1) {
+      <button mat-stroked-button type="button" (click)="closed.emit()">
+        {{ 'labels.buttons.Cancel' | translate }}
+      </button>
+      <button mat-raised-button color="primary" type="button" [disabled]="!canContinue" (click)="continue()">
+        {{ 'fx.trade.continue' | translate }}
+      </button>
+    } @else {
+      <button mat-stroked-button type="button" [disabled]="reviewing()" (click)="back()">
+        {{ 'labels.buttons.Back' | translate }}
+      </button>
+      <div class="review">
+        <p role="status">
+          @if (reviewing()) {
+            {{ 'fx.loading' | translate }}
+          } @else if (pendingBreakdown(); as pending) {
+            {{
+              (pending.short ? 'fx.trade.remaining' : 'fx.trade.surplus')
+                | translate
+                  : {
+                      currency: pending.breakdown.currencyCode,
+                      amount: pending.amount | fxAmount: pending.breakdown.decimalPlaces
+                    }
+            }}
+          }
+        </p>
+        <button mat-raised-button color="primary" type="button" [disabled]="!canReview" (click)="review()">
+          {{ 'fx.trade.review' | translate }}
+        </button>
+      </div>
+    }
+  </footer>
+}

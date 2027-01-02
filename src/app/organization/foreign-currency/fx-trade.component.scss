@@ -1,0 +1,284 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--ds-text-1);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: 0;
+  }
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.trade-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ds-text-2);
+  }
+
+  .current {
+    color: var(--ds-text-1);
+    font-weight: 600;
+
+    .step-number {
+      border-color: var(--ds-blue-700);
+      color: var(--ds-surface);
+      background: var(--ds-blue-700);
+    }
+  }
+
+  .done .step-number {
+    border-color: transparent;
+    color: var(--ds-paid);
+    background: var(--ds-paid-bg);
+  }
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 50%;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.capture,
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+}
+
+.customer-panel {
+  flex: 3 1 400px;
+}
+
+.amount-panel {
+  flex: 2 1 320px;
+
+  p {
+    color: var(--ds-text-2);
+  }
+
+  .amount {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  dl {
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--ds-border);
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total dd {
+    color: var(--ds-blue-700);
+    font-size: 1.5rem;
+  }
+}
+
+.count {
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+}
+
+.customers {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--ds-border);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &.selected {
+      background: var(--ds-blue-50);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ds-blue-700);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      color: var(--ds-text-2);
+      background: var(--ds-surface-alt);
+      cursor: default;
+    }
+
+    > span {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  small {
+    display: block;
+    color: var(--ds-text-2);
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--ds-blue-700);
+  }
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+
+  p {
+    flex: 1 1 240px;
+    color: inherit;
+  }
+}
+
+mifosx-fx-trade-summary + .alert,
+.alert + .alert {
+  margin-top: 24px;
+}
+
+.trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+
+  p {
+    color: var(--ds-alert);
+    font-weight: 600;
+  }
+}
+
+@media (width <= 768px) {
+  .panel {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .trade-heading {
+    display: none;
+  }
+}

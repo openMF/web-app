@@ -28,6 +28,7 @@ import {
   TransferDenomination
 } from '../cash-transfers-between-tellers/cash-transfer.models';
 import { ClosingCashier } from '../end-of-day-cash-closing/end-of-day-closing.models';
+import { FxCashLeg, FxCashLine, FxTrade } from '../../foreign-currency/fx-trade.models';
 import { WithdrawalAccount, WithdrawalCustomer, WithdrawalRecord } from '../withdrawals/withdrawal.models';
 import { Decimal, compareDecimal, toDecimal } from '../workspace/teller-decimal';
 import {
@@ -73,7 +74,8 @@ export const RECEIPT_SOURCE_TYPES = [
   'CASH_TRANSFER',
   'CASH_DRAWER_PICKUP',
   'SAVINGS_WITHDRAWAL',
-  'ACCOUNT_TRANSFER'
+  'ACCOUNT_TRANSFER',
+  'FX_TRANSACTION'
 ] as const;
 export type ReceiptSourceType = (typeof RECEIPT_SOURCE_TYPES)[number];
 
@@ -91,6 +93,8 @@ export interface ReceiptField {
   date?: string;
   valueKey?: string;
   money?: ReceiptMoney;
+  /** An exchange rate, printed without a currency. */
+  rate?: Decimal;
 }
 
 export interface ReceiptSection {
@@ -127,9 +131,13 @@ export interface ReceiptCheckLine {
 export interface ReceiptDocument {
   /** `summary`: the source issued no receipt, so the recorded transaction data is printed under its own title. */
   kind: 'receipt' | 'summary';
+  /** The first print of a receipt by the workflow that issued it. Every other receipt is labelled as a reprint. */
+  original?: boolean;
   historyId: string;
   sourceType: ReceiptSourceType | null;
   reference: string;
+  /** Names the reference when the receipt also prints another one. */
+  referenceLabel?: string;
   transactionDate: string | null;
   sections: ReceiptSection[];
   denominations: ReceiptDenominationTable[];
@@ -232,12 +240,17 @@ export function buildReceiptDocument(
         historyId,
         sourceType: sourceType as ReceiptSourceType,
         reference: body.reference,
+        referenceLabel: body.referenceLabel,
         transactionDate: instant(detail.transactionDate),
         sections: [
           summary(detail, sourceType as ReceiptSourceType, body.status, context),
           ...body.sections
         ].filter((section) => section.fields.length > 0),
-        denominations: (body.denominations ?? []).map((table) => completeTable(table, breakdown)),
+        // A foreign currency reprint repeats the original, which lists only the denominations that changed hands.
+        denominations:
+          sourceType === 'FX_TRANSACTION'
+            ? (body.denominations ?? [])
+            : (body.denominations ?? []).map((table) => completeTable(table, breakdown)),
         checks: body.checks ?? []
       }
     };
@@ -348,17 +361,19 @@ function summary(
 ): ReceiptSection {
   const status = detail.status === 'REVERSED' ? detail.status : (receiptStatus ?? detail.status);
   const accountTransfer = sourceType === 'ACCOUNT_TRANSFER';
+  // A foreign currency receipt states its own cashier, and its concept only repeats the operation.
+  const foreignCurrency = sourceType === 'FX_TRANSACTION';
   return section([
     accountTransfer
       ? null
       : codeField(extract('transactionHistory.fields.operation'), 'operation', detail.operation, context?.operations),
-    accountTransfer
+    accountTransfer || foreignCurrency
       ? null
       : codeField(extract('transactionHistory.fields.concept'), 'concept', detail.concept, context?.concepts),
     codeField(extract('transactionHistory.fields.status'), 'status', status, context?.statuses),
     field(
       extract('transactionHistory.fields.teller'),
-      detail.teller ? `${detail.teller.code} - ${detail.teller.name}` : null
+      detail.teller && !foreignCurrency ? `${detail.teller.code} - ${detail.teller.name}` : null
     )
   ]);
 }
@@ -377,6 +392,7 @@ function codeField(
 
 interface ReceiptBody {
   reference: string;
+  referenceLabel?: string;
   status?: string | null;
   sections: ReceiptSection[];
   denominations?: ReceiptDenominationTable[];
@@ -433,7 +449,8 @@ const MAPPERS: Record<ReceiptSourceType, (receipt: unknown, scope: Scope) => Rec
   CASH_TRANSFER: cashTransfer,
   CASH_DRAWER_PICKUP: cashDrawerPickup,
   SAVINGS_WITHDRAWAL: withdrawal,
-  ACCOUNT_TRANSFER: accountTransfer
+  ACCOUNT_TRANSFER: accountTransfer,
+  FX_TRANSACTION: foreignCurrencyTrade
 };
 
 function savingsTeller(receipt: unknown, scope: Scope): ReceiptBody {
@@ -659,6 +676,65 @@ function cashExchange(receipt: unknown, scope: Scope): ReceiptBody {
     denominations: [
       ...denominations<ExchangeLine>('received', r.receivedDenominations, currency, pick),
       ...denominations<ExchangeLine>('delivered', r.deliveredDenominations, currency, pick)
+    ]
+  };
+}
+
+/** The persisted purchase or sale. Dollars and national currency are separate lines and are never added up. */
+function foreignCurrencyTrade(receipt: unknown, scope: Scope): ReceiptBody {
+  const r = record<FxTrade>(receipt);
+  const sale = r.operation === 'SALE';
+  if (!sale && r.operation !== 'PURCHASE') {
+    return malformed();
+  }
+  const usd = scope.currency(r.baseCurrency);
+  const quote = scope.currency(r.quoteCurrency, record<FxTrade['rounding']>(r.rounding).decimalPlaces);
+  const identification = optionalRecord<NonNullable<FxTrade['identification']>>(r.identification);
+  const rate = decimal(record<FxTrade['rate']>(r.rate).appliedRate) ?? malformed();
+  const legs = [
+    { leg: record<FxCashLeg>(r.usdCash), currency: usd },
+    { leg: record<FxCashLeg>(r.quoteCash), currency: quote }
+  ];
+  const tables = (kind: 'received' | 'delivered', direction: FxCashLeg['direction']) =>
+    legs
+      .filter(({ leg }) => leg.direction === direction)
+      .flatMap(({ leg, currency }) =>
+        denominations<FxCashLine>(kind, leg.denominations, currency, (line) => ({
+          value: line.value,
+          quantity: line.quantity,
+          type: line.type,
+          amount: line.amount
+        }))
+      );
+  return {
+    reference: requiredText(r.folio),
+    referenceLabel: extract('fx.trade.folio'),
+    status: text(r.status),
+    sections: [
+      section([
+        field(extract('fx.trade.institution'), text(r.institution)),
+        field(extract('fx.branch'), text(record<FxTrade['cashier']>(r.cashier).officeName)),
+        field(LABELS.cashier, cashierLabel(r.cashier)),
+        dateField(LABELS.businessDate, r.businessDate),
+        field(LABELS.customer, customerName(record<FxTrade['customer']>(r.customer).displayName)),
+        field(extract('withdrawal.identificationType'), text(identification.type)),
+        // Already masked by the backend.
+        field(extract('withdrawal.identificationReference'), text(identification.maskedReference)),
+        field(extract('fx.reference'), text(r.reference)),
+        field(LABELS.operator, text(r.operatorName))
+      ]),
+      section([
+        moneyField(extract('fx.usdAmount'), requiredMoney(r.usdAmount, usd)),
+        { label: extract('fx.trade.appliedRate'), rate },
+        moneyField(
+          sale ? extract('fx.trade.totalToCharge') : extract('fx.trade.totalToPay'),
+          requiredMoney(r.quoteAmount, quote)
+        )
+      ])
+    ],
+    denominations: [
+      ...tables('received', 'INFLOW'),
+      ...tables('delivered', 'OUTFLOW')
     ]
   };
 }

@@ -18,6 +18,7 @@ export default defineConfig({
     'cash-transfer-drawer-recovery.spec.ts',
     'credit-payment-configuration.spec.ts',
     'denomination-catalog.spec.ts',
+    'foreign-currency-teller.spec.ts',
     'returned-check-payment.spec.ts',
     'service-payment-registration.spec.ts',
     'teller-aml-withdrawal.spec.ts',
