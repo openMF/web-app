@@ -117,9 +117,17 @@ We use Prettier to enforce a consistent code style automatically. This eliminate
   ```bash
   npx prettier --write .
   ```
-- **Linting:** Ensure your code passes Angular linting:
+- **Linting:** Ensure your code passes all CI lint checks (ESLint across app and Playwright files, Stylelint, Prettier, and HTMLHint):
   ```bash
-  ng lint
+  npm run lint
+  ```
+- **License Headers:** Ensure any added or modified `.ts`, `.js`, `.scss`, `.css`, and `.html` files include the required MPL-2.0 license header (enforced by CI):
+  ```bash
+  npm run headers:check -- <changed-files>
+  ```
+  If a file is reported as missing the header, you can add it with:
+  ```bash
+  npm run headers:add -- <files-missing-headers>
   ```
 
 > ⚠️ If the CI build fails due to formatting or linting errors, your PR will not be reviewed.
@@ -177,7 +185,7 @@ When you are ready to submit your PR:
 - [ ] **Description:** Includes a link to the Jira ticket.
 - [ ] **Context:** Includes a link to the Slack discussion or summary of approval.
 - [ ] **Visuals:** "Before" and "After" screenshots are attached (if UI related).
-- [ ] **Quality:** Prettier formatting is applied and `ng lint` passes.
+- [ ] **Quality:** Prettier formatting is applied, `npm run lint` passes, and MPL-2.0 license headers are verified (`npm run headers:check -- <changed-files>`).
 
 ### Pull Request Review Etiquette
 
