@@ -153,4 +153,13 @@ describe('InvestorsComponent', () => {
     expect(isLoading()).toBe(false);
     expect(showsNoData()).toBe(true);
   });
+
+  it('stops loading when the search request fails', () => {
+    expect(isLoading()).toBe(true);
+
+    responses[responses.length - 1].error(new Error('Network error'));
+    fixture.detectChanges();
+
+    expect(isLoading()).toBe(false);
+  });
 });
