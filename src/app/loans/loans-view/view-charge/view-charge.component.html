@@ -169,6 +169,16 @@
         >
           {{ 'labels.buttons.Back' | translate }}
         </button>
+        @if (showAmortizationSchedule) {
+          <a
+            mat-stroked-button
+            color="primary"
+            [routerLink]="['../../charge-amortization']"
+            [queryParams]="{ productType: loanProductService.productType.value, loanChargeId: chargeData.id }"
+          >
+            {{ 'labels.heading.Amortization Schedule' | translate }}
+          </a>
+        }
       </div>
     </mat-card-content>
   </mat-card>

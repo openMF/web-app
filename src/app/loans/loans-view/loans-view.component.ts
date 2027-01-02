@@ -46,6 +46,7 @@ import {
   WorkingCapitalMarkAsFraudDialogData,
   WorkingCapitalMarkAsFraudDialogResult
 } from './working-capital/loan-account-actions/mark-as-fraud-dialog/mark-as-fraud-dialog.component';
+import { hasChargeAmortization } from '../models/loan-charge-amortization.model';
 import { LoanStatus } from '../models/loan-status.model';
 import { mapWorkingCapitalWriteOffBalance } from '../models/working-capital/working-capital-loan-account.model';
 import { Currency } from 'app/shared/models/general.model';
@@ -109,6 +110,7 @@ import { environment } from 'environments/environment';
 })
 export class LoansViewComponent extends LoanProductBaseComponent implements OnInit {
   readonly anpaAccess = inject(AnpaAccessService);
+  protected readonly hasChargeAmortization = hasChargeAmortization;
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);

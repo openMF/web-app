@@ -24,6 +24,7 @@ import { CurrencyPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { _ as extract } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { hasChargeAmortization } from 'app/loans/models/loan-charge-amortization.model';
 import { MxIvaAmountPipe } from 'app/loans/mx-iva/mx-iva-amount.pipe';
 import { addExact } from 'app/loans/mx-iva/mx-iva-amount';
 import { MxIvaBreakdown, MxIvaLoanSummary, MxIvaSummaryColumn, MxIvaViewState } from 'app/loans/mx-iva/mx-iva.model';
@@ -278,6 +279,16 @@ export class LoanSummaryBalanceComponentComponent extends LoanProductBaseCompone
 
   get showRefundTotals(): boolean {
     return this.loanProductService.isLoanProduct && (this.hasTotalInterestRefund || this.hasTotalFeeRefund);
+  }
+
+  get showChargeAmortizationTotals(): boolean {
+    return this.loanProductService.isLoanProduct && hasChargeAmortization({ summary: this.summary });
+  }
+
+  /** Digits shown for the fee income, as in the Charge Amortization tab. */
+  get amountDigits(): string {
+    const decimals = this.currency?.decimalPlaces ?? 2;
+    return `1.${decimals}-${decimals}`;
   }
 
   setWorkingCapitalSummaryTableData(): void {

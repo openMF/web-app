@@ -44,6 +44,7 @@ import { ExportTransactionsComponent } from './loans-view/transactions/export-tr
 import { GlimAccountComponent } from './glim-account/glim-account.component';
 import { stayWhileSubmittingGuard } from './glim-account/stay-while-submitting.guard';
 import { CreateGlimAccountComponent } from './glim-account/create-glim-account/create-glim-account.component';
+import { ChargeAmortizationTabComponent } from './loans-view/charge-amortization-tab/charge-amortization-tab.component';
 import { LoanBuyDownFeesTabComponent } from './loans-view/loan-buy-down-fees-tab/loan-buy-down-fees-tab.component';
 import { LoanAccountDashboardComponent } from './loans-view/loan-account-dashboard/loan-account-dashboard.component';
 import { CreditOriginationStatusComponent } from './loans-view/credit-origination-status/credit-origination-status.component';
@@ -437,6 +438,15 @@ const routes: Routes = [
                 component: LoanOriginatorsTabComponent
               }
             ]
+          },
+          {
+            path: 'charge-amortization',
+            component: ChargeAmortizationTabComponent,
+            data: {
+              title: 'labels.heading.Charge Amortization',
+              breadcrumb: 'labels.heading.Charge Amortization',
+              routeParamBreadcrumb: false
+            }
           },
           {
             path: 'buy-down-fees',

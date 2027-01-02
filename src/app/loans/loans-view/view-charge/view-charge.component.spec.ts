@@ -126,6 +126,28 @@ describe('ViewChargeComponent', () => {
     expect(component.allowWaive).toBe(true);
   });
 
+  it.each([
+    { name: 'an amortized charge', periodType: 'FULL_LOAN_TERM', total: 50, workingCapital: false, expected: true },
+    { name: 'a charge that is not amortized', periodType: 'NONE', total: 50, workingCapital: false, expected: false },
+    {
+      name: 'a loan without deferred income',
+      periodType: 'FULL_LOAN_TERM',
+      total: 0,
+      workingCapital: false,
+      expected: false
+    },
+    { name: 'a Working Capital loan', periodType: 'FULL_LOAN_TERM', total: 50, workingCapital: true, expected: false }
+  ])('links to the amortization schedule for $name: $expected', ({ periodType, total, workingCapital, expected }) => {
+    loanProductServiceStub.isWorkingCapital = workingCapital;
+    TestBed.inject(ActivatedRoute).data = of({
+      loansAccountCharge: { ...chargeData, amortizationPeriodType: { id: periodType } },
+      loanDetailsData: { ...loanDetailsData, summary: { totalDeferredChargeIncome: total } }
+    });
+
+    const charge = TestBed.runInInjectionContext(() => new ViewChargeComponent());
+    expect(charge.showAmortizationSchedule).toBe(expected);
+  });
+
   describe('Refund Charge', () => {
     const paidCharge = { ...chargeData, amountPaid: 110, amountOutstanding: 0, paid: true };
     const allowRefund = (charge: object, loan: object, isWorkingCapital = false): boolean => {

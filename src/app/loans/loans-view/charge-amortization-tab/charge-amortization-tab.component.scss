@@ -1,0 +1,63 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.tab-container {
+  padding: 8px;
+  margin: 8px;
+}
+
+h4 {
+  margin: 24px 0 8px;
+}
+
+.fee-field {
+  width: 100%;
+  max-width: 448px;
+}
+
+.load-error {
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  color: var(--ds-alert);
+}
+
+/* The tables keep their width on a narrow screen and scroll on their own. */
+.table-wrap {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
+table {
+  width: 100%;
+
+  th,
+  td {
+    padding-right: 16px;
+    white-space: nowrap;
+  }
+
+  .r-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total td {
+    font-weight: 700;
+  }
+}
+
+.note {
+  max-width: 800px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
