@@ -9830,6 +9830,55 @@
       "receipt": "영수증을 로드할 수 없습니다."
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "현재 실패 중: 자동이체 {{total}}건 중 {{count}}건",
+    "noneFailing": "현재 실패 중인 자동이체가 없습니다",
+    "runTotals": "실행: {{total}} · 성공: {{succeeded}} · 실패: {{failed}}",
+    "health": {
+      "ALL": "전체",
+      "FAILING": "현재 실패 중",
+      "RECOVERED": "복구됨",
+      "WORKING": "실패 없음"
+    },
+    "search": "고객 또는 계좌로 검색",
+    "period": {
+      "30": "30일",
+      "90": "90일",
+      "365": "12개월",
+      "CUSTOM": "사용자 지정"
+    },
+    "truncated": "전체 {{total}}건 중 최근 {{shown}}건을 표시합니다. 나머지를 보려면 더 짧은 기간을 선택하세요.",
+    "empty": "이 기간에 실행된 자동이체가 없습니다",
+    "outcome": {
+      "NONE": "실행 없음",
+      "SUCCEEDED": "성공",
+      "FAILED": "실패",
+      "MIXED": "일부 실행 실패"
+    },
+    "daysPerBar": "막대 하나는 {{count}}일입니다",
+    "lastFailed": "마지막 실행이 실패했습니다",
+    "lastFailedInARow": "최근 {{count}}회 연속 실패했습니다",
+    "lastRun": "마지막 실행",
+    "amountMoved": "이체 금액",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "계좌 잔액이 부족합니다",
+      "INVALID": "유효하지 않은 이체입니다",
+      "PLATFORM": "시스템에서 이체를 처리하지 못했습니다",
+      "OTHER": "이체에 실패했습니다"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "출금 계좌에 입금하거나 자동이체를 변경하세요.",
+      "OTHER": "자동이체를 열어 두 계좌를 확인하세요."
+    },
+    "failingSince": "실패 시작일",
+    "firstFailure": "이 기간의 첫 실패",
+    "serverMessage": "서버 메시지",
+    "runHistory": "실행 내역",
+    "showEveryRun": "모든 실행 표시",
+    "groupRuns": "실행 묶기",
+    "failedRuns": "실패한 실행",
+    "successfulRuns": "성공한 실행"
+  },
   "transactionHistory": {
     "title": "거래 내역",
     "description": "완료된 Base Teller 거래, 권종 상세 정보 및 영수증을 검색하고 검토합니다.",

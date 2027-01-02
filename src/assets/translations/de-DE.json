@@ -9832,6 +9832,55 @@
       "receipt": "Der Beleg konnte nicht geladen werden"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Derzeit fehlerhaft: {{count}} von {{total}} Daueraufträgen",
+    "noneFailing": "Derzeit schlägt kein Dauerauftrag fehl",
+    "runTotals": "Ausführungen: {{total}} · Erfolgreich: {{succeeded}} · Fehlgeschlagen: {{failed}}",
+    "health": {
+      "ALL": "Alle",
+      "FAILING": "Derzeit fehlerhaft",
+      "RECOVERED": "Wieder in Ordnung",
+      "WORKING": "Ohne Fehler"
+    },
+    "search": "Nach Kunde oder Konto suchen",
+    "period": {
+      "30": "30 Tage",
+      "90": "90 Tage",
+      "365": "12 Monate",
+      "CUSTOM": "Benutzerdefiniert"
+    },
+    "truncated": "Es werden die letzten {{shown}} von {{total}} Ausführungen angezeigt. Wählen Sie einen kürzeren Zeitraum, um die übrigen zu sehen.",
+    "empty": "In diesem Zeitraum wurde kein Dauerauftrag ausgeführt",
+    "outcome": {
+      "NONE": "Keine Ausführung",
+      "SUCCEEDED": "Erfolgreich",
+      "FAILED": "Fehlgeschlagen",
+      "MIXED": "Einige Ausführungen fehlgeschlagen"
+    },
+    "daysPerBar": "Jeder Balken steht für {{count}} Tage",
+    "lastFailed": "Die letzte Ausführung ist fehlgeschlagen",
+    "lastFailedInARow": "Die letzten {{count}} Ausführungen sind fehlgeschlagen",
+    "lastRun": "Letzte Ausführung",
+    "amountMoved": "Überwiesener Betrag",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Nicht genug Geld auf dem Konto",
+      "INVALID": "Die Überweisung war ungültig",
+      "PLATFORM": "Das System konnte die Überweisung nicht ausführen",
+      "OTHER": "Die Überweisung ist fehlgeschlagen"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Zahlen Sie Geld auf das Ausgangskonto ein oder ändern Sie den Dauerauftrag.",
+      "OTHER": "Öffnen Sie den Dauerauftrag und prüfen Sie beide Konten."
+    },
+    "failingSince": "Fehlerhaft seit",
+    "firstFailure": "Erster Fehler in diesem Zeitraum",
+    "serverMessage": "Meldung vom Server",
+    "runHistory": "Ausführungsverlauf",
+    "showEveryRun": "Jede Ausführung anzeigen",
+    "groupRuns": "Ausführungen gruppieren",
+    "failedRuns": "Fehlgeschlagene Ausführungen",
+    "successfulRuns": "Erfolgreiche Ausführungen"
+  },
   "transactionHistory": {
     "title": "Transaktionsverlauf",
     "description": "Abgeschlossene Base-Teller-Transaktionen, Stückelungsdetails und Belege suchen und prüfen.",

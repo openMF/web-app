@@ -9307,6 +9307,55 @@
       "receipt": "Qəbzi yükləmək mümkün olmadı"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Hazırda uğursuz: {{total}} daimi tapşırıqdan {{count}}",
+    "noneFailing": "Hazırda uğursuz daimi tapşırıq yoxdur",
+    "runTotals": "İcralar: {{total}} · Uğurlu: {{succeeded}} · Uğursuz: {{failed}}",
+    "health": {
+      "ALL": "Hamısı",
+      "FAILING": "Hazırda uğursuz",
+      "RECOVERED": "Bərpa olunub",
+      "WORKING": "Xətasız"
+    },
+    "search": "Müştəri və ya hesab üzrə axtar",
+    "period": {
+      "30": "30 gün",
+      "90": "90 gün",
+      "365": "12 ay",
+      "CUSTOM": "Fərdi"
+    },
+    "truncated": "{{total}} icradan son {{shown}} göstərilir. Qalanlarını görmək üçün daha qısa dövr seçin.",
+    "empty": "Bu dövrdə heç bir daimi tapşırıq icra olunmayıb",
+    "outcome": {
+      "NONE": "İcra yoxdur",
+      "SUCCEEDED": "Uğurlu",
+      "FAILED": "Uğursuz",
+      "MIXED": "Bəzi icralar uğursuz oldu"
+    },
+    "daysPerBar": "Hər sütun {{count}} gündür",
+    "lastFailed": "Son icra uğursuz oldu",
+    "lastFailedInARow": "Son {{count}} icra uğursuz oldu",
+    "lastRun": "Son icra",
+    "amountMoved": "Köçürülən məbləğ",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Hesabda kifayət qədər pul yoxdur",
+      "INVALID": "Köçürmə etibarlı deyildi",
+      "PLATFORM": "Sistem köçürməni edə bilmədi",
+      "OTHER": "Köçürmə uğursuz oldu"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Mənbə hesabına pul yatırın və ya tapşırığı dəyişin.",
+      "OTHER": "Tapşırığı açın və hər iki hesabı yoxlayın."
+    },
+    "failingSince": "Uğursuzluğun başlanğıcı",
+    "firstFailure": "Bu dövrdə ilk uğursuzluq",
+    "serverMessage": "Serverin mesajı",
+    "runHistory": "İcra tarixçəsi",
+    "showEveryRun": "Hər icranı göstər",
+    "groupRuns": "İcraları qruplaşdır",
+    "failedRuns": "Uğursuz icralar",
+    "successfulRuns": "Uğurlu icralar"
+  },
   "transactionHistory": {
     "title": "Əməliyyat tarixçəsi",
     "description": "Tamamlanmış Base Teller əməliyyatlarını, nominal məlumatlarını və qəbzləri axtarın və nəzərdən keçirin.",

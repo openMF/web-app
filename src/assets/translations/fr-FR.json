@@ -9830,6 +9830,55 @@
       "receipt": "Le reçu n'a pas pu être chargé"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "En échec actuellement : {{count}} sur {{total}} instructions permanentes",
+    "noneFailing": "Aucune instruction permanente n’est en échec actuellement",
+    "runTotals": "Exécutions : {{total}} · Réussies : {{succeeded}} · Échouées : {{failed}}",
+    "health": {
+      "ALL": "Toutes",
+      "FAILING": "En échec",
+      "RECOVERED": "Rétablies",
+      "WORKING": "Sans échec"
+    },
+    "search": "Rechercher par client ou compte",
+    "period": {
+      "30": "30 jours",
+      "90": "90 jours",
+      "365": "12 mois",
+      "CUSTOM": "Personnalisé"
+    },
+    "truncated": "Affichage des {{shown}} dernières exécutions sur {{total}}. Choisissez une période plus courte pour voir les autres.",
+    "empty": "Aucune instruction permanente exécutée sur cette période",
+    "outcome": {
+      "NONE": "Aucune exécution",
+      "SUCCEEDED": "Réussie",
+      "FAILED": "Échouée",
+      "MIXED": "Certaines exécutions ont échoué"
+    },
+    "daysPerBar": "Chaque barre représente {{count}} jours",
+    "lastFailed": "La dernière exécution a échoué",
+    "lastFailedInARow": "Les {{count}} dernières exécutions ont échoué",
+    "lastRun": "Dernière exécution",
+    "amountMoved": "Montant transféré",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Solde insuffisant sur le compte",
+      "INVALID": "Le virement n’était pas valide",
+      "PLATFORM": "Le système n’a pas pu effectuer le virement",
+      "OTHER": "Le virement a échoué"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Approvisionnez le compte débité ou modifiez l’instruction.",
+      "OTHER": "Ouvrez l’instruction et vérifiez les deux comptes."
+    },
+    "failingSince": "En échec depuis",
+    "firstFailure": "Premier échec de cette période",
+    "serverMessage": "Message du serveur",
+    "runHistory": "Historique des exécutions",
+    "showEveryRun": "Afficher chaque exécution",
+    "groupRuns": "Regrouper les exécutions",
+    "failedRuns": "Exécutions échouées",
+    "successfulRuns": "Exécutions réussies"
+  },
   "transactionHistory": {
     "title": "Historique des transactions",
     "description": "Rechercher et consulter les transactions Base Teller terminées, les détails des coupures et les reçus.",

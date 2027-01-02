@@ -9830,6 +9830,55 @@
       "receipt": "Impossibile caricare la ricevuta"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Con errori ora: {{count}} di {{total}} istruzioni permanenti",
+    "noneFailing": "Nessuna istruzione permanente ha errori ora",
+    "runTotals": "Esecuzioni: {{total}} · Riuscite: {{succeeded}} · Non riuscite: {{failed}}",
+    "health": {
+      "ALL": "Tutte",
+      "FAILING": "Con errori ora",
+      "RECOVERED": "Ripristinate",
+      "WORKING": "Senza errori"
+    },
+    "search": "Cerca per cliente o conto",
+    "period": {
+      "30": "30 giorni",
+      "90": "90 giorni",
+      "365": "12 mesi",
+      "CUSTOM": "Personalizzato"
+    },
+    "truncated": "Sono mostrate le ultime {{shown}} di {{total}} esecuzioni. Scegli un periodo più breve per vedere le altre.",
+    "empty": "Nessuna istruzione permanente eseguita in questo periodo",
+    "outcome": {
+      "NONE": "Nessuna esecuzione",
+      "SUCCEEDED": "Riuscita",
+      "FAILED": "Non riuscita",
+      "MIXED": "Alcune esecuzioni non riuscite"
+    },
+    "daysPerBar": "Ogni barra equivale a {{count}} giorni",
+    "lastFailed": "L’ultima esecuzione non è riuscita",
+    "lastFailedInARow": "Le ultime {{count}} esecuzioni non sono riuscite",
+    "lastRun": "Ultima esecuzione",
+    "amountMoved": "Importo trasferito",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Denaro insufficiente sul conto",
+      "INVALID": "Il trasferimento non era valido",
+      "PLATFORM": "Il sistema non ha potuto eseguire il trasferimento",
+      "OTHER": "Il trasferimento non è riuscito"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Versa denaro sul conto di origine o modifica l’istruzione.",
+      "OTHER": "Apri l’istruzione e controlla entrambi i conti."
+    },
+    "failingSince": "Con errori dal",
+    "firstFailure": "Primo errore in questo periodo",
+    "serverMessage": "Messaggio del server",
+    "runHistory": "Cronologia delle esecuzioni",
+    "showEveryRun": "Mostra ogni esecuzione",
+    "groupRuns": "Raggruppa le esecuzioni",
+    "failedRuns": "Esecuzioni non riuscite",
+    "successfulRuns": "Esecuzioni riuscite"
+  },
   "transactionHistory": {
     "title": "Cronologia transazioni",
     "description": "Cerca e consulta le transazioni Base Teller completate, i dettagli dei tagli e le ricevute.",

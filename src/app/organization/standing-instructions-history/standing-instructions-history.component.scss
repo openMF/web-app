@@ -6,45 +6,400 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.input {
-  max-width: 37rem;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-.output {
-  mat-card {
-    > .m-b-20 {
-      padding: 16px;
-    }
+.runs {
+  --runs-accent: var(--brand-primary-500, #1074b9);
 
-    > table {
-      margin: 0 16px;
-    }
+  padding: 24px 16px;
+  color: var(--ds-text-1);
 
-    > mat-paginator {
-      padding: 0 16px;
-    }
+  p {
+    margin: 0;
+  }
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .runs {
+  --runs-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+.runs-health-all {
+  --runs-tone: var(--runs-accent);
+}
+
+.runs-health-failing {
+  --runs-tone: var(--ds-alert);
+}
+
+.runs-health-recovered {
+  --runs-tone: var(--ds-partial);
+}
+
+.runs-health-working {
+  --runs-tone: var(--ds-paid);
+}
+
+.runs-icon-start {
+  margin-inline-end: 8px;
+}
+
+.runs-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.runs-summary {
+  margin-bottom: 24px;
+}
+
+.runs-summary-text {
+  margin-bottom: 16px;
+}
+
+.runs-title {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.runs-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.runs-tile {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: inherit;
+  background-color: var(--ds-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--runs-tone);
   }
 
-  .run-status {
-    font-weight: 500;
+  &:focus-visible {
+    outline: 2px solid var(--runs-accent);
+    outline-offset: 2px;
   }
 
-  .run-status-success {
-    color: var(--ds-paid);
+  &[aria-pressed='true'] {
+    border-color: var(--runs-tone);
+    background-color: color-mix(in srgb, var(--runs-tone) 8%, var(--ds-surface));
+    box-shadow: inset 0 0 0 1px var(--runs-tone);
+  }
+}
+
+.runs-tile-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--runs-tone);
+  background-color: color-mix(in srgb, var(--runs-tone) 12%, transparent);
+}
+
+.runs-tile-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.runs-tile-count {
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 32px;
+}
+
+// ===== Search, period and filters =====
+.runs-toolbar,
+.runs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+
+  .mat-mdc-form-field {
+    margin: 0;
+  }
+}
+
+.runs-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-button-toggle-height: 38px;
+}
+
+.runs-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+}
+
+.runs-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.runs-filters .mat-mdc-form-field {
+  flex: 1 1 200px;
+  max-width: 280px;
+}
+
+.runs-notice {
+  padding: 8px 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: var(--ds-partial-bg);
+
+  .runs & {
+    margin-bottom: 16px;
+  }
+}
+
+// ===== Board =====
+.runs-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.runs-board {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+// Keeps its height, so the board does not move when a load starts or ends.
+.runs-progress {
+  height: 4px;
+}
+
+.runs-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 24px;
+}
+
+.runs-who {
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.runs-strip {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.runs-outcome {
+  display: flex;
+  flex: 0 0 216px;
+  flex-direction: column;
+}
+
+.runs-axis-row {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--ds-surface-alt);
+}
+
+.runs-axis {
+  position: relative;
+  container-type: inline-size;
+  height: 16px;
+}
+
+.runs-tick {
+  position: absolute;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  // The last date would run past the end of the strip.
+  &:last-child {
+    transform: translateX(-75%);
+  }
+}
+
+// Every other date goes when they would touch each other. The last one always stays.
+@container (width < 400px) {
+  .runs-tick:nth-last-child(even) {
+    display: none;
+  }
+}
+
+:host-context([dir='rtl']) .runs-tick {
+  transform: translateX(50%);
+
+  &:last-child {
+    transform: translateX(75%);
+  }
+}
+
+.runs-legend {
+  flex-flow: row wrap;
+  gap: 4px 16px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.runs-legend-item {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  line-height: 16px;
+
+  &::before {
+    width: 4px;
+    border-radius: 2px;
+    content: '';
+  }
+}
+
+.runs-legend-failed::before {
+  height: 16px;
+  background-color: var(--ds-alert);
+}
+
+.runs-legend-partial::before {
+  height: 12px;
+  background-color: var(--ds-partial);
+}
+
+.runs-legend-succeeded::before {
+  height: 8px;
+  background-color: var(--ds-paid);
+}
+
+.runs-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.runs-instruction {
+  border: 0;
+  border-bottom: 1px solid var(--ds-border);
+  color: inherit;
+  background-color: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: color-mix(in srgb, var(--runs-accent) 6%, transparent);
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--runs-accent) 40%, transparent);
   }
 
-  .run-status-partial {
-    color: var(--ds-partial);
+  &:focus-visible {
+    outline: 2px solid var(--runs-accent);
+    outline-offset: -2px;
+  }
+}
+
+.runs-instruction.runs-selected {
+  background-color: color-mix(in srgb, var(--runs-accent) 12%, transparent);
+  box-shadow: inset 4px 0 0 var(--runs-accent);
+}
+
+.runs-client {
+  font-weight: 500;
+}
+
+.runs-arrow {
+  margin-inline: 4px;
+  font-size: 11px;
+}
+
+:host-context([dir='rtl']) .runs-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.runs-outcome-title {
+  color: var(--runs-tone);
+  font-weight: 500;
+}
+
+.runs-outcome-partial {
+  color: var(--ds-partial);
+}
+
+.runs-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+// ===== Narrow screens: the panel goes below the board, then each row is stacked =====
+@media (width <= 1100px) {
+  .runs-body {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .run-status-failed {
-    color: var(--ds-alert);
+  .runs-board {
+    flex: none;
+  }
+}
+
+@media (width <= 768px) {
+  .runs-tiles {
+    gap: 8px;
   }
 
-  .error-log {
-    min-width: 26px;
-    padding: 0 6px;
-    margin: 4px;
-    line-height: 25px;
+  .runs-tile {
+    flex-basis: 136px;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .runs-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .runs-who,
+  .runs-strip,
+  .runs-outcome {
+    flex: none;
+    width: auto;
   }
 }

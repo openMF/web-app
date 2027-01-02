@@ -9830,6 +9830,55 @@
       "receipt": "Kvītu nevarēja ielādēt"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Pašlaik neizdodas: {{count}} no {{total}} regulārajiem rīkojumiem",
+    "noneFailing": "Pašlaik visi regulārie rīkojumi tiek izpildīti bez kļūdām",
+    "runTotals": "Izpildes: {{total}} · Sekmīgas: {{succeeded}} · Nesekmīgas: {{failed}}",
+    "health": {
+      "ALL": "Visi",
+      "FAILING": "Pašlaik neizdodas",
+      "RECOVERED": "Atjaunojušies",
+      "WORKING": "Bez kļūdām"
+    },
+    "search": "Meklēt pēc klienta vai konta",
+    "period": {
+      "30": "30 dienas",
+      "90": "90 dienas",
+      "365": "12 mēneši",
+      "CUSTOM": "Pielāgots"
+    },
+    "truncated": "Rādītas jaunākās izpildes: {{shown}} no {{total}}. Lai redzētu pārējās, izvēlieties īsāku periodu.",
+    "empty": "Šajā periodā nav izpildīts neviens regulārais rīkojums",
+    "outcome": {
+      "NONE": "Nav izpildes",
+      "SUCCEEDED": "Izdevās",
+      "FAILED": "Neizdevās",
+      "MIXED": "Dažas izpildes neizdevās"
+    },
+    "daysPerBar": "Dienas vienā joslā: {{count}}",
+    "lastFailed": "Pēdējā izpilde neizdevās",
+    "lastFailedInARow": "Pēdējo nesekmīgo izpilžu skaits: {{count}}",
+    "lastRun": "Pēdējā izpilde",
+    "amountMoved": "Pārskaitītā summa",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Kontā nepietiek naudas",
+      "INVALID": "Pārskaitījums nebija derīgs",
+      "PLATFORM": "Sistēma nevarēja veikt pārskaitījumu",
+      "OTHER": "Pārskaitījums neizdevās"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Iemaksājiet naudu kontā, no kura pārskaita, vai mainiet rīkojumu.",
+      "OTHER": "Atveriet rīkojumu un pārbaudiet abus kontus."
+    },
+    "failingSince": "Neizdodas kopš",
+    "firstFailure": "Pirmā kļūda šajā periodā",
+    "serverMessage": "Servera ziņojums",
+    "runHistory": "Izpilžu vēsture",
+    "showEveryRun": "Rādīt katru izpildi",
+    "groupRuns": "Grupēt izpildes",
+    "failedRuns": "Nesekmīgas izpildes",
+    "successfulRuns": "Sekmīgas izpildes"
+  },
   "transactionHistory": {
     "title": "Darījumu vēsture",
     "description": "Meklējiet un pārskatiet pabeigtos Base Teller darījumus, nominālu informāciju un kvītis.",

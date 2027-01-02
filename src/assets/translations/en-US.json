@@ -9819,6 +9819,55 @@
       "receipt": "Receipt could not be loaded"
     }
   },
+  "standingInstructionRuns": {
+    "failingNow": "Failing now: {{count}} of {{total}} standing instructions",
+    "noneFailing": "No standing instruction is failing now",
+    "runTotals": "Runs: {{total}} · Succeeded: {{succeeded}} · Failed: {{failed}}",
+    "health": {
+      "ALL": "All",
+      "FAILING": "Failing now",
+      "RECOVERED": "Recovered",
+      "WORKING": "No failures"
+    },
+    "search": "Search by client or account",
+    "period": {
+      "30": "30 days",
+      "90": "90 days",
+      "365": "12 months",
+      "CUSTOM": "Custom"
+    },
+    "truncated": "Showing the latest {{shown}} of {{total}} runs. Choose a shorter period to see the rest.",
+    "empty": "No standing instruction ran in this period",
+    "outcome": {
+      "NONE": "No run",
+      "SUCCEEDED": "Succeeded",
+      "FAILED": "Failed",
+      "MIXED": "Some runs failed"
+    },
+    "daysPerBar": "Each bar is {{count}} days",
+    "lastFailed": "The last run failed",
+    "lastFailedInARow": "The last {{count}} runs failed",
+    "lastRun": "Last run",
+    "amountMoved": "Amount moved",
+    "reason": {
+      "NOT_ENOUGH_MONEY": "Not enough money in the account",
+      "INVALID": "The transfer was not valid",
+      "PLATFORM": "The system could not make the transfer",
+      "OTHER": "The transfer failed"
+    },
+    "advice": {
+      "NOT_ENOUGH_MONEY": "Put money into the account the transfer comes from, or change the instruction.",
+      "OTHER": "Open the instruction and check both accounts."
+    },
+    "failingSince": "Failing since",
+    "firstFailure": "First failure in this period",
+    "serverMessage": "Message from the server",
+    "runHistory": "Run history",
+    "showEveryRun": "Show every run",
+    "groupRuns": "Group runs",
+    "failedRuns": "Failed runs",
+    "successfulRuns": "Successful runs"
+  },
   "transactionHistory": {
     "title": "Transaction History",
     "description": "Search and review completed Base Teller transactions, denomination details, and receipts.",
