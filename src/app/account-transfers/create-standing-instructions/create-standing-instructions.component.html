@@ -362,7 +362,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="!createStandingInstructionsForm.valid"
+          [disabled]="!createStandingInstructionsForm.valid || isSubmitting"
           *mifosxHasPermission="'CREATE_STANDINGINSTRUCTION'"
           (click)="submit()"
         >
