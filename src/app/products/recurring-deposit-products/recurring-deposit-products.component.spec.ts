@@ -508,4 +508,19 @@ describe('RecurringDepositProductsComponent', () => {
     expect(text(element())).not.toContain('labels.buttons.Create Recurring Deposit Product');
     expect(element().querySelector('.recurring-deposit-products-actions-cell button')).toBeNull();
   });
+
+  it('ignores dismissal of the next step wizard dialog', fakeAsync(() => {
+    createComponent();
+    const dialog = fixture.debugElement.injector.get(MatDialog);
+    const wizard = TestBed.inject(ConfigurationWizardService);
+    const navigateSpy = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    jest.spyOn(dialog, 'open').mockReturnValue({ afterClosed: () => of(undefined) } as any);
+    wizard.showRecurringDepositProductsPage = true;
+
+    component.openNextStepDialog();
+    tick();
+
+    expect(wizard.showRecurringDepositProductsPage).toBe(true);
+    expect(navigateSpy).not.toHaveBeenCalled();
+  }));
 });
