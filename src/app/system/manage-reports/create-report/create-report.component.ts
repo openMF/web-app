@@ -266,11 +266,15 @@ export class CreateReportComponent implements OnInit {
    * if successful redirects to view created report.
    */
   submit() {
-    this.reportForm.value.reportParameters = this.reportParametersData.map(function (reportParameter: any) {
-      reportParameter.parameterName = undefined;
-      return reportParameter;
-    });
-    this.systemService.createReport(this.reportForm.value).subscribe((response: any) => {
+    const report = {
+      ...this.reportForm.value,
+      // Fineract does not take the names. Leave them out of copies, because the table still shows the originals.
+      reportParameters: this.reportParametersData.map((reportParameter: any) => ({
+        ...reportParameter,
+        parameterName: undefined
+      }))
+    };
+    this.systemService.createReport(report).subscribe((response: any) => {
       if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
         return;
       }

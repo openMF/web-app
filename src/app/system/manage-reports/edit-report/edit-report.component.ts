@@ -290,16 +290,14 @@ export class EditReportComponent implements OnInit {
    * if successful redirects to view updated report.
    */
   submit() {
-    if (this.reportData.coreReport) {
-      this.reportForm.value.reportParameters = undefined;
-    } else {
-      this.reportForm.value.reportParameters = this.reportParametersData;
-      this.reportForm.value.reportParameters.map(function (reportParameter: any) {
-        reportParameter.parameterName = undefined;
-        return reportParameter;
-      });
-    }
-    this.systemService.updateReport(this.reportData.id, this.reportForm.value).subscribe((response: any) => {
+    const report = {
+      ...this.reportForm.value,
+      // Fineract does not take the names. Leave them out of copies, because the table still shows the originals.
+      reportParameters: this.reportData.coreReport
+        ? undefined
+        : this.reportParametersData.map((reportParameter: any) => ({ ...reportParameter, parameterName: undefined }))
+    };
+    this.systemService.updateReport(this.reportData.id, report).subscribe((response: any) => {
       // With maker-checker on, nothing is saved yet, so say the request went for approval.
       this.pendingApproval.handle(response);
       this.router.navigate(['../'], { relativeTo: this.route });

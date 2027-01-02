@@ -14,7 +14,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { config, of } from 'rxjs';
+import { config, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -39,6 +39,7 @@ describe.each<[
 ])('Report Parameters table of %s', (_name, componentType) => {
   let fixture: ComponentFixture<CreateReportComponent | EditReportComponent>;
   let dialogOpen: jest.Mock;
+  let saveReport: jest.Mock;
 
   const allowedParameters = [
     { id: 1, parameterName: 'officeIdSelectOne' },
@@ -63,6 +64,7 @@ describe.each<[
 
   beforeEach(() => {
     dialogOpen = jest.fn();
+    saveReport = jest.fn();
     const report = {
       id: 5,
       reportName: 'My loans',
@@ -83,7 +85,7 @@ describe.each<[
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { data: of({ report, reportTemplate }) } },
-        { provide: SystemService, useValue: {} },
+        { provide: SystemService, useValue: { createReport: saveReport, updateReport: saveReport } },
         { provide: PendingApprovalService, useValue: { handle: jest.fn() } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
       ]
@@ -141,5 +143,31 @@ describe.each<[
 
     expect(onUnhandledError).not.toHaveBeenCalled();
     expect(shownNames()).toEqual(['branch']);
+  });
+
+  it('keeps the parameter names on the page when the report is not saved', async () => {
+    config.onUnhandledError = jest.fn();
+    saveReport.mockReturnValue(throwError(() => new Error('400')) as never);
+    addParameter(1, 'branch');
+    addParameter(2, 'officer');
+
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    config.onUnhandledError = null;
+
+    const shownParameters = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('td.mat-column-parameterName')
+    ).map((cell) => cell.textContent.trim());
+    expect(shownParameters).toEqual([
+      'officeIdSelectOne',
+      'loanOfficerIdSelectAll'
+    ]);
+    // Fineract gets the parameters without their names.
+    const sent: any = saveReport.mock.lastCall.at(-1);
+    expect(JSON.parse(JSON.stringify(sent.reportParameters))).toEqual([
+      { id: '', parameterId: 1, reportParameterName: 'branch' },
+      { id: '', parameterId: 2, reportParameterName: 'officer' }
+    ]);
   });
 });
