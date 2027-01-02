@@ -37,6 +37,9 @@ import { GeneralTabComponent as EmployeeGeneralTabComponent } from './employees/
 import { RecordDocumentsTabComponent } from 'app/shared/tabs/record-documents-tab/record-documents-tab.component';
 import { CurrenciesComponent } from './currencies/currencies.component';
 import { SmsCampaignsComponent } from './sms-campaigns/sms-campaigns.component';
+import { ScheduledReportsComponent } from './scheduled-reports/scheduled-reports.component';
+import { ViewScheduledReportComponent } from './scheduled-reports/view-scheduled-report/view-scheduled-report.component';
+import { scheduledReportResolver } from './scheduled-reports/scheduled-report.resolver';
 import { AdhocQueryComponent } from './adhoc-query/adhoc-query.component';
 import { ViewAdhocQueryComponent } from './adhoc-query/view-adhoc-query/view-adhoc-query.component';
 import { TellersComponent } from './tellers/tellers.component';
@@ -492,6 +495,30 @@ const routes: Routes = [
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          path: 'scheduled-reports',
+          data: { title: 'Scheduled Reports', breadcrumb: 'Scheduled Reports' },
+          children: [
+            {
+              path: '',
+              component: ScheduledReportsComponent
+            },
+            {
+              path: ':id',
+              component: ViewScheduledReportComponent,
+              data: {
+                title: 'View Scheduled Report',
+                routeResolveBreadcrumb: [
+                  'scheduledReport',
+                  'name'
+                ]
+              },
+              resolve: {
+                scheduledReport: scheduledReportResolver
+              }
             }
           ]
         },
