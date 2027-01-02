@@ -41,6 +41,15 @@
             {{ accountNumberPreferenceData.prefixType.value }}
           </div>
         }
+
+        @if (accountNumberPreferenceData.prefixType?.id === 401 && accountNumberPreferenceData.prefixCharacter) {
+          <div class="flex-50 mat-body-strong">
+            {{ 'labels.inputs.Prefix Field' | translate }}
+          </div>
+          <div class="flex-50">
+            {{ accountNumberPreferenceData.prefixCharacter }}
+          </div>
+        }
       </div>
     </mat-card-content>
   </mat-card>

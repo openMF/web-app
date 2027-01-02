@@ -87,4 +87,22 @@ describe('CreateAccountNumberPreferenceComponent', () => {
 
     expect(prefixType.value).toBe(1);
   });
+
+  it('requires prefix text only for the short-name prefix type', () => {
+    const component = createComponent();
+    const form = component.accountNumberPreferenceForm;
+    form.get('accountType').setValue(1);
+    form.get('prefixType').setValue(401);
+
+    expect(form.valid).toBe(false);
+    form.get('prefixCharacter').setValue('   ');
+    expect(form.valid).toBe(false);
+    form.get('prefixCharacter').setValue('CLI');
+    expect(form.value).toMatchObject({ accountType: 1, prefixType: 401, prefixCharacter: 'CLI' });
+    expect(form.valid).toBe(true);
+
+    form.get('prefixType').setValue(1);
+    expect(form.value).not.toHaveProperty('prefixCharacter');
+    expect(form.valid).toBe(true);
+  });
 });
