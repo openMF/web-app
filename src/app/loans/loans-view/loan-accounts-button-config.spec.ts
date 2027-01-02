@@ -6,7 +6,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
+import { LoanAccountActionsComponent } from './loan-account-actions/loan-account-actions.component';
 import { LoansAccountButtonConfiguration } from './loan-accounts-button-config';
+
+jest.mock('jspdf', () => ({ jsPDF: jest.fn() }));
+jest.mock('jspdf-autotable', () => ({ __esModule: true, default: jest.fn() }));
 
 /**
  * The menu must offer exactly what the Working Capital backend accepts for each status. Repayment,
@@ -160,5 +168,81 @@ describe('LoansAccountButtonConfiguration - Working Capital', () => {
       'PAYOUTREFUND_LOAN',
       'MERCHANTISSUEDREFUND_LOAN'
     ]);
+  });
+});
+
+describe('LoansAccountButtonConfiguration - menu entries and their pages', () => {
+  /** Entries that LoansViewComponent.loanAction() handles without opening the actions page. */
+  const handledWithoutPage = [
+    'Recover From Guarantor',
+    'Delete',
+    'Modify Application',
+    'Transfer Funds',
+    'Undo Re-Age',
+    'Undo Re-Amortize',
+    'Undo Charge-Off',
+    'Mark as Fraud',
+    'Unmark as Fraud'
+  ];
+
+  const statuses = [
+    'Submitted and pending approval',
+    'Approved',
+    'Active',
+    'Overpaid',
+    'Closed (obligations met)',
+    'Closed (written off)'
+  ];
+
+  function menuNamesFor(isWorkingCapital: boolean, status: string): string[] {
+    const config = new LoansAccountButtonConfiguration(isWorkingCapital, status, null);
+    return [
+      ...config.singleButtons,
+      ...config.options,
+      ...config.optionsPayment
+    ].map((item) => item.name);
+  }
+
+  /** The action names that the actions page can show. */
+  function pageNames(): string[] {
+    TestBed.configureTestingModule({
+      imports: [LoanAccountActionsComponent],
+      providers: [
+        { provide: LoanProductService, useValue: {} },
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({}), params: of({ action: 'Close' }), snapshot: { queryParamMap: new Map() } }
+        }
+      ]
+    }).overrideComponent(LoanAccountActionsComponent, { set: { template: '', imports: [] } });
+    return Object.keys(TestBed.createComponent(LoanAccountActionsComponent).componentInstance.actions);
+  }
+
+  it.each(statuses)('opens a page for every menu entry of a term loan that is %s', (status) => {
+    const pages = pageNames();
+
+    const withoutPage = menuNamesFor(false, status).filter(
+      (name) => !handledWithoutPage.includes(name) && !pages.includes(name)
+    );
+
+    expect(withoutPage).toEqual([]);
+  });
+
+  it.each(statuses)('opens a page for every menu entry of a working capital loan that is %s', (status) => {
+    const pages = pageNames();
+
+    const withoutPage = menuNamesFor(true, status).filter(
+      (name) => !handledWithoutPage.includes(name) && !pages.includes(name)
+    );
+
+    expect(withoutPage).toEqual([]);
+  });
+
+  it.each([
+    'Submitted and pending approval',
+    'Approved',
+    'Active'
+  ])('offers Loan Screen Reports on a term loan that is %s', (status) => {
+    expect(menuNamesFor(false, status)).toContain('Loan Screen Reports');
   });
 });
